@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-11-21 (Alchemy revisit: the potion cabinet locked through the finale; next its sound). Kept short on purpose (the start-up hook loads it into every session): status, the current
+_Last checkpoint: 2026-11-21 (player requests: 1.5 roadmap row, GitHub issue process, "Coming next" on CurseForge; the Alchemy revisit continues). Kept short on purpose (the start-up hook loads it into every session): status, the current
 focus and pointers. Detail lives in the workstream file named below; history in git log._
 
 ## Where things stand
@@ -21,6 +21,10 @@ focus and pointers. Detail lives in the workstream file named below; history in 
   Next: revisit Alchemy, then Tailoring (one at a time; the user, 2026-11-19); maybe a crate-themed First Aid craft ring (the user
   doesn't like the splint ring; ask); then 1.4.0 item 3 (the Create All pile).
   **Before any design pitch, use the kit skill `wow-design-ideas`** (updated after Cooking, see Gotchas).
+- **1.5.0 = player requests** (plan.md roadmap row "1.5"; gather more first, then pick the set): pickpocketing gains
+  (GitHub #1) and collected appearances as **its own module**, not another popup (#2); the dice roll is there too.
+  Issues follow `docs/issues.md` (labels `planned`/`player-request`, milestones 1.4.0 and 1.5.0, close on release, never
+  "Closes #N" in commits). Keep CurseForge's "Coming next" (`docs/curseforge.md`) and the milestone blurbs in step.
 - Side projects (not 1.4.0, don't read unless asked): `docs/side-projects/` (murloc/: the murloc + peon companion).
 
 ## Not yet verified in game
@@ -55,6 +59,8 @@ focus and pointers. Detail lives in the workstream file named below; history in 
 - Paste `docs/curseforge.md` into CurseForge; update the release copy to 1.3.1 in the app.
 
 ## Recent history (newest first)
+- 2026-11-21: first player issues: #1 pickpocketing (EkkyBC), #2 appearances (from sarifynna's CurseForge comment); both
+  on milestone 1.5.0. The issue process (`docs/issues.md`), milestone blurbs and CurseForge "Coming next" set up with the user.
 - 2026-11-20: First Aid skill-up DONE (rounds 239-264, 26 rounds): wraps and wounds never landed; the user's own concept (supply
   crates across the bar) did, then cohesion through one setting (the wagon), an exaggerated blast-off finale, foley + a Wood ping.
 - 2026-11-20: Enchanting skill-up DONE (rounds 184-238, 55 rounds): the runeblade with three rotating elements,

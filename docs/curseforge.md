@@ -25,7 +25,7 @@ ground as a rain of loot and coins.
 
 ## Description
 
-Paste with the editor in Markdown mode. The "What's new" block at the top is replaced on each minor release (1.x.0) with that release's highlights; patch releases (1.x.y) leave it.
+Paste with the editor in Markdown mode. The "What's new" block at the top is replaced on each minor release (1.x.0) with that release's highlights; patch releases (1.x.y) leave it. The "Coming next" block below it is updated whenever the focus changes (keep it in step with the 1.x milestones on GitHub).
 
 ```markdown
 # ✨ Loot that feels like loot ✨
@@ -44,6 +44,24 @@ Every drop gets its moment. Items pop up beside you **turning in 3D**, big hauls
 - ✋ **Move frames:** drag the popups, the side column and the skill-up banner wherever you like.
 
 Full notes in the changelog.
+
+---
+
+## 🔭 Coming next
+
+**Working on now: 1.4.0**
+
+- 🔨 **New crafting animations:** while you craft, the cast bar becomes a ring in your profession's color with a new animation for each profession on it, and a count for Create All.
+- 📈 **Bigger skill-ups:** the skill-up bar you have now gets a full redesign for each profession, with more going on at every point and a big finale when you reach a new recipe.
+- ⭐ **Leveling:** XP gains light up your XP bar, and leveling up gets a proper moment.
+- 🏰 **Dungeon recap:** a summary of your run, if there's time (otherwise it moves to 1.5.0).
+
+**Planned for 1.5.0: your requests**
+
+- 🥷 **Pickpocketing gains:** a session list of everything you've pickpocketed and what it's worth.
+- 👗 **Collected appearances:** a moment when you collect a new appearance.
+
+The old designs stay available as options. Got an idea? [Open an issue on GitHub](https://github.com/Bempis-linux/wow-forever-addon-dopamine-loot/issues).
 
 ---
 
