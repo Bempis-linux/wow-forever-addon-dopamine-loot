@@ -754,3 +754,18 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   cracks read as "a stick breaking" (twice now); finales quieter (~1.25x a skill-up) and crisp, no long rumbles.
 - **Next:** revisit Alchemy and Tailoring (one at a time), then 1.4.0 item 3. The user also doesn't like the locked First Aid craft ring
   (splint): maybe a crate-themed ring to match (ask).
+
+## Alchemy revisit (2026-11-21, from round 265; page `docs/mockups/alchemy.html`, self-contained, not pruned from the harness)
+
+- **Round 265 pitch:** my first pitch (still, grinding trough, layered elixir, lead to gold, living ooze) was rejected: "all the
+  same ideas we scrapped" (rounds 98-117 tried them). **Read `skillup-rounds.md` Alchemy (98-117) before pitching again.**
+  Second pitch: a bar-long cauldron was rejected ("you throw in an extremely wide stretched-out object; it makes no sense"):
+  objects keep real proportions (memory `no-stretched-objects`); glassblowing "not interesting"; the test dummy "interesting,
+  worried it wouldn't hit right". Third pitch: picked Cauldron bubbles (Potion cloud and Swiftness snail not picked).
+- **Round 265 built (keys 1-2):** **A. Test dummy** (a flask thrown from beyond the left smashes on a dummy, which is knocked a
+  step toward the recipe; the splashed potion on the ground is the fill, alive with its effect; finale: a big glowing flask lobs
+  in, held beat, smash, smoke, a frog croaks and hops into the recipe; the trail sinks, a new dummy drops in) and **B. Cauldron
+  bubbles** (a small cauldron over a fire at the start; a bubble per point drifts into a froth band, the fill; finale: the pot
+  shakes and hops while a giant bubble swells, held beat, it drifts along swallowing the froth and pops over the recipe; a potion
+  drops in). Potion row Fire/Frost/Nature/Shadow (rotates after a finale). Sound: foley + a warm ping per point, whums + one
+  layered impact in the finale (not level-matched yet). Waiting on the user's pick.
