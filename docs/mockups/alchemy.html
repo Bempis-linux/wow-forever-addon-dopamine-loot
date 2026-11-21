@@ -34,14 +34,17 @@ canvas { position: absolute; inset: 0; }
 <body>
 <div id="panel">
 <h1>Alchemy (revisit)</h1>
-<small>Alchemy (revisit): the potion cabinet, LOCKED through the finale (round 278): doors open and reacting, Ripple hop + Glass glint, the shaking bottles and the Rolling cascade blow-out. Next: sound.</small>
+<small>Round 279: the sound for the locked cabinet. Pick a skill-up sound and a finale sound (A = as it was), each auto-leveled. Five in a row and Reaching the next unlock play them in place.</small>
 <h2>Option</h2><div class="seg" id="fams"></div>
 <h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
 <h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
 <div style="display:none"><div class="seg" id="pots"></div></div>
 <h2>Sound &amp; playback</h2><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="loop"> Loop</label><label><input type="checkbox" id="boost" checked> Phone boost</label></div>
 <h2>Add-ons (tap to switch)</h2><div class="toggles" id="adds" style="flex-wrap:wrap;gap:8px 16px"></div>
-<h2>Impact (tap to switch; B only)</h2><div class="toggles" id="imps" style="flex-wrap:wrap;gap:8px 16px"></div>
+<h2>Skill-up sound</h2><div class="seg" id="supset"></div>
+<h2>Finale sound</h2><div class="seg" id="sfinset"></div>
+<div class="seg" style="margin-top:6px"><button id="hearUp">Hear the skill-up</button><button id="hearFin">Hear the finale</button></div><small id="snddesc" style="margin-top:6px"></small>
+<h2>Impact (tap to switch)</h2><div class="toggles" id="imps" style="flex-wrap:wrap;gap:8px 16px"></div>
 <h2>Speed</h2><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">Slow ¼</button><button data-s=".1">Very slow</button></div>
 <small id="fdesc"></small>
 </div>
@@ -68,10 +71,11 @@ function star4(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(r
 let AC = null, OUT = null;
 function ac() { if (!AC) { AC = new AudioContext(); OUT = AC.createGain(); const C = AC.createDynamicsCompressor(); C.threshold.value = -6; C.knee.value = 12; C.ratio.value = 3; C.attack.value = .01; C.release.value = .25; OUT.connect(C).connect(AC.destination); }
   OUT.gain.value = 1.6 * (document.getElementById('boost').checked ? 2 : 1); return AC; }
-const on = () => document.getElementById('snd').checked && SPEED === 1;
-function tone(f, t = 0, vol = .05, dec = .4, type = 'sine', f2, att = .004) { if (!on()) return; const A = ac(), T = A.currentTime + t, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + dec * .8);
+let MEAS = false, OLDOK = true, FORCE = false, VM = 1; // round 279: sound sets (old sounds gated by OLDOK; a set plays with FORCE at gain VM)
+const on = () => MEAS || (document.getElementById('snd').checked && SPEED === 1);
+function tone(f, t = 0, vol = .05, dec = .4, type = 'sine', f2, att = .004) { if (!on() || (!OLDOK && !FORCE)) return; vol *= VM; const A = ac(), T = A.currentTime + t, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + dec * .8);
   g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + att); g.gain.exponentialRampToValueAtTime(.0001, T + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + dec + .05); }
-function noise(t = 0, dur = .2, vol = .04, f = 1500, q = 1, type = 'bandpass', hit) { if (!on()) return; const A = ac(), T = A.currentTime + t, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0);
+function noise(t = 0, dur = .2, vol = .04, f = 1500, q = 1, type = 'bandpass', hit) { if (!on() || (!OLDOK && !FORCE)) return; vol *= VM; const A = ac(), T = A.currentTime + t, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (hit ? Math.exp(-i / n * 6) : Math.sin(Math.PI * i / n));
   const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = vol; s.connect(fl).connect(g).connect(OUT); s.start(T); }
 function whum(t, f, vol) { noise(t, .6, vol, 260 + f, .7, 'lowpass'); tone(f, t, vol * .5, .6, 'sine', null, .25); }
@@ -84,6 +88,37 @@ function spawn(o) { P.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, 
 function stepP(dt) { for (const p of P) { p.age += dt; p.vy += p.g * dt; if (p.drag) { p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; } p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
     if (p.floor !== undefined && p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -.32; p.vx *= .55; p.vr *= .4; if (Math.abs(p.vy) < 12) { p.vy = 0; p.vx *= .5; } if (p.snd && !p.hit) { p.hit = 1; tone(1100 + Math.random() * 700, 0, .0045, .14, 'triangle'); } } } // debris lands on the floor, bounces and settles
   P = P.filter(p => p.age < p.life); }
+// ---------- round 279: sound sets for the locked cabinet (foley + one warm ping a skill-up; one sound per finale beat) ----------
+const SNDSET = { up: 'B', fin: 'B' }, GAINS = {};
+function playSet(fn, g) { FORCE = true; VM = g || 1; try { fn(); } finally { VM = 1; FORCE = false; } }
+function rollTimes(n) { const half = (n - 1) / 2, r = []; for (let s = 0; s < n; s++) r.push(half ? Math.abs(s - half) / half * .26 : 0); return r; }
+const UPSETS = {
+  B: i => { noise(0, .05, .05, 520, 1, 'lowpass', true); tone(190, 0, .03, .12, 'sine', 160); const f = 660 * semi(SCALE[i % 7]); tone(f, .05, .026, .5, 'triangle'); tone(f * 2.01, .05, .005, .3, 'sine'); }, // a soft knock of glass on the wooden shelf, one warm ting a step higher
+  C: i => { noise(0, .16, .028, 650, .7, 'lowpass'); noise(.05, .04, .035, 480, 1, 'lowpass', true); const f = 784 * semi(SCALE[i % 7]); tone(f, .09, .015, .3, 'triangle'); tone(f * 1.5, .15, .011, .35, 'triangle'); [.2, .25, .31].forEach((d, q) => tone(1250 + q * 110, d, .0025, .12, 'triangle')); }, // the liquid sloshes, a soft knock, two close clinks, the neighbors' tiny chatter
+  D: i => { tone(230, 0, .035, .13, 'sine', 460); noise(.06, .04, .03, 520, 1, 'lowpass', true); ping(i, .11, .022); }, // bubbly: a bloop, a soft set-down, a warm ping
+};
+const FINSETS = {
+  B: tb => { for (let k = 0; k < 16; k++) { const d = 1.5 * (1 - Math.pow(1 - k / 16, 2)); tone(950 + rnd(k + 300) * 350, d, .002 + .003 * k / 16, .06, 'triangle'); } whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034); // build: glass rattling faster, three rising whums
+    noise(1.62, .07, .045, 380, .8, 'lowpass', true); tone(120, 1.62, .03, .15, 'sine', 90); tone(1600, 1.85, .005, .1, 'triangle'); // the slam; silence; one crack tick
+    const B = 1.95; tone(70, B, .06, .35, 'sine', 40); noise(B, .08, .05, 700, .9, 'lowpass', true); noise(B, .03, .03, 1600, 1, 'bandpass', true); // the blast: a rounded thud with a short mid crack
+    tb.forEach((d, s) => { if (s % 2) return; noise(B + d, .04, .016, 900, 1, 'lowpass', true); }); [.3, .4].forEach((d, i) => tone(62 - i * 6, B + d, .035 - i * .01, .35, 'sine', 38)); // soft pops rolling out; two deep whumps
+    tone(1500, B + 1.1, .006, .25, 'triangle'); tone(659, B + 1.15, .03, .6); tone(988, B + 1.25, .026, .8); }, // the crest lands; the unlock
+  C: tb => { whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034); noise(1.62, .07, .045, 380, .8, 'lowpass', true); tone(120, 1.62, .03, .15, 'sine', 90); // only whums, the slam,
+    const B = 1.95; tone(65, B, .07, .4, 'sine', 38); noise(B, .1, .06, 600, .8, 'lowpass', true); [0, .03, .07, .12].forEach((d, i) => tone(lerp(900, 1250, rnd(i + 320)), B + .04 + d, .007, .25, 'triangle')); // one big impact and a little glass
+    tone(659, B + 1.15, .03, .6); tone(988, B + 1.25, .026, .8); },
+  D: tb => { for (let k = 0; k < 16; k++) { const d = 1.5 * (1 - Math.pow(1 - k / 16, 2)); tone(950 + rnd(k + 300) * 350, d, .002 + .003 * k / 16, .06, 'triangle'); } whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034);
+    noise(1.62, .07, .045, 380, .8, 'lowpass', true); tone(120, 1.62, .03, .15, 'sine', 90);
+    const B = 1.95; tone(70, B, .06, .35, 'sine', 40); noise(B, .08, .05, 700, .9, 'lowpass', true);
+    tb.forEach((d, s) => tone(1250 * semi(-Math.round(d / .26 * 7)), B + d, .007, .3, 'triangle')); [.3, .4].forEach((d, i) => tone(62 - i * 6, B + d, .04 - i * .012, .4, 'sine', 38)); // a cascade of glass notes stepping down as the rings roll out; two deep whumps
+    tone(659, B + 1.15, .03, .6); tone(988, B + 1.25, .026, .8); },
+};
+async function rmsOf(fn, dur) { const sr = 22050, off = new OfflineAudioContext(1, Math.floor(sr * dur), sr), sAC = AC, sOUT = OUT; AC = off; OUT = off.createGain(); OUT.connect(off.destination); MEAS = true; FORCE = true;
+  try { fn(); } finally { MEAS = false; FORCE = false; AC = sAC; OUT = sOUT; } const b = await off.startRendering(), d = b.getChannelData(0), w = Math.floor(sr * .05); let best = 0;
+  for (let i = 0; i + w < d.length; i += Math.floor(w / 2)) { let s = 0; for (let j = i; j < i + w; j++) s += d[j] * d[j]; best = Math.max(best, Math.sqrt(s / w)); } return best; }
+async function levelSets() { try { const ref = await rmsOf(() => UPSETS.B(3), .8); for (const k of Object.keys(UPSETS)) { const r = await rmsOf(() => UPSETS[k](3), .8); GAINS['u' + k] = r ? ref / r : 1; }
+  for (const k of Object.keys(FINSETS)) { const r = await rmsOf(() => FINSETS[k](rollTimes(15)), 3.6); GAINS['f' + k] = r ? ref * 1.25 / r : 1; } } catch (e) { console.warn('level', e); } } // skill-ups match B; each finale's loudest moment sits at 1.25x a skill-up
+function hearUp() { OLDOK = SNDSET.up === 'A'; if (SNDSET.up === 'A') { sndPlace(3); tone(220, .05, .008, .2, 'triangle', 200); } else playSet(() => UPSETS[SNDSET.up](3), GAINS['u' + SNDSET.up]); }
+function hearFin() { OLDOK = true; if (SNDSET.fin === 'A') { fam = 'H14'; moment = 'unlock'; sync(); play(); } else playSet(() => FINSETS[SNDSET.fin](rollTimes(15)), GAINS['f' + SNDSET.fin]); }
 let TS = 1; // time scale for a hit-stop or slow-motion beat (set by the finale)
 const IMP = { suck: true, white: true, punch: true, slowmo: false, land: true }, IMPNAME = { suck: 'Suck-in', white: 'White frame', punch: 'Camera punch', land: 'Debris lands' };
 function drawP() { for (const p of P) { const t = p.age / p.life, a = 1 - t; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = ctx.strokeStyle = p.col;
@@ -592,6 +627,10 @@ function door269(hx, W0, o, dir, it, ib, t, glint = -1) { // a glass door on a h
 function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age, cx = W / 2, cl = cx - 124, cr = cx + 104, ct = top + 30, cb = top + 80, il = cl + 6, ir = cr - 6, it = ct + 5, ib = cb - 5, mid = (il + ir) / 2, ix = cx + 150, iy = (ct + cb) / 2, ccx = (cl + cr) / 2;
   const a = clamp(t / .2) * clamp((S.dur - t) / .4); ctx.save(); ctx.globalAlpha = a;
   const k = landed(), v = S.v0 + k, since = k ? t - S.hits[k - 1] : 9, N = slotsOf(), sw = (ir - il) / N, bw = Math.min(18, sw * .72), bh = Math.min(32, ib - it - 6, bw * 2.2), F = S.fullAt, ft = F !== undefined ? t - F : -1;
+  // round 279: the chosen sound sets (A = the sounds as they were, played by the code below; B-D = sets played from here)
+  OLDOK = ft >= 0 ? SNDSET.fin === 'A' : SNDSET.up === 'A';
+  if (SNDSET.up !== 'A') S.hits.forEach((h, j) => { if (t >= h) once('su' + j, () => playSet(() => UPSETS[SNDSET.up](S.v0 + j - S.lo), GAINS['u' + SNDSET.up])); });
+  if (SNDSET.fin !== 'A' && ft >= 0) once('sf', () => playSet(() => FINSETS[SNDSET.fin](rollTimes(N)), GAINS['f' + SNDSET.fin]));
   header(cx, top + 10, v); recipeIcon(ix, iy, 24);
   const isNew = j => !(S.v0 + j > S.lo && slotOfV(S.v0 + j) === slotOfV(S.v0 + j + 1)); // this point starts a new potion
   const B3S = fin.startsWith('boom3') && fin.length > 5 ? fin.slice(6) : ''; // round 274: crisp potion bursts (no mist): splash, geyser, spikes, chain
@@ -712,7 +751,7 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
       if (u < .8) { const r = 210 * eOut(u / .8); ctx.save(); ctx.globalAlpha *= .5 * (1 - u / .8); const g = ctx.createRadialGradient(ccx, cb + 4, r * .7, ccx, cb + 4, r); g.addColorStop(0, 'rgba(140,120,100,0)'); g.addColorStop(.7, 'rgba(140,120,100,.8)'); g.addColorStop(1, 'rgba(140,120,100,0)'); ctx.fillStyle = g; ctx.translate(0, cb + 4); ctx.scale(1, .08); ctx.beginPath(); ctx.arc(ccx, 0, r, 0, 7); ctx.fill(); ctx.restore(); } // a ring of dust along the floor
       [[il, mid - il, 1], [ir, ir - mid, -1]].forEach(([hx, W0, dir]) => { if (u > 1.3) return; const dh = ib - it, x = hx + dir * W0 / 2 - dir * 340 * u, y = iy - 200 * u + 300 * u * u, rot = -dir * 16 * u; // the doors are blown off and gone
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = '#6e4220'; ctx.fillRect(-W0 / 2, -dh / 2, W0, dh); ctx.fillStyle = 'rgba(200,225,255,.2)'; ctx.fillRect(-W0 / 2 + 3, -dh / 2 + 3, W0 - 6, dh - 6); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(4, 6); ctx.moveTo(0, -2); ctx.lineTo(10, -6); ctx.stroke(); ctx.restore(); });
-      const pu = u - .4; if (pu >= 0 && pu < .75) { let x, y; if (pu < .3) { const e = eOut(pu / .3); x = ccx; y = lerp(iy - 30, top - 26, e); } else { const e = eIn((pu - .3) / .45); [x, y] = arcPt(ccx, top - 26, (ccx + ix) / 2 + 20, top - 56, ix, iy, e); } // the finished potion rises out of the smoke and drops into the recipe
+      const pu = u - .4; if (pu >= 0 && pu < .75) { let x, y; if (pu < .3) { const e = eOut(pu / .3); x = ccx + 72; y = lerp(iy - 20, top - 14, e); } else { const e = eIn((pu - .3) / .45); [x, y] = arcPt(ccx + 72, top - 14, (ccx + 72 + ix) / 2, top - 34, ix, iy, e); } // the finished potion rises out of the smoke and drops into the recipe
         flask(x, y, 11, pu * 12, '#e04848', '#ffe9a0', 1); if (Math.random() < .8) spawn({ x, y: y + 8, vx: (Math.random() - .5) * 10, vy: 10, drag: 1, life: .5, size: 2.2, grow: 5, shape: 'puff', col: '#d8d0e0' }); once('rise', () => noise(0, .3, .02, 900, .7, 'lowpass')); }
       if (u >= 1.15) once('close', () => { closeIt(ix, iy, { light: '#ffe9a0' }); spawn({ x: ix, y: iy, size: 6, grow: 40, shape: 'ring', life: .5, col: '#ffffff' }); noise(0, .04, .04, 1300, 1, 'bandpass', true); tone(180, 0, .035, .25, 'sine', 130); }); } }
   if (SW && burst) { const u = ft - BT; // round 277: the blast is a cascade of shockwaves (crisp rings and floor ripples), not confetti
@@ -764,7 +803,7 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
       if (uB < .45) { const r = 175 * eOut(uB / .45); ctx.strokeStyle = `rgba(255,255,255,${.85 * (1 - uB / .45)})`; ctx.lineWidth = 3 * (1 - uB / .45) + .5; ctx.beginPath(); ctx.arc(ccx, iy, r, 0, 7); ctx.stroke(); }
       [[il, mid - il, 1], [ir, ir - mid, -1]].forEach(([hx, W0, dir]) => { if (u > 1.3) return; const dh = ib - it, x = hx + dir * W0 / 2 - dir * 340 * u, y = iy - 200 * u + 300 * u * u, rot = -dir * 16 * u;
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = '#6e4220'; ctx.fillRect(-W0 / 2, -dh / 2, W0, dh); ctx.fillStyle = 'rgba(200,225,255,.2)'; ctx.fillRect(-W0 / 2 + 3, -dh / 2 + 3, W0 - 6, dh - 6); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(4, 6); ctx.moveTo(0, -2); ctx.lineTo(10, -6); ctx.stroke(); ctx.restore(); });
-      const pu = uB - .4; if (pu >= 0 && pu < .75) { let x, y; if (pu < .3) { const e = eOut(pu / .3); x = ccx; y = lerp(iy - 30, top - 26, e); } else { const e = eIn((pu - .3) / .45); [x, y] = arcPt(ccx, top - 26, (ccx + ix) / 2 + 20, top - 56, ix, iy, e); }
+      const pu = uB - .4; if (pu >= 0 && pu < .75) { let x, y; if (pu < .3) { const e = eOut(pu / .3); x = ccx + 72; y = lerp(iy - 20, top - 14, e); } else { const e = eIn((pu - .3) / .45); [x, y] = arcPt(ccx + 72, top - 14, (ccx + 72 + ix) / 2, top - 34, ix, iy, e); }
         flask(x, y, 11, pu * 12, '#e04848', '#ffe9a0', 0); if (Math.random() < .7) spawn({ x: x + (Math.random() - .5) * 6, y: y + 6, vy: 20, life: .4, size: 1.2, col: '#ffe9a0' }); once('rise', () => noise(0, .3, .02, 900, .7, 'lowpass')); }
       if (uB >= 1.15) once('close', () => { closeIt(ix, iy, { light: '#ffe9a0' }); spawn({ x: ix, y: iy, size: 6, grow: 40, shape: 'ring', life: .5, col: '#ffffff' }); noise(0, .04, .04, 1300, 1, 'bandpass', true); tone(180, 0, .035, .25, 'sine', 130); }); } }
   if (B2 && ft >= 0) {
@@ -939,6 +978,10 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = 
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
 addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '1'.indexOf(e.key); if (i >= 0) { fam = ['H14'][i]; sync(); play(); } });
+const SDESC = { uA: 'A (as it was): a soft thunk, a glass tinkle, a ping, a door creak, hop taps.', uB: 'B Glass on wood: a soft knock of glass on the shelf and one warm ting a step higher each point.', uC: 'C Slosh and clink: the liquid sloshes, a soft knock, two close clinks, the neighbors chatter faintly.', uD: 'D Bubbly: a bloop, a soft set-down and a warm ping (the old Alchemy sound).', fA: 'A (as it was): dozens of events.', fB: 'B Pressure and thud: glass rattling faster and three rising whums; the slam; silence and one crack tick; a rounded thud with a short crack; soft pops rolling out; two deep whumps; the crest lands; the unlock.', fC: 'C Minimal: three whums, the slam, silence, one big impact with a little glass, the unlock.', fD: 'D Glass cascade: as B, but the rolling rings play glass notes stepping down from the middle outward.' };
+function syncSnd() { document.querySelectorAll('[data-su]').forEach(b => b.classList.toggle('on', b.dataset.su === SNDSET.up)); document.querySelectorAll('[data-sf]').forEach(b => b.classList.toggle('on', b.dataset.sf === SNDSET.fin)); document.getElementById('snddesc').textContent = SDESC['u' + SNDSET.up] + ' ' + SDESC['f' + SNDSET.fin]; }
+['A', 'B', 'C', 'D'].forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.su = k; b.onclick = () => { SNDSET.up = k; syncSnd(); hearUp(); }; document.getElementById('supset').appendChild(b); const c = document.createElement('button'); c.textContent = k; c.dataset.sf = k; c.onclick = () => { SNDSET.fin = k; syncSnd(); play(); }; document.getElementById('sfinset').appendChild(c); });
+document.getElementById('hearUp').onclick = hearUp; document.getElementById('hearFin').onclick = hearFin; syncSnd(); levelSets();
 const mEl = document.getElementById('imps'); Object.keys(IMPNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + IMPNAME[k]; l.querySelector('input').onchange = e => { IMP[k] = e.target.checked; play(); }; mEl.appendChild(l); });
 const aEl = document.getElementById('adds'); Object.keys(ADDNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + ADDNAME[k]; l.querySelector('input').onchange = e => { ADD[k] = e.target.checked; play(); }; aEl.appendChild(l); });
 sync(); play(); requestAnimationFrame(frame);

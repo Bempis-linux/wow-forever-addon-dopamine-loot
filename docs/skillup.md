@@ -880,3 +880,13 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   then two big rings with whumps; the crest flies and lands; the inside chars and cools; the potion rises out into the recipe.
   Impact: Suck-in, White frame, Camera punch, Debris lands (all on). **Next: a cleanup pass on stills, then the sound** (the
   current sounds are placeholders, not level-matched).
+- **Cleanup pass (2026-11-21):** stills at 2.4x of every beat; fixed: the finished potion rose through the "Alchemy 125" header (it
+  now rises right of it and arcs into the recipe). Everything else read clean.
+- **Round 279: the sound** (`SNDSET`, `UPSETS`, `FINSETS`; old sounds gated by `OLDOK`, a set plays through `playSet` at its gain).
+  Auto-leveled at load (`levelSets`: offline render, loudest 50 ms RMS): skill-ups match B, each finale's loudest moment at 1.25x a
+  skill-up (A, the old sounds, is not leveled). Skill-up: **A** as it was (~6 events), **B Glass on wood** (a soft knock + one warm
+  ting a step higher), **C Slosh and clink** (a slosh, a knock, two close clinks, faint neighbor chatter), **D Bubbly** (bloop,
+  set-down, ping: the old Alchemy sound). Finale: **A** as it was (dozens), **B Pressure and thud** (glass rattle faster + three
+  rising whums; the slam; silence + one crack tick; a rounded thud with a short crack; soft pops rolling out; two deep whumps; the
+  crest; the unlock), **C Minimal** (whums, slam, silence, one big impact + a little glass, unlock), **D Glass cascade** (B with glass
+  notes stepping down as the rings roll out). Hear buttons for each. Checked silently: all 16 pairs run without errors.
