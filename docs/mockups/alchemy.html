@@ -34,13 +34,14 @@ canvas { position: absolute; inset: 0; }
 <body>
 <div id="panel">
 <h1>Alchemy (revisit)</h1>
-<small>Round 275: no glow on the potions. A: round 273 as you saw it, minus the glow. B: the same with the potions bursting for real (a fine spray and shattered glass).</small>
+<small>Round 276: B without the splats on the back wall, and a harder-hitting blast; each impact technique is a switch (all on). A is round 273 minus the glow.</small>
 <h2>Option</h2><div class="seg" id="fams"></div>
 <h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
 <h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
 <div style="display:none"><div class="seg" id="pots"></div></div>
 <h2>Sound &amp; playback</h2><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="loop"> Loop</label><label><input type="checkbox" id="boost" checked> Phone boost</label></div>
 <h2>Add-ons (tap to switch)</h2><div class="toggles" id="adds" style="flex-wrap:wrap;gap:8px 16px"></div>
+<h2>Impact (tap to switch; B only)</h2><div class="toggles" id="imps" style="flex-wrap:wrap;gap:8px 16px"></div>
 <h2>Speed</h2><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">Slow ¼</button><button data-s=".1">Very slow</button></div>
 <small id="fdesc"></small>
 </div>
@@ -80,7 +81,11 @@ function ping(step, t = 0, vol = .03) { const f = 523 * semi(SCALE[step % SCALE.
 // ---------- particles ----------
 let P = [];
 function spawn(o) { P.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, life: 1, size: 2, shape: 'dot', rot: 0, vr: 0, grow: 0 }, o)); }
-function stepP(dt) { for (const p of P) { p.age += dt; p.vy += p.g * dt; if (p.drag) { p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; } p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; } P = P.filter(p => p.age < p.life); }
+function stepP(dt) { for (const p of P) { p.age += dt; p.vy += p.g * dt; if (p.drag) { p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; } p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    if (p.floor !== undefined && p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -.32; p.vx *= .55; p.vr *= .4; if (Math.abs(p.vy) < 12) { p.vy = 0; p.vx *= .5; } if (p.snd && !p.hit) { p.hit = 1; tone(1100 + Math.random() * 700, 0, .0045, .14, 'triangle'); } } } // debris lands on the floor, bounces and settles
+  P = P.filter(p => p.age < p.life); }
+let TS = 1; // time scale for a hit-stop or slow-motion beat (set by the finale)
+const IMP = { suck: true, white: true, punch: true, slowmo: true, land: true }, IMPNAME = { suck: 'Suck-in', white: 'White frame', punch: 'Camera punch', slowmo: 'Slow-mo beat', land: 'Debris lands' };
 function drawP() { for (const p of P) { const t = p.age / p.life, a = 1 - t; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = ctx.strokeStyle = p.col;
   if (p.shape === 'ring') { ctx.lineWidth = 2 * a + .5; ctx.beginPath(); ctx.arc(p.x, p.y, p.size + p.grow * eOut(t), 0, 7); ctx.stroke(); }
   else if (p.shape === 'shard') { ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.min(1, a * 1.6); ctx.fillStyle = 'rgba(230,240,255,.85)'; ctx.beginPath(); ctx.moveTo(-p.size, -p.size * .4); ctx.lineTo(p.size, 0); ctx.lineTo(-p.size * .3, p.size * .6); ctx.closePath(); ctx.fill(); }
@@ -593,7 +598,10 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
   const B2 = fin === 'boom2', B3 = fin.startsWith('boom3'), BT = B3 ? 1.95 : B2 ? 2.0 : 1.9; // 272: pops inside; 273: the bottles shake violently with the doors open, the doors slam, a big explosion blows them off
   const bu = B3 ? (ft >= 0 && ft < 1.5 ? eIn(ft / 1.5) : 0) : ft >= .5 && ft < (B2 ? 1.7 : 1.6) ? eIn((ft - .5) / (B2 ? 1.2 : 1.1)) : 0, hold = ft >= (B3 ? 1.62 : B2 ? 1.7 : 1.6) && ft < BT, burst = ft >= BT && !spin, shut = ft >= (B3 ? 1.62 : .42) && ft < (spin ? 1.95 : BT);
   const seamI = B3 ? (hold ? .6 + .4 * Math.sin(t * 30) : 0) : bu;
-  if (B3 && burst && ft < BT + .6) { const sh = (1 - (ft - BT) / .6) * 6; ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh); }
+  const IMPON = B3S === 'real'; TS = 1;
+  if (B3 && burst && IMPON && IMP.punch && ft < BT + .9) { const u = ft - BT, kick = 9 * Math.exp(-9 * u) * Math.cos(u * 26), sh = (1 - u / .9) * 3; ctx.translate((Math.random() - .5) * sh, kick + (Math.random() - .5) * sh); } // a hard downward kick that springs back, then a decaying rumble
+  else if (B3 && burst && ft < BT + .6) { const sh = (1 - (ft - BT) / .6) * 6; ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh); }
+  if (B3 && IMPON && burst) { const u = ft - BT; if (IMP.white && u < .012) TS = .12; else if (IMP.slowmo && u < .42) TS = u < .32 ? .28 : lerp(.28, 1, (u - .32) / .1); } // hit-stop on the white frame, then a slow-motion beat
   const POPS = [.62, .86, 1.06, 1.22, 1.35, 1.46, 1.55, 1.62], popRank = s => Math.floor(rnd(s * 11 + 3) * 1e4) % N, popAt = s => POPS[Math.min(7, Math.floor(((popRank(s) + s * 7) % N) * 8 / N))];
   let jolt = 0, joltX = 0; if (B2 && ft >= 0) POPS.forEach((p, q) => { const u = ft - p; if (u >= 0 && u < .5) { const e = Math.exp(-10 * u); jolt += e; joltX += e * (q % 2 ? 1 : -1) * 2; } });
   if (B2 && ft >= BT && ft < 2.5) { const sh = (1 - (ft - BT) / .5) * 4.5; ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh); }
@@ -620,7 +628,8 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
   // the cabinet (squash and rattle in the build-up)
   ctx.save(); const shk = hold ? 0 : (spin ? .6 : B3 ? 1.2 : 1.6) * bu, bul = spin || B3 ? 0 : bu * (.5 + .5 * Math.sin(t * 28)), bob = since < .3 && mode === 'react' ? Math.sin(since / .3 * Math.PI) * .8 : 0;
   let sx2 = 1, sy2 = 1, lift = 0; if (B2 || B3) { const inf = B3 ? (hold ? .5 : 0) : ft >= .5 && ft < BT ? eOut(clamp((ft - .5) / 1.2)) : 0, rec = ft >= BT && ft < BT + .5 ? Math.exp(-(ft - BT) * 7) * Math.cos((ft - BT) * 22) : 0;
-    sx2 = 1 + .05 * inf + .03 * jolt + .06 * rec; sy2 = 1 + .08 * inf + .04 * jolt - .16 * rec; lift = jolt * (ft > 1.2 ? 3 : 1.2); }
+    sx2 = 1 + .05 * inf + .03 * jolt + .06 * rec; sy2 = 1 + .08 * inf + .04 * jolt - .16 * rec; lift = jolt * (ft > 1.2 ? 3 : 1.2);
+    if (B3 && IMPON && IMP.suck && ft >= BT - .12 && ft < BT) { const q = eIn((ft - (BT - .12)) / .12); sx2 *= 1 - .09 * q; sy2 *= 1 + .05 * q; } } // the breath in: it squeezes inward just before the blast
   ctx.translate((Math.random() - .5) * shk + joltX, (Math.random() - .5) * shk + bob - lift); ctx.translate(ccx, cb); ctx.scale((1 + .045 * bul) * sx2 * (spin ? Math.max(.03, Math.abs(spinC)) : 1), (1 + .07 * bul) * sy2); ctx.translate(-ccx, -cb);
   const sg = ctx.createRadialGradient(ccx, cb + 6, 0, ccx, cb + 6, (cr - cl) * .6); sg.addColorStop(0, 'rgba(0,0,0,.5)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.save(); ctx.scale(1, .12); ctx.beginPath(); ctx.arc(ccx, (cb + 6) / .12, (cr - cl) * .6, 0, 7); ctx.fill(); ctx.restore(); // a soft shadow on the floor
   if (shut && seamI > 0) { const c = BCOL[Math.floor(t * 6) % BCOL.length], g = ctx.createRadialGradient(ccx, cb + 6, 0, ccx, cb + 6, 90); g.addColorStop(0, hexA(c, .35 * seamI)); g.addColorStop(1, hexA(c, 0)); ctx.fillStyle = g; ctx.fillRect(ccx - 90, cb - 10, 180, 30); }
@@ -710,7 +719,12 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
     for (let s = 0; s < N; s++) { if (slotLevel(s, v) <= 0) continue; const x = il + sw * (s + .5), c = BCOL[Math.floor(rnd(s * 5 + 2) * BCOL.length)], y0 = ib - bh * .45;
       once('rb' + s, () => { for (let q = 0; q < 18; q++) { const an = -Math.PI / 2 + (Math.random() - .5) * 2.6, sp = 70 + Math.random() * 230; spawn({ x: x + (Math.random() - .5) * 3, y: y0 + (Math.random() - .5) * 6, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, g: 520, life: .45 + Math.random() * .5, size: .55 + Math.random() * .9, shape: 'fine', col: mixHex(c, '#000000', Math.random() * .3) }); }
         for (let q = 0; q < 4; q++) spawn({ x, y: y0, vx: (Math.random() - .5) * 180, vy: -40 - Math.random() * 130, g: 500, life: .6, size: 1.2 + Math.random() * 1.2, shape: 'shard', vr: (Math.random() - .5) * 26, rot: Math.random() * 6 });
-        S.splats = S.splats || []; S.splats.push({ x: x + (Math.random() - .5) * sw, y: it + 6 + Math.random() * (ib - it - 18), r: 1.4 + Math.random() * 1.2, col: mixHex(c, '#000000', .2), t: S.age + .04, d: 6 + Math.random() * 10, n: 5 + Math.floor(Math.random() * 4), sd: Math.random() * 100 }); }); }
+      }); } // (round 276: no splats on the back wall)
+    once('impact', () => { if (IMP.land) { let n = 0; P.forEach(p => { if (p.shape === 'shard' || p.shape === 'splinter') { p.floor = cb + 3 + Math.random() * 4; p.life = 2.2 + Math.random() * .5; p.g = p.g || 420; p.snd = n++ % 4 === 0; } }); } // heavy debris falls to the floor and settles
+      noise(0, .02, .05, 2600, 1.5, 'bandpass', true); tone(55, 0, .05, .6, 'sine', 32); [0, .02, .05, .09, .14, .2, .27, .35].forEach((d, j) => tone(lerp(900, 1500, rnd(j + 130)), d + .03, .007 - j * .0006, .2, 'triangle')); }); // a sharp crack on top, a sub thump under it, a glass cascade after
+    if (IMP.white && u < .012) { ctx.save(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(cl - 5, ct - 8, cr - cl + 10, cb - ct + 14, 3); ctx.fill(); ctx.globalAlpha *= .9; ctx.fillRect(0, 0, W, H); ctx.restore(); } // one white frame: the whole screen and the cabinet's silhouette
+  }
+  if (false) {
     const ch = clamp(1 - (u - 1.2) / 1.2); if (S.splats && ch > 0) for (const sp of S.splats) { const a0 = clamp((S.age - sp.t) / .05); if (a0 <= 0) continue; ctx.save(); ctx.globalAlpha *= ch * a0 * .9; ctx.fillStyle = sp.col; // a small irregular splash and a thin run down the wall
       ctx.beginPath(); ctx.ellipse(sp.x, sp.y, sp.r * 1.3, sp.r, rnd(sp.sd) * 3, 0, 7); ctx.fill(); for (let q = 0; q < sp.n; q++) { const an = rnd(sp.sd + q) * 6.283, d = sp.r * (1.6 + rnd(sp.sd + q * 3) * 2.2); ctx.beginPath(); ctx.arc(sp.x + Math.cos(an) * d, sp.y + Math.sin(an) * d * .8, .35 + rnd(sp.sd + q * 7) * .5, 0, 7); ctx.fill(); }
       const dl = Math.min(sp.d, (S.age - sp.t) * 10); ctx.fillRect(sp.x - .4, sp.y, .8, dl); ctx.restore(); } }
@@ -900,7 +914,7 @@ const FAM = {
 // ---------- loop and panel ----------
 let last = performance.now();
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000) * SPEED; last = now; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
-  if (S) { S.age += dt; FAM[fam].draw(Math.max(24, H * .16)); stepP(dt); if (S.age > S.dur + .5 && document.getElementById('loop').checked) play(); }
+  if (S) { const ts = TS; S.age += dt * ts; FAM[fam].draw(Math.max(24, H * .16)); stepP(dt * ts); if (S.age > S.dur + .5 && document.getElementById('loop').checked) play(); }
   requestAnimationFrame(frame); }
 const fEl = document.getElementById('fams'), pEl = document.getElementById('pots');
 ['H7', 'H12'].filter(k => FAM[k]).forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
@@ -912,6 +926,7 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = 
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
 addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '12'.indexOf(e.key); if (i >= 0) { fam = ['H7', 'H12'][i]; sync(); play(); } });
+const mEl = document.getElementById('imps'); Object.keys(IMPNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + IMPNAME[k]; l.querySelector('input').onchange = e => { IMP[k] = e.target.checked; play(); }; mEl.appendChild(l); });
 const aEl = document.getElementById('adds'); Object.keys(ADDNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + ADDNAME[k]; l.querySelector('input').onchange = e => { ADD[k] = e.target.checked; play(); }; aEl.appendChild(l); });
 sync(); play(); requestAnimationFrame(frame);
 </script>

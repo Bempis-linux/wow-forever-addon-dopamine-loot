@@ -851,3 +851,11 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   glow); **B. Realistic bursts** (`boom3-real`: 273 without the glow, and each bottle's glass shatters into a few shards while its
   liquid goes up in a fine spray of small droplets in its own color, darker and lighter, falling fast; small irregular splashes on
   the back wall run down in thin lines). Lesson: a soft glow on many small objects reads as mist; ask which effect before rebuilding.
+- **Round 275 → B (realistic bursts) is the direction**, but **no paint splats on the back wall** (a voice-typing slip first read
+  as "I don't really think it's kind of"); make the explosion more satisfyingly impactful.
+- **Round 276** (B, key 2; A key 1 unchanged): splats removed. Impact techniques, each a switch (all on; `IMP`, B only):
+  **Suck-in** (the cabinet squeezes inward for .12 s before the blast), **White frame** (one white frame with the cabinet's
+  silhouette, with a hit-stop), **Camera punch** (a hard downward kick that springs back, then a decaying rumble instead of random
+  jitter), **Slow-mo beat** (time at 28% for ~.3 s after the blast so the debris hangs, then snaps back; `TS` scales the clock),
+  **Debris lands** (shards and splinters fall to the floor line, bounce and settle with small tinkles, then fade). The boom
+  sound gained a sharp crack on top, a sub thump under it and a glass cascade after. Checked: no errors; stills.
