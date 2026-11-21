@@ -836,3 +836,12 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   core + a lobe of each potion's color) swelling and rising into smoke, a shockwave ring, a dust ring along the floor, each potion
   spraying its color, glass, wood splinters, embers, the crest blown up and landing back, the doors blown off and gone; the inside
   charred with embers and small flames that cool; the potion rises out of the smoke into the recipe. Checked: no errors; stills.
+- **Round 273 feedback:** "pretty good"; work on the potion effects while they blow up; **no misty effects** (soft gradient
+  fireball lobes, smoke puffs, dust ring). Found: the old blow-out's smash (puffs, bubbles) was also playing on top of 273; fixed.
+- **Round 274** (keys 1-4, `drawH(top, 'react', 'boom3-<style>')`): the 273 finale with no mist: the blast is a crisp starburst
+  (stacked orange, gold, white stars that pop and shrink) + a shockwave line, splinters, embers; potions burst into crisp drops
+  (`drop` particles: a highlight, stretched by speed) and glass, and splat on the back wall in their colors, dripping, until the char
+  cools. Four bursts: **1. Splash** (a crown of a dozen drops + a splash ring each, all at once), **2. Geysers** (a solid column per
+  potion straight up, a fast ripple left to right, falling back as drops), **3. Spikes** (eight liquid spikes snap out and back,
+  drops hang a moment then fall), **4. Chain** (the potions burst one after another left to right, pops climbing the scale, then
+  the big blast).
