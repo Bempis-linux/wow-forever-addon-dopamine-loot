@@ -820,3 +820,11 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   on its feet faster and faster, a whoosh each half turn, light leaking from the seams; it stops on its plank back for the held beat,
   one clunk; whips round, the doors fling open, every potion gold: a gold flash and chord, the glint across the doors, a gold potion
   into the recipe, then the gold potions dissolve into sparkles one by one). The page opens on Reaching the next unlock.
+- **Round 271 → A Blow-out LOCKED as the finale story; "improve it heavily"; the Potion row is no longer needed (hidden).**
+- **Round 272:** one heavy version (`drawH(top, 'react', 'boom2')`, key 2) against the current (key 1): build-up = the doors swing
+  wide and slam, then eight muffled pops inside, faster and faster, each a potion bursting (its color flashes through the glass,
+  the cabinet jolts toward that side and hops, smoke puffs from the seams) while it swells; held beat = swollen, silent, a crack
+  ticks across the glass; payoff = a layered boom, a flash, three rings, a shake, the doors blown off their hinges spinning away
+  off both sides, a rainbow column of smoke, glass and sparkles, the potion rockets up on a smoke trail and arcs into the recipe;
+  aftermath = the doors fly back and snap on, open; smoke and scorch clear. Checked: no errors; stills of each beat (fixed: the
+  doors first flew inward and crossed over the cabinet).

@@ -34,11 +34,11 @@ canvas { position: absolute; inset: 0; }
 <body>
 <div id="panel">
 <h1>Alchemy (revisit)</h1>
-<small>Round 271: the finale. The cabinet with the doors open and reacting, Ripple hop and Glass glint locked; A the current blow-out, B the revolving cabinet. Pick Reaching the next unlock.</small>
+<small>Round 272: the blow-out, heavily improved (B), against the current one (A). Ripple hop and Glass glint stay on.</small>
 <h2>Option</h2><div class="seg" id="fams"></div>
 <h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
 <h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
-<h2>Potion (rotates after each finale)</h2><div class="seg" id="pots"></div>
+<div style="display:none"><div class="seg" id="pots"></div></div>
 <h2>Sound &amp; playback</h2><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="loop"> Loop</label><label><input type="checkbox" id="boost" checked> Phone boost</label></div>
 <h2>Add-ons (tap to switch)</h2><div class="toggles" id="adds" style="flex-wrap:wrap;gap:8px 16px"></div>
 <h2>Speed</h2><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">Slow ¼</button><button data-s=".1">Very slow</button></div>
@@ -109,14 +109,14 @@ function potFx(x, y, n, spread = 8) { const p = POT[potName];
 
 // ---------- timeline ----------
 const NEXT = { lv: 125, name: 'Strong Troll’s Blood Potion', emo: '\u{1F9EA}' };
-let GAP = 15, moment = 'unlock', fam = 'H3', SPEED = 1, S = null;
+let GAP = 15, moment = 'unlock', fam = 'H6', SPEED = 1, S = null;
 function build() { const hi = NEXT.lv, lo = hi - GAP; let v0, n;
   if (moment === 'up') { n = 1; v0 = lo + Math.max(0, Math.round(GAP * .5) - 1); }
   else if (moment === 'five') { n = 5; v0 = GAP <= 5 ? lo : lo + Math.round(GAP * .3); }
   else { n = Math.min(3, GAP); v0 = hi - n; }
   const gapT = moment === 'five' ? 1.15 : 1.25, hits = []; for (let i = 0; i < n; i++) hits.push(1.1 + i * gapT);
   const last = hits[n - 1], reaches = v0 + n >= hi, fullAt = reaches ? last + .5 : undefined;
-  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (fam[0] === 'C' ? FIN266[fam[1]].dur : fam[0] === 'H' ? 4.6 : fam[0] === 'E' ? { E1: 4.4, E2: 4.2, E3: 4.0 }[fam] : fam === 'A' || fam[0] === 'D' ? 5.6 : 5) : last + 1.7, fired: {}, stains: [], shards: [], numT: -9 }; }
+  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (fam[0] === 'C' ? FIN266[fam[1]].dur : fam[0] === 'H' ? (fam === 'H6' ? 5.4 : 4.6) : fam[0] === 'E' ? { E1: 4.4, E2: 4.2, E3: 4.0 }[fam] : fam === 'A' || fam[0] === 'D' ? 5.6 : 5) : last + 1.7, fired: {}, stains: [], shards: [], numT: -9 }; }
 function play() { S = build(); P = []; document.getElementById('note').textContent = FAM[fam].name + ', ' + GAP + '-point gap, ' + potName + '.'; }
 function once(k, fn) { if (!S.fired[k]) { S.fired[k] = true; fn(); } }
 const landed = () => S.hits.filter(h => S.age >= h).length;
@@ -586,7 +586,11 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
   const k = landed(), v = S.v0 + k, since = k ? t - S.hits[k - 1] : 9, N = slotsOf(), sw = (ir - il) / N, bw = Math.min(18, sw * .72), bh = Math.min(32, ib - it - 6, bw * 2.2), F = S.fullAt, ft = F !== undefined ? t - F : -1;
   header(cx, top + 10, v); recipeIcon(ix, iy, 24);
   const isNew = j => !(S.v0 + j > S.lo && slotOfV(S.v0 + j) === slotOfV(S.v0 + j + 1)); // this point starts a new potion
-  const bu = ft >= .5 && ft < 1.6 ? eIn((ft - .5) / 1.1) : 0, hold = ft >= 1.6 && ft < 1.9, burst = ft >= 1.9 && !spin, shut = ft >= .42 && ft < (spin ? 1.95 : 1.9);
+  const B2 = fin === 'boom2', BT = B2 ? 2.0 : 1.9; // round 272: the heavy blow-out (pops inside, a swell and a crack, the doors blown off)
+  const bu = ft >= .5 && ft < (B2 ? 1.7 : 1.6) ? eIn((ft - .5) / (B2 ? 1.2 : 1.1)) : 0, hold = ft >= (B2 ? 1.7 : 1.6) && ft < BT, burst = ft >= BT && !spin, shut = ft >= .42 && ft < (spin ? 1.95 : BT);
+  const POPS = [.62, .86, 1.06, 1.22, 1.35, 1.46, 1.55, 1.62], popRank = s => Math.floor(rnd(s * 11 + 3) * 1e4) % N, popAt = s => POPS[Math.min(7, Math.floor(((popRank(s) + s * 7) % N) * 8 / N))];
+  let jolt = 0, joltX = 0; if (B2 && ft >= 0) POPS.forEach((p, q) => { const u = ft - p; if (u >= 0 && u < .5) { const e = Math.exp(-10 * u); jolt += e; joltX += e * (q % 2 ? 1 : -1) * 2; } });
+  if (B2 && ft >= BT && ft < 2.5) { const sh = (1 - (ft - BT) / .5) * 4.5; ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh); }
   // the revolving finale: the cabinet turns on its feet, faster and faster, stops facing backward, then whips round to the front
   let ang = 0; if (spin && ft >= .5) ang = ft < 1.6 ? Math.PI * 5 * Math.pow((ft - .5) / 1.1, 2) : ft < 1.9 ? Math.PI * 5 : ft < 2.15 ? Math.PI * (5 + eOut((ft - 1.9) / .25)) : Math.PI * 6;
   const spinC = Math.cos(ang), back = spin && spinC < 0, gold = spin && ft >= 2.0;
@@ -602,11 +606,14 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
   if (ft >= 0) { const o0L = oL, o0R = oR; const fin = ft < .15 ? lerp(0, 1, eOut(ft / .15)) : ft < .3 ? 1 : ft < .42 ? 1 - eIn((ft - .3) / .12) : 0; // swing wide to show the full shelf, then slam
     oL = ft < .15 ? lerp(o0L, 1, eOut(ft / .15)) : fin; oR = ft < .15 ? lerp(o0R, 1, eOut(ft / .15)) : fin;
     if (ft >= .42) once('slam', () => { noise(0, .08, .05, 380, .8, 'lowpass', true); tone(120, 0, .03, .15, 'sine', 90); for (let j = 0; j < 8; j++) spawn({ x: lerp(cl, cr, Math.random()), y: cb + 2, vx: (Math.random() - .5) * 40, vy: -8 - Math.random() * 10, life: .7, size: 3, grow: 6, shape: 'puff', col: '#8a7a68' }); });
-    if (burst) { const u = ft - 1.9; let o = u < .08 ? eOut(u / .08) * 1.06 : 1 - .1 * Math.sin((u - .08) * 14) * Math.exp(-(u - .08) * 4); if (mode === 'each' && u > 1.5) o = 1 - eOut(clamp((u - 1.5) / .8)); oL = oR = o; }
+    if (burst && B2) { const u = ft - BT; oL = oR = u < 1.6 ? -1 : eBack(clamp((u - 1.6) / .25)); } // blown off, then back on their hinges at 3.6
+    else if (burst) { const u = ft - 1.9; let o = u < .08 ? eOut(u / .08) * 1.06 : 1 - .1 * Math.sin((u - .08) * 14) * Math.exp(-(u - .08) * 4); if (mode === 'each' && u > 1.5) o = 1 - eOut(clamp((u - 1.5) / .8)); oL = oR = o; }
     if (spin && ft >= 1.95) { const u = ft - 1.95; oL = oR = u < .12 ? eOut(u / .12) * 1.06 : 1 - .08 * Math.sin((u - .12) * 14) * Math.exp(-(u - .12) * 4); } }
   // the cabinet (squash and rattle in the build-up)
   ctx.save(); const shk = hold ? 0 : (spin ? .6 : 1.6) * bu, bul = spin ? 0 : bu * (.5 + .5 * Math.sin(t * 28)), bob = since < .3 && mode === 'react' ? Math.sin(since / .3 * Math.PI) * .8 : 0;
-  ctx.translate((Math.random() - .5) * shk, (Math.random() - .5) * shk + bob); ctx.translate(ccx, cb); ctx.scale((1 + .045 * bul) * (spin ? Math.max(.03, Math.abs(spinC)) : 1), 1 + .07 * bul); ctx.translate(-ccx, -cb);
+  let sx2 = 1, sy2 = 1, lift = 0; if (B2) { const inf = ft >= .5 && ft < BT ? eOut(clamp((ft - .5) / 1.2)) : 0, rec = ft >= BT && ft < BT + .5 ? Math.exp(-(ft - BT) * 7) * Math.cos((ft - BT) * 22) : 0;
+    sx2 = 1 + .05 * inf + .03 * jolt + .06 * rec; sy2 = 1 + .08 * inf + .04 * jolt - .16 * rec; lift = jolt * (ft > 1.2 ? 3 : 1.2); }
+  ctx.translate((Math.random() - .5) * shk + joltX, (Math.random() - .5) * shk + bob - lift); ctx.translate(ccx, cb); ctx.scale((1 + .045 * bul) * sx2 * (spin ? Math.max(.03, Math.abs(spinC)) : 1), (1 + .07 * bul) * sy2); ctx.translate(-ccx, -cb);
   const sg = ctx.createRadialGradient(ccx, cb + 6, 0, ccx, cb + 6, (cr - cl) * .6); sg.addColorStop(0, 'rgba(0,0,0,.5)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.save(); ctx.scale(1, .12); ctx.beginPath(); ctx.arc(ccx, (cb + 6) / .12, (cr - cl) * .6, 0, 7); ctx.fill(); ctx.restore(); // a soft shadow on the floor
   if (shut && bu > 0) { const c = BCOL[Math.floor(t * 6) % BCOL.length], g = ctx.createRadialGradient(ccx, cb + 6, 0, ccx, cb + 6, 90); g.addColorStop(0, hexA(c, .35 * bu)); g.addColorStop(1, hexA(c, 0)); ctx.fillStyle = g; ctx.fillRect(ccx - 90, cb - 10, 180, 30); }
   ctx.fillStyle = '#3a2412'; [[cl + 3, 1], [cr - 11, -1]].forEach(([x]) => { ctx.beginPath(); ctx.moveTo(x, cb); ctx.lineTo(x + 8, cb); ctx.lineTo(x + 6.5, cb + 6); ctx.lineTo(x + 1.5, cb + 6); ctx.closePath(); ctx.fill(); });
@@ -634,6 +641,7 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
       if (ADD.sympathy && d <= 2 && u < .7) { const am = (1 - u / .7) * (d === 1 ? .85 : .5); if (am > sym) { sym = am; symC = slotCol(e.p); } slosh += Math.sin(u * 22) * .07 * (1 - u / .7); } });
     if (sym > 0) col = mixHex(col, symC, sym);
     let goldGlow = 0, dal = 1; if (gold) { col = '#ffc83a'; goldGlow = .6 + .3 * Math.sin(t * 6 + s); const dAt = 2.9 + s * .06; if (ft >= dAt) { dal = 1 - clamp((ft - dAt) / .25); once('ds' + s, () => { for (let q = 0; q < 4; q++) spawn({ x, y: ib - bh * .5, vx: (Math.random() - .5) * 30, vy: -20 - Math.random() * 30, life: .6, size: 2 + Math.random() * 2, shape: 'star', rot: Math.random(), col: '#ffe9a0' }); tone(1047 * semi(SCALE[s % 7]), 0, .004, .25, 'sine'); }); if (dal <= 0) continue; } }
+    if (B2 && ft >= 0 && ft >= popAt(s)) continue; // popped inside the shut cabinet
     let sc = 1, oy = dy, al = dal, rot = jr; if (j >= 0 && t < h) { const u = clamp((t - (h - .45)) / .45); if (u <= 0) continue; sc = lerp(1.6, 1, eIn(u)); oy = lerp(34, 0, eOut(u)); al = clamp(u * 4); lvl = slotLevel(s, firstV); } else if (lvl <= 0) continue;
     if (j >= 0 && t >= h) { const s2 = t - h; rot += .16 * Math.exp(-6 * s2) * Math.sin(s2 * 16); }
     const sq = j >= 0 && t >= h && t < h + .15 ? Math.sin((t - h) / .15 * Math.PI) * .12 : 0;
@@ -645,7 +653,11 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
   if (bu > 0) { const g = ctx.createLinearGradient(il, 0, ir, 0); BCOL.forEach((c, j) => g.addColorStop(j / (BCOL.length - 1), hexA(c, .35 * bu * (.6 + .4 * Math.sin(t * 17 + j))))); ctx.fillStyle = g; ctx.fillRect(il, it, ir - il, ib - it);
     if (!hold && Math.random() < bu * .8) { const sx = [mid, il + 1, ir - 1][Math.floor(Math.random() * 3)]; spawn({ x: sx, y: lerp(it, ib, Math.random()), vx: (Math.random() - .5) * 12, vy: -10 - Math.random() * 12, life: .8, size: 2, grow: 7, shape: 'puff', col: BCOL[Math.floor(Math.random() * BCOL.length)] }); } }
   const gl = mode === 'react' && ADD.glint && k && since < .55 && !burst && ft < 0 ? since / .55 : spin && ft >= 2.15 && ft < 2.65 ? (ft - 2.15) / .5 : -1;
-  door269(il, mid - il, clamp(oL, 0, 1.08), 1, it, ib, t, gl); door269(ir, ir - mid, clamp(oR, 0, 1.08), -1, it, ib, t, gl);
+  if (oL >= 0) door269(il, mid - il, clamp(oL, 0, 1.08), 1, it, ib, t, gl); else { ctx.fillStyle = '#c8a050'; [it + 4, ib - 6].forEach(y => { ctx.fillRect(il - 1, y, 2, 3); ctx.fillRect(ir - 1, y, 2, 3); }); }
+  if (oR >= 0) door269(ir, ir - mid, clamp(oR, 0, 1.08), -1, it, ib, t, gl);
+  if (B2 && ft >= 0 && ft < BT) { POPS.forEach((p, q) => { const u = ft - p; if (u < 0 || u > .35) return; const slots = [...Array(N).keys()].filter(s => popAt(s) === p), s0 = slots.length ? slots[0] : q % N, px = il + sw * (s0 + .5), c = BCOL[Math.floor(rnd(s0 * 5 + 2) * BCOL.length)], g = ctx.createRadialGradient(px, iy, 0, px, iy, 34); // each pop flashes its color through the glass
+      g.addColorStop(0, hexA(c, .9 * (1 - u / .35))); g.addColorStop(1, hexA(c, 0)); ctx.fillStyle = g; ctx.fillRect(il, it, ir - il, ib - it); });
+    if (ft >= 1.85) { ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = .8; const cx0 = mid - 22, cy0 = iy - 4; ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 - 6, cy0 - 7); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + 7, cy0 - 3); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 - 2, cy0 + 8); ctx.stroke(); } } // the crack in the held beat
   if (shut && bu > 0) { const c = BCOL[Math.floor(t * 9) % BCOL.length]; ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = 8; ctx.fillStyle = hexA(c, .95 * bu); [mid - .7, il - .5, ir - 1].forEach(x => ctx.fillRect(x, it, 1.4, ib - it)); ctx.restore(); } // light leaking from the seams
   }
   ctx.restore();
@@ -654,15 +666,34 @@ function drawH(top, mode, fin = 'blow') { const spin = fin === 'spin', t = S.age
       noise(0, .04, .05, 1500, 1, 'bandpass', true); tone(196, 0, .045, .3, 'sine', 150); [0, 4, 7, 12, 16].forEach((n, j) => tone(523 * semi(n), .03 + j * .03, .014, 1.1)); });
     const u = (ft - 2.2) / .5; if (u >= 0 && u < 1) { const e = eOut(u), [x, y] = arcPt(ccx, iy - 4, (ccx + ix) / 2, ct - 50, ix, iy, e); flask(x, y, 10, e * 6, '#ffc83a', '#fff4d8', 1); }
     if (ft >= 2.7) once('close', () => closeIt(ix, iy, { light: '#ffe9a0' })); }
-  if (burst) { once('boom', () => { smash(ccx, iy, { col: '#b058e0', light: '#ffe9a0' });
+  if (B2 && ft >= 0) {
+    POPS.forEach((p, q) => { if (ft >= p) once('pop' + q, () => { noise(0, .09, .03 + q * .004, 420 + q * 40, .8, 'lowpass', true); tone(95 + q * 6, 0, .02 + q * .002, .16, 'sine', 70); // a muffled pop inside, a little bigger each time
+      const side = q % 2 ? ir - 1 : il + 1; for (let j = 0; j < 3; j++) spawn({ x: [mid, side][j % 2], y: lerp(it, ib, Math.random()), vx: (Math.random() - .5) * 16, vy: -12 - Math.random() * 14, life: .8, size: 2, grow: 8, shape: 'puff', col: BCOL[(q + j) % BCOL.length] }); }); });
+    if (ft >= .5) once('fw2', () => { whum(.1, 98, .026); whum(.55, 117, .03); whum(.95, 131, .034); });
+    if (ft >= 1.85) once('crack', () => { tone(1700, 0, .006, .12, 'triangle'); noise(0, .02, .015, 3000, 2, 'bandpass', true); });
+    if (burst) { const u = ft - BT;
+      once('boom2', () => { S.flashAt = t; S.flashX = ccx; S.flashY = iy; // the payoff: a layered boom, rings, a rainbow column, glass, the doors blown off
+        [[8, 80, .7, '#ffffff'], [6, 55, .9, '#ffe9a0'], [4, 34, 1.1, '#ff9a3a']].forEach(([s0, g0, l0, c0]) => spawn({ x: ccx, y: iy, size: s0, grow: g0, shape: 'ring', life: l0, col: c0 }));
+        for (let j = 0; j < 30; j++) { const c0 = BCOL[j % BCOL.length]; spawn({ x: ccx + (Math.random() - .5) * 60, y: iy + (Math.random() - .5) * 20, vx: (Math.random() - .5) * 50, vy: -60 - Math.random() * 120, drag: 1.3, life: 1.3 + Math.random() * .7, size: 8, grow: 14 + Math.random() * 14, shape: 'puff', col: c0 }); }
+        for (let j = 0; j < 20; j++) spawn({ x: lerp(il, ir, Math.random()), y: lerp(it, ib, Math.random()), vx: (Math.random() - .5) * 280, vy: -60 - Math.random() * 160, g: 420, life: .9, size: 2 + Math.random() * 2.5, shape: 'shard', vr: (Math.random() - .5) * 26, rot: Math.random() * 6 });
+        for (let j = 0; j < 16; j++) spawn({ x: ccx + (Math.random() - .5) * 80, y: iy + (Math.random() - .5) * 30, vx: (Math.random() - .5) * 160, vy: -40 - Math.random() * 120, g: 160, life: .9, size: 2 + Math.random() * 3, shape: 'star', rot: Math.random(), col: j % 2 ? '#ffe9a0' : BCOL[j % BCOL.length] });
+        noise(0, .05, .07, 1200, 1, 'bandpass', true); tone(90, 0, .055, .4, 'sine', 48); noise(0, .5, .035, 700, .6, 'lowpass'); [0, .03, .06, .1, .15].forEach((d, j) => tone(lerp(800, 1250, rnd(j + 90)), d + .05, .008, .3, 'triangle')); });
+      [[il, mid - il, 1], [ir, ir - mid, -1]].forEach(([hx, W0, dir]) => { const dh = ib - it, out = u < 1 ? u : u < 1.1 ? 1 : u < 1.6 ? 1 - eOut((u - 1.1) / .5) : -1; if (out < 0) return; // the doors, blown off, spin away off the sides; then fly back and snap on
+        const x = hx + dir * W0 / 2 - dir * 300 * out, y = iy - 220 * out + 260 * out * out, rot = -dir * 14 * out; if (u >= 1.1) once('back' + dir, () => noise(0, .3, .02, 600, .7, 'lowpass'));
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = '#6e4220'; ctx.fillRect(-W0 / 2, -dh / 2, W0, dh); ctx.fillStyle = 'rgba(200,225,255,.2)'; ctx.fillRect(-W0 / 2 + 3, -dh / 2 + 3, W0 - 6, dh - 6); ctx.fillStyle = '#c8a050'; ctx.fillRect(dir > 0 ? W0 / 2 - 6 : -W0 / 2 + 4, -5, 2, 10); ctx.restore(); });
+      if (u >= 1.6) once('snap', () => { noise(0, .04, .035, 900, 1.5, 'bandpass', true); tone(260, 0, .015, .12, 'triangle'); });
+      const pu = u - .05; if (pu >= 0 && pu < .8) { let x, y; if (pu < .3) { const e = eOut(pu / .3); x = ccx; y = lerp(iy, top - 30, e); } else { const e = eIn((pu - .3) / .5); [x, y] = arcPt(ccx, top - 30, (ccx + ix) / 2 + 20, top - 60, ix, iy, e); } // the potion rockets up on a trail, arcs over into the recipe
+        flask(x, y, 11, pu * 14, '#e04848', '#ffe9a0', 1); if (Math.random() < .9) spawn({ x, y: y + 8, vx: (Math.random() - .5) * 10, vy: 10, drag: 1, life: .6, size: 2.5, grow: 6, shape: 'puff', col: '#d8d0e0' }); once('rocket', () => noise(0, .35, .03, 900, .7, 'lowpass')); }
+      if (u >= .85) once('close', () => { closeIt(ix, iy, { light: '#ffe9a0' }); spawn({ x: ix, y: iy, size: 6, grow: 40, shape: 'ring', life: .5, col: '#ffffff' }); noise(0, .04, .04, 1300, 1, 'bandpass', true); tone(180, 0, .035, .25, 'sine', 130); }); } }
+  if (burst && !B2) { once('boom', () => { smash(ccx, iy, { col: '#b058e0', light: '#ffe9a0' });
       for (let j = 0; j < 18; j++) spawn({ x: lerp(il, ir, Math.random()), y: lerp(it, ib, Math.random()), vx: (Math.random() - .5) * 120, vy: 10 - Math.random() * 60, drag: 1.4, life: 1.2 + Math.random() * .6, size: 7, grow: 14 + Math.random() * 10, shape: 'puff', col: BCOL[j % BCOL.length] });
       for (let j = 0; j < 14; j++) spawn({ x: lerp(il, ir, Math.random()), y: ib - 10, vx: (Math.random() - .5) * 200, vy: -40 - Math.random() * 120, g: 380, life: .7, size: 2 + Math.random() * 2, shape: 'shard', vr: (Math.random() - .5) * 24, rot: Math.random() * 6 });
       noise(0, .06, .05, 300, .8, 'lowpass', true); tone(110, 0, .04, .3, 'sine', 70); });
     const u = (ft - 2.0) / .55; if (u >= 0 && u < 1) { const e = eOut(u), [x, y] = arcPt(ccx, iy - 4, (ccx + ix) / 2, ct - 50, ix, iy, e); flask(x, y, 10, e * 6, '#e04848', '#ffe9a0', 1); }
     if (ft >= 2.55) once('close', () => closeIt(ix, iy, { light: '#ffe9a0' })); if (mode === 'each' && ft >= 3.4) once('creak', () => { tone(180, 0, .012, .5, 'triangle', 150); sndClick(); }); }
-  if (ft >= .5 && ft < 1.6) once('fw', () => { whum(.1, 98, .028); whum(.45, 117, .032); whum(.8, 131, .036); [0, .2, .38, .54, .68, .8, .9, 1.0].forEach((d, j) => noise(d, .04, .008 + j * .002, 500, 1.5, 'lowpass', true)); });
-  if (hold) once('clink', () => tone(1100, .1, .006, .3, 'triangle'));
-  flashDraw(100); drawP(); footer(cx, cb + 24); ctx.restore(); }
+  if (!B2 && ft >= .5 && ft < 1.6) once('fw', () => { whum(.1, 98, .028); whum(.45, 117, .032); whum(.8, 131, .036); [0, .2, .38, .54, .68, .8, .9, 1.0].forEach((d, j) => noise(d, .04, .008 + j * .002, 500, 1.5, 'lowpass', true)); });
+  if (hold && !B2) once('clink', () => tone(1100, .1, .006, .3, 'triangle'));
+  flashDraw(B2 ? 140 : 100); drawP(); footer(cx, cb + 24); ctx.restore(); }
 
 // ---------- 2. Refinery line ----------
 const PURE = [[0, '#6a7a2a'], [.33, '#3aa88a'], [.66, '#b8e8ff'], [1, '#ffd36a']];
@@ -766,7 +797,8 @@ const FAM = {
   H1: { name: '1. Open and close each time', draw: t => drawH(t, 'each'), desc: POL269 + 'Doors: as round 268, the door on that side opens for each new potion and clicks shut; after the burst they creak shut again.' },
   H2: { name: '2. Open until the finale', draw: t => drawH(t, 'open'), desc: POL269 + 'Doors: wide open the whole time, so the shelf is always on show; the finale slam is the first time they shut, and after the burst they stay open for the next gap.' },
   H5: { name: 'B. Revolving cabinet', draw: t => drawH(t, 'react', 'spin'), desc: 'The finale, a new story: the doors swing wide to show the full shelf and slam; the whole cabinet turns on its feet like a secret revolving bookcase, faster and faster (a whoosh each half turn, light leaking from the seams); it stops facing backward on its plain plank back (a held beat, one clunk); then it whips round to the front, the doors fling open, and every potion has turned glowing gold: a gold flash and chord, the glint runs across the doors, a gold potion flies into the recipe, and the gold potions dissolve into sparkles one by one, leaving the shelf clean.' },
-  H3: { name: 'A. Blow-out', draw: t => drawH(t, 'react'), desc: 'The finale as now: ' + POL269 + 'Doors: open the whole time, but each new potion jostles the cabinet: it bobs, and the doors swing in a little and back (the near one more), with a soft creak.' },
+  H6: { name: 'B. Heavy blow-out', draw: t => drawH(t, 'react', 'boom2'), desc: 'The blow-out, heavily improved. Build-up: the doors swing wide to show the full shelf and slam; then muffled pops go off inside, faster and faster (eight), each one a potion bursting: its color flashes through the glass, the cabinet jolts toward that side and hops, colored smoke puffs from the seams, while it swells. Held beat: swollen and silent, then a crack ticks across the glass. Payoff: a layered boom with a big flash, three rings and a shake; the doors are blown off their hinges and spin away off both sides; a rainbow column of smoke rises with glass and sparkles; the potion rockets straight up out of it on a smoke trail, arcs over and slams into the recipe. Aftermath: the doors come flying back and snap onto their hinges, open; the smoke and scorch clear to an empty shelf.' },
+  H3: { name: 'A. Blow-out (now)', draw: t => drawH(t, 'react'), desc: 'The finale as now: ' + POL269 + 'Doors: open the whole time, but each new potion jostles the cabinet: it bobs, and the doors swing in a little and back (the near one more), with a soft creak.' },
   H4: { name: '4. Doors close as it fills', draw: t => drawH(t, 'closing'), desc: POL269 + 'Doors: wide open at the start of the gap and swinging a little further shut with each point, so the closer you are to the recipe the more closed they are; the finale slams the last bit; after the burst they are wide open again.' },
   E1:{ name: '1. Potion cabinet', draw: drawE, desc: 'Rounds 111-113 revisited: one apothecary cabinet (dark wood, a brass crest, two glass doors) holds everything. Each point the door on that side swings open and a fresh potion is set in from the front onto the next spot (each its own shape and color, a wax seal), with a glint and a puff of dust; the door clicks shut. No ghost outlines: empty spots are just shelf. On long gaps each potion fills over a few points. Finale: the doors are thrown open to show the full shelf, then slammed shut; the cabinet glows from inside, bulges and rattles, colored smoke leaks from the seams; a held beat (one clink); then it blows: the doors burst open, colored smoke and glass pour out, and the finished potion arcs out into the recipe; the scorch marks fade and the doors creak shut on a clean, empty shelf.' },
   E2: { name: '2. Refinery line', draw: drawF, desc: 'Refining: four stations stand on a glass pipe along the bar: a mortar, a still, a filter and a crucible at the end. Each point the batch moves on along the pipe and the nearest station works (the pestle grinds, the still bubbles, the filter drips, the crucible glows); dark impurities drip out under the front and sparkles rise. The batch gets purer as it goes, murky green to teal to clear to gold, so the pipe reads its whole history. Finale: golden pulses race along the line faster and faster while the crucible heats white; a held beat; the crucible flares in a column of gold light and the elixir rises out of it into the recipe; the line drains clean.' },
@@ -787,7 +819,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000) * SPEED; las
   if (S) { S.age += dt; FAM[fam].draw(Math.max(24, H * .16)); stepP(dt); if (S.age > S.dur + .5 && document.getElementById('loop').checked) play(); }
   requestAnimationFrame(frame); }
 const fEl = document.getElementById('fams'), pEl = document.getElementById('pots');
-['H3', 'H5'].filter(k => FAM[k]).forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
+['H3', 'H6'].filter(k => FAM[k]).forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
 Object.keys(POT).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.p = k; b.onclick = () => { potName = k; sync(); play(); }; pEl.appendChild(b); });
 function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === fam)); document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === potName));
   document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === moment)); document.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', +b.dataset.g === GAP));
@@ -795,7 +827,7 @@ function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = b.dataset.m; sync(); play(); });
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
-addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '12'.indexOf(e.key); if (i >= 0) { fam = ['H3', 'H5'][i]; sync(); play(); } });
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '12'.indexOf(e.key); if (i >= 0) { fam = ['H3', 'H6'][i]; sync(); play(); } });
 const aEl = document.getElementById('adds'); Object.keys(ADDNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + ADDNAME[k]; l.querySelector('input').onchange = e => { ADD[k] = e.target.checked; play(); }; aEl.appendChild(l); });
 sync(); play(); requestAnimationFrame(frame);
 </script>
