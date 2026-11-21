@@ -810,3 +810,7 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   **Color sympathy** (neighbors within two slosh and flash the new potion's color), **Glass glint** (a glint sweeps across the
   shelf's glass: the doors stand open edge-on, so it crosses the potions instead of the doors), **Living potions** (slow bubbles
   rise in every potion). Panel shows only the locked cabinet. Checked: no errors at every moment and gap; stills of a placement.
+- **Round 270 feedback:** Ripple hop kept ("for sure"). Living potions "you can't really see" (cause: the bubbles were drawn under
+  the liquid): now drawn over it, bigger and brighter, popping at the surface with a little arc, plus a shimmering surface line.
+  Glass glint "plays as if the doors were closed": now it sweeps across each open door's glass. Clink jitter and Color sympathy:
+  no word yet (still on).
