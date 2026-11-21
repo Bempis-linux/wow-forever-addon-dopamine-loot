@@ -34,7 +34,7 @@ canvas { position: absolute; inset: 0; }
 <body>
 <div id="panel">
 <h1>Alchemy (revisit)</h1>
-<small>Round 265: two new directions to compare. The locked bench of bottles (round 117) stays in skillup-p2.html.</small>
+<small>Round 266: the test dummy hit by the cauldron's bubbles, four finales (keys 1-4); round 265's two options below for reference (5-6). The locked bench of bottles (round 117) stays in skillup-p2.html.</small>
 <h2>Option</h2><div class="seg" id="fams"></div>
 <h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
 <h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
@@ -108,14 +108,14 @@ function potFx(x, y, n, spread = 8) { const p = POT[potName];
 
 // ---------- timeline ----------
 const NEXT = { lv: 125, name: 'Strong Troll’s Blood Potion', emo: '\u{1F9EA}' };
-let GAP = 15, moment = 'up', fam = 'A', SPEED = 1, S = null;
+let GAP = 15, moment = 'up', fam = 'C1', SPEED = 1, S = null;
 function build() { const hi = NEXT.lv, lo = hi - GAP; let v0, n;
   if (moment === 'up') { n = 1; v0 = lo + Math.max(0, Math.round(GAP * .5) - 1); }
   else if (moment === 'five') { n = 5; v0 = GAP <= 5 ? lo : lo + Math.round(GAP * .3); }
   else { n = Math.min(3, GAP); v0 = hi - n; }
   const gapT = moment === 'five' ? 1.15 : 1.25, hits = []; for (let i = 0; i < n; i++) hits.push(1.1 + i * gapT);
   const last = hits[n - 1], reaches = v0 + n >= hi, fullAt = reaches ? last + .5 : undefined;
-  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (fam === 'A' ? 5.6 : 5) : last + 1.7, fired: {}, stains: [], shards: [], numT: -9 }; }
+  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (fam[0] === 'C' ? FIN266[fam[1]].dur : fam === 'A' ? 5.6 : 5) : last + 1.7, fired: {}, stains: [], shards: [], numT: -9 }; }
 function play() { S = build(); P = []; document.getElementById('note').textContent = FAM[fam].name + ', ' + GAP + '-point gap, ' + potName + '.'; }
 function once(k, fn) { if (!S.fired[k]) { S.fired[k] = true; fn(); } }
 const landed = () => S.hits.filter(h => S.age >= h).length;
@@ -308,9 +308,118 @@ function drawB(top) { const pot = POT[potName], t = S.age, cx = W / 2, x0 = cx -
   }
   drawP(); footer(cx, by + 30); ctx.restore(); }
 
+// ================= round 266: the cauldron fires bubbles at the dummy; four finales =================
+function frogDraw(x, y, s, sx = 1, sy = 1, cr = 0, rot = 0) { if (cr > 0) { ctx.fillStyle = 'rgba(230,250,200,.85)'; ctx.beginPath(); ctx.arc(x, y + s * .25, s * .25 * cr, 0, 7); ctx.fill(); } emo('\u{1F438}', x, y, s, rot, sx, sy); }
+function sndPopHit(i) { noise(0, .03, .04, 1400, 1.2, 'bandpass', true); tone(560, 0, .02, .09, 'sine', 300); noise(.01, .09, .045, 480, .8, 'lowpass', true); noise(.03, .16, .016, 900, .7, 'lowpass'); ping(S.v0 + i - S.lo, .09, .026); }
+function smash(x, y, pot) { S.flashAt = S.age; S.flashX = x; S.flashY = y;
+  spawn({ x, y, size: 6, grow: 60, shape: 'ring', life: .6, col: '#ffffff' }); spawn({ x, y, size: 5, grow: 40, shape: 'ring', life: .8, col: pot.light });
+  for (let j = 0; j < 26; j++) { const an = Math.random() * 6.283, sp = 60 + Math.random() * 160; spawn({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 50, g: 320, life: .8 + Math.random() * .4, size: 1.3 + Math.random() * 1.8, col: j % 3 ? pot.col : pot.light }); }
+  for (let j = 0; j < 10; j++) spawn({ x: x + (Math.random() - .5) * 36, y: y + (Math.random() - .5) * 36, vx: (Math.random() - .5) * 40, vy: -10 - Math.random() * 30, g: 40, life: .9, size: 2 + Math.random() * 3, shape: 'bub', col: pot.light });
+  for (let j = 0; j < 12; j++) spawn({ x: x + (Math.random() - .5) * 18, y: y + (Math.random() - .5) * 16, vx: (Math.random() - .5) * 40, vy: -8 - Math.random() * 16, drag: 1.5, life: 1 + Math.random() * .5, size: 6, grow: 10 + Math.random() * 8, shape: 'puff', col: j % 3 ? pot.col : '#e8e0f0' });
+  for (let j = 0; j < 8; j++) spawn({ x: x + (Math.random() - .5) * 40, y: y + (Math.random() - .5) * 40, life: .6, size: 3 + Math.random() * 3, shape: 'star', rot: Math.random(), col: '#ffe9a0' });
+  noise(0, .04, .07, 1500, 1, 'bandpass', true); tone(210, 0, .05, .22, 'sine', 100); noise(0, .3, .025, 1000, .7, 'lowpass');
+  for (let j = 0; j < 5; j++) tone(900 + rnd(j + 60) * 400, .12 + j * .08, .008, .06, 'sine', 1300); }
+function croak(j) { tone(150 + j * 20, 0, .016, .1, 'sawtooth', 190 + j * 20); tone(150 + j * 20, .06, .014, .09, 'sawtooth', 175 + j * 20); noise(0, .14, .02, 400, 2, 'bandpass'); }
+function closeIt(ix, iy, pot) { S.closeAt = S.age; spawn({ x: ix, y: iy, size: 8, grow: 26, shape: 'ring', life: .6, col: '#ffd36a' });
+  for (let j = 0; j < 12; j++) spawn({ x: ix, y: iy, vx: (Math.random() - .5) * 90, vy: -40 - Math.random() * 60, g: 120, life: .8, size: 2.5, shape: 'star', rot: Math.random(), col: j % 2 ? '#ffd36a' : pot.light });
+  tone(784, 0, .02, .3, 'triangle'); tone(659, .06, .035, .6); tone(988, .16, .03, .8); }
+// the finale clock for each story: when the frog closes the recipe and when the bar resets (a new dummy drops in)
+const FIN266 = { 1: { close: 4.4, sink: 4.6, drop: 5.0, dur: 6.0 }, 2: { close: 4.15, sink: 4.7, drop: 5.1, dur: 6.1 }, 3: { close: 4.15, sink: 4.4, drop: 4.8, dur: 5.8 }, 4: { close: 3.4, sink: 3.8, drop: 4.3, dur: 5.3 } };
+const SHOTS266 = (() => { const r = [], gaps = [.3, .24, .19, .15, .12, .1, .09]; let t = .05; gaps.forEach(g => { r.push(t); t += g; }); return r; })(); // the barrage: launches, faster and faster
+function drawC(top, kind) { const pot = POT[potName], t = S.age, cx = W / 2, x0 = cx - 112, x1 = cx + 104, gy = top + 66, rim = gy - 27, ccx = x0 - 26, ix = cx + 140, iy = gy - 14, FN = FIN266[kind];
+  const a = clamp(t / .2) * clamp((S.dur - t) / .4); ctx.save(); ctx.globalAlpha = a;
+  const k = landed(), v = S.v0 + k, since = k ? t - S.hits[k - 1] : 9, F = S.fullAt, ft = F !== undefined ? t - F : -1;
+  const dxAt = vv => x0 + 10 + (x1 - x0 - 10) * fOf(vv); let dx = k && since < .45 ? lerp(dxAt(v - 1), dxAt(v), eOut(clamp(since / .38))) : dxAt(v);
+  let shake = 0; if (S.flashAt !== undefined) shake = clamp(1 - (t - S.flashAt) / .3) * 2.2; ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  header(cx, top + 12, v);
+  ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ccx - 22, gy + 2.5); ctx.lineTo(ix - 16, gy + 2.5); ctx.stroke(); ctx.fillStyle = 'rgba(80,60,40,.28)'; ctx.fillRect(ccx - 22, gy + 3, ix - 2 - ccx + 22 - 14, 3);
+  // build-up shared by all four: the fire flares, the pot shakes and hops, the dummy shivers; a held beat at 1.3-1.6
+  const bu = ft >= 0 ? (ft < 1.3 ? eIn(ft / 1.3) : ft < 1.6 ? 1 : clamp(1 - (ft - 1.6) / 1.2)) : 0, hold = ft >= 1.3 && ft < 1.6;
+  const shakeC = hold ? 0 : Math.sin(t * 55) * 1.8 * bu, liftC = hold ? 0 : Math.abs(Math.sin(t * (6 + bu * 10))) * 2.5 * bu;
+  if (ft >= 0) once('fw', () => { whum(.1, 98, .03); whum(.5, 117, .034); whum(.85, 131, .04); if (kind !== 4) for (let j = 0; j < 9; j++) tone(260 + j * 25, .1 + j * .13, .01 + j * .002, .08, 'sine', 500 + j * 40); });
+  // what the finale does to the scene
+  let giant = null, suckX = -1e9, dpos = null, dGone = false, wave = null, frog = null;
+  if (ft >= 0 && (kind === 1 || kind === 2)) { const reach = kind === 1 ? .7 : .5, carry = kind === 1 ? .7 : .9, t1 = 1.6 + reach, t2 = t1 + carry;
+    if (ft < 1.3) { const r = lerp(2, 24, eOut(ft / 1.3)); giant = { x: ccx, y: rim - 2 - r * .9, r }; }
+    else if (ft < 1.6) { giant = { x: ccx, y: rim - 23.6, r: 24 + Math.sin((ft - 1.3) * 30) * .4 }; once('glint', () => spawn({ x: ccx - 8, y: rim - 36, size: 6, shape: 'star', life: .35, col: '#ffffff' })); }
+    else if (ft < t1) { const u = (ft - 1.6) / reach, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; giant = { x: lerp(ccx, dx, e), y: lerp(rim - 23.6, gy - 22, e) - Math.sin(u * Math.PI) * 12, r: lerp(24, 28, u) }; suckX = giant.x;
+      if (Math.random() < .6) { const sx = giant.x - 4 - Math.random() * 10; spawn({ x: sx, y: gy - 4, vx: (giant.x - sx) * 3, vy: (giant.y - gy) * 3, life: .3, size: 1.5 + Math.random() * 1.5, shape: 'bub', col: pot.light }); } }
+    else if (ft < t2) { once('gulp', () => { tone(320, 0, .03, .14, 'sine', 160); noise(0, .12, .02, 600, .8, 'lowpass'); spawn({ x: dx, y: gy - 22, size: 20, grow: 14, shape: 'ring', life: .4, col: pot.light }); });
+      const u = (ft - t1) / carry, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, ty = kind === 1 ? iy - 38 : top - 14;
+      giant = { x: lerp(dx, ix, e), y: lerp(gy - 22, ty, e) - (kind === 1 ? Math.sin(u * Math.PI) * 14 : 0), r: 28 }; dpos = { x: giant.x, y: giant.y + 2, rot: Math.sin(t * 3) * .35 + (kind === 2 ? u * .8 : 0), sc: .62 }; suckX = 1e9; }
+    else { dGone = true; suckX = 1e9; const px = ix, py = kind === 1 ? iy - 38 : top - 14; once('pop', () => smash(px, py, pot));
+      if (kind === 1) { // the frog drops out, sits, croaks twice, hops into the recipe
+        const f0 = t2, lx = ix - 26, ly = gy - 8; if (ft < f0 + .3) { const u = eIn((ft - f0) / .3); frog = { x: lerp(px, lx, u), y: lerp(py, ly, u), s: 18, rot: (1 - u) * 1.2 }; if (u > .97) once('land', () => noise(0, .05, .03, 600, 1, 'lowpass', true)); }
+        else if (ft < 4.0) { const cr = [3.5, 3.75].map(c => clamp(1 - Math.abs(ft - c) / .1)).reduce((p, q) => Math.max(p, q), 0); frog = { x: lx, y: ly, s: 20, cr, sy: ft > 3.85 ? 1 - .25 * (ft - 3.85) / .15 : 1 }; }
+        else if (ft < FN.close) { const u = (ft - 4.0) / .4; frog = { x: lerp(lx, ix, u), y: lerp(ly, iy, u) - Math.sin(u * Math.PI) * 26, s: lerp(20, 13, u), sy: 1 + .2 * Math.sin(u * Math.PI) }; }
+        [3.44, 3.69].forEach((c, j) => { if (ft >= c) once('cr' + j, () => croak(j)); }); }
+      else { // the frog parachutes down onto the recipe under a little canopy of potion cloth
+        const f0 = t2, land = 4.1; if (ft < land) { const u = (ft - f0) / (land - f0); frog = { x: ix + Math.sin(u * 7) * 9 * (1 - u), y: lerp(py + 6, iy - 4, u), s: 16, rot: Math.sin(u * 7 + .6) * .25 * (1 - u), chute: 1 }; if (ft > f0 + .35) once('cr0', () => croak(0)); }
+        else if (ft < FN.close + .05) { frog = { x: ix, y: iy - 4, s: 16, sy: .8, chute: clamp(1 - (ft - land) / .4) }; }
+        if (ft >= land && ft < land + .7) { const u = (ft - land) / .7; ctx.save(); ctx.globalAlpha *= 1 - u; ctx.fillStyle = pot.light; ctx.beginPath(); ctx.ellipse(ix + u * 30, iy - 26 - u * 20, 12, 6, u * .8, Math.PI, 0); ctx.fill(); ctx.restore(); } } } }
+  if (ft >= 0 && kind === 3) { // the pot boils up a heap of foam; it spills as one rolling wave that sweeps the dummy into the recipe
+    if (ft < 1.6) { const hh = 16 * eIn(clamp(ft / 1.3)); wave = { heap: hh }; }
+    else if (ft < 2.4) { const u = (ft - 1.6) / .8, e = u * u; wave = { from: ccx, to: lerp(ccx + 14, dx - 2, e), h: 22 }; suckX = wave.to; once('roll', () => noise(0, .9, .03, 600, .7, 'lowpass')); }
+    else if (ft < 2.9) { const u = (ft - 2.4) / .5, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; wave = { from: ccx, to: lerp(dx - 2, ix - 8, e), h: 22 }; suckX = 1e9; dpos = { x: wave.to - 4, y: gy - 30, rot: u * Math.PI * 1.6, sc: .85 }; }
+    else { dGone = true; suckX = 1e9; const sk = clamp((ft - 2.9) / 1.1); wave = { from: ccx, to: ix - 8, h: 22 * (1 - eOut(sk)), fade: sk }; once('crash', () => { smash(ix - 8, iy - 10, pot); for (let j = 0; j < 14; j++) spawn({ x: ix - 8 + (Math.random() - .5) * 16, y: iy, vx: (Math.random() - .5) * 60, vy: -120 - Math.random() * 100, g: 380, life: .9, size: 1.6 + Math.random() * 1.5, col: j % 2 ? pot.col : pot.light }); });
+      if (Math.random() < .4 * (1 - sk)) spawn({ x: lerp(ccx, ix - 8, Math.random()), y: gy - Math.random() * 10 * (1 - sk), size: 2, grow: 4, shape: 'ring', life: .25, col: pot.light });
+      const lx = ix - 20, ly = gy - 24 + 16 * clamp((ft - 3.2) / .5); if (ft >= 3.05 && ft < 3.8) { const ap = eBack(clamp((ft - 3.05) / .3)), cr = [3.35, 3.6].map(c => clamp(1 - Math.abs(ft - c) / .1)).reduce((p, q) => Math.max(p, q), 0); frog = { x: lx, y: ly, s: 20 * ap, cr }; }
+      else if (ft >= 3.8 && ft < FN.close) { const u = (ft - 3.8) / .35; frog = { x: lerp(lx, ix, u), y: lerp(ly, iy, u) - Math.sin(u * Math.PI) * 24, s: lerp(20, 13, u) }; }
+      [3.29, 3.54].forEach((c, j) => { if (ft >= c) once('cr' + j, () => croak(j)); }); } }
+  if (ft >= 0 && kind === 4) { // the barrage: faster and faster shots, then a huge one
+    SHOTS266.forEach((s0, j) => { const u = (ft - s0) / .28; if (u >= 0 && u < 1) { const sx = ccx, sy = rim - 8, tx = dx - 2, ty = gy - 22, qx = (sx + tx) / 2, qy = gy - 50; const x = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * qx + u * u * tx, y = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * qy + u * u * ty; bubble(x, y, 5, pot, t); once('sb' + j, () => tone(260 + j * 30, 0, .025, .1, 'sine', 500 + j * 50)); }
+      if (u >= 1) once('sh' + j, () => { S.jolts = (S.jolts || []).concat(S.age); spawn({ x: dx - 2, y: gy - 22, size: 3, grow: 10, shape: 'ring', life: .3, col: pot.light }); for (let q = 0; q < 5; q++) spawn({ x: dx - 2, y: gy - 22, vx: (Math.random() - .7) * 90, vy: -30 - Math.random() * 60, g: 400, life: .45, size: 1.3, col: pot.col });
+        S.stains.push({ ox: (Math.random() - .5) * 9, oy: -18 + (Math.random() - .5) * 12, r: 2.5 + Math.random() * 2, col: pot.col, t: S.age }); if (S.stains.length > 10) S.stains.shift(); noise(0, .03, .025, 1300, 1.2, 'bandpass', true); ping(SHOTS266.length > j ? j : 0, .02, .012); }); });
+    if (ft >= 1.0 && ft < 1.6) { const r = ft < 1.3 ? lerp(2, 20, eOut((ft - 1.0) / .3)) : 20 + Math.sin((ft - 1.3) * 30) * .4; giant = { x: ccx, y: rim - 2 - r * .9, r }; if (hold) once('glint', () => spawn({ x: ccx - 7, y: rim - 32, size: 6, shape: 'star', life: .35, col: '#ffffff' })); }
+    else if (ft >= 1.6 && ft < 1.85) { const u = eIn((ft - 1.6) / .25); giant = { x: lerp(ccx, dx - 2, u), y: lerp(rim - 20, gy - 22, u) - Math.sin(u * Math.PI) * 18, r: 20 }; }
+    else if (ft >= 1.85) { dGone = true; once('pop', () => smash(dx - 2, gy - 22, pot));
+      const lx = dx, ly = gy - 8; if (ft >= 2.05 && ft < 3.0) { const ap = eBack(clamp((ft - 2.05) / .3)), cr = [2.4, 2.65].map(c => clamp(1 - Math.abs(ft - c) / .1)).reduce((p, q) => Math.max(p, q), 0); frog = { x: lx, y: ly, s: 20 * ap, cr, sy: ft > 2.85 ? 1 - .25 * (ft - 2.85) / .15 : 1 }; }
+      else if (ft >= 3.0 && ft < FN.close) { const u = (ft - 3.0) / .4; frog = { x: lerp(lx, ix, u), y: lerp(ly, iy, u) - Math.sin(u * Math.PI) * 30, s: lerp(20, 13, u), sy: 1 + .2 * Math.sin(u * Math.PI) }; }
+      [2.34, 2.59].forEach((c, j) => { if (ft >= c) once('cr' + j, () => croak(j)); }); } }
+  if (ft >= FN.close) once('close', () => closeIt(ix, iy, pot));
+  const sink = ft >= FN.sink ? clamp((ft - FN.sink) / .6) : 0;
+  // the froth: settles on the ground behind the dummy as it is pushed along; swallowed by the giant bubble or the wave
+  const fr = froth(x1 - x0); ctx.save(); ctx.globalAlpha *= 1 - sink;
+  for (const b of fr) { const bx = x0 + b.x, edge = (dpos || dGone ? dxAt(v) : dx) - 6; if (bx > edge || bx < suckX) continue; const sc = eBack(clamp((edge - bx) / 7)); if (sc <= 0) continue;
+    const r = b.r * .85 * sc * (1 + .06 * Math.sin(t * 3 * (1 + bu) + b.ph)), y = gy - r - .5 - (rnd(b.ph * 9) * 3) + Math.sin(t * 2 + b.ph) * .4;
+    ctx.fillStyle = hexA(pot.col, .32); ctx.strokeStyle = hexA(pot.light, .8); ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(bx, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(bx - r * .35, y - r * .38, r * .2, 0, 7); ctx.fill(); }
+  ctx.restore();
+  // the wave (Overflow): a rolling mound of foam, tallest at its front
+  if (wave && wave.to !== undefined && wave.h > .5) { ctx.save(); ctx.globalAlpha *= 1 - (wave.fade || 0) * .6; for (let x = wave.from + 4, i = 0; x < wave.to; x += 4.5, i++) { const q = clamp((x - wave.from) / Math.max(1, wave.to - wave.from)), hh = wave.h * (.25 + .75 * q * q);
+      for (let yy = 0; yy < hh; yy += 5) { const r = 2.6 + rnd(i * 7 + yy) * 2.6, bx = x + (rnd(i + yy * 3) - .5) * 3, by = gy - 2 - yy - r * .5 + Math.sin(t * 5 + i + yy) * .8; ctx.fillStyle = hexA(pot.col, .38); ctx.strokeStyle = hexA(pot.light, .85); ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.fill(); ctx.stroke(); } }
+    ctx.restore(); if (!wave.fade && Math.random() < .5) spawn({ x: wave.to, y: gy - wave.h, vx: 20 + Math.random() * 30, vy: -30 - Math.random() * 30, g: 200, life: .4, size: 1.5, shape: 'bub', col: pot.light }); }
+  recipeIcon(ix, iy, 24);
+  cauldron(ccx, rim, shakeC, liftC, 1 + bu * 1.1, pot, t, bu + (k && since < .3 ? .5 : 0));
+  if (wave && wave.heap > .3) { for (let j = 0; j < 9; j++) { const an = Math.PI + (j / 8) * Math.PI, r = 3 + rnd(j) * 2.5, hx = ccx + Math.cos(an) * 14 * (.6 + .4 * wave.heap / 16) + shakeC, hy = rim - 1 - liftC + Math.sin(an) * wave.heap * .9 + (hold ? 0 : Math.sin(t * 9 + j) * .8);
+      ctx.fillStyle = hexA(pot.col, .4); ctx.strokeStyle = hexA(pot.light, .85); ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(hx, hy, r, 0, 7); ctx.fill(); ctx.stroke(); } }
+  // the dummy: knocked back by each bubble; shivers in the build-up; jolts in the barrage; carried in the bubble or on the wave
+  if (!dGone && !dpos) { let tilt = 0; if (k && since < 1.4) tilt = .55 * Math.exp(-4.2 * since) * Math.sin(since * 15);
+    (S.jolts || []).forEach(j0 => { const s = t - j0; if (s >= 0 && s < .6) tilt += .3 * Math.exp(-6 * s) * Math.sin(s * 18); });
+    const shiv = ft >= 0 && ft < 1.6 && !hold ? Math.sin(t * 70) * 1.4 * bu : 0; dummy(dx, gy, tilt, shiv); }
+  if (dpos) { ctx.save(); ctx.translate(dpos.x, dpos.y); ctx.rotate(dpos.rot); ctx.scale(dpos.sc, dpos.sc); dummy(0, 20, 0, 0); ctx.restore(); }
+  if (ft >= FN.drop) { const u = clamp((ft - FN.drop) / .45); S.stains.length = 0; dummy(x0 + 10, gy, 0, 0, clamp(u * 3), (1 - eBack(u)) * 40); once('drop', () => noise(.3, .06, .03, 500, 1, 'lowpass', true)); }
+  if (giant) bubble(giant.x, giant.y, giant.r, pot, t, 0, clamp(ft / 2));
+  // each point: a bubble swells out of the brew, lifts off, arcs over and pops on the dummy
+  S.hits.forEach((h, i) => { const e0 = h - .95, u = t - e0, tx = dxAt(S.v0 + i) - 2, ty = gy - 22;
+    if (u >= 0 && u < .42) { const g = eOut(u / .42); bubble(ccx + Math.sin(u * 9) * 1.2, rim - 2 - 6 * g, 1.5 + 5.5 * g, pot, t, 0); if (u > .25) once('bl' + i, () => sndBloop(i)); }
+    else if (u >= .42 && u < .95) { const e = (u - .42) / .53, sx = ccx, sy = rim - 9, qx = (sx + tx) / 2, qy = gy - 56, q = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
+      bubble((1 - q) * (1 - q) * sx + 2 * (1 - q) * q * qx + q * q * tx, (1 - q) * (1 - q) * sy + 2 * (1 - q) * q * qy + q * q * ty, 7, pot, t, 0); }
+    if (t >= h) once('h' + i, () => { sndPopHit(i); spawn({ x: tx, y: ty, size: 4, grow: 14, shape: 'ring', life: .4, col: pot.light });
+      for (let j = 0; j < 12; j++) spawn({ x: tx, y: ty, vx: (Math.random() - .7) * 120, vy: -30 - Math.random() * 90, g: 420, life: .6, size: 1.2 + Math.random() * 1.2, col: j % 3 ? pot.col : pot.light });
+      for (let j = 0; j < 5; j++) spawn({ x: tx, y: ty, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 40, g: 120, life: .5, size: 1 + Math.random() * 1.6, shape: 'bub', col: pot.light }); potFx(tx + 4, ty, 4);
+      S.stains.push({ ox: (Math.random() - .5) * 8, oy: -18 + (Math.random() - .5) * 10, r: 3 + Math.random() * 2.5, col: pot.col, t }); if (S.stains.length > 7) S.stains.shift(); if (potName === 'Frost') S.frostT = t; }); });
+  if (frog && frog.s > 0) { if (frog.chute) { ctx.save(); ctx.globalAlpha *= frog.chute; ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(frog.x - 6, frog.y - 4); ctx.lineTo(frog.x - 12, frog.y - 20); ctx.moveTo(frog.x + 6, frog.y - 4); ctx.lineTo(frog.x + 12, frog.y - 20); ctx.stroke(); ctx.fillStyle = pot.light; ctx.beginPath(); ctx.ellipse(frog.x, frog.y - 20, 13, 7, 0, Math.PI, 0); ctx.fill(); ctx.restore(); }
+    frogDraw(frog.x, frog.y, frog.s, 1, frog.sy || 1, frog.cr || 0, frog.rot || 0); }
+  if (S.flashAt !== undefined) { const fl = clamp(1 - (t - S.flashAt) / .25); if (fl > 0) { const g = ctx.createRadialGradient(S.flashX, S.flashY, 0, S.flashX, S.flashY, 85); g.addColorStop(0, `rgba(255,255,255,${.85 * fl})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(S.flashX - 85, S.flashY - 85, 170, 170); } }
+  drawP(); footer(cx, gy + 22); ctx.restore(); }
+const BASE266 = 'The cauldron fires the bubbles: it bubbles over a fire at the start of the bar; each point a bubble swells out of the brew, arcs over and pops on the dummy, knocking it a step toward the recipe; the froth settles on the ground behind it as the fill. ';
 const FAM = {
-  A: { name: 'A. Test dummy', draw: drawA, desc: 'A training dummy on a post stands at the front of the bar. Each point a flask is thrown in from beyond the left edge, spins, and smashes on it: glass and potion fly, the dummy is knocked back a step toward the recipe (it tilts away and wobbles), and the splashed potion it leaves on the ground is the fill, alive with the potion’s effect (flames, frost glints, sprouts, shadow wisps). Finale: a big glowing flask lobs in slowly while the dummy shivers, hangs for a beat, then smashes: a flash, rings, a puff of smoke, and out of it a frog, which croaks twice and hops into the recipe. The trail sinks away and a fresh dummy drops in at the start. Sound: a soft sack thud with a gentle glass tinkle, a splash, a warm ping a step higher each point.' },
-  B: { name: 'B. Cauldron bubbles', draw: drawB, desc: 'A small iron cauldron bubbles over a fire at the start of the bar. Each point a bubble of brew swells out of it, lifts off, drifts over in an arc and settles into the front of the froth, which is the fill: a band of jiggling potion bubbles. Finale: the fire flares, the pot shakes and hops on its legs while one giant bubble swells out of it; it hangs for a beat, then drifts along the bar swallowing all the froth, and pops over the recipe: a flash, rings, a spray of droplets, and a potion drops out of it into the recipe. The bar ends empty, ready for the next gap. Sound: a rising bubble bloop, a soft plop, a warm ping a step higher each point.' },
+  C1: { name: '1. Swallowed', draw: t => drawC(t, 1), desc: BASE266 + 'Finale: the pot shakes and hops while a giant bubble swells out of it and the dummy shivers; a held beat; the bubble drifts along swallowing the froth, then gulps the dummy whole and carries it, wobbling inside, to the recipe, where it pops: a flash, rings, a spray; the frog drops out, croaks twice and hops into the recipe.' },
+  C2: { name: '2. Bubble lift', draw: t => drawC(t, 2), desc: BASE266 + 'Finale: the same giant bubble catches the dummy and floats it high above the bar, turning slowly; it pops up there in a flash, and the frog parachutes down onto the recipe under a little canopy of potion cloth (it croaks on the way down).' },
+  C3: { name: '3. Overflow', draw: t => drawC(t, 3), desc: BASE266 + 'Finale: the pot boils up a heap of foam over its rim (no giant bubble); a held beat; it spills as one rolling wave of froth along the ground, swallowing the froth bar, picks the dummy up on its crest, tumbling, and crashes into the recipe: a flash and a splash upward; the frog sits on the sinking foam, croaks twice and hops in.' },
+  C4: { name: '4. Barrage', draw: t => drawC(t, 4), desc: BASE266 + 'Finale: the pot fires bubbles at the dummy faster and faster (seven shots, each a small pop and a jolt, the dummy soaked in the potion), then swells one huge bubble; a held beat; the huge bubble slams into the dummy: a flash, rings, smoke, and the dummy is a frog, which croaks twice and hops into the recipe.' },
+  A: { name: 'Ref: test dummy (265 A)', draw: drawA, desc: 'A training dummy on a post stands at the front of the bar. Each point a flask is thrown in from beyond the left edge, spins, and smashes on it: glass and potion fly, the dummy is knocked back a step toward the recipe (it tilts away and wobbles), and the splashed potion it leaves on the ground is the fill, alive with the potion’s effect (flames, frost glints, sprouts, shadow wisps). Finale: a big glowing flask lobs in slowly while the dummy shivers, hangs for a beat, then smashes: a flash, rings, a puff of smoke, and out of it a frog, which croaks twice and hops into the recipe. The trail sinks away and a fresh dummy drops in at the start. Sound: a soft sack thud with a gentle glass tinkle, a splash, a warm ping a step higher each point.' },
+  B: { name: 'Ref: cauldron bubbles (265 B)', draw: drawB, desc: 'A small iron cauldron bubbles over a fire at the start of the bar. Each point a bubble of brew swells out of it, lifts off, drifts over in an arc and settles into the front of the froth, which is the fill: a band of jiggling potion bubbles. Finale: the fire flares, the pot shakes and hops on its legs while one giant bubble swells out of it; it hangs for a beat, then drifts along the bar swallowing all the froth, and pops over the recipe: a flash, rings, a spray of droplets, and a potion drops out of it into the recipe. The bar ends empty, ready for the next gap. Sound: a rising bubble bloop, a soft plop, a warm ping a step higher each point.' },
 };
 
 // ---------- loop and panel ----------
@@ -327,7 +436,7 @@ function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = b.dataset.m; sync(); play(); });
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
-addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '12'.indexOf(e.key); if (i >= 0) { fam = 'AB'[i]; sync(); play(); } });
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '123456'.indexOf(e.key); if (i >= 0) { fam = ['C1', 'C2', 'C3', 'C4', 'A', 'B'][i]; sync(); play(); } });
 sync(); play(); requestAnimationFrame(frame);
 </script>
 </body>

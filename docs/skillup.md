@@ -769,3 +769,12 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   shakes and hops while a giant bubble swells, held beat, it drifts along swallowing the froth and pops over the recipe; a potion
   drops in). Potion row Fire/Frost/Nature/Shadow (rotates after a finale). Sound: foley + a warm ping per point, whums + one
   layered impact in the finale (not level-matched yet). Waiting on the user's pick.
+- **Round 266:** the user: "surprised how well made these are"; likes B's bubble animations but A's dummy idea better: combine.
+  Built (keys 1-4, `drawC(top, kind)`, `FIN266`): the cauldron at the start fires a bubble per point that pops on the dummy and
+  knocks it a step toward the recipe; the froth settles behind it as the fill. Four finales: **1. Swallowed** (a giant bubble
+  swallows the froth and the dummy, pops over the recipe, the frog drops out, croaks, hops in), **2. Bubble lift** (the bubble
+  floats the dummy high, pops, the frog parachutes onto the recipe), **3. Overflow** (a heap of foam spills as a rolling wave that
+  carries the dummy into the recipe and crashes), **4. Barrage** (seven faster and faster shots, then a huge bubble; the dummy
+  becomes the frog). 265 A/B kept as references (keys 5-6). Checked: all four run without errors at every moment and gap;
+  stills of 1 only (the user was using the pane). Checking tip: never leave the pane on a tab with `requestAnimationFrame`
+  stubbed out; the user saw "animations aren't playing". Close it and reopen.
