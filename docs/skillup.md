@@ -906,3 +906,8 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   higher per point (five in a row = five steps straight up), and D1's blips glided up an octave. Now the gain notes follow an
   arpeggio up and back down over a major chord (`ARP` 0, 4, 7, 12, 7, 4, repeating), and D1's glides are short (x1.25 / x1.7).
   Lesson (sound): a repeated reward note should move in a phrase that turns around (an arpeggio), not climb steadily.
+- **Round 283:** "it still sounds like it's going up and up" (five in a row landed on the rising half of the round 282 pattern).
+  Now each gain is **itself a quick three-note arpeggio at the same height every point**, alternating two chords (the home chord
+  0-4-7, then its relative minor -3-0-4), so nothing climbs across points: D1 bubble blips, D2 glass toks, D3 low marimba, D4 drips
+  (the round 281 versions kept in the code as D1old-D4old). Lesson: "arpeggio-like" meant a broken chord inside each sound, not a
+  melody across points.
