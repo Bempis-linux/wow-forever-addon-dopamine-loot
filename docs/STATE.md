@@ -10,7 +10,7 @@ focus and pointers. Detail lives in the workstream file named below; history in 
   to-do order is plan.md "1.4.0 order" (unchanged): 1 crafting API checks (done), **2 skill-up gains (now)**, 3 the
   Create All pile, 4 gathering, 5 the loot window, 6 build the professions; 7-10 XP, rep, level-up, build; 11 dungeon
   recap; 12 release. Crafting redesign: design DONE (`docs/mockups/craft-compare.html`).
-- **Current focus: the Alchemy revisit** (2026-11-21, rounds 265-278, page `docs/mockups/alchemy.html`): the potion cabinet is locked through the finale (see the end of `docs/skillup.md`); next a cleanup pass, then its sound; then Tailoring. Before: skill-up gains, every profession designed. **First Aid DONE** (2026-11-20, rounds 239-264, page
+- **Current focus: the Tailoring revisit.** **Alchemy revisit DONE** (2026-11-21, rounds 265-284, page `docs/mockups/alchemy.html`): the potion cabinet (open reacting doors, Ripple hop + Glass glint, the shaking-bottles Rolling cascade blow-out, sound D4 + A); its entry and lessons are at the end of `docs/skillup.md`. Then 1.4.0 item 3 (the Create All pile). **First Aid DONE** (2026-11-20, rounds 239-264, page
   `docs/mockups/firstaid.html`): an iron-bound supply wagon with a green pennant; crafted bandages drop into crates across
   the bar (up to 8 in one row, more in two rows), which are sealed (the lid slams, a stamp rises from behind and prints a
   green plus on the front); add-ons (crate rock, a straw burst, a ribbon tail, nail pops, a shine sweep, crates jump);

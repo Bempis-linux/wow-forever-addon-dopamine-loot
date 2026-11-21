@@ -911,3 +911,22 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   0-4-7, then its relative minor -3-0-4), so nothing climbs across points: D1 bubble blips, D2 glass toks, D3 low marimba, D4 drips
   (the round 281 versions kept in the code as D1old-D4old). Lesson: "arpeggio-like" meant a broken chord inside each sound, not a
   melody across points.
+- **Round 283 → D4 LOCKED. ALCHEMY REVISIT DONE (2026-11-21, rounds 265-284, `docs/mockups/alchemy.html`, opens on the locked whole):**
+  - Base: **the potion cabinet** (an apothecary cabinet, dark wood, brass crest, two glass doors on brass hinges that stay open past
+    square); each point a potion (its own shape and color, a wax seal) rises into place from the front, squashes and rocks; the
+    doors swing in a little and the cabinet bobs (door mode `react`).
+  - Add-ons: **Ripple hop** (neighbors hop outward in a wave), **Glass glint** (a glint sweeps the open doors' glass).
+  - Finale (`boom3-roll`): the bottles shake violently (doors open, rattling); the doors slam (held beat, the cabinet swells,
+    light at the seams, a crack); suck-in; the doors are blown off and gone, a white core, a small shockwave at each potion rolling
+    from the middle out (each bursts as its ring goes: shards, a little dark spray), two big rings, camera punch, debris falls and
+    settles; the crest flies and lands; the inside chars and cools; the potion rises right of the header and arcs into the recipe.
+    No white frame, no slow-mo, no potion glow, no splats.
+  - Sound: skill-up **D4** (a bubble bloop, a soft set-down, a quick three-note arpeggio of soft drips at the same height each
+    point, alternating two chords); finale **A** (the original layered set: glass rattle speeding up + whums, slam, crack, the
+    layered blast, rolling cracks, whumps, the crest, the unlock).
+  - Lessons: read the old rounds before pitching a revisit (my first pitch repeated scrapped ideas); no bar-wide stretched objects;
+    the user's "misty" was the glow on many small potions; "confetti" = many small colored particles; a cascade of crisp shockwaves
+    landed where fireballs and starbursts didn't; sync each object's burst to the wave that reaches it; slow-mo reads as lag; the
+    white frame was dropped; a repeated reward note should be a small arpeggio inside the sound, not a melody climbing across points.
+- **Next:** revisit Tailoring (one profession at a time), then 1.4.0 item 3 (the Create All pile); maybe a crate-themed First Aid
+  craft ring (ask).
