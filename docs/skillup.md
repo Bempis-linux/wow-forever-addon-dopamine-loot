@@ -785,3 +785,14 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   trail** (265 A's potion stain) and **2. Changed ground** (Nature grass and flowers; Frost an ice sheet, the dummy skids; Fire
   scorched earth with embers; Shadow a pool of darkness with motes, no cracks: they'd zig-zag). The panel shows only these two
   (rounds 265-266 still in the file). Checked: no errors at every moment, gap and potion; stills of the four grounds.
+- **Round 268:** the user wants a direction that "reads more of progression than a dummy moving across the field", entirely new
+  ideas; kinds picked: Refining and Charging, and **revisit the potion cabinet** ("I rushed that one; with the kit improved I'm more
+  confident"). The locked round 117 is viewable again as `docs/mockups/alchemy-locked-117.html` (rebuilt from commit a2b779a).
+  Built (keys 1-3; 267's changed ground as key 4 for reference): **1. Potion cabinet** (`drawE`: an apothecary cabinet with two
+  glass doors; the door opens and a potion is set in from the front onto the next spot, no outlines; finale doors thrown open,
+  slammed, the cabinet bulges and rattles, smoke leaks, held beat, it blows: doors burst open, smoke and glass, the potion arcs
+  into the recipe, scorch fades, doors creak shut), **2. Refinery line** (`drawF`: mortar, still, filter, crucible on a glass
+  pipe; the batch moves on and purifies murky green to teal to clear to gold; impurities drip out; finale gold pulses, the crucible
+  flares a column of light, the elixir rises into the recipe), **3. Pressure still** (`drawG`: a riveted copper boiler with a gauge,
+  a steam pipe with joints to a whistle; a vapor pulse per point, joints vent; finale needle into the red, rivets pop, held beat,
+  the whistle blows and fires the potion into the recipe). Checked: no errors at every moment and gap; stills of each.
