@@ -845,3 +845,9 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   potion straight up, a fast ripple left to right, falling back as drops), **3. Spikes** (eight liquid spikes snap out and back,
   drops hang a moment then fall), **4. Chain** (the potions burst one after another left to right, pops climbing the scale, then
   the big blast).
+- **Round 274 feedback:** the four bursts are "a little too cartoony"; and the "misty" thing was **the glow on the potions** (the soft
+  radial glow on each bottle while they shake), not the explosion.
+- **Round 275** (keys 1-2): **A. Round 273, no glow** (exactly as seen in 273, including the old blow-out layer, minus the bottle
+  glow); **B. Realistic bursts** (`boom3-real`: 273 without the glow, and each bottle's glass shatters into a few shards while its
+  liquid goes up in a fine spray of small droplets in its own color, darker and lighter, falling fast; small irregular splashes on
+  the back wall run down in thin lines). Lesson: a soft glow on many small objects reads as mist; ask which effect before rebuilding.
