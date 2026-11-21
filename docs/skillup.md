@@ -890,3 +890,9 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   rising whums; the slam; silence + one crack tick; a rounded thud with a short crack; soft pops rolling out; two deep whumps; the
   crest; the unlock), **C Minimal** (whums, slam, silence, one big impact + a little glass, unlock), **D Glass cascade** (B with glass
   notes stepping down as the rings roll out). Hear buttons for each. Checked silently: all 16 pairs run without errors.
+- **Round 279 feedback:** finale "kind of A", "not feeling these fully"; of A the user likes **the glass rattle** only. **White
+  frame removed** from the finale (`IMP.white = false`, switch gone).
+- **Round 280: finale sound** (A's exact rattle kept as `rattleA`, plus the slam and the silent beat with one crack tick, then a new
+  blast; auto-leveled): **E Wooden boom** (the cabinet booms, hollow and woody, the doors clatter away), **F Glass shatter** (a dense
+  burst of breaking glass over a soft low body, little bursts rolling out with the rings), **H Shockwave whooshes** (a punchy thump,
+  then a whoosh per ring, rolling outward and deeper). A stays for comparison. Skill-up sound still open (A-D). Checked silently.
