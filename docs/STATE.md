@@ -59,6 +59,9 @@ focus and pointers. Detail lives in the workstream file named below; history in 
 - Paste `docs/curseforge.md` into CurseForge; update the release copy to 1.3.1 in the app.
 
 ## Recent history (newest first)
+- 2026-11-21: Alchemy revisit DONE (rounds 265-284, `alchemy.html`, a page of its own): the potion cabinet replaces the bench; lessons
+  (read old rounds before pitching; glow on many small things reads as mist; crisp cascading shockwaves; a reward note as a small
+  arpeggio inside the sound) at the end of `docs/skillup.md`; not yet added to the kit skill `wow-design-ideas`.
 - 2026-11-21: first player issues: #1 pickpocketing (EkkyBC), #2 appearances (from sarifynna's CurseForge comment); both
   on milestone 1.5.0. The issue process (`docs/issues.md`), milestone blurbs and CurseForge "Coming next" set up with the user.
 - 2026-11-20: First Aid skill-up DONE (rounds 239-264, 26 rounds): wraps and wounds never landed; the user's own concept (supply
