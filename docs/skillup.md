@@ -828,3 +828,11 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   off both sides, a rainbow column of smoke, glass and sparkles, the potion rockets up on a smoke trail and arcs into the recipe;
   aftermath = the doors fly back and snap on, open; smoke and scorch clear. Checked: no errors; stills of each beat (fixed: the
   doors first flew inward and crossed over the cabinet).
+- **Round 272 feedback:** "not quite": start with the bottles: they should **shake violently before they blow up**, and a
+  **better explosion**; the doors blown off is good, but they **don't need to snap back**.
+- **Round 273** (`drawH(top, 'react', 'boom3')`, key 2; the current blow-out key 1): build-up 1.5 s with the doors open and
+  rattling, every bottle shaking harder and harder (sideways rattle, hops, twists, slosh, glow) to a rising glass rattle; held beat:
+  the doors slam, the cabinet swells, light pulses from the seams, a crack ticks across the glass; payoff: a fireball (white-hot
+  core + a lobe of each potion's color) swelling and rising into smoke, a shockwave ring, a dust ring along the floor, each potion
+  spraying its color, glass, wood splinters, embers, the crest blown up and landing back, the doors blown off and gone; the inside
+  charred with embers and small flames that cool; the potion rises out of the smoke into the recipe. Checked: no errors; stills.
