@@ -814,3 +814,9 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   the liquid): now drawn over it, bigger and brighter, popping at the surface with a little arc, plus a shimmering surface line.
   Glass glint "plays as if the doors were closed": now it sweeps across each open door's glass. Clink jitter and Color sympathy:
   no word yet (still on).
+- **Round 270 → add-ons LOCKED: Ripple hop + Glass glint** (Clink jitter, Color sympathy, Living potions dropped; switches off).
+- **Round 271: the finale.** Pitched A Blow-out (current), B Grand merge, C Shelf snaps, D Revolving cabinet; picked A and D. Built
+  (`drawH(top, 'react', 'spin')`): **A. Blow-out** as is; **B. Revolving cabinet** (the doors swing wide and slam; the cabinet turns
+  on its feet faster and faster, a whoosh each half turn, light leaking from the seams; it stops on its plank back for the held beat,
+  one clunk; whips round, the doors fling open, every potion gold: a gold flash and chord, the glint across the doors, a gold potion
+  into the recipe, then the gold potions dissolve into sparkles one by one). The page opens on Reaching the next unlock.
