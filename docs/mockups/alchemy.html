@@ -34,7 +34,7 @@ canvas { position: absolute; inset: 0; }
 <body>
 <div id="panel">
 <h1>Alchemy (revisit)</h1>
-<small>Round 266: the test dummy hit by the cauldron's bubbles, four finales (keys 1-4); round 265's two options below for reference (5-6). The locked bench of bottles (round 117) stays in skillup-p2.html.</small>
+<small>Round 267: the original test dummy with the cauldron as the source of the flasks; two ideas for the bar (keys 1-2). Try each Potion, especially on 2.</small>
 <h2>Option</h2><div class="seg" id="fams"></div>
 <h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
 <h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
@@ -108,14 +108,14 @@ function potFx(x, y, n, spread = 8) { const p = POT[potName];
 
 // ---------- timeline ----------
 const NEXT = { lv: 125, name: 'Strong Troll’s Blood Potion', emo: '\u{1F9EA}' };
-let GAP = 15, moment = 'up', fam = 'C1', SPEED = 1, S = null;
+let GAP = 15, moment = 'up', fam = 'D1', SPEED = 1, S = null;
 function build() { const hi = NEXT.lv, lo = hi - GAP; let v0, n;
   if (moment === 'up') { n = 1; v0 = lo + Math.max(0, Math.round(GAP * .5) - 1); }
   else if (moment === 'five') { n = 5; v0 = GAP <= 5 ? lo : lo + Math.round(GAP * .3); }
   else { n = Math.min(3, GAP); v0 = hi - n; }
   const gapT = moment === 'five' ? 1.15 : 1.25, hits = []; for (let i = 0; i < n; i++) hits.push(1.1 + i * gapT);
   const last = hits[n - 1], reaches = v0 + n >= hi, fullAt = reaches ? last + .5 : undefined;
-  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (fam[0] === 'C' ? FIN266[fam[1]].dur : fam === 'A' ? 5.6 : 5) : last + 1.7, fired: {}, stains: [], shards: [], numT: -9 }; }
+  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (fam[0] === 'C' ? FIN266[fam[1]].dur : fam === 'A' || fam[0] === 'D' ? 5.6 : 5) : last + 1.7, fired: {}, stains: [], shards: [], numT: -9 }; }
 function play() { S = build(); P = []; document.getElementById('note').textContent = FAM[fam].name + ', ' + GAP + '-point gap, ' + potName + '.'; }
 function once(k, fn) { if (!S.fired[k]) { S.fired[k] = true; fn(); } }
 const landed = () => S.hits.filter(h => S.age >= h).length;
@@ -412,9 +412,91 @@ function drawC(top, kind) { const pot = POT[potName], t = S.age, cx = W / 2, x0 
     frogDraw(frog.x, frog.y, frog.s, 1, frog.sy || 1, frog.cr || 0, frog.rot || 0); }
   if (S.flashAt !== undefined) { const fl = clamp(1 - (t - S.flashAt) / .25); if (fl > 0) { const g = ctx.createRadialGradient(S.flashX, S.flashY, 0, S.flashX, S.flashY, 85); g.addColorStop(0, `rgba(255,255,255,${.85 * fl})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(S.flashX - 85, S.flashY - 85, 170, 170); } }
   drawP(); footer(cx, gy + 22); ctx.restore(); }
-const BASE266 = 'The cauldron fires the bubbles: it bubbles over a fire at the start of the bar; each point a bubble swells out of the brew, arcs over and pops on the dummy, knocking it a step toward the recipe; the froth settles on the ground behind it as the fill. ';
+// ================= round 267: the original test dummy, the flasks come out of the cauldron; two bars =================
+function changedGround(x0, fx, gy, t) { const pot = POT[potName]; if (fx <= x0 + 1) return; ctx.save();
+  const grow = x => eBack(clamp((fx - x) / 9)); // the newest stretch grows in as the dummy is pushed off it
+  if (pot.fx === 'leaf') { // Nature: a strip of grass with flowers
+    ctx.fillStyle = '#2a4a1c'; ctx.fillRect(x0, gy - 1, fx - x0, 3);
+    for (let x = x0 + 1, i = 0; x < fx; x += 2.2, i++) { const g = grow(x), h = (4 + rnd(i) * 4) * g, sw = Math.sin(t * 2 + i * .5) * 1.2; ctx.strokeStyle = i % 3 ? '#4fae3a' : '#7ee04a'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x, gy + .5); ctx.quadraticCurveTo(x + sw * .4, gy - h * .5, x + sw, gy - h); ctx.stroke(); }
+    for (let x = x0 + 6, i = 0; x < fx - 2; x += 13, i++) { const g = grow(x); if (g <= 0) continue; const fx2 = x + rnd(i + 5) * 5, fy = gy - 6 - rnd(i + 9) * 3; ctx.strokeStyle = '#3f8a2e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(fx2, gy); ctx.lineTo(fx2, fy); ctx.stroke();
+      ctx.fillStyle = i % 2 ? '#ff9ad0' : '#fff27a'; for (let p = 0; p < 5; p++) { const an = p / 5 * 6.283 + t * .3; ctx.beginPath(); ctx.arc(fx2 + Math.cos(an) * 1.6 * g, fy + Math.sin(an) * 1.6 * g, 1.1 * g, 0, 7); ctx.fill(); } ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(fx2, fy, .7 * g, 0, 7); ctx.fill(); } }
+  else if (pot.fx === 'star') { // Frost: an ice sheet with a shine and frost glints
+    const top = gy - 3; ctx.beginPath(); ctx.moveTo(x0, gy + 1.5); ctx.lineTo(x0 + 2, top); ctx.lineTo(fx - 2, top); ctx.lineTo(fx + 2, gy + 1.5); ctx.closePath();
+    const g = ctx.createLinearGradient(0, top, 0, gy + 2); g.addColorStop(0, '#e8f8ff'); g.addColorStop(.35, '#9ad8ff'); g.addColorStop(1, '#3a7ab0'); ctx.fillStyle = g; ctx.globalAlpha *= .92; ctx.fill(); ctx.globalAlpha /= .92;
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x0 + 3, top + .6); ctx.lineTo(fx - 3, top + .6); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; for (let x = x0 + 12, i = 0; x < fx - 6; x += 29, i++) { ctx.beginPath(); ctx.moveTo(x, top + 1); ctx.lineTo(x + 5, gy + 1); ctx.stroke(); }
+    const sx = x0 + ((t * 40) % Math.max(20, fx - x0 + 40)) - 20; if (sx > x0 && sx < fx) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(sx, top, 3, 4.5); }
+    for (let x = x0 + 8, i = 0; x < fx - 3; x += 19, i++) { const tw = Math.max(0, Math.sin(t * 2.2 + i * 1.9)); if (tw > .2) { ctx.fillStyle = `rgba(240,252,255,${tw})`; star4(x, top - 1, 2.6 * tw, 0); } } }
+  else if (pot.fx === 'flame') { // Fire: scorched earth with glowing embers, small flames near the front
+    const top = x => gy - 1.2 - 1.2 * rnd(Math.floor(x / 3)); ctx.beginPath(); ctx.moveTo(x0, gy + 2); for (let x = x0; x <= fx; x += 3) ctx.lineTo(x, top(x)); ctx.lineTo(fx + 2, gy + 2); ctx.closePath(); ctx.fillStyle = '#1e1410'; ctx.fill();
+    for (let x = x0 + 3, i = 0; x < fx; x += 5, i++) { const age = clamp((fx - x) / 120), heat = .35 + .65 * (1 - age), fl = .5 + .5 * Math.sin(t * (3 + rnd(i) * 3) + i); ctx.fillStyle = `rgba(255,${120 + 80 * fl * heat | 0},40,${(.25 + .6 * fl) * heat})`; ctx.beginPath(); ctx.arc(x + rnd(i + 3) * 3, gy - .3 + rnd(i + 7) * 1.5, .8 + rnd(i + 1) * .8, 0, 7); ctx.fill(); }
+    for (let j = 0; j < 3; j++) { const x = fx - 4 - j * 7; if (x < x0) break; const h = (4 + 2 * Math.sin(t * 9 + j * 2)) * (1 - j * .25); ctx.fillStyle = j % 2 ? '#ffb040' : '#ff6a20'; ctx.beginPath(); ctx.moveTo(x, gy - h * 1.8); ctx.quadraticCurveTo(x + 2.2, gy - h * .4, x, gy); ctx.quadraticCurveTo(x - 2.2, gy - h * .4, x, gy - h * 1.8); ctx.fill(); }
+    if (Math.random() < .08) spawn({ x: x0 + Math.random() * (fx - x0), y: gy - 2, vx: (Math.random() - .5) * 6, vy: -10 - Math.random() * 8, life: 1, size: 2, grow: 5, shape: 'puff', col: '#4a4040' }); }
+  else { // Shadow: a pool of darkness with a glowing rim and motes rising out of it
+    ctx.beginPath(); ctx.ellipse((x0 + fx) / 2, gy, (fx - x0) / 2 + 2, 2.6, 0, 0, 7); const g = ctx.createLinearGradient(x0, 0, fx, 0); g.addColorStop(0, '#120820'); g.addColorStop(.85, '#1e0c38'); g.addColorStop(1, '#3a1a6a'); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(190,140,255,.55)'; ctx.lineWidth = 1; ctx.stroke();
+    for (let x = x0 + 5, i = 0; x < fx - 3; x += 11, i++) { const ph = (t * .5 + rnd(i)) % 1; ctx.fillStyle = `rgba(200,150,255,${(1 - ph) * .8})`; ctx.beginPath(); ctx.arc(x + Math.sin(ph * 6 + i) * 1.5, gy - 1 - ph * 12, 1 - ph * .5, 0, 7); ctx.fill(); } }
+  ctx.restore(); }
+function sndRise(i) { tone(220, 0, .03, .14, 'sine', 420); noise(.05, .06, .012, 1200, .8, 'lowpass', true); }
+function drawD(top, bar) { const pot = POT[potName], t = S.age, cx = W / 2, x0 = cx - 112, x1 = cx + 104, gy = top + 66, rim = gy - 27, ccx = x0 - 26, ix = cx + 140, iy = gy - 14;
+  const a = clamp(t / .2) * clamp((S.dur - t) / .4); ctx.save(); ctx.globalAlpha = a;
+  const k = landed(), v = S.v0 + k, dxAt = vv => x0 + 10 + (x1 - x0 - 10) * fOf(vv), since = k ? t - S.hits[k - 1] : 9;
+  const slide = bar === 'ground' && potName === 'Frost' ? .7 : .38; // on ice the dummy skids further in time
+  let dx = k && since < slide + .1 ? lerp(dxAt(v - 1), dxAt(v), bar === 'ground' && potName === 'Frost' ? 1 - Math.pow(1 - clamp(since / slide), 2) : eOut(clamp(since / slide))) : dxAt(v);
+  const F = S.fullAt, ft = F !== undefined ? t - F : -1;
+  let shake = 0; if (ft >= 1.62 && ft < 1.92) shake = (1 - (ft - 1.62) / .3) * 2.2; ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  header(cx, top + 12, v);
+  ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ccx - 22, gy + 2.5); ctx.lineTo(ix - 16, gy + 2.5); ctx.stroke(); ctx.fillStyle = 'rgba(80,60,40,.28)'; ctx.fillRect(ccx - 22, gy + 3, ix - ccx + 6, 3);
+  const sink = ft >= 3.9 ? clamp((ft - 3.9) / .7) : 0; ctx.save(); ctx.globalAlpha *= 1 - sink; if (bar === 'ground') changedGround(x0, dx - 4, gy, t); else trail(x0, dx - 4, gy, t); ctx.restore();
+  if (bar === 'ground' && potName === 'Frost' && k && since < slide && Math.random() < .7) spawn({ x: dx - 3, y: gy - 2, vx: -20 - Math.random() * 30, vy: -15 - Math.random() * 20, g: 200, life: .35, size: 1.2, col: '#e8f8ff' });
+  recipeIcon(ix, iy, 24);
+  // the build-up: the cauldron shakes and its fire flares while the big flask rises out of it
+  const bu = ft >= 0 ? (ft < 1.2 ? eIn(ft / 1.2) : ft < 1.5 ? 1 : clamp(1 - (ft - 1.5) / 1.2)) : 0, hold = ft >= 1.2 && ft < 1.5;
+  const shakeC = hold ? 0 : Math.sin(t * 55) * 1.6 * bu, liftC = hold ? 0 : Math.abs(Math.sin(t * (6 + bu * 10))) * 2.2 * bu;
+  // each point: a filled flask rises out of the brew, then arcs over and smashes on the dummy (drawn before the pot, so the pot hides its lower half as it rises)
+  const flights = [];
+  S.hits.forEach((h, i) => { const u = t - (h - 1.0); if (u >= 0 && u < .45) { const e = eOut(u / .45); flights.push({ under: true, x: ccx + 2, y: rim + 6 - 22 * e, s: 8, rot: Math.sin(u * 10) * .15 * (1 - e) }); if (u > .05) once('r' + i, () => sndRise(i)); if (Math.random() < .3) spawn({ x: ccx + (Math.random() - .5) * 6, y: rim - 16 * e, vy: 30, g: 200, life: .3, size: 1, col: pot.light }); }
+    else if (u >= .45 && u < 1.0) { const e = (u - .45) / .55, tx = dxAt(S.v0 + i) - 3, ty = gy - 22, sx = ccx + 2, sy = rim - 16, qx = (sx + tx) / 2, qy = gy - 76;
+      flights.push({ x: (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * qx + e * e * tx, y: (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * qy + e * e * ty, s: 8, rot: e * Math.PI * 4 }); once('w' + i, () => noise(0, .22, .012, 700, .6, 'lowpass')); }
+    if (t >= h) once('h' + i, () => { const hx = dxAt(S.v0 + i) - 3, hy = gy - 22; sndHitA(i);
+      for (let j = 0; j < 9; j++) spawn({ x: hx, y: hy, vx: -20 - Math.random() * 70, vy: -50 - Math.random() * 70, g: 360, life: .55, size: 2 + Math.random() * 1.5, shape: 'shard', vr: (Math.random() - .5) * 20, rot: Math.random() * 6 });
+      for (let j = 0; j < 12; j++) spawn({ x: hx, y: hy, vx: (Math.random() - .7) * 120, vy: -30 - Math.random() * 90, g: 420, life: .6, size: 1.2 + Math.random() * 1.2, col: j % 3 ? pot.col : pot.light });
+      spawn({ x: hx, y: hy, size: 3, grow: 14, shape: 'ring', life: .4, col: pot.light }); potFx(hx + 4, hy, 5);
+      S.stains.push({ ox: (Math.random() - .5) * 8, oy: -18 + (Math.random() - .5) * 10, r: 3 + Math.random() * 2.5, col: pot.col, t }); if (S.stains.length > 7) S.stains.shift(); if (potName === 'Frost') S.frostT = t;
+      if (bar === 'splash') for (let j = 0; j < 2; j++) S.shards.push({ x: hx - 6 - Math.random() * 10, rot: Math.random() * 6, s: 1.5 + Math.random() }); }); });
+  // the big flask: rises out of the brew (0-.4), lobs up over the dummy growing and glowing (.4-1.2), hangs (1.2-1.5), drops (1.5-1.62)
+  let big = null; const ax = dx - 6, ay = top - 2, ex = dx - 2, ey = gy - 22;
+  if (F !== undefined && ft >= 0 && ft < 1.62) {
+    if (ft < .4) { const e = eOut(ft / .4); big = { under: true, x: ccx + 2, y: rim + 8 - 26 * e, s: 11, rot: 0, glow: .5 }; }
+    else if (ft < 1.2) { const u = eOut((ft - .4) / .8), sx = ccx + 2, sy = rim - 18; big = { x: lerp(sx, ax, u), y: lerp(sy, ay, u) - Math.sin(u * Math.PI) * 26, s: lerp(11, 15, u), rot: (ft - .4) * 4, glow: .5 + .5 * u * (.7 + .3 * Math.sin(t * (8 + ft * 14))) };
+      if (Math.random() < .5) spawn({ x: big.x + (Math.random() - .5) * 10, y: big.y + (Math.random() - .5) * 10, vy: 6, life: .5, size: 1.6 + Math.random() * 1.5, shape: 'star', rot: Math.random(), col: Math.random() < .5 ? '#ffe9a0' : pot.light }); }
+    else if (ft < 1.5) { big = { x: ax, y: ay + Math.sin((ft - 1.2) * 8) * .6, s: 15, rot: 3.2, glow: 1 }; once('glint', () => spawn({ x: ax + 6, y: ay - 8, size: 6, shape: 'star', life: .35, col: '#ffffff' })); }
+    else { const u = eIn(clamp((ft - 1.5) / .12)); big = { x: lerp(ax, ex, u), y: lerp(ay, ey, u), s: 15, rot: 3.2 + u, glow: 1 }; } }
+  if (ft >= 0) once('fw', () => { whum(.1, 110, .03); whum(.5, 131, .034); whum(.85, 147, .04); sndRise(0); [0, .15, .3, .45, .6, .75, .9, 1.05].forEach((d, j) => noise(d, .05, .006 + j * .002, 900, 3, 'bandpass', true)); });
+  flights.filter(f => f.under).forEach(f => flask(f.x, f.y, f.s, f.rot, pot.col, pot.light)); if (big && big.under) flask(big.x, big.y, big.s, big.rot, pot.col, '#ffe9a0', big.glow);
+  cauldron(ccx, rim, shakeC, liftC, 1 + bu * 1.1, pot, t, bu + (k && since < .3 ? .4 : 0));
+  // the dummy: knocked back on each hit, shivers before the big flask, gone in the smoke; a fresh one drops in after the reset
+  let tilt = 0; if (k && since < 1.4) tilt = .55 * Math.exp(-4.2 * since) * Math.sin(since * 15);
+  const shiv = ft >= 0 && ft < 1.5 ? Math.sin(t * 70) * 1.6 * eIn(clamp(ft / 1.3)) : 0;
+  if (ft < 1.65) dummy(dx, gy, tilt, shiv);
+  if (ft >= 4.3) { const u = clamp((ft - 4.3) / .45); S.stains.length = 0; dummy(x0 + 10, gy, 0, 0, clamp(u * 3), (1 - eBack(u)) * 40); once('drop', () => noise(.3, .06, .03, 500, 1, 'lowpass', true)); }
+  flights.filter(f => !f.under).forEach(f => flask(f.x, f.y, f.s, f.rot, pot.col, pot.light)); if (big && !big.under) flask(big.x, big.y, big.s, big.rot, pot.col, '#ffe9a0', big.glow);
+  if (F !== undefined && ft >= 1.62) { once('smash', () => { smash(ex, ey, pot); for (let j = 0; j < 14; j++) spawn({ x: ex, y: ey, vx: (Math.random() - .5) * 220, vy: -60 - Math.random() * 130, g: 380, life: .7, size: 2 + Math.random() * 2, shape: 'shard', vr: (Math.random() - .5) * 24, rot: Math.random() * 6 }); });
+    // the frog: appears in the smoke, croaks twice, hops into the recipe
+    if (ft >= 1.85 && ft < 3.45) { const ap = eBack(clamp((ft - 1.85) / .3)), fx0 = dx, fy0 = gy - 8; let x = fx0, y = fy0, sy = 1, s = 20 * ap;
+      const cr = [2.35, 2.62].map(c => clamp(1 - Math.abs(ft - c) / .1)).reduce((p, q) => Math.max(p, q), 0);
+      if (ft >= 2.95) { const u = clamp((ft - 2.95) / .5); x = lerp(fx0, ix, u); y = lerp(fy0, iy, u) - Math.sin(u * Math.PI) * 34; s = lerp(20, 13, u); sy = 1 + .2 * Math.sin(u * Math.PI); } else if (ft > 2.75) sy = 1 - .25 * (ft - 2.75) / .2;
+      frogDraw(x, y, s, 1, sy, cr); }
+    [2.29, 2.56].forEach((c, j) => { if (ft >= c) once('cr' + j, () => croak(j)); });
+    if (ft >= 3.45) once('close', () => closeIt(ix, iy, pot)); }
+  if (S.flashAt !== undefined) { const fl = clamp(1 - (t - S.flashAt) / .25); if (fl > 0) { const g = ctx.createRadialGradient(S.flashX, S.flashY, 0, S.flashX, S.flashY, 85); g.addColorStop(0, `rgba(255,255,255,${.85 * fl})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(S.flashX - 85, S.flashY - 85, 170, 170); } }
+  drawP(); footer(cx, gy + 22); ctx.restore(); }
+const BASE266 ='The cauldron fires the bubbles: it bubbles over a fire at the start of the bar; each point a bubble swells out of the brew, arcs over and pops on the dummy, knocking it a step toward the recipe; the froth settles on the ground behind it as the fill. ';
+const BASE267 = 'The original test dummy, with the cauldron as the source: it bubbles over a fire at the start of the bar; each point a filled flask rises out of the brew, arcs over and smashes on the dummy, knocking it a step toward the recipe. Finale: the cauldron shakes while a big glowing flask rises out of it and lobs up over the shivering dummy; a held beat; it smashes: a flash, rings, smoke, a frog, which croaks twice and hops into the recipe; the bar clears and a fresh dummy drops in. ';
 const FAM = {
-  C1: { name: '1. Swallowed', draw: t => drawC(t, 1), desc: BASE266 + 'Finale: the pot shakes and hops while a giant bubble swells out of it and the dummy shivers; a held beat; the bubble drifts along swallowing the froth, then gulps the dummy whole and carries it, wobbling inside, to the recipe, where it pops: a flash, rings, a spray; the frog drops out, croaks twice and hops into the recipe.' },
+  D1: { name: '1. Splash trail', draw: t => drawD(t, 'splash'), desc: BASE267 + 'The bar: the splashed potion stays on the ground behind the dummy, alive with its effect (flames, frost glints, sprouts, shadow wisps), glass shards glinting in it.' },
+  D2: { name: '2. Changed ground', draw: t => drawD(t, 'ground'), desc: BASE267 + 'The bar: the potion transforms the ground it lands on, growing in as the dummy is pushed off it. Switch the Potion row to see each: Nature grows grass and flowers; Frost freezes an ice sheet with a shine, and the dummy skids across it; Fire leaves scorched earth with glowing embers and small flames at the front; Shadow leaves a pool of darkness with motes rising out of it (no cracks: they would zig-zag).' },
+  C1:{ name: '1. Swallowed', draw: t => drawC(t, 1), desc: BASE266 + 'Finale: the pot shakes and hops while a giant bubble swells out of it and the dummy shivers; a held beat; the bubble drifts along swallowing the froth, then gulps the dummy whole and carries it, wobbling inside, to the recipe, where it pops: a flash, rings, a spray; the frog drops out, croaks twice and hops into the recipe.' },
   C2: { name: '2. Bubble lift', draw: t => drawC(t, 2), desc: BASE266 + 'Finale: the same giant bubble catches the dummy and floats it high above the bar, turning slowly; it pops up there in a flash, and the frog parachutes down onto the recipe under a little canopy of potion cloth (it croaks on the way down).' },
   C3: { name: '3. Overflow', draw: t => drawC(t, 3), desc: BASE266 + 'Finale: the pot boils up a heap of foam over its rim (no giant bubble); a held beat; it spills as one rolling wave of froth along the ground, swallowing the froth bar, picks the dummy up on its crest, tumbling, and crashes into the recipe: a flash and a splash upward; the frog sits on the sinking foam, croaks twice and hops in.' },
   C4: { name: '4. Barrage', draw: t => drawC(t, 4), desc: BASE266 + 'Finale: the pot fires bubbles at the dummy faster and faster (seven shots, each a small pop and a jolt, the dummy soaked in the potion), then swells one huge bubble; a held beat; the huge bubble slams into the dummy: a flash, rings, smoke, and the dummy is a frog, which croaks twice and hops into the recipe.' },
@@ -428,7 +510,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000) * SPEED; las
   if (S) { S.age += dt; FAM[fam].draw(Math.max(24, H * .16)); stepP(dt); if (S.age > S.dur + .5 && document.getElementById('loop').checked) play(); }
   requestAnimationFrame(frame); }
 const fEl = document.getElementById('fams'), pEl = document.getElementById('pots');
-Object.keys(FAM).forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
+Object.keys(FAM).filter(k => k[0] === 'D').forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
 Object.keys(POT).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.p = k; b.onclick = () => { potName = k; sync(); play(); }; pEl.appendChild(b); });
 function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === fam)); document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === potName));
   document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === moment)); document.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', +b.dataset.g === GAP));
@@ -436,7 +518,7 @@ function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = b.dataset.m; sync(); play(); });
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
-addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '123456'.indexOf(e.key); if (i >= 0) { fam = ['C1', 'C2', 'C3', 'C4', 'A', 'B'][i]; sync(); play(); } });
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '12'.indexOf(e.key); if (i >= 0) { fam = ['D1', 'D2'][i]; sync(); play(); } });
 sync(); play(); requestAnimationFrame(frame);
 </script>
 </body>

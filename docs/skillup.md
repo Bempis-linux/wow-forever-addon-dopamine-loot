@@ -778,3 +778,10 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   becomes the frog). 265 A/B kept as references (keys 5-6). Checked: all four run without errors at every moment and gap;
   stills of 1 only (the user was using the pane). Checking tip: never leave the pane on a tab with `requestAnimationFrame`
   stubbed out; the user saw "animations aren't playing". Close it and reopen.
+- **Round 267:** "I don't like the bubble floor; I still like the potion idea": the original test dummy (flasks), the cauldron as
+  where they come from; new ideas for the bar. Pitched Splash trail, Changed ground, Tether rope, Drag furrow; picked the first
+  two. Built (keys 1-2, `drawD(top, bar)`, `changedGround`): a filled flask rises out of the brew, arcs over and smashes on the
+  dummy (knocked a step toward the recipe); finale as 265 A but the big flask rises out of the shaking cauldron. **1. Splash
+  trail** (265 A's potion stain) and **2. Changed ground** (Nature grass and flowers; Frost an ice sheet, the dummy skids; Fire
+  scorched earth with embers; Shadow a pool of darkness with motes, no cracks: they'd zig-zag). The panel shows only these two
+  (rounds 265-266 still in the file). Checked: no errors at every moment, gap and potion; stills of the four grounds.
