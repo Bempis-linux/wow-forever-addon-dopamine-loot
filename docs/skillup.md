@@ -796,3 +796,10 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   flares a column of light, the elixir rises into the recipe), **3. Pressure still** (`drawG`: a riveted copper boiler with a gauge,
   a steam pipe with joints to a whistle; a vapor pulse per point, joints vent; finale needle into the red, rivets pop, held beat,
   the whistle blows and fires the potion into the recipe). Checked: no errors at every moment and gap; stills of each.
+- **Round 269:** **base = the potion cabinet** ("I really like the new potion cabinet, let's roll with this"); a quick polish, then
+  add-ons. Polish on all (`drawH(top, mode)`, `door269`): doors swing outward on brass hinges past square (no longer covering the
+  end potions), floor shadow, back boards, a soft light inside, a brass shelf edge, shaped feet, a brighter crest; potions rise
+  into place from the front, squash, rock to a stop; in the finale build-up colored light leaks from the door seams and glows on
+  the floor. The user's question (open/close every time or stay open until the finale) as four options: **1. Open and close each
+  time**, **2. Open until the finale** (the slam is the first close), **3. Open, the doors react** (the cabinet bobs, the doors
+  swing in a little and back), **4. Doors close as it fills** (door angle tracks progress; the slam finishes it).

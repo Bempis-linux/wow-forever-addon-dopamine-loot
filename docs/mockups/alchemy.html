@@ -34,7 +34,7 @@ canvas { position: absolute; inset: 0; }
 <body>
 <div id="panel">
 <h1>Alchemy (revisit)</h1>
-<small>Round 268: progression that reads as refining or charging, plus the potion cabinet revisited (keys 1-3); round 267's changed ground for reference (4).</small>
+<small>Round 269: the potion cabinet, polished, with four ways to handle the doors (keys 1-4). Reaching the next unlock shows the finale.</small>
 <h2>Option</h2><div class="seg" id="fams"></div>
 <h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
 <h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
@@ -108,14 +108,14 @@ function potFx(x, y, n, spread = 8) { const p = POT[potName];
 
 // ---------- timeline ----------
 const NEXT = { lv: 125, name: 'Strong Troll’s Blood Potion', emo: '\u{1F9EA}' };
-let GAP = 15, moment = 'up', fam = 'E1', SPEED = 1, S = null;
+let GAP = 15, moment = 'up', fam = 'H1', SPEED = 1, S = null;
 function build() { const hi = NEXT.lv, lo = hi - GAP; let v0, n;
   if (moment === 'up') { n = 1; v0 = lo + Math.max(0, Math.round(GAP * .5) - 1); }
   else if (moment === 'five') { n = 5; v0 = GAP <= 5 ? lo : lo + Math.round(GAP * .3); }
   else { n = Math.min(3, GAP); v0 = hi - n; }
   const gapT = moment === 'five' ? 1.15 : 1.25, hits = []; for (let i = 0; i < n; i++) hits.push(1.1 + i * gapT);
   const last = hits[n - 1], reaches = v0 + n >= hi, fullAt = reaches ? last + .5 : undefined;
-  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (fam[0] === 'C' ? FIN266[fam[1]].dur : fam[0] === 'E' ? { E1: 4.4, E2: 4.2, E3: 4.0 }[fam] : fam === 'A' || fam[0] === 'D' ? 5.6 : 5) : last + 1.7, fired: {}, stains: [], shards: [], numT: -9 }; }
+  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (fam[0] === 'C' ? FIN266[fam[1]].dur : fam[0] === 'H' ? 4.6 : fam[0] === 'E' ? { E1: 4.4, E2: 4.2, E3: 4.0 }[fam] : fam === 'A' || fam[0] === 'D' ? 5.6 : 5) : last + 1.7, fired: {}, stains: [], shards: [], numT: -9 }; }
 function play() { S = build(); P = []; document.getElementById('note').textContent = FAM[fam].name + ', ' + GAP + '-point gap, ' + potName + '.'; }
 function once(k, fn) { if (!S.fired[k]) { S.fired[k] = true; fn(); } }
 const landed = () => S.hits.filter(h => S.age >= h).length;
@@ -563,6 +563,69 @@ function drawE(top) { const t = S.age, cx = W / 2, cl = cx - 128, cr = cx + 106,
   if (hold) once('clink', () => tone(1100, .1, .006, .3, 'triangle'));
   flashDraw(110); drawP(); footer(cx, cb + 22); ctx.restore(); }
 
+// ---------- round 269: the cabinet, polished; four ways to handle the doors ----------
+function door269(hx, W0, o, dir, it, ib, t) { // a glass door on a hinge at hx; o 0 shut .. 1 swung open past square, seen edge-on near 90 degrees
+  const ang = o * 1.85, c = Math.cos(ang), w = W0 * c, x0 = dir > 0 ? (w >= 0 ? hx : hx + w) : (w >= 0 ? hx - w : hx), aw = Math.abs(w); if (aw < .6) { ctx.fillStyle = '#3a2210'; ctx.fillRect(hx - (dir > 0 ? 0 : 2), it - 1, 2, ib - it + 2); return; }
+  const shade = 1 - .45 * Math.abs(Math.sin(ang)); ctx.fillStyle = mix('#3a2210', '#6e4220', shade); ctx.fillRect(x0, it - 1, aw, 3); ctx.fillRect(x0, ib - 2, aw, 3); ctx.fillRect(x0, it - 1, Math.min(3, aw), ib - it + 2); ctx.fillRect(x0 + aw - Math.min(3, aw), it - 1, Math.min(3, aw), ib - it + 2);
+  if (aw > 6) { ctx.fillStyle = `rgba(200,225,255,${.07 + .18 * (1 - shade)})`; ctx.fillRect(x0 + 3, it + 2, aw - 6, ib - it - 4);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 + 3, it + 2, aw - 6, ib - it - 4); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 2; const sh = ((t * .15 + (dir > 0 ? 0 : .5)) % 1.6) - .3; ctx.beginPath(); ctx.moveTo(x0 + aw * sh, ib); ctx.lineTo(x0 + aw * (sh + .3), it); ctx.stroke(); ctx.restore(); }
+  const kx = dir > 0 ? (w >= 0 ? x0 + aw - 6 : x0 + 3) : (w >= 0 ? x0 + 4 : x0 + aw - 5); if (aw > 8) { ctx.fillStyle = '#c8a050'; ctx.fillRect(kx, (it + ib) / 2 - 5, 2, 10); }
+  ctx.fillStyle = '#c8a050'; [it + 4, ib - 6].forEach(y => ctx.fillRect(hx - 1, y, 2, 3)); } // brass hinges
+function drawH(top, mode) { const t = S.age, cx = W / 2, cl = cx - 124, cr = cx + 104, ct = top + 30, cb = top + 80, il = cl + 6, ir = cr - 6, it = ct + 5, ib = cb - 5, mid = (il + ir) / 2, ix = cx + 150, iy = (ct + cb) / 2, ccx = (cl + cr) / 2;
+  const a = clamp(t / .2) * clamp((S.dur - t) / .4); ctx.save(); ctx.globalAlpha = a;
+  const k = landed(), v = S.v0 + k, since = k ? t - S.hits[k - 1] : 9, N = slotsOf(), sw = (ir - il) / N, bw = Math.min(18, sw * .72), bh = Math.min(32, ib - it - 6, bw * 2.2), F = S.fullAt, ft = F !== undefined ? t - F : -1;
+  header(cx, top + 10, v); recipeIcon(ix, iy, 24);
+  const isNew = j => !(S.v0 + j > S.lo && slotOfV(S.v0 + j) === slotOfV(S.v0 + j + 1)); // this point starts a new potion
+  const bu = ft >= .5 && ft < 1.6 ? eIn((ft - .5) / 1.1) : 0, hold = ft >= 1.6 && ft < 1.9, burst = ft >= 1.9, shut = ft >= .42 && ft < 1.9;
+  // the doors, by mode (before the finale)
+  const fShown = k && since < .4 ? lerp(fOf(v - 1), fOf(v), eOut(since / .4)) : fOf(v);
+  let oL = mode === 'each' ? 0 : mode === 'closing' ? lerp(1, .2, fShown) : 1, oR = oL;
+  if (mode === 'each') S.hits.forEach((h, j) => { if (!isNew(j)) return; const s = slotOfV(S.v0 + j + 1), o = t < h - .6 ? 0 : t < h - .4 ? eOut((t - (h - .6)) / .2) : t < h + .15 ? 1 : t < h + .32 ? 1 - eIn((t - (h + .15)) / .17) : 0;
+    if (il + sw * (s + .5) < mid) oL = Math.max(oL, o); else oR = Math.max(oR, o); if (t >= h + .32) once('cl' + j, sndClick); });
+  if (mode === 'react') S.hits.forEach((h, j) => { const s = t - h; if (s < 0 || s > 1) return; const side = il + sw * (slotOfV(S.v0 + j + 1) + .5) < mid, d = .3 * Math.exp(-5 * s) * Math.abs(Math.sin(s * 13)); if (side) { oL -= d; oR -= d * .4; } else { oR -= d; oL -= d * .4; } if (s > .05) once('rk' + j, () => tone(220, 0, .008, .2, 'triangle', 200)); });
+  if (ft >= 0) { const o0L = oL, o0R = oR; const fin = ft < .15 ? lerp(0, 1, eOut(ft / .15)) : ft < .3 ? 1 : ft < .42 ? 1 - eIn((ft - .3) / .12) : 0; // swing wide to show the full shelf, then slam
+    oL = ft < .15 ? lerp(o0L, 1, eOut(ft / .15)) : fin; oR = ft < .15 ? lerp(o0R, 1, eOut(ft / .15)) : fin;
+    if (ft >= .42) once('slam', () => { noise(0, .08, .05, 380, .8, 'lowpass', true); tone(120, 0, .03, .15, 'sine', 90); for (let j = 0; j < 8; j++) spawn({ x: lerp(cl, cr, Math.random()), y: cb + 2, vx: (Math.random() - .5) * 40, vy: -8 - Math.random() * 10, life: .7, size: 3, grow: 6, shape: 'puff', col: '#8a7a68' }); });
+    if (burst) { const u = ft - 1.9; let o = u < .08 ? eOut(u / .08) * 1.06 : 1 - .1 * Math.sin((u - .08) * 14) * Math.exp(-(u - .08) * 4); if (mode === 'each' && u > 1.5) o = 1 - eOut(clamp((u - 1.5) / .8)); oL = oR = o; } }
+  // the cabinet (squash and rattle in the build-up)
+  ctx.save(); const shk = hold ? 0 : 1.6 * bu, bul = bu * (.5 + .5 * Math.sin(t * 28)), bob = since < .3 && mode === 'react' ? Math.sin(since / .3 * Math.PI) * .8 : 0;
+  ctx.translate((Math.random() - .5) * shk, (Math.random() - .5) * shk + bob); ctx.translate(ccx, cb); ctx.scale(1 + .045 * bul, 1 + .07 * bul); ctx.translate(-ccx, -cb);
+  const sg = ctx.createRadialGradient(ccx, cb + 6, 0, ccx, cb + 6, (cr - cl) * .6); sg.addColorStop(0, 'rgba(0,0,0,.5)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.save(); ctx.scale(1, .12); ctx.beginPath(); ctx.arc(ccx, (cb + 6) / .12, (cr - cl) * .6, 0, 7); ctx.fill(); ctx.restore(); // a soft shadow on the floor
+  if (shut && bu > 0) { const c = BCOL[Math.floor(t * 6) % BCOL.length], g = ctx.createRadialGradient(ccx, cb + 6, 0, ccx, cb + 6, 90); g.addColorStop(0, hexA(c, .35 * bu)); g.addColorStop(1, hexA(c, 0)); ctx.fillStyle = g; ctx.fillRect(ccx - 90, cb - 10, 180, 30); }
+  ctx.fillStyle = '#3a2412'; [[cl + 3, 1], [cr - 11, -1]].forEach(([x]) => { ctx.beginPath(); ctx.moveTo(x, cb); ctx.lineTo(x + 8, cb); ctx.lineTo(x + 6.5, cb + 6); ctx.lineTo(x + 1.5, cb + 6); ctx.closePath(); ctx.fill(); });
+  const wg = ctx.createLinearGradient(0, ct, 0, cb); wg.addColorStop(0, '#6e4220'); wg.addColorStop(1, '#4a2a12'); ctx.fillStyle = wg; ctx.beginPath(); ctx.roundRect(cl, ct, cr - cl, cb - ct, 3); ctx.fill();
+  ctx.fillStyle = '#7e4c26'; ctx.beginPath(); ctx.roundRect(cl - 5, ct - 8, cr - cl + 10, 9, 2); ctx.fill(); ctx.fillStyle = '#c8a050'; ctx.fillRect(cl - 5, ct - 1.6, cr - cl + 10, 1.2); ctx.fillStyle = 'rgba(255,220,170,.15)'; ctx.fillRect(cl - 5, ct - 8, cr - cl + 10, 1.5);
+  ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.ellipse(ccx, ct - 8, 8, 5, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#7e4c26'; ctx.beginPath(); ctx.arc(ccx, ct - 9.5, 2, 0, 7); ctx.fill(); ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(ccx - .6, ct - 10, .7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5a3418'; ctx.fillRect(cl, cb - 2, cr - cl, 2); // the plinth line
+  const rg = ctx.createLinearGradient(0, it, 0, ib); rg.addColorStop(0, '#1a0e06'); rg.addColorStop(1, '#2e1a0c'); ctx.fillStyle = rg; ctx.fillRect(il, it, ir - il, ib - it);
+  ctx.strokeStyle = 'rgba(120,70,30,.18)'; ctx.lineWidth = 1; for (let x = il + 9; x < ir; x += 11) { ctx.beginPath(); ctx.moveTo(x, it); ctx.lineTo(x, ib); ctx.stroke(); } // back boards
+  const lg = ctx.createRadialGradient(ccx, it, 0, ccx, it, (ir - il) * .55); lg.addColorStop(0, 'rgba(255,220,160,.1)'); lg.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = lg; ctx.fillRect(il, it, ir - il, ib - it); // a soft light from above
+  ctx.fillStyle = '#8a5a30'; ctx.fillRect(il, ib - 1, ir - il, 3); ctx.fillStyle = '#c8a050'; ctx.fillRect(il, ib - 1, ir - il, .8);
+  if (burst) { const sc = clamp(1 - (ft - 2.6) / 1.2); if (sc > 0) for (let j = 0; j < 6; j++) { const sx = lerp(il + 8, ir - 8, j / 5), g = ctx.createRadialGradient(sx, ib - 8, 0, sx, ib - 8, 12); g.addColorStop(0, `rgba(0,0,0,${.6 * sc})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(sx - 12, ib - 22, 24, 24); } }
+  // the potions: each set in from the front (big, rising into place), lands with a squash, rocks and settles
+  if (!burst) for (let s = 0; s < N; s++) { const x = il + sw * (s + .5), kind = Math.floor(rnd(s * 3 + 1) * 4), col = BCOL[Math.floor(rnd(s * 5 + 2) * BCOL.length)];
+    const firstV = S.lo + Math.floor(s * GAP / N) + 1, j = firstV - S.v0 - 1, h = j >= 0 ? S.hits[j] : -9; let lvl = slotLevel(s, v);
+    let sc = 1, oy = 0, al = 1, rot = 0; if (j >= 0 && t < h) { const u = clamp((t - (h - .45)) / .45); if (u <= 0) continue; sc = lerp(1.6, 1, eIn(u)); oy = lerp(34, 0, eOut(u)); al = clamp(u * 4); lvl = slotLevel(s, firstV); } else if (lvl <= 0) continue;
+    if (j >= 0 && t >= h) { const s2 = t - h; rot = .16 * Math.exp(-6 * s2) * Math.sin(s2 * 16); }
+    const sq = j >= 0 && t >= h && t < h + .15 ? Math.sin((t - h) / .15 * Math.PI) * .12 : 0;
+    const lvlNow = k && slotOfV(v) === s && since < .4 && !(j === k - 1) ? lerp(slotLevel(s, v - 1), lvl, eOut(since / .4)) : lvl;
+    ctx.save(); ctx.globalAlpha *= al; ctx.translate(x, ib + oy); ctx.rotate(rot); ctx.scale(sc * (1 + sq), sc * (1 - sq)); bottle(kind, 0, 0, bw, bh, col, Math.max(.15, lvlNow), bu * (.7 + .5 * Math.sin(t * 20 + s)) + (j >= 0 && t >= h && t < h + .3 ? 1 - (t - h) / .3 : 0)); ctx.restore(); }
+  S.hits.forEach((h, j) => { if (t >= h) once('ph' + j, () => { const s = slotOfV(S.v0 + j + 1), x = il + sw * (s + .5); sndPlace(S.v0 + j - S.lo); spawn({ x: x + bw * .3, y: ib - bh * .6, size: 5, shape: 'star', life: .4, col: '#ffffff' }); for (let q = 0; q < 4; q++) spawn({ x: x + (Math.random() - .5) * bw, y: ib, vx: (Math.random() - .5) * 20, vy: -6, life: .5, size: 2, grow: 3, shape: 'puff', col: '#8a7a68' }); }); });
+  if (bu > 0) { const g = ctx.createLinearGradient(il, 0, ir, 0); BCOL.forEach((c, j) => g.addColorStop(j / (BCOL.length - 1), hexA(c, .35 * bu * (.6 + .4 * Math.sin(t * 17 + j))))); ctx.fillStyle = g; ctx.fillRect(il, it, ir - il, ib - it);
+    if (!hold && Math.random() < bu * .8) { const sx = [mid, il + 1, ir - 1][Math.floor(Math.random() * 3)]; spawn({ x: sx, y: lerp(it, ib, Math.random()), vx: (Math.random() - .5) * 12, vy: -10 - Math.random() * 12, life: .8, size: 2, grow: 7, shape: 'puff', col: BCOL[Math.floor(Math.random() * BCOL.length)] }); } }
+  door269(il, mid - il, clamp(oL, 0, 1.08), 1, it, ib, t); door269(ir, ir - mid, clamp(oR, 0, 1.08), -1, it, ib, t);
+  if (shut && bu > 0) { const c = BCOL[Math.floor(t * 9) % BCOL.length]; ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = 8; ctx.fillStyle = hexA(c, .95 * bu); [mid - .7, il - .5, ir - 1].forEach(x => ctx.fillRect(x, it, 1.4, ib - it)); ctx.restore(); } // light leaking from the seams
+  ctx.restore();
+  if (burst) { once('boom', () => { smash(ccx, iy, { col: '#b058e0', light: '#ffe9a0' });
+      for (let j = 0; j < 18; j++) spawn({ x: lerp(il, ir, Math.random()), y: lerp(it, ib, Math.random()), vx: (Math.random() - .5) * 120, vy: 10 - Math.random() * 60, drag: 1.4, life: 1.2 + Math.random() * .6, size: 7, grow: 14 + Math.random() * 10, shape: 'puff', col: BCOL[j % BCOL.length] });
+      for (let j = 0; j < 14; j++) spawn({ x: lerp(il, ir, Math.random()), y: ib - 10, vx: (Math.random() - .5) * 200, vy: -40 - Math.random() * 120, g: 380, life: .7, size: 2 + Math.random() * 2, shape: 'shard', vr: (Math.random() - .5) * 24, rot: Math.random() * 6 });
+      noise(0, .06, .05, 300, .8, 'lowpass', true); tone(110, 0, .04, .3, 'sine', 70); });
+    const u = (ft - 2.0) / .55; if (u >= 0 && u < 1) { const e = eOut(u), [x, y] = arcPt(ccx, iy - 4, (ccx + ix) / 2, ct - 50, ix, iy, e); flask(x, y, 10, e * 6, '#e04848', '#ffe9a0', 1); }
+    if (ft >= 2.55) once('close', () => closeIt(ix, iy, { light: '#ffe9a0' })); if (mode === 'each' && ft >= 3.4) once('creak', () => { tone(180, 0, .012, .5, 'triangle', 150); sndClick(); }); }
+  if (ft >= .5 && ft < 1.6) once('fw', () => { whum(.1, 98, .028); whum(.45, 117, .032); whum(.8, 131, .036); [0, .2, .38, .54, .68, .8, .9, 1.0].forEach((d, j) => noise(d, .04, .008 + j * .002, 500, 1.5, 'lowpass', true)); });
+  if (hold) once('clink', () => tone(1100, .1, .006, .3, 'triangle'));
+  flashDraw(100); drawP(); footer(cx, cb + 24); ctx.restore(); }
+
 // ---------- 2. Refinery line ----------
 const PURE = [[0, '#6a7a2a'], [.33, '#3aa88a'], [.66, '#b8e8ff'], [1, '#ffd36a']];
 function pureHex(f) { let i = 1; while (i < PURE.length - 1 && f > PURE[i][0]) i++; const [a0, c0] = PURE[i - 1], [a1, c1] = PURE[i], u = clamp((f - a0) / (a1 - a0)), A = hex(c0), B = hex(c1); return '#' + A.map((x, j) => Math.round(lerp(x, B[j], u)).toString(16).padStart(2, '0')).join(''); }
@@ -660,8 +723,13 @@ function drawG(top) { const pot = POT[potName], t = S.age, cx = W / 2, x0 = cx -
   flashDraw(80); drawP(); footer(cx, py + 46); ctx.restore(); }
 const BASE266 ='The cauldron fires the bubbles: it bubbles over a fire at the start of the bar; each point a bubble swells out of the brew, arcs over and pops on the dummy, knocking it a step toward the recipe; the froth settles on the ground behind it as the fill. ';
 const BASE267 = 'The original test dummy, with the cauldron as the source: it bubbles over a fire at the start of the bar; each point a filled flask rises out of the brew, arcs over and smashes on the dummy, knocking it a step toward the recipe. Finale: the cauldron shakes while a big glowing flask rises out of it and lobs up over the shivering dummy; a held beat; it smashes: a flash, rings, smoke, a frog, which croaks twice and hops into the recipe; the bar clears and a fresh dummy drops in. ';
+const POL269 = 'The cabinet, polished: the glass doors swing outward on brass hinges past square (no longer covering the end potions), a soft floor shadow, back boards and a soft light inside, a brass shelf edge, shaped feet and a brighter crest; each potion rises into place from the front, lands with a squash and rocks to a stop. Finale as before (the doors swing wide to show the full shelf, then slam), but while it rattles colored light now leaks from the door seams and glows on the floor. ';
 const FAM = {
-  E1: { name: '1. Potion cabinet', draw: drawE, desc: 'Rounds 111-113 revisited: one apothecary cabinet (dark wood, a brass crest, two glass doors) holds everything. Each point the door on that side swings open and a fresh potion is set in from the front onto the next spot (each its own shape and color, a wax seal), with a glint and a puff of dust; the door clicks shut. No ghost outlines: empty spots are just shelf. On long gaps each potion fills over a few points. Finale: the doors are thrown open to show the full shelf, then slammed shut; the cabinet glows from inside, bulges and rattles, colored smoke leaks from the seams; a held beat (one clink); then it blows: the doors burst open, colored smoke and glass pour out, and the finished potion arcs out into the recipe; the scorch marks fade and the doors creak shut on a clean, empty shelf.' },
+  H1: { name: '1. Open and close each time', draw: t => drawH(t, 'each'), desc: POL269 + 'Doors: as round 268, the door on that side opens for each new potion and clicks shut; after the burst they creak shut again.' },
+  H2: { name: '2. Open until the finale', draw: t => drawH(t, 'open'), desc: POL269 + 'Doors: wide open the whole time, so the shelf is always on show; the finale slam is the first time they shut, and after the burst they stay open for the next gap.' },
+  H3: { name: '3. Open, the doors react', draw: t => drawH(t, 'react'), desc: POL269 + 'Doors: open the whole time, but each new potion jostles the cabinet: it bobs, and the doors swing in a little and back (the near one more), with a soft creak.' },
+  H4: { name: '4. Doors close as it fills', draw: t => drawH(t, 'closing'), desc: POL269 + 'Doors: wide open at the start of the gap and swinging a little further shut with each point, so the closer you are to the recipe the more closed they are; the finale slams the last bit; after the burst they are wide open again.' },
+  E1:{ name: '1. Potion cabinet', draw: drawE, desc: 'Rounds 111-113 revisited: one apothecary cabinet (dark wood, a brass crest, two glass doors) holds everything. Each point the door on that side swings open and a fresh potion is set in from the front onto the next spot (each its own shape and color, a wax seal), with a glint and a puff of dust; the door clicks shut. No ghost outlines: empty spots are just shelf. On long gaps each potion fills over a few points. Finale: the doors are thrown open to show the full shelf, then slammed shut; the cabinet glows from inside, bulges and rattles, colored smoke leaks from the seams; a held beat (one clink); then it blows: the doors burst open, colored smoke and glass pour out, and the finished potion arcs out into the recipe; the scorch marks fade and the doors creak shut on a clean, empty shelf.' },
   E2: { name: '2. Refinery line', draw: drawF, desc: 'Refining: four stations stand on a glass pipe along the bar: a mortar, a still, a filter and a crucible at the end. Each point the batch moves on along the pipe and the nearest station works (the pestle grinds, the still bubbles, the filter drips, the crucible glows); dark impurities drip out under the front and sparkles rise. The batch gets purer as it goes, murky green to teal to clear to gold, so the pipe reads its whole history. Finale: golden pulses race along the line faster and faster while the crucible heats white; a held beat; the crucible flares in a column of gold light and the elixir rises out of it into the recipe; the line drains clean.' },
   E3: { name: '3. Pressure still', draw: drawG, desc: 'Charging: a riveted copper boiler on a fire with a pressure gauge, its steam pipe running along the bar to a brass whistle at the end. Each point the boiler chugs, a pulse of glowing vapor runs down the pipe and the pressurised stretch reaches the next joint, which vents a puff; the gauge needle climbs. The vapor is the potion’s color (Potion row). Finale: the needle swings into the red and trembles, the boiler shakes and hops, steam leaks from every joint, two rivets pop off; a held beat; the whistle blows a column of steam and fires the potion into the recipe; the pipe cools and the needle drops back.' },
   D1:{ name: '1. Splash trail', draw: t => drawD(t, 'splash'), desc: BASE267 + 'The bar: the splashed potion stays on the ground behind the dummy, alive with its effect (flames, frost glints, sprouts, shadow wisps), glass shards glinting in it.' },
@@ -680,7 +748,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000) * SPEED; las
   if (S) { S.age += dt; FAM[fam].draw(Math.max(24, H * .16)); stepP(dt); if (S.age > S.dur + .5 && document.getElementById('loop').checked) play(); }
   requestAnimationFrame(frame); }
 const fEl = document.getElementById('fams'), pEl = document.getElementById('pots');
-FAM.D2.name = 'Ref: changed ground (267)'; ['E1', 'E2', 'E3', 'D2'].filter(k => FAM[k]).forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
+['H1', 'H2', 'H3', 'H4'].filter(k => FAM[k]).forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
 Object.keys(POT).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.p = k; b.onclick = () => { potName = k; sync(); play(); }; pEl.appendChild(b); });
 function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === fam)); document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === potName));
   document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === moment)); document.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', +b.dataset.g === GAP));
@@ -688,7 +756,7 @@ function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = b.dataset.m; sync(); play(); });
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
-addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '1234'.indexOf(e.key); if (i >= 0) { fam = ['E1', 'E2', 'E3', 'D2'][i]; sync(); play(); } });
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '1234'.indexOf(e.key); if (i >= 0) { fam = ['H1', 'H2', 'H3', 'H4'][i]; sync(); play(); } });
 sync(); play(); requestAnimationFrame(frame);
 </script>
 </body>
