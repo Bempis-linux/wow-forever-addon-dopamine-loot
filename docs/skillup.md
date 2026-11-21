@@ -867,3 +867,8 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   and a kick), **2. Rolling cascade** (a quick ring at each potion rolling out from the middle to both ends, then two big rings).
   Switches left: Suck-in, White frame, Camera punch, Debris lands. Fixed on the way: round 274's starburst block also ran on the
   new modes (`B3S && !REAL`).
+- **Round 277 feedback:** "a little awkward, but I like the feeling"; awkward because **all the potions blow up immediately and the
+  shockwaves happen after**.
+- **Round 278:** each potion now bursts **when the wave reaches it** (`tbOf(s)`): Center cascade: the first ring now reaches the ends
+  of the shelf (radius 128 + 36 per ring), and each potion bursts as that ring passes it (a small glass crack each), the others still
+  shaking until then; Rolling cascade: each potion bursts with its own ring, rolling from the middle to both ends.
