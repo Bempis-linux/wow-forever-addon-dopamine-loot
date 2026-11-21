@@ -803,3 +803,10 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   the floor. The user's question (open/close every time or stay open until the finale) as four options: **1. Open and close each
   time**, **2. Open until the finale** (the slam is the first close), **3. Open, the doors react** (the cabinet bobs, the doors
   swing in a little and back), **4. Doors close as it fills** (door angle tracks progress; the slam finishes it).
+- **Round 269 → 3 LOCKED (doors open, reacting)**, picked for the user's add-on idea (a placed potion affects the ones around it).
+- **Round 270: add-ons** (`ADD` switches, all on; `drawH(top, 'react')`). Pitched neighbor reactions (Ripple hop, Clink jitter, Lean
+  and bounce, Color sympathy) and others (Vapor curl, Shelf sags, Glass glint, Living potions); picked: **Ripple hop** (a wave of
+  hops outward, highest next to it, with soft taps), **Clink jitter** (the two neighbors rattle against it, three soft clinks),
+  **Color sympathy** (neighbors within two slosh and flash the new potion's color), **Glass glint** (a glint sweeps across the
+  shelf's glass: the doors stand open edge-on, so it crosses the potions instead of the doors), **Living potions** (slow bubbles
+  rise in every potion). Panel shows only the locked cabinet. Checked: no errors at every moment and gap; stills of a placement.
