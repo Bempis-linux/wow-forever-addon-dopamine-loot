@@ -859,3 +859,11 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   jitter), **Slow-mo beat** (time at 28% for ~.3 s after the blast so the debris hangs, then snaps back; `TS` scales the clock),
   **Debris lands** (shards and splinters fall to the floor line, bounce and settle with small tinkles, then fade). The boom
   sound gained a sharp crack on top, a sub thump under it and a glass cascade after. Checked: no errors; stills.
+- **Round 276 feedback:** "not too bad"; the **slow-mo beat feels like lag** (removed); the explosion **feels like confetti** (the
+  fine colored spray, colored fireball lobes, embers); wants **a shockwave explosion, cascading shockwaves**.
+- **Round 277** (keys 1-2; 276 as key 3): confetti cut (no colored fireball, no smoke puffs, a third of the embers, five dark drops
+  per potion); the blast = a hard white core + crisp shockwaves (a white ring with a warm inner line and a ripple along the floor),
+  the camera kicking with each. **1. Center cascade** (five rings from the center, each bigger, thinner, fainter, each a deep whump
+  and a kick), **2. Rolling cascade** (a quick ring at each potion rolling out from the middle to both ends, then two big rings).
+  Switches left: Suck-in, White frame, Camera punch, Debris lands. Fixed on the way: round 274's starburst block also ran on the
+  new modes (`B3S && !REAL`).
