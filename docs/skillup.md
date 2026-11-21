@@ -872,3 +872,11 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
 - **Round 278:** each potion now bursts **when the wave reaches it** (`tbOf(s)`): Center cascade: the first ring now reaches the ends
   of the shelf (radius 128 + 36 per ring), and each potion bursts as that ring passes it (a small glass crack each), the others still
   shaking until then; Rolling cascade: each potion bursts with its own ring, rolling from the middle to both ends.
+- **Round 278 → LOCKED: 2. Rolling cascade** (2026-11-21). The Alchemy revisit so far: **the potion cabinet** (`drawH(top, 'react',
+  'boom3-roll')`, `alchemy.html` key 1): glass doors open the whole time, jostled by each new potion; each potion rises into place
+  from the front; add-ons **Ripple hop** + **Glass glint** (on the open doors); finale: the bottles shake violently with the doors
+  open and rattling, the doors slam (held beat, a crack), then the doors are blown off and gone, a hard white core, a small
+  shockwave at each potion rolling from the middle to both ends (each potion bursts with its ring: shards, a little dark spray),
+  then two big rings with whumps; the crest flies and lands; the inside chars and cools; the potion rises out into the recipe.
+  Impact: Suck-in, White frame, Camera punch, Debris lands (all on). **Next: a cleanup pass on stills, then the sound** (the
+  current sounds are placeholders, not level-matched).

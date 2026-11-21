@@ -34,7 +34,7 @@ canvas { position: absolute; inset: 0; }
 <body>
 <div id="panel">
 <h1>Alchemy (revisit)</h1>
-<small>Round 277: cascading shockwaves instead of confetti, no slow-mo (keys 1-2); round 276 for reference (3). The impact switches stay.</small>
+<small>Alchemy (revisit): the potion cabinet, LOCKED through the finale (round 278): doors open and reacting, Ripple hop + Glass glint, the shaking bottles and the Rolling cascade blow-out. Next: sound.</small>
 <h2>Option</h2><div class="seg" id="fams"></div>
 <h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
 <h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
@@ -117,7 +117,7 @@ function potFx(x, y, n, spread = 8) { const p = POT[potName];
 
 // ---------- timeline ----------
 const NEXT = { lv: 125, name: 'Strong Troll’s Blood Potion', emo: '\u{1F9EA}' };
-let GAP = 15, moment = 'unlock', fam = 'H13', SPEED = 1, S = null;
+let GAP = 15, moment = 'unlock', fam = 'H14', SPEED = 1, S = null;
 function build() { const hi = NEXT.lv, lo = hi - GAP; let v0, n;
   if (moment === 'up') { n = 1; v0 = lo + Math.max(0, Math.round(GAP * .5) - 1); }
   else if (moment === 'five') { n = 5; v0 = GAP <= 5 ? lo : lo + Math.round(GAP * .3); }
@@ -930,7 +930,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000) * SPEED; las
   if (S) { const ts = TS; S.age += dt * ts; FAM[fam].draw(Math.max(24, H * .16)); stepP(dt * ts); if (S.age > S.dur + .5 && document.getElementById('loop').checked) play(); }
   requestAnimationFrame(frame); }
 const fEl = document.getElementById('fams'), pEl = document.getElementById('pots');
-['H13', 'H14', 'H12'].filter(k => FAM[k]).forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
+['H14'].filter(k => FAM[k]).forEach(k => { const b = document.createElement('button'); b.textContent = FAM[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
 Object.keys(POT).forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.p = k; b.onclick = () => { potName = k; sync(); play(); }; pEl.appendChild(b); });
 function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === fam)); document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === potName));
   document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === moment)); document.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', +b.dataset.g === GAP));
@@ -938,7 +938,7 @@ function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = b.dataset.m; sync(); play(); });
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
-addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '123'.indexOf(e.key); if (i >= 0) { fam = ['H13', 'H14', 'H12'][i]; sync(); play(); } });
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '1'.indexOf(e.key); if (i >= 0) { fam = ['H14'][i]; sync(); play(); } });
 const mEl = document.getElementById('imps'); Object.keys(IMPNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + IMPNAME[k]; l.querySelector('input').onchange = e => { IMP[k] = e.target.checked; play(); }; mEl.appendChild(l); });
 const aEl = document.getElementById('adds'); Object.keys(ADDNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + ADDNAME[k]; l.querySelector('input').onchange = e => { ADD[k] = e.target.checked; play(); }; aEl.appendChild(l); });
 sync(); play(); requestAnimationFrame(frame);

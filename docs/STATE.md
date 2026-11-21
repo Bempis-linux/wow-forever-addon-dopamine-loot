@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-11-20 (stop point: First Aid skill-up DONE, next the Alchemy revisit). Kept short on purpose (the start-up hook loads it into every session): status, the current
+_Last checkpoint: 2026-11-21 (Alchemy revisit: the potion cabinet locked through the finale; next its sound). Kept short on purpose (the start-up hook loads it into every session): status, the current
 focus and pointers. Detail lives in the workstream file named below; history in git log._
 
 ## Where things stand
@@ -10,7 +10,7 @@ focus and pointers. Detail lives in the workstream file named below; history in 
   to-do order is plan.md "1.4.0 order" (unchanged): 1 crafting API checks (done), **2 skill-up gains (now)**, 3 the
   Create All pile, 4 gathering, 5 the loot window, 6 build the professions; 7-10 XP, rep, level-up, build; 11 dungeon
   recap; 12 release. Crafting redesign: design DONE (`docs/mockups/craft-compare.html`).
-- **Current focus: skill-up gains; every profession is designed.** **First Aid DONE** (2026-11-20, rounds 239-264, page
+- **Current focus: the Alchemy revisit** (2026-11-21, rounds 265-278, page `docs/mockups/alchemy.html`): the potion cabinet is locked through the finale (see the end of `docs/skillup.md`); next a cleanup pass, then its sound; then Tailoring. Before: skill-up gains, every profession designed. **First Aid DONE** (2026-11-20, rounds 239-264, page
   `docs/mockups/firstaid.html`): an iron-bound supply wagon with a green pennant; crafted bandages drop into crates across
   the bar (up to 8 in one row, more in two rows), which are sealed (the lid slams, a stamp rises from behind and prints a
   green plus on the front); add-ons (crate rock, a straw burst, a ribbon tail, nail pops, a shine sweep, crates jump);
