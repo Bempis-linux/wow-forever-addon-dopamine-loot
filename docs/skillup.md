@@ -902,3 +902,7 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
 - **Round 281: skill-up gain** (D's bloop and set-down kept; a narrow five-note scale that doesn't climb): **D1 Bubble blip** (two
   quick little rising bubbles), **D2 Glass tok** (a round short knock on the glass), **D3 Low marimba** (a warm wooden note an
   octave lower), **D4 Liquid drip** (a soft drip and its lower plop); D as it was for comparison. Auto-leveled; checked silently.
+- **Round 282:** "why does it sound like the octave keeps going up instead of more arpeggio-like": the note stepped one scale degree
+  higher per point (five in a row = five steps straight up), and D1's blips glided up an octave. Now the gain notes follow an
+  arpeggio up and back down over a major chord (`ARP` 0, 4, 7, 12, 7, 4, repeating), and D1's glides are short (x1.25 / x1.7).
+  Lesson (sound): a repeated reward note should move in a phrase that turns around (an arpeggio), not climb steadily.
