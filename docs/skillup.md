@@ -896,3 +896,9 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   blast; auto-leveled): **E Wooden boom** (the cabinet booms, hollow and woody, the doors clatter away), **F Glass shatter** (a dense
   burst of breaking glass over a soft low body, little bursts rolling out with the rings), **H Shockwave whooshes** (a punchy thump,
   then a whoosh per ring, rolling outward and deeper). A stays for comparison. Skill-up sound still open (A-D). Checked silently.
+- **Round 280 → finale sound A LOCKED** (the original layered set with the glass rattle). Skill-up: D (Bubbly), but the "gain"
+  sound is "a little too different or annoying" next to the bubble the user likes (cause guessed: the bell-like sine ping climbing
+  into a high, thin range, a different family from the bubble).
+- **Round 281: skill-up gain** (D's bloop and set-down kept; a narrow five-note scale that doesn't climb): **D1 Bubble blip** (two
+  quick little rising bubbles), **D2 Glass tok** (a round short knock on the glass), **D3 Low marimba** (a warm wooden note an
+  octave lower), **D4 Liquid drip** (a soft drip and its lower plop); D as it was for comparison. Auto-leveled; checked silently.

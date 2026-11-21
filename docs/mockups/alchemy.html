@@ -34,7 +34,7 @@ canvas { position: absolute; inset: 0; }
 <body>
 <div id="panel">
 <h1>Alchemy (revisit)</h1>
-<small>Round 280: the finale sound keeps A's glass rattle; three new blasts after it (E, F, H), auto-leveled. White frame removed. Skill-up sound: still open (A-D).</small>
+<small>Round 281: finale sound A locked. Skill-up: D's bloop and set-down kept, four new gain sounds (D1-D4) instead of the bell-like ping; D is as it was. Auto-leveled.</small>
 <h2>Option</h2><div class="seg" id="fams"></div>
 <h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
 <h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
@@ -89,7 +89,7 @@ function stepP(dt) { for (const p of P) { p.age += dt; p.vy += p.g * dt; if (p.d
     if (p.floor !== undefined && p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -.32; p.vx *= .55; p.vr *= .4; if (Math.abs(p.vy) < 12) { p.vy = 0; p.vx *= .5; } if (p.snd && !p.hit) { p.hit = 1; tone(1100 + Math.random() * 700, 0, .0045, .14, 'triangle'); } } } // debris lands on the floor, bounces and settles
   P = P.filter(p => p.age < p.life); }
 // ---------- round 279: sound sets for the locked cabinet (foley + one warm ping a skill-up; one sound per finale beat) ----------
-const SNDSET = { up: 'B', fin: 'E' }, GAINS = {};
+const SNDSET = { up: 'D1', fin: 'A' }, GAINS = {};
 function playSet(fn, g) { FORCE = true; VM = g || 1; try { fn(); } finally { VM = 1; FORCE = false; } }
 function rollTimes(n) { const half = (n - 1) / 2, r = []; for (let s = 0; s < n; s++) r.push(half ? Math.abs(s - half) / half * .26 : 0); return r; }
 const UPSETS = {
@@ -129,6 +129,15 @@ Object.assign(FINSETS, {
     tone(1500, B + 1.1, .005, .25, 'triangle'); unlockNotes(B); },
 });
 delete FINSETS.B; delete FINSETS.C; delete FINSETS.D;
+// round 281: D's bloop and set-down kept; the "gain" (the bell-like ping that climbed into a high, thin range) replaced, lower and in the bubble's family
+const LOW5 = [0, 2, 4, 7, 9]; const step5 = i => semi(LOW5[i % 5] + 12 * Math.floor((i % 10) / 5) * 0); // a narrow five-note scale, no climbing past it
+const dBase = () => { tone(230, 0, .035, .13, 'sine', 460); noise(.06, .04, .03, 520, 1, 'lowpass', true); };
+Object.assign(UPSETS, {
+  D1: i => { dBase(); const f = 330 * step5(i); tone(f, .14, .03, .1, 'sine', f * 2); tone(f * 1.5, .21, .016, .08, 'sine', f * 3); }, // Bubble blip: two quick little bubbles rising, a step higher each point
+  D2: i => { dBase(); const f = 392 * step5(i); tone(f, .13, .03, .22, 'triangle'); tone(f * 2.4, .13, .004, .12, 'sine'); noise(.13, .02, .01, f * 2, 3, 'bandpass', true); }, // Glass tok: a round, short knock on the glass
+  D3: i => { dBase(); const f = 262 * step5(i); tone(f, .12, .034, .35, 'sine'); tone(f * 4, .12, .006, .08, 'sine'); tone(f * 2, .12, .008, .2, 'sine'); }, // Low marimba: a warm wooden note an octave lower
+  D4: i => { dBase(); const f = 520 * step5(i); tone(f, .16, .022, .12, 'sine', f * .7); tone(f * .5, .2, .012, .18, 'sine', f * .4); }, // Liquid drip: a soft drip and its lower plop
+});
 async function rmsOf(fn, dur) { const sr = 22050, off = new OfflineAudioContext(1, Math.floor(sr * dur), sr), sAC = AC, sOUT = OUT; AC = off; OUT = off.createGain(); OUT.connect(off.destination); MEAS = true; FORCE = true;
   try { fn(); } finally { MEAS = false; FORCE = false; AC = sAC; OUT = sOUT; } const b = await off.startRendering(), d = b.getChannelData(0), w = Math.floor(sr * .05); let best = 0;
   for (let i = 0; i + w < d.length; i += Math.floor(w / 2)) { let s = 0; for (let j = i; j < i + w; j++) s += d[j] * d[j]; best = Math.max(best, Math.sqrt(s / w)); } return best; }
@@ -995,9 +1004,9 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = 
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
 document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
 addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '1'.indexOf(e.key); if (i >= 0) { fam = ['H14'][i]; sync(); play(); } });
-const SDESC = { uA: 'A (as it was): a soft thunk, a glass tinkle, a ping, a door creak, hop taps.', uB: 'B Glass on wood: a soft knock of glass on the shelf and one warm ting a step higher each point.', uC: 'C Slosh and clink: the liquid sloshes, a soft knock, two close clinks, the neighbors chatter faintly.', uD: 'D Bubbly: a bloop, a soft set-down and a warm ping (the old Alchemy sound).', fA: 'A (as it was): the glass rattle, then dozens of layered sounds.', fE: 'E Wooden boom: the glass rattle, then the cabinet itself booms, hollow and woody, and the doors clatter away.', fF: 'F Glass shatter: the glass rattle, then a dense burst of breaking glass over a soft low body, little bursts rolling out with the rings.', fH: 'H Shockwave whooshes: the glass rattle, then a punchy thump and a whoosh for each ring, rolling outward and deeper.' };
+const SDESC = { uA: 'A (as it was): a soft thunk, a glass tinkle, a ping, a door creak, hop taps.', uB: 'B Glass on wood: a soft knock of glass on the shelf and one warm ting a step higher each point.', uC: 'C Slosh and clink: the liquid sloshes, a soft knock, two close clinks, the neighbors chatter faintly.', uD: 'D (as it was): the bloop, a soft set-down and the bell-like ping.', uD1: 'D1 Bubble blip: the bloop and set-down, then two quick little bubbles rising, a step higher each point.', uD2: 'D2 Glass tok: the bloop and set-down, then a round, short knock on the glass.', uD3: 'D3 Low marimba: the bloop and set-down, then a warm wooden note an octave lower.', uD4: 'D4 Liquid drip: the bloop and set-down, then a soft drip and its lower plop.', fA: 'Finale: A, LOCKED.', fE: 'E Wooden boom: the glass rattle, then the cabinet itself booms, hollow and woody, and the doors clatter away.', fF: 'F Glass shatter: the glass rattle, then a dense burst of breaking glass over a soft low body, little bursts rolling out with the rings.', fH: 'H Shockwave whooshes: the glass rattle, then a punchy thump and a whoosh for each ring, rolling outward and deeper.' };
 function syncSnd() { document.querySelectorAll('[data-su]').forEach(b => b.classList.toggle('on', b.dataset.su === SNDSET.up)); document.querySelectorAll('[data-sf]').forEach(b => b.classList.toggle('on', b.dataset.sf === SNDSET.fin)); document.getElementById('snddesc').textContent = SDESC['u' + SNDSET.up] + ' ' + SDESC['f' + SNDSET.fin]; }
-['A', 'B', 'C', 'D'].forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.su = k; b.onclick = () => { SNDSET.up = k; syncSnd(); hearUp(); }; document.getElementById('supset').appendChild(b); }); ['A', 'E', 'F', 'H'].forEach(k => { const c = document.createElement('button'); c.textContent = k; c.dataset.sf = k; c.onclick = () => { SNDSET.fin = k; syncSnd(); play(); }; document.getElementById('sfinset').appendChild(c); });
+['D', 'D1', 'D2', 'D3', 'D4'].forEach(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.su = k; b.onclick = () => { SNDSET.up = k; syncSnd(); hearUp(); }; document.getElementById('supset').appendChild(b); }); ['A'].forEach(k => { const c = document.createElement('button'); c.textContent = k; c.dataset.sf = k; c.onclick = () => { SNDSET.fin = k; syncSnd(); play(); }; document.getElementById('sfinset').appendChild(c); });
 document.getElementById('hearUp').onclick = hearUp; document.getElementById('hearFin').onclick = hearFin; syncSnd(); levelSets();
 const mEl = document.getElementById('imps'); Object.keys(IMPNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + IMPNAME[k]; l.querySelector('input').onchange = e => { IMP[k] = e.target.checked; play(); }; mEl.appendChild(l); });
 const aEl = document.getElementById('adds'); Object.keys(ADDNAME).forEach(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" checked> ' + ADDNAME[k]; l.querySelector('input').onchange = e => { ADD[k] = e.target.checked; play(); }; aEl.appendChild(l); });
