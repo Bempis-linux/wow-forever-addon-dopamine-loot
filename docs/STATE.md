@@ -20,14 +20,28 @@ lives in `docs/skillup.md`; history in git log._
   sound B5 + marimba; finale G (a quick cast off, the scarf slides into the recipe) + frame light run, garment reveal,
   markers reset; finale sound foley + marimba. Full entry and lessons at the end of `docs/skillup.md`.
 
-## Next session: gathering animations (1.4.0 item 4, Phase 2; the user's pick 2026-11-29)
+## Session 1: gathering animations (1.4.0 item 4, Phase 2; the user's pick 2026-11-29)
 - The user picked gathering over item 3 (the Create All pile) and item 2b (a rank-up celebration); both are still open.
 - Scope (plan.md "1.4.0 order" item 4): the node burst, merging +N, climbing notes, the harvest tally (`Gather.lua`
   today). Read their current design in `docs/plan.md` first; Phase 2 = Finalization (new designs inspired by the picks).
-- Run `wow-design-ideas` before pitching; pitch one-liners, four options, one piece of gathering at a time; a page of its
+- Log rounds in its own file `docs/gathering.md` (a second session works on the pile at the same time). Run
+  `wow-design-ideas` before pitching; pitch one-liners, four options, one piece of gathering at a time; a page of its
   own (`docs/mockups/gathering.html`, shell from `tailoring.html`).
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
+
+## Session 2 (in parallel): the Create All pile (1.4.0 item 3, Phase 2; started 2026-11-29)
+- The pile = the Create All tray under ProfessionsFrame (`CraftTray.lua`, 1.3.0's H3 Tumble: items tumble into a heap,
+  count, shake + sparkle, sinks when full). Its old rounds: `docs/mockups/batch.html` and plan.md ("Create All").
+  Phase 2 = Finalization: new designs inspired by the pick; its own system (the craft Ring is only the cast bar's look);
+  the one link is the handoff, the made item landing in the pile at the end of the cast.
+- Run `wow-design-ideas` before pitching; pitch one-liners, four options; a page of its own (`docs/mockups/pile.html`,
+  shell from `tailoring.html`). Log rounds in its own file
+  `docs/pile.md` (two sessions run at once; keep files apart).
+- **Two sessions at once (gathering + pile) share this folder and branch:** each touches only its own files (gathering:
+  `docs/mockups/gathering.html`, `docs/gathering.md`; pile: `docs/mockups/pile.html`, `docs/pile.md`), edits only its
+  own section of this file, `git add`s only its own files, and runs `git pull --rebase` before every push. No addon code
+  changes in either (design only).
 
 ## 1.5.0 = player requests
 - plan.md roadmap row "1.5" (gather more first, then pick the set): pickpocketing gains (GitHub #1) and collected
