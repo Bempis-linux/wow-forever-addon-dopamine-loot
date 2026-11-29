@@ -1,12 +1,12 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-11-21, **stop point**: the Alchemy revisit is DONE; **next session starts the Tailoring revisit**
-(the user is away until about 2026-11-25). Kept short on purpose (the start-up hook loads it into every session): status,
-the current focus and pointers. Detail lives in `docs/skillup.md`; history in git log._
+_Last checkpoint: 2026-11-29: the **Tailoring revisit is DONE** (rounds 285-314); the Alchemy revisit was DONE 2026-11-21.
+Kept short on purpose (the start-up hook loads it into every session): status, the current focus and pointers. Detail
+lives in `docs/skillup.md`; history in git log._
 
 ## Where things stand
 - **1.3.1 is the latest release** (2026-11-10). **The game is on the RELEASED copy**: switch to dev before testing new
-  work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Working tree clean, everything pushed.
+  work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Docs for the Tailoring revisit not yet committed (check `git status`).
 - **1.4.0 = the professions redesign + leveling (+ the dungeon recap if the budget allows).** Design only so far. Order
   (plan.md "1.4.0 order"): 1 crafting API checks (done), **2 skill-up gains (now: the revisits)**, 3 the Create All pile,
   4 gathering, 5 the loot window, 6 build the professions; 7-10 XP, rep, level-up, build; 11 dungeon recap; 12 release.
@@ -15,21 +15,14 @@ the current focus and pointers. Detail lives in `docs/skillup.md`; history in gi
   `docs/mockups/alchemy.html`, opens on the locked whole): the potion cabinet (open glass doors that react, Ripple hop +
   Glass glint; finale: the bottles shake violently, the doors slam, a Rolling cascade of shockwaves bursts each potion and
   blows the doors off; sound skill-up D4, finale A). Its full entry and lessons are at the end of `docs/skillup.md`.
+- **Tailoring revisit DONE** (2026-11-29, rounds 285-314, `docs/mockups/tailoring.html`, opens on the locked design):
+  knitting on a framed track with lit markers, the clacking pair making real stitches, a chunky two-tone yarn ball; skill-up
+  sound B5 + marimba; finale G (a quick cast off, the scarf slides into the recipe) + frame light run, garment reveal,
+  markers reset; finale sound foley + marimba. Full entry and lessons at the end of `docs/skillup.md`.
 
-## Next session: the Tailoring revisit (how to start)
-1. Run `wow-design-ideas` (kit 0.9.4, section 11 = the Alchemy revisit lessons) before pitching.
-2. **Read the old Tailoring rounds first**: `docs/skillup-rounds.md` "## Tailoring" (rounds 118-123) and the locked entry
-   in `docs/skillup.md` (a clothesline in bar mode X: garments fly up and get pegged, the line dips; finale gust and fold;
-   sound Wooden pegs; `r122('A')`). List what was tried; pitch only new ideas (the Alchemy revisit's first pitch failed by
-   repeating scrapped ones). Ask what kind of progression the user wants and whether an old pick deserves a rebuild (the
-   cabinet, an old Alchemy pick, won that way).
-3. Tailoring's craft ring to avoid: the spool and the plucked thread (`docs/skillup.md` "Crafting rings, as locked").
-4. Build on **a page of its own** (`docs/mockups/tailoring.html`), copied from `alchemy.html`'s shell (panel, moments,
-   gap switch, sound helpers, auto-leveling, Hear buttons), not on `skillup-p2.html` (near its size cap).
-5. Steps as before: base → polish → add-ons → finale → cleanup pass on zoomed stills → sound (skill-up and finale
-   separately, auto-leveled, the current set as A).
-- After Tailoring: 1.4.0 item 3 (the Create All pile); maybe a crate-themed First Aid craft ring (the user doesn't like
-  the splint ring; ask).
+## Next: ask the user (revisits of other professions, or move on)
+- The design-ideas skill's lessons could take the Tailoring revisit's notes (end of `docs/skillup.md`) as a new section.
+- 1.4.0 item 3 (the Create All pile); maybe a crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
 
 ## 1.5.0 = player requests
 - plan.md roadmap row "1.5" (gather more first, then pick the set): pickpocketing gains (GitHub #1) and collected
@@ -71,6 +64,7 @@ the current focus and pointers. Detail lives in `docs/skillup.md`; history in gi
 - Paste `docs/curseforge.md` into CurseForge; update the release copy to 1.3.1 in the app.
 
 ## Recent history (newest first)
+- 2026-11-29: Tailoring revisit DONE (rounds 285-314, `tailoring.html`): knitting replaces the clothesline.
 - 2026-11-21: Alchemy revisit DONE (rounds 265-284, `alchemy.html`): the potion cabinet replaces the bench; lessons in
   `docs/skillup.md` and kit 0.9.4 `wow-design-ideas` section 11 (pushed, installed).
 - 2026-11-21: first player issues: #1 pickpocketing, #2 appearances (both milestone 1.5.0); the issue process

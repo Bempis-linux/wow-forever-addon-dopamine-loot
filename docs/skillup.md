@@ -930,3 +930,273 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
     white frame was dropped; a repeated reward note should be a small arpeggio inside the sound, not a melody climbing across points.
 - **Next:** revisit Tailoring (one profession at a time), then 1.4.0 item 3 (the Create All pile); maybe a crate-themed First Aid
   craft ring (ask).
+
+## Tailoring revisit (2026-11-28, from round 285; page `docs/mockups/tailoring.html`, self-contained)
+
+- **Tried before (rounds 118-123), not to re-pitch:** clothesline (the locked pick), cloth bolt unrolling, clothes rack,
+  measuring tape, loom, pincushion, ironing board; finales gust-and-fold, pegs into a basket, snip-and-fold, twirl into the
+  garment. The craft ring owns the spool and the plucked thread.
+- **The user's direction:** "a machine at work"; only new ideas (no old pick rebuilt).
+- **Pitch (round 285):** A Sewing machine, B Cutting press, C Dye hoist, D Carding drums; **picked A and D**.
+- **Round 285 (built):** both on one work table, the machine at its left end, the recipe icon at the right:
+  **A. Sewing machine** (black with gold lines, no spool; two silk panels come over the table's end and under the needle,
+  the sewn length with a straight gold seam runs right as the fill; six strokes a point, the cloth feeds between them;
+  finale: it races and hops, a held beat with a thread glint, the sewn length is yanked off like a tablecloth trick into
+  the recipe, the machine jumps and lands). **D. Carding drums** (a drum carder on a wooden side board: a tuft drops in
+  from above onto the tray each point, the crank turns once, the fleece web with straight fibers grows along the table;
+  finale: the crank spins up as tufts pour in, a held beat, the web tears free and rolls itself up, the roll leaps into
+  the recipe). First-pass sounds (needle strokes over a whirr / a woolly whoosh, each with the level three-note gain),
+  auto-leveled; Zoom (real size, 2x, 3x) and `goTo(t, fam, moment, gap)` for stills.
+- **Round 285 → "a little too busy"**: too many parts (a machine + table + cloth; drums + stand + tray + tufts). The user
+  asked for new, simpler ideas (kept on the page as hidden refs `oA`, `oD`).
+- **Pitch (round 286):** two or three parts, one motion a point: A Tailor's shears, B Knitting needles, C Pleater,
+  D Button press; **picked shears, knitting and button press**.
+- **Round 286 (built; page letters A-C):** **A. Tailor's shears** (red linen with a dashed chalk line; one snip a point,
+  the lower blade under the cloth, the cut halves behind; finale: open wide and tremble, hold, one hard snip through, the
+  halves spring apart, fold and fly into the recipe), **B. Knitting needles** (a red/cream striped scarf grows along the
+  bar; the working needle dips, wraps and pulls back; finale: faster clicks, hold crossed, cast off, the needles fly up,
+  the scarf flicks into the recipe), **C. Button press** (a green coat front and a small lever press; one brass button a
+  point, then a hop; double-breasted past 25 points; finale: the lever bears down, a hard clamp, the press flies up, the
+  buttons glint left to right, the coat flies into the recipe). Sounds: one soft foley + the level gain each.
+- **Round 287** (user: "I like B the most of the 3 and like C's button animations"; pitched four ways to bring C into B,
+  the user picked "Rows set like buttons"): **D. Knit rows set like buttons** = B's scarf and needles; each point the
+  needle dips, wraps and pulls, then the new rows drop in from just above, squash as they set (glow, ring, glint, a
+  small kick) and the needles hop forward to the new front like the press. Finale: B's faster clicks, hold, cast off,
+  then C's cascade (every row block glints and hops left to right with a ring), the scarf flies into the recipe. Sound:
+  tok + a soft woolly thump with a small bright note + the gain; finale finK + C's falling note cascade. Shown: B and D
+  (A shears and C press hidden as references).
+- Round 287 verdict: the user did not like D, but **keep D's ring shockwave and set sound in mind** (not the rows
+  dropping in). **B (knitting) is the base**; polish it. Main ask: **make it feel more like a progress bar**.
+- **Round 288** (pitched four bar-feel ideas, the user picked three; each is B plus one idea, B shown for comparison):
+  **E. Framed track** (a dark rounded trough with the gold hairline, faint empty stitch slots, a light fill edge at the
+  scarf's front; the hairline brightens in the build-up and flashes at the cast off), **F. Point markers** (one brass
+  stitch marker a point on the bar's top edge ahead of the scarf; each pops off with D's ring shockwave and D's set
+  sound, `upM`), **G. Shrinking yarn ball** (a red yarn ball at the bar's end is what's left; it shrinks and rolls as
+  the scarf grows, used up at the cast off with a ring and fibers, a fresh one drops in). Pitched, not picked: a ghost pattern (the stripes to come as a faint chart).
+- Round 288 verdict: **E + F together** (user: "Lets add F to E"); also asked for additions for cleanup, use of space
+  and uniqueness, and **a much better needle animation**.
+- **Round 289**: **H. Framed track + markers** (E's trough + F's markers, ring shockwave and set sound `upM`). Add-ons
+  as toggles on H (the user picked all four): **Fringe ends** (cream tassels at the cast-on end; a matching fringe
+  grows at the cast off), **Pattern band** (small cream crosses on red in straight rows instead of stripes), **Next
+  marker lit** (the next marker glows gold, the rest dim; past 25 points only every 5th, larger), **Taller stage**
+  (needles 1.45x, header 14 px higher, the cast-on end hangs down over the trough's left end). Needles: pitched four
+  motions (real knit stroke, clacking pair, live stitches on top, baton twirl); the user asked which reads most
+  satisfying; recommended and built **the real knit stroke** (stab into the front loop, wrap, lift the new loop off
+  while the left needle tips forward to hand it over; the loop pops onto the marker beat) as a toggle.
+- Round 289 verdict: **Next marker lit: keep** (now on by default). The knit-stroke needles "don't seem different than
+  the one on H"; **needle motions must differ drastically from each other**. Fringe, pattern and taller stage: no
+  verdict yet (toggles stay, off).
+- **Round 290** (needle choice on H, next to B's dip and wrap): **Clacking pair** (hinged at the knobs, the tips snap
+  shut twice a point with a glint, the rows join on the second clack), **Live stitches on top** (the holding needle lies
+  flat over the front carrying cream loops; the working needle swings down in an arc, dives through, lifts a loop onto
+  it, a small ring), **Baton twirl** (crossed upright at the front, the pair hops and spins a full turn, landing on the
+  new front with a flick of fibers), **Lunge** (held together like a rapier: wind back over the knit, thrust into the
+  front with speed streaks, a ring and a kick, recover). Each finale runs its own motion faster and faster and holds its
+  moment of tension (`NHOLD`). The knit stroke toggle was removed (code left in).
+- Round 290 verdict: **the clacking pair**, but "a little too janky".
+- **Round 291**: the clacking pair smoothed (`needlePose` 'clack'): a longer beat for it (0.8 s instead of 0.5), an eased
+  open, a quick snap with a tiny rebound, a smaller second open and snap, a dip of the pair on each snap, a rest while
+  the rows join (after the second snap) and the pair slides on, then an eased return. Sound `upC`: two soft wooden
+  clicks on the snaps, the marker's set (thump + small note) at the pop, then the gain. H now opens on the clacking
+  pair with Next marker lit. Fixed: the page's auto-leveling had failed since round 285 (`upD` started a noise at
+  -0.02 s, which an OfflineAudioContext refuses), so every sound played unleveled until now; finales were about 2x too loud.
+- Round 291 verdict: smoother, but "just the ends tapping each other instead of making a knitting motion".
+- **Round 292**: the clacking pair rebuilt as **a real knit stitch** with its clacks where the needles cross: the right
+  needle stabs in behind the left one's front stitch (they cross: clack 1), wraps the yarn (one small loop of the tip),
+  pulls the new loop back out in front (they uncross: clack 2, a small kick), the left needle tips forward and the old
+  stitch slips off into the knit (the rows join at .5-.68 of the 0.8 s beat, the marker pops at .66), both ease back.
+  The wrists (knobs) follow the tips a little. `upC` clicks moved to the crossings (0.10 s, 0.32 s), the set at 0.53 s.
+  Finale hold: crossed and wrapped (`NHOLD.clack` .25).
+- Round 292 verdict: "much better", not quite there; asked what was off, the user picked **the knit doesn't react**.
+  Also asked for **a yarn ball idea: yarn running to the needle** that goes into the scarf.
+- **Round 293**: the knit reacts (clacking pair only): the pull-through tugs the front rows (last ~9 px) up 2.6 px and
+  stretches them; the slip-off drops them back with a small downward bounce. New add-on **Yarn ball + strand** (on by
+  default): a small soft red ball past the bar's right end; a thick red yarn strand (2 px, a light highlight; not the
+  craft ring's fine thread) sags from it to the working needle's tip; each stitch's wrap pulls it taut and rolls the
+  ball; it trembles in the build-up, snaps at the cast off (red fibers) and reattaches when the needles come back.
+- Round 293 verdict: **keep both** (the tug and the yarn strand), improve both. Strand: "maybe the placement is off,
+  need better use of space"; wants little cross-over but readable (not too short or small). Knit reaction: unsure how;
+  from four pitched, picked pulse back, fresh stitch glow, spring edge.
+- **Round 294**: yarn ball place choice (`YPOS`): **on the bar's end, to the hand** (new default: a bigger ball, r 8.5
+  shrinking to 7, sitting on the trough's right corner; the strand runs to where the right hand holds the needle, 38%
+  up from the tip, so it passes above the markers without touching them) vs past the end, to the tip (round 293).
+  Knit reaction toggles (`RX`, clacking pair, combinable): **front tug** (kept, on), **pulse back** (one bump of lift
+  runs from the front back to the start), **fresh stitch glow** (the new point's span lights cream, then cools),
+  **spring edge** (the scarf squeezes ~2 px toward the needles as the loop pulls, springs past its mark and settles; the
+  needles and markers follow).
+- Round 294 verdict: **keep front tug, pulse back and fresh stitch glow** (now all on; spring edge dropped from the
+  panel, code left). Yarn: "on the left side attached to the left needle", but keep the tug from the right needle.
+- **Round 295**: yarn place **left** (new default): the ball (r 8.5 shrinking to 7) sits on the trough's left corner over
+  the start of the knit; the strand runs just above the knitted part, drapes over the left needle (55% up from its
+  tip, a contact point) and on down to the right needle's tip, so the right needle's wrap still pulls it taut and rolls
+  the ball (pulled toward the work). Slack kept small (sag 3.5 → 0.8) so it never lies on the knit. The other two
+  places stay as choices. It never crosses the markers.
+- Round 295 verdict: yarn on the left, but "a little busy"; from four calming ideas the user picked **strand to the left
+  needle only**.
+- **Round 296**: the strand ends at the left needle (55% up from its tip): one clean line from the ball on the left
+  corner. The left needle's slip-off (u .44-.72 of the 0.8 s beat) now tugs it taut and pulls and rolls the ball;
+  slack sag 3.5 → 0.5. Not tried: a thinner strand, a smaller ball on the floor, fewer knit reactions.
+- Round 296 verdict: back to **the ball on the bar's end** ("I still like that better"), a little higher so the strand's
+  tugs don't overlap the markers (ticks).
+- **Round 297**: yarn place `above` is the default again: the ball raised 6 px above the trough's right corner (r 8.5
+  shrinking to 7), the strand to the right hand **55%** up the working needle (was 38%) with less slack (sag 3.5 → 0.6
+  when taut), so it stays clear of the markers even at full slack and in the finale's tremble.
+- Round 297 verdict: the yarn sits right; now improve the ball itself and add animation. From four pitched (wound look
+  + bowl, tug hop and spin, two balls for stripes, finale unspools), picked **tug hop and spin** and **finale unspools**.
+- **Round 298**: the ball: each tug it hops up ~3 px toward the needle (the strand's start follows), turns 1.4 rad over
+  the pull (its wraps visibly roll) and lands with a small squash; it still shrinks with progress. Finale: it spins up
+  faster and faster (t³) through the build-up, stops dead for the held beat (a tiny tremble), then at the cast off it
+  unspools its last bit in 0.3 s (a ring and a fan of red fibers flicked up and left) and a fresh full ball drops in
+  from above at 2.9 s with a landing squash (from above, clear of the recipe icon). The strand stays off from the cast
+  off until the needles have landed (3.3 s).
+- Round 298 verdict: hop and spin fine; **the finale comes later**. Clean up the page's panel to the kept settings. The
+  user wanted **different graphics for the ball itself**, not only animation.
+- **Round 299**: the panel shows only the kept design (option "Knitting (kept design)" = H with the clacking pair, Next
+  marker lit, front tug + pulse back + fresh stitch glow, yarn ball on the bar's end to the right hand); option, add-on,
+  needle, yarn-place and reaction rows removed (their code stays; dropped for good: fringe, pattern band, taller stage,
+  spring edge, the other needle motions, the left ball, the past-the-end ball). New row **Yarn ball look**: Current
+  (gradient + ellipse wraps), **Wound criss-cross** (three crossing layers of straight wraps that slide as it turns, dark
+  rim, faint fuzz, a loose tail end on the floor), **Yarn cake** (a center-pull cake: a short drum with straight
+  diagonal wraps sliding round its side, a flat top of wound rings, a center hole), **Chunky two-tone** (fat red and
+  cream bands crossing, marled like the scarf, a dark icon-style outline, one highlight).
+- Round 299 verdict: **Chunky two-tone** ("looks much more 3d with the animation"); the look row is removed, chunky is
+  the ball. Kept design at this point = round 300's page.
+- **Cleanup pass (round 300)**, zoomed stills at 5, 15 and 50 points (skill-up, five in a row, the last point before
+  the unlock): the only collision found: on the last stretch the right needle's knob ran into the yarn ball. Fix: the
+  ball rises out of the way (up to 20 px, eased over the last ~75 px of the bar); the strand follows. Everything else
+  clear: the header, the markers (every 5th at 50 points), the strand above the markers, the recipe icon. The finale
+  was only glanced at (parked for later).
+- **Round 301, skill-up sound** (the user picked all four pitched; current as A). The 0.8 s beat: snaps at 0.10 and
+  0.32 s, the marker pops at 0.53 s; notes from a pentatonic scale, varied each point; all auto-leveled to upA.
+  **A** `upC` (two soft wooden clicks, the marker's thump + small bright note, the gain), **B. Wooden duet** `upKD`
+  (the clacks tuned low then a fourth higher like bamboo needles, a felt puff + little bell at the marker), **C.
+  Knitter's rhythm** `upKR` (click-clack-click at 0.10/0.20/0.32 s, then a soft swish of yarn pulled taut), **D.
+  Marker chime** `upKC` (quiet clicks; a brass ting at the pop that climbs a 10-step scale as the bar fills), **E.
+  Woolly pluck** `upKP` (felted thumps, no clicks, a warm kalimba-like pluck). Panel row "Skill-up sound": a click
+  plays it once and sets it for the playback.
+- Round 301 verdict: **B. Wooden duet**, but "the sound goes up and up too fast". **Round 302**: B's clack notes and
+  marker bell no longer climb the scale point by point; they wander around one home note (offsets 0, 2, 0, -3, 2, 0,
+  -5, 0 semitones, an 8-point cycle), so repeats vary without rising. B is now the default sound on the page.
+- Round 302 verdict: likes B's sounds, but "too much going on?" or the wood and the ding too far apart; keep the
+  sounds. B has four moments in 0.8 s (clack, clack, puff + bell, the three-note gain) with ~0.2 s between the second
+  clack and the ding. **Round 303**: B as is plus **B2 One ding** `upKD2` (no puff or bell; the gain is the ding, at
+  the marker pop 0.53 s), **B3 Closer together** `upKD3` (all kept; puff + bell at 0.42 s right after the second clack,
+  the gain at 0.48 s; the sound now leads the marker pop a little), **B4 Wood in the back** `upKD4` (B's timing, the
+  clacks half as loud and shorter so the bell and gain lead). The panel row now shows only B and its variants.
+- Round 303 verdict: "closer together" meant **closer sound-wise** (tone, pitch), not timing; and bring back **the
+  original yarn-placed sound** (round 291's soft thump + small bright note after the clacks) in place of B's puff and
+  bell. **Round 304**: **B5** `upKD5` = B's tuned, wandering clacks + A's thump and bright note at the marker pop,
+  tuned as one family (the bright note = the high clack an octave up, 880 Hz at the home note as in A; the gain a fifth
+  above the high clack). B5 is the page default; B, B2, B4 kept for comparison (B3 dropped from the panel).
+- Round 304 verdict: **B5 locked** as the knitting skill-up sound (the panel row removed). The user says the sound they meant "has not been changed yet".
+- The sound meant: **the three soft point notes after the thump** (the level gain arpeggio, unchanged in every option
+  so far). **Round 305**: B5's body as `b5(i, style)`, the point notes in five styles at 0.64 s, pitches still the level
+  two-chord arpeggio a fifth above the high clack: **A** as is (`upKD5`, three sines gliding down a little), **B
+  Marimba** `upKM` (short round triangle bars, no glide, wooden like the clacks), **C One warm note** `upKW` (a single
+  soft wooden-bell note: sine + 2nd and 3rd partials), **D Two-note rise** `upKT` (two notes a fourth apart, the
+  clacks' own interval, an octave up), **E Yarn pluck** `upKY` (two soft plucked twangs). Panel row "Point notes".
+- Round 305 verdict: **B. Marimba** point notes (now the page default). The user asks whether the whole sound is too busy for players.
+- **Round 306**: my view: fine for one skill-up, busy on repeats (~7 notes in 0.8 s; the bright note and the marimba
+  both act as the ding). Built **B. Marimba, lighter** `upKL` next to the full marimba `upKM`: no bright note at the
+  thump; on quick repeats (another point within 1.5 s) one marimba note instead of three. A single skill-up sounds
+  almost the same. In the addon, batches also fold the skill-up under the craft sound (style guide "Sound").
+- Round 306 verdict: **Full marimba** (`upKM` = B5 + marimba point notes) is the locked knitting skill-up sound; the panel row is removed. Next: the finale (parked earlier).
+- **Round 307, the finale** (pitched four: bind-off run, wrap the icon, fold into a square, ball reels it in; the user
+  picked the first two; the cast off stays as A). Page row "Finale" (`FIN`, `finX`); per-finale length `FIN_FD`.
+  **B. Bind-off run** (4.0 s): A's build-up (stitches faster and faster) and held beat; at 1.85 s the clacking pair
+  races back from the front to the start over 0.8 s, leaving a cream bind-off edge along the top of the scarf, a ring
+  shockwave and a small kick at every marker spot it passes; the needles land at the start with a hop (ready for the
+  next round); the bound scarf flies into the recipe 2.7-3.1 s. **C. Wrap the icon** (3.6 s): a glow sweeps along
+  the scarf faster and brighter (0-1.5 s), the whole scarf glows in the held beat; then the scarf peels off from its
+  start and winds clockwise round the recipe icon (1.85-2.6 s, a striped band up over to the icon's top, 1.1 turns),
+  tightens with a pop (ring, kick) at 2.6 s, the recipe closes at 2.75 s. Both keep the ball's unspool and drop-in.
+- Round 307 verdict: neither fully liked; **"the wind up is weird: the sticks are winding up, not really doing anything
+  for the animation"**. Ran `wow-design-ideas`: the build-up must act on the scene itself. Pitched four stories (snap
+  the yarn, ball bursts, shockwave lift, blocking press); the user picked **shockwave lift** and **blocking press**.
+- **Round 308**: the needles no longer speed up in these finales (`finX` draws them for the whole finale). **D.
+  Shockwave lift** (3.6 s): the pulse runs back along the scarf again and again, faster and higher (`scarfWarp`, each
+  column at its own height), while the whole scarf rises ~6 px and glows, its shadow in the trough; the needles hold the
+  front and rise with it. Held beat: it hangs taut, trembling, one glint. Payoff 1.85 s: a cascade of nine ring
+  shockwaves left to right, each stripe bouncing as its ring reaches it, the needles thrown up; 2.3-2.75 s the scarf
+  flips once on its way into the recipe. **E. Blocking press** (3.9 s): the needles lift out of the way; 18 blocking
+  pins (brass heads, steel shanks) slam into the top and bottom edges faster and faster, thin steam streaks rise more
+  and faster; an iron (real proportions, ~40 px) slides in and hovers with a glint in the held beat; at 1.85 s it slams
+  down (a big ring, a kick, steam bursting out to both sides) and presses along the whole scarf, which comes up flat
+  with a light sheen gliding across; the iron lifts away, the pins pop off and fly away, the scarf flips into the
+  recipe (2.55-2.95 s), the needles drop back. B and C removed from the row (code kept).
+- Round 308 verdict: neither liked. "It doesn't have to follow the wind-up process one-to-one, it was a guideline; do
+  what makes sense for the profession." Pitched four knitting-native endings (hold it up, pattern reveal, tie with
+  yarn, quick finish); the user picked **hold it up** and **quick finish**.
+- **Round 309**: **F. Hold it up** (3.3 s, no build-up): the needles move to the scarf's two top corners and hold it
+  up like two hands; it rises 13 px out of the trough (22 px crossed the header), hangs with a slight sag and a gentle
+  sway, its shadow below; a soft shine runs along it with a few sparkles; at 1.85 s the needles let go upward, it folds
+  into a neat bundle and drops into the recipe (2.3-2.65 s); the needles come back at the start. **G. Quick finish**
+  (2.0 s): the cast-off edge zips right to left in 0.35 s with the needles riding it, a quick run of brass glints at the
+  marker spots, the needles flick up, the scarf slides off the bar's end into the recipe, which glows as it takes it in
+  (0.55-1.15 s); the needles drop back. D and E removed from the row (code kept).
+- Round 309 verdict: **G. Quick finish**; improve it. Picked all four refinements pitched.
+- **Round 310** (G, 2.3 s): **a held beat** 0-0.3 s (the needles pull back 5 px and up 3, freeze, a glint), **the zip**
+  0.3-0.65 s with **a ring run** (the ring shockwave at every marker spot it passes, right to left, a small kick each),
+  the needles flick up; **the drape** 0.8-1.45 s: the scarf moves right and each column past the bar's end bends down
+  (a 7 px dip, rotating, shrinking) and up into the recipe, the tail's last columns flicking up as they go; **the
+  gulp**: the icon swells wide then rebounds tall (drawn scaled over itself, never smaller), a ring bursts from it and
+  the garment pops at 1.5 s; the needles drop back at the start 1.6-1.95 s. Fixed with it: the yarn ball's unspool
+  (it played after the finale ended): in G it spins up through the beat, unspools during the zip (0.35 s) and a fresh
+  ball drops in at 1.55 s (`U0`, `U1`). F removed from the row.
+- Round 310 verdict: better, but the scarf animation didn't look good (drawn as separate columns that each tilted, it
+  broke up like sticks). The user picked **a smooth ribbon flick**. **Round 311**: the scarf is one continuous cloth
+  band pulled along a path: the bar, then an arc up over the bar's end (its peak ~58 px easing to 36) and down into the
+  recipe; drawn in short stroked segments (a dark edge, red, cream stripes as 19.2 px dashes anchored to the material,
+  thin dark cross-bars every 3.2 px for the stitch columns), narrowing to 45% as it goes into the icon.
+- Round 311 verdict: still not liked. Asked what the scarf should do; the user picked **a straight slide in**.
+  **Round 312**: the scarf slides right as one solid piece (with its cream cast-off edge), eased in, from 0.8 to 1.45 s;
+  everything past the recipe icon's left edge is hidden, so the icon swallows it, glowing as it does; then the gulp.
+- Round 312 verdict: better, but "feels lacking"; asked for add-ons. Pitched four, the user picked all.
+- **Round 313** (G's add-ons, toggles in the panel "Finale add-ons", all on; `FA`; G now 2.8 s): **Speed lines** (live
+  red and cream fiber streaks trail the slide, random lengths and speeds, fading), **Frame light run** (a bright light
+  chases the scarf along the gold hairline top and bottom, then the whole frame flashes and settles), **Garment reveal**
+  (on the gulp the gloves pop up big above the icon with a spin and a sparkle, then settle back in), **Markers reset**
+  (the next recipe's markers drop back onto the rim one by one left to right with tiny ring clinks, the first lit). A
+  "Play the finale" button. The Finale choice row is gone (G is the finale).
+- Round 313 verdict: keep **frame light run, garment reveal, markers reset** (speed lines dropped, `FA.speed` 0); the
+  finale motion is locked: **G** with those three. Next: the finale sound.
+- **Round 314, finale sound** (led with one design against the placeholder, per wow-design-ideas: one sound per beat,
+  the skill-up's family): **B. Foley + marimba** `finG`: a soft wooden tock at 0 s (the needles pull back), silence
+  through the held beat; the zip at 0.3 s = a soft band-passed cloth zip under a quick falling five-note marimba run
+  (the ring run, right to left); the slide at 0.8 s = a soft low-passed cloth swish; the gulp at 1.5 s = a warm woolly
+  thump (110 Hz sine + low noise) with a marimba chord a fifth above the clacks and a faint bell (the garment reveal);
+  the markers reset at 1.8 s = three quiet rising marimba notes (the unlock at the module's level). Auto-leveled to
+  1.25x a skill-up. Panel row "Finale sound" (A placeholder `finK`, B `finG`).
+- Round 314 verdict: likes B; the markers-reset sound should be **the zip's run backwards** (fast, tak-tak-tak, rising). Done: the same five marimba notes reversed (-3, 0, 2, 5, 7 semitones over 880 Hz), 0.065 s apart from 1.72 s, replacing the three rising notes.
+- **Round 314: finale sound locked.**
+
+### Tailoring revisit DONE (2026-11-29, rounds 285-314; `docs/mockups/tailoring.html`, opens on the locked design)
+- **Base (kept design, option "Knitting (kept design)" = H):** a red and cream striped scarf knits into a dark rounded
+  trough with the gold hairline; one brass stitch marker a point sits on the rim ahead of the scarf, the next one lit
+  gold (past 25 points every 5th, larger). Each point (0.8 s) the **clacking pair** makes a real knit stitch: the right
+  needle stabs in behind the left (they cross: clack), wraps, pulls the loop back out (they uncross: clack), the left
+  needle tips forward and the stitch slips off; the knit reacts (**front tug**, **pulse back**, **fresh stitch glow**);
+  the marker pops with a ring shockwave. A **chunky two-tone yarn ball** sits just above the bar's right end, its strand
+  to the right hand (55% up the working needle, clear of the markers); each tug it hops, turns and lands with a squash;
+  it rises out of the needles' way on the last stretch.
+- **Skill-up sound** `upKM`: B5 (two tuned wood clacks, low then a fourth higher, wandering around one home note on an
+  8-point cycle; the yarn-placed thump + bright note an octave above the high clack) + **three marimba point notes**
+  (the level two-chord arpeggio, a fifth above the clacks).
+- **Finale G, the quick finish** (2.8 s): a held beat (the needles pull back, freeze, a glint), the cast-off edge zips
+  right to left with a ring shockwave at every marker spot, the needles flick up; the scarf slides straight off the
+  bar's end as one piece and the recipe icon swallows it (glowing), then gulps (swells, rebounds, a ring); add-ons:
+  **frame light run**, **garment reveal** (the gloves pop up big with a spin and a sparkle), **markers reset** (the next
+  recipe's markers drop back one by one); the ball unspools during the zip and a fresh one drops in; the needles come
+  back at the start.
+- **Finale sound** `finG`: a soft wood tock, silence, the zip (cloth zip + a falling five-note marimba run), a cloth
+  swish, the gulp (a woolly thump + a marimba chord + a faint bell), the markers reset (the zip's run backwards,
+  rising). Auto-leveled at 1.25x a skill-up.
+- **Lessons:** (1) "Simpler" meant fewer parts, one motion a point (round 285's machines were too busy). (2) The user
+  combines liked pieces from different options ("add F to E"); offer it when two options each have a liked part.
+  (3) Needle motions must differ drastically, and a "knitting motion" means the needles cross and a loop is pulled
+  through, not tips tapping. (4) The knit must react to the work (tug, pulse, glow). (5) Finale formula is a guideline:
+  winding up the tool "doesn't do anything"; the user picked a short, profession-true ending (a quick cast off). (6)
+  A cloth band drawn as tilting columns breaks up like sticks; draw cloth as one piece (here, a straight slide won).
+  (7) The page's auto-leveling had silently failed from round 285 to 291 (`noise` at a negative time); check
+  `GAINS` after adding sounds. (8) Voice-typed "the sound behind the ding" took three questions to place; describe the
+  candidate sounds by when they play.

@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailoring Skill-up</title>
+<style>
+:root { --panel: rgba(12, 12, 18, 0.93); --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#panel { position: fixed; top: 10px; left: 10px; width: 290px; max-height: calc(100% - 20px); overflow: auto; z-index: 10; background: var(--panel); border: 1px solid #3a3426; border-radius: 6px; padding: 14px 14px 10px; box-sizing: border-box; }
+#panel h1 { font-size: 16px; margin: 0 0 2px; color: var(--gold); font-weight: 600; }
+#panel h2 { font-size: 11px; margin: 14px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+small { color: var(--muted); display: block; }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 7px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { flex: 1 1 auto; margin: 0; }
+.toggles { display: flex; gap: 16px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 18px; height: 18px; accent-color: #b08a3a; }
+#fdesc { margin-top: 12px; line-height: 1.4; }
+#screen { position: fixed; left: 312px; top: 10px; right: 10px; bottom: 10px; border: 1px solid #3a3426; border-radius: 6px; overflow: hidden; background: radial-gradient(ellipse at 40% 70%, #26262e, #121218 60%, #08080b); }
+canvas { position: absolute; inset: 0; }
+.note { position: absolute; left: 12px; bottom: 10px; right: 12px; color: rgba(255,255,255,.6); font-size: 12px; text-shadow: 0 1px 2px #000; }
+@media (max-width: 760px) {
+  #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 50%; border-radius: 12px 12px 0 0; padding: 12px 14px 16px; }
+  #screen { left: 0; right: 0; top: 0; bottom: 50%; border-radius: 0; border: 0; }
+  button { padding: 9px 12px; font-size: 14px; }
+  .note { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<h1>Tailoring (revisit)</h1>
+<small>Tailoring revisit DONE (rounds 285-314): knitting on a framed track with lit markers, the clacking pair, a chunky two-tone yarn ball; skill-up sound B5 + marimba; finale G (the quick finish) with the frame light run, garment reveal and markers reset, sound foley + marimba.</small>
+<div class="seg" id="fams" style="display:none"></div>
+<div class="seg"><button id="playFin">Play the finale</button></div>
+
+
+
+<h2>Moment</h2><div class="seg" id="moments"><button data-m="up" class="on">Skill-up</button><button data-m="five">Five in a row</button><button data-m="unlock">Reaching the next unlock</button></div>
+<h2>Gap to the next recipe</h2><div class="seg" id="gaps"><button data-g="5">5 points</button><button data-g="15" class="on">15 points</button><button data-g="50">50 points</button></div>
+<h2>Sound &amp; playback</h2><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="loop"> Loop</label><label><input type="checkbox" id="boost" checked> Phone boost</label></div>
+<div class="seg" style="margin-top:8px"><button id="hearUp">Hear the skill-up</button><button id="hearFin">Hear the finale</button></div>
+<h2>Zoom</h2><div class="seg" id="zooms"><button data-z="1" class="on">Real size</button><button data-z="2">2x</button><button data-z="3">3x</button></div>
+<h2>Speed</h2><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">Slow ¼</button><button data-s=".1">Very slow</button></div>
+<small id="fdesc"></small>
+</div>
+<div id="screen"><canvas id="cv"></canvas><div class="note" id="note"></div></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let W = 0, H = 0, Z = 1; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); resize();
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, eBack = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const sstep = t => t * t * (3 - 2 * t);
+function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function hexA(h, a) { const [r, g, b] = hex(h); return `rgba(${r},${g},${b},${a})`; }
+function mix(a, b, t) { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], t))).join(',')})`; }
+function rnd(i) { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function text(str, x, y, font, col, align = 'left', o = {}) { ctx.save(); ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle'; if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+  ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(str, x, y); const w = ctx.measureText(str).width; ctx.restore(); return w; }
+function measure(str, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(str).width; ctx.restore(); return w; }
+function emo(e, x, y, s, rot = 0, sx = 1, sy = 1) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy); ctx.font = `${Math.round(s)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, 0, 0); ctx.restore(); }
+function star4(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .28 : s, a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+function arcPt(sx, sy, qx, qy, tx, ty, e) { return [(1 - e) * (1 - e) * sx + 2 * (1 - e) * e * qx + e * e * tx, (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * qy + e * e * ty]; }
+
+// ---------- sound (soft; boosted x2 for the phone through a gentle compressor) ----------
+let AC = null, OUT = null, MEAS = false, MUTE = false, VM = 1;
+function ac() { if (!AC) { AC = new AudioContext(); OUT = AC.createGain(); const C = AC.createDynamicsCompressor(); C.threshold.value = -6; C.knee.value = 12; C.ratio.value = 3; C.attack.value = .01; C.release.value = .25; OUT.connect(C).connect(AC.destination); }
+  OUT.gain.value = 1.6 * (document.getElementById('boost').checked ? 2 : 1); return AC; }
+const on = () => MEAS || (!MUTE && document.getElementById('snd').checked && SPEED === 1);
+function tone(f, t = 0, vol = .05, dec = .4, type = 'sine', f2, att = .004) { if (!on()) return; vol *= VM; const A = ac(), T = A.currentTime + t, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + dec * .8);
+  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + att); g.gain.exponentialRampToValueAtTime(.0001, T + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + dec + .05); }
+function noise(t = 0, dur = .2, vol = .04, f = 1500, q = 1, type = 'bandpass', hit) { if (!on()) return; vol *= VM; const A = ac(), T = A.currentTime + t, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (hit ? Math.exp(-i / n * 6) : Math.sin(Math.PI * i / n));
+  const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = vol; s.connect(fl).connect(g).connect(OUT); s.start(T); }
+function whum(t, f, vol) { noise(t, .6, vol, 260 + f, .7, 'lowpass'); tone(f, t, vol * .5, .6, 'sine', null, .25); }
+const semi = n => Math.pow(2, n / 12);
+const chord = i => i % 2 ? [-3, 0, 4] : [0, 4, 7]; // the Alchemy lesson: a small arpeggio inside each sound, level across points (two chords alternate)
+function gain(i, t, base = 523) { chord(i).forEach((n, q) => { const f = base * semi(n); tone(f, t + q * .06, .018, .12, 'sine', f * .8); }); }
+function unlockNotes(t) { tone(659, t, .03, .6); tone(988, t + .1, .026, .8); }
+// sewing-machine stroke times in the finale build-up: the stroke rate climbs from 8 to 38 a second
+const SEW_RATE = ft => 8 + 30 * eIn(clamp(ft / 1.5)), sewPhase = ft => 8 * ft + 30 * Math.pow(Math.min(ft, 1.5), 4) / (4 * 3.375) + (ft > 1.5 ? 38 * (ft - 1.5) : 0);
+const SND = {
+  upA: i => { for (let q = 0; q < 6; q++) { const d = q * .08; noise(d, .03, .022, 620, 1, 'lowpass', true); tone(300, d, .006, .04, 'triangle'); } noise(0, .5, .01, 420, .8, 'lowpass'); gain(i, .52); }, // six soft needle strokes over a low whirr, then the gain
+  upD: i => { noise(0, .05, .02, 380, 1, 'lowpass', true); noise(.02, .6, .022, 520, .7, 'lowpass'); tone(110, .05, .012, .5, 'sine', null, .15); gain(i, .46, 494); }, // the tuft lands softly, a woolly whoosh with the drum's low hum, then the gain
+  finA: () => { whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034); let n = 0; for (let ft = 0; ft < 1.5; ft += .004) { const p = Math.floor(sewPhase(ft) / 2); if (p > n) { n = p; noise(ft, .025, .008 + .012 * ft / 1.5, 640, 1, 'lowpass', true); } } // the needle races
+    tone(1400, 1.62, .005, .12, 'triangle'); // the held beat: one thread tick
+    noise(1.85, .22, .04, 900, .8, 'lowpass'); noise(1.85, .03, .03, 1100, 1, 'bandpass', true); // the yank: a whoosh of cloth
+    noise(2.2, .07, .045, 380, .8, 'lowpass', true); tone(120, 2.2, .03, .18, 'sine', 90); // the machine lands back on the table
+    tone(784, 2.15, .02, .3, 'triangle'); unlockNotes(2.25); },
+  finD: () => { whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034); for (let k = 0; k < 9; k++) { const d = 1.5 * (1 - Math.pow(1 - k / 9, 2)); noise(d, .22, .012 + .014 * k / 9, 480 + k * 30, .8, 'lowpass'); } // woolly whooshes, faster and faster
+    tone(1400, 1.62, .005, .12, 'triangle');
+    noise(1.85, .1, .035, 700, .9, 'lowpass', true); noise(1.88, .35, .03, 600, .7, 'lowpass'); // the web tears free and rolls
+    noise(2.5, .07, .045, 400, .8, 'lowpass', true); tone(130, 2.5, .03, .2, 'sine', 95); // the roll lands in the recipe
+    tone(784, 2.5, .02, .3, 'triangle'); unlockNotes(2.6); },
+};
+const GAINS = { upA: 1, upD: 1, finA: 1, finD: 1 };
+function playSnd(k, ...a) { VM = GAINS[k] || 1; try { SND[k](...a); } finally { VM = 1; } }
+async function rmsOf(fn, dur) { const sr = 22050, off = new OfflineAudioContext(1, Math.floor(sr * dur), sr), sAC = AC, sOUT = OUT; AC = off; OUT = off.createGain(); OUT.connect(off.destination); MEAS = true;
+  try { fn(); } finally { MEAS = false; AC = sAC; OUT = sOUT; } const b = await off.startRendering(), d = b.getChannelData(0), w = Math.floor(sr * .05); let best = 0;
+  for (let i = 0; i + w < d.length; i += Math.floor(w / 2)) { let s = 0; for (let j = i; j < i + w; j++) s += d[j] * d[j]; best = Math.max(best, Math.sqrt(s / w)); } return best; }
+async function levelSets() { try { const ref = await rmsOf(() => SND.upA(3), .9); for (const k of ['upD', 'upS', 'upK', 'upB', 'upR', 'upM', 'upC', 'upKD', 'upKR', 'upKC', 'upKP', 'upKD2', 'upKD3', 'upKD4', 'upKD5', 'upKM', 'upKW', 'upKT', 'upKY', 'upKL']) { const r = await rmsOf(() => SND[k](3), .9); GAINS[k] = r ? ref / r : 1; } // each skill-up at the same loudness
+  for (const k of ['finA', 'finD', 'finS', 'finK', 'finB', 'finR', 'finG']) { const r = await rmsOf(() => SND[k](), 3.6); GAINS[k] = r ? ref * 1.25 / r : 1; } } catch (e) { console.warn('level', e); } } // each finale's loudest moment at 1.25x a skill-up
+
+// ---------- particles ----------
+let P = [];
+function spawn(o) { P.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, life: 1, size: 2, shape: 'dot', rot: 0, vr: 0, grow: 0 }, o)); }
+function stepP(dt) { for (const p of P) { p.age += dt; p.vy += p.g * dt; if (p.drag) { p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; } p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    if (p.floor !== undefined && p.y > p.floor && p.vy > 0) { p.y = p.floor; p.vy *= -.25; p.vx *= .5; p.vr *= .3; if (Math.abs(p.vy) < 10) p.vy = 0; } }
+  P = P.filter(p => p.age < p.life); }
+function drawP() { for (const p of P) { const t = p.age / p.life, a = 1 - t; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = ctx.strokeStyle = p.col;
+  if (p.shape === 'ring') { ctx.lineWidth = 2 * a + .5; ctx.beginPath(); ctx.arc(p.x, p.y, p.size + p.grow * eOut(t), 0, 7); ctx.stroke(); }
+  else if (p.shape === 'star') { ctx.globalAlpha = Math.min(1, a * 1.4); star4(p.x, p.y, p.size * (1 - t * .5), p.rot); }
+  else if (p.shape === 'fiber') { ctx.globalAlpha = Math.min(1, a * 1.5); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.lineWidth = p.w || .7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-p.size, 0); ctx.lineTo(p.size, 0); ctx.stroke(); }
+  else { ctx.globalAlpha = Math.min(1, a * 1.5); ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 7); ctx.fill(); }
+  ctx.restore(); } }
+
+// ---------- timeline ----------
+let GAP = 15, moment = 'up', fam = 'H', SPEED = 1, S = null, FREEZE = false;
+const NEXTS_GLOVE = String.fromCodePoint(0x1F9E4);
+const NEXTS = { oA: { lv: 125, name: 'Azure Silk Pants', emo: '\u{1F456}', verb: 'sew' }, oD: { lv: 125, name: 'Woolen Cape', emo: '\u{1F9E5}', verb: 'sew' }, A: { lv: 125, name: 'Red Linen Shirt', emo: '\u{1F455}', verb: 'sew' }, B: { lv: 125, name: 'Heavy Woolen Gloves', emo: '\u{1F9E4}', verb: 'sew' }, E: { lv: 125, name: 'Heavy Woolen Gloves', emo: NEXTS_GLOVE, verb: 'sew' }, H: { lv: 125, name: 'Heavy Woolen Gloves', emo: NEXTS_GLOVE, verb: 'sew' }, F: { lv: 125, name: 'Heavy Woolen Gloves', emo: NEXTS_GLOVE, verb: 'sew' }, G: { lv: 125, name: 'Heavy Woolen Gloves', emo: NEXTS_GLOVE, verb: 'sew' }, D: { lv: 125, name: 'Heavy Woolen Gloves', emo: '\u{1F9E4}', verb: 'sew' }, C: { lv: 125, name: 'Green Woolen Vest', emo: '\u{1F9E5}', verb: 'sew' } };
+const NEXT = () => NEXTS[fam];
+function build() { const hi = NEXT().lv, lo = hi - GAP; let v0, n;
+  if (moment === 'up') { n = 1; v0 = lo + Math.max(0, Math.round(GAP * .5) - 1); }
+  else if (moment === 'five') { n = 5; v0 = GAP <= 5 ? lo : lo + Math.round(GAP * .3); }
+  else { n = Math.min(3, GAP); v0 = hi - n; }
+  const gapT = moment === 'five' ? 1.15 : 1.25, hits = []; for (let i = 0; i < n; i++) hits.push(1.1 + i * gapT);
+  const last = hits[n - 1], reaches = v0 + n >= hi, fullAt = reaches ? last + .7 : undefined;
+  return { age: 0, lo, hi, v0, n, hits, reaches, fullAt, dur: reaches ? fullAt + (OPT[fam].fd) : last + 1.6, fired: {}, numT: -9, kick: [] }; }
+function play() { S = build(); P = []; FREEZE = false; document.getElementById('note').textContent = OPT[fam].name + ', ' + GAP + '-point gap.'; }
+function once(k, fn) { if (!S.fired[k]) { S.fired[k] = true; fn(); } }
+const landed = () => S.hits.filter(h => S.age >= h).length;
+const fOf = v => clamp((v - S.lo) / (S.hi - S.lo));
+// the shown fill: it moves from the old value to the new one during each step, shaped by the machine's motion
+function shown(stepDur, shape) { const t = S.age, k = landed(); if (!k) return fOf(S.v0); const j = k - 1, u = (t - S.hits[j]) / stepDur;
+  return u >= 1 ? fOf(S.v0 + k) : lerp(fOf(S.v0 + j), fOf(S.v0 + k), shape(clamp(u))); }
+function kick(mag) { S.kick.push({ t: S.age, mag }); }
+function kickXY() { let x = 0, y = 0; for (const k of S.kick) { const u = (S.age - k.t) / .3; if (u >= 0 && u < 1) { const m = k.mag * (1 - u); x += Math.sin(u * 40) * m; y += Math.cos(u * 33) * m * .6; } } return [x, y]; }
+
+// the module's text: the name and skill on top, the next recipe (or the unlock line) under the scene
+function header(cx, y, v) { const k = landed(); if (S.lastK !== k) { S.lastK = k; if (k) S.numT = S.age; }
+  const nf = '600 15px Georgia, serif', s = String(v), w1 = measure('Tailoring', nf), w2 = measure(s, '700 15px system-ui'), x = cx - (w1 + 8 + w2) / 2;
+  text('Tailoring', x, y, nf, '#b8d0ff'); const pop = clamp(1 - (S.age - S.numT) / .3);
+  ctx.save(); ctx.translate(x + w1 + 8 + w2 / 2, y); ctx.scale(1 + pop * .35, 1 + pop * .35); text(s, 0, 0, '700 15px system-ui', pop > .3 ? '#fff' : '#ffe9b0', 'center'); ctx.restore(); }
+function footer(cx, y) { const c = S.closeAt, N = NEXT();
+  if (c === undefined || S.age < c) text(`Next: ${N.name} at ${N.lv}`, cx, y, '400 12px system-ui', '#cfc6b0', 'center');
+  else { const t = clamp((S.age - c) / .3); text(`You can now ${N.verb} ${N.name}!`, cx, y + 6 * (1 - eOut(t)), '600 12px system-ui', '#ffd36a', 'center', { alpha: t }); } }
+function recipeIcon(x, y, s) { const c = S.closeAt, lit = c !== undefined && S.age >= c, pop = lit ? clamp((S.age - c) / .35) : 0;
+  ctx.save(); ctx.translate(x, y); const sc = 1 + (lit ? Math.sin(pop * Math.PI) * .25 : 0); ctx.scale(sc, sc);
+  if (lit) { ctx.shadowColor = '#ffd36a'; ctx.shadowBlur = 12; }
+  ctx.fillStyle = '#16120c'; ctx.beginPath(); ctx.roundRect(-s / 2, -s / 2, s, s, 4); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = lit ? '#ffd36a' : 'rgba(255,211,106,.45)'; ctx.lineWidth = 1.3; ctx.stroke();
+  ctx.globalAlpha *= lit ? 1 : .55; emo(NEXT().emo, 0, 1, s * .7); ctx.restore(); }
+function closeIt(ix, iy) { S.closeAt = S.age; spawn({ x: ix, y: iy, size: 8, grow: 30, shape: 'ring', life: .55, col: '#ffd36a' }); spawn({ x: ix, y: iy, size: 4, grow: 48, shape: 'ring', life: .7, col: '#ffffff' });
+  for (let j = 0; j < 8; j++) { const a = j / 8 * Math.PI * 2 + .3; spawn({ x: ix, y: iy, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70 - 20, drag: 3, life: .6, size: 3, shape: 'star', rot: a, col: '#ffd36a' }); } }
+// the work table both machines stand on: a plank seen a little from above (top surface, front face)
+function table(x0, x1, ty) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, ty + 9, (x1 - x0) / 2 + 6, 3, 0, 0, 7); ctx.fill();
+  const g = ctx.createLinearGradient(0, ty - 10, 0, ty); g.addColorStop(0, '#7a5634'); g.addColorStop(1, '#5e4026'); ctx.fillStyle = g; ctx.fillRect(x0, ty - 10, x1 - x0, 10);
+  ctx.fillStyle = '#8e6a44'; ctx.fillRect(x0, ty - 10, x1 - x0, 1); ctx.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 3; i++) ctx.fillRect(x0, ty - 7 + i * 3, x1 - x0, .6); // grain
+  ctx.fillStyle = '#4a3020'; ctx.fillRect(x0, ty, x1 - x0, 6); ctx.fillStyle = '#6a4a30'; ctx.fillRect(x0, ty, x1 - x0, 1); ctx.fillStyle = '#3a2416'; ctx.fillRect(x0, ty + 5, x1 - x0, 1); }
+function geo(top) { const cx = W / Z / 2; return { cx, TY: top + 70, TX0: cx - 160, TX1: cx + 128, ix: cx + 152, iy: top + 56 }; }
+
+// ================= A. Sewing machine =================
+const SILK = { col: '#3a7ad8', light: '#8cc0ff', deep: '#1e4a96', under: '#2c5fb0' }, THREAD = '#ffd36a';
+const NS = 6, SEW_STEP = .55; // six needle strokes a point; the cloth feeds while the needle is up
+const sewShape = u => { const q = Math.min(NS - 1, Math.floor(u * NS)), r = u * NS - q; return (q + sstep(clamp((r - .5) * 2))) / NS; };
+// the machine in its own frame: x from the needle, y up from the table top; the bed lies under the cloth, the rest over it
+function machineBed(nx, ty) { ctx.save(); ctx.translate(nx, ty);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(16, -1, 42, 2.5, 0, 0, 7); ctx.fill();
+  const g = ctx.createLinearGradient(0, -8, 0, -1); g.addColorStop(0, '#34343e'); g.addColorStop(1, '#121218'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-22, -8, 78, 6, 1.5); ctx.fill();
+  ctx.fillStyle = '#c8a050'; ctx.fillRect(-22, -3, 78, .9); ctx.fillStyle = '#9aa0aa'; ctx.fillRect(-7, -8, 14, 1.2); ctx.restore(); } // the gold edge; the needle plate
+function machine(nx, ty, depth, wheelA, blur, dy) { ctx.save(); ctx.translate(nx, ty + dy); const K = 1.15; ctx.scale(K, K);
+  const g = ctx.createLinearGradient(0, -48, 0, -6); g.addColorStop(0, '#44444f'); g.addColorStop(.3, '#1e1e26'); g.addColorStop(1, '#101016'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(27, -6); ctx.lineTo(47, -6); ctx.lineTo(44, -38); ctx.lineTo(30, -38); ctx.closePath(); ctx.fill(); // the pillar, wider at its foot
+  ctx.beginPath(); ctx.roundRect(-10, -47, 56, 13, 6.5); ctx.fill(); // the arm
+  ctx.beginPath(); ctx.roundRect(-11, -47, 16, 25, [6, 3, 3, 3]); ctx.fill(); // the head
+  ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-6, -46.2); ctx.lineTo(40, -46.2); ctx.stroke(); // a highlight along the arm
+  ctx.strokeStyle = '#c8a050'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(9, -40.5); ctx.lineTo(29, -40.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(37, -33); ctx.lineTo(39, -10); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-8, -43, 10, 16, 2); ctx.stroke(); // the gold face plate on the head
+  ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.arc(19, -40.5, 2.2, 0, 7); ctx.fill();
+  // the needle bar and the needle (blurred when it races)
+  const upY = -20, downY = -6.5, ny = lerp(upY, downY, depth);
+  if (blur > .05) { ctx.fillStyle = `rgba(200,205,215,${.35 * blur})`; ctx.fillRect(-1.5, upY - 2, 3, downY - upY + 4); }
+  ctx.globalAlpha *= 1 - blur * .6; ctx.fillStyle = '#b8bcc6'; ctx.fillRect(-1.3, -23 + (ny - upY), 2.6, 9); ctx.fillStyle = '#e8ecf2'; ctx.fillRect(-.5, ny - 2, 1, 6.5);
+  ctx.fillStyle = '#9aa0aa'; ctx.fillRect(1.5, -11 + depth * 1.5, 6, 1.6); ctx.fillRect(3.5, -22, 1.2, 11 + depth * 1.5); ctx.globalAlpha /= 1 - blur * .6; // the presser foot on its bar
+  // the hand wheel on the right, turning
+  const wx = 51, wy = -32; ctx.fillStyle = '#26262e'; ctx.beginPath(); ctx.arc(wx, wy, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#c8a050'; ctx.lineWidth = 1.3; ctx.stroke();
+  ctx.strokeStyle = blur > .3 ? 'rgba(200,160,80,.5)' : '#8a8f9a'; ctx.lineWidth = 1.5; for (let s = 0; s < 3; s++) { const a = wheelA + s * Math.PI * 2 / 3; ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + Math.cos(a) * 8, wy + Math.sin(a) * 8); ctx.stroke(); }
+  ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.arc(wx, wy, 1.8, 0, 7); ctx.fill();
+  ctx.restore(); }
+function silkBand(x0, x1, y, h, off, joined, alpha = 1) { if (x1 <= x0) return; ctx.save(); ctx.globalAlpha *= alpha;
+  if (!joined) { ctx.fillStyle = SILK.under; ctx.fillRect(x0, y + 1.2, x1 - x0, h); } // two panels, the lower one peeking out a little
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, SILK.light); g.addColorStop(.3, SILK.col); g.addColorStop(1, SILK.deep); ctx.fillStyle = g; ctx.fillRect(x0, y, x1 - x0, h);
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y, x1 - x0, h); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.16)'; // a faint weave that moves with the cloth
+  for (let x = Math.floor((x0 - off) / 6) * 6 + off; x < x1; x += 6) ctx.fillRect(x, y, .6, h); ctx.restore();
+  ctx.restore(); }
+function drawA(top) { const t = S.age, { cx, TY, TX0, TX1, ix, iy } = geo(top), NX = cx - 112, F = S.fullAt, ft = F !== undefined ? t - F : -1;
+  const a = clamp(t / .2) * clamp((S.dur - t) / .4); ctx.save(); ctx.globalAlpha = a; const [kx, ky] = kickXY(); ctx.translate(kx, ky);
+  const k = landed(), v = S.v0 + k; header(cx, top + 10, v); recipeIcon(ix, iy, 24);
+  table(TX0, TX1, TY);
+  const L = TX1 - 6 - NX, bandY = TY - 9.5, bandH = 5;
+  // the step: six strokes, the cloth feeding between them
+  const j = k - 1, u = k ? (t - S.hits[j]) / SEW_STEP : 9; let depth = 0, wheelA = 0, blur = 0, dy = 0, shk = 0;
+  if (u >= 0 && u < 1) { const r = (u * NS) % 1; depth = r < .5 ? Math.sin(r / .5 * Math.PI) : 0; wheelA = u * Math.PI * 2; shk = depth * .5; }
+  S.hits.forEach((h, q) => { if (t >= h) once('h' + q, () => playSnd('upA', S.v0 + q - S.lo));
+    for (let s = 0; s < NS; s++) if (t >= h + (s + .5) / NS * SEW_STEP) once('l' + q + s, () => { if (s % 2 === 0) spawn({ x: NX + (Math.random() - .5) * 3, y: bandY, vx: (Math.random() - .5) * 18, vy: -10 - Math.random() * 12, g: 40, life: .7, size: .8, col: '#e8eef8' }); }); });
+  // the finale clock: build-up (0-1.5), held beat (1.5-1.85), the yank (1.85), the garment lands in the recipe (2.15), the machine lands back (2.2)
+  const bu = ft >= 0 && ft < 1.5 ? eIn(ft / 1.5) : 0, hold = ft >= 1.5 && ft < 1.85, yank = ft >= 1.85;
+  if (ft >= 0) once('fin', () => playSnd('finA'));
+  if (ft >= 0 && ft < 1.5) { const ph = sewPhase(ft); depth = .5 - .5 * Math.cos(ph * Math.PI * 2); wheelA = ph * Math.PI * 2 / 1; blur = clamp((SEW_RATE(ft) - 14) / 16); dy = -Math.abs(Math.sin(ph * Math.PI)) * 2.2 * bu; shk = bu * 1.4;
+    if (Math.random() < .25 + bu * .9) spawn({ x: NX + (Math.random() - .5) * 4, y: bandY, vx: (Math.random() - .5) * 50, vy: -20 - Math.random() * 40 * (1 + bu), g: 60, life: .6, size: .8, col: '#e8eef8' }); }
+  if (hold) { depth = 0; once('tick', () => spawn({ x: NX, y: TY - 8, size: 3.5, shape: 'star', life: .35, rot: .4, col: THREAD })); }
+  if (yank) { once('yank', () => { kick(3); for (let q = 0; q < 2; q++) spawn({ x: NX, y: bandY + 2, vx: 30 + q * 30, vy: -60 - q * 30, g: 200, life: .6, size: 3, rot: q, vr: 9, shape: 'fiber', w: .9, col: THREAD });
+      for (let q = 0; q < 10; q++) spawn({ x: lerp(NX, TX1, Math.random()), y: bandY, vx: 60 + Math.random() * 80, vy: -30 - Math.random() * 50, g: 120, drag: 1, life: .8, size: .8, col: '#e8eef8' }); }); // the thread snaps; lint flies
+    const m = ft - 1.85; dy = m < .35 ? -10 * Math.sin(m / .35 * Math.PI) : m < .9 ? -2.5 * Math.abs(Math.sin((m - .35) / .55 * Math.PI * 2)) * (1 - (m - .35) / .55) : 0; // the machine jumps and lands with a small bounce
+    if (m >= .35) once('land', () => { kick(1.5); for (let q = 0; q < 5; q++) spawn({ x: NX + 16 + (Math.random() - .5) * 60, y: TY - 9, vx: (Math.random() - .5) * 40, vy: -15 - Math.random() * 15, g: 80, life: .5, size: .9, col: '#c8b8a0' }); }); }
+  // the cloth: unsewn panels come over the table's left end; the sewn length runs out to the right, its front = the progress
+  const fS = F !== undefined && ft >= 0 ? 1 : shown(SEW_STEP, sewShape), sewn = L * fS, off = sewn % 6;
+  ctx.save(); ctx.translate((Math.random() - .5) * shk, dy); machineBed(NX, TY); ctx.restore();
+  ctx.save(); ctx.translate((Math.random() - .5) * shk, 0);
+  ctx.fillStyle = SILK.deep; ctx.beginPath(); ctx.moveTo(TX0, bandY); ctx.lineTo(TX0 + 2, bandY); ctx.lineTo(TX0 + 1, TY + 16); ctx.lineTo(TX0 - 3, TY + 16); ctx.closePath(); ctx.fill(); // the panels drape over the table's end
+  silkBand(TX0, NX, bandY, bandH, off, false);
+  const fx = NX + sewn;
+  if (!yank) { silkBand(NX, fx, bandY, bandH, off, true); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(fx, bandY + 1, 1.5, bandH); // the hem's shadow
+    ctx.fillStyle = THREAD; for (let x = NX + 2 + off % 4; x < fx - 1; x += 4) ctx.fillRect(x, bandY + 2.2, 2.2, .9); } // the seam: straight gold stitches
+  else { const u2 = clamp((ft - 1.85) / .3), e = eIn(u2), lx = lerp(NX, ix, e), rx = lerp(fx, ix, Math.min(1, e * 1.6)), yy = lerp(bandY, iy - 3, eOut(u2)) - Math.sin(u2 * Math.PI) * 12;
+    if (u2 < 1) { ctx.save(); ctx.globalAlpha *= 1 - clamp((u2 - .8) / .2); silkBand(lx, Math.max(lx + 4, rx), yy, bandH * (1 + u2 * 1.2), off + e * 40, true); ctx.restore(); } // the whole sewn length is yanked off the table toward the recipe
+    if (ft >= 2.15) { once('close', () => closeIt(ix, iy)); const g2 = clamp((ft - 2.15) / .45); if (g2 < 1) { ctx.save(); ctx.globalAlpha *= 1 - eIn(g2); emo(NEXT().emo, ix, iy - 4 - 10 * eOut(g2), 22 * (1 + .3 * Math.sin(g2 * Math.PI)), 0); ctx.restore(); } } }
+  ctx.restore();
+  ctx.save(); ctx.translate((Math.random() - .5) * shk, 0); machine(NX, TY, depth, wheelA, blur, dy); ctx.restore();
+  drawP(); footer(cx, TY + 20); ctx.restore(); }
+
+// ================= D. Carding drums =================
+const WOOL = { col: '#ece4d2', shade: '#cfc4ac', line: 'rgba(150,135,110,.55)' }, DSTEP = .7;
+function tuft(x, y, s, rot = 0, alpha = 1) { if (s <= .05) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  const blobs = [[-4, 0, 4], [0, -2.5, 4.5], [4, 0, 4], [0, 1.5, 4]]; ctx.fillStyle = WOOL.shade; blobs.forEach(([bx, by, r]) => { ctx.beginPath(); ctx.arc(bx, by + .8, r, 0, 7); ctx.fill(); });
+  ctx.fillStyle = WOOL.col; blobs.forEach(([bx, by, r]) => { ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.fill(); }); ctx.strokeStyle = WOOL.line; ctx.lineWidth = .5; [[-5, -1, 3], [-1, -3, 4], [2, 1, 3]].forEach(([lx, ly, l]) => { ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + l, ly - .4); ctx.stroke(); }); ctx.restore(); }
+function drum(x, y, r, a, teeth) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(x, y + 1.5, r + 1.5, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(x - r * .4, y - r * .4, 1, x, y, r); g.addColorStop(0, '#b8bcc4'); g.addColorStop(1, '#5a5e68'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2a2c32'; ctx.lineWidth = .8; for (let i = 0; i < teeth; i++) { const q = a + i / teeth * Math.PI * 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(q) * (r - .5), y + Math.sin(q) * (r - .5)); ctx.lineTo(x + Math.cos(q) * (r + 1.6), y + Math.sin(q) * (r + 1.6)); ctx.stroke(); } // the card cloth's teeth, turning
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(x, y, r * .55, a, a + 1.2); ctx.stroke();
+  ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill(); }
+function drawD(top) { const t = S.age, { cx, TY, TX0, TX1, ix, iy } = geo(top), F = S.fullAt, ft = F !== undefined ? t - F : -1;
+  const a = clamp(t / .2) * clamp((S.dur - t) / .4); ctx.save(); ctx.globalAlpha = a; const [kx, ky] = kickXY(); ctx.translate(kx, ky);
+  const k = landed(), v = S.v0 + k; header(cx, top + 10, v); recipeIcon(ix, iy, 24);
+  table(TX0, TX1, TY);
+  const BX = cx - 112, BY = TY - 25, BR = 15, LX = BX - 24, LY = TY - 16, LR = 6.5, DX = BX + BR - 2, L = TX1 - 6 - DX, webY = TY - 9.2, webH = 6.2;
+  // the step: a tuft drops into the tray, the crank turns once, the licker-in pulls it in and the big drum lays it onto the web
+  const j = k - 1, u = k ? (t - S.hits[j]) / DSTEP : 9; let crank = (S.crank0 || 0), shk = 0;
+  if (u >= 0 && u < 1) crank += eIO(u) * Math.PI * 2;
+  S.hits.forEach((h, q) => { if (t >= h) once('h' + q, () => playSnd('upD', S.v0 + q - S.lo));
+    if (t >= h + .2) once('f' + q, () => { for (let s = 0; s < 3; s++) spawn({ x: DX + 2, y: webY - 2, vx: 10 + Math.random() * 20, vy: -15 - Math.random() * 15, g: 30, drag: 1.5, life: .9, size: 2 + Math.random() * 1.5, rot: Math.random() * .6 - .3, vr: (Math.random() - .5) * 2, shape: 'fiber', w: .6, col: '#f0e8d8' }); }); });
+  // the finale: build-up (0-1.5: the crank spins up, tufts pour in), held beat, the web tears free and rolls (1.85-2.2), the roll leaps into the recipe (2.2-2.5)
+  const bu = ft >= 0 && ft < 1.5 ? eIn(ft / 1.5) : 0, hold = ft >= 1.5 && ft < 1.85, roll = ft >= 1.85;
+  if (ft >= 0) once('fin', () => playSnd('finD'));
+  if (ft >= 0 && ft < 1.5) { crank += (ft * 3 + 14 * Math.pow(ft, 4) / (4 * 3.375)) * Math.PI * 2 / 2; shk = bu * 1.3;
+    if (Math.random() < bu * .8) spawn({ x: BX + (Math.random() - .3) * 20, y: BY - BR + Math.random() * 6, vx: (Math.random() - .3) * 60, vy: -30 - Math.random() * 40, g: 50, drag: 1, life: .8, size: 2 + Math.random() * 2, rot: Math.random() * 3, vr: (Math.random() - .5) * 6, shape: 'fiber', w: .6, col: '#f0e8d8' }); }
+  if (ft >= 1.5) crank += (1.5 * 3 + 14 * Math.pow(1.5, 4) / (4 * 3.375)) * Math.PI * 2 / 2 + (ft < 1.6 ? (ft - 1.5) * 20 : 2);
+  if (hold) once('tick', () => spawn({ x: BX + BR, y: BY - 4, size: 3.5, shape: 'star', life: .35, rot: .4, col: '#fff2d0' }));
+  // tufts: one drops in from above for each point (lands as the step starts); in the build-up they pour in
+  const drops = S.hits.map(h => h); if (ft >= 0) for (let q = 0; q < 6; q++) drops.push(F + .05 + 1.4 * Math.pow(q / 6, .7));
+  if (F !== undefined) drops.push(F + 3.0); // the next tuft after the finale
+  drops.forEach((h, q) => { const fall = (t - (h - .38)) / .38, pull = (t - h) / (q < S.hits.length ? DSTEP * .8 : .25); if (fall < 0 || pull >= 1) return;
+    const tx = LX - 13, ty = LY - 2; let x, y, s = 1, rot = 0;
+    if (fall < 1) { x = tx - 6 + 6 * fall; y = lerp(top + 18, ty, eIn(fall)); rot = (1 - fall) * .5; } else { const p = clamp(pull); x = lerp(tx, LX - 3, eIO(p)); y = ty + Math.sin(p * Math.PI) * -1; s = 1 - eIn(p) * .85; if (fall >= 1) once('land' + q, () => { if (q >= S.hits.length) return; spawn({ x: tx, y: ty + 3, vx: -8, vy: -6, life: .4, size: .8, col: '#e8e0d0' }); }); }
+    tuft(x, y, s, rot); });
+  // the web: carded fleece laid along the table, fibers lying straight along it; its front = the progress
+  const fS = F !== undefined && ft >= 0 ? 1 : shown(DSTEP, u2 => eIO(u2)), fx = DX + L * fS;
+  const webSeg = (x0, x1, alpha = 1) => { if (x1 <= x0 + .5) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x0, webY + webH - 1, x1 - x0, 1.6);
+    const g = ctx.createLinearGradient(0, webY, 0, webY + webH); g.addColorStop(0, '#fbf6ea'); g.addColorStop(1, WOOL.shade); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x0, webY, x1 - x0, webH, 2); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, webY, x1 - x0, webH); ctx.clip(); ctx.strokeStyle = WOOL.line; ctx.lineWidth = .45;
+    for (let i = 0; i < 7; i++) { const yy = webY + .9 + i * .8, o = rnd(i) * 9; for (let x = x0 - o; x < x1; x += 9 + rnd(i + 9) * 5) { ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + 5 + rnd(x * .1 + i) * 3, yy); ctx.stroke(); } } ctx.restore();
+    ctx.strokeStyle = 'rgba(250,245,235,.9)'; ctx.lineWidth = .5; for (let i = 0; i < 6; i++) { const yy = webY + .6 + i * 1.05, l = 1.5 + rnd(i + 30) * 2.5; ctx.beginPath(); ctx.moveTo(x1 - .5, yy); ctx.lineTo(x1 + l, yy + (rnd(i + 40) - .5) * .8); ctx.stroke(); } ctx.restore(); }; // a few fiber tips at the front
+  ctx.save(); ctx.translate((Math.random() - .5) * shk, 0);
+  if (!roll) webSeg(DX, fx);
+  else { const u2 = clamp((ft - 1.85) / .35), rx = lerp(DX, fx, eIn(u2)), rr = 2.5 + 5 * Math.sqrt(clamp((rx - DX) / L));
+    once('tear', () => kick(2.5)); if (u2 < .15) { ctx.save(); ctx.strokeStyle = `rgba(255,250,235,${1 - u2 / .15})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(DX + 1, webY - 2); ctx.lineTo(DX + 1, webY + webH + 1); ctx.stroke(); ctx.restore(); } // a crisp tear line at the drum
+    let px, py, rot = (rx - DX) / rr; const lp = clamp((ft - 2.2) / .3);
+    if (ft < 2.2) { webSeg(rx, fx); px = rx; py = webY + webH - rr; } else { const [x, y] = arcPt(fx, webY + webH - rr, (fx + ix) / 2, iy - 34, ix, iy, eIO(lp)); px = x; py = y; rot += lp * 9; }
+    if (ft < 2.5) { ctx.save(); ctx.translate(px, py); ctx.rotate(rot); const sc = ft < 2.2 ? 1 : 1 - lp * .3; ctx.scale(sc, sc); // the rolled fleece: a cylinder seen end-on with its spiral layers
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; if (ft < 2.2) { ctx.beginPath(); ctx.arc(0, 1, rr, 0, 7); ctx.fill(); } ctx.fillStyle = '#f6f0e2'; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.fill(); ctx.strokeStyle = WOOL.line; ctx.lineWidth = .6;
+      for (let q = 1; q <= 3; q++) { ctx.beginPath(); ctx.arc(0, 0, rr * q / 3.6, q, q + 4.2); ctx.stroke(); } ctx.restore(); }
+    if (ft >= 2.5) once('close', () => { closeIt(ix, iy); kick(1.5); });
+    if (ft >= 2.5) { const g2 = clamp((ft - 2.5) / .45); if (g2 < 1) { ctx.save(); ctx.globalAlpha *= 1 - eIn(g2); emo(NEXT().emo, ix, iy - 4 - 10 * eOut(g2), 22 * (1 + .3 * Math.sin(g2 * Math.PI))); ctx.restore(); } } }
+  ctx.restore();
+  // the carder: a wooden stand on the table holding the licker-in (small, left) and the big drum; the feed tray; the crank on the big drum
+  ctx.save(); ctx.translate((Math.random() - .5) * shk, (Math.random() - .5) * shk * .4);
+  ctx.fillStyle = '#7a5430'; ctx.beginPath(); ctx.moveTo(LX - 20, TY - 10); ctx.lineTo(BX + BR + 3, TY - 10); ctx.lineTo(BX + BR - 1, BY - 4); ctx.quadraticCurveTo(BX, BY - BR - 7, BX - BR + 1, BY - 6); ctx.lineTo(LX + 4, LY - 7); ctx.lineTo(LX - 6, LY - 5); ctx.closePath(); ctx.fill(); // the side board holding both drums
+  ctx.strokeStyle = '#a07848'; ctx.lineWidth = .8; ctx.stroke(); ctx.fillStyle = '#c8a050'; [[BX - BR + 3, TY - 13], [BX + BR - 2, TY - 13], [LX - 3, TY - 13]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, .9, 0, 7); ctx.fill(); }); // brass screws
+  ctx.fillStyle = '#8a6038'; ctx.fillRect(LX - 20, TY - 11, BX + BR + 22 - LX, 2); ctx.fillStyle = '#4a3018'; ctx.fillRect(LX - 20, TY - 9.5, BX + BR + 22 - LX, 1);
+  ctx.fillStyle = '#7a5430'; ctx.save(); ctx.translate(LX - 13, LY + 3); ctx.rotate(.12); ctx.fillRect(-9, 0, 18, 2.2); ctx.fillStyle = '#9a7048'; ctx.fillRect(-9, 0, 18, .7); ctx.restore(); // the feed tray
+  drum(LX, LY, LR, -crank * 2.3, 12); drum(BX, BY, BR, -crank, 28);
+  const wool = clamp(k / 3 + (ft >= 0 && ft < 1.85 ? 1 : 0)); if (wool > 0 && !(roll && ft < 3.4)) { ctx.save(); ctx.globalAlpha *= .55 * wool; ctx.strokeStyle = '#f4eee0'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(BX, BY, BR + .6, Math.PI * .35, Math.PI * 1.25); ctx.stroke(); ctx.restore(); } // a little fleece caught on the big drum
+  const ca = crank - Math.PI / 2, kx2 = BX + Math.cos(ca) * 12, ky2 = BY + Math.sin(ca) * 12; ctx.strokeStyle = '#3a3c44'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(BX, BY); ctx.lineTo(kx2, ky2); ctx.stroke();
+  ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.ellipse(kx2, ky2, 2.4, 2.4, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#b07a48'; ctx.beginPath(); ctx.arc(kx2 - .6, ky2 - .6, .9, 0, 7); ctx.fill(); // the crank and its wooden knob
+  ctx.restore();
+  drawP(); footer(cx, TY + 20); ctx.restore(); }
+
+// ================= round 286: simpler ideas, two or three parts each, one motion a point =================
+function geo2(top) { const cx = W / Z / 2; return { cx, X0: cx - 150, X1: cx + 122, BY: top + 58, ix: cx + 152, iy: top + 58 }; }
+function band(x0, x1, y, h, c) { if (x1 <= x0) return; const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, c.light); g.addColorStop(.25, c.col); g.addColorStop(1, c.deep); ctx.fillStyle = g; ctx.fillRect(x0, y, x1 - x0, h); }
+function floorShadow(x0, x1, y) { if (x1 <= x0) return; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, y, (x1 - x0) / 2 + 4, 2.2, 0, 0, 7); ctx.fill(); }
+// the finished piece flies into the recipe: draw(…) is drawn around (x0, y0), moved along an arc to the icon and shrunk
+function flyTo(draw, x0, y0, ix, iy, u) { if (u >= 1) return; const e = eIO(u), [x, y] = arcPt(x0, y0, (x0 + ix) / 2, Math.min(y0, iy) - 40, ix, iy, e), s = 1 - e * .9;
+  ctx.save(); ctx.globalAlpha *= 1 - clamp((u - .85) / .15); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x0, -y0); draw(); ctx.restore(); }
+function garmentPop(ix, iy, since) { const g2 = clamp(since / .45); if (since < 0 || g2 >= 1) return; ctx.save(); ctx.globalAlpha *= 1 - eIn(g2); emo(NEXT().emo, ix, iy - 4 - 10 * eOut(g2), 22 * (1 + .3 * Math.sin(g2 * Math.PI))); ctx.restore(); }
+function scene2(top, body) { const g = geo2(top), t = S.age, F = S.fullAt, ft = F !== undefined ? t - F : -1;
+  const a = clamp(t / .2) * clamp((S.dur - t) / .4); ctx.save(); ctx.globalAlpha = a; const [kx, ky] = kickXY(); ctx.translate(kx, ky);
+  header(g.cx, top + 10 - (fam === 'H' && ADD.tall ? 14 : 0), S.v0 + landed()); recipeIcon(g.ix, g.iy, 24); body(g, t, ft); drawP(); footer(g.cx, g.BY + 30); ctx.restore(); }
+const stepOf = (t, dur) => { const k = landed(); return k ? { j: k - 1, u: (t - S.hits[k - 1]) / dur } : { j: -1, u: 9 }; };
+const buSeg = ft => ft >= 0 && ft < 1.5 ? eIn(ft / 1.5) : 0;
+
+// ---- A. Tailor's shears: a cloth band and one pair of shears; one snip a point along a chalk line ----
+const LIN = { col: '#b8483a', light: '#e08a78', deep: '#7a2a22' }, SNIP = .45;
+const snipShape = u => eIn(clamp((u - .4) / .25));
+function shears(px, py, a, part) { ctx.save(); ctx.translate(px, py);
+  const blade = s => { ctx.save(); ctx.rotate(-s * a); const g = ctx.createLinearGradient(0, -2, 0, 2); g.addColorStop(0, '#f0f3f8'); g.addColorStop(1, '#8a909a'); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, -1.7); ctx.lineTo(21, -.2 * s); ctx.lineTo(0, 1.7); ctx.closePath(); ctx.fill(); ctx.restore(); };
+  const handle = s => { ctx.save(); ctx.rotate(-s * a); ctx.strokeStyle = '#26262e'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-11, 0); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(-15, 0, 4, 3, 0, 0, 7); ctx.stroke(); ctx.restore(); };
+  if (part === 'lo') blade(-1); // the lower blade goes under the cloth
+  else { handle(-1); handle(1); blade(1); ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.arc(0, 0, 1.6, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function drawS(top) { scene2(top, ({ X0, X1, BY, ix, iy }, t, ft) => {
+  const CX0 = X0 + 4, CL = X1 - 10 - CX0, hh = 8; let a = .12, fS = ft >= 0 ? 1 : shown(SNIP, snipShape), split = 0, fold = 0;
+  const { j, u } = stepOf(t, SNIP); if (ft < 0 && u < 1) a = u < .4 ? lerp(.12, .42, eOut(u / .4)) : u < .65 ? lerp(.42, .02, eIn((u - .4) / .25)) : lerp(.02, .12, eOut((u - .65) / .35));
+  S.hits.forEach((h, q) => { if (t >= h) once('h' + q, () => playSnd('upS', S.v0 + q - S.lo)); if (t >= h + SNIP * .65) once('c' + q, () => { const x = CX0 + CL * fOf(S.v0 + q + 1); for (let n = 0; n < 3; n++) spawn({ x, y: BY + (Math.random() - .5) * 2, vx: -10 - Math.random() * 20, vy: (Math.random() - .5) * 30, g: 60, life: .5, size: 1.5 + Math.random(), rot: Math.random() * 3, vr: 6, shape: 'fiber', w: .7, col: LIN.light }); }); });
+  // the finale: the shears open wider and tremble (0-1.5), hold wide open, one hard snip (1.85) cuts through, the halves spring apart, fold together and fly into the recipe (2.2-2.5)
+  const bu = buSeg(ft); if (ft >= 0) once('fin', () => playSnd('finS'));
+  let px = CX0 + CL * fS - 3, cutTo = CX0 + CL * fS;
+  if (ft >= 0 && ft < 1.85) { a = lerp(.12, .6, eOut(clamp(ft / 1.5))) + Math.sin(t * 70) * .02 * bu; }
+  if (ft >= 1.5 && ft < 1.85) once('glint', () => spawn({ x: px + 20 * Math.cos(.6), y: BY - 20 * Math.sin(.6), size: 4, shape: 'star', life: .35, rot: .4, col: '#ffffff' }));
+  if (ft >= 1.85) { const m = ft - 1.85; a = m < .06 ? lerp(.6, 0, m / .06) : .1; cutTo = X1 + 2; once('snip', () => { kick(3); for (let n = 0; n < 6; n++) spawn({ x: X1 - 4, y: BY, vx: 30 + Math.random() * 50, vy: (Math.random() - .5) * 60, g: 80, life: .6, size: 1.5 + Math.random(), rot: Math.random() * 3, vr: 8, shape: 'fiber', w: .7, col: LIN.light }); });
+    split = m < .1 ? eOut(m / .1) : 1; fold = clamp((m - .1) / .25); }
+  // the cloth: uncut ahead with a dashed chalk line; behind the cut, two halves with a gap
+  const fresh = ft >= 2.85 ? eOut(clamp((ft - 2.85) / .5)) : -1, off = fresh >= 0 ? (1 - fresh) * (X1 - X0 + 30) : 0;
+  const gap = x => Math.min(1.4, Math.max(0, cutTo - x) * .14) + split * 3;
+  const halves = () => { ctx.save(); ctx.beginPath(); ctx.rect(X0, BY - 30, cutTo - X0, 60); ctx.clip();
+    const th = hh * (1 - 2 * fold); // the top half folds down over the bottom one
+    if (fold < .5) { ctx.beginPath(); ctx.moveTo(X0, BY - gap(X0)); for (let x = X0; x <= cutTo; x += 4) ctx.lineTo(x, BY - gap(x)); ctx.lineTo(cutTo, BY - gap(cutTo) - th); ctx.lineTo(X0, BY - gap(X0) - th); ctx.closePath(); const g = ctx.createLinearGradient(0, BY - hh - 3, 0, BY); g.addColorStop(0, LIN.light); g.addColorStop(.3, LIN.col); g.addColorStop(1, LIN.col); ctx.fillStyle = g; ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(X0, BY + gap(X0)); for (let x = X0; x <= cutTo; x += 4) ctx.lineTo(x, BY + gap(x)); ctx.lineTo(cutTo, BY + gap(cutTo) + hh); ctx.lineTo(X0, BY + gap(X0) + hh); ctx.closePath(); const g2 = ctx.createLinearGradient(0, BY, 0, BY + hh); g2.addColorStop(0, LIN.col); g2.addColorStop(1, LIN.deep); ctx.fillStyle = g2; ctx.fill();
+    if (fold >= .5) { ctx.fillStyle = mix(LIN.deep, LIN.col, .5); ctx.fillRect(X0, BY + 2.5 + 3 * split, cutTo - X0, -th); } // the top half's back, folded down onto the bottom
+    ctx.fillStyle = 'rgba(255,230,220,.5)'; ctx.fillRect(X0, BY + gap(X0) - .2, cutTo - X0, .6); ctx.restore(); }; // a light cut edge
+  floorShadow(X0 - off, X1 - off, BY + hh + 4);
+  if (ft < 2.2) { shears(px, BY, a, 'lo'); halves(); }
+  else if (ft < 2.55) { flyTo(halves, (X0 + X1) / 2, BY + 4, ix, iy, (ft - 2.2) / .35); }
+  if (ft >= 2.55) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 2.55);
+  if (ft < 1.85 || fresh >= 0) { const x0 = fresh >= 0 ? X0 - off : cutTo; ctx.save(); ctx.globalAlpha *= fresh >= 0 ? clamp(fresh * 3) : 1; band(x0, X1 - off, BY - hh, hh * 2, LIN);
+    ctx.fillStyle = 'rgba(255,255,255,' + (.55 + .4 * bu) + ')'; for (let x = x0 + 2; x < X1 - off - 2; x += 7) ctx.fillRect(x, BY - .5, 4, 1); ctx.restore(); } // the chalk line
+  // the shears: at the cut; after the finale they hop back to the start
+  if (ft >= 2.2) { const r = clamp((ft - 2.6) / .45); const [sx, sy] = r > 0 ? arcPt(X1 - 3, BY, (X0 + X1) / 2, BY - 30, CX0 - 3, BY, eIO(r)) : [X1 - 3, BY]; px = sx; shears(px, sy, .12, 'lo'); shears(px, sy, .12, 'hi'); }
+  else shears(px + (Math.random() - .5) * bu * 1.2, BY, a, 'hi'); }); }
+
+// ---- B. Knitting needles: a scarf and two needles; one click a point adds rows ----
+const KNIT = ['#c84a3a', '#efe6d2'], KSTEP = .5;
+const knitShape = u => eIO(clamp((u - .35) / .25));
+const ADD = { fringe: 0, pattern: 0, lit: 1, tall: 0, stroke: 0, yarn: 1 }; let KPAT = 0, NEED = 'clack', NTIP = null, NHAND = null, NLEFT = null, YPOS = 'above'; const RX = { tug: 1, pulse: 1, glow: 1, spring: 0 };
+// round 290 needle motions (on H): each a different mechanism; u in [0,1) is one point (the rows join at .35-.6), u >= 1 is the rest pose
+const NHOLD = { clack: .25, flat: .3, twirl: .2, lunge: .28 }; // the finale's held beat: each motion's moment of tension
+function needlePose(m, u, fx, BY, dy, sh, TS, j) { const R = u >= 1, uu = R ? 0 : u, at = (cx, cy, a, len, k) => { const c = Math.cos(a), s = Math.sin(a); needle(cx + c * len * k + sh, cy + s * len * k + dy, cx - c * len * (1 - k) + sh, cy - s * len * (1 - k) + dy); }; // a needle through (cx, cy), knob end along angle a
+  if (m === 'clack') { // round 292: a real knit stitch with two clacks where the needles cross (not tip to tip): the right needle stabs in behind
+    // the left one's front stitch (they cross: clack), wraps the yarn, pulls the new loop back through (they uncross: clack), the left needle tips
+    // forward and the old stitch slips off into the knit (the rows join, the marker pops), then both ease back
+    const path = (keys) => { let i = 0; while (i < keys.length - 2 && uu >= keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1], e = eIO(clamp((uu - a[0]) / (b[0] - a[0]))); return [lerp(a[1], b[1], e), lerp(a[2], b[2], e)]; };
+    const rt = R ? [12, -5] : path([[0, 12, -5], [.18, -4, -8], [.26, -4, -8], [.42, 10, -15], [.6, 13, -9], [1, 12, -5]]); // the right tip, relative to the front
+    const wr = !R && uu >= .18 && uu < .3 ? (uu - .18) / .12 * Math.PI * 2 : 0; if (wr) { rt[0] += Math.sin(wr) * 2.2; rt[1] -= (1 - Math.cos(wr)) * 1.4; } // the wrap: one small loop of the tip
+    const lt = R ? [4, -1] : path([[0, 4, -1], [.16, 3, -4], [.42, 3, -3], [.54, 8, 1], [.7, 4, -1], [1, 4, -1]]); // the left tip lifts to meet, then tips forward to slip the stitch off
+    const K1 = [fx - 12 * TS + (lt[0] - 4) * .3, BY - 28 * TS + (lt[1] + 1) * .3], K2 = [fx + 28 * TS + (rt[0] - 12) * .4, BY - 28 * TS + (rt[1] + 5) * .4]; // the wrists follow the tips a little
+    const L = [fx + lt[0], BY + lt[1]], Rt = [fx + rt[0], BY + rt[1]], back = !R && uu < .3;
+    const drawR = () => needle(K2[0] + sh, K2[1] + dy, Rt[0] + sh, Rt[1] + dy), drawL = () => needle(K1[0] + sh, K1[1] + dy, L[0] + sh, L[1] + dy);
+    if (back) { drawR(); drawL(); } else { drawL(); drawR(); } // the right needle goes in behind the left, and comes back out in front
+    NLEFT = [lerp(L[0], K1[0], .55) + sh, lerp(L[1], K1[1], .55) + dy]; NTIP = [Rt[0] + sh, Rt[1] + dy]; NHAND = [lerp(Rt[0], K2[0], .55) + sh, lerp(Rt[1], K2[1], .55) + dy]; // the yarn strand (an add-on) runs to the working needle's tip, or (ball above) to where the right hand holds it
+    if (!R && uu >= .28 && uu < .56) { ctx.save(); ctx.strokeStyle = KNIT[1]; ctx.lineWidth = 1.1; ctx.globalAlpha *= clamp((.56 - uu) / .06); ctx.beginPath(); ctx.ellipse(Rt[0] - .5 + sh, Rt[1] + 2 + dy, 1.5, 2.4, .3, 0, 7); ctx.stroke(); ctx.restore(); } // the new loop rides out on the right tip
+    const X = [(L[0] + Rt[0]) / 2, (L[1] + Rt[1]) / 2 - 4]; // about where they cross
+    if (j >= 0 && !R) { if (uu >= .12) once('ck1' + j, () => spawn({ x: X[0], y: X[1], size: 3, shape: 'star', life: .2, rot: .3, col: '#ffffff' })); if (uu >= .4) once('ck2' + j, () => { kick(.5); spawn({ x: X[0], y: X[1], size: 4, shape: 'star', life: .25, rot: .1, col: '#ffffff' }); }); } return; }
+  if (m === 'flat') { // the holding needle lies flat over the front carrying live loops; the working needle swings down in a big arc, dives through and lifts a loop onto it
+    const hy = BY - 15 + dy, hx0 = fx - 40, hx1 = fx + 6; ctx.save(); ctx.strokeStyle = KNIT[1]; ctx.lineWidth = 1; for (let x = hx0 + 6; x < hx1 - 2; x += 3.2) { ctx.beginPath(); ctx.ellipse(x + sh, hy + 2.5, 1.2, 2.4, 0, 0, 7); ctx.stroke(); } ctx.restore(); // the live loops
+    needle(hx0 + sh, hy, hx1 + sh, hy);
+    const P = R ? [fx + 20, BY - 18, -.7] : uu < .3 ? (() => { const e = eIO(uu / .3); return [lerp(fx + 20, fx + 3, e), lerp(BY - 18, BY - 9, e) - Math.sin(e * Math.PI) * 10, lerp(-.7, -.4, e)]; })()
+      : uu < .45 ? [fx + 3 + (uu - .3) * 20, lerp(BY - 9, BY - 20, eOut((uu - .3) / .15)), lerp(-.4, -.6, (uu - .3) / .15)] : [lerp(fx + 6, fx + 20, eIO(clamp((uu - .45) / .35))), lerp(BY - 20, BY - 18, eIO(clamp((uu - .45) / .35))), lerp(-.6, -.7, clamp((uu - .45) / .35))];
+    needle(P[0] + Math.cos(P[2]) * 30 * TS + sh, P[1] + Math.sin(P[2]) * 30 * TS + dy, P[0] + sh, P[1] + dy);
+    if (!R && uu >= .3 && uu < .5) { ctx.save(); ctx.strokeStyle = KNIT[1]; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.ellipse(P[0] + sh, P[1] + 3 + dy, 1.5, 2.6, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+    if (j >= 0 && !R && uu >= .45) once('fl' + j, () => spawn({ x: fx + 4, y: hy + 2, size: 2, grow: 6, shape: 'ring', life: .25, col: '#fff1d0' })); return; }
+  if (m === 'twirl') { // crossed upright at the front; each point the pair hops and spins a full turn around its crossing, landing on the new front
+    const sp = R ? 0 : eIO(clamp((uu - .08) / .5)), hop = R ? 0 : Math.sin(clamp((uu - .08) / .5) * Math.PI) * 14, cx = fx + 6, cy = BY - 8 - hop, a = -Math.PI / 2 + sp * Math.PI * 2;
+    at(cx, cy, a - .32, 20 * TS, .62); at(cx, cy, a + .32, 20 * TS, .62);
+    if (j >= 0 && !R && uu >= .58) once('tw' + j, () => { for (let n = 0; n < 3; n++) spawn({ x: cx, y: BY - 2, vx: (Math.random() - .5) * 50, vy: -25 - Math.random() * 25, g: 90, life: .4, size: 1.4, rot: Math.random() * 3, vr: 6, shape: 'fiber', w: .7, col: KNIT[1] }); }); return; }
+  if (m === 'lunge') { // held together like a rapier: wind back over the knitted part, thrust into the front, recover
+    const ox = R ? 0 : uu < .28 ? -26 * eOut(uu / .28) : uu < .36 ? lerp(-26, 8, eIn((uu - .28) / .08)) : uu < .7 ? lerp(8, 0, eOut((uu - .36) / .34)) : 0;
+    const tl = R ? 0 : uu < .28 ? -.35 * eOut(uu / .28) : uu < .36 ? lerp(-.35, .12, (uu - .28) / .08) : lerp(.12, 0, eOut(clamp((uu - .36) / .34))), lift = R ? 0 : uu < .28 ? -6 * eOut(uu / .28) : uu < .36 ? lerp(-6, 0, (uu - .28) / .08) : 0;
+    const tx = fx + 4 + ox, ty = BY - 1 + lift, a = -2.25 + tl; [-1.6, 1.6].forEach(d => { const c = Math.cos(a), s = Math.sin(a); needle(tx + c * 38 * TS + d + sh, ty + s * 38 * TS + dy, tx + d * .3 + sh, ty + dy); });
+    if (!R && uu >= .28 && uu < .4) { ctx.save(); ctx.strokeStyle = 'rgba(255,240,210,.35)'; ctx.lineWidth = 1; for (const yy of [-8, -14]) { ctx.beginPath(); ctx.moveTo(tx - 30, ty + yy + dy); ctx.lineTo(tx - 6, ty + yy + dy); ctx.stroke(); } ctx.restore(); } // speed streaks
+    if (j >= 0 && !R && uu >= .36) once('lg' + j, () => { kick(.9); spawn({ x: tx, y: BY, size: 3, grow: 7, shape: 'ring', life: .25, col: '#fff1d0' }); }); return; } } // round 289 add-ons, on H only
+const patCol = (c, r) => { const m = c % 8; return (m === 3 || m === 4) || ((m === 2 || m === 5) && (r === 1 || r === 2)) ? KNIT[1] : KNIT[0]; }; // small cream crosses on red
+function fringe(x, BY, dir, k = 1, t = 0) { if (k <= 0) return; ctx.save(); ctx.strokeStyle = KNIT[1]; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const y = BY - 6 + i * 3, sw = Math.sin(t * 3 + i * 1.3) * .8; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + dir * 4 * k, y + .5, x + dir * 7 * k + sw * .3, y + 2.5 * k + sw); ctx.stroke(); } ctx.restore(); } // cream tassels
+function scarf(x0, x1, BY, cast) { if (x1 <= x0) return; const cw = 3.2; ctx.fillStyle = '#5a1e18'; ctx.fillRect(x0, BY - 7, x1 - x0, 14);
+  for (let c = 0; x0 + c * cw < x1 - .5; c++) { const x = x0 + c * cw + 1.6, col = KNIT[Math.floor(c / 6) % 2]; for (let r = 0; r < 4; r++) { ctx.fillStyle = KPAT ? patCol(c, r) : col; ctx.beginPath(); ctx.ellipse(x, BY - 5.25 + r * 3.5, 1.45, 1.9, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x - .2, BY - 6.8 + r * 3.5, .4, 3); } }
+  if (cast) { ctx.fillStyle = KNIT[1]; ctx.fillRect(x1 - 1.2, BY - 7, 1.6, 14); } }
+function needle(x1, y1, x2, y2) { ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#b07840'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,220,170,.5)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(x1, y1 - .6); ctx.lineTo(x2, y2 - .6); ctx.stroke(); ctx.fillStyle = '#7a4a24'; ctx.beginPath(); ctx.arc(x1, y1, 2.6, 0, 7); ctx.fill(); ctx.restore(); } // a wooden needle, its knob at (x1, y1)
+// round 288 bar-feel modes for B: 'frame' (a bar trough with a gold hairline), 'mark' (one stitch marker a point, popped
+// with D's ring shockwave), 'ball' (a yarn ball at the end is what's left: it shrinks as the scarf grows)
+function yarnBall(x, y, r, spin) { if (r <= .3) return; ctx.save(); ctx.translate(x, y); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, r + 1.5, r * .9, 1.6, 0, 0, 7); ctx.fill();
+  if (YLOOK !== 'plain') { yarnLook(r, spin); ctx.restore(); return; }
+  const g = ctx.createRadialGradient(-r * .35, -r * .35, .5, 0, 0, r); g.addColorStop(0, '#e86a58'); g.addColorStop(1, '#7a2a20'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); ctx.rotate(spin); ctx.strokeStyle = 'rgba(255,220,200,.35)'; ctx.lineWidth = .7;
+  for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(k * r * .28, 0, r * .35, r * 1.2, .5, 0, 7); ctx.stroke(); } ctx.restore(); }
+// round 299: yarn ball looks (drawn at the origin, after the floor shadow). All lines straight (no zig-zag); `spin` turns or slides the wraps
+let YLOOK = 'chunky', SNDSET = 'upKM'; // locked round 306: B5 with the full marimba point notes // picked round 299
+function yarnLook(r, spin) {
+  const chord = (a, off, col, lw) => { const c = Math.cos(a), s = Math.sin(a), px = -s * off, py = c * off, h = Math.sqrt(Math.max(0, r * r - off * off)); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px - c * h, py - s * h); ctx.lineTo(px + c * h, py + s * h); ctx.stroke(); };
+  if (YLOOK === 'wound') { // a hand-wound ball: three crossing layers of straight wraps, a dark rim, fuzz on the edge and a loose tail end
+    const g = ctx.createRadialGradient(-r * .35, -r * .4, .5, 0, 0, r); g.addColorStop(0, '#e0604c'); g.addColorStop(.7, '#a83a2c'); g.addColorStop(1, '#5e1e16'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); ctx.lineCap = 'round';
+    [[.5, .32], [-.7, .26], [1.6, .2]].forEach(([a0, al], s) => { const a = a0 + spin * (s % 2 ? -1 : 1) * .5; for (let k = -2; k <= 2; k++) { const off = (k + ((spin * .8 + s) % 1)) * r * .34; chord(a, off, `rgba(255,${200 - s * 30},${180 - s * 30},${al})`, .9); chord(a, off + .7, 'rgba(60,10,6,.35)', .5); } });
+    ctx.restore(); ctx.strokeStyle = '#4a140e'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,200,185,.3)'; for (let n = 0; n < 9; n++) { const a = n * .7 + spin; ctx.beginPath(); ctx.arc(Math.cos(a) * (r + .3), Math.sin(a) * (r + .3), .35, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = '#a83a2c'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * .55, r * .78); ctx.quadraticCurveTo(r * 1.15, r * 1.05, r * 1.45, r * .95); ctx.stroke(); return; } // the tail end, lying on the floor
+  if (YLOOK === 'cake') { // a center-pull yarn cake: a short drum with a flat top; straight diagonal wraps slide round its side as it turns
+    const w = r * 1.05, h = r * 1.5, top = r - h; ctx.save(); ctx.beginPath(); ctx.roundRect(-w, top, w * 2, h, 2.5); ctx.clip();
+    const g = ctx.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, '#6a2218'); g.addColorStop(.35, '#d25a46'); g.addColorStop(1, '#6a2218'); ctx.fillStyle = g; ctx.fillRect(-w, top, w * 2, h);
+    ctx.lineWidth = .8; const sp = r * .45, sh = ((spin * r * .6) % sp + sp) % sp; for (let x = -w * 2 + sh; x < w * 2; x += sp) { ctx.strokeStyle = 'rgba(255,215,195,.4)'; ctx.beginPath(); ctx.moveTo(x, top + h); ctx.lineTo(x + h * .7, top); ctx.stroke(); ctx.strokeStyle = 'rgba(60,10,6,.35)'; ctx.beginPath(); ctx.moveTo(x + .8, top + h); ctx.lineTo(x + h * .7 + .8, top); ctx.stroke(); }
+    ctx.restore(); ctx.fillStyle = '#e8846e'; ctx.beginPath(); ctx.ellipse(0, top + 1, w, r * .32, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(90,20,12,.6)'; ctx.lineWidth = .6; for (const k of [.75, .5, .25]) { ctx.beginPath(); ctx.ellipse(0, top + 1, w * k, r * .32 * k, 0, 0, 7); ctx.stroke(); } // the top: wound rings
+    ctx.fillStyle = '#3a0e0a'; ctx.beginPath(); ctx.ellipse(0, top + 1, w * .14, r * .06, 0, 0, 7); ctx.fill(); return; } // the center hole
+  if (YLOOK === 'chunky') { // chunky marled wool in the scarf's red and cream: fat bands in two crossing directions, a dark icon-style outline, one highlight
+    ctx.fillStyle = KNIT[0]; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); ctx.lineCap = 'butt';
+    for (const [a, s] of [[.9, 1], [-.6, -1]]) for (let k = -2; k <= 2; k++) { const off = (k + ((spin * .6 * s) % 1 + 1) % 1) * r * .5; chord(a, off, k % 2 ? KNIT[1] : '#b83e30', r * .3); chord(a, off + r * .15, 'rgba(40,8,4,.35)', .6); }
+    const sh = ctx.createRadialGradient(-r * .4, -r * .45, r * .1, 0, 0, r * 1.05); sh.addColorStop(0, 'rgba(255,255,255,.25)'); sh.addColorStop(.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = sh; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
+    ctx.strokeStyle = '#2a0a06'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-r * .4, -r * .45, r * .16, r * .1, -.6, 0, 7); ctx.fill(); return; } }
+function marker(x, y, a = 1, rr = 1.9, glow = 0) { ctx.save(); if (glow > 0) { const g = ctx.createRadialGradient(x, y, 0, x, y, rr * 3.2); g.addColorStop(0, `rgba(255,211,106,${.55 * glow})`); g.addColorStop(1, 'rgba(255,211,106,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr * 3.2, 0, 7); ctx.fill(); }
+  ctx.globalAlpha *= a; ctx.strokeStyle = glow > 0 ? '#ffd36a' : '#e0b860'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.stroke(); ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(x - .6, y - .7, .45, 0, 7); ctx.fill(); ctx.restore(); }
+// round 307 finales for the kept design: 'A' the cast off (as before), 'bind' the bind-off run, 'wrap' wrap the icon. finX runs before the needles;
+// it returns true when it drew the needles itself
+let FIN = 'quick';
+let FINSND = 'finG'; // locked round 314: the finale sound for G
+const FA = { speed: 0, light: 1, reveal: 1, reset: 1 }, sparseOf = () => S.hi - S.lo > 25; // round 313: G's add-ons (toggles)
+function garmentReveal(ix, iy, since) { if (since < 0 || since > .9) return; const e = NEXT().emo; // the new garment pops up big above the icon with a spin and a sparkle, then settles back into it
+  const up = since < .25 ? eOut(since / .25) : since < .6 ? 1 : 1 - eIO((since - .6) / .3), sz = 18 + 18 * up, spin = since < .4 ? Math.cos(since / .4 * Math.PI * 2) : 1;
+  if (since >= .25) once('grs', () => spawn({ x: ix + 10, y: iy - 40, size: 5, shape: 'star', life: .4, rot: .3, col: '#ffffff' }));
+  ctx.save(); ctx.globalAlpha *= since > .75 ? clamp(1 - (since - .75) / .15) : 1; emo(e, ix, iy - 4 - 32 * up, sz, 0, spin, 1); ctx.restore(); }
+function scarfWarp(x0, x1, BY, off, glow = 0) { const cw = 3.2; for (let c = 0; x0 + c * cw < x1 - .5; c++) { const x = x0 + c * cw + 1.6, y = BY + off(x), col = KNIT[Math.floor(c / 6) % 2]; // the scarf, each column at its own height
+  ctx.fillStyle = '#5a1e18'; ctx.fillRect(x - 1.7, y - 7, 3.4, 14); for (let r = 0; r < 4; r++) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y - 5.25 + r * 3.5, 1.45, 1.9, 0, 0, 7); ctx.fill(); }
+  if (glow > 0) { ctx.fillStyle = `rgba(255,244,214,${glow})`; ctx.fillRect(x - 1.7, y - 7, 3.4, 14); } }
+  ctx.fillStyle = KNIT[1]; ctx.fillRect(x1 - 1.2, BY + off(x1) - 7, 1.6, 14); }
+function sheen(x0, x1, BY, a, t) { ctx.save(); ctx.beginPath(); ctx.rect(x0, BY - 7, x1 - x0, 14); ctx.clip(); ctx.fillStyle = `rgba(255,250,235,${.12 * a})`; ctx.fillRect(x0, BY - 7, x1 - x0, 14); // pressed: flat and shining, a light band gliding across
+  const sx = x0 + ((t * 120) % (x1 - x0 + 40)) - 20, g = ctx.createLinearGradient(sx - 10, 0, sx + 10, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.35 * a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(sx - 10, BY - 7, 20, 14); ctx.restore(); }
+function pin(x, y, top, a = 1) { ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = '#d8dce6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + (top ? 6 : -6)); ctx.stroke(); // a blocking pin: a steel shank into the edge, a brass head
+  const g = ctx.createRadialGradient(x - .5, y - .6, .2, x, y, 1.8); g.addColorStop(0, '#fff6c8'); g.addColorStop(1, '#c08a28'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 2.3, 0, 7); ctx.fill(); ctx.restore(); }
+function iron(x, y, glint) { ctx.save(); ctx.translate(x, y); // a flat iron, real proportions (~40 px): steel sole plate, cast body with a brass line, a wooden handle; (x, y) = the middle of the sole's bottom
+  const sg = ctx.createLinearGradient(0, -4, 0, 0); sg.addColorStop(0, '#e4e8ee'); sg.addColorStop(1, '#7a7e88'); ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(14, 0); ctx.quadraticCurveTo(23, -1, 21, -4); ctx.lineTo(-18, -4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#2c2c34'; ctx.beginPath(); ctx.moveTo(-17, -4); ctx.lineTo(19, -4); ctx.quadraticCurveTo(14, -12, 4, -13); ctx.lineTo(-17, -13); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#c8a050'; ctx.fillRect(-17, -6, 35, .9);
+  ctx.strokeStyle = '#7a4a24'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-11, -13); ctx.lineTo(-11, -19); ctx.lineTo(5, -19); ctx.lineTo(5, -13); ctx.stroke();
+  if (glint) { ctx.fillStyle = 'rgba(255,255,255,.85)'; star4(14, -2, 3.5, .3); } ctx.restore(); }
+function finX({ X0, X1, BY, ix, iy, L, t, ft, bu, mPos, mShown, TS }) {
+  const ph = 2 * ft + 8 * Math.pow(ft, 4) / (4 * 3.375);
+  if (FIN === 'wrap') {
+    if (ft >= 0 && ft < 1.5) { const p = ph % 1, cx = X0 + L * p, al = .25 + .35 * bu; ctx.save(); ctx.beginPath(); ctx.rect(X0, BY - 7, L, 14); ctx.clip(); const g = ctx.createLinearGradient(cx - 16, 0, cx + 16, 0); g.addColorStop(0, 'rgba(255,240,205,0)'); g.addColorStop(.5, `rgba(255,240,205,${al})`); g.addColorStop(1, 'rgba(255,240,205,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 16, BY - 7, 32, 14); ctx.restore(); return false; } // a glow sweeps along the scarf, faster and brighter
+    if (ft >= 1.5 && ft < 1.85) { ctx.fillStyle = 'rgba(255,240,205,.3)'; ctx.fillRect(X0, BY - 7, L, 14); return false; } // held: the whole scarf glows
+    if (ft < 1.85) return false;
+    const pp = L * eIO(clamp((ft - 1.85) / .75)), R = ft < 2.6 ? 16 : lerp(16, 13.5, eOut(clamp((ft - 2.6) / .1))), fade = clamp(1 - (ft - 2.75) / .25);
+    if (ft < 2.6) scarfSeg(X0, X0 + pp, X0 + L, BY); // the part still on the bar
+    if (ft >= 2.6) once('wrapPop', () => { kick(2.5); spawn({ x: ix, y: iy, size: 14, grow: 10, shape: 'ring', life: .3, col: '#fff1d0' }); });
+    if (ft >= 2.75) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 2.75);
+    if (fade <= 0 || pp < .5) return false;
+    // the peeled band: from the peel point on the bar, up over to the top of the recipe icon, then wound clockwise round it
+    const pts = [], sx = X0 + pp, th = pp / L * Math.PI * 2.2, curve = Math.max(0, 1 - pp / L * 1.1);
+    if (curve > 0) for (let k = 0; k <= 16; k++) { const s = k / 16, cx = (sx + ix) / 2, cy = BY - 40; pts.push([(1 - s) * (1 - s) * sx + 2 * (1 - s) * s * cx + s * s * ix, (1 - s) * (1 - s) * BY + 2 * (1 - s) * s * cy + s * s * (iy - R)]); }
+    for (let k = 0; k <= 40; k++) { const a = -Math.PI / 2 + th * k / 40; pts.push([ix + Math.cos(a) * R, iy + Math.sin(a) * R]); }
+    ctx.save(); ctx.globalAlpha *= fade; ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; const stroke = (c, w, dash) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.lineDashOffset = pp; ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
+    stroke('#5a1e18', 8); stroke(KNIT[0], 6.5); stroke(KNIT[1], 6.5, [19.2, 19.2]); ctx.restore(); return false; }
+  if (FIN === 'bind') {
+    if (ft < 1.85) return false;
+    const q = clamp((ft - 1.85) / .8), nx = X0 + L * (1 - eIO(q)), bound = () => { scarf(X0, X0 + L, BY, true); ctx.fillStyle = 'rgba(255,240,205,.12)'; ctx.fillRect(nx, BY - 7, X0 + L - nx, 14); ctx.fillStyle = KNIT[1]; ctx.fillRect(nx, BY - 7.6, X0 + L - nx, 1.4); }; // the bound part: a cream bind-off edge along the top
+    for (let v = S.lo + 1; v <= S.hi; v++) if (mShown(v) && nx <= mPos(v)) once('bd' + v, () => { kick(.6); spawn({ x: mPos(v), y: BY, size: 5, grow: 9, shape: 'ring', life: .32, col: '#fff1d0' }); }); // a ring shockwave at every marker spot it passes
+    if (ft < 2.7) bound(); else if (ft < 3.1) flyTo(() => { scarf(X0, X0 + L, BY, true); ctx.fillStyle = KNIT[1]; ctx.fillRect(X0, BY - 7.6, L, 1.4); }, X0 + L / 2, BY, ix, iy, (ft - 2.7) / .4);
+    if (ft >= 3.1) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 3.1);
+    const hop = ft >= 2.62 && ft < 2.85 ? Math.sin((ft - 2.62) / .23 * Math.PI) * -6 : 0; // the needles race back to the start and land there with a small hop
+    needlePose('clack', 1, nx, BY, hop, 0, TS, -1); return true; }
+  // round 308: 'lift' = Shockwave lift, 'press' = Blocking press. Both draw the needles themselves through the whole finale (no more speeding needles)
+  const flipFly = (u, s0) => flyTo(() => { const fl = Math.cos(eIO(u) * Math.PI * 2); ctx.save(); ctx.translate(X0 + L / 2, BY); ctx.scale(1, fl); ctx.translate(-(X0 + L / 2), -BY); scarf(X0, X0 + L, BY, true); if (s0) sheen(X0, X0 + L, BY, 1, t); ctx.restore(); }, X0 + L / 2, BY, ix, iy, u); // the scarf flips once on its way to the recipe
+  if (FIN === 'lift') {
+    if (ft < 0) return false;
+    const ph = 2 * ft + 8 * Math.pow(ft, 4) / (4 * 3.375), hover = ft < 1.5 ? 6 * eIn(ft / 1.5) : 6, amp = ft < 1.5 ? 1.5 + 4.5 * bu : 0, px = X0 + L - L * (ph % 1), tr = ft >= 1.5 && ft < 1.85 ? Math.sin(t * 80) * .5 : 0;
+    const ringAt = x => 1.85 + (x - X0) / L * .4, bounce = x => { const g = ft - ringAt(x); return g >= 0 && g < .3 ? Math.sin(g / .3 * Math.PI) * 7 * (1 - g / .3 * .5) : 0; };
+    const off = x => -hover + tr - amp * Math.exp(-Math.pow((x - px) / 12, 2)) - (ft >= 1.85 ? bounce(x) : 0);
+    if (ft >= 1.85) for (let k = 0; k <= 8; k++) { const x = X0 + L * k / 8; if (ft >= ringAt(x)) once('lr' + k, () => { kick(k === 0 ? 2.5 : .8); spawn({ x, y: BY - hover, size: 6, grow: 11, shape: 'ring', life: .32, col: '#fff1d0' }); }); } // the cascade: a ring every eighth of the bar, left to right
+    if (ft < 2.3) { ctx.fillStyle = `rgba(0,0,0,${.35 * hover / 6})`; ctx.beginPath(); ctx.ellipse(X0 + L / 2, BY + 6, L / 2, 3, 0, 0, 7); ctx.fill(); // its shadow in the trough
+      scarfWarp(X0, X0 + L, BY, off, ft < 1.85 ? .08 + .27 * clamp(ft / 1.5) : .35 * clamp(1 - (ft - 1.85) / .4)); if (ft >= 1.5 && ft < 1.85) once('lglint', () => spawn({ x: X0 + L - 4, y: BY - hover - 6, size: 4, shape: 'star', life: .35, rot: .4, col: '#ffffff' })); }
+    else if (ft < 2.75) flipFly((ft - 2.3) / .45);
+    if (ft >= 2.75) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 2.75);
+    const nUp = ft >= 1.85 ? eIn(clamp((ft - 1.85) / .3)) * 110 : 0, back = ft >= 2.9 ? eOut(clamp((ft - 2.9) / .35)) : -1; // the needles hold the front and rise with it, are thrown up by the first ring, and drop back at the start
+    if (back >= 0) needlePose('clack', 1, X0, BY, -(1 - back) * 110, 0, TS, -1); else if (ft < 2.3) needlePose('clack', 1, X0 + L, BY, off(X0 + L) - nUp, 0, TS, -1); return true; }
+  if (FIN === 'press') {
+    if (ft < 0) return false;
+    const PN = 9, pinX = k => X0 + 6 + (L - 12) * k / (PN - 1), pinT = k => 1.45 * Math.pow((k + 1) / (PN * 2), .6); // pins slam in faster and faster, top and bottom in turn
+    const pinsOut = ft >= 2.45, slam = 1.85, ironX = ft < slam ? X0 + 26 : X0 + 26 + (L - 46) * eIO(clamp((ft - slam - .08) / .42)), ironY = ft < 1.1 ? -60 : ft < 1.5 ? lerp(-60, -30, eOut((ft - 1.1) / .4)) : ft < slam ? -30 + Math.sin(t * 50) * .4 : ft < slam + .06 ? lerp(-30, -9, eIn((ft - slam) / .06)) : ft < 2.4 ? -9 : -9 - eIn(clamp((ft - 2.4) / .3)) * 80;
+    const pressed = ft >= slam + .06 ? Math.min(X0 + L, ironX + 18) : X0; // the part the iron has passed: flat and shining
+    if (ft < 2.55) { scarf(X0, X0 + L, BY, true); if (pressed > X0) sheen(X0, pressed, BY, 1, t); }
+    else if (ft < 2.95) flipFly((ft - 2.55) / .4, 1);
+    if (ft >= 2.95) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 2.95);
+    for (let k = 0; k < PN * 2; k++) { const top = k % 2 === 0, x = pinX(Math.floor(k / 2) + (top ? 0 : .5) > PN - 1 ? PN - 1 : Math.floor(k / 2) + (top ? 0 : .5)), y = top ? BY - 7 : BY + 7, tk = pinT(k);
+      if (ft < tk) continue; if (ft >= tk) once('pin' + k, () => { kick(.35); spawn({ x, y, size: 1.5, grow: 5, shape: 'ring', life: .2, col: '#ffe9a0' }); });
+      const d = clamp((ft - tk) / .07), out = pinsOut ? clamp((ft - 2.45 - k * .012) / .35) : 0; if (out >= 1) continue;
+      pin(x + out * (top ? -8 : 8), y + (top ? -1 : 1) * (lerp(12, 0, eIn(d)) + out * 40) - (top ? 0 : 0), top, 1 - out); } // each pin drops in; after the press they pop off and fly away
+    if (ft >= .4 && ft < slam) { const n = Math.floor(ft * 18 * (.3 + bu)); once('st' + n, () => spawn({ x: X0 + Math.random() * L, y: BY - 8, vx: 0, vy: -18 - 20 * bu, life: .5, size: 3 + 3 * bu, shape: 'fiber', w: .6, rot: -Math.PI / 2, vr: 0, col: 'rgba(255,255,255,.45)' })); } // thin steam streaks rise, more and faster
+    if (ft >= slam + .06) once('slam', () => { kick(3.2); spawn({ x: X0 + 26, y: BY, size: 10, grow: 16, shape: 'ring', life: .35, col: '#fff1d0' }); for (let n = 0; n < 8; n++) { const a = n % 2 ? Math.PI : 0; spawn({ x: X0 + 26 + (n % 2 ? -20 : 20), y: BY - 2, vx: Math.cos(a) * (60 + n * 8), vy: -10 - n * 3, drag: 2, life: .45, size: 5, shape: 'fiber', w: .7, rot: a, vr: 0, col: 'rgba(255,255,255,.55)' }); } }); // the slam: a shockwave and a burst of steam out to the sides
+    if (ironY > -88) iron(ironX, BY + ironY + 7, ft >= 1.5 && ft < slam);
+    const nUp = ft < .3 ? eOut(ft / .3) * 110 : 110, back = ft >= 3.1 ? eOut(clamp((ft - 3.1) / .35)) : -1; // the needles lift out of the way first and drop back at the start at the end
+    if (back >= 0) needlePose('clack', 1, X0, BY, -(1 - back) * 110, 0, TS, -1); else if (nUp < 110) needlePose('clack', 1, X0 + L, BY, -nUp, 0, TS, -1); return true; }
+  // round 309: 'hold' = Hold it up (the knitter holds up the finished scarf to admire it), 'quick' = Quick finish (a swift cast off, the scarf slides off into the recipe)
+  if (FIN === 'hold') {
+    if (ft < 0) return false;
+    const mid = X0 + L / 2, lift = ft < .4 ? 0 : ft < 1.0 ? 13 * eOut((ft - .4) / .6) : 13, sway = ft >= .4 && ft < 1.9 ? Math.sin((ft - .4) * 3.2) * 1.2 : 0, sag = ft < .4 ? 0 : 4 * eOut(clamp((ft - .4) / .6));
+    const off = x => -lift + sag * (1 - Math.pow((x - mid) / (L / 2), 2)) + sway * (x - mid) / (L / 2), fold = ft < 1.85 ? 0 : eIO(clamp((ft - 1.85) / .45));
+    if (ft < 1.85) { ctx.fillStyle = `rgba(0,0,0,${.3 * lift / 13})`; ctx.beginPath(); ctx.ellipse(mid, BY + 8, L / 2 * .9, 2.5, 0, 0, 7); ctx.fill(); // a soft shadow under it
+      scarfWarp(X0, X0 + L, BY, off, 0); if (ft >= 1.0) { const q = clamp((ft - 1.0) / .8), sx = X0 - 20 + (L + 40) * eIO(q); ctx.save(); ctx.beginPath(); ctx.rect(X0, BY - lift - 12, L, 30); ctx.clip(); const g = ctx.createLinearGradient(sx - 18, 0, sx + 18, 0); g.addColorStop(0, 'rgba(255,248,225,0)'); g.addColorStop(.5, 'rgba(255,248,225,.4)'); g.addColorStop(1, 'rgba(255,248,225,0)'); ctx.fillStyle = g; ctx.fillRect(sx - 18, BY - lift - 12, 36, 30); ctx.restore(); // a soft shine runs along it
+        for (let k = 0; k < 4; k++) if (q >= .2 + k * .2) once('hs' + k, () => spawn({ x: X0 + L * (.15 + k * .23), y: BY + off(X0 + L * (.15 + k * .23)) - 4, size: 3, shape: 'star', life: .4, rot: .3, col: '#ffffff' })); } }
+    else if (ft < 2.3) { const sxs = 1 - fold * .86, sys = 1 + fold * 1.2; ctx.save(); ctx.translate(mid, BY - lift); ctx.scale(sxs, sys); ctx.translate(-mid, -BY); scarf(X0, X0 + L, BY, true); ctx.restore(); } // it folds up into a neat bundle
+    else if (ft < 2.65) flyTo(() => { ctx.save(); ctx.translate(mid, BY - lift); ctx.scale(.14, 2.2); ctx.translate(-mid, -BY); scarf(X0, X0 + L, BY, true); ctx.restore(); }, mid, BY - lift, ix, iy, (ft - 2.3) / .35);
+    if (ft >= 2.65) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 2.65);
+    // the needles: from the front they move to the scarf's two top corners and hold it up like two hands; they let go when it folds and come back at the start
+    const go = eIO(clamp(ft / .4)), aL = [lerp(X0 + L, X0 + 6, go), BY - 6], aR = [X0 + L - 6, BY - 6], back = ft >= 2.8 ? eOut(clamp((ft - 2.8) / .35)) : -1;
+    if (back >= 0) { needlePose('clack', 1, X0, BY, -(1 - back) * 110, 0, TS, -1); return true; }
+    if (ft < 1.85) { [[aL, -1], [aR, 1]].forEach(([[x, y], s]) => { const yy = y + off(x); needle(x + s * 10, yy - 20, x - s * 2, yy + 4); }); }
+    else if (ft < 2.2) { const up = eIn(clamp((ft - 1.85) / .3)) * 90; needle(X0 - 4, BY - 26 - lift - up, X0 + 8, BY - 2 - lift - up); needle(X0 + L + 4, BY - 26 - lift - up, X0 + L - 8, BY - 2 - lift - up); } // let go: up and away
+    return true; }
+  if (FIN === 'quick') { // round 310, G improved: a held beat, the zip with a run of ring shockwaves, the scarf drapes over the bar's end into the recipe, the icon gulps it
+    if (ft < 0) return false;
+    const Z0 = .3, Z1 = .65, zip = eIn(clamp((ft - Z0) / (Z1 - Z0))), ex = X0 + L - L * zip, E = X0 + L + 4, D = ix - 12 - E, D0 = .8, D1 = 1.45;
+    const slide = ft < D0 ? 0 : eIn(clamp((ft - D0) / (D1 - D0))) * (L + D + 4); // how far the scarf has moved right
+    if (ft >= Z0 && ft < Z1 + .05) for (let v = S.lo + 1; v <= S.hi; v++) if (mShown(v) && ex <= mPos(v)) once('qr' + v, () => { kick(.4); spawn({ x: mPos(v), y: BY, size: 4.5, grow: 8, shape: 'ring', life: .28, col: '#fff1d0' }); }); // the ring run, right to left with the zip
+    if (ft < D0) { scarf(X0, X0 + L, BY, true); ctx.fillStyle = KNIT[1]; ctx.fillRect(ex, BY - 7.6, X0 + L - ex, 1.4); } // on the bar, the cast-off edge zipping along its top
+    else if (ft < D1 + .05) { // round 312, the straight slide: the scarf slides right as one solid piece and the recipe icon swallows it (the part past its left edge is hidden)
+      const edge = ix - 12, s = eIn(clamp((ft - D0) / (D1 - D0))) * (edge - X0 + 2); ctx.save(); ctx.beginPath(); ctx.rect(X0 - 6, BY - 20, edge - X0 + 6, 40); ctx.clip(); ctx.translate(s, 0); scarf(X0, X0 + L, BY, true); ctx.fillStyle = KNIT[1]; ctx.fillRect(X0, BY - 7.6, L, 1.4); ctx.restore();
+      if (FA.speed) { const b = Math.floor(ft * 50); once('sl' + b, () => { for (let k = 0; k < 2; k++) spawn({ x: X0 + s + Math.random() * 30, y: BY + (Math.random() - .5) * 12, vx: -70 - Math.random() * 90, vy: 0, life: .2 + Math.random() * .2, size: 4 + Math.random() * 7, shape: 'fiber', w: .8, rot: 0, vr: 0, col: KNIT[Math.random() < .5 ? 0 : 1] }); }); } // round 313 add-on: speed lines, live fiber streaks trailing the slide
+      ctx.fillStyle = `rgba(255,240,205,${.4 * clamp((ft - D0) / .25)})`; ctx.beginPath(); ctx.arc(ix, iy, 15, 0, 7); ctx.fill(); } // the recipe glows as it takes the scarf in
+    // the gulp: the icon swells wide, rebounds tall, settles; a ring bursts from it and the garment pops
+    const G0 = 1.0, gq = ft - G0; if (gq >= 0 && gq < .7) { const a = gq < .45 ? Math.sin(gq / .45 * Math.PI) : 0, b = gq >= .45 ? Math.sin((gq - .45) / .25 * Math.PI) : 0; ctx.save(); ctx.translate(ix, iy); ctx.scale(1 + .2 * a + .04 * b, 1 + .05 * a + .16 * b); ctx.translate(-ix, -iy); recipeIcon(ix, iy, 24); ctx.restore(); }
+    if (ft >= D1 + .05) once('qgulp', () => { kick(2.2); spawn({ x: ix, y: iy, size: 14, grow: 12, shape: 'ring', life: .32, col: '#fff1d0' }); closeIt(ix, iy); }); if (FA.reveal) garmentReveal(ix, iy, ft - (D1 + .05)); else garmentPop(ix, iy, ft - (D1 + .05));
+    if (FA.light && ft >= D0 && ft < D1 + .45) { const q = clamp((ft - D0) / (D1 - D0 + .05)), x = lerp(X0 - 4, X0 + L + 4, eIn(q)), fl = ft > D1 ? clamp(1 - (ft - D1) / .4) : 0; ctx.save(); // round 313 add-on: a light runs along the gold hairline after the scarf, then the whole frame flashes and settles
+      if (q < 1) { const g = ctx.createLinearGradient(x - 30, 0, x + 6, 0); g.addColorStop(0, 'rgba(255,230,150,0)'); g.addColorStop(1, 'rgba(255,240,190,.95)'); ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Math.max(X0 - 4, x - 30), BY - 10); ctx.lineTo(x, BY - 10); ctx.moveTo(Math.max(X0 - 4, x - 30), BY + 10); ctx.lineTo(x, BY + 10); ctx.stroke(); }
+      if (fl > 0) { ctx.strokeStyle = `rgba(255,225,140,${.8 * fl})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.roundRect(X0 - 4, BY - 10, L + 8, 20, 5); ctx.stroke(); } ctx.restore(); }
+    if (FA.reset && ft >= D1 + .25) { const R0 = D1 + .25; let k = 0; for (let v = S.lo + 1; v <= S.hi; v++) { if (!mShown(v)) continue; const at = R0 + k * Math.min(.06, .5 / Math.max(1, (S.hi - S.lo) / (sparseOf() ? 5 : 1))), d = clamp((ft - at) / .12); k++; if (d <= 0) continue; // round 313 add-on: the next recipe's markers drop back onto the rim one by one, left to right
+        if (d >= 1) once('rs' + v, () => spawn({ x: mPos(v), y: BY - 9, size: 1.5, grow: 4, shape: 'ring', life: .18, col: '#ffe9a0' })); marker(mPos(v), BY - 9 - (1 - eIn(d)) * 10, d * (k === 1 ? 1 : .4), sparseOf() ? 2.6 : 1.9, k === 1 ? .8 : 0); } }
+    if (ft < Z0) { const pb = eOut(clamp(ft / .2)); if (ft >= .15) once('qglint', () => spawn({ x: X0 + L + 6, y: BY - 6, size: 4, shape: 'star', life: .3, rot: .4, col: '#ffffff' })); needlePose('clack', 1, X0 + L + pb * 5, BY, -pb * 3, 0, TS, -1); return true; } // the held beat: the needles pull back and freeze with a glint
+    const back = ft >= 1.6 ? eOut(clamp((ft - 1.6) / .35)) : -1;
+    if (back >= 0) needlePose('clack', 1, X0, BY, -(1 - back) * 110, 0, TS, -1); else if (ft < Z1) needlePose('clack', 1, ex, BY, 0, 0, TS, -1); else if (ft < Z1 + .25) needlePose('clack', 1, X0, BY, -eIn((ft - Z1) / .25) * 110, 0, TS, -1);
+    return true; }
+  return false; }
+function drawK(top, mode = '') { scene2(top, ({ X0, X1, BY, ix, iy }, t, ft) => {
+  const CL = mode.includes('add') && NEED === 'clack', KS = CL ? .8 : KSTEP, kSh = CL ? (q => eIO(clamp((q - .5) / .18))) : knitShape; // the clacking pair takes a longer, smoother beat; the rows join after its second clack
+  const L = X1 - 6 - X0, fS = ft >= 0 ? 1 : shown(KS, kSh); let fx = X0 + L * fS, w = 0, wrap = 0;
+  const { u, j: j0 } = stepOf(t, KS); if (ft < 0 && u < 1) { w = u < .25 ? eOut(u / .25) : u < .35 ? 1 : 1 - eIO(clamp((u - .35) / .25)); wrap = u >= .25 && u < .35 ? Math.sin((u - .25) / .1 * Math.PI * 2) : 0; }
+  const upS = CL ? SNDSET : mode.includes('mark') ? 'upM' : 'upK', mPos = v => X0 + L * fOf(v) - 1; // a marker sits just inside each point's end
+  const A = k => mode.includes('add') && ADD[k], sparse = A('lit') && S.hi - S.lo > 25, mShown = v => !sparse || (v - S.lo) % 5 === 0, TS = A('tall') ? 1.45 : 1; KPAT = A('pattern') ? 1 : 0;
+  S.hits.forEach((h, q) => { if (t >= h) once('h' + q, () => playSnd(upS, S.v0 + q - S.lo));
+    if (mode.includes('mark') && t >= h + KS * (CL ? .66 : .6) && mShown(S.v0 + q + 1)) once('m' + q, () => { const x = mPos(S.v0 + q + 1); kick(.7); spawn({ x, y: BY, size: 5, grow: 9, shape: 'ring', life: .32, col: '#fff1d0' }); spawn({ x, y: BY - 9, vx: 14, vy: -50, g: 160, life: .45, size: 1.6, shape: 'dot', col: '#e0b860' }); }); });
+  // the finale: the needles click faster and faster (0-1.5), hold crossed, cast off (1.85): the needles fly up and away, the scarf flicks into the recipe (2.0-2.35)
+  const bu = buSeg(ft); if (ft >= 0) once('fin', () => playSnd(CL && FIN === 'quick' ? FINSND : 'finK'));
+  if (ft >= 0 && ft < 1.5) { const ph = 2 * ft + 8 * Math.pow(ft, 4) / (4 * 3.375); w = .5 - .5 * Math.cos(ph * Math.PI * 2); }
+  if (ft >= 1.5 && ft < 1.85) { w = 1; once('glint', () => spawn({ x: fx + 1, y: BY - 1, size: 4, shape: 'star', life: .35, rot: .4, col: '#ffffff' })); }
+  const cast = ft >= 1.85, nUp = cast ? eIn(clamp((ft - 1.85) / .3)) * 110 : 0, back = ft >= 2.9 ? eOut(clamp((ft - 2.9) / .35)) : -1;
+  const FX = CL && FIN !== 'A'; // round 307: the alternative finales (bind-off run, wrap the icon) take over from the cast off
+  if (cast) once('cast', () => { kick(2); for (let n = 0; n < 4; n++) spawn({ x: fx, y: BY + (Math.random() - .5) * 10, vx: 20 + Math.random() * 30, vy: -20 - Math.random() * 30, g: 60, life: .6, size: 1.6, rot: Math.random() * 3, vr: 6, shape: 'fiber', w: .8, col: KNIT[1] }); });
+  if (mode.includes('frame')) { // the trough: dark, rounded, a gold hairline that brightens in the build-up and flashes at the cast off
+    const fl = cast ? clamp(1 - (ft - 1.85) / .4) : 0; ctx.fillStyle = 'rgba(8,6,5,.85)'; ctx.beginPath(); ctx.roundRect(X0 - 4, BY - 10, L + 8, 20, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.035)'; for (let x = X0 + 1.6; x < X0 + L; x += 3.2) for (let r = 0; r < 4; r++) { ctx.beginPath(); ctx.ellipse(x, BY - 5.25 + r * 3.5, 1.45, 1.9, 0, 0, 7); ctx.fill(); } // the unlit track: empty stitch slots
+    ctx.strokeStyle = `rgba(255,211,106,${.45 + .4 * bu + .55 * fl})`; ctx.lineWidth = 1 + fl; ctx.beginPath(); ctx.roundRect(X0 - 4, BY - 10, L + 8, 20, 5); ctx.stroke(); }
+  else floorShadow(X0, ft >= 2.0 ? X0 : fx, BY + 11);
+  const fr = A('fringe'), whole = () => { scarf(X0, X0 + L, BY, true); if (fr) { fringe(X0, BY, -1, 1, t); fringe(X0 + L, BY, 1, 1, t); } };
+  // round 294 knit reactions (clacking pair; toggles in RX): spring = the fill edge squeezes toward the needles as the loop pulls, then springs
+  // past its mark and settles (the scarf scales from its start, the needles follow)
+  const RA = CL && ft < 0 && u < 1.2, delta = RA && RX.spring && fx > X0 + 10 ? (u < .3 ? 0 : u < .5 ? -2.2 * eOut((u - .3) / .2) : (() => { const q = (u - .5) / .5; return -2.2 * Math.cos(q * Math.PI * 2.2) * Math.exp(-q * 4); })()) : 0;
+  if (FX && FIN !== 'press' && FIN !== 'bind' && FIN !== 'wrap' ? ft < 0 : ft < (FX ? 1.85 : 2.0)) { ctx.save(); if (delta) { ctx.translate(X0, 0); ctx.scale((fx + delta - X0) / (fx - X0), 1); ctx.translate(-X0, 0); } scarf(X0, fx, BY, cast);
+    if (RA && RX.glow && u >= .5 && j0 >= 0) { const a0 = X0 + L * fOf(S.v0 + j0), al = clamp(1 - (u - .55) / .6) * clamp((u - .5) / .05) * .6; if (al > 0) { ctx.fillStyle = `rgba(255,244,214,${al})`; ctx.fillRect(a0, BY - 7, fx - a0, 14); } } // the fresh stitch glows cream, then cools
+    if (RA && RX.pulse && u >= .5 && u < 1 && fx > X0 + 20) { const q = (u - .5) / .5, px = lerp(fx - 6, X0 + 4, eIO(q)), amp = 1.8 * (1 - q * .6), fw = 14; // one bump of lift runs back from the front to the start
+      ctx.save(); ctx.fillStyle = '#080605'; ctx.fillRect(px - fw / 2, BY - 8, fw, 16); ctx.beginPath(); ctx.rect(px - fw / 2, BY - 14, fw, 26); ctx.clip(); ctx.translate(0, -amp); scarf(X0, fx, BY, false); ctx.restore(); }
+    if (A('tall')) { ctx.save(); ctx.translate(X0 - 11, BY - 2); ctx.rotate(Math.PI / 2); scarf(0, 18, 0, false); if (fr) fringe(18, 0, 1, 1, t); ctx.restore(); } // the cast-on end hangs down over the trough's left end
+    else if (fr) fringe(X0, BY, -1, 1, t);
+    if (fr && cast) fringe(fx, BY, 1, eOut(clamp((ft - 1.85) / .15)), t);
+    if (CL && RX.tug && ft < 0 && u < 1 && fx > X0 + 10) { // round 293, the knit reacts: the pull-through tugs the front rows up and stretches them; the slip-off drops them back with a small bounce
+      const tug = u < .28 ? 0 : u < .44 ? eOut((u - .28) / .16) : u < .5 ? 1 : u < .56 ? lerp(1, -.3, eIn((u - .5) / .06)) : u < .68 ? lerp(-.3, 0, eOut((u - .56) / .12)) : 0;
+      if (tug) { const fw = 9; ctx.save(); ctx.fillStyle = '#080605'; ctx.fillRect(fx - fw, BY - 8, fw + .5, 16); ctx.beginPath(); ctx.rect(fx - fw, BY - 14, fw + .5, 26); ctx.clip();
+        ctx.translate(fx, BY - tug * 2.6); ctx.scale(1, 1 + tug * .14); ctx.translate(-fx, -BY); scarf(X0, fx, BY, false); ctx.restore(); } }
+    ctx.restore(); }
+  else if (!FX && ft < 2.4) flyTo(whole, X0 + L / 2, BY, ix, iy, (ft - 2.0) / .4);
+  fx += delta; // the needles and markers follow the springing edge
+  if (mode.includes('frame') && ft < 1.85 && fx > X0 + 1 && !(FX && ft >= 0)) { const g = ctx.createLinearGradient(fx - 8, 0, fx, 0); g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(1, 'rgba(255,240,200,.45)'); ctx.fillStyle = g; ctx.fillRect(fx - 8, BY - 7, 8, 14); } // the fill edge
+  if (mode.includes('mark') && ft < 0) { let nxt = 1; for (let v = S.lo + 1; v <= S.hi; v++) { const x = mPos(v); if (x > fx + .5 && mShown(v)) { if (A('lit')) { marker(x, BY - 9, nxt ? 1 : .4, sparse ? 2.6 : 1.9, nxt ? .8 + .2 * Math.sin(t * 6) : 0); nxt = 0; } else marker(x, BY - 9); } } } // the markers still ahead, one a point, on the top edge (lit: the next one glows, the rest dim; past 25 points every 5th)
+  if (mode === 'ball') { const r = ft >= 1.85 ? 0 : 4 + 12 * (1 - fS), bx = X1 + 4 - r, wob = Math.sin(t * 60) * bu; // what's left: it shrinks, rolls a little each point, and is used up at the cast off
+    if (ft >= 1.85) once('ballGone', () => { spawn({ x: X1 + 1, y: BY + 4, size: 3, grow: 9, shape: 'ring', life: .3, col: '#ffd0c0' }); for (let n = 0; n < 4; n++) spawn({ x: X1 + 1, y: BY + 4, vx: (Math.random() - .3) * 50, vy: -30 - Math.random() * 30, g: 90, life: .5, size: 1.5, rot: Math.random() * 3, vr: 6, shape: 'fiber', w: .8, col: KNIT[0] }); });
+    const nb = ft >= 2.9 ? eOut(clamp((ft - 2.9) / .4)) : -1; if (nb >= 0) yarnBall(X1 - 12, BY - 4 - (1 - nb) * 60, 16, 0); else yarnBall(bx + wob, BY + 16 - r - 4 + Math.sin(u < 1 ? u * Math.PI : 0) * -1.5, r, -fS * 9); }
+  if (!FX) { if (ft >= 2.4) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 2.4); }
+  // round 293, yarn ball + strand: a ball of soft red yarn past the bar's end; a thick strand runs from it to the working needle's tip. Each stitch
+  // pulls the strand taut and rolls the ball; the strand trembles in the build-up and snaps at the cast off; it reattaches when the needles come back
+  const YN = A('yarn'), pull = CL ? (u < 1 && ft < 0 ? (u < .14 ? 0 : u < .26 ? eOut((u - .14) / .12) : u < .42 ? 1 - eIO((u - .26) / .16) : 0) : 0) : w;
+  const FQ = CL && FIN === 'quick', U0 = FQ ? .35 : 1.85, U1 = FQ ? 1.55 : 2.9; // (round 310) the quick finish uses the ball sooner: it unspools during the zip, a fresh one drops in as the needles come back
+  const UP = YPOS === 'above', LF = YPOS === 'left', br = (UP || LF ? 8.5 : 6.5) - 1.5 * (ft >= 0 ? 1 : fS), pl = LF && CL ? (u < 1 && ft < 0 ? (u < .44 ? 0 : u < .54 ? eOut((u - .44) / .1) : u < .72 ? 1 - eIO((u - .54) / .18) : 0) : 0) : pull, BX = LF ? X0 - 7 + pl * 1.6 : (UP ? X1 + 5 : X1 + 9) - pull * 1.2, BYb = UP ? BY - 16 - br - 20 * eIO(clamp((fx - (X1 - 75)) / 50)) : LF ? BY - 10 - br : BY + 10; // (cleanup) the ball rises out of the needles' way over the last stretch of the bar // 'above' (294): a bigger ball on the trough's right corner, its strand to the right hand; 'left' (295): the ball on the left corner, its strand draped over the left needle and on to the right needle's tip, so the right needle's pull still tugs it
+  NTIP = NLEFT = null; const yarnStrand = () => { if (!YN || !NTIP || (ft >= U0 && ft < U1 + .4)) return; const vib = ft >= 0 && ft < 1.85 ? Math.sin(t * 55) * 2.2 * bu : 0;
+    const pts = LF && NLEFT ? [[BX + br * .85, BYb + br * .2], NLEFT] : [[UP ? BX - br * .85 : BX - br * .5, UP ? BYb + br * .2 - pl * 3 : BYb - br * .8], UP && NHAND ? NHAND : NTIP], sags = LF ? [lerp(3.5, .5, pl) + vib] : [lerp(UP ? 3.5 : 9, UP ? .6 : 1.2, pull) + vib];
+    const path = o => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1] + o); for (let k = 1; k < pts.length; k++) { const [ax, ay] = pts[k - 1], [ex, ey] = pts[k]; ctx.quadraticCurveTo((ax + ex) / 2, Math.max(ay, ey) + sags[k - 1] + o, ex, ey + o); } ctx.stroke(); };
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#8a2a20'; ctx.lineWidth = 2; path(0); ctx.strokeStyle = 'rgba(255,180,160,.45)'; ctx.lineWidth = .7; path(-.5); ctx.restore(); };
+  if (YN) { // round 298, the ball: each tug it hops toward the needle, turns a quarter (its wraps visibly roll) and lands with a small squash;
+    // the finale spins it faster and faster, holds it still, then at the cast off it unspools its last bit in a flick and a fresh ball rolls in
+    const k = landed(), ph = clamp(CL ? (u - .14) / .28 : u / .6), act = ft < 0 && u < 1, land = act && CL && u >= .42 && u < .56 ? Math.sin((u - .42) / .14 * Math.PI) : 0;
+    let spin = k * 1.4 - (act ? (1 - eIO(ph)) * 1.4 : 0), x = BX, y = BYb - pl * 3, r = br, sq = land * .16;
+    if (FQ) { if (ft >= 0 && ft < U0) spin += ft * ft * 40; } else if (ft >= 0 && ft < 1.5) spin += ft * ft * ft * 6; else if (ft >= 1.5 && ft < 1.85) { spin += 20.25; x += Math.sin(t * 70) * .6; } // 1.5^3*6 = 20.25: the spin-up stops dead for the held beat
+    if (ft >= U0 && ft < U1) { const q = clamp((ft - U0) / .3); r = br * (1 - eIn(q)); spin += 20.25 + q * 14; once('yunspool', () => { spawn({ x, y, size: 3, grow: 9, shape: 'ring', life: .3, col: '#ffd0c0' }); for (let n = 0; n < 7; n++) { const a = -Math.PI / 2 - .9 + n * .3; spawn({ x, y, vx: Math.cos(a) * (60 + n * 6), vy: Math.sin(a) * (60 + n * 6), g: 110, drag: 1.5, life: .55, size: 2 + Math.random(), rot: a, vr: 9, shape: 'fiber', w: 1.1, col: KNIT[0] }); } }); }
+    if (ft >= U1) { const q = clamp((ft - U1) / .35); r = 8.5; y = BYb + br - r - (1 - eIn(q)) * 40; spin = (1 - q) * 4; sq = ft >= U1 + .35 && ft < U1 + .5 ? Math.sin((ft - U1 - .35) / .15 * Math.PI) * .18 : 0; } // a fresh, full ball drops in from above (clear of the recipe icon) and lands with a squash
+    if (r > .3) { ctx.save(); ctx.translate(x, y + r); ctx.scale(1 + sq, 1 - sq); ctx.translate(-x, -(y + r)); yarnBall(x, y, r, spin); ctx.restore(); } }
+  if (FX) { const r = finX({ X0, X1, BY, ix, iy, L, t, ft, bu, mPos, mShown, TS }); if (r) return; }
+  // the needles: the holding needle through the front rows, the working needle crossing it; each point it dips in, wraps and pulls a row through
+  if (ft >= 2.4) { if (back < 0) return; fx = X0; }
+  const dy = back >= 0 ? -(1 - back) * 110 : -nUp, sh = (Math.random() - .5) * bu * 1.2;
+  if (mode.includes('add') && NEED !== 'B') { const { j } = stepOf(t, KS), ph = 2 * ft + 8 * Math.pow(ft, 4) / (4 * 3.375); // the finale runs the same motion faster and faster, then holds its moment of tension
+    const uu = ft < 0 ? (u < 1 ? u : 1) : ft < 1.5 ? ph % 1 : ft < 1.85 ? NHOLD[NEED] : 1; needlePose(NEED, uu, fx, BY, dy, sh, TS, ft < 0 ? j : -1); yarnStrand(); return; }
+  if (A('stroke') && ft < 0 && u < 1) { // the real knit stroke: the right needle stabs into the front loop, wraps, lifts the new stitch off; the left needle tips forward to hand it over
+    const tilt = Math.sin(clamp((u - .35) / .25) * Math.PI), R = [fx + 13, BY + 7], St = [fx + 2, BY + 1], Lf = [fx + 15, BY - 8];
+    let p = u < .18 ? [lerp(R[0], St[0], eOut(u / .18)), lerp(R[1], St[1], eOut(u / .18))] : u < .3 ? [St[0] + Math.sin((u - .18) / .12 * Math.PI * 2) * 2, St[1] - (1 - Math.cos((u - .18) / .12 * Math.PI * 2)) * 1.5]
+      : u < .55 ? [lerp(St[0], Lf[0], eIO((u - .3) / .25)), lerp(St[1], Lf[1], eIO((u - .3) / .25))] : [lerp(Lf[0], R[0], eIO(clamp((u - .55) / .25))), lerp(Lf[1], R[1], eIO(clamp((u - .55) / .25)))];
+    needle(fx + 9 * TS, BY - 24 * TS + dy, fx + 1 + tilt * 4, BY + 12 - tilt * 3 + dy);
+    const kx = fx + 27 * TS + (p[0] - R[0]) * .35, ky = BY - 19 * TS + (p[1] - R[1]) * .35; needle(kx, ky + dy, p[0], p[1] + dy);
+    if (u >= .26 && u < .6) { ctx.save(); ctx.strokeStyle = KNIT[1]; ctx.lineWidth = 1; ctx.globalAlpha *= clamp((.6 - u) / .08); ctx.beginPath(); ctx.ellipse(p[0] - 1, p[1] + 1.5 + dy, 1.4, 2.1, .3, 0, 7); ctx.stroke(); ctx.restore(); } // the new loop rides on the tip
+    return; }
+  needle(fx + 9 * TS + sh, BY - 24 * TS + dy, fx + 1 + sh, BY + 12 + dy);
+  const tx = lerp(fx + 13, fx + 1, w) + wrap * 1.5, ty = lerp(BY + 7, BY - 1, w) + wrap * 1.5;
+  needle(fx + 27 * TS + sh, BY - 19 * TS + dy, tx + sh, ty + dy); NLEFT = [lerp(fx + 1, fx + 9 * TS, .55) + sh, lerp(BY + 12, BY - 24 * TS, .55) + dy]; NTIP = [tx + sh, ty + dy]; NHAND = [lerp(tx, fx + 27 * TS, .55) + sh, lerp(ty, BY - 19 * TS, .55) + dy]; yarnStrand(); }); }
+
+// ---- D. Knit rows set like buttons (round 287): B's scarf and needles; each point's rows drop in and set like C's buttons ----
+const RSTEP = .75;
+function scarfSeg(X0, a, b, BY, glow = 0) { if (b <= a) return; const cw = 3.2; ctx.fillStyle = '#5a1e18'; ctx.fillRect(a, BY - 7, b - a, 14);
+  for (let c = Math.max(0, Math.ceil((a - X0 - 1.6) / cw)); X0 + c * cw + 1.6 < b; c++) { const x = X0 + c * cw + 1.6, col = KNIT[Math.floor(c / 6) % 2]; for (let r = 0; r < 4; r++) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, BY - 5.25 + r * 3.5, 1.45, 1.9, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x - .2, BY - 6.8 + r * 3.5, .4, 3); } }
+  if (glow > 0) { ctx.fillStyle = `rgba(255,245,220,${glow * .7})`; ctx.fillRect(a, BY - 7, b - a, 14); } }
+function drawR(top) { scene2(top, ({ X0, X1, BY, ix, iy }, t, ft) => {
+  const L = X1 - 6 - X0, N = GAP, xOf = v => X0 + L * fOf(v), { j, u } = stepOf(t, RSTEP), act = ft < 0 && u < 1 && j >= 0;
+  let base = act ? xOf(S.v0 + j) : (ft >= 0 ? X0 + L : xOf(S.v0 + landed())), nx = act ? xOf(S.v0 + j + 1) : base, w = 0, wrap = 0, hop = act ? eIO(clamp((u - .6) / .22)) : 0;
+  if (act) { w = u < .2 ? eOut(u / .2) : u < .3 ? 1 : 1 - eIO(clamp((u - .3) / .15)); wrap = u >= .2 && u < .3 ? Math.sin((u - .2) / .1 * Math.PI * 2) : 0; }
+  S.hits.forEach((h, q) => { if (t >= h) once('h' + q, () => playSnd('upR', S.v0 + q - S.lo)); if (t >= h + .48 * RSTEP) once('s' + q, () => { const a = xOf(S.v0 + q), b = xOf(S.v0 + q + 1); kick(.7); spawn({ x: (a + b) / 2, y: BY, size: Math.max(5, (b - a) / 2), grow: 8, shape: 'ring', life: .3, col: '#fff1d0' }); spawn({ x: b - 1, y: BY - 6, size: 3.5, shape: 'star', life: .3, rot: .4, col: '#ffffff' }); }); });
+  // the finale: the needles click faster and faster (0-1.5), hold crossed, cast off (1.85): the needles fly up, every row block glints and hops left to right (1.95-2.35), the scarf flies into the recipe (2.4-2.75)
+  const bu = buSeg(ft); if (ft >= 0) once('fin', () => playSnd('finR'));
+  if (ft >= 0 && ft < 1.5) { const ph = 2 * ft + 8 * Math.pow(ft, 4) / (4 * 3.375); w = .5 - .5 * Math.cos(ph * Math.PI * 2); }
+  if (ft >= 1.5 && ft < 1.85) { w = 1; once('glint', () => spawn({ x: base + 1, y: BY - 1, size: 4, shape: 'star', life: .35, rot: .4, col: '#ffffff' })); }
+  const cast = ft >= 1.85, nUp = cast ? eIn(clamp((ft - 1.85) / .3)) * 110 : 0, back = ft >= 2.9 ? eOut(clamp((ft - 2.9) / .35)) : -1;
+  if (cast) once('cast', () => { kick(2); for (let n = 0; n < 4; n++) spawn({ x: base, y: BY + (Math.random() - .5) * 10, vx: 20 + Math.random() * 30, vy: -20 - Math.random() * 30, g: 60, life: .6, size: 1.6, rot: Math.random() * 3, vr: 6, shape: 'fiber', w: .8, col: KNIT[1] }); });
+  const gT = i => ft - (1.95 + i / Math.max(1, N - 1) * .4);
+  if (ft >= 1.95 && ft < 2.4) for (let i = 0; i < N; i++) if (gT(i) >= 0) once('g' + i, () => { const a = X0 + L * i / N, b = X0 + L * (i + 1) / N; spawn({ x: (a + b) / 2, y: BY, size: Math.max(5, (b - a) / 2), grow: 8, shape: 'ring', life: .3, col: '#fff1d0' }); });
+  const whole = () => { for (let i = 0; i < N; i++) { const g = gT(i), gl = ft >= 1.95 && g >= 0 && g < .25 ? 1 - g / .25 : 0; ctx.save(); ctx.translate(0, -Math.sin(gl * Math.PI) * 2); scarfSeg(X0, X0 + L * i / N, X0 + L * (i + 1) / N + .3, BY, gl); ctx.restore(); }
+    ctx.fillStyle = KNIT[1]; ctx.fillRect(X0 + L - 1.2, BY - 7, 1.6, 14); };
+  floorShadow(X0, ft >= 2.4 ? X0 : Math.max(base, act && u >= .3 ? nx : base), BY + 11);
+  if (ft >= 0 && ft < 2.4) { if (cast) whole(); else scarfSeg(X0, X0, X0 + L, BY); }
+  else if (ft >= 2.4 && ft < 2.75) flyTo(whole, X0 + L / 2, BY, ix, iy, (ft - 2.4) / .35);
+  else if (ft < 0) { scarfSeg(X0, X0, base, BY);
+    if (act && u >= .3) { const d = clamp((u - .3) / .18), sq = u >= .48 ? clamp(1 - (u - .48) / .12) : 0, gl = u >= .48 ? clamp(1 - (u - .48) / .3) : 0; // the new rows drop in, squash as they set, and glow
+      ctx.save(); ctx.globalAlpha *= clamp(d * 3); ctx.translate((base + nx) / 2, BY + lerp(-16, 0, eIn(d)) + sq * 2); ctx.scale(1 + sq * .08, 1 - sq * .3); ctx.translate(-(base + nx) / 2, -BY); scarfSeg(X0, base, nx, BY, gl); ctx.restore(); } }
+  if (ft >= 2.75) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 2.75);
+  // the needles: in the front rows; after the rows set they hop forward to the new front (like the press)
+  let fx = lerp(base, nx, hop), dy = -nUp - Math.sin(hop * Math.PI) * 4; if (ft >= 2.4) { if (back < 0) return; fx = X0; dy = -(1 - back) * 110; }
+  const sh = (Math.random() - .5) * bu * 1.2;
+  needle(fx + 9 + sh, BY - 24 + dy, fx + 1 + sh, BY + 12 + dy);
+  const tx = lerp(fx + 13, fx + 1, w) + wrap * 1.5, ty = lerp(BY + 7, BY - 1, w) + wrap * 1.5;
+  needle(fx + 27 * TS + sh, BY - 19 * TS + dy, tx + sh, ty + dy); NLEFT = [lerp(fx + 1, fx + 9 * TS, .55) + sh, lerp(BY + 12, BY - 24 * TS, .55) + dy]; NTIP = [tx + sh, ty + dy]; NHAND = [lerp(tx, fx + 27 * TS, .55) + sh, lerp(ty, BY - 19 * TS, .55) + dy]; yarnStrand(); }); }
+
+// ---- C. Button press: a coat front and a small lever press; one button set a point ----
+const COAT = { col: '#3e5a3a', light: '#6a8a5a', deep: '#22361f' }, BSTEP = .8;
+const pressShape = u => u < .55 ? 0 : eIO(clamp((u - .55) / .25)); // the press hops to the next spot after setting the button
+function btnLayout(X0, X1, BY) { const n = GAP, dbl = n > 25, cols = dbl ? Math.ceil(n / 2) : n, sp = (X1 - X0 - 8) / cols, r = dbl ? 3.2 : Math.min(4.2, sp * .3);
+  return i => ({ x: X0 + 4 + sp * ((dbl ? Math.floor(i / 2) : i) + .5), y: dbl ? BY + (i % 2 ? 4.5 : -4.5) : BY, r }); }
+function button(x, y, r, sq = 0, glint = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1 + sq * .25, 1 - sq * .3); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(.4, .7, r, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(-r * .35, -r * .35, .3, 0, 0, r); g.addColorStop(0, '#fff0b0'); g.addColorStop(.5, '#d8a840'); g.addColorStop(1, '#8a6018'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(60,40,10,.7)'; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(s * r * .3, 0, r * .15, 0, 7); ctx.fill(); }); if (glint > 0) { ctx.fillStyle = `rgba(255,255,255,${glint})`; star4(-r * .3, -r * .3, r * 1.4, .3); } ctx.restore(); }
+function press(bx, by, lever, dy, sh) { ctx.save(); ctx.translate(bx + sh, dy); const top = by - 24, tip = lerp(by - 13, by - 1, lever);
+  ctx.fillStyle = '#2a2a32'; ctx.beginPath(); ctx.roundRect(8, top, 6, by + 16 - top, 2); ctx.fill(); ctx.beginPath(); ctx.roundRect(-4, top, 18, 6, 3); ctx.fill(); // the column and the arm (the column stands behind the coat)
+  ctx.fillStyle = '#9aa0aa'; ctx.fillRect(-1.2, top + 5, 2.4, tip - top - 8); ctx.fillStyle = '#5a5e68'; ctx.beginPath(); ctx.roundRect(-4, tip - 4, 8, 4.5, 1.5); ctx.fill(); // the plunger and its die
+  const la = lerp(-1.1, -.15, lever); ctx.strokeStyle = '#2a2a32'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(2, top + 1); ctx.lineTo(2 + Math.cos(la) * 13, top + 1 + Math.sin(la) * 13); ctx.stroke();
+  ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.arc(2 + Math.cos(la) * 13, top + 1 + Math.sin(la) * 13, 2.6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(2, top + 1, 1.4, 0, 7); ctx.fill(); ctx.restore(); } // the lever with a brass knob
+function drawB(top) { scene2(top, ({ X0, X1, BY, ix, iy }, t, ft) => {
+  const pos = btnLayout(X0, X1, BY), done = landed() + (S.v0 - S.lo), { j, u } = stepOf(t, BSTEP); let lever = 0, set = done, hop = 0, from = done, setAt = -9;
+  if (ft < 0 && u < 1) { lever = u < .2 ? eIn(u / .2) : u < .35 ? 1 - eOut((u - .2) / .15) : 0; if (u < .2) set = done - 1; else setAt = S.hits[j] + .2 * BSTEP; hop = pressShape(u); from = done - 1; }
+  S.hits.forEach((h, q) => { if (t >= h) once('h' + q, () => playSnd('upB', S.v0 + q - S.lo)); if (t >= h + .2 * BSTEP) once('s' + q, () => { const p = pos(S.v0 + q - S.lo); kick(.8); spawn({ x: p.x, y: p.y, size: p.r, grow: 6, shape: 'ring', life: .3, col: '#ffe9a0' }); }); });
+  // the finale: the lever bears down slowly, shaking (0-1.5), holds, one hard clamp (1.85): the press flies up, the buttons glint left to right, the coat flies into the recipe (2.4-2.75)
+  const bu = buSeg(ft), N = GAP; if (ft >= 0) once('fin', () => playSnd('finB'));
+  let dy = 0; if (ft >= 0 && ft < 1.85) { lever = .55 * eIO(clamp(ft / 1.5)); from = done; hop = 0; set = N; } if (ft >= 1.5 && ft < 1.85) once('glint', () => spawn({ x: pos(N - 1).x, y: BY - 30, size: 3.5, shape: 'star', life: .35, rot: .4, col: '#ffffff' }));
+  if (ft >= 1.85) { set = N; lever = ft < 1.95 ? 1 : .2; dy = -eIn(clamp((ft - 1.95) / .3)) * 120; once('clamp', () => kick(3)); }
+  const fresh = ft >= 2.9 ? eOut(clamp((ft - 2.9) / .5)) : -1, off = fresh >= 0 ? (1 - fresh) * (X1 - X0 + 30) : 0;
+  const coat = (n, glintT) => { band(X0 - off, X1 - off, BY - 10, 20, COAT); ctx.strokeStyle = 'rgba(230,220,190,.45)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(X0 - off + 2, BY - 8); ctx.lineTo(X1 - off - 2, BY - 8); ctx.moveTo(X0 - off + 2, BY + 8); ctx.lineTo(X1 - off - 2, BY + 8); ctx.stroke(); // straight top-stitching
+    for (let i = 0; i < n; i++) { const p = pos(i), gT = glintT !== undefined ? ft - (1.95 + i / Math.max(1, N - 1) * .4) : -9, gl = gT >= 0 && gT < .25 ? 1 - gT / .25 : 0, sq = i === n - 1 && setAt > 0 ? clamp(1 - (t - setAt) / .15) : 0;
+      button(p.x - off, p.y - (gl > 0 ? Math.sin(gl * Math.PI) * 2 : 0), p.r, sq, gl); } };
+  if (ft >= 1.95 && ft < 2.4) N && (() => { for (let i = 0; i < N; i++) { const gT = ft - (1.95 + i / Math.max(1, N - 1) * .4); if (gT >= 0) once('g' + i, () => { const p = pos(i); spawn({ x: p.x, y: p.y, size: p.r, grow: 8, shape: 'ring', life: .3, col: '#ffe9a0' }); }); } })();
+  floorShadow(X0 - off, X1 - off, BY + 14);
+  if (ft < 2.4) coat(set, ft >= 1.95 ? 1 : undefined); else if (ft < 2.75) flyTo(() => coat(N), (X0 + X1) / 2, BY, ix, iy, (ft - 2.4) / .35); else if (fresh >= 0) { ctx.save(); ctx.globalAlpha *= clamp(fresh * 3); coat(0); ctx.restore(); }
+  if (ft >= 2.75) once('close', () => closeIt(ix, iy)); garmentPop(ix, iy, ft - 2.75);
+  // the press: over the next button's spot; a fresh button drops into its die from above after each hop
+  let p0 = pos(Math.max(0, Math.min(N - 1, from))), p1 = pos(Math.max(0, Math.min(N - 1, from + 1))); if (ft >= 0 && ft < 2.9) p0 = p1 = pos(N - 1);
+  const back = ft >= 3.1 ? eOut(clamp((ft - 3.1) / .35)) : -1; if (ft >= 2.4 && back < 0) return; if (back >= 0) { p0 = p1 = pos(0); dy = -(1 - back) * 120; }
+  const bx = lerp(p0.x, p1.x, hop), by = lerp(p0.y, p1.y, hop) - Math.sin(hop * Math.PI) * 4;
+  if (ft < 0 && u >= .55 && u < .85 && done < N) { const d = clamp((u - .55) / .3); ctx.save(); ctx.globalAlpha *= clamp(d * 4); button(bx, lerp(BY - 36, by - 11, eIn(d)), p1.r); ctx.restore(); } // the next button drops in from above
+  press(bx, by, lever, dy, (Math.random() - .5) * bu * 1.5); }); }
+
+// round 305: B5 (locked) with the point notes after the thump in five styles; the pitches stay the level two-chord arpeggio (chord(i)), tied to the clacks
+function b5(i, st) { const W = [0, 2, 0, -3, 2, 0, -5, 0], lo = 330 * semi(W[i % 8]), hi = lo * semi(5), base = hi * semi(7), t0 = .64;
+  tone(lo, .1, .02, .06, 'triangle'); noise(.1, .012, .006, 2600, 1.5, 'bandpass', true); tone(hi, .32, .022, .07, 'triangle'); noise(.32, .012, .007, 2600, 1.5, 'bandpass', true);
+  noise(.53, .05, .028, 420, .8, 'lowpass', true); if (st !== 'light') tone(hi * 2, .53, .005, .14, 'triangle'); // the yarn placed: a soft thump and the bright note (the high clack an octave up; the lighter version drops it)
+  const ns = chord(i).map(n => base * semi(n));
+  if (st === 'sine') gain(i, t0, base); // as before: three soft sine notes, each gliding down a little
+  else if (st === 'light') { const now = performance.now(), quick = now - (b5.last || -1e9) < 1500; b5.last = now; (quick ? ns.slice(0, 1) : ns).forEach((f, q) => { tone(f, t0 + q * .06, .02, .09, 'triangle'); tone(f * 4, t0 + q * .06, .003, .03, 'sine'); }); } // round 306, lighter: no bright note; on quick repeats (another point within 1.5 s) one marimba note instead of three
+  else if (st === 'marimba') ns.forEach((f, q) => { tone(f, t0 + q * .06, .02, .09, 'triangle'); tone(f * 4, t0 + q * .06, .003, .03, 'sine'); }); // wooden bars: short, round, no glide, like the clacks
+  else if (st === 'warm') { const f = ns[0]; tone(f, t0, .024, .45, 'sine'); tone(f * 3, t0, .005, .2, 'sine'); tone(f * 2, t0, .006, .3, 'sine'); } // one warm note (a soft wooden bell) instead of three
+  else if (st === 'two') { tone(ns[0], t0, .02, .12, 'triangle'); tone(ns[0] * semi(5), t0 + .09, .022, .22, 'triangle'); } // two notes a fourth apart, the clacks' own interval, an octave up
+  else if (st === 'pluck') ns.slice(0, 2).forEach((f, q) => { tone(f, t0 + q * .08, .022, .25, 'triangle', null, .002); noise(t0 + q * .08, .03, .005, f * 2, 2, 'bandpass', true); }); } // a plucked strand of yarn: two soft twangs
+Object.assign(SND, {
+  upS: i => { noise(.18, .04, .03, 1100, 1.4, 'bandpass', true); noise(.18, .05, .025, 520, 1, 'lowpass', true); gain(i, .34); }, // one soft snip, then the gain
+  upK: i => { noise(.1, .03, .028, 700, 1, 'lowpass', true); tone(420, .1, .008, .06, 'triangle'); gain(i, .3); }, // the needles meet: a soft tok, then the gain
+  upB: i => { noise(.16, .06, .04, 380, .8, 'lowpass', true); tone(150, .16, .018, .12, 'sine'); tone(880, .18, .005, .15, 'triangle'); gain(i, .32); }, // a soft clunk of the press, a little brass, then the gain
+  upC: i => { const k = (at, v) => { noise(at, .022, v, 1600, 1.2, 'bandpass', true); tone(1250, at, .004, v * 1.4, 'triangle'); }; k(.1, .016); k(.32, .022); // two soft wooden clicks (the snaps at .2 and .4 of a .8 s beat)
+    noise(.53, .05, .028, 420, .8, 'lowpass', true); tone(880, .53, .005, .13, 'triangle'); gain(i, .6); }, // the marker pops (D's set: a soft thump, a small bright note), then the gain
+  // round 301, knitting skill-up sounds (the 0.8 s beat: snaps at 0.10 and 0.32 s, the marker pops at 0.53 s); notes from a pentatonic scale, varied each point
+  upKD: i => { const W = [0, 2, 0, -3, 2, 0, -5, 0], lo = 330 * semi(W[i % 8]), hi = lo * semi(5); // wooden duet: the two clacks tuned low then high, like bamboo needles; (round 302) the notes wander around one home note instead of climbing
+    tone(lo, .1, .02, .06, 'triangle'); noise(.1, .012, .006, 2600, 1.5, 'bandpass', true); tone(hi, .32, .022, .07, 'triangle'); noise(.32, .012, .007, 2600, 1.5, 'bandpass', true);
+    noise(.53, .08, .016, 600, .7, 'lowpass', true); tone(1568 * semi(W[(i + 3) % 8]), .53, .008, .35, 'sine'); gain(i, .64); }, // a soft felt puff and a little bell for the marker
+  // round 303, B trimmed three ways (same wood clacks, same wandering notes)
+  upKD2: i => { const W = [0, 2, 0, -3, 2, 0, -5, 0], lo = 330 * semi(W[i % 8]), hi = lo * semi(5); // B2 one ding: no bell or puff; the gain itself is the ding, right at the marker pop
+    tone(lo, .1, .02, .06, 'triangle'); noise(.1, .012, .006, 2600, 1.5, 'bandpass', true); tone(hi, .32, .022, .07, 'triangle'); noise(.32, .012, .007, 2600, 1.5, 'bandpass', true); gain(i, .53); },
+  upKD3: i => { const W = [0, 2, 0, -3, 2, 0, -5, 0], lo = 330 * semi(W[i % 8]), hi = lo * semi(5); // B3 closer: everything kept, the bell moves up to just after the second clack and the gain follows at once
+    tone(lo, .1, .02, .06, 'triangle'); noise(.1, .012, .006, 2600, 1.5, 'bandpass', true); tone(hi, .32, .022, .07, 'triangle'); noise(.32, .012, .007, 2600, 1.5, 'bandpass', true);
+    noise(.42, .08, .014, 600, .7, 'lowpass', true); tone(1568 * semi(W[(i + 3) % 8]), .42, .008, .35, 'sine'); gain(i, .48); },
+  upKD4: i => { const W = [0, 2, 0, -3, 2, 0, -5, 0], lo = 330 * semi(W[i % 8]), hi = lo * semi(5); // B4 wood in the back: the same timing, the clacks half as loud and shorter so the bell and gain lead
+    tone(lo, .1, .01, .04, 'triangle'); noise(.1, .01, .003, 2600, 1.5, 'bandpass', true); tone(hi, .32, .011, .045, 'triangle'); noise(.32, .01, .0035, 2600, 1.5, 'bandpass', true);
+    noise(.53, .08, .016, 600, .7, 'lowpass', true); tone(1568 * semi(W[(i + 3) % 8]), .53, .008, .35, 'sine'); gain(i, .64); },
+  upKD5: i => b5(i, 'sine'),
+  upKM: i => b5(i, 'marimba'), upKW: i => b5(i, 'warm'), upKT: i => b5(i, 'two'), upKY: i => b5(i, 'pluck'), upKL: i => b5(i, 'light'),
+  upKR: i => { [[.1, .014, 1800], [.2, .018, 1300], [.32, .016, 1800]].forEach(([at, v, f]) => { noise(at, .02, v, f, 1.3, 'bandpass', true); tone(f * .6, at, .004, .03, 'triangle'); }); // knitter's rhythm: click-clack-click
+    noise(.36, .2, .012, 900, .6, 'bandpass'); gain(i, .62); }, // the yarn pulled taut: a soft swish
+  upKC: i => { noise(.1, .015, .007, 1700, 1.2, 'bandpass', true); noise(.32, .015, .008, 1700, 1.2, 'bandpass', true); // marker chime: quiet clicks; a brass ting that climbs the scale as the bar fills
+    const SC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], f = 880 * semi(SC[Math.min(9, Math.floor(i / Math.max(1, GAP - 1) * 9.99))]); tone(f, .53, .02, .5, 'sine'); tone(f * 2.76, .53, .005, .22, 'sine'); gain(i, .72); },
+  upKP: i => { const P = [0, 2, 4, 7, 9], f = 523 * semi(P[i % 5]); tone(110, .1, .018, .12, 'sine'); noise(.1, .06, .01, 300, .7, 'lowpass', true); tone(98, .32, .015, .12, 'sine'); noise(.32, .06, .008, 300, .7, 'lowpass', true); // woolly: felted thumps, no clicks
+    tone(f, .53, .022, .6, 'sine', null, .006); tone(f * 3, .53, .005, .15, 'sine'); gain(i, .7); }, // a warm kalimba-like pluck
+  // round 314, G's finale sound: one sound per beat, the skill-up's family (wood + marimba, key of the B5 clacks), the impact ~1.25x a skill-up (auto-leveled)
+  finG: () => { const mar = (f, t, v) => { tone(f, t, v, .09, 'triangle'); tone(f * 4, t, v * .15, .03, 'sine'); };
+    tone(330, 0, .014, .05, 'triangle'); noise(0, .012, .005, 2600, 1.5, 'bandpass', true); // the held beat opens with one soft wooden tock (the needles pull back), then silence
+    noise(.3, .33, .012, 1400, .7, 'bandpass'); [7, 5, 2, 0, -3].forEach((n, k) => mar(880 * semi(n), .32 + k * .065, .011)); // the zip: a soft cloth zip with a quick falling marimba run (the ring run, right to left)
+    noise(.8, .6, .012, 500, .6, 'lowpass'); // the slide: a soft cloth swish
+    tone(110, 1.5, .03, .22, 'sine'); noise(1.5, .08, .035, 380, .8, 'lowpass', true); [0, 4, 7].forEach(n => mar(659 * semi(n), 1.52, .02)); tone(1318, 1.52, .008, .4, 'sine'); // the gulp: a warm woolly thump and a marimba chord (the garment reveal)
+    [-3, 0, 2, 5, 7].forEach((n, k) => mar(880 * semi(n), 1.72 + k * .065, .011)); }, // the markers reset: the zip's marimba run played backwards (rising, tak-tak-tak) as the markers drop back left to right
+  upM: i => { noise(.1, .03, .024, 700, 1, 'lowpass', true); tone(420, .1, .008, .05, 'triangle'); noise(.3, .05, .03, 420, .8, 'lowpass', true); tone(880, .3, .005, .14, 'triangle'); gain(i, .42); }, // B's tok, then D's set: a soft thump and a small bright note as the marker pops, then the gain
+  upR: i => { noise(.1, .03, .024, 700, 1, 'lowpass', true); tone(420, .1, .008, .05, 'triangle'); noise(.46, .05, .03, 420, .8, 'lowpass', true); tone(880, .46, .005, .14, 'triangle'); gain(i, .5); }, // the needles meet (a tok), the rows set (a soft woolly thump and a small bright note), then the gain
+  finR: () => { whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034); let n = 0; for (let ft = 0; ft < 1.5; ft += .004) { const p = Math.floor(2 * ft + 8 * Math.pow(ft, 4) / 13.5); if (p > n) { n = p; noise(ft, .025, .01 + .012 * ft / 1.5, 700, 1, 'lowpass', true); } }
+    tone(1400, 1.62, .005, .12, 'triangle'); noise(1.85, .25, .03, 800, .8, 'lowpass'); noise(1.85, .04, .03, 500, 1, 'lowpass', true); for (let i = 0; i < 6; i++) tone(1000 * semi(-i * 2), 1.95 + i * .08, .006, .2, 'triangle'); noise(2.4, .3, .02, 650, .8, 'lowpass'); tone(784, 2.75, .02, .3, 'triangle'); unlockNotes(2.85); },
+  finS: () => { whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034); tone(1400, 1.62, .005, .12, 'triangle');
+    noise(1.85, .05, .045, 1000, 1.2, 'bandpass', true); noise(1.85, .1, .045, 450, .8, 'lowpass', true); tone(140, 1.85, .025, .2, 'sine'); noise(2.2, .3, .02, 700, .8, 'lowpass'); tone(784, 2.55, .02, .3, 'triangle'); unlockNotes(2.65); },
+  finK: () => { whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034); let n = 0; for (let ft = 0; ft < 1.5; ft += .004) { const p = Math.floor(2 * ft + 8 * Math.pow(ft, 4) / 13.5); if (p > n) { n = p; noise(ft, .025, .01 + .012 * ft / 1.5, 700, 1, 'lowpass', true); } }
+    tone(1400, 1.62, .005, .12, 'triangle'); noise(1.85, .25, .03, 800, .8, 'lowpass'); noise(1.85, .04, .03, 500, 1, 'lowpass', true); noise(2.0, .3, .02, 650, .8, 'lowpass'); tone(784, 2.4, .02, .3, 'triangle'); unlockNotes(2.5); },
+  finB: () => { whum(.1, 98, .026); whum(.6, 117, .03); whum(1.1, 131, .034); tone(1400, 1.62, .005, .12, 'triangle');
+    noise(1.85, .08, .05, 360, .8, 'lowpass', true); tone(120, 1.85, .03, .2, 'sine'); for (let i = 0; i < 6; i++) tone(1000 * semi(-i * 2), 1.95 + i * .08, .006, .2, 'triangle'); tone(784, 2.75, .02, .3, 'triangle'); unlockNotes(2.85); },
+});
+const OPT = {
+  A: { hide: 1, fd: 3.6, name: 'A. Tailor’s shears', draw: drawS, up: 'upS', fin: 'finS', desc: 'Two parts: a band of red linen with a dashed chalk line, and one pair of tailor’s shears. Each point the shears open and make one snip along the chalk line (the lower blade goes under the cloth); behind them the cloth lies in two halves, and the cut edge is the progress. Finale: the shears open wider and wider and tremble, the chalk line brightens; a held beat with a glint on the blade; one hard snip cuts through to the end, the halves spring apart, fold together and fly into the recipe as the shirt. The shears hop back to the start and fresh linen slides in.' },
+  B: { fd: 3.4, name: 'B. Knitting needles', draw: drawK, up: 'upK', fin: 'finK', desc: 'Three parts: a striped scarf and two wooden needles. The scarf grows along the bar in straight red and cream stripes; the holding needle stands in its front rows and the working needle crosses it. Each point the working needle dips in, wraps once and pulls back, and the new rows slide onto the scarf. Finale: the needles click faster and faster; a held beat, crossed, with a glint; cast off: a cream edge closes the scarf, the needles fly up and away, and the scarf flicks into the recipe. The needles drop back in at the start.' },
+  E: { fd: 3.4, name: 'E. Framed track', draw: top => drawK(top, 'frame'), up: 'upK', fin: 'finK', desc: 'B inside a real bar: a dark rounded trough with the gold hairline, its empty part an unlit track of faint stitch slots; the scarf fills it from the left with a soft light at its front edge, the fill edge of a progress bar. The needles work at the front as in B. Finale: as B, the hairline brightening through the build-up and flashing at the cast off; the scarf flies out and leaves the empty trough, and the needles drop back in at its start.' },
+  H: { fd: 3.4, name: 'Knitting (kept design)', draw: top => drawK(top, 'frame mark add'), up: 'upC', fin: 'finK', desc: 'The kept design so far. A red and cream scarf fills a dark rounded trough with the gold hairline; one brass stitch marker a point sits on the rim ahead of it, the next one lit gold (past 25 points every 5th). Each point the clacking pair makes a real knit stitch: the right needle stabs in behind the left (they cross: a click), wraps, pulls the new loop back out (they uncross: a click), the left needle tips forward and the stitch slips off: the front rows tug up and drop back, a pulse of lift runs back along the scarf, the fresh stitch glows cream and cools, and the marker pops with a ring shockwave and the set sound. A yarn ball sits just above the bar’s right end; its strand runs to the right hand, and each tug makes the ball hop, turn and land with a squash. Finale (to be redone): faster and faster stitches, a held beat, cast off, the ball unspools and the scarf flies into the recipe.' },
+  F: { hide: 1, fd: 3.4, name: 'F. Point markers', draw: top => drawK(top, 'mark'), up: 'upM', fin: 'finK', desc: 'B with one brass stitch marker a point sitting on the top edge of the bar ahead of the scarf, so the bar is visibly split into steps. Each point the needles knit up to the next marker and it pops off with D’s ring shockwave (a small kick) and D’s set sound (a soft thump and a small bright note). At 50 points the markers sit close; at 5 they are far apart. Finale: as B.' },
+  G: { hide: 1, fd: 3.4, name: 'G. Shrinking yarn ball', draw: top => drawK(top, 'ball'), up: 'upK', fin: 'finK', desc: 'B with a red yarn ball at the bar’s end: it is what is left to knit. Each point it rolls a little and shrinks as the scarf grows toward it; no strand runs along the bar (the thread is the craft ring’s). Finale: the ball trembles through the build-up; at the cast off its last bit is used up with a small ring and a puff of fibers, the scarf flies into the recipe, and a fresh ball drops in with the needles.' },
+  D: { hide: 1, fd: 3.8, name: 'D. Knit rows set like buttons', draw: drawR, up: 'upR', fin: 'finR', desc: 'B’s scarf and needles with C’s button motion. Each point the working needle dips in, wraps once and pulls back; then the new rows drop in from just above, squash as they set with a soft glow, a small ring and a glint, and the needles hop forward to the new front, like the press moving to its next button. Finale: the needles click faster and faster; a held beat, crossed, with a glint; cast off: a cream edge closes the scarf, the needles fly up, every row block glints and hops left to right with a ring (C’s cascade), and the scarf flicks into the recipe. The needles drop back in at the start.' },
+  C: { hide: 1, fd: 3.8, name: 'C. Button press', draw: drawB, up: 'upB', fin: 'finB', desc: 'Two parts: the front of a green wool coat with straight top-stitching, and a small lever press. Each point the lever pulls down, the die sets one brass button (a squash and a small ring), the lever springs back, the press hops to the next spot and a fresh button drops into its die from above. Past 25 points the coat is double-breasted (two rows) so the buttons stay readable. Finale: the lever bears down slowly, shaking; a held beat; one hard clamp, the press flies up and away, the buttons glint one after another from left to right, and the coat flies into the recipe as the vest. A fresh coat slides in and the press drops back.' },
+  oA: { hide: 1, fd: 3.6, name: 'Ref: sewing machine (285)', draw: drawA, up: 'upA', fin: 'finA', desc: 'A black sewing machine with gold lines (bed, pillar, arm, hand wheel; no spool on top: the craft ring owns the spool) stands at the start of the work table. Two silk panels come over the table’s left end and run under the needle; the sewn length, joined by a straight gold seam, runs out to the right, and its front is the progress. Each point the needle makes six quick strokes while the hand wheel turns once, and the cloth feeds a step between strokes, a little lint flicking up. Finale: the machine races (the needle blurs, the wheel spins, the machine hops and rattles on the table, lint flies); a held beat with one gold thread glint; then the whole sewn length is yanked off the table like a tablecloth trick, the thread snapping, and flies into the recipe as the garment, while the machine jumps and lands back with a bounce.' },
+  oD: { hide: 1, fd: 3.9, name: 'Ref: carding drums (285)', draw: drawD, up: 'upD', fin: 'finD', desc: 'A drum carder on its wooden stand at the start of the work table: a small toothed drum by a feed tray, a big toothed drum with a crank. Each point a tuft of raw wool drops in from above onto the tray; the crank turns once, the small drum pulls the tuft in and the big drum lays it out as carded fleece, a soft web whose fibers lie straight along the table; its front (a few fiber tips) is the progress, and a few loose fibers drift off. Finale: the crank spins up faster and faster while tufts pour in and fibers fly; a held beat with a glint on the teeth; then the web tears free at the drum with a crisp line and rolls itself up along the table, faster and fatter, and the roll leaps into the recipe as the garment.' },
+};
+
+// ---------- stills (for checks): goTo(t) steps the clock silently and freezes the frame ----------
+function goTo(t, f, m, g) { if (f) fam = f; if (m) moment = m; if (g) GAP = g; sync(); play(); MUTE = true; const dt = 1 / 60; try { while (S.age < t) { S.age += dt; ctx.setTransform(DPR * Z, 0, 0, DPR * Z, 0, 0); OPT[fam].draw(Math.max(24, H / Z * .3)); stepP(dt); } } finally { MUTE = false; } FREEZE = true; }
+
+// ---------- loop and panel ----------
+let last = performance.now();
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000) * SPEED; last = now; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); ctx.setTransform(DPR * Z, 0, 0, DPR * Z, 0, 0);
+  if (S) { if (!FREEZE) S.age += dt; OPT[fam].draw(Math.max(24, H / Z * .3)); if (!FREEZE) stepP(dt); if (S.age > S.dur + .5 && document.getElementById('loop').checked) play(); }
+  requestAnimationFrame(frame); }
+const fEl = document.getElementById('fams');
+Object.keys(OPT).filter(k => !OPT[k].hide).forEach(k => { const b = document.createElement('button'); b.textContent = OPT[k].name; b.dataset.f = k; b.onclick = () => { fam = k; sync(); play(); }; fEl.appendChild(b); });
+function sync() { document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === fam));
+  document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === moment)); document.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', +b.dataset.g === GAP));
+  document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', +b.dataset.s === SPEED)); document.querySelectorAll('[data-z]').forEach(b => b.classList.toggle('on', +b.dataset.z === Z)); document.getElementById('fdesc').textContent = OPT[fam].desc; }
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { moment = b.dataset.m; sync(); play(); });
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GAP = +b.dataset.g; sync(); play(); });
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; sync(); play(); });
+document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { Z = +b.dataset.z; sync(); play(); });
+document.querySelectorAll('[data-a]').forEach(c => c.onchange = () => { ADD[c.dataset.a] = c.checked ? 1 : 0; play(); });
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { NEED = b.dataset.n; document.querySelectorAll('[data-n]').forEach(x => x.classList.toggle('on', x === b)); play(); });
+document.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { YPOS = b.dataset.y; document.querySelectorAll('[data-y]').forEach(x => x.classList.toggle('on', x === b)); play(); });
+document.querySelectorAll('[data-r]').forEach(c => c.onchange = () => { RX[c.dataset.r] = c.checked ? 1 : 0; play(); });
+document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { YLOOK = b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); play(); });
+document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { SNDSET = b.dataset.k; document.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); playSnd(SNDSET, 3); });
+const FIN_FD = { A: 3.4, bind: 4.0, wrap: 3.6, lift: 3.6, press: 3.9, hold: 3.3, quick: 2.8 }; OPT.H.fd = FIN_FD[FIN];
+document.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => { FIN = b.dataset.fin; OPT.H.fd = FIN_FD[FIN]; document.querySelectorAll('[data-fin]').forEach(x => x.classList.toggle('on', x === b)); moment = 'unlock'; sync(); play(); });
+document.querySelectorAll('[data-fa]').forEach(c => c.onchange = () => { FA[c.dataset.fa] = c.checked ? 1 : 0; moment = 'unlock'; sync(); play(); });
+document.getElementById('playFin').onclick = () => { moment = 'unlock'; sync(); play(); };
+document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { FINSND = b.dataset.fs; document.querySelectorAll('[data-fs]').forEach(x => x.classList.toggle('on', x === b)); moment = 'unlock'; sync(); play(); });
+document.getElementById('hearUp').onclick = () => playSnd(fam === 'H' ? SNDSET : OPT[fam].up, 3);
+document.getElementById('hearFin').onclick = () => playSnd(FINSND);
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } });
+levelSets(); sync(); play(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
