@@ -6,7 +6,7 @@ lives in `docs/skillup.md`; history in git log._
 
 ## Where things stand
 - **1.3.1 is the latest release** (2026-11-10). **The game is on the RELEASED copy**: switch to dev before testing new
-  work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Docs for the Tailoring revisit not yet committed (check `git status`).
+  work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Working tree clean, everything pushed.
 - **1.4.0 = the professions redesign + leveling (+ the dungeon recap if the budget allows).** Design only so far. Order
   (plan.md "1.4.0 order"): 1 crafting API checks (done), **2 skill-up gains (now: the revisits)**, 3 the Create All pile,
   4 gathering, 5 the loot window, 6 build the professions; 7-10 XP, rep, level-up, build; 11 dungeon recap; 12 release.
@@ -20,9 +20,14 @@ lives in `docs/skillup.md`; history in git log._
   sound B5 + marimba; finale G (a quick cast off, the scarf slides into the recipe) + frame light run, garment reveal,
   markers reset; finale sound foley + marimba. Full entry and lessons at the end of `docs/skillup.md`.
 
-## Next: ask the user (revisits of other professions, or move on)
-- The design-ideas skill's lessons could take the Tailoring revisit's notes (end of `docs/skillup.md`) as a new section.
-- 1.4.0 item 3 (the Create All pile); maybe a crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
+## Next session: gathering animations (1.4.0 item 4, Phase 2; the user's pick 2026-11-29)
+- The user picked gathering over item 3 (the Create All pile) and item 2b (a rank-up celebration); both are still open.
+- Scope (plan.md "1.4.0 order" item 4): the node burst, merging +N, climbing notes, the harvest tally (`Gather.lua`
+  today). Read their current design in `docs/plan.md` first; Phase 2 = Finalization (new designs inspired by the picks).
+- Run `wow-design-ideas` before pitching; pitch one-liners, four options, one piece of gathering at a time; a page of its
+  own (`docs/mockups/gathering.html`, shell from `tailoring.html`).
+- Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
+  crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
 
 ## 1.5.0 = player requests
 - plan.md roadmap row "1.5" (gather more first, then pick the set): pickpocketing gains (GitHub #1) and collected
