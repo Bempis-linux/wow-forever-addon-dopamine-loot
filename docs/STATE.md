@@ -47,10 +47,16 @@ lives in `docs/skillup.md`; history in git log._
 - **Skinning is DONE (rounds 346-354):** the original knife slash, remastered. Normal: a plain **leather tarp** (the
   user's reference: two-tone, stitched, no frills) **skids in**, then **Combo cuts**; the leather POPs to its row.
   Rare: **Omnislash** (dashing cuts that stay as scars, hit-stop per cut, the screen dims, a drop slash). Sound **B.
-  Cuts that bite** (a warm swish + a leather thup, the POP, marimba landings). Next: the entrances revisit (below),
-  then merging +N, climbing notes and the tally.
-- **To revisit after Skinning: entrance animations** for what shows on screen before each gather (herb sprout,
-  ore stone shell, fishing bobber + rod, skinning pelt); none is settled (the user, 2026-11-30).
+  Cuts that bite** (a warm swish + a leather thup, the POP, marimba landings).
+- **Entrances DONE (rounds 355-366)**, normal and rare: Herbalism **Push up + Boing** (a Pikmin pop: the mound grows
+  and swells, the sprout bursts out on a bendy stem and sways), Mining **Burrow + Hop**, Fishing **Drop + spring** (the
+  little rod; the bobber is the game's), Skinning **Skid in**. Rule: an entrance starts off screen or from nothing
+  visible, never with the object already there. The herb tugs and rare build became a **soil crumble** (round 360:
+  short low knocks read as wood).
+- **Several items (round 367):** Fishing and Skinning now pop extra items out of the same splash / cut, one after
+  another. The page opens on a **Final** tab (only the locked design per profession: One / Several / Rare / Rare +
+  several, the Little rod setting); older rounds under Rounds and Older.
+- **Gathering Phase 2 animations DONE (all four).** Next: merging +N, the climbing notes, the harvest tally.
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
 

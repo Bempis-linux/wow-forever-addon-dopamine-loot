@@ -614,3 +614,122 @@ its way to the window; rare: a big shimmering leap with glints. A fishing loot i
   band, a low swell under each burst, a faint hush as the screen dims, silence, the drop slash (a heavy swish, a deep
   body, the big POP, a marimba chord), the rare marimba run. No marimba on the cuts (Fishing's lesson).
 - Both levelled like the others. Verdict: _waiting on the user._
+
+## Entrances (revisit, one profession at a time)
+
+### Round 355: Herbalism (two of four pitched picked: Push up, Boing)
+- A quick entrance (~0.25 s) before the locked pluck; the pluck, its sounds and landings shift later by that much.
+  - **Push up**: the soil swells into a mound and bulges in the middle, a few crumbs rolling off; then the sprout
+    pushes up out of it (the pluck's own poke).
+  - **Boing**: the mound pops into place and the sprout springs up like a jack-in-the-box, overshoots and wobbles
+    to a stop (the pluck then starts with the sprout already up).
+- Normal and several herbs only; the rare keeps its own build-up (to look at after).
+- Verdict: too little difference to tell what's going on; the user likes **Boing** but it should pop out more, and
+  the dirt mound must expand from nothing, not appear: everything cohesive, nothing randomly popping onto the screen.
+
+### Round 356: Boing, bigger
+- The entrance is longer (~0.45 s). The mound grows smoothly from a point (with the bulge forming in it); the sprout
+  launches with its leaves folded tight and dirt crumbs thrown out, shoots to ~1.65x its height, snaps its leaves open
+  at the top, drops back with the mound squashing, one small bounce, settles. Push up stays to compare.
+- Verdict: not "boingy"; the user expects a Pikmin pop-up: it springs out of the ground and wobbles side to side.
+
+### Round 357: Boing as a Pikmin pop
+- ~0.6 s: the mound grows from a point; the sprout springs straight up, fast and thin (dirt crumbs thrown out),
+  compresses a little with the mound giving under it, then sways side to side like a spring doll (8 px, wide then
+  calming), its leaves opening and flopping a beat behind; the locked pluck follows. The vertical bounce is gone.
+- Verdict: closer, still a little stiff.
+
+### Round 358: the Pikmin pop, looser
+- The stiffness was the stem: a straight stick leaning as a whole. Now the stem is a curve whose middle trails the tip
+  (a whip), the head tilts with the bend and squashes and stretches (tall on the way up, wide when it compresses),
+  and the leaves flop a beat later still. The sway is wider and looser (11 px, slower, calming over ~0.4 s); the
+  spring up overshoots more (1.35x) and squashes deeper. ~0.7 s in all.
+- Verdict: better; Boing should be mixed with Push up ("popup"): that is what was missing.
+
+### Round 359: Push up + Boing
+- ~0.85 s: the mound grows from a point; then the soil swells into a lighter dome that rises and trembles harder as it
+  nears bursting, crumbs rolling down its sides (the build-up and the cause); then the sprout bursts out with round
+  358's bendy spring and sway. (The first try's bulge was too close in color to the soil to see; the dome is now
+  lighter, taller and catches a highlight.)
+- Verdict: much better. The user then asked to revisit the herb sound: during the tugs it sounds like wood creaking.
+
+### Round 360: the herb tug sound
+- Diagnosis: the pluck's three strains were short low noise knocks (which read as wood), and the rare's ground groan
+  was built as an old floorboard's creak. **Soil crumble** (led): each tug a quick spray of fine soil grains (tiny
+  irregular grains, no single knock) with a soft earthy pull under it, a little more each tug; the rare's yanks
+  crumble too, its build is the soil crumbling harder each yank over a level low rumble (replacing the groan), a hard
+  crumble on the third yank. The POP, the marimba and the landings are unchanged. **Wood creak** = the old, to
+  compare.
+- Verdict: "much better": **Soil crumble, locked**. Herbalism revisit DONE: entrance **Push up + Boing**, tugs and the
+  rare build **Soil crumble**.
+
+### Round 361: Mining entrance (three of four pitched picked)
+- "Knocked loose" (the node sheds a stone) was dropped: the user pointed out the game's node can't be animated (the
+  rock in the mockup only stands in for it). Each entrance ends in the locked pose (the shell half sunk in its mound),
+  then the strikes play as locked.
+  - **Rise up** (~0.55 s): the ground swells into a stony mound, trembling, pebbles rolling off; the shell rises out
+    of it, overshoots a little, settles with a thunk.
+  - **Drop in** (~0.45 s): it falls from above, lands with a heavy thunk and a small jolt; the dirt splashes up into
+    its mound around it, dust puffs.
+  - **Roll in** (~0.6 s): it tumbles in from the side with small hops, rocks to a stop and settles into the dirt it
+    kicked up (Skinning's Skid in, in stone).
+- The rare keeps its own start for now. Verdict: between **Rise up** and **Roll in**; more options asked for.
+
+### Round 362: three more Mining entrances (three of four pitched picked)
+- **Burrow up** (~0.75 s): a bump travels in under the ground from the side, a ridge of dirt settling behind it; it
+  swells on the spot and the stone rises out (Roll in's arrival + Rise up's emergence).
+- **Hop out** (~0.6 s): the mound grows; the stone pops up out of the ground, flips once in the air, lands back in its
+  mound with a thunk and a little dust (the herb's Boing, in stone).
+- **Dust clears** (~0.6 s): a small dust swirl spins on the spot, spreads, settles and thins, revealing the stone.
+- Verdict: the user finds all three new ones fun and asked about combining them.
+
+### Round 363: the three combined
+- **Burrow + Dust + Hop** (~0.95 s): a bump burrows in from the side and swells on the spot; the spot erupts in a dust
+  swirl; the stone hops out through it, flips once, lands in its mound as the dust thins and clears.
+- **Burrow + Hop** (~0.8 s): the shorter mix, without the dust.
+- Note to weigh: this plays before every ore mined; near a second is long for a repeated moment.
+- Verdict: **Burrow + Hop, locked** (the Mining entrance, ~0.8 s).
+
+### Round 364: Fishing entrance (the little rod; three of four pitched picked)
+- The bobber is the game's own and stays floating; only the little rod enters (with Little rod off there is nothing
+  to enter). Each ends in the rod's resting pose, then the locked catch.
+  - **Tips up** (~0.5 s): the rod lies flat on the water; the bobber dips (the bite), the line pulls taut and tips
+    the rod upright, overshooting a little, water running off it.
+  - **Spring up** (~0.5 s): the rod springs up out of the water like the herb's Boing, its tip whipping side to side,
+    flicking droplets.
+  - **Drop and float** (~0.55 s): it drops in from above, splashes, bobs under and floats back up upright.
+- Verdict: a step backwards. Tips up and Spring up are fun but start with the rod already on screen; only Drop and
+  float has the rod come from somewhere. The point of an entrance is where the object comes from.
+
+### Round 365: rod entrances that come from somewhere (all four pitched, all four picked)
+- **Tossed in** (~0.65 s): thrown in from off the side, spinning, its line trailing from the bobber; spears into the
+  water upright with a splash, its tip wobbling (Skid in for the rod).
+- **Drifts in + tips up** (~0.8 s): floats in from the side lying on the water, bobbing on little waves; beside the
+  bobber the bite tips it upright (Tips up's second half).
+- **Reeled in** (~0.7 s): the bobber's line pulls it in from off screen, skimming with a wake; the line goes taut and
+  tips it upright.
+- **Drop + spring** (~0.6 s): falls in from above and springs upright with Spring up's whip.
+- Lesson: an entrance starts off screen or from nothing visible (a point, under the ground), never with the object
+  already in place.
+- Verdict: **Drop + spring, locked** (the Fishing rod's entrance).
+- **Entrances, normal gathers, all locked:** Herbalism **Push up + Boing**, Mining **Burrow + Hop**, Fishing **Drop +
+  spring** (the rod; the bobber is the game's), Skinning **Skid in** (the tarp). Open: the rares' entrances.
+
+### Round 366: the rares enter like their normal gathers
+- The rare herb enters with Push up + Boing (its sprout glowing gold), the rare ore with Burrow + Hop, the rare fish's
+  rod with Drop + spring (the Skinning rare already skids in). Timing, sounds and landings shift by the entrance.
+
+### Round 367: several items, all four professions
+- Herbalism and Mining already handled several: herbs = the Root chain (3), the rare = the rare + 2 herbs (the
+  Fountain throw); ore = 2 ore + stone, the rare = the gem + 2 ore. Fishing and Skinning only ever dropped one item.
+- New, the herb's root-chain idea: the extra items pop out of the same splash (Fishing) or cut (Skinning) one after
+  another, each with a small flash and a smaller pop sound, flying to their own rows (fish: Longjaw, Smallfish;
+  leather: Scraps, Light Leather); the rare + 2 extra for both. The landings step through the marimba notes; the rare
+  run plays only for the rare item.
+
+### The Final tab (the page cleanup)
+- The page opens on **Final**: per profession only the locked design, with ▶ One / ▶ Several / ▶ Rare (▶ Rare +
+  several for Fishing and Skinning), and the one player setting (Little rod). Every play resets every choice to the
+  locked one. The rounds moved to **Rounds** and **Older**; Watch is kept as "Watch (old)".
+- **Gathering Phase 2 animations are DONE for all four professions.** Next: merging +N, the climbing notes, the harvest
+  tally.
