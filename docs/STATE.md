@@ -37,8 +37,13 @@ lives in `docs/skillup.md`; history in git log._
 - **Mining motion locked (rounds 324-332):** normal = **Stone shell + Cork pop** (sprout-sized, faceted stone; flakes
   knocked off; the ore takes the mined ore's color), rare = **Gaps + Burst, dramatic**, sound **B. Stone foley +
   marimba** (round 333). **Mining is DONE.** Lesson: what shows on screen must be small and believable. The page has a
-  Herbalism | Mining switch in its dock and levels its sounds once after it draws. Next: Fishing (then Skinning; then
-  merging +N, climbing notes and the tally). Details: `docs/gathering.md`.
+  Herbalism | Mining | Fishing switch in its dock and levels its sounds once after it draws.
+- **Fishing is DONE (rounds 334-345):** catch = **Thrash + little rod** (a ~40 px rod beside the bobber, tugged by
+  each thrash, springs back and yanks the fish out; a player setting when built, on by default: it may echo the
+  Fishing skill-up's reel), rare = **Bent double + Pulled under** (the herb rare's level: three stages, a still beat,
+  payoff at 1.75 s), sound **C. Pop + marimba with bloop tugs** (no marimba on the tugs). The phone layout of the
+  page: a 40% dock, the description behind "ⓘ About". Next: Skinning (then merging +N, climbing notes and the
+  tally). Details: `docs/gathering.md`.
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
 

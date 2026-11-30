@@ -351,4 +351,159 @@ and stone chips, a settling dust puff; a rare gem: a star flare and prismatic gl
   limit flooded the console. Now every sound is leveled once, one pass after another, 1.2 s after the page draws, and
   the out-of-range overtone is skipped. (Gotcha for long-lived mockup pages: one leveling pass, after first paint.)
 - Verdict: **B. Stone foley + marimba** (locked). **Mining is DONE** (rounds 324-333): the Stone shell + Cork pop, the
-  rare Gaps + Burst (dramatic), sound B.
+  rare Gaps + Burst (dramatic), sound B. Committed 55ef5e4.
+
+## Fishing
+
+**In game now** (`Gather.lua` BURST.fish / RARE.fish): rings ripple out on the water, droplets fly, the fish flips on
+its way to the window; rare: a big shimmering leap with glints. A fishing loot is usually one fish, so the moments are
+**one** and **rare**.
+
+### Round 334: the Fishing gather (upgrades)
+- Pitched four, small and believable at the bobber; the user picked **all four**. Page: a **Fishing** tab in the
+  profession switch; the world gets calm water and a small bobber (the game's, a stand-in) where you click; the harvest
+  window's **Fish** section (Brilliant Smallfish, Longjaw Mud Snapper, Oily Blackmouth). The fish arcs to its row with
+  the hop, row catch and a marimba landing; each option's water foley auto-leveled to the herb pluck.
+  - **Bubble pop**: bubbles rise at the bobber, more and bigger; the fish surfaces inside one big bubble (seen through
+    it) that pops with a splash and a ripple; it flips up to its row. Sound: bloops, a wet pop, a splash.
+  - **Shadow circle**: a small fish shadow circles under a ripple, faster and tighter, then darts up and leaps out in a
+    splash and a twist. Sound: a soft swirl, a splash.
+  - **Splash crown dive**: the fish bursts up through a crown of droplets, hangs with a wiggle and a glint, then dives
+    nose-first toward the window; its row ripples like water as it lands. Sound: a burst, a silent hang, a whoosh, a
+    little splash in the row.
+  - **Tug ripples**: the ripples jerk to one side twice with a little wake (something tugging), then the fish is yanked
+    out stretched long, flinging a streak of droplets, and spins to its row. Sound: two tugs, a yank, a splash.
+- Verdict: "Bubble pop and splash crown together?"
+
+### Round 335: Bubble crown (Bubble pop + Splash crown dive)
+- **Bubble crown** (`bcrown`): bubbles rise at the bobber, more and bigger, the fish surfacing inside one big bubble;
+  the bubble pops (a flash and a ring) and the fish bursts up through a crown of droplets, hangs with a wiggle and a
+  glint, then dives nose-first into its row, which ripples like water (lands at 2.08 s). Sound: bloops, a wet pop and
+  splash, a silent hang, a whoosh, a little splash in the row.
+- Verdict: **locked** (Fishing normal = Bubble crown). Next: the rare fish.
+
+### Round 336: the rare fish
+- Pitched four build-ups as dramatic as the herb and ore rares; the user picked **all four**. The rare fish (Oily
+  Blackmouth here, green border, its own row) flies highest with a sparkle trail and lands last with a ring and a
+  marimba run. Sounds leveled at 1.25x.
+  - **The big one** (pop 1.3 s): the bubbles become a churning boil and a big fish shadow circles (the view trembles);
+    the water goes still and glassy; the fish breaches in a tall water column, three shockwave rings, a camera kick,
+    droplets raining down. Sound: a boil of bloops, silence, a crack + weighty body + long splash, raindrops.
+  - **Whirlpool** (1.25 s): the water turns around the bobber, faster and tighter, darkening at its middle; it freezes
+    (the rings shimmer); a geyser spout launches the fish high in a glittering spray. Sound: a swirl growing (one
+    pitch), silence, the geyser, a glittering marimba run.
+  - **Tug of war** (1.3 s): three tugs, each harder, with a wake and the view shaking; the bobber sinks and it goes
+    silent; a huge yank: a big splash, shockwave rings, a camera kick, the fish spinning out stretched.
+  - **Golden glimmer** (1.25 s): a golden glow grows under the surface with light rays from below and golden bubbles;
+    a pulsing held beat; the fish leaps out glowing in a flash, a ring of sparkles and shockwave rings.
+- Watch tab: "Fishing (locked) ▶ One fish"; round 334-335's row moved to Compare.
+- Verdict: "The big one looks a little messy but I like the idea."
+
+### Round 337: The big one, cleaned up
+- Fewer pieces per beat: the build is one smooth shadow circling under the water and ~10 soft filled bubbles clustered
+  at the bobber (was 30 outlined bubbles + a repeating ripple); the payoff is one clean column with a highlight line,
+  two shockwave rings (was three + the big splash's two ripples), 8 droplets and a light rain of 10 (was 16 + 24), a
+  shorter sparkle trail. The held beat (glassy, still) is unchanged.
+- Verdict: still messy. The user likes the other round 336 ideas too but isn't sure enough to lock any, and asked
+  for new ideas. The phone page was hard to use: the dock covered the scene and the description got in the way.
+
+### Round 338: new rare fish (pitched: Giant bubble, Ice break, Skipping leaps, Rolling wave)
+- Picked: **Rolling wave** and **Giant bubble**. The user also asked for The big one remade without the shadow, with
+  the tug of war added: **Tug + breach**.
+  - **Tug + breach**: three harder tugs (wake, shake); the bobber sinks with a gulp; glassy silence; one clean column
+    breach, two shockwave rings, a camera kick.
+  - **Giant bubble**: the normal catch's bubble keeps swelling and wobbling with the fish turning inside (shake
+    grows); it holds a beat, stretched tall and trembling; then it bursts: a flash, the film flying apart in arcs,
+    shockwave rings, and the fish rockets up. It is the rare version of the normal catch, like the herb and ore rares.
+  - **Rolling wave**: a small wave rises at the bobber and rolls forward, curling, with the fish on its crest; it
+    hangs at the top dripping; it crashes in a forward spray with foam and rings, flinging the fish.
+  - Sounds are placeholders (no rising pitch: the wave's wash only gets louder).
+- Phone layout: the dock went from 54% to 40% of the screen, and the description is hidden behind an "ⓘ About"
+  button (tap the box to close it). Round 336's options moved to Compare.
+- Verdict: none locked. The user feels Fishing lacks the impact of the Herbalism and Mining reworks and goes back to the
+  normal catch: "the feeling of a fish getting yanked out of the water". The rare fish is on hold (338's three under
+  Compare).
+
+### Round 339: the normal catch again, built on the yank (all four pitched, all four picked)
+- **Taut line rip**: a line from above to the bobber, two dips, the line snaps taut and quivers (held beat), the fish
+  rips out along the line, flips, the hook comes free with a glint, the line whips away. The fishing version of Pluck.
+- **Rod whip**: a rod tip pokes in from below, bends deep and trembles (held beat), springs back and whips the fish
+  up to its tip and over; the rod slides away.
+- **Water stretch**: the fish is pulled up head first with the water clinging to its tail in a cone; the neck
+  thins and snaps with a POP and a ring of droplets; the cone slaps back down in rings.
+- **Thrash and tear**: the bobber is dragged under; the fish thrashes half out of the water flinging water left and
+  right; it is pulled back down and held; a harder yank tears it free in a splash.
+- Each has a small camera kick on the yank. The sounds are foley drafts (no rising pitch).
+- Verdict: liked **Thrash and tear** and the rod being pulled (Rod whip); asked for a new idea with both in mind: not
+  a big rod or a line from off screen, but a little rod next to the animation, tugged by the fish before it yanks it
+  out. The rod must switch off: it may echo the Fishing skill-up too much.
+
+### Round 340: Thrash + little rod
+- A little rod (~40 px, a grip and a gold reel) rises out of the water beside the bobber. The bobber is dragged
+  under; the fish thrashes half out of the water flinging water, and each thrash tugs the rod tip down along the taut
+  line. The fish is pulled back under and held, the rod bent deep and trembling. The rod springs back and yanks it out
+  in a splash, still hooked for a moment; the hook comes free with a glint, the fish spins to its row, the rod sinks.
+- "Little rod" switch: off = Thrash and tear with the same timing (no rod, no line, no swish).
+- Fix in passing: the rod first bent the wrong way (bulging down); it now arcs up and over like a loaded rod.
+- Verdict: **locked**, the user likes it a lot, especially the rod. The rod stays a player setting when it is built
+  (on by default, a switch on the Professions page), since it may echo the Fishing skill-up's reel. **Fishing's normal
+  catch is DONE**: Thrash + little rod. Next: the rare fish again, built on this catch.
+
+### Round 341: the rare fish, built on the locked catch (all four pitched, all four picked)
+- The user: the rare must sit at the same impact and rarity level as the herb and ore rares. So every option uses
+  the herb rare's shape: three rising stages (shake 1, 2, 3.2), a still beat, the payoff at 1.75 s with a 6 px kick,
+  shockwave rings, and the rare row's ring and marimba run on landing (1.25x loudness like the other rares).
+  - **Bent double**: three thrash rounds, bigger each time, each bending the little rod further; held bent double
+    (an upside-down U, tip at the water), trembling; it whips back: a flash, a big splash, shockwaves, the fish high.
+  - **The run**: a fin and a V wake run off with the rod leaning after; dragged back thrashing; still, the line
+    quivering; torn out where it stopped.
+  - **Tail walk**: two thrash rounds; the fish rises and walks on its tail across the water, spray off its tail;
+    frozen upright; yanked into the air.
+  - **Pulled under**: a long thrash drags the rod tip under the water (bubbles; only a faint shape below the
+    surface); still and silent; the rod and fish burst out in a water column.
+- All four work with the Little rod switch off (no rod, no line, no swish).
+- Fixes before showing: a dark box over the sunken rod tip (now clipped at the surface), and the tail-walking fish
+  drew in its item-icon frame (now the plain fish).
+- Verdict: between **Bent double** and **Pulled under**.
+
+### Round 342: Bent double + Pulled under, mixed
+- One story on the rare formula: the build is Bent double's first two thrash rounds (the rod bending further each
+  time, the shake 1 then 2); on the third the fish drags the rod tip under (bubbles, shake 3.2); the still beat is
+  under the water, silent; the payoff is Pulled under's column, the rod whipping back out, a flash and shockwaves.
+- Shown beside the two picks. Verdict: **locked** (the mix). Fishing's motion is DONE: catch = Thrash + little rod,
+  rare = Bent double + Pulled under (`rbu`). The rod is a player setting when built (on by default). Next: Fishing
+  sounds (the drafts: water foley, the marimba landing like the others).
+
+### Round 343: Fishing sound (led: one design against the drafts)
+- **A. The drafts**: a slap on every thrash (nine in the catch), a rod swish, a crack over a low sine, a long splash.
+- **B. Water foley + marimba** (led): for hours of fishing. The catch: a soft plop, three gentle slaps a step
+  brighter each, a silent held beat, the tear (a wet snap, a round body, a short splash), the marimba landing. The
+  rare: two rounds of louder slaps, three bloops and a low wash as it goes under, silence, the burst (a snap, a
+  weighty body, a held low note, a long splash), droplets raining, the rare marimba run. No rising pitch, no drum.
+- Both levelled like the others (the catch at the herb pluck's level, the rare at 1.25x).
+- Verdict: neither; they "don't sound satisfying like the others". Diagnosis: both were almost all noise (splashes,
+  slaps) with nothing musical before the landing, while the herb has its pitched POP and the ore a marimba note on
+  every strike. The user picked "Pop + marimba".
+
+### Round 344: C. Pop + marimba
+- The herb and ore recipe for the fish: a marimba note on each thrash (up the scale) over a quiet slap, a silent
+  held beat, a round pitched water POP on the tear (the herb POP's shape, wetter), a short splash, the marimba
+  landing. The rare: four notes climbing through the two thrash rounds, three bloops going under, silence, a big POP
+  with a weighty body and a marimba chord, droplets falling back as tiny high marimba ticks, the rare marimba run.
+- Levelled like the others. Verdict: better; the user likes the POP and the rare's marimba after the POP, but not the
+  marimba notes while the fish is tugging.
+
+### Round 345: C with new tugs
+- The marimba is gone from the tugs (catch and rare). Led: **water slaps** (a wet slap over a soft low body, a step
+  brighter each, louder through the rare's rounds); the one alternative: **bloops** (a bubbly blip over a quiet
+  slap). The POP, the rare's chord and droplet ticks, and the landings are unchanged. The page relevels on a switch.
+- Verdict: **bloops, locked**. **Fishing is DONE** (rounds 334-345):
+  - Catch: **Thrash + little rod** (the rod a player setting when built, on by default).
+  - Rare: **Bent double + Pulled under** (the herb rare's level: three stages, a still beat, the payoff at 1.75 s).
+  - Sound: **C. Pop + marimba with bloop tugs**: a soft plop, a bubbly bloop on each tug, a silent beat, the pitched
+    water POP and a short splash, the marimba landing; the rare adds bloops going under, a big POP with a body and a
+    marimba chord, droplets as tiny marimba ticks, the rare marimba run.
+- Lessons: Fishing needed a yank, not a show at the bobber (rounds 334-338 were "messy" or lacked impact); a small
+  believable prop (the little rod) carried the pull. The rare had to match the herb and ore rares' level, so it uses
+  the herb rare's shape. Sound: noise-only foley isn't satisfying; each profession needs its pitched POP or marimba
+  hit, but no marimba on repeated small beats like tugs.

@@ -17,7 +17,9 @@ canvas { position: absolute; inset: 0; }
 #head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
 #head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #head small b { color: var(--accent); font-weight: 600; }
-#profs button { padding: 3px 10px; font-size: 12px; }
+#infoBtn { display: none; }
+#profs { flex-wrap: nowrap; flex: 0 0 auto; }
+#profs button { padding: 3px 10px; font-size: 12px; flex: 0 0 auto; }
 #tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 #tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
 #tabs button:hover { color: var(--text); background: none; }
@@ -39,10 +41,16 @@ button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); 
 .toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
 @media (max-width: 760px) {
-  :root { --dock: 54%; }
+  :root { --dock: 40%; }
+  #infoBtn { display: inline-block; order: 3; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  body.info #infoBtn { background: #4a3c1c; border-color: #b08a3a; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #tabs button { padding: 6px 10px 7px; }
+  #body { padding: 8px 12px 10px; }
   #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
   #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
-  #side { grid-column: 1; grid-row: 4; border-left: 0; border-top: 1px solid var(--line); max-height: 30%; padding: 8px 14px; }
+  #side { padding: 10px 14px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   button { padding: 9px 12px; font-size: 14px; }
   .note, #head small { display: none; }
@@ -51,15 +59,17 @@ button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); 
 </head>
 <body>
 <div id="panel">
-<div id="head"><h1>Gathering</h1><div class="seg" id="profs"><button data-pv="herb">Herbalism</button><button data-pv="ore" class="on">Mining</button></div><small>Herbalism DONE: <b>Pluck</b> · <b>Root chain</b> · rare <b>1+2 Mix, no roots</b> · weight, row catch, calm · sound <b>C</b> + groan. Mining: <b>Stone shell + cork</b>. rare <b>Gaps + Burst, dramatic</b>. sound <b>B</b>. Mining DONE (rounds 324-333).</small></div>
+<div id="head"><h1>Gathering</h1><button id="infoBtn" title="Show the description">ⓘ About</button><div class="seg" id="profs"><button data-pv="herb">Herbalism</button><button data-pv="ore">Mining</button><button data-pv="fish" class="on">Fishing</button></div><small>Herbalism DONE: <b>Pluck</b> · <b>Root chain</b> · rare <b>1+2 Mix, no roots</b> · weight, row catch, calm · sound <b>C</b> + groan. Mining: <b>Stone shell + cork</b>. rare <b>Gaps + Burst, dramatic</b>. sound <b>B</b>. Mining DONE (rounds 324-333). Fishing: <b>Thrash + little rod</b>, rare <b>Bent double + Pulled under</b>, sound <b>C</b> + bloops. Fishing DONE (rounds 334-345). Next: Skinning.</small></div>
 <div id="tabs"><button data-tab="watch">Watch</button><button data-tab="round" class="on round">This round</button><button data-tab="addons">Add-ons</button><button data-tab="compare">Compare</button><button data-tab="view">Sound &amp; view</button></div>
 <div id="body">
 <div class="tab" data-tab="watch">
   <div class="row" data-prof="herb"><span>Herbalism (locked)</span><div class="seg"><button class="play" data-watch="one">▶ One herb</button><button class="play" data-watch="chain">▶ Several (root chain)</button><button class="play" data-watch="rare">▶ Rare</button><button data-watch="now">In game now</button></div></div>
   <div class="row" data-prof="ore"><span>Mining (locked)</span><div class="seg"><button class="play" data-watch="mineone">▶ One ore</button><button class="play" data-watch="mine">▶ Several (2 ore + stone)</button><button class="play" data-watch="minerare">▶ Rare (gem)</button></div></div>
+  <div class="row" data-prof="fish"><span>Fishing (locked)</span><div class="seg"><button class="play" data-fish="ymix">▶ One fish (thrash + little rod)</button><button class="play" data-fish="rbu">▶ Rare (bent + under)</button></div></div>
   <div class="row"><span>Again</span><div class="seg"><button id="play1">Gather the node</button></div></div>
 </div>
 <div class="tab on" data-tab="round">
+  <div class="row" data-prof="fish"><span>Fishing sound (343-345, locked)</span><div><div class="seg" id="fsets"><button data-fs="A">A. The drafts</button><button data-fs="B">B. Water foley</button><button data-fs="C" class="on">C. Pop + marimba (locked)</button></div><div class="seg" id="tugs" style="margin-top:6px"><button data-tug="slap">Tugs: water slaps</button><button data-tug="bloop" class="on">Tugs: bloops (locked)</button></div><div class="seg" style="margin-top:6px"><button class="play" data-fish="ymix">▶ Hear the catch</button><button class="play" data-fish="rbu">▶ Hear the rare</button></div><div class="toggles" style="margin-top:6px"><label><input type="checkbox" id="rodOn" checked> Little rod</label></div></div></div>
   <div class="row" data-prof="ore"><span>Mining sound (round 333)</span><div class="seg" id="msets"><button data-ms="A">A. Placeholder</button><button data-ms="B" class="on">B. Stone foley + marimba (locked)</button><button data-ms="C">C. Earthy thunks + marimba accents</button></div></div>
   <div class="row" data-prof="ore"><span>Hear alone</span><div class="seg"><button data-mhear="mineone">One ore</button><button data-mhear="mine">Several</button><button data-mhear="minerare">The rare</button></div></div>
   <div class="row" data-prof="ore"><span>Ore</span><div class="seg" id="ores"></div></div>
@@ -69,6 +79,11 @@ button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); 
   <div class="row" data-prof="herb"><span>Add-ons (round 320)</span><div class="toggles"><label><input type="checkbox" id="addWeight" checked> Weight on the POP</label><label><input type="checkbox" id="addCatch" checked> Row catch</label><label><input type="checkbox" id="addCalm"> Calm pluck (a long run)</label></div></div>
 </div>
 <div class="tab" data-tab="compare">
+  <div class="row" data-prof="fish"><span>Rare fish (341-342, locked: the mix)</span><div><div class="seg"><button data-fish="rbu">Mix: bent + under</button><button data-fish="rbend">Bent double</button><button data-fish="rrun">The run</button><button data-fish="rwalk">Tail walk</button><button data-fish="runder">Pulled under</button></div></div></div>
+  <div class="row" data-prof="fish"><span>The catch, the yank (339)</span><div class="seg"><button data-fish="yline">Taut line rip</button><button data-fish="yrod">Rod whip</button><button data-fish="ystretch">Water stretch</button><button data-fish="ythrash">Thrash and tear</button></div></div>
+  <div class="row" data-prof="fish"><span>Rare fish (338, on hold)</span><div class="seg"><button data-fish="rtb">Tug + breach</button><button data-fish="rgbub">Giant bubble</button><button data-fish="rwave">Rolling wave</button></div></div>
+  <div class="row" data-prof="fish"><span>Rare fish (336-337)</span><div class="seg"><button data-fish="rbig">The big one</button><button data-fish="rwhirl">Whirlpool</button><button data-fish="rtug">Tug of war</button><button data-fish="rglim">Golden glimmer</button></div></div>
+  <div class="row" data-prof="fish"><span>Fishing catch (334-335)</span><div class="seg"><button data-fish="bcrown">Bubble crown (locked)</button><button data-fish="bubble">Bubble pop</button><button data-fish="shadow">Shadow circle</button><button data-fish="crown">Splash crown dive</button><button data-fish="tug">Tug ripples</button></div></div>
   <div class="row" data-prof="ore"><span>Rare mining (330-332)</span><div class="seg"><button data-mine="rdram" class="on">Gaps + Burst, dramatic (locked)</button><button data-mine="rmix">Gaps + Burst (331)</button><button data-mine="rstub">Stubborn stone</button><button data-mine="rgaps">Light from the gaps</button><button data-mine="rburst">Gem burst</button></div></div>
   <div class="row" data-prof="ore"><span>The nub itself (round 328)</span><div class="seg" id="nubds"><button data-nubd="reveal">Reveal cluster</button><button data-nubd="nub">Nub (327)</button><button data-nubd="crystal">Faceted chunk</button><button data-nubd="shell" class="on">Stone shell</button></div></div>
   <div class="row" data-prof="ore"><span>Ore on screen (round 327)</span><div class="seg"><button data-mine="nub">Ore nub</button><button data-mine="fleck">Glint fleck</button><button data-mine="bare">Nothing first</button></div></div>
@@ -90,7 +105,7 @@ button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); 
 </div>
 <div id="side"><div id="fdesc"></div></div>
 </div>
-<div id="screen"><canvas id="cv"></canvas><div class="note" id="note">The plant or boulder in the world stands in for the game's node; the gather plays where you click it and the loot flies to its row in the harvest window.</div></div>
+<div id="screen"><canvas id="cv"></canvas><div class="note" id="note">The plant, stone or bobber in the world stands in for the game's node; the gather plays where you click it and the loot flies to its row in the harvest window.</div></div>
 <script>
 'use strict';
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
@@ -1036,9 +1051,409 @@ const MSS = { B: MSB, C: MSC };
 async function levelMineSets() { try { const ref = await rmsOf(() => SND.A(), 1.2); for (const s of ['B', 'C']) { const n = await rmsOf(() => MSS[s].normal({}), 1.4), r = await rmsOf(() => MSS[s].rare(), 2.6); GAINS['MS_' + s + '_n'] = n ? ref / n : 1; GAINS['MS_' + s + '_r'] = r ? ref * 1.25 / r : 1; } } catch (e) { console.warn('level mine sets', e); } }
 function mineSound(b) { if (MSET !== 'A' && (b.mine === 'nub' || b.mine === 'rdram')) { const r = b.mine === 'rdram'; VM = GAINS['MS_' + MSET + (r ? '_r' : '_n')] || 1; MSS[MSET][r ? 'rare' : 'normal'](b); VM = 1; return; } VM = GAINS['M_' + b.mine] || 1; MSND.play(b.mine, b); VM = 1; }
 // level every sound once, one after another, after the page has drawn (ten passes at load froze the page)
-setTimeout(async () => { for (const fn of [levelSets, levelHerb, levelBuilds, levelMine, levelRareM, levelMineSets]) { await fn(); await new Promise(r => setTimeout(r, 30)); } }, 1200);
+setTimeout(async () => { for (const fn of [levelSets, levelHerb, levelBuilds, levelMine, levelRareM, levelMineSets, levelFish]) { await fn(); await new Promise(r => setTimeout(r, 30)); } }, 1200);
 function hearMine(w) { const [x, y] = home(), b = w === 'minerare' ? { opt: 'M', mine: 'rdram', x, y } : { opt: 'M', mine: 'nub', nubd: 'shell', cork: true, single: w === 'mineone', x, y }; mineSound(b); VM = 1; mineArrivals(b).forEach((a, k) => { TOFF = a.t; HSC.land(k, gatherN); }); TOFF = 0; gatherN++; }
 const MSDESC = { A: '<b>A. Placeholder</b>: round 324-332’s sounds.', B: '<b>B. Stone foley + marimba</b> (the pick to beat): each strike a rock knock (a low body, a small crack, a little grit; three slightly different knocks), each flake skittering away, the cork’s hollow pop; landings on marimba like the herbs. Rare: knocks with a marimba note as the light spills, a rumble growing at one pitch, silence for the held beat, an impact and rolling shockwaves, flakes skittering off, a quick marimba run as the gem streams to the window.', C: '<b>C. Earthy thunks + marimba accents</b>: deeper thunks for the strikes, each with a low marimba note that wanders (never climbing), the pop landing on a soft marimba chord; the rare as B.' };
+// ---------- Fishing (round 334): four upgrades; the fish arcs to its row ----------
+ROWS.fish = [{ name: 'Brilliant Smallfish', n: 12, plusN: 0, plusT: -99, pulse: -99, k: 'fsmall' }, { name: 'Longjaw Mud Snapper', n: 6, plusN: 0, plusT: -99, pulse: -99, k: 'fsnap' }, { name: 'Oily Blackmouth', n: 2, plusN: 0, plusT: -99, pulse: -99, k: 'frare' }];
+SECT.fish = ['Fish', '#3a8cff', '58,140,255', '120,180,255'];
+const FISH_PAL = { fsmall: ['#16263a', '#7ab8e8', '#cfe8ff', 'rgba(210,210,210,.85)'], fsnap: ['#1e2a22', '#8a9a5a', '#c8d08a', 'rgba(210,210,210,.85)'], frare: ['#141a26', '#3a4a6a', '#8aa0d0', '#1eff00'] };
+function fishShape(c1, c2) { ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(-1, 0, 7.5, 3.6, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(10, -4); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = c2; ctx.beginPath(); ctx.ellipse(-2, -1.2, 4, 1.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#101418'; ctx.beginPath(); ctx.arc(-5.5, -.6, .9, 0, 7); ctx.fill(); }
+function fishIcon(x, y, s, a, rot, sx, sy, pal) { const c = FISH_PAL[pal]; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx * s / 24, sy * s / 24);
+  const g = ctx.createLinearGradient(0, -12, 0, 12); g.addColorStop(0, c[0]); g.addColorStop(1, '#0c1016'); ctx.fillStyle = g; ctx.fillRect(-12, -12, 24, 24); ctx.save(); ctx.scale(1.1, 1.1); fishShape(c[1], c[2]); ctx.restore();
+  ctx.strokeStyle = c[3]; ctx.lineWidth = 1.5; ctx.strokeRect(-11.5, -11.5, 23, 23); ctx.restore(); }
+const _herbIcon2 = herbIcon; herbIcon = function (x, y, s, a = 1, rot = 0, sx = 1, sy = 1, pal = 'pea') { if (FISH_PAL[pal]) { if (a > 0) fishIcon(x, y, s, a, rot, sx, sy, pal); return; } return _herbIcon2(x, y, s, a, rot, sx, sy, pal); };
+// the world for fishing: calm water, the game's bobber (a stand-in) where you clicked
+const _drawWorld = drawWorld; drawWorld = function () { _drawWorld(); if (PROF !== 'fish') return; const top = H * .46, g = ctx.createLinearGradient(0, top, 0, H); g.addColorStop(0, '#16283a'); g.addColorStop(1, '#0a1420'); ctx.fillStyle = g; ctx.fillRect(0, top, W, H - top);
+  for (let i = 0; i < 26; i++) { const y = top + 8 + (i * 37 % (H - top - 10)), x = (rnd(i) * W + T * 6 * (i % 2 ? 1 : -1)) % W; ctx.strokeStyle = `rgba(140,180,220,${.08 + .06 * rnd(i + 5)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 18 + 20 * rnd(i + 2), y); ctx.stroke(); } };
+function bobber(x, y, a) { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; const bob = Math.sin(T * 3) * 1.2; ctx.strokeStyle = 'rgba(150,190,230,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, y + 2, 9, 2.5, 0, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#e8e4da'; ctx.beginPath(); ctx.arc(x, y + bob, 3.2, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#c83a2a'; ctx.beginPath(); ctx.arc(x, y + bob, 3.2, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#e8e4da'; ctx.fillRect(x - .5, y - 6 + bob, 1, 3); ctx.restore(); }
+// shared water bits: rings on the surface, droplets
+function ripple(x, y, t, dur, r1, a = .8, w = 1.6) { const u = t / dur; if (u <= 0 || u >= 1) return; ctx.strokeStyle = `rgba(190,225,255,${a * (1 - u)})`; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, r1 * eOut(u), r1 * eOut(u) * .3, 0, 0, 7); ctx.stroke(); }
+function drops(x, y, t, seed, n, spd = 1, up = 1) { for (let i = 0; i < n; i++) { const vx = R(seed + i, -90, 90) * spd, vy = R(seed + i + 5, 90, 200) * spd * up, g = 620, life = 2 * vy / g; if (t < 0 || t > life) continue; ctx.fillStyle = `rgba(200,230,255,${1 - t / life * .5})`; ctx.beginPath(); ctx.arc(x + vx * t, y - (vy * t - g * t * t / 2), R(seed + i + 9, 1.2, 2.2), 0, 7); ctx.fill(); } }
+let FISHK = 'ymix';
+const FPOP = { bubble: .78, shadow: .8, crown: .2, tug: .7 };
+function fishPath(b) { const { x, y } = b, sy = y - 4; if (b.fish === 'crown') return { t0: .6, dur: .5, sx: x, sy: sy - 60, row: 0, line: true, dive: true }; return { t0: 0, dur: .78, sx: x, sy, row: 0, hgt: 140, spin: (b.fish === 'tug' ? 5 : 3) * Math.PI }; }
+function fishArrivals(b) { const p = fishPath(b); return [{ t: FPOP[b.fish] + p.t0 + p.dur + HOP, row: p.row }]; }
+DRAW.F = function (b, lt) { const { x, y, seed } = b, k = b.fish, P0 = FPOP[k], t = lt - P0, wy = y + 2;
+  if (k === 'bubble') { // bubbles rise at the bobber, more and bigger; the fish surfaces in one big bubble that pops
+    for (let i = 0; i < 12; i++) { const t0 = i * .045, tt = lt - t0, life = .35; if (tt < 0 || tt > life || t0 > P0 - .2) continue; const r = 1 + 2.2 * (i / 12); ctx.strokeStyle = `rgba(210,235,255,${.8 * (1 - tt / life)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + R(seed + i, -10, 10), wy - 2 - 14 * tt / life, r, 0, 7); ctx.stroke(); }
+    if (lt > .5 && lt < P0) { const u = (lt - .5) / (P0 - .5), r = 4 + 9 * eOut(u); ctx.save(); ctx.beginPath(); ctx.arc(x, wy - r * .7, r, 0, 7); ctx.clip(); fishIcon(x, wy - r * .7, 14 * u + 4, .55, 0, 1, 1, 'fsmall'); ctx.restore(); ctx.strokeStyle = 'rgba(220,240,255,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, wy - r * .7, r, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(x - r * .4, wy - r * 1.2, r * .25, r * .12, -.5, 0, 7); ctx.fill(); }
+    if (t >= 0) { ripple(x, wy, t, .6, 40); ripple(x, wy, t - .12, .6, 26, .5); drops(x, wy - 6, t, seed, 10, .9); if (t < .1) { ctx.fillStyle = `rgba(240,250,255,${1 - t / .1})`; star4(x, wy - 8, 12, .3); } } }
+  if (k === 'shadow') { // a fish shadow circles under a ripple, faster and tighter, then darts up and leaps out
+    if (lt < P0) { const u = lt / P0, ang = 14 * u * u, r = 22 - 15 * u; ctx.save(); ctx.translate(x + Math.cos(ang) * r, wy + 3 + Math.sin(ang) * r * .3); ctx.rotate(ang + Math.PI / 2); ctx.scale(1, .5); ctx.globalAlpha = .45 + .3 * u; fishShape('rgba(4,10,18,.9)', 'rgba(4,10,18,.9)'); ctx.restore(); ripple(x, wy, lt % .4, .4, 14, .35, 1); }
+    if (t >= 0) { ripple(x, wy, t, .6, 44); drops(x, wy - 4, t, seed, 12, 1.1); } }
+  if (k === 'crown') { // the fish bursts up through a crown of droplets, hangs with a wiggle and a glint, then dives into its row
+    if (lt < P0) ripple(x, wy, lt, P0, 10, .6);
+    if (t >= 0) { for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, tt = t, g = 520, vy = 170, vx = 55; if (tt > .7) continue; ctx.fillStyle = `rgba(210,238,255,${1 - tt / .7})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * (8 + vx * tt), wy + Math.sin(a) * (3 + 14 * tt) - (vy * tt - g * tt * tt / 2) * (.6 + .4 * Math.abs(Math.sin(a * 1.5))), 1.8, 0, 7); ctx.fill(); } ripple(x, wy, t, .7, 46);
+      if (t < .6) { const r = eOut(clamp(t / .3)), wig = t > .3 ? Math.sin((t - .3) * 40) * .25 * (1 - (t - .3) / .3) : 0; fishIcon(x, wy - 4 - 60 * r, 24, 1, wig - .6 * (1 - r), 1, 1, 'fsmall'); if (t > .38 && t < .55) { ctx.fillStyle = `rgba(255,255,240,${Math.sin(Math.PI * (t - .38) / .17)})`; star4(x + 12, wy - 74, 8, .3); } } } }
+  if (k === 'tug') { // the ripples jerk to one side twice (something tugging), then the fish is yanked out stretched long, flinging droplets
+    const tug = [.2, .45].reduce((a, s, i) => a + (lt > s && lt < s + .22 ? Math.sin(Math.PI * (lt - s) / .22) * (6 + 6 * i) : 0), 0);
+    if (lt < P0) { ripple(x + tug, wy, (lt + .2) % .5, .5, 16, .5, 1.2); ctx.strokeStyle = 'rgba(190,225,255,.6)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x + tug, wy, 6 + Math.abs(tug) * .4, 2, 0, 0, 7); ctx.stroke();
+      if (tug > 1) for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(x + tug - 4, wy + (i ? 2 : -2)); ctx.lineTo(x + tug - 4 - tug * 1.4, wy + (i ? 5 : -5)); ctx.stroke(); } } // a little wake behind the tug
+    if (t >= 0) { ripple(x + 6, wy, t, .6, 42); for (let i = 0; i < 12; i++) { const tt = t - i * .012; if (tt < 0 || tt > .5) continue; ctx.fillStyle = `rgba(210,238,255,${1 - tt / .5})`; ctx.beginPath(); ctx.arc(x + 6 + 60 * tt + R(seed + i, -4, 4), wy - 6 - 120 * tt + 300 * tt * tt + R(seed + i + 3, -3, 3), 1.6, 0, 7); ctx.fill(); } } } // droplets flung in a streak
+  if (lt < P0) return;
+  const p = fishPath(b), tk = t - p.t0, [tx, ty] = rowIcon(p.row);
+  if (tk < 0) return;
+  if (tk < p.dur) { if (p.dive) { const u = eIn(tk / p.dur), px = lerp(p.sx, tx, u), py = lerp(p.sy, ty, u), ang = Math.atan2(ty - p.sy, tx - p.sx) + Math.PI; fishIcon(px, py, 24 - 4 * u, 1, ang * .15, 1, 1, 'fsmall'); for (let j = 1; j < 5; j++) { const uj = eIn(Math.max(0, tk / p.dur - j * .05)); ctx.fillStyle = `rgba(200,230,255,${.5 * (1 - j / 5)})`; ctx.beginPath(); ctx.arc(lerp(p.sx, tx, uj), lerp(p.sy, ty, uj), 2, 0, 7); ctx.fill(); } }
+    else for (let g = 3; g >= 0; g--) { const tg = t - g * .035 * p.dur; if (tg - p.t0 < 0) continue; const [px, py, rot, ug] = flightPos(p, tg), st = k === 'tug' && ug < .25 ? 1 - ug / .25 : 0; fishIcon(px, py, 20 + 8 * Math.sin(Math.PI * ug), g ? .15 * (4 - g) / 4 : 1, rot * (1 - st), 1 + .6 * st, 1 - .35 * st, 'fsmall'); if (!g && ug < .5) drops(px, py, .05, seed + g, 2, .3); } }
+  else if (tk < p.dur + HOP) { const h = (tk - p.dur) / HOP, sq = h < .2 ? 1 - h / .2 : 0, hop = 9 * Math.sin(Math.PI * clamp((h - .1) / .9)); fishIcon(tx, ty - hop, 20, 1, 0, 1 + .3 * sq, 1 - .3 * sq, 'fsmall');
+    if (p.dive) { ripple(tx, ty + 8, h * .5, .5, 34, .9, 1.4); ripple(tx, ty + 8, h * .5 - .1, .5, 22, .6, 1.2); drops(tx, ty, h * .3, seed + 50, 6, .5); } } // the row ripples like water as the fish dives in
+  else if (tk < p.dur + HOP + .25) { const u = (tk - p.dur - HOP) / .25; ctx.fillStyle = `rgba(255,240,190,${1 - u})`; star4(tx + 12, ty - 10, 6 * Math.sin(Math.PI * u), .3); if (p.dive) { ripple(tx, ty + 8, .25 + u * .25, .5, 34, .9, 1.4); } } };
+const FSND = { // water foley; the landing on marimba like the others
+  bubble() { for (let i = 0; i < 8; i++) { const d = i * .07, f = 300 + 40 * (i % 3); tone(f, d, .006 + .0015 * i, .06, 'sine', f * 1.6); } const P0 = FPOP.bubble; tone(240, P0, .02, .08, 'sine', 520); noise(P0, .02, .02, 900, 1.4, 'bandpass', true); noise(P0, .2, .02, 1200, .7, 'lowpass'); }, // bloops, more and fuller, then a wet pop and a splash
+  shadow() { noise(0, .8, .012, 450, .7, 'lowpass'); const P0 = FPOP.shadow; noise(P0, .04, .025, 700, 1, 'lowpass', true); noise(P0, .25, .022, 1300, .7, 'lowpass'); }, // a soft swirl, a splash
+  crown() { const P0 = FPOP.crown; noise(P0, .05, .03, 600, 1, 'lowpass', true); noise(P0, .3, .025, 1400, .7, 'lowpass'); noise(.8, .35, .01, 800, .7, 'lowpass'); noise(1.3 + HOP * .2, .15, .014, 1100, .7, 'lowpass'); }, // the burst, the hang (silent), the dive whoosh, a little splash in the row
+  tug() { [.2, .45].forEach((s, i) => { noise(s, .04, .012 + .006 * i, 600, 1, 'lowpass', true); noise(s, .18, .006 + .003 * i, 900, .7, 'lowpass'); }); const P0 = FPOP.tug; noise(P0, .05, .03, 700, 1, 'lowpass', true); noise(P0, .3, .025, 1300, .7, 'lowpass'); noise(P0 + .05, .2, .01, 900, .8, 'bandpass'); } }; // two tugs (a plip and a swish), the yank and a splash
+const FDESC = {
+  bubble: '<b>Bubble pop</b>: a few bubbles rise at the bobber, more and bigger; the fish surfaces inside one big bubble (seen through it) that pops with a splash and a ripple; it flips up and away to its row. Sound: bloops, a wet pop, a splash.',
+  shadow: '<b>Shadow circle</b>: a small fish shadow circles under a ripple, faster and tighter, then darts up and leaps out in a splash and a twist. Sound: a soft swirl, a splash.',
+  crown: '<b>Splash crown dive</b>: the fish bursts up through a crown of droplets, hangs with a wiggle and a glint, then dives nose-first toward the window; its row ripples like water as it lands. Sound: a burst, a silent hang, a dive whoosh, a little splash in the row.',
+  tug: '<b>Tug ripples</b>: the ripples jerk to one side twice with a little wake, as if something is tugging; then the fish is yanked out stretched long, flinging a streak of droplets, and spins to its row. Sound: two tugs, a yank and a splash.' };
+function playFish(k) { FISHK = k; RARE = null; setProf('fish'); setView('fish'); OPT = 'F'; bursts.length = 0; const [hx, hy] = home(); bursts.push({ opt: 'F', fish: k, t0: T, x: hx, y: hy, seed: Math.floor(T * 1000), i: 0, started: false, done: 0 }); LOOP_ACT = null;
+  document.querySelectorAll('[data-fish]').forEach(q => q.classList.toggle('on', q.dataset.fish === k)); fdesc.innerHTML = FROUND + FDESC[k]; }
+const FROUND = '<b>Fishing is DONE.</b> Catch: Thrash + little rod; rare: Bent double + Pulled under; sound: C. Pop + marimba with bloop tugs (rounds 334-345). Locked motion: catch Thrash + little rod, rare Bent double + Pulled under (Watch). Pick A or B, then hear the catch and the rare. Older: (Thrash + little rod, under Watch), at the herb rare’s level: three rising stages, a still beat, a big payoff. Little rod switches the rod off. The rare fish is on hold until the catch is locked (older rounds under Compare). Was: Locked: Bubble crown for a normal catch (Watch). The rare fish (green border, its own row) lands last with a ring and a marimba run. Something small at the bobber, then the fish arcs to its row (row catch, a marimba landing).<br><br>';
+async function levelFish() { try { const ref = await rmsOf(() => SND.A(), 1.2); for (const k of Object.keys(FSND)) { const r = await rmsOf(() => FSND[k](), 2.6); GAINS['F_' + k] = r ? ref * (FRARE[k] ? 1.25 : 1) / r : 1; } } catch (e) { console.warn('level fish', e); } }
+const _lifeOf = lifeOf; lifeOf = b => b.opt === 'F' ? Math.max(...fishArrivals(b).map(a => a.t)) + .6 : _lifeOf(b);
+// ---------- round 335: Bubble pop + Splash crown dive ----------
+FPOP.bcrown = FPOP.bubble;
+const _fishPath = fishPath; fishPath = b => _fishPath(b.fish === 'bcrown' ? Object.assign({}, b, { fish: 'crown' }) : b);
+const _drawF = DRAW.F; DRAW.F = function (b, lt) { if (b.fish !== 'bcrown') return _drawF(b, lt);
+  if (lt < FPOP.bubble) return _drawF(Object.assign({}, b, { fish: 'bubble' }), lt); // the bubbles, the fish in the big bubble
+  const t = lt - FPOP.bubble, { x, y } = b; if (t < .12) { ctx.fillStyle = `rgba(240,250,255,${1 - t / .12})`; star4(x, y - 6, 14, .3); ctx.strokeStyle = `rgba(220,240,255,${1 - t / .12})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y - 6, 13 + 20 * t, 0, 7); ctx.stroke(); } // the bubble pops
+  _drawF(Object.assign({}, b, { fish: 'crown' }), FPOP.crown + t); }; // the crown burst, the hang, the dive into the row
+FSND.bcrown = function () { for (let i = 0; i < 8; i++) { const d = i * .07, f = 300 + 40 * (i % 3); tone(f, d, .006 + .0015 * i, .06, 'sine', f * 1.6); } const P0 = FPOP.bubble; tone(240, P0, .02, .08, 'sine', 520); noise(P0, .02, .02, 900, 1.4, 'bandpass', true); // bloops, the wet pop
+  noise(P0, .05, .03, 600, 1, 'lowpass', true); noise(P0, .3, .025, 1400, .7, 'lowpass'); noise(P0 + .6, .35, .01, 800, .7, 'lowpass'); noise(P0 + 1.1 + HOP * .2, .15, .014, 1100, .7, 'lowpass'); }; // the crown splash, a silent hang, the dive whoosh, a little splash in the row
+FDESC.bcrown = '<b>Bubble crown</b> (round 335): bubbles rise at the bobber, more and bigger, and the fish surfaces inside one big bubble; the bubble pops and the fish bursts up through a crown of droplets, hangs with a wiggle and a glint, then dives nose-first into its row, which ripples like water. Sound: bloops, a wet pop and splash, a silent hang, a whoosh, a little splash in the row.';
+// ---------- round 336: the rare fish (four build-ups, each with a held beat and a big payoff) ----------
+const FRARE = { rbig: 1, rwhirl: 1, rtug: 1, rglim: 1 };
+Object.assign(FPOP, { rbig: 1.3, rwhirl: 1.25, rtug: 1.3, rglim: 1.25 });
+const _fishPath2 = fishPath; fishPath = b => { if (!FRARE[b.fish]) return _fishPath2(b); const { x, y } = b, sy = y - 6;
+  if (b.fish === 'rwhirl') return { t0: .05, dur: 1.1, sx: x, sy, row: 2, q: [x + 10, sy - 380], spin: 4 * Math.PI, rare: true };
+  if (b.fish === 'rbig') return { t0: .12, dur: 1.0, sx: x, sy: sy - 70, row: 2, q: [x + 30, sy - 300], spin: 3 * Math.PI, rare: true };
+  return { t0: .02, dur: .95, sx: x, sy, row: 2, q: [x + 40, sy - 280], spin: (b.fish === 'rtug' ? 6 : 4) * Math.PI, rare: true }; };
+function bigSplash(x, y, t, seed, k = 1) { ripple(x, y, t, .8, 70 * k, .9, 2.2); ripple(x, y, t - .1, .8, 50 * k, .6, 1.6); drops(x, y - 6, t, seed, Math.round(16 * k), 1.3 * k); }
+function shockRings(x, y, t) { for (let j = 0; j < 3; j++) { const u = (t - j * .1) / .75; if (u <= 0 || u >= 1) continue; const r = 170 * eOut(u); ctx.strokeStyle = `rgba(220,240,255,${.85 * (1 - u)})`; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(x, y, r, r * .3, 0, 0, 7); ctx.stroke(); } }
+const _drawF2 = DRAW.F; DRAW.F = function (b, lt) { if (!FRARE[b.fish]) return _drawF2(b, lt); const { x, y, seed } = b, k = b.fish, P0 = FPOP[k], t = lt - P0, wy = y + 2;
+  if (k === 'rbig') { // a churning boil and a big shadow circling; the water goes still and glassy; the fish breaches in a tall water column
+    if (lt < 1.0) { const u = lt / 1.0; // round 337 cleanup: one smooth shadow under the water, a few soft bubbles clustered at the bobber
+      const ang = 8 * u * u, rr = 24 - 10 * u; ctx.save(); ctx.translate(x + Math.cos(ang) * rr, wy + 5 + Math.sin(ang) * rr * .3); ctx.rotate(ang + Math.PI / 2); ctx.scale(2.2, 1.1); ctx.globalAlpha = .28 + .22 * u; fishShape('rgba(4,10,18,.9)', 'rgba(4,10,18,.9)'); ctx.restore();
+      for (let i = 0; i < 10; i++) { const ph = (lt * (1.4 + rnd(i)) + rnd(i + 9)) % 1; if (rnd(i + 20) > .25 + .75 * u) continue; ctx.fillStyle = `rgba(215,238,255,${.55 * (1 - ph)})`; ctx.beginPath(); ctx.arc(x + R(seed + i, -9, 9), wy - 1 - 9 * ph, 1.2 + 1.6 * rnd(i + 4) * (.5 + u), 0, 7); ctx.fill(); } }
+    else if (lt < P0) { const u = (lt - 1.0) / (P0 - 1.0); ctx.fillStyle = `rgba(200,225,250,${.18 + .1 * Math.sin(u * 9)})`; ctx.beginPath(); ctx.ellipse(x, wy, 40, 10, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x - 8, wy - 2, 18, 3, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); } // glassy and still
+    else { const colH = 95 * Math.sin(Math.PI * clamp(t / .7)), g = ctx.createLinearGradient(0, wy - colH, 0, wy); g.addColorStop(0, 'rgba(235,248,255,.95)'); g.addColorStop(1, 'rgba(150,200,240,.5)'); if (colH > 1) { ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 14, wy); ctx.quadraticCurveTo(x - 10, wy - colH * .6, x - 5, wy - colH); ctx.quadraticCurveTo(x, wy - colH - 8, x + 5, wy - colH); ctx.quadraticCurveTo(x + 10, wy - colH * .6, x + 14, wy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 6, wy - 4); ctx.quadraticCurveTo(x - 5, wy - colH * .6, x - 2, wy - colH + 2); ctx.stroke(); } // one clean column with a highlight
+      for (let j = 0; j < 2; j++) { const u = (t - j * .12) / .75; if (u > 0 && u < 1) { const r = 160 * eOut(u); ctx.strokeStyle = `rgba(220,240,255,${.8 * (1 - u)})`; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(x, wy, r, r * .3, 0, 0, 7); ctx.stroke(); } } // two shockwave rings
+      drops(x, wy - 6, t, seed, 8, 1.1); for (let i = 0; i < 10; i++) { const tt = t - .35 - rnd(i) * .3; if (tt < 0 || tt > .5) continue; ctx.fillStyle = `rgba(210,235,255,${.8 * (1 - tt / .5)})`; ctx.beginPath(); ctx.arc(x + R(seed + i, -40, 40), wy - 80 + 180 * tt + 200 * tt * tt, 1.3, 0, 7); ctx.fill(); } } } // a few droplets, a light rain falling back
+  if (k === 'rwhirl') { // the water turns around the bobber, faster and tighter; it freezes; a geyser launches the fish high in a glittering spray
+    const spin = lt < 1.0 ? 3 * lt * lt : 3, frozen = lt >= 1.0 && lt < P0;
+    if (lt < P0) { const u = Math.min(1, lt / 1.0); ctx.fillStyle = `rgba(4,12,22,${.5 * u})`; ctx.beginPath(); ctx.ellipse(x, wy, 8 * u + 2, 2.5 * u + 1, 0, 0, 7); ctx.fill();
+      for (let i = 0; i < 5; i++) { const r = 10 + i * 8, a0 = spin * (6 - i) + i * 1.3; ctx.strokeStyle = `rgba(190,225,255,${(frozen ? .7 + .2 * Math.sin(lt * 30) : .5) * u * (1 - i * .12)})`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(x, wy, r, r * .3, 0, a0, a0 + 2.2); ctx.stroke(); } }
+    else { for (let i = 0; i < 40; i++) { const tt = t - i * .008; if (tt < 0 || tt > .7) continue; const vx = R(seed + i, -40, 40), vy = R(seed + i + 3, 260, 380); ctx.fillStyle = i % 5 ? `rgba(210,238,255,${1 - tt / .7})` : `rgba(${['255,180,200', '200,255,210', '200,220,255', '255,240,170'][i % 4]},${1 - tt / .7})`; if (i % 5) { ctx.beginPath(); ctx.arc(x + vx * tt, wy - (vy * tt - 500 * tt * tt), 1.6, 0, 7); ctx.fill(); } else star4(x + vx * tt, wy - (vy * tt - 500 * tt * tt), 3.5, tt * 8); } // the geyser spout, glittering
+      bigSplash(x, wy, t, seed, 1); } }
+  if (k === 'rtug') { // three tugs, each harder (the view shakes); the bobber sinks and it goes silent; a huge yank
+    const tugs = [.2, .5, .8], tug = tugs.reduce((a, s, i) => a + (lt > s && lt < s + .22 ? Math.sin(Math.PI * (lt - s) / .22) * (6 + 6 * i) : 0), 0);
+    if (lt < 1.0) { ripple(x + tug, wy, (lt + .2) % .45, .45, 18, .5, 1.2); ctx.strokeStyle = 'rgba(190,225,255,.6)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x + tug, wy, 6 + Math.abs(tug) * .4, 2, 0, 0, 7); ctx.stroke(); if (tug > 1) for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(x + tug - 4, wy + (i ? 2 : -2)); ctx.lineTo(x + tug - 4 - tug * 1.6, wy + (i ? 6 : -6)); ctx.stroke(); } }
+    else if (lt < P0) { const u = (lt - 1.0) / (P0 - 1.0); ctx.fillStyle = `rgba(200,58,42,${1 - u})`; ctx.beginPath(); ctx.arc(x, wy + 4 * u, 3 * (1 - u * .6), Math.PI, 0); ctx.fill(); ripple(x, wy, u * .3, .3, 10, .5, 1); } // the bobber sinks
+    else { bigSplash(x, wy, t, seed, 1.4); shockRings(x, wy, t); } }
+  if (k === 'rglim') { // a glow grows under the surface with light from below and golden bubbles; a held beat; the fish leaps out glowing
+    const u = Math.min(1, lt / 1.0), pulse = lt >= 1.0 && lt < P0 ? .2 * Math.sin((lt - 1.0) * 30) : 0;
+    if (lt < P0 + .3) { const a = (lt < P0 ? u + pulse : 1 - (lt - P0) / .3); ctx.fillStyle = `rgba(255,214,110,${.35 * a})`; ctx.beginPath(); ctx.ellipse(x, wy + 3, 22 + 16 * u, 6 + 4 * u, 0, 0, 7); ctx.fill(); glow(x, wy + 2, 30 + 20 * u, '255,214,110', .45 * a);
+      for (let i = 0; i < 7; i++) { const ox = (i - 3) * 6, len = 10 + 26 * u * (.6 + .4 * rnd(i)); ctx.strokeStyle = `rgba(255,230,150,${.45 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + ox, wy + 4); ctx.lineTo(x + ox * 1.3, wy + 4 - len); ctx.stroke(); }
+      if (lt < P0) for (let i = 0; i < 10; i++) { const ph = (lt * 1.6 + rnd(i)) % 1; ctx.fillStyle = `rgba(255,214,110,${.9 * (1 - ph) * u})`; ctx.beginPath(); ctx.arc(x + R(seed + i, -16, 16), wy - 18 * ph, 1.6 + rnd(i) * 1.4, 0, 7); ctx.fill(); } }
+    if (t >= 0) { if (t < .25) { ctx.fillStyle = `rgba(255,250,225,${1 - t / .25})`; star4(x, wy - 10, 40 * (1 - t / .25) + 6, .2); glow(x, wy - 10, 70, '255,240,190', .7 * (1 - t / .25)); }
+      for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, d = 70 * eOut(clamp(t / .5)); if (t > .6) continue; ctx.fillStyle = `rgba(255,226,138,${1 - t / .6})`; star4(x + Math.cos(a) * d, wy - 10 + Math.sin(a) * d * .7, 4, a); } shockRings(x, wy, t); bigSplash(x, wy, t, seed, .8); } }
+  if (lt < P0) return;
+  const p = fishPath(b), tk = t - p.t0, [tx, ty] = rowIcon(p.row); if (tk < 0) return;
+  if (tk < p.dur) { for (let g = 1; g < (k === 'rbig' ? 4 : 7); g++) { const tg = t - g * .03; if (tg - p.t0 < 0) continue; const [gx, gy2] = flightPos(p, tg); ctx.fillStyle = `rgba(${k === 'rglim' ? '255,226,138' : '200,235,255'},${.6 * (1 - g / 7)})`; star4(gx + R(seed + g, -4, 4), gy2 + R(seed + g + 7, -4, 4), 4 * (1 - g / 7) + 1, g); }
+    const [px, py, rot, ug] = flightPos(p, t); if (k === 'rglim') glow(px, py, 22, '255,214,110', .6); const st = k === 'rtug' && ug < .2 ? 1 - ug / .2 : 0; fishIcon(px, py, 24 + 10 * Math.sin(Math.PI * ug), 1, rot * (1 - st), 1 + .6 * st, 1 - .35 * st, 'frare'); }
+  else if (tk < p.dur + HOP) { const h = (tk - p.dur) / HOP, sq = h < .2 ? 1 - h / .2 : 0, hop = 9 * Math.sin(Math.PI * clamp((h - .1) / .9)); fishIcon(tx, ty - hop, 20, 1, 0, 1 + .3 * sq, 1 - .3 * sq, 'frare'); ctx.strokeStyle = `rgba(255,226,138,${1 - h})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx, ty, lerp(10, 30, eOut(h)), 0, 7); ctx.stroke(); }
+  else if (tk < p.dur + HOP + .3) { const u = (tk - p.dur - HOP) / .3; ctx.fillStyle = `rgba(255,240,190,${1 - u})`; star4(tx + 12, ty - 10, 10 * Math.sin(Math.PI * u), .3); } };
+const _cam3 = camShake; camShake = function () { const [cx, cy] = _cam3(); let a = 0; for (const b of bursts) { if (b.opt !== 'F' || !FRARE[b.fish]) continue; const lt = T - b.t0, P0 = FPOP[b.fish];
+    if (b.fish === 'rtug') [.2, .5, .8].forEach((s, i) => { if (lt > s && lt < s + .22) a += [.8, 1.6, 2.8][i]; }); if (b.fish === 'rbig' && lt > .3 && lt < 1.0) a += .6 + 1.2 * (lt - .3) / .7;
+    if (lt >= P0 && lt < P0 + .4) a += 6.5 * (1 - (lt - P0) / .4); }
+  return a ? [cx + Math.sin(T * 83) * a, cy + Math.cos(T * 71) * a * .6] : [cx, cy]; };
+Object.assign(FSND, {
+  rbig() { for (let i = 0; i < 26; i++) { const d = i * .036, f = 280 + 60 * ((i * 7) % 5); tone(f, d, .004 + .006 * d, .05, 'sine', f * 1.5); } const P0 = FPOP.rbig; noise(P0, .02, .04, 900, 1.2, 'bandpass', true); noise(P0, .18, .05, 260, .8, 'lowpass', true); tone(85, P0, .03, .3, 'sine'); noise(P0, .7, .03, 1500, .6, 'lowpass'); for (let i = 0; i < 10; i++) noise(P0 + .35 + i * .04, .02, .006, 1200, 2, 'bandpass', true); }, // a churning boil, silence, the breach (a crack, a weighty body, a long splash), droplets raining
+  rwhirl() { rumble(.1, .9, .006, .035, 500); const P0 = FPOP.rwhirl; noise(P0, .5, .03, 1100, .8, 'bandpass'); noise(P0, .05, .035, 600, 1, 'lowpass', true); tone(90, P0, .025, .25, 'sine'); [0, 4, 7, 12].forEach((s, i) => mar(P0 + .1 + i * .05, 784 * semi(s), .007)); }, // the swirl grows (one pitch), it freezes (silence), the geyser and a glittering run
+  rtug() { [.2, .5, .8].forEach((s, i) => { noise(s, .05, .012 + .008 * i, 600, 1, 'lowpass', true); noise(s, .2, .008 + .004 * i, 900, .7, 'lowpass'); }); noise(1.0, .25, .006, 400, .8, 'lowpass'); const P0 = FPOP.rtug; noise(P0, .02, .045, 900, 1.2, 'bandpass', true); noise(P0, .16, .05, 260, .8, 'lowpass', true); tone(85, P0, .03, .3, 'sine'); noise(P0, .5, .03, 1400, .6, 'lowpass'); }, // three tugs, harder; the bobber sinks (a soft gulp), silence; the yank and a big splash
+  rglim() { tone(392, .05, .008, 1.2, 'sine', null, .4); tone(587, .15, .006, 1.1, 'sine', null, .4); for (let i = 0; i < 6; i++) mar(.2 + i * .15, 784 * semi([0, 4, 7, 4, 0, 7][i]), .005); const P0 = FPOP.rglim; [0, 4, 7].forEach(s => mar(P0, 523 * semi(s), .014)); noise(P0, .05, .03, 600, 1, 'lowpass', true); noise(P0, .4, .02, 1300, .7, 'lowpass'); } }); // a soft glow pad, golden marimba glints, silence, a chord and a splash
+Object.assign(FDESC, {
+  rbig: '<b>The big one</b> (round 336): the bubbles become a churning boil and a big fish shadow circles (the view trembles); the water goes still and glassy for a beat; the fish breaches in a tall water column with three shockwave rings and a camera kick, droplets raining down.',
+  rwhirl: '<b>Whirlpool</b> (round 336): the water turns around the bobber, faster and tighter into a small whirlpool, darkening at its middle; it freezes for a beat (the rings shimmer); a geyser spout launches the fish high in a glittering spray (colored glints).',
+  rtug: '<b>Tug of war</b> (round 336): three tugs, each harder, with a wake and the view shaking; the bobber sinks and it goes silent; a huge yank: a big splash, shockwave rings, a camera kick, the fish spinning out stretched.',
+  rglim: '<b>Golden glimmer</b> (round 336): a golden glow grows under the surface with light rays from below and golden bubbles rising; a pulsing held beat; the fish leaps out glowing in a flash of light, a ring of sparkles and shockwave rings.' });
+// ---------- round 338: new rare fish: Tug + breach (the big one without the shadow), Giant bubble, Rolling wave ----------
+Object.assign(FRARE, { rtb: 1, rgbub: 1, rwave: 1 });
+Object.assign(FPOP, { rtb: 1.5, rgbub: 1.4, rwave: 1.4 });
+const _fishPath3 = fishPath; fishPath = b => { const { x, y } = b, sy = y - 6;
+  if (b.fish === 'rtb') return { t0: .12, dur: 1.0, sx: x, sy: sy - 70, row: 2, q: [x + 30, sy - 300], spin: 3 * Math.PI, rare: true }; // out of the top of the column
+  if (b.fish === 'rgbub') return { t0: .02, dur: 1.05, sx: x, sy: sy - 12, row: 2, q: [x + 15, sy - 380], spin: 4 * Math.PI, rare: true }; // rockets out of the burst bubble
+  if (b.fish === 'rwave') return { t0: .04, dur: 1.0, sx: x + 34, sy: sy - 42, row: 2, q: [x + 90, sy - 280], spin: 3 * Math.PI, rare: true }; // flung off the crest
+  return _fishPath3(b); };
+function waveShape(cx, wy, h, c) { // a small wave seen side-on: a long back, a crest, a lip that curls forward by c (0..1)
+  const tipx = cx + 10 + 14 * c, tipy = wy - h + h * .4 * c, g = ctx.createLinearGradient(0, wy - h, 0, wy);
+  g.addColorStop(0, 'rgba(150,205,240,.95)'); g.addColorStop(1, 'rgba(40,90,140,.85)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - 60, wy); ctx.quadraticCurveTo(cx - 22, wy, cx - 6, wy - h * .85); ctx.quadraticCurveTo(cx, wy - h, cx + 8, wy - h);
+  ctx.quadraticCurveTo(tipx, wy - h, tipx, tipy); ctx.quadraticCurveTo(cx + 6, wy - h * .6, cx + 12, wy - h * .25); ctx.lineTo(cx + 20, wy); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(240,250,255,.85)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - 8, wy - h * .9); ctx.quadraticCurveTo(cx, wy - h - 1, cx + 8, wy - h - 1); ctx.quadraticCurveTo(tipx, wy - h, tipx, tipy); ctx.stroke(); ctx.lineCap = 'butt'; } // foam along the crest and lip
+const _drawF3 = DRAW.F; DRAW.F = function (b, lt) { const k = b.fish; if (k !== 'rtb' && k !== 'rgbub' && k !== 'rwave') return _drawF3(b, lt);
+  const { x, y, seed } = b, P0 = FPOP[k], t = lt - P0, wy = y + 2;
+  if (k === 'rtb') { // three tugs, harder each time; the bobber sinks; the water goes glassy and still; the breach in one clean column
+    const tug = [.2, .5, .8].reduce((a, s, i) => a + (lt > s && lt < s + .22 ? Math.sin(Math.PI * (lt - s) / .22) * (6 + 6 * i) : 0), 0);
+    if (lt < 1.0) { ctx.fillStyle = '#c83a2a'; ctx.beginPath(); ctx.arc(x + tug, wy - 1 + Math.abs(tug) * .15, 3, Math.PI, 0); ctx.fill(); ripple(x + tug, wy, (lt + .2) % .45, .45, 18, .5, 1.2); ctx.strokeStyle = 'rgba(190,225,255,.6)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x + tug, wy, 6 + Math.abs(tug) * .4, 2, 0, 0, 7); ctx.stroke();
+      if (tug > 1) for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(x + tug - 4, wy + (i ? 2 : -2)); ctx.lineTo(x + tug - 4 - tug * 1.6, wy + (i ? 6 : -6)); ctx.stroke(); } } // the bobber jerks with a wake
+    else if (lt < 1.2) { const u = (lt - 1.0) / .2; ctx.fillStyle = `rgba(200,58,42,${1 - u})`; ctx.beginPath(); ctx.arc(x, wy + 4 * u, 3 * (1 - u * .6), Math.PI, 0); ctx.fill(); ripple(x, wy, u * .3, .3, 10, .5, 1); } // the bobber sinks
+    else if (lt < P0) { const u = (lt - 1.2) / (P0 - 1.2); ctx.fillStyle = `rgba(200,225,250,${.14 + .08 * u})`; ctx.beginPath(); ctx.ellipse(x, wy, 36, 9, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x - 8, wy - 2, 16, 3, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); } // glassy and still: the held beat
+    else { const colH = 95 * Math.sin(Math.PI * clamp(t / .7)), g = ctx.createLinearGradient(0, wy - colH, 0, wy); g.addColorStop(0, 'rgba(235,248,255,.95)'); g.addColorStop(1, 'rgba(150,200,240,.5)');
+      if (colH > 1) { ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 14, wy); ctx.quadraticCurveTo(x - 10, wy - colH * .6, x - 5, wy - colH); ctx.quadraticCurveTo(x, wy - colH - 8, x + 5, wy - colH); ctx.quadraticCurveTo(x + 10, wy - colH * .6, x + 14, wy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 6, wy - 4); ctx.quadraticCurveTo(x - 5, wy - colH * .6, x - 2, wy - colH + 2); ctx.stroke(); }
+      for (let j = 0; j < 2; j++) { const u = (t - j * .12) / .75; if (u > 0 && u < 1) { const r = 160 * eOut(u); ctx.strokeStyle = `rgba(220,240,255,${.8 * (1 - u)})`; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(x, wy, r, r * .3, 0, 0, 7); ctx.stroke(); } }
+      drops(x, wy - 6, t, seed, 8, 1.1); } }
+  if (k === 'rgbub') { // the normal catch's bubble, but it keeps swelling and straining; a held beat; it bursts and the fish rockets out
+    for (let i = 0; i < 14; i++) { const t0 = i * .05, tt = lt - t0, life = .35; if (tt < 0 || tt > life || t0 > 1.0) continue; ctx.strokeStyle = `rgba(210,235,255,${.8 * (1 - tt / life)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + R(seed + i, -14, 14), wy - 2 - 16 * tt / life, 1 + 2.4 * (i / 14), 0, 7); ctx.stroke(); } // bubbles rising, more and bigger
+    if (lt > .3 && lt < P0) { const u = clamp((lt - .3) / .8), held = lt > 1.1, r = 5 + 19 * eOut(u), wob = held ? 0 : .09 * Math.sin(lt * 24) * u, jx = held ? Math.sin(lt * 90) * .7 : 0, rx = r * (held ? .93 : 1 + wob), ry = r * (held ? 1.1 : 1 - wob), cy = wy - ry * .75;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(x + jx, cy, rx, ry, 0, 0, 7); ctx.clip(); ctx.fillStyle = 'rgba(160,210,245,.12)'; ctx.fill(); fishIcon(x + jx, cy, 8 + 16 * u, .6 + .3 * u, Math.sin(lt * 5) * .5, 1, 1, 'frare'); ctx.restore(); // the fish turning inside, seen through the film
+      ctx.strokeStyle = `rgba(220,240,255,${held ? .95 : .85})`; ctx.lineWidth = held ? 1.8 : 1.3; ctx.beginPath(); ctx.ellipse(x + jx, cy, rx, ry, 0, 0, 7); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(x + jx - rx * .4, cy - ry * .5, rx * .22, ry * .1, -.5, 0, 7); ctx.fill(); ripple(x, wy, (lt * 1.4) % .5, .5, r + 10, .35, 1); }
+    if (t >= 0) { const r0 = 24; if (t < .14) { ctx.fillStyle = `rgba(240,250,255,${1 - t / .14})`; star4(x, wy - 18, 30, .3); glow(x, wy - 18, 50, '220,240,255', .6 * (1 - t / .14)); }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + rnd(seed + i) * .3, u = t / .45; if (u >= 1) continue; const d = r0 + 70 * eOut(u); ctx.strokeStyle = `rgba(220,240,255,${.9 * (1 - u)})`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, wy - 18 + Math.sin(a) * d * .8, 5, a + 1.2, a + 2.2); ctx.stroke(); } // the film flies apart in little arcs
+      shockRings(x, wy, t); drops(x, wy - 8, t, seed, 14, 1.2); } }
+  if (k === 'rwave') { // a small wave builds at the bobber and rolls in, curling higher with the fish on its crest; a held beat at the top; it crashes in a spray
+    const u = clamp(lt / 1.1), held = lt >= 1.1 && lt < P0, jit = held ? Math.sin(lt * 80) * .6 : 0;
+    if (lt < P0) { const cx = x - 20 + 50 * eIO(u), h = 4 + 36 * Math.pow(u, 1.3), c = clamp((u - .4) / .6); ripple(cx - 30, wy, lt % .5, .5, 20, .3, 1); waveShape(cx + jit, wy, h, c);
+      if (h > 12) fishIcon(cx + 2 + jit, wy - h - 3, 10 + 12 * clamp((h - 12) / 28), 1, -.35, 1, 1, 'frare'); // riding the crest
+      if (held) for (let i = 0; i < 4; i++) { const ph = ((lt - 1.1) * 3 + rnd(seed + i)) % 1; ctx.fillStyle = `rgba(220,240,255,${.8 * (1 - ph)})`; ctx.beginPath(); ctx.arc(x + 30 + 4 * c + i * 2, wy - 24 + 22 * ph * ph, 1.3, 0, 7); ctx.fill(); } } // drips off the lip while it hangs
+    else { const cu = clamp(t / .3), cx = x + 30 + 10 * cu, h = 40 * (1 - eOut(cu)); if (h > 1) waveShape(cx, wy, h, 1 + .5 * cu);
+      for (let i = 0; i < 26; i++) { const tt = t - i * .006; if (tt < 0 || tt > .8) continue; const vx = R(seed + i, 20, 170), vy = R(seed + i + 3, 120, 260); ctx.fillStyle = `rgba(215,238,255,${1 - tt / .8})`; ctx.beginPath(); ctx.arc(x + 40 + vx * tt, wy - 8 - (vy * tt - 520 * tt * tt), R(seed + i + 7, 1.2, 2.4), 0, 7); ctx.fill(); } // a spray thrown forward
+      ctx.fillStyle = `rgba(235,248,255,${.5 * (1 - clamp(t / .6))})`; ctx.beginPath(); ctx.ellipse(x + 44, wy, 20 + 60 * eOut(clamp(t / .6)), 4 + 8 * eOut(clamp(t / .6)), 0, 0, 7); ctx.fill(); // foam spreading
+      shockRings(x + 40, wy, t); } }
+  if (lt < P0) return;
+  const p = fishPath(b), tk = t - p.t0, [tx, ty] = rowIcon(p.row); if (tk < 0) return;
+  if (tk < p.dur) { for (let g = 1; g < 5; g++) { const tg = t - g * .03; if (tg - p.t0 < 0) continue; const [gx, gy2] = flightPos(p, tg); ctx.fillStyle = `rgba(200,235,255,${.6 * (1 - g / 5)})`; star4(gx + R(seed + g, -4, 4), gy2 + R(seed + g + 7, -4, 4), 4 * (1 - g / 5) + 1, g); }
+    const [px, py, rot, ug] = flightPos(p, t); fishIcon(px, py, 24 + 10 * Math.sin(Math.PI * ug), 1, rot, 1, 1, 'frare'); }
+  else if (tk < p.dur + HOP) { const h = (tk - p.dur) / HOP, sq = h < .2 ? 1 - h / .2 : 0, hop = 9 * Math.sin(Math.PI * clamp((h - .1) / .9)); fishIcon(tx, ty - hop, 20, 1, 0, 1 + .3 * sq, 1 - .3 * sq, 'frare'); ctx.strokeStyle = `rgba(255,226,138,${1 - h})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx, ty, lerp(10, 30, eOut(h)), 0, 7); ctx.stroke(); }
+  else if (tk < p.dur + HOP + .3) { const u = (tk - p.dur - HOP) / .3; ctx.fillStyle = `rgba(255,240,190,${1 - u})`; star4(tx + 12, ty - 10, 10 * Math.sin(Math.PI * u), .3); } };
+const _cam4 = camShake; camShake = function () { const [cx, cy] = _cam4(); let a = 0; for (const b of bursts) { if (b.opt !== 'F') continue; const lt = T - b.t0;
+    if (b.fish === 'rtb') [.2, .5, .8].forEach((s, i) => { if (lt > s && lt < s + .22) a += [.8, 1.6, 2.8][i]; }); // the generic rare shake already adds the payoff kick
+    if (b.fish === 'rgbub' && lt > .4 && lt < 1.1) a += 2.2 * (lt - .4) / .7; // the bubble strains; the held beat is still
+    if (b.fish === 'rwave' && lt > .3 && lt < 1.1) a += 1.8 * (lt - .3) / .8; }
+  return a ? [cx + Math.sin(T * 83) * a, cy + Math.cos(T * 71) * a * .6] : [cx, cy]; };
+Object.assign(FSND, {
+  rtb() { [.2, .5, .8].forEach((s, i) => { noise(s, .05, .012 + .008 * i, 600, 1, 'lowpass', true); noise(s, .2, .008 + .004 * i, 900, .7, 'lowpass'); }); noise(1.0, .25, .006, 400, .8, 'lowpass'); const P0 = FPOP.rtb; noise(P0, .02, .04, 900, 1.2, 'bandpass', true); noise(P0, .18, .05, 260, .8, 'lowpass', true); tone(85, P0, .03, .3, 'sine'); noise(P0, .7, .03, 1500, .6, 'lowpass'); }, // three tugs, harder; a soft gulp as it sinks; silence; the breach
+  rgbub() { for (let i = 0; i < 12; i++) { const d = i * .075, f = [294, 330, 370][i % 3]; tone(f, d, .005 + .0015 * i, .06, 'sine', f * 1.5); } rumble(.4, .7, .004, .02, 260); const P0 = FPOP.rgbub; tone(170, P0, .03, .12, 'sine', 420); noise(P0, .02, .04, 900, 1.4, 'bandpass', true); noise(P0, .16, .045, 280, .8, 'lowpass', true); tone(85, P0, .025, .28, 'sine'); noise(P0, .45, .025, 1300, .7, 'lowpass'); }, // bloops, a level low swell under the strain, silence, a big wet pop and a splash
+  rwave() { rumble(.05, 1.05, .004, .03, 600); const P0 = FPOP.rwave; noise(P0, .03, .04, 700, 1, 'lowpass', true); noise(P0, .16, .045, 240, .8, 'lowpass', true); tone(80, P0, .025, .3, 'sine'); noise(P0, .7, .035, 1300, .6, 'lowpass'); } }); // a rising wash (louder, same pitch), silence at the top, the crash and a long spray
+Object.assign(FDESC, {
+  rtb: '<b>Tug + breach</b> (round 338): The big one without the shadow, with the tug of war as its build-up: the bobber jerks three times, harder each time (a wake, the view shaking); it sinks with a soft gulp; the water goes glassy and silent for a beat; then the fish breaches in one clean water column with two shockwave rings and a camera kick.',
+  rgbub: '<b>Giant bubble</b> (round 338): the normal catch’s bubble, but it keeps swelling: bubbles rise, the fish turns inside a bubble that grows and wobbles while the view shakes; it holds a beat, stretched tall and trembling; then it bursts (a flash, the film flying apart in little arcs, shockwave rings) and the fish rockets up.',
+  rwave: '<b>Rolling wave</b> (round 338): a small wave rises at the bobber and rolls forward, curling higher with the fish riding its crest (the view shakes more as it grows); it hangs at the top for a beat, dripping off the lip; then it crashes in a forward spray with spreading foam and shockwave rings, flinging the fish to its row.' });
+// ---------- round 339: the normal catch again, built on the yank: Taut line rip, Rod whip, Water stretch, Thrash and tear ----------
+const YANK = { yline: 1, yrod: 1, ystretch: 1, ythrash: 1 };
+Object.assign(FPOP, { yline: .85, yrod: 1.0, ystretch: .9, ythrash: 1.1 });
+const _fishPath4 = fishPath; fishPath = b => { const { x, y } = b, wy = y + 2;
+  if (b.fish === 'yline') return { t0: 0, dur: .8, sx: x, sy: wy - 4, row: 0, q: [x - 30, wy - 230], spin: 2 * Math.PI }; // ripped up along the line, flipping over the top
+  if (b.fish === 'yrod') return { t0: .12, dur: .85, sx: x - 30, sy: wy - 110, row: 0, q: [x - 70, wy - 300], spin: 3 * Math.PI }; // whipped off the rod tip, up and over
+  if (b.fish === 'ystretch') return { t0: 0, dur: .75, sx: x, sy: wy - 50, row: 0, q: [x + 20, wy - 210], spin: 3 * Math.PI }; // flies free from the top of the cone
+  if (b.fish === 'ythrash') return { t0: 0, dur: .8, sx: x, sy: wy - 8, row: 0, q: [x + 50, wy - 230], spin: 6 * Math.PI }; // torn free, spinning
+  return _fishPath4(b); };
+function fishLine(ax, ay, bx, by, sag, quiv, a = .8) { const mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  ctx.strokeStyle = `rgba(235,235,225,${a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx + nx * quiv, my + sag + ny * quiv, bx, by); ctx.stroke(); }
+function halfFish(x, wy, yy, s, rot) { ctx.save(); ctx.beginPath(); ctx.rect(x - 60, wy - 200, 120, 200); ctx.clip(); fishIcon(x, yy, s, 1, rot, 1, 1, 'fsmall'); ctx.restore(); } // only the part above the surface
+function rodDraw(bx, by, tx, ty, bend) { const mx = (bx + tx) / 2, my = (by + ty) / 2, dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy) || 1, cx = mx - dy / L * bend, cy = my + dx / L * bend;
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(lerp(bx, cx, .6), lerp(by, cy, .6)); ctx.stroke();
+  ctx.strokeStyle = '#7a5a34'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,230,180,.35)'; ctx.beginPath(); ctx.moveTo(bx + 2, by); ctx.quadraticCurveTo(cx + 1.5, cy, tx, ty); ctx.stroke(); ctx.lineCap = 'butt'; }
+const _drawF4 = DRAW.F; DRAW.F = function (b, lt) { const k = b.fish; if (!YANK[k]) return _drawF4(b, lt);
+  const { x, y, seed } = b, P0 = FPOP[k], t = lt - P0, wy = y + 2;
+  const bobberAt = (bx, by, a = 1) => { ctx.fillStyle = `rgba(232,228,218,${a})`; ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI); ctx.fill(); ctx.fillStyle = `rgba(200,58,42,${a})`; ctx.beginPath(); ctx.arc(bx, by, 3.2, Math.PI, 0); ctx.fill(); };
+  if (k === 'yline') { // a line from above to the bobber; two dips; it snaps taut and quivers; a held beat; the fish rips out on the line, flips, comes off the hook
+    const ax = x - 120, ay = -10, dip = [.15, .38].reduce((a, s) => a + (lt > s && lt < s + .16 ? Math.sin(Math.PI * (lt - s) / .16) * 4 : 0), 0);
+    if (lt < .5) { bobberAt(x, wy - 1 + dip); fishLine(ax, ay, x, wy - 4 + dip, 26, 0); if (dip > .5) ripple(x, wy, (lt % .23), .23, 14, .6, 1); }
+    else if (lt < P0) { const u = clamp((lt - .5) / .12), sag = 26 * (1 - eBack(u)), sink = 5 * eOut(u), quiv = lt > .62 ? Math.sin(lt * 140) * 1.6 : 0; bobberAt(x, wy + sink, 1 - .7 * u); fishLine(ax, ay, x, wy - 3 + sink, sag, quiv);
+      ctx.fillStyle = 'rgba(200,230,255,.25)'; ctx.beginPath(); ctx.ellipse(x, wy, 10 + 3 * Math.sin(lt * 40), 3, 0, 0, 7); ctx.fill(); if (lt > .62) ripple(x, wy, (lt - .62) % .12, .12, 9, .5, 1); } // the water strains where the line goes in
+    else { const p = fishPath(b), [fx, fy] = flightPos(p, Math.min(t, .2)); ripple(x, wy, t, .55, 36); ripple(x, wy, t - .1, .55, 22, .5); drops(x, wy - 6, t, seed, 12, 1); // the rip
+      if (t < .2) fishLine(ax, ay, fx, fy, 0, Math.sin(t * 120) * 1.2); else if (t < .55) { const u = eOut((t - .2) / .35), ex = lerp(fx, ax + 20, u), ey = lerp(fy, ay + 40, u); fishLine(ax, ay, ex, ey, 30 * Math.sin(Math.PI * u) + 10 * u, 0, .8 * (1 - u * .6));
+        if (t < .3) { ctx.fillStyle = `rgba(255,250,225,${1 - (t - .2) / .1})`; star4(fx, fy, 7, .3); } } } } // the hook comes free with a glint; the line whips back up and away
+  if (k === 'yrod') { // a rod tip pokes in from below and bends deep under the weight; a held beat; it springs back and whips the fish up and over
+    const slideIn = eOut(clamp(lt / .25)), slideOut = t > .55 ? eIn(clamp((t - .55) / .3)) : 0, off = (1 - slideIn) + slideOut, bx = x - 90 - 50 * off, by = H + 20 + 80 * off;
+    let tx = x - 30, ty = wy - 110, bend = 6;
+    if (lt < P0) { const u = clamp((lt - .25) / .45); tx = lerp(x - 30, x - 12, eIO(u)); ty = lerp(wy - 110, wy - 55, eIO(u)); bend = 6 + 34 * eIO(u); if (lt > .7) { tx += Math.sin(lt * 90) * .8; ty += Math.cos(lt * 77) * .8; } } // the bend deepens, then trembles
+    else { const s = Math.exp(-5 * t) * Math.cos(t * 22); tx = x - 30 - 10 * s; ty = wy - 110 - 45 * s; bend = 6 - 26 * s; } // springs back past straight, settles
+    tx -= 50 * off; ty += 80 * off;
+    if (lt < P0) { const dip = lt > .25 ? 3 + 3 * eIO(clamp((lt - .25) / .45)) : 0; bobberAt(x, wy - 1 + dip, 1 - clamp((lt - .5) / .3)); fishLine(tx, ty, x, wy - 3 + dip, lt < .25 ? 14 : 4 * (1 - clamp((lt - .25) / .2)), lt > .7 ? Math.sin(lt * 140) * 1.2 : 0); if (lt > .3) ripple(x, wy, (lt % .25), .25, 12, .5, 1); }
+    else { const p = fishPath(b); if (t < .12) { const u = t / .12; const fx = lerp(x, p.sx, eOut(u)), fy = lerp(wy - 4, p.sy, eOut(u)); fishLine(tx, ty, fx, fy, 0, 0); fishIcon(fx, fy, 20, 1, -1.2 * u, 1, 1, 'fsmall'); } // yanked up to the tip
+      else if (t < .6) { const u = (t - .18) / .42; fishLine(tx, ty, tx + 8, ty + 30 * clamp(u), 6, 0, .6 * (1 - clamp(u))); }
+      ripple(x, wy, t, .55, 34); drops(x, wy - 6, t, seed, 10, .9); if (t > .08 && t < .4) { ctx.strokeStyle = `rgba(230,240,255,${.5 * (1 - (t - .08) / .32)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x - 60, wy - 100, 70, -1.9, -.4); ctx.stroke(); } } // a whoosh arc behind the whip
+    if (off < 1) rodDraw(bx, by, tx, ty, bend); }
+  if (k === 'ystretch') { // the fish is pulled up but the water clings to it: a cone stretching above the surface; the neck snaps with a POP; the water slaps back
+    if (lt < .3) { const dip = Math.sin(Math.PI * lt / .3) * 4; bobberAt(x, wy - 1 + dip, 1 - lt / .3); ripple(x, wy, lt, .3, 14, .6, 1); }
+    else if (lt < P0) { const u = (lt - .3) / (P0 - .3), h = 50 * eIO(u), neck = 9 * (1 - u * .75), wob = Math.sin(lt * 30) * 1.2 * u, g = ctx.createLinearGradient(0, wy - h, 0, wy); g.addColorStop(0, 'rgba(200,232,255,.9)'); g.addColorStop(1, 'rgba(70,130,180,.7)');
+      fishIcon(x + wob, wy - h - 8, 18, 1, -Math.PI / 2 + Math.sin(lt * 18) * .25, 1, 1, 'fsmall'); // the fish above, head up, wriggling
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 22, wy); ctx.quadraticCurveTo(x - neck, wy - h * .5, x - neck * .6 + wob, wy - h); ctx.lineTo(x + neck * .6 + wob, wy - h); ctx.quadraticCurveTo(x + neck, wy - h * .5, x + 22, wy); ctx.closePath(); ctx.fill(); // the water clinging to its tail
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x - 10, wy - 3); ctx.quadraticCurveTo(x - neck * .7, wy - h * .5, x - neck * .4 + wob, wy - h + 2); ctx.stroke(); ripple(x, wy, (lt % .3), .3, 26, .4, 1); }
+    else { const cu = clamp(t / .35), h = 50 * (1 - cu) * (cu < .7 ? 1 : 0) + (cu >= .7 ? 8 * Math.sin(Math.PI * (cu - .7) / .3) : 0); // the cone falls back, a little rebound
+      if (h > 1) { ctx.fillStyle = 'rgba(120,180,225,.7)'; ctx.beginPath(); ctx.moveTo(x - 22, wy); ctx.quadraticCurveTo(x - 4, wy - h * .6, x, wy - h); ctx.quadraticCurveTo(x + 4, wy - h * .6, x + 22, wy); ctx.closePath(); ctx.fill(); }
+      if (t < .12) { ctx.fillStyle = `rgba(240,250,255,${1 - t / .12})`; star4(x, wy - 50, 13, .3); } for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, d = 6 + 50 * eOut(clamp(t / .4)); if (t > .4) continue; ctx.fillStyle = `rgba(215,238,255,${1 - t / .4})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, wy - 50 + Math.sin(a) * d * .7 + 60 * t * t, 1.7, 0, 7); ctx.fill(); } // the neck snaps: POP, a ring of droplets
+      if (t > .25) { ripple(x, wy, t - .25, .6, 40); ripple(x, wy, t - .35, .6, 26, .5); drops(x, wy - 4, t - .25, seed, 8, .7); } } } // the slap back down
+  if (k === 'ythrash') { // the bobber is dragged under; the fish breaks the surface thrashing; it dips, held; a harder yank tears it free
+    if (lt < .25) { const u = lt / .25; bobberAt(x, wy + 6 * eIn(u), 1 - u); ripple(x, wy, lt, .25, 16, .7, 1.2); }
+    else if (lt < .85) { const tt = lt - .25, sw = Math.sin(tt * 26), rise = 8 * eOut(clamp(tt / .15)); ctx.fillStyle = 'rgba(230,245,255,.35)'; ctx.beginPath(); ctx.ellipse(x, wy, 18 + 4 * Math.abs(sw), 4, 0, 0, 7); ctx.fill(); // white water
+      halfFish(x, wy, wy + 4 - rise, 20, sw * .6); for (let i = 0; i < 8; i++) { const s0 = .25 + i * .075, td = lt - s0; if (td < 0 || td > .3) continue; const dir = i % 2 ? 1 : -1; for (let j = 0; j < 3; j++) { const vx = dir * R(seed + i * 3 + j, 50, 110), vy = R(seed + i * 3 + j + 1, 70, 140); ctx.fillStyle = `rgba(215,238,255,${1 - td / .3})`; ctx.beginPath(); ctx.arc(x + dir * 8 + vx * td, wy - 4 - (vy * td - 500 * td * td), 1.5, 0, 7); ctx.fill(); } } // water flung left, right
+      ripple(x, wy, (lt % .2), .2, 22, .5, 1); }
+    else if (lt < P0) { const u = (lt - .85) / (P0 - .85); halfFish(x, wy, wy + 4 + 6 * eOut(u), 20, .15 * Math.sin(lt * 80)); ctx.fillStyle = 'rgba(200,230,255,.25)'; ctx.beginPath(); ctx.ellipse(x, wy, 12, 3, 0, 0, 7); ctx.fill(); } // pulled back down a little and held: the beat before the tear
+    else { ripple(x, wy, t, .6, 44); ripple(x, wy, t - .1, .6, 28, .5); drops(x, wy - 6, t, seed, 16, 1.2); for (let i = 0; i < 12; i++) { const tt = t - i * .012; if (tt < 0 || tt > .45) continue; ctx.fillStyle = `rgba(210,238,255,${1 - tt / .45})`; ctx.beginPath(); ctx.arc(x + 50 * tt + R(seed + i, -4, 4), wy - 6 - 140 * tt + 320 * tt * tt, 1.6, 0, 7); ctx.fill(); } } } // torn free: a splash and a streak
+  _drawF(b, lt); }; // the base: the flight to the row, the squash and hop
+const _cam5 = camShake; camShake = function () { const [cx, cy] = _cam5(); let a = 0; for (const b of bursts) { if (b.opt !== 'F' || !YANK[b.fish]) continue; const lt = T - b.t0, P0 = FPOP[b.fish];
+    if (b.fish === 'yline' && lt > .62 && lt < P0) a += .6; if (b.fish === 'yrod' && lt > .7 && lt < P0) a += .5; if (b.fish === 'ystretch' && lt > .5 && lt < P0) a += .8 * (lt - .5) / (P0 - .5); if (b.fish === 'ythrash' && lt > .25 && lt < .85) a += .7;
+    if (lt >= P0 && lt < P0 + .2) a += 2.4 * (1 - (lt - P0) / .2); } // a small kick on the yank
+  return a ? [cx + Math.sin(T * 83) * a, cy + Math.cos(T * 71) * a * .6] : [cx, cy]; };
+Object.assign(FSND, {
+  yline() { [.15, .38].forEach(s => noise(s, .05, .012, 700, 1, 'lowpass', true)); tone(98, .5, .014, .35, 'triangle'); const P0 = FPOP.yline; noise(P0, .02, .03, 900, 1.3, 'bandpass', true); tone(230, P0, .02, .07, 'sine', 460); noise(P0, .25, .025, 1200, .7, 'lowpass'); noise(P0 + .2, .12, .006, 700, .8, 'lowpass'); }, // two plips, the line pulls taut (a low thrum), silence, the rip: a wet pop and a splash, the line whipping away
+  yrod() { noise(.3, .5, .006, 280, .8, 'lowpass'); const P0 = FPOP.yrod; noise(P0, .15, .022, 900, .9, 'bandpass'); noise(P0, .02, .028, 700, 1.2, 'lowpass', true); noise(P0 + .03, .25, .022, 1200, .7, 'lowpass'); }, // a soft strain as the rod bends, silence, the whip (a swish) and the splash
+  ystretch() { noise(.05, .05, .01, 700, 1, 'lowpass', true); rumble(.3, .6, .004, .012, 220); const P0 = FPOP.ystretch; tone(200, P0, .03, .08, 'sine', 470); noise(P0, .02, .03, 900, 1.4, 'bandpass', true); noise(P0 + .25, .05, .025, 600, 1, 'lowpass', true); noise(P0 + .25, .3, .02, 1200, .7, 'lowpass'); }, // a plip, a level wobble, the POP, the slap back down
+  ythrash() { noise(.0, .06, .012, 600, 1, 'lowpass', true); for (let i = 0; i < 8; i++) noise(.25 + i * .075, .08, .008 + .002 * (i % 2), 1000 + 150 * (i % 3), .8, 'lowpass', true); const P0 = FPOP.ythrash; noise(P0, .02, .035, 900, 1.2, 'bandpass', true); tone(90, P0, .02, .2, 'sine'); noise(P0, .35, .028, 1300, .7, 'lowpass'); } }); // a gulp, slapping splashes, a held beat, the tear and a splash
+Object.assign(FDESC, {
+  yline: '<b>Taut line rip</b> (round 339): a fishing line runs down from above to the bobber; the bobber dips twice; the line snaps taut and quivers while the water strains where it goes in (a held beat); the fish rips out along the line, flips over the top, the hook comes free with a glint, and the line whips away. Sound: two plips, a low thrum, silence, a wet pop and a splash.',
+  yrod: '<b>Rod whip</b> (round 339): a rod tip pokes in from below; the bobber dips and the rod bends deep under the weight, trembling (a held beat); it springs back past straight and whips the fish up to its tip and over in a big arc, then slides away. Sound: a soft strain, silence, a swish and a splash.',
+  ystretch: '<b>Water stretch</b> (round 339): the fish is pulled up head first, but the water clings to its tail in a cone stretching above the surface, its neck thinning; the neck snaps with a POP and a ring of droplets, the fish flies free and the cone slaps back down in rings. Sound: a plip, a level wobble, a POP, the slap.',
+  ythrash: '<b>Thrash and tear</b> (round 339): the bobber is dragged under; the fish breaks the surface thrashing side to side in white water, flinging water left and right; it is pulled back down a little and held; a harder yank tears it free in a splash and it spins to its row. Sound: a gulp, slapping splashes, a beat, the tear.' });
+// ---------- round 340: Thrash and tear + a little rod beside it, tugged by the fish, that yanks it out (the rod can be switched off) ----------
+let ROD_ON = true;
+YANK.ymix = 1; FPOP.ymix = 1.25;
+const _fishPath5 = fishPath; fishPath = b => { const { x, y } = b, wy = y + 2; if (b.fish === 'ymix') return { t0: 0, dur: .8, sx: x, sy: wy - 8, row: 0, q: [x - 20, wy - 240], spin: 4 * Math.PI }; return _fishPath5(b); }; // yanked up and back toward the rod, then over to its row
+function miniRod(bx, by, tx, ty, bend, a) { const mx = (bx + tx) / 2, my = (by + ty) / 2, dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy) || 1, cx = mx + dy / L * bend, cy = my - dx / L * bend; ctx.save(); ctx.globalAlpha *= a; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#7a5a34'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke(); // the rod
+  ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(lerp(bx, cx, .35), lerp(by, cy, .35)); ctx.stroke(); // the grip
+  ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.arc(lerp(bx, cx, .3) + 2.5, lerp(by, cy, .3), 2.2, 0, 7); ctx.fill(); ctx.restore(); } // the reel
+const _drawF5 = DRAW.F; DRAW.F = function (b, lt) { if (b.fish !== 'ymix') return _drawF5(b, lt);
+  const { x, y, seed } = b, P0 = FPOP.ymix, t = lt - P0, wy = y + 2;
+  const grow = eBack(clamp(lt / .2)), sinkOut = t > .45 ? clamp((t - .45) / .3) : 0, ra = 1 - sinkOut, bx = x - 40, by = wy + 4 + 6 * sinkOut; // the rod rises out of the water, sinks back after
+  let tx = x - 28, ty = wy - 40, bend = 3, fx = x, fy = wy + 4, sw = 0;
+  if (lt < .25) { const u = lt / .25; fy = wy + 6 * eIn(u); tx += 6 * u; ty += 6 * u; bend = 3 + 5 * u; ctx.fillStyle = `rgba(232,228,218,${1 - u})`; ctx.beginPath(); ctx.arc(x, wy - 1 + 6 * eIn(u), 3.2, 0, 7); ctx.fill(); ripple(x, wy, lt, .25, 16, .7, 1.2); } // the bobber dragged under; the rod dips
+  else if (lt < .95) { const tt = lt - .25, rise = 8 * eOut(clamp(tt / .15)); sw = Math.sin(tt * 26); fy = wy + 4 - rise; const pull = .6 + .4 * Math.abs(sw); tx += 4 + 6 * pull + 2 * sw; ty += 4 + 8 * pull; bend = 6 + 8 * pull; // each thrash tugs the rod tip down
+    ctx.fillStyle = 'rgba(230,245,255,.35)'; ctx.beginPath(); ctx.ellipse(x, wy, 18 + 4 * Math.abs(sw), 4, 0, 0, 7); ctx.fill();
+    for (let i = 0; i < 9; i++) { const s0 = .25 + i * .075, td = lt - s0; if (td < 0 || td > .3) continue; const dir = i % 2 ? 1 : -1; for (let j = 0; j < 3; j++) { const vx = dir * R(seed + i * 3 + j, 50, 110), vy = R(seed + i * 3 + j + 1, 70, 140); ctx.fillStyle = `rgba(215,238,255,${1 - td / .3})`; ctx.beginPath(); ctx.arc(x + dir * 8 + vx * td, wy - 4 - (vy * td - 500 * td * td), 1.5, 0, 7); ctx.fill(); } }
+    ripple(x, wy, (lt % .2), .2, 22, .5, 1); }
+  else if (lt < P0) { const u = eOut((lt - .95) / (P0 - .95)), q = Math.sin(lt * 90) * .8; fy = wy + 4 + 5 * u; tx += 14 + 4 * u + q; ty += 14 + 4 * u; bend = 14 + 6 * u; ctx.fillStyle = 'rgba(200,230,255,.25)'; ctx.beginPath(); ctx.ellipse(x, wy, 12, 3, 0, 0, 7); ctx.fill(); } // pulled down, the rod bent deep and trembling: the held beat
+  else { const s = Math.exp(-6 * t) * Math.cos(t * 26); tx = x - 28 - 10 * s; ty = wy - 40 - 8 * s; bend = 3 - 10 * s; // the rod springs back past straight and settles
+    ripple(x, wy, t, .6, 44); ripple(x, wy, t - .1, .6, 28, .5); drops(x, wy - 6, t, seed, 16, 1.2); for (let i = 0; i < 12; i++) { const tt = t - i * .012; if (tt < 0 || tt > .45) continue; ctx.fillStyle = `rgba(210,238,255,${1 - tt / .45})`; ctx.beginPath(); ctx.arc(x - 30 * tt + R(seed + i, -4, 4), wy - 6 - 140 * tt + 320 * tt * tt, 1.6, 0, 7); ctx.fill(); } } // torn free: a splash and a streak
+  if (lt < P0 && lt >= .25) halfFish(x, wy, fy, 20, lt < .95 ? sw * .6 : .15 * Math.sin(lt * 80));
+  if (ROD_ON && ra > 0) { tx -= 0; ty += 6 * sinkOut; const sc = grow; const TX = bx + (tx - bx) * sc, TY = by + (ty - by) * sc;
+    if (lt < P0) fishLine(TX, TY, x, lt < .25 ? fy - 4 : fy - 2, lt < .25 ? 4 : 0, lt > .95 ? Math.sin(lt * 140) * 1 : 0, .7 * ra); // the line to the fish, taut
+    else if (t < .12) { const [px, py] = flightPos(fishPath(b), t); fishLine(TX, TY, px, py, 0, 0, .7); } // still hooked as it is yanked out
+    else if (t < .45) { const u = (t - .12) / .33; fishLine(TX, TY, TX + 3, TY + 22 * eOut(u), 4, 0, .6 * (1 - u)); if (t < .2) { const [px, py] = flightPos(fishPath(b), .12); ctx.fillStyle = `rgba(255,250,225,${1 - (t - .12) / .08})`; star4(px, py, 7, .3); } } // the hook comes free with a glint; the line drops slack
+    miniRod(bx, by, TX, TY, bend * sc, ra); }
+  _drawF(b, lt); };
+const _cam6 = camShake; camShake = function () { const [cx, cy] = _cam6(); let a = 0; for (const b of bursts) { if (b.opt !== 'F' || b.fish !== 'ymix') continue; const lt = T - b.t0; if (lt > .95 && lt < FPOP.ymix) a += .5; } return a ? [cx + Math.sin(T * 83) * a, cy + Math.cos(T * 71) * a * .6] : [cx, cy]; }; // the yank kick comes from round 339's shake
+FSND.ymix = function () { noise(0, .06, .012, 600, 1, 'lowpass', true); for (let i = 0; i < 9; i++) noise(.25 + i * .075, .08, .008 + .002 * (i % 2), 1000 + 150 * (i % 3), .8, 'lowpass', true); const P0 = FPOP.ymix; if (ROD_ON) noise(P0, .12, .014, 900, .9, 'bandpass'); noise(P0, .02, .035, 900, 1.2, 'bandpass', true); tone(90, P0, .02, .2, 'sine'); noise(P0, .35, .028, 1300, .7, 'lowpass'); }; // a gulp, slapping splashes, a held beat, (the rod's swish) the tear and a splash
+FDESC.ymix = '<b>Thrash + little rod</b> (round 340): a little rod rises out of the water beside the bobber; the bobber is dragged under and the fish thrashes half out of the water, flinging water left and right, and every thrash tugs the rod tip down; the fish is pulled back under and held with the rod bent deep and trembling; then the rod springs back and yanks it out in a splash, still hooked for a moment; the hook comes free with a glint, the fish spins to its row and the rod sinks back. Switch the rod off (Little rod) if it echoes the Fishing skill-up too much: then it is Thrash and tear with the same timing.';
+// ---------- round 341: the rare fish built on the locked catch (Thrash + little rod), at the herb rare's level: three rising stages (shake 1, 2, 3.2), a still beat, the payoff at 1.75 s with a kick and shockwaves ----------
+const FR2 = { rbend: 1, rrun: 1, rwalk: 1, runder: 1 };
+Object.assign(FRARE, FR2); Object.assign(FPOP, { rbend: 1.75, rrun: 1.75, rwalk: 1.75, runder: 1.75 });
+const _fishPath6 = fishPath; fishPath = b => { const { x, y } = b, wy = y + 2;
+  if (b.fish === 'rbend') return { t0: 0, dur: 1.0, sx: x, sy: wy - 8, row: 2, q: [x - 40, wy - 340], spin: 5 * Math.PI, rare: true }; // whipped high back over the rod
+  if (b.fish === 'rrun') return { t0: 0, dur: 1.0, sx: x + 20, sy: wy - 8, row: 2, q: [x - 10, wy - 330], spin: 4 * Math.PI, rare: true }; // torn out where the run stopped
+  if (b.fish === 'rwalk') return { t0: 0, dur: 1.0, sx: x + 40, sy: wy - 16, row: 2, q: [x + 10, wy - 330], spin: 4 * Math.PI, rare: true }; // yanked off its tail into the air
+  if (b.fish === 'runder') return { t0: .1, dur: 1.0, sx: x - 6, sy: wy - 80, row: 2, q: [x + 10, wy - 360], spin: 4 * Math.PI, rare: true }; // launched off the top of the column
+  return _fishPath6(b); };
+function rodPose(x, wy, p) { return [x - 28 + 24 * p, wy - 40 + 36 * p, 3 + 34 * p]; } // p: how hard the rod is pulled (0 upright, .5 the catch's deep bend, 1 bent double, tip at the water)
+function rareRod(b, lt, p, fx, fy, quiv, lineOn = true) { if (!ROD_ON) return; const { x, y } = b, wy = y + 2, P0 = FPOP[b.fish], t = lt - P0, sink = t > .7 ? clamp((t - .7) / .3) : 0; if (sink >= 1) return;
+  const grow = eBack(clamp(lt / .2)), bx = x - 40, by = wy + 4 + 6 * sink; let [tx, ty, bend] = rodPose(x, wy, p); ty += 6 * sink; const TX = bx + (tx - bx) * grow, TY = by + (ty - by) * grow;
+  if (lineOn) fishLine(TX, TY, fx, fy, 0, quiv, .7 * (1 - sink)); miniRod(bx, by, TX, TY, bend * grow, 1 - sink); return [TX, TY]; }
+function thrashAt(px, wy, lt, s0, dur, amp, seed, fy) { const tt = lt - s0, sw = Math.sin(tt * 26); ctx.fillStyle = `rgba(230,245,255,${.3 + .1 * amp})`; ctx.beginPath(); ctx.ellipse(px, wy, (16 + 5 * Math.abs(sw)) * (.8 + .25 * amp), 4 + amp, 0, 0, 7); ctx.fill(); // white water, bigger each stage
+  halfFish(px, wy, fy, 20, sw * .6); const n = 3 + 2 * amp; for (let i = 0; i < Math.round(dur / .075); i++) { const td = lt - (s0 + i * .075); if (td < 0 || td > .3) continue; const dir = i % 2 ? 1 : -1; for (let j = 0; j < n; j++) { const vx = dir * R(seed + i * 7 + j, 50, 90 + 30 * amp), vy = R(seed + i * 7 + j + 1, 70, 110 + 40 * amp); ctx.fillStyle = `rgba(215,238,255,${1 - td / .3})`; ctx.beginPath(); ctx.arc(px + dir * 8 + vx * td, wy - 4 - (vy * td - 500 * td * td), 1.5, 0, 7); ctx.fill(); } }
+  ripple(px, wy, (lt % .2), .2, 20 + 6 * amp, .5, 1); return sw; }
+function bobUnder(x, wy, lt) { const u = clamp(lt / .2); ctx.fillStyle = `rgba(232,228,218,${1 - u})`; ctx.beginPath(); ctx.arc(x, wy - 1 + 6 * eIn(u), 3.2, 0, 7); ctx.fill(); ripple(x, wy, lt, .25, 16, .7, 1.2); }
+const STG = [[.25, .4], [.65, .4], [1.05, .4]]; // three stages, then the still beat 1.45-1.75
+const _drawF6 = DRAW.F; DRAW.F = function (b, lt) { const k = b.fish; if (!FR2[k]) return _drawF6(b, lt);
+  const { x, y, seed } = b, P0 = FPOP[k], t = lt - P0, wy = y + 2, stage = lt < .25 ? -1 : lt < 1.45 ? Math.min(2, Math.floor((lt - .25) / .4)) : 3, spring = t >= 0 ? Math.max(-.5, Math.exp(-5 * t) * Math.cos(t * 24)) : 0;
+  if (k === 'rbend') { // every thrash bends the rod further, until it is bent double; held, shaking; it whips back and launches the fish high
+    if (lt < .25) { bobUnder(x, wy, lt); rareRod(b, lt, .3 * eOut(lt / .25), x, wy + 2, 0); }
+    else if (lt < 1.45) { const fy = wy + 4 - 8 * eOut(clamp((lt - STG[stage][0]) / .12)), sw = thrashAt(x, wy, lt, STG[stage][0], .4, stage, seed + stage * 50, fy); rareRod(b, lt, .35 + .2 * stage + .15 * Math.abs(sw), x, fy - 2, 0); }
+    else if (lt < P0) { const q = Math.sin(lt * 90); ctx.fillStyle = 'rgba(200,230,255,.25)'; ctx.beginPath(); ctx.ellipse(x, wy, 12, 3, 0, 0, 7); ctx.fill(); halfFish(x, wy, wy + 10, 20, .1 * q); rareRod(b, lt, 1 + .02 * q, x, wy + 4, q * 1.2); } // bent double, trembling: the still beat
+    else { rareRod(b, lt, spring, ...flightPos(fishPath(b), Math.min(t, .1)).slice(0, 2), 0, t < .1); bigSplash(x, wy, t, seed, 1.4); shockRings(x, wy, t); if (t < .15) { ctx.fillStyle = `rgba(240,250,255,${1 - t / .15})`; star4(x, wy - 10, 26, .3); } } } // the whip: a flash, a big splash, shockwaves; the rod quivers and settles
+  if (k === 'rrun') { // the fish runs off dragging a wake, the rod leaning after it; it fights its way back; still; torn out where it stopped
+    if (lt < .2) { bobUnder(x, wy, lt); rareRod(b, lt, .3 * eOut(lt / .2), x, wy + 2, 0); }
+    else if (lt < 1.0) { const u = eIO((lt - .2) / .8), px = x + 70 * u; for (let i = 1; i < 6; i++) { const back = 7 * i; ctx.strokeStyle = `rgba(200,232,255,${.5 * (1 - i / 6)})`; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(px - back, wy - 3 - i * 2); ctx.lineTo(px - back - 6, wy - 5 - i * 3); ctx.moveTo(px - back, wy + 3 + i * 2); ctx.lineTo(px - back - 6, wy + 5 + i * 3); ctx.stroke(); } // a V wake behind it
+      ctx.save(); ctx.translate(px, wy + 3); ctx.scale(1.4, .5); ctx.globalAlpha = .5; fishShape('rgba(4,10,18,.9)', 'rgba(4,10,18,.9)'); ctx.restore(); ctx.fillStyle = 'rgba(30,40,50,.9)'; ctx.beginPath(); ctx.moveTo(px - 2, wy); ctx.lineTo(px + 2, wy - 7); ctx.lineTo(px + 5, wy); ctx.fill(); // its shadow and a fin cutting the water
+      rareRod(b, lt, .4 + .3 * u, px, wy, 0); }
+    else if (lt < 1.45) { const u = (lt - 1.0) / .45, px = x + 70 - 50 * eOut(u), sw = thrashAt(px, wy, lt, 1.0, .45, 2, seed + 90, wy - 4); rareRod(b, lt, .75 + .15 * Math.abs(sw), px, wy - 6, 0); } // dragged back, thrashing hard
+    else if (lt < P0) { const q = Math.sin(lt * 90); ctx.fillStyle = 'rgba(200,230,255,.25)'; ctx.beginPath(); ctx.ellipse(x + 20, wy, 12, 3, 0, 0, 7); ctx.fill(); rareRod(b, lt, .9, x + 20, wy + 4, q * 1.2); } // still, the line quivering
+    else { rareRod(b, lt, spring, ...flightPos(fishPath(b), Math.min(t, .1)).slice(0, 2), 0, t < .1); bigSplash(x + 20, wy, t, seed, 1.4); shockRings(x + 20, wy, t); if (t < .15) { ctx.fillStyle = `rgba(240,250,255,${1 - t / .15})`; star4(x + 20, wy - 10, 26, .3); } } }
+  if (k === 'rwalk') { // two thrashes, bigger each time; then it rises out and walks on its tail across the water; it freezes upright; yanked into the air
+    if (lt < .25) { bobUnder(x, wy, lt); rareRod(b, lt, .3 * eOut(lt / .25), x, wy + 2, 0); }
+    else if (lt < 1.05) { const st = Math.min(1, stage), fy = wy + 4 - 8 * eOut(clamp((lt - STG[st][0]) / .12)), sw = thrashAt(x, wy, lt, STG[st][0], .4, st + 1, seed + st * 50, fy); rareRod(b, lt, .35 + .2 * st + .15 * Math.abs(sw), x, fy - 2, 0); }
+    else { const u = clamp((lt - 1.05) / .4), frozen = lt >= 1.45 && lt < P0, px = x + 40 * eOut(u), h = 14 * eOut(clamp(u * 2)), wob = frozen ? .03 * Math.sin(lt * 90) : .35 * Math.sin(lt * 34);
+      if (lt < P0) { fishIcon(px, wy - h, 22, 1, -Math.PI / 2 + wob, 1, 1, 'fsmall'); // upright on its tail
+        if (!frozen) { ctx.fillStyle = 'rgba(230,245,255,.4)'; ctx.beginPath(); ctx.ellipse(px, wy, 10, 3, 0, 0, 7); ctx.fill(); for (let i = 0; i < 8; i++) { const ph = (lt * 4 + rnd(seed + i)) % 1; ctx.fillStyle = `rgba(215,238,255,${1 - ph})`; ctx.beginPath(); ctx.arc(px - 6 - 22 * ph + R(seed + i, -3, 3), wy - 3 - 14 * ph + 20 * ph * ph, 1.4, 0, 7); ctx.fill(); } ripple(px - 10, wy, (lt % .15), .15, 12, .5, 1); } // spray off its tail, a trail of rings
+        else ripple(px, wy, (lt - 1.45) % .3, .3, 10, .4, 1);
+        rareRod(b, lt, frozen ? .8 : .55, px, wy - h - 8, frozen ? Math.sin(lt * 120) : 0); }
+      else { rareRod(b, lt, spring, ...flightPos(fishPath(b), Math.min(t, .1)).slice(0, 2), 0, t < .1); ripple(x + 40, wy, t, .8, 60, .8, 2); drops(x + 40, wy - 4, t, seed, 14, 1.2); shockRings(x + 40, wy, t); if (t < .15) { ctx.fillStyle = `rgba(240,250,255,${1 - t / .15})`; star4(x + 40, wy - 18, 26, .3); } } } }
+  if (k === 'runder') { // a thrash; the fish drags the rod tip right under (bubbles); still and silent; the rod and the fish burst out in a column
+    if (lt < .25) { bobUnder(x, wy, lt); rareRod(b, lt, .3 * eOut(lt / .25), x, wy + 2, 0); }
+    else if (lt < 1.0) { const fy = wy + 4 - 8 * eOut(clamp((lt - .25) / .12)), sw = thrashAt(x, wy, lt, .25, .75, 1 + (lt > .6 ? 1 : 0), seed, fy); rareRod(b, lt, .45 + .3 * (lt - .25) / .75 + .1 * Math.abs(sw), x, fy - 2, 0); }
+    else if (lt < P0) { const u = eIn(clamp((lt - 1.0) / .4)), held = lt >= 1.4, p = .75 + .55 * u + (held ? .01 * Math.sin(lt * 90) : 0), [tx, ty] = rodPose(x, wy, p), bx = ROD_ON ? tx : x;
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 80, wy - 120, 160, 121); ctx.clip(); rareRod(b, lt, p, x, wy + 10, 0, false); ctx.restore(); ctx.save(); ctx.globalAlpha = .25; ctx.beginPath(); ctx.rect(x - 80, wy + 1, 160, 40); ctx.clip(); rareRod(b, lt, p, x, wy + 10, 0, false); ctx.restore(); // the tip under the water: only a faint shape below the surface
+      if (!held) for (let i = 0; i < 8; i++) { const ph = (lt * 2.5 + rnd(seed + i)) % 1; ctx.strokeStyle = `rgba(210,235,255,${.8 * (1 - ph)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(bx + R(seed + i, -6, 6), wy - 1 - 10 * ph, 1 + 1.5 * rnd(i), 0, 7); ctx.stroke(); } // bubbles while it is dragged down
+      ripple(bx, wy, (lt - 1.0) % .4, .4, 14, held ? .2 : .5, 1); }
+    else { const colH = 95 * Math.sin(Math.PI * clamp(t / .7)), cx0 = x - 6, g = ctx.createLinearGradient(0, wy - colH, 0, wy); g.addColorStop(0, 'rgba(235,248,255,.95)'); g.addColorStop(1, 'rgba(150,200,240,.5)'); // one clean column
+      if (colH > 1) { ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx0 - 16, wy); ctx.quadraticCurveTo(cx0 - 11, wy - colH * .6, cx0 - 5, wy - colH); ctx.quadraticCurveTo(cx0, wy - colH - 8, cx0 + 5, wy - colH); ctx.quadraticCurveTo(cx0 + 11, wy - colH * .6, cx0 + 16, wy); ctx.closePath(); ctx.fill(); }
+      rareRod(b, lt, spring * 1.2, ...flightPos(fishPath(b), Math.max(fishPath(b).t0, Math.min(t, .2))).slice(0, 2), 0, t < .2); shockRings(x, wy, t); drops(x, wy - 6, t, seed, 14, 1.2); if (t < .15) { ctx.fillStyle = `rgba(240,250,255,${1 - t / .15})`; star4(cx0, wy - 20, 26, .3); } } }
+  _drawF3(b, lt); }; // round 336's rare flight: the trail, the spin, the rare row's ring
+const _cam7 = camShake; camShake = function () { const [cx, cy] = _cam7(); let a = 0; for (const b of bursts) { if (b.opt !== 'F' || !FR2[b.fish]) continue; const lt = T - b.t0;
+    if (lt > .25 && lt < .65) a += 1; else if (lt >= .65 && lt < 1.05) a += 2; else if (lt >= 1.05 && lt < 1.45) a += 3.2; else if (lt >= 1.45 && lt < FPOP[b.fish]) a += b.fish === 'rbend' ? .8 : 0; } // three rising stages like the herb rare; the payoff kick comes from round 336's shake
+  return a ? [cx + Math.sin(T * 83) * a, cy + Math.cos(T * 71) * a * .6] : [cx, cy]; };
+function fishImpact(P0) { noise(P0, .02, .045, 900, 1.2, 'bandpass', true); noise(P0, .16, .05, 260, .8, 'lowpass', true); tone(85, P0, .03, .3, 'sine'); noise(P0, .55, .03, 1400, .6, 'lowpass'); if (ROD_ON) noise(P0 - .02, .12, .016, 900, .9, 'bandpass'); } // the tear: a crack, a weighty body, a long splash (and the rod's swish)
+function slaps(s0, dur, v) { for (let i = 0; i < Math.round(dur / .075); i++) noise(s0 + i * .075, .08, v * (1 + .2 * (i % 2)), 1000 + 150 * (i % 3), .8, 'lowpass', true); }
+Object.assign(FSND, {
+  rbend() { noise(0, .06, .012, 600, 1, 'lowpass', true); STG.forEach(([s, d], i) => { slaps(s, d, .007 + .003 * i); if (ROD_ON) noise(s, .3, .004 + .003 * i, 260, .8, 'lowpass'); }); fishImpact(FPOP.rbend); }, // a gulp, three rounds of slaps, louder, a low strain under each; silence; the whip and the tear
+  rrun() { noise(0, .06, .012, 600, 1, 'lowpass', true); noise(.2, .8, .008, 700, .6, 'lowpass'); slaps(1.0, .45, .011); fishImpact(FPOP.rrun); }, // a gulp, the wake hissing away (soft, low), hard slaps on the way back; silence; the tear
+  rwalk() { noise(0, .06, .012, 600, 1, 'lowpass', true); slaps(.25, .4, .008); slaps(.65, .4, .011); noise(1.05, .4, .012, 900, .7, 'lowpass'); for (let i = 0; i < 6; i++) noise(1.05 + i * .065, .03, .006, 1100, 1, 'lowpass', true); fishImpact(FPOP.rwalk); }, // two rounds of slaps; the tail skitter (a soft patter); frozen silence; the yank
+  runder() { noise(0, .06, .012, 600, 1, 'lowpass', true); slaps(.25, .75, .009); for (let i = 0; i < 8; i++) tone(260 + 30 * (i % 3), 1.0 + i * .05, .006, .05, 'sine', 380 + 30 * (i % 3)); noise(1.0, .4, .008, 300, .7, 'lowpass'); fishImpact(FPOP.runder); } }); // slaps, bloops as it goes under, silence, the column and the tear
+Object.assign(FDESC, {
+  rbend: '<b>Bent double</b> (round 341): three rounds of thrashing, each bigger (more water, the view shaking harder: the herb rare’s three steps), and each bends the little rod further; the fish is pulled under and held, the rod bent double and trembling; it springs back in a huge whip: a flash, a big splash, shockwaves, the fish launched high; the rod quivers, settles, sinks.',
+  rrun: '<b>The run</b> (round 341): the fish takes off under the water, a fin and a V wake cutting away, the rod leaning after it; it is dragged back thrashing hard; it stops, still, the line quivering; then it is torn out where it stopped: a flash, a big splash, shockwaves.',
+  rwalk: '<b>Tail walk</b> (round 341): two rounds of thrashing, bigger each time; then the fish rises out and walks on its tail across the water, spray flying off its tail; it freezes upright for a beat; then it is yanked off the water into the air with shockwaves.',
+  runder: '<b>Pulled under</b> (round 341): a long thrash bends the rod deeper and deeper until the fish drags its tip right under the water, bubbles rising; it goes still and silent; then the rod and the fish burst out together in a column of water and the fish is launched with shockwaves. With the rod off: the same, the fish going down alone.' });
+// ---------- round 342: Bent double + Pulled under: two thrashes bend the rod further, the third drags its tip under; still under the water; the rod and fish burst out in the column ----------
+FR2.rbu = 1; FRARE.rbu = 1; FPOP.rbu = 1.75;
+const _fishPath7 = fishPath; fishPath = b => _fishPath7(b.fish === 'rbu' ? Object.assign({}, b, { fish: 'runder' }) : b);
+const _drawF7 = DRAW.F; DRAW.F = function (b, lt) { if (b.fish !== 'rbu') return _drawF7(b, lt);
+  _drawF7(Object.assign({}, b, { fish: lt < 1.05 ? 'rbend' : 'runder' }), lt); }; // the build of Bent double (stages 1-2), then Pulled under (dragged down, still, the column)
+FSND.rbu = function () { noise(0, .06, .012, 600, 1, 'lowpass', true); STG.slice(0, 2).forEach(([s, d], i) => { slaps(s, d, .007 + .003 * i); if (ROD_ON) noise(s, .3, .004 + .003 * i, 260, .8, 'lowpass'); }); for (let i = 0; i < 8; i++) tone(260 + 30 * (i % 3), 1.05 + i * .05, .006, .05, 'sine', 380 + 30 * (i % 3)); noise(1.05, .4, .008, 300, .7, 'lowpass'); fishImpact(FPOP.rbu); }; // slaps and a low strain, bloops as it goes under, silence, the burst
+FDESC.rbu = '<b>Bent double + Pulled under</b> (round 342): two rounds of thrashing, each bending the little rod further (the view shaking harder); on the third the fish drags the rod tip right under the water, bubbles rising; still and silent under the water; then the rod and the fish burst out together in a water column with a flash and shockwaves, the rod whipping back. With the rod off: the fish thrashes, goes down alone, and bursts out in the column.';
+// ---------- round 343: Fishing sound. A = the drafts; B = water foley + marimba (led): fewer, softer events for hours of fishing ----------
+let FSET = 'B';
+const FA = { ymix: FSND.ymix, rbu: FSND.rbu }, FA_G = {}, FB_G = {};
+const FB = {
+  ymix() { noise(0, .07, .012, 500, 1, 'lowpass', true); // a soft plop as the bobber goes under
+    [[.35, 800, .009], [.6, 900, .010], [.85, 1000, .011]].forEach(([s, f, v]) => noise(s, .07, v, f, .8, 'lowpass', true)); // three gentle slaps, one per thrash, a step brighter each
+    const P0 = FPOP.ymix; noise(P0, .015, .02, 1100, 1.2, 'bandpass', true); noise(P0, .12, .03, 350, .8, 'lowpass', true); noise(P0 + .02, .25, .014, 1500, .7, 'lowpass'); }, // the held beat is silent; the tear: a wet snap, a round body, a short splash
+  rbu() { noise(0, .07, .012, 500, 1, 'lowpass', true);
+    [[.3, 800, .009], [.45, 850, .010], [.7, 900, .012], [.85, 950, .013]].forEach(([s, f, v]) => noise(s, .08, v, f, .8, 'lowpass', true)); // two thrash rounds, two slaps each, louder
+    [0, .1, .2].forEach((d, i) => tone(300 + 40 * i, 1.08 + d, .007, .06, 'sine', 400 + 40 * i)); noise(1.05, .35, .006, 300, .7, 'lowpass'); // dragged under: three bloops and a low wash
+    const P0 = FPOP.rbu; noise(P0, .02, .035, 900, 1.2, 'bandpass', true); noise(P0, .2, .045, 260, .8, 'lowpass', true); tone(110, P0, .018, .25, 'sine'); noise(P0 + .02, .5, .024, 1300, .6, 'lowpass'); // silence, then the burst: a snap, a weighty body, a held low note, a long splash
+    for (let i = 0; i < 6; i++) noise(P0 + .35 + i * .06, .02, .005, 1500, 1.5, 'lowpass', true); } }; // droplets raining back
+for (const k of ['ymix', 'rbu']) FSND[k] = function () { const v = VM; VM = (FSET === 'B' ? FB_G[k] : FA_G[k]) || v || 1; (FSET === 'B' ? FB : FA)[k](); VM = v; };
+async function levelFishSets() { try { const ref = await rmsOf(() => SND.A(), 1.2); for (const k of ['ymix', 'rbu']) { const m = k === 'rbu' ? 1.25 : 1, ra = await rmsOf(() => FA[k](), 2.6), rb = await rmsOf(() => FB[k](), 2.6); FA_G[k] = ra ? ref * m / ra : 1; FB_G[k] = rb ? ref * m / rb : 1; } } catch (e) { console.warn('level fish sets', e); } }
+setTimeout(levelFishSets, 3500); // after the page's own leveling pass
+const FSDESC = { A: '<b>A. The drafts</b>: every thrash a slap (nine in the catch), a swish of the rod, a crack with a low sine under it, a long splash.', B: '<b>B. Water foley + marimba</b> (round 343, led): built for hours of fishing like the herb and ore sounds: the catch is a soft plop, three gentle slaps a step brighter each, a silent held beat, then the tear: a wet snap, a round body and a short splash, and the marimba landing. The rare: louder slaps in two rounds, three bloops and a low wash as it goes under, silence, the burst (a snap, a weighty body, a held low note, a long splash), droplets raining, the rare marimba run. No rising pitch, no drum.' };
+// ---------- round 344: C. Pop + marimba (the herb and ore recipe: a marimba note on every thrash, a pitched water POP on the tear, the splashes quiet underneath) ----------
+const FC_G = {};
+let TUGS = 'bloop'; // round 345: the tugs without marimba
+function tugSnd(s, i, v) { if (TUGS === 'slap') { noise(s, .07, .012 * v, 650 + 60 * (i % 3), .8, 'lowpass', true); noise(s, .12, .008 * v, 250, .8, 'lowpass', true); } // a wet slap over a soft low body, a step brighter each
+  else { tone(280 + 30 * (i % 3), s, .008 * v, .06, 'sine', 400 + 40 * (i % 3)); noise(s, .06, .004 * v, 800, .8, 'lowpass', true); } } // a bubbly bloop
+function waterPop(t, v = 1, f = 300) { tone(f, t, .035 * v, .14, 'sine', f * 1.85); noise(t, .02, .03 * v, 900, 1.4, 'bandpass', true); noise(t, .09, .035 * v, 400, .8, 'lowpass', true); } // round and pitched like the herb's POP, wet on top
+const FC = {
+  ymix() { noise(0, .07, .008, 500, 1, 'lowpass', true); // a soft plop as the bobber goes under
+    [.35, .6, .85].forEach((s, i) => tugSnd(s, i, 1)); // a marimba note on each thrash, up the scale, a quiet slap under it
+    const P0 = FPOP.ymix; waterPop(P0); noise(P0 + .02, .25, .01, 1400, .7, 'lowpass'); }, // the held beat is silent; the tear: the water POP, a short splash; then the marimba landing
+  rbu() { noise(0, .07, .008, 500, 1, 'lowpass', true);
+    [[.3, 0], [.45, 2], [.7, 4], [.85, 5]].forEach(([s, n], i) => tugSnd(s, i, 1 + .15 * i)); // two rounds of thrashing: four notes climbing the scale
+    [0, .1, .2].forEach((d, i) => tone(300 + 40 * i, 1.08 + d, .006, .06, 'sine', 400 + 40 * i)); // three bloops as it goes under
+    const P0 = FPOP.rbu; waterPop(P0, 1.4, 240); noise(P0, .2, .035, 260, .8, 'lowpass', true); [0, 4, 7].forEach(s => mar(P0 + .03, 392 * semi(s), .011)); noise(P0 + .02, .45, .016, 1300, .6, 'lowpass'); // silence, then the burst: a big POP, a weighty body, a marimba chord, a splash
+    for (let i = 0; i < 5; i++) mar(P0 + .35 + i * .07, 1046 * semi([7, 4, 0, 4, 7][i]), .003); } }; // droplets falling back as tiny high marimba ticks
+for (const k of ['ymix', 'rbu']) FSND[k] = function () { const v = VM, S = { A: [FA, FA_G], B: [FB, FB_G], C: [FC, FC_G] }[FSET]; VM = S[1][k] || v || 1; S[0][k](); VM = v; };
+async function levelFishC() { try { const ref = await rmsOf(() => SND.A(), 1.2); for (const k of ['ymix', 'rbu']) { const r = await rmsOf(() => FC[k](), 2.6); FC_G[k] = r ? ref * (k === 'rbu' ? 1.25 : 1) / r : 1; } } catch (e) { console.warn('level fish C', e); } }
+setTimeout(levelFishC, 5500); // after the A and B leveling
+FSET = 'C';
+FSDESC.C = '<b>C. Pop + marimba</b> (rounds 344-345): the herb and ore recipe. The catch: a soft plop, a warm water slap on each thrash, a step brighter each (or a bloop: Tugs), a silent held beat, then a round pitched water POP and a short splash, and the marimba landing. The rare: four slaps, louder through the two thrash rounds, three bloops as it goes under, silence, a big POP with a weighty body and a marimba chord, a splash, droplets falling back as tiny marimba ticks, the rare marimba run.';
 function camShake() { let a = 0; for (const b of bursts) { const lt = T - b.t0, k = b.rare; if (lt < 0 || !(k === 'heave' || k === 'mix' || k === 'mixnr')) continue; const PT = RP[k];
     if (k === 'heave') { if (lt > .25 && lt < 1.3) a += 2.5 * clamp((lt - .25) / 1.0); }
     else { if (lt > .3 && lt < .66) a += 1; else if (lt >= .66 && lt < 1.0) a += 2; else if (lt >= 1.0 && lt < 1.45) a += 3.2; } // the ground rumbles harder with each yank, still in the held beat
@@ -1049,15 +1464,16 @@ function camShake() { let a = 0; for (const b of bursts) { const lt = T - b.t0, 
 function draw() { const [cx, cy] = camShake(); ctx.setTransform(DPR, 0, 0, DPR, cx * DPR, cy * DPR); drawWorld();
   const [hx, hy] = home(); ctx.save(); ctx.translate(hx, hy); ctx.scale(Z, Z); ctx.translate(-hx, -hy);
   for (let i = 0; i < 5; i++) { const o = RUN[i], bx = hx + o[0], by = hy + o[1], b = bursts.find(q => q.x === bx && q.y === by && T >= q.t0 - .001); if (i && !bursts.some(q => q.i === i)) continue;
-    const a = b ? 1 - clamp((T - b.t0 - (b.opt === 'S' ? .38 : 0)) / .15) : 1; if (PROF === 'ore' && SMALL[MINE]) continue; (PROF === 'ore' ? rockNode : bush)(bx, by, a); } // (the small reveals show nothing until you click)
+    const a = b ? 1 - clamp((T - b.t0 - (b.opt === 'S' ? .38 : 0)) / .15) : 1; if (PROF === 'ore' && SMALL[MINE]) continue; (PROF === 'fish' ? bobber : PROF === 'ore' ? rockNode : bush)(bx, by, a); } // (the small reveals show nothing until you click)
   for (const b of bursts) { const lt = T - b.t0; if (lt < 0 || lt > lifeOf(b) || !UNDER[b.opt]) continue; ctx.save(); UNDER[b.opt](b, lt); ctx.restore(); }
   ctx.save(); ctx.translate(-cx / Z, -cy / Z); drawTally(); ctx.restore(); // the window is UI: it doesn't shake
   for (const b of bursts) { const lt = T - b.t0; if (lt < 0 || lt > lifeOf(b)) continue; ctx.save(); DRAW[b.opt](b, lt); ctx.restore(); }
   ctx.restore(); }
 
 function step(dt) { T += dt * SPEED;
-  for (const b of bursts) { const lt = T - b.t0; if (!b.started && lt >= 0) { b.started = true; b.n = gatherN++; if (b.opt === 'M') mineSound(b); else if (b.rare === 'mixnr') { VM = (HSET === 'C' ? GAINS['HRC_' + RBUILD] : GAINS['HR_' + HSET]) || 1; HSND[HSET].R(); VM = 1; } else if (b.rare) { VM = GAINS['R_' + b.rare] || 1; SND.R(b.rare); VM = 1; } else if (b.opt === 'P') { VM = GAINS['HP_' + HSET] || 1; HSND[HSET].P(b.multi, b.calm, b.weight); VM = 1; } else playSnd(b.opt, b.multi, b.calm, b.weight); playNote(b.i); }
+  for (const b of bursts) { const lt = T - b.t0; if (!b.started && lt >= 0) { b.started = true; b.n = gatherN++; if (b.opt === 'F') { VM = GAINS['F_' + b.fish] || 1; FSND[b.fish](); VM = 1; } else if (b.opt === 'M') mineSound(b); else if (b.rare === 'mixnr') { VM = (HSET === 'C' ? GAINS['HRC_' + RBUILD] : GAINS['HR_' + HSET]) || 1; HSND[HSET].R(); VM = 1; } else if (b.rare) { VM = GAINS['R_' + b.rare] || 1; SND.R(b.rare); VM = 1; } else if (b.opt === 'P') { VM = GAINS['HP_' + HSET] || 1; HSND[HSET].P(b.multi, b.calm, b.weight); VM = 1; } else playSnd(b.opt, b.multi, b.calm, b.weight); playNote(b.i); }
     if (b.opt === 'P') { const arr = arrivals(b); while (b.done < arr.length && lt >= arr[b.done].t) { arriveRow(b, arr[b.done].row); VM = GAINS['HP_' + HSET] || 1; HSND[HSET].land(b.done, b.n || 0); if (arr[b.done].rare) HSND[HSET].landRare(); VM = 1; b.done++; } }
+    else if (b.opt === 'F') { const arr = fishArrivals(b); while (b.done < arr.length && lt >= arr[b.done].t) { arriveRow(b, arr[b.done].row); VM = GAINS['F_' + b.fish] || 1; HSC.land(0, b.n || 0); if (FRARE[b.fish]) HSC.landRare(); VM = 1; b.done++; } }
     else if (b.opt === 'M') { const arr = mineArrivals(b); while (b.done < arr.length && lt >= arr[b.done].t) { arriveRow(b, arr[b.done].row); VM = GAINS['M_' + b.mine] || 1; HSC.land(b.done, b.n || 0); VM = 1; b.done++; } }
     else if (!b.arrived && lt >= OPTS[b.opt].arrive) { b.arrived = true; arriveRow(b); } }
   if (bursts.length && bursts.every(b => T - b.t0 > lifeOf(b) + .9)) { bursts.length = 0; lastEnd = T; }
@@ -1079,7 +1495,7 @@ document.querySelectorAll('#rbuilds button').forEach(b => b.onclick = () => { RB
 // the dock: tabs, the Watch buttons, what the side box says
 const BDESC = { groan: '<b>Ground groan</b> (round 323): a deep, slow creak of the earth under strain on each yank, like an old floorboard, deeper and louder each time; no hum, no rising pitch; then the still beat’s silence and the POP.', rising: '<b>Rising rumbles</b> (old): three low swells, each a step higher; you found it "charging".', level: '<b>Level rumble</b>: one steady low ground rumble, the same pitch throughout, only getting louder, cut to silence for the still beat.', stem: '<b>Stem stretch</b>: the stem creaks as it stretches on each yank, tighter each time; the POP\u2019s snap releases it.', marimba: '<b>Marimba tension</b>: one soft low marimba note repeated faster and faster on the same pitch through the yanks, then silence, then the POP.' };
 const ROUND = '<b>Round 323: the rare\u2019s build-up sound.</b> Locked: the ground groan (round 322’s three stay to compare). Click one to hear the rare alone (the yanks, the shake, the still beat and the impact are the same).<br><br>';
-function showSide(tab) { if (tab === 'round') fdesc.innerHTML = MROUND + MSDESC[MSET]; else setOpt(OPT); }
+function showSide(tab) { if (tab === 'round') fdesc.innerHTML = VIEW === 'fish' ? FROUND + FDESC[FISHK] : MROUND + MSDESC[MSET]; else setOpt(OPT); }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); showSide(b.dataset.tab); });
 document.querySelectorAll('[data-watch]').forEach(b => b.onclick = () => { const w = b.dataset.watch; HSET = 'C';
   if (w === 'mine') { NUBD = 'shell'; document.getElementById('nHeat').checked = false; document.getElementById('nCork').checked = true; document.getElementById('nSplit').checked = false; playMine('nub'); return; }
@@ -1091,13 +1507,18 @@ document.querySelectorAll('#rares button').forEach(b => b.onclick = () => { RARE
 document.querySelectorAll('#multis button').forEach(b => b.onclick = () => { MULTI = b.dataset.m; RARE = null; setOpt('P'); play(1, null); });
 document.querySelectorAll('#zooms button').forEach(b => b.onclick = () => { Z = +b.dataset.z; document.querySelectorAll('#zooms button').forEach(q => q.classList.toggle('on', q === b)); });
 document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); });
-setOpt('P'); document.querySelectorAll('[data-mine]').forEach(b => b.onclick = () => playMine(b.dataset.mine)); showSide('round'); setTimeout(function go() { if (!W) { resize(); if (!W) return setTimeout(go, 300); } NUBD = 'shell'; document.getElementById('nCork').checked = true; playMine('nub'); fdesc.innerHTML = MROUND + MSDESC[MSET]; }, 400);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info'); document.getElementById('side').onclick = () => document.body.classList.remove('info'); // phone: the description on demand, tap it to close
+document.getElementById('rodOn').onchange = e => { ROD_ON = e.target.checked; playFish(FISHK); };
+document.querySelectorAll('#fsets button').forEach(b => b.onclick = () => { FSET = b.dataset.fs; document.querySelectorAll('#fsets button').forEach(q => q.classList.toggle('on', q === b)); playFish(FISHK === 'rbu' ? 'rbu' : 'ymix'); fdesc.innerHTML = FROUND + FSDESC[FSET]; });
+document.querySelectorAll('#tugs button').forEach(b => b.onclick = async () => { TUGS = b.dataset.tug; document.querySelectorAll('#tugs button').forEach(q => q.classList.toggle('on', q === b)); FSET = 'C'; document.querySelectorAll('#fsets button').forEach(q => q.classList.toggle('on', q.dataset.fs === 'C')); await levelFishC(); playFish(FISHK === 'rbu' ? 'rbu' : 'ymix'); });
+setOpt('P'); document.querySelectorAll('[data-mine]').forEach(b => b.onclick = () => playMine(b.dataset.mine)); showSide('round'); setTimeout(function go() { if (!W) { resize(); if (!W) return setTimeout(go, 300); } NUBD = 'shell'; document.getElementById('nCork').checked = true; playFish('ymix'); }, 400);
 document.querySelectorAll('[data-nubd]').forEach(b => b.onclick = () => { NUBD = b.dataset.nubd; document.querySelectorAll('[data-nubd]').forEach(q => q.classList.toggle('on', q === b)); playMine('nub'); });
 ['nHeat', 'nCork', 'nSplit'].forEach(id => document.getElementById(id).onchange = () => playMine('nub'));
 document.querySelectorAll('#profs button').forEach(b => b.onclick = () => setView(b.dataset.pv));
 document.querySelectorAll('#msets button').forEach(b => b.onclick = () => { MSET = b.dataset.ms; document.querySelectorAll('#msets button').forEach(q => q.classList.toggle('on', q === b)); fdesc.innerHTML = MROUND + MSDESC[MSET]; });
 document.querySelectorAll('[data-mhear]').forEach(b => b.onclick = () => hearMine(b.dataset.mhear));
-setView('ore');
+document.querySelectorAll('[data-fish]').forEach(b => b.onclick = () => playFish(b.dataset.fish));
+setView('fish');
 const oresEl = document.getElementById('ores'); Object.keys(ORES).forEach(o => { const bt = document.createElement('button'); bt.textContent = o; bt.classList.toggle('on', o === ORE); bt.onclick = () => { setOre(o); oresEl.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === bt)); playMine(MINE); }; oresEl.appendChild(bt); }); // (wait until the pane is visible)
 document.querySelectorAll('#looks button').forEach(b => b.onclick = () => { LOOK = b.dataset.look; document.querySelectorAll('#looks button').forEach(q => q.classList.toggle('on', q === b)); playMine(MINE); fdesc.innerHTML += '<br><br>' + LDESC[LOOK]; });
 </script>
