@@ -44,6 +44,13 @@ lives in `docs/skillup.md`; history in git log._
   payoff at 1.75 s), sound **C. Pop + marimba with bloop tugs** (no marimba on the tugs). The phone layout of the
   page: a 40% dock, the description behind "ⓘ About". Next: Skinning (then merging +N, climbing notes and the
   tally). Details: `docs/gathering.md`.
+- **Skinning is DONE (rounds 346-354):** the original knife slash, remastered. Normal: a plain **leather tarp** (the
+  user's reference: two-tone, stitched, no frills) **skids in**, then **Combo cuts**; the leather POPs to its row.
+  Rare: **Omnislash** (dashing cuts that stay as scars, hit-stop per cut, the screen dims, a drop slash). Sound **B.
+  Cuts that bite** (a warm swish + a leather thup, the POP, marimba landings). Next: the entrances revisit (below),
+  then merging +N, climbing notes and the tally.
+- **To revisit after Skinning: entrance animations** for what shows on screen before each gather (herb sprout,
+  ore stone shell, fishing bobber + rod, skinning pelt); none is settled (the user, 2026-11-30).
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
 

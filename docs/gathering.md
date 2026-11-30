@@ -507,3 +507,110 @@ its way to the window; rare: a big shimmering leap with glints. A fishing loot i
   believable prop (the little rod) carried the pull. The rare had to match the herb and ore rares' level, so it uses
   the herb rare's shape. Sound: noise-only foley isn't satisfying; each profession needs its pitched POP or marimba
   hit, but no marimba on repeated small beats like tugs.
+
+## Skinning
+
+### Round 346: the gather (all four pitched, all four picked)
+- The node stand-in is a small hide lying flat where you skinned (sprout-sized); the harvest window gets a Leather
+  section (Light Leather, Light Hide, Ruined Leather Scraps). Each ends with a pitched POP and the marimba landing
+  (Fishing's lesson).
+  - **Peel**: a corner lifts; the hide peels off the ground in one long pull, catches once (a puff), snaps free and
+    rolls up as it flies. Sound: a soft crackling peel with a gap where it catches, the POP.
+  - **Knife zip**: a small skinning knife drops in, glints, makes one fast straight cut; the top half swings over
+    the cut like a page (standing tall mid-swing), lies pale side up, and it folds to a square. Sound: a glint tick,
+    a zip, a flap, the POP.
+  - **Rug snap**: lifted by its top edge, it hangs, stretches tall and snaps like a shaken rug (a crack arc, a dust
+    puff, a small kick); folded in half. Sound: a crack over a body, dust, the POP.
+  - **Roll and tie**: it rolls itself up, the roll growing; a cord wraps it in three straight turns; cinched with a
+    snap; tossed. Sound: a rustle, three cord ticks, the cinch POP.
+- Fix before showing: the zip's flap floated loose above the hide; it now hinges on the cut.
+- Verdict: none; "they don't feel very impactful". The user wants to keep the original's theme (in game now: one
+  knife-glint slash, fur tufts drifting down, the hide flopping) and remaster it.
+
+### Round 347: the original knife slash, remastered (all four pitched, all four picked)
+- The node is a small fur pelt (tufts along its back); the slash is the game's knife glint (a streak with a bright tip
+  running along it, tapering from its tail). Each ends with the leather POPping out and the marimba landing.
+  - **Fur split**: one slash; the cut glows; the fur parts along it; the leather pushes up through the gap,
+    stretched, and POPs out (the herb mound's idea).
+  - **Combo cuts**: three quick slashes with jolts and tuft puffs, the third long and heavy (a bigger kick); the
+    leather pops up (the ore's combo strikes).
+  - **Carve and flick**: a small knife drops in, glints, cuts along the pelt, slides its tip under the edge and
+    flicks the leather up; it spins high and POPs at the top.
+  - **Wind-up slash**: a knife draws back while a glint gathers on its edge; held still and silent; one fast heavy
+    slash with a freeze on contact (the cut flares, a kick); fur bursts; the leather POPs up.
+- Verdict: good starts, no pick yet. The user likes Combo cuts and Wind-up slash (Fur split can go) and wants to leave
+  room for the rare. New concern: where the leather comes from (the icon appearing from nowhere), likely the hardest
+  for Skinning.
+
+## Open: entrance animations (the user, 2026-11-30)
+- None of the professions has a settled entrance for what appears on screen before the gather (the user hadn't
+  thought of it for Fishing or Herbalism; Mining's was discussed but never settled). Revisit all four once Skinning is
+  locked: the herb sprout's quick grow-in (asked for in round 326), the ore's stone shell, the fishing bobber and
+  little rod, the skinning pelt. Small and quick; every object needs a source.
+
+### Round 348 (Skinning): Combo cuts as the normal, the pelt's entrance
+- Settled with the user: **Combo cuts = the normal skin**, **Wind-up slash = the rare's build-up** (grown to the herb
+  rare's level next). Combo cuts made a little lighter (third cut shorter, smaller kick, fewer tufts) to leave room.
+- "Where it comes from" = the user meant the pelt itself appearing on screen: it needs a quick entrance, not a pop or
+  fade. The pelt no longer waits on the ground; it enters when you skin (~0.28 s), four to compare (all picked):
+  **Flop down** (drops, squashes, flops flat, tufts bounce), **Unroll** (a tiny roll unrolls like a rug), **Bristle
+  up** (a shadow spreads, the fur springs up across it), **Skid in** (tossed in, slides to a stop with dust).
+- Verdict: **Skid in, locked**. The user doesn't like the pelt's look (the tufted mound).
+
+### Round 349: the pelt's look (three picked of four pitched; the game's icon was not)
+- **Hide with fur rim**: the leather icon's flared hide shape inside a soft fur rim, so the piece that flies is
+  plainly the same one. **Fur bundle**: a round fluffy ball of fur that tumbles as it skids in. **Rug pelt**: one flat
+  bearskin silhouette (four legs flaring to paws, a head end, a tail, a dark stripe down the back); the first draw read
+  as a beetle, the second as a dog bone, now wider. The old mound stays as "Old pelt" to compare.
+- Verdict: none. The user doesn't like the frills on the leather; they sent two references: a plain leather tarp (the
+  classic hide symbol: two-tone, stitched border, a hole) and sideways rolled leather bundles (a spiral end, straps),
+  maybe one roll per item about to be looted.
+
+### Round 350: the leather from the user's references
+- **Leather tarp**: the classic hide shape (ears at the top, four lobes, a point at the bottom), two-tone with the
+  right half in shade, a dashed stitch border, a small hole; lies flat on the ground. Every leather on the page (the
+  row icons, the leather that pops up) now uses it: no frilly hide anywhere.
+- **Rolled bundles**: rolls lying sideways (a spiral near end, two straps, a light top and a shaded bottom), one per
+  item about to be looted (1, 2 or 3, stacked like a woodpile); the top roll lifts and POPs. Several items still
+  send one icon to the row: the flights for several items come with merging +N.
+- Verdict: the user likes both (the bundles need work) and asked for a recommendation: the tarp (the thing you cut is
+  the icon you get; the cuts read on a flat hide; rolls read as logs at real size; the count belongs to merging +N).
+  **Leather tarp, locked.** The Skinning normal is DONE: **Skid in + Combo cuts on the leather tarp**.
+
+### Round 351: the Skinning rare, Wind-up slash at the herb rare's level
+- The tarp skids in; a knife over it winds up three times, each further back, the glint at its tip bigger, the tarp
+  glowing warmer and the view shaking harder (1, 2, 3.2); a still, silent beat with the glint held bright; the payoff
+  at 1.75 s with the rare kick. Two payoffs: **one huge slash** across the screen, or a **crossed X** (the original
+  rare's shape, a flash where they meet); then a flash, shockwaves, dust, and the rare hide launched high with a golden
+  trail to Light Hide (the green frame, the rare ring and marimba run).
+- Sound (draft): a faint shimmer and a level low swell per wind-up, louder each time; silence; a heavy swish, a body,
+  a big POP, a marimba chord.
+- Verdict: the user asked for Omnislash-like cuts (FFVII's Omnislash as the feel).
+
+### Round 352: Omnislash
+- The flurry is the build-up, on the rare formula: three bursts of slashes from every angle (3, then 5, then 8, each
+  faster; golden-angle steps so no two cuts repeat an angle), the tarp jolting on each cut and the view shaking harder;
+  a still beat while the afterimages fade and one bright point waits where the final slash starts; then one final huge
+  slash (the same payoff as before). This is the old in-game Flurry rare's idea, rebuilt at the herb rare's level.
+- Sound (draft): a short swish per cut stepping through a narrow band, a low swell under each burst, silence, the
+- Verdict: **Omnislash** for the rare, but the animation needs improving. Offered four named refinements; all four
+  picked.
+
+### Round 353: Omnislash refined (each a switch, all on)
+- **Dashing streaks**: each cut is a blur dashing through the tarp (a bright head, two trailing speed lines), not a
+  line appearing; the path it cut fades behind it.
+- **Cuts that stay**: each cut leaves a glowing scar on the tarp; the web pulses in the still beat; every scar flares
+  at once on the final slash.
+- **Dim + drop slash**: the screen dims in the still beat (the old Flurry's dim); the waiting point moves high above;
+  the final slash drops near-vertically; a white flash over everything and the light snaps back.
+- **Hit-stop per cut**: the blur freezes on contact for two frames with a small white flash.
+- Verdict: **locked, all four kept**. The Skinning rare is DONE: **Omnislash** with dashing streaks, cuts that stay,
+  dim + drop slash and hit-stop per cut.
+
+### Round 354: Skinning sound (led: one design against the drafts)
+- **A. The drafts**: airy swishes around 1 kHz, the POP; the rare's sixteen swishes over low swells.
+- **B. Cuts that bite** (led): each cut a warm swish with a soft leather thup under it (the third heavier), the
+  pitched POP, the marimba landing; a soft slide for the skid. The rare: sixteen quick bites stepping through a narrow
+  band, a low swell under each burst, a faint hush as the screen dims, silence, the drop slash (a heavy swish, a deep
+  body, the big POP, a marimba chord), the rare marimba run. No marimba on the cuts (Fishing's lesson).
+- Both levelled like the others. Verdict: _waiting on the user._
