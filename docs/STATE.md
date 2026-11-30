@@ -60,7 +60,19 @@ lives in `docs/skillup.md`; history in git log._
   user called three rounds "too similar").
 - **The mockup page** shows three tabs only: Deciding now / Final / Sound & view (the user found the old page
   "extremely messy"); the rule is in kit 0.9.5 (wow-design-rounds) and memory `mockup-page-layout`.
-- **Gathering Phase 2 animations DONE (all four).** Next: merging +N, the climbing notes, the harvest tally.
+- **Gathering Phase 2 animations DONE (all four)**, committed (86efaaa, 2026-11-30). The page opens on Final (every
+  locked gather: One / Several / Rare / Rare + several; the Little rod setting).
+- **STOP POINT (2026-11-30). Next session: remaster the harvest window entirely** (the user's plan; no picture of it
+  yet, so pitch four whole, clearly different redesigns after `wow-design-ideas`, not reskins). Agreed order:
+  1. **The window as a whole** (it holds this session's haul by profession with counts, the pace "37 in 12 min ·
+     ~185/h", what the haul sells for (game coins, style guide), lingers longer when farming, steps away in a fight,
+     movable, quiet enough for hours on screen). Today's version: `Gather.lua` header + `docs/plan.md`.
+  2. **Then merging +N and the gold ×N stack badge**, designed for the picked window (+N: gathers within 1.5 s add up
+     on one label; ×N: a full stack stamps a badge with a shine). Re-check every gather's landing (the row catch) here.
+  3. **Then the climbing notes** (a note climbing a step per gather in a run, reset after 8 s; off on the page now);
+     decide whether to keep them at all, since every gather has its own sound now.
+  Put the window's options in Deciding now on `gathering-p2.html` (the locked gathers in Final land in them), or a new
+  page from its shell; three tabs only. Log rounds in `docs/gathering.md` from round 376.
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
 
