@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gathering Phase 2</title>
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 236px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+/* the page: the scene on top, a dock of tabs along the bottom (like the phone's bottom sheet), the description on its right */
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #0d0f0b; }
+canvas { position: absolute; inset: 0; }
+.note { position: absolute; left: 12px; bottom: 10px; right: 12px; color: rgba(255,255,255,.55); font-size: 12px; text-shadow: 0 1px 2px #000; pointer-events: none; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#head small b { color: var(--accent); font-weight: 600; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button:hover { color: var(--text); background: none; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); background: none; }
+#tabs button.round::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: 2px; }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { flex: 0 1 auto; margin: 0; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+@media (max-width: 760px) {
+  :root { --dock: 54%; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  #side { grid-column: 1; grid-row: 4; border-left: 0; border-top: 1px solid var(--line); max-height: 30%; padding: 8px 14px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 9px 12px; font-size: 14px; }
+  .note, #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Gathering · Herbalism</h1><small>Locked: <b>Pluck</b> · <b>Root chain</b> · rare <b>1+2 Mix, no roots</b> · weight, row catch, calm · sound <b>C</b>. rare build-up <b>ground groan</b>. Herbalism DONE (rounds 315-323).</small></div>
+<div id="tabs"><button data-tab="watch">Watch</button><button data-tab="round" class="on round">This round</button><button data-tab="addons">Add-ons</button><button data-tab="compare">Compare</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab" data-tab="watch">
+  <div class="row"><span>Play the locked design</span><div class="seg"><button class="play" data-watch="one">▶ A pluck</button><button class="play" data-watch="chain">▶ A root chain</button><button class="play" data-watch="rare">▶ The rare</button><button data-watch="now">In game now</button></div></div>
+  <div class="row"><span>Again</span><div class="seg"><button id="play1">Gather the node</button></div></div>
+</div>
+<div class="tab on" data-tab="round">
+  <div class="row"><span>Rare build-up sound</span><div class="seg" id="rbuilds"><button data-b="rising">Rising rumbles (old)</button><button data-b="groan" class="on">Ground groan (locked)</button><button data-b="level">Level rumble</button><button data-b="stem">Stem stretch</button><button data-b="marimba">Marimba tension</button></div></div>
+  <div class="row"><span>Hear alone</span><div class="seg"><button data-hear="one">A pluck</button><button data-hear="chain">A root chain</button><button data-hear="rare">The rare</button></div></div>
+</div>
+<div class="tab" data-tab="addons">
+  <div class="row"><span>Add-ons (round 320)</span><div class="toggles"><label><input type="checkbox" id="addWeight" checked> Weight on the POP</label><label><input type="checkbox" id="addCatch" checked> Row catch</label><label><input type="checkbox" id="addCalm"> Calm pluck (a long run)</label></div></div>
+</div>
+<div class="tab" data-tab="compare">
+  <div class="row"><span>Herb gather (316)</span><div class="seg" id="opts"><button data-o="A">A. Pluck pop (in game)</button><button data-o="P" class="on">P. Pluck</button></div></div>
+  <div class="row"><span>Several herbs (317)</span><div class="seg" id="multis"><button data-m="one">One herb</button><button data-m="clump">1. Clump split</button><button data-m="chain" class="on">2. Root chain</button><button data-m="fountain">4. Fountain</button></div></div>
+  <div class="row"><span>Rare pluck (318-319)</span><div class="seg" id="rares"><button data-r="struggle">1. Struggle</button><button data-r="heave">2. Heave</button><button data-r="bulb">3. Bulb</button><button data-r="light">4. Light shaft</button><button data-r="mix">1+2 Mix</button><button data-r="mixnr">1+2 Mix, no roots</button></div></div>
+  <div class="row"><span>Herb sound (321)</span><div class="seg" id="hsets"><button data-h="A">A. Placeholder</button><button data-h="B">B. Foley + warm note</button><button data-h="C" class="on">C. Foley + marimba</button></div></div>
+</div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost" checked> Phone boost</label><label><input type="checkbox" id="notes"> Climbing notes (old)</label><label><input type="checkbox" id="loop"> Loop</label></div></div>
+  <div class="row"><span>Zoom</span><div class="seg" id="zooms"><button data-z="1" class="on">Real size</button><button data-z="2">2x</button><button data-z="3">3x</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">Slow ¼</button><button data-s=".1">Very slow</button></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><div class="note" id="note">The herb in the world is a stand-in for the game's node; the burst plays where you click it, the herb flies to its row in the harvest window.</div></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let W = 0, H = 0, Z = 1; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); resize();
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, eBack = t => { const c = 1.7; return Math.max(0, 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2)); };
+const sstep = t => t * t * (3 - 2 * t);
+function rnd(i) { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+const R = (seed, a, b) => a + rnd(seed) * (b - a);
+function text(str, x, y, font, col, align = 'left', alpha = 1) { ctx.save(); ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.globalAlpha *= alpha;
+  ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(str, x, y); ctx.restore(); }
+function star4(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .28 : s, a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+function qpt(sx, sy, qx, qy, tx, ty, e) { return [(1 - e) * (1 - e) * sx + 2 * (1 - e) * e * qx + e * e * tx, (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * qy + e * e * ty]; }
+function glow(x, y, r, col, a) { if (a <= 0 || r <= 0) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function leaf(x, y, len, rot, col, a = 1) { if (a <= 0 || len <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * .5, -len * .38, len, 0); ctx.quadraticCurveTo(len * .5, len * .38, 0, 0); ctx.fill(); ctx.restore(); }
+
+// ---------- sound (soft; boosted x2 for the phone through a gentle compressor) ----------
+let AC = null, OUT = null, MEAS = false, VM = 1, SPEED = 1, TOFF = 0; // (TOFF: schedule a sound later, for the Hear buttons)
+function ac() { if (!AC) { AC = new AudioContext(); OUT = AC.createGain(); const C = AC.createDynamicsCompressor(); C.threshold.value = -6; C.knee.value = 12; C.ratio.value = 3; C.attack.value = .01; C.release.value = .25; OUT.connect(C).connect(AC.destination); }
+  OUT.gain.value = 1.6 * (document.getElementById('boost').checked ? 2 : 1); return AC; }
+const on = () => MEAS || (document.getElementById('snd').checked && SPEED === 1);
+function tone(f, t = 0, vol = .05, dec = .4, type = 'sine', f2, att = .004) { if (!on()) return; vol *= VM; const A = ac(), T = A.currentTime + t + TOFF, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + dec * .8);
+  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + att); g.gain.exponentialRampToValueAtTime(.0001, T + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + dec + .05); }
+function noise(t = 0, dur = .2, vol = .04, f = 1500, q = 1, type = 'bandpass', hit) { if (!on()) return; vol *= VM; const A = ac(), T = A.currentTime + t + TOFF, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (hit ? Math.exp(-i / n * 6) : Math.sin(Math.PI * i / n));
+  const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = vol; s.connect(fl).connect(g).connect(OUT); s.start(T); }
+const semi = n => Math.pow(2, n / 12);
+const SND = {
+  A: () => { noise(0, .06, .03, 900, 1, 'lowpass', true); tone(520, 0, .018, .12, 'triangle'); noise(.03, .25, .008, 1100, .8, 'bandpass'); }, // the pop and a leafy rustle
+  B: () => { noise(.1, .08, .02, 340, .8, 'lowpass', true); noise(.3, .09, .026, 360, .8, 'lowpass', true); // two tugs: soft soil crunches
+    noise(.5, .07, .035, 700, 1, 'lowpass', true); tone(330, .5, .018, .16, 'sine'); // it pops free
+    [.66, .72, .8, .86].forEach((d, i) => noise(d, .03, .008 - i * .001, 420, 1, 'lowpass', true)); }, // clods patter down
+  C: () => { noise(0, .8, .022, 600, .7, 'lowpass'); noise(.15, .6, .007, 950, .8, 'bandpass'); tone(392, .25, .014, .55, 'sine', null, .08); }, // a breeze across the grass, a warm tone as the herb rises
+  D: () => { noise(0, .6, .012, 1000, .9, 'bandpass'); noise(.62, .05, .024, 520, .9, 'lowpass', true); tone(440, .62, .015, .22, 'sine'); }, // the vine rustles out, a soft knock as the herb lands
+  P: (m = 'one', calm = false, weight = false) => { noise(0, .04, .01, 500, .8, 'lowpass', true); // the sprout pokes up
+    if (calm) { const o = -.32 + .001; VM *= .7; noise(.22, .06, .016, 340, .8, 'lowpass', true); noise(.3, .05, .04, 900, 1.5, 'bandpass', true); tone(380, .3, .03, .12, 'sine', 620); noise(.3, .06, .03, 420, .8, 'lowpass', true);
+      if (m === 'chain') [.38, .46].forEach((d, i) => { noise(d, .04, .022 - i * .005, 950, 1.5, 'bandpass', true); tone(420 + i * 40, d, .016, .1, 'sine', 640); }); return; } // calm: one strain, the POP, (the chain's pops), quieter
+    [.34, .44, .53].forEach((d, i) => noise(d, .06, .012 + i * .006, 300 + i * 40, .8, 'lowpass', true)); // the soil strains
+    if (weight) { noise(.62, .03, .02, 200, .8, 'lowpass', true); } // weight: a low thud under the pop
+    const big = m === 'fountain' ? 1.3 : 1;
+    noise(.62, .05, .04 * big, 900, 1.5, 'bandpass', true); tone(380, .62, .03, .12, 'sine', 620); noise(.62, .06 * big, .03 * big, 420, .8, 'lowpass', true); // POP: a hollow cork-like thwop
+    if (m === 'chain') [.75, .88].forEach((d, i) => { noise(d, .04, .025 - i * .005, 950, 1.5, 'bandpass', true); tone(420 + i * 40, d, .018, .1, 'sine', 640); }); // pop, pop: the rest follow on the root
+    if (m === 'clump') { noise(.97, .05, .025, 1000, 1.5, 'bandpass', true); tone(440, .97, .016, .12, 'sine', 700); } // the clump bursts at the top
+    noise(.68, .5, .012, 700, .7, 'lowpass'); // the spin through the air
+    [.75, .8, .87].forEach(d => noise(d, .03, .006, 420, 1, 'lowpass', true)); }, // dirt patters down
+  land: k => { noise(0, .05, .02 - k * .003, 500, .9, 'lowpass', true); tone([523, 659, 784][k % 3], 0, .014, .18, 'sine'); }, // each piece lands in its row (a small broken chord across the pieces)
+  landRare: () => { tone(784, .02, .012, .5, 'sine'); tone(1047, .08, .01, .6, 'sine'); tone(1319, .14, .006, .5, 'sine'); }, // the rare herb lands: a small warm bell chord
+  R: k => { const PT = RP[k], pop = (t, v = 1) => { noise(t, .06, .05 * v, 900, 1.5, 'bandpass', true); tone(360, t, .035 * v, .14, 'sine', 600); noise(t, .09, .045 * v, 400, .8, 'lowpass', true); };
+    const whum = (t, f, vol) => { noise(t, .6, vol, 260 + f, .7, 'lowpass'); tone(f, t, vol * .5, .6, 'sine', null, .25); };
+    noise(0, .04, .01, 500, .8, 'lowpass', true); // the sprout pokes up
+    if (k === 'struggle') { [.3, .66].forEach((d, i) => { noise(d, .12, .016 + .006 * i, 320, .8, 'lowpass', true); noise(d + .2, .06, .02, 240, .8, 'lowpass', true); }); // two yanks, each dragged back
+      for (let j = 0; j < 10; j++) noise(1.0 + j * .033, .02, .007 + .0012 * j, 420, 1, 'lowpass', true); } // the third shakes hard
+    if (k === 'mix' || k === 'mixnr') { [.3, .66].forEach((d, i) => { noise(d, .12, .016 + .006 * i, 320, .8, 'lowpass', true); noise(d + .2, .06, .02, 240, .8, 'lowpass', true); noise(d, .4, .018 + .008 * i, 170, .7, 'lowpass'); }); noise(1.0, .45, .034, 170, .7, 'lowpass'); for (let j = 0; j < 12; j++) noise(1.0 + j * .036, .02, .007 + .001 * j, 420, 1, 'lowpass', true); if (k === 'mix') for (let i = 0; i < 6; i++) noise(1.0 + i * .07, .04, .01, 520, 1, 'lowpass', true); } // yanks, each dragged back under a rumble that grows; the third shakes (roots breaking out)
+    if (k === 'heave') { noise(.25, 1.05, .03, 170, .7, 'lowpass'); tone(65, .25, .014, 1.05, 'sine', null, .5); for (let i = 0; i < 6; i++) noise(.5 + i * .11, .04, .012, 520, 1, 'lowpass', true); } // a rumble, roots breaking out
+    if (k === 'bulb') { whum(.3, 98, .022); whum(.65, 117, .026); whum(1.0, 131, .03); } // three swells, each a step higher
+    if (k === 'light') { tone(392, .1, .012, 1.5, 'sine', null, .5); tone(587, .2, .009, 1.4, 'sine', null, .5); noise(.5, .8, .006, 900, .7, 'bandpass'); } // a soft airy pad as it lifts
+    pop(PT, 1.15); if (k === 'heave' || k === 'mix' || k === 'mixnr') { noise(PT, .12, .04, 230, .7, 'lowpass', true); [0, .1, .2].forEach(d => noise(PT + d, .25, .012, 650, .7, 'lowpass')); } // the big POP (heave: a weighty thump, the shockwaves)
+    noise(PT + .05, .6, .014, 700, .7, 'lowpass'); tone(784, PT + .06, .01, .6, 'sine'); }, // the throw, a faint bell
+  S: () => { noise(0, .35, .012, 600, .7, 'lowpass'); // the pouch swings out
+    noise(.62, .05, .026, 300, .8, 'lowpass', true); tone(196, .62, .012, .15, 'sine'); // the herb drops in
+    noise(.72, .05, .01, 1300, 2, 'bandpass', true); noise(.77, .05, .01, 1200, 2, 'bandpass', true); // the drawstring cinches
+    noise(.85, .45, .012, 600, .7, 'lowpass'); // it swings back to the window
+    noise(1.45, .2, .01, 1000, .9, 'bandpass'); noise(1.65, .05, .02, 500, .9, 'lowpass', true); tone(440, 1.65, .014, .2, 'sine'); }, // it tips the herb into the row
+};
+const NOTE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21]; // the climbing note (as in game: a step up each gather of a run)
+function playNote(i) { if (!document.getElementById('notes').checked) return; tone(392 * semi(NOTE[i % 10]), 0, .016, .5, 'sine', null, .01); }
+const GAINS = { A: 1, B: 1, C: 1, D: 1, P: 1, S: 1 };
+function playSnd(k, ...a) { VM = GAINS[k] || 1; try { SND[k](...a); } finally { VM = 1; } }
+async function rmsOf(fn, dur) { const sr = 22050, off = new OfflineAudioContext(1, Math.floor(sr * dur), sr), sAC = AC, sOUT = OUT; AC = off; OUT = off.createGain(); OUT.connect(off.destination); MEAS = true;
+  try { fn(); } finally { MEAS = false; AC = sAC; OUT = sOUT; } const b = await off.startRendering(), d = b.getChannelData(0), w = Math.floor(sr * .05); let best = 0;
+  for (let i = 0; i + w < d.length; i += Math.floor(w / 2)) { let s = 0; for (let j = i; j < i + w; j++) s += d[j] * d[j]; best = Math.max(best, Math.sqrt(s / w)); } return best; }
+async function levelSets() { try { const ref = await rmsOf(() => SND.A(), 1.2); for (const k of ['B', 'C', 'D', 'P', 'S']) { const r = await rmsOf(() => SND[k](), 1.2); GAINS[k] = r ? ref / r : 1; } for (const k of ['struggle', 'heave', 'bulb', 'light', 'mix', 'mixnr']) { const r = await rmsOf(() => SND.R(k), 3); GAINS['R_' + k] = r ? ref * 1.25 / r : 1; } } catch (e) { console.warn('level', e); } } // every option as loud as A (the current one)
+levelSets();
+// ---------- herb sounds (round 321): A the placeholders, B foley of what is seen + one warm note, C the same foley + marimba ----------
+let HSET = 'C', gatherN = 0;
+const HOME = 392; // G4: the landing notes wander around it, a different one each piece, never climbing
+const WANDER = [0, 2, -3, 4, 0, -1, 2, 5];
+function ping(t, f, v) { tone(f, t, v, .4, 'sine', null, .006); tone(f * 2, t, v * .22, .25, 'sine'); } // warm: a sine and a soft octave
+function mar(t, f, v) { tone(f, t, v, .28, 'sine', null, .003); tone(f * 4, t, v * .14, .05, 'sine'); tone(f * 10, t, v * .03, .015, 'sine'); } // marimba: a short sine with its bright overtone
+const HSB = {
+  P(m, calm, weight) { const o = calm ? -.32 : 0, v = calm ? .7 : 1;
+    noise(0, .06, .012 * v, 650, .8, 'lowpass', true); // the sprout pushes through the soil
+    if (!calm) [.34, .44, .53].forEach((d, i) => noise(d, .07, .01 + i * .005, 260 + i * 30, .9, 'lowpass', true)); // earthy strains, each a little firmer
+    else noise(.22, .06, .012, 300, .9, 'lowpass', true);
+    const P0 = .62 + o; this.pop(P0, v, weight);
+    if (m === 'chain') (calm ? [.38, .46] : [.75, .88]).forEach((d, i) => this.pop(d, v * (.7 - i * .1), false)); // pop, pop: the rest on the root
+    noise(P0 + .06, .35, .006 * v, 650, .7, 'lowpass'); }, // a soft whoosh as it spins away
+  pop(t, v, weight) { noise(t, .015, .03 * v, 1100, 1.2, 'bandpass', true); // the stem letting go
+    tone(260, t, .03 * v, .09, 'sine', 420); tone(520, t, .008 * v, .06, 'sine'); // a hollow pop (a short blip up, not a sweep)
+    noise(t, .1, .03 * v, 480, .8, 'lowpass', true); // the soil bursting
+    if (weight) noise(t, .05, .025 * v, 150, .8, 'lowpass', true); }, // weight: a low thud under it
+  land(k, n) { noise(0, .05, .016, 420, .9, 'lowpass', true); ping(.01, HOME * semi(WANDER[(n + k * 3) % 8]), .016 - k * .003); }, // a leafy thud into the row + one warm note
+  landRare() { [0, 4, 7].forEach((s, i) => ping(.06 + i * .07, HOME * 2 * semi(s), .011)); }, // the rare herb: a small broken chord, at the module's level
+  R() { // the rare pluck (1+2 Mix, no roots)
+    [.3, .66].forEach((d, i) => { noise(d, .1, .014 + .005 * i, 300, .9, 'lowpass', true); noise(d + .2, .07, .02, 200, .8, 'lowpass', true); }); // two yanks, each dragged back
+    const whum = (t, f, vol) => { noise(t, .6, vol, 220 + f, .7, 'lowpass'); tone(f, t, vol * .5, .6, 'sine', null, .25); };
+    whum(.3, 98, .02); whum(.66, 117, .024); whum(1.0, 131, .028); // the ground rumbles, each swell a step higher
+    for (let j = 0; j < 12; j++) noise(1.0 + j * .036, .02, .006 + .0008 * j, 380, 1, 'lowpass', true); // the third yank shakes
+    const PT = 1.75; // (1.45-1.75 silent: the still beat)
+    noise(PT, .015, .04, 1100, 1.2, 'bandpass', true); tone(220, PT, .04, .12, 'sine', 360); noise(PT, .14, .045, 300, .8, 'lowpass', true); tone(90, PT, .03, .25, 'sine'); // the impact: a snap, a hollow pop, a weighty body
+    [0, .1, .2].forEach((d, i) => noise(PT + .03 + d, .3, .01 - i * .002, 600, .7, 'lowpass')); }, // the shockwaves roll out
+};
+const HSC = Object.assign({}, HSB, {
+  land(k, n) { noise(0, .05, .016, 420, .9, 'lowpass', true); mar(.01, HOME * semi(WANDER[(n + k * 3) % 8]), .02 - k * .003); },
+  landRare() { [-3, 0, 2, 5, 7].forEach((s, i) => mar(.06 + i * .055, HOME * 2 * semi(s), .014)); }, // a quick five-note marimba run up (Tailoring's markers reset)
+  R() { HSB.R(); [0, 4, 7].forEach(s => mar(1.78, HOME * semi(s), .012)); }, // the same, a marimba chord on the impact
+});
+const HSA = { P: (m, c, w) => SND.P(m, c, w), R: () => SND.R('mixnr'), land: k => SND.land(k), landRare: () => SND.landRare() };
+const HSND = { A: HSA, B: HSB, C: HSC };
+async function levelHerb() { try { const ref = await rmsOf(() => SND.A(), 1.2); for (const s of ['A', 'B', 'C']) { const p = await rmsOf(() => HSND[s].P('one', false, true), 1.2), r = await rmsOf(() => HSND[s].R(), 3);
+  GAINS['HP_' + s] = p ? ref / p : 1; GAINS['HR_' + s] = r ? ref * 1.25 / r : 1; } } catch (e) { console.warn('level herb', e); } } // each set's pluck as loud as A's, its rare at 1.25x
+levelHerb();
+// ---------- the rare's build-up under sound C (round 322: the rising rumbles were "charging"; three replacements) ----------
+let RBUILD = 'groan';
+// a ground groan: a slow creak (an old floorboard) = a train of soft friction pulses, a little irregular, through a low band; no hum, no pitch rise
+function groan(t, dur, v, rate) { if (!on()) return; const A = ac(), T0 = A.currentTime + t + TOFF, sr = A.sampleRate, n = Math.floor(sr * dur), buf = A.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  let next = 0, k = 0; while (next < n) { const len = Math.floor(sr * .006); for (let i = 0; i < len && next + i < n; i++) d[next + i] += (Math.random() * 2 - 1) * Math.exp(-i / len * 4); k++; next += Math.floor(sr / (rate * (.85 + .3 * rnd(k * 7.3)))); }
+  for (let i = 0; i < n; i++) { const u = i / n; d[i] *= Math.sin(Math.PI * Math.min(1, u * 1.6)) * (u < .62 ? 1 : 1 - (u - .62) / .38 * .6); } // swells in, eases off
+  const s = A.createBufferSource(), b1 = A.createBiquadFilter(), b2 = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; b1.type = 'bandpass'; b1.frequency.value = 240; b1.Q.value = 2.2; b2.type = 'lowpass'; b2.frequency.value = 700; g.gain.value = v * VM * 10;
+  s.connect(b1).connect(b2).connect(g).connect(OUT); s.start(T0); }
+function rumble(t, dur, v0, v1, f = 140) { if (!on()) return; const A = ac(), T0 = A.currentTime + t + TOFF, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; fl.type = 'lowpass'; fl.frequency.value = f; fl.Q.value = .7;
+  g.gain.setValueAtTime(0, T0); g.gain.linearRampToValueAtTime(v0 * VM, T0 + .06); g.gain.linearRampToValueAtTime(v1 * VM, T0 + dur - .03); g.gain.linearRampToValueAtTime(0, T0 + dur); s.connect(fl).connect(g).connect(OUT); s.start(T0); s.stop(T0 + dur + .02); }
+function rareC(build) {
+  [.3, .66].forEach((d, i) => { noise(d, .1, .014 + .005 * i, 300, .9, 'lowpass', true); noise(d + .2, .07, .02, 200, .8, 'lowpass', true); }); // two yanks, each dragged back
+  if (build === 'rising') { const whum = (t, f, vol) => { noise(t, .6, vol, 220 + f, .7, 'lowpass'); tone(f, t, vol * .5, .6, 'sine', null, .25); }; whum(.3, 98, .02); whum(.66, 117, .024); whum(1.0, 131, .028); }
+  if (build === 'level') { rumble(.28, 1.17, .02, .07); tone(55, .28, .012, 1.2, 'sine', null, .3); } // one steady ground rumble, the same pitch, only louder; cut for the still beat
+  if (build === 'stem') [[.3, .2, 9, 620], [.66, .22, 13, 700], [1.0, .45, 22, 780]].forEach(([t0, dur, rate, f], i) => { // the stem creaks as it stretches, tighter each yank
+    for (let k = 0; k < dur * rate; k++) { const u = k / (dur * rate); noise(t0 + dur * Math.pow(u, .8), .012, (.006 + .004 * i) * (.6 + .4 * u), f + 80 * u, 6, 'bandpass', true); } });
+  if (build === 'marimba') { let t = .3, gap = .22, k = 0; while (t < 1.45) { mar(t, HOME / 2, .008 + .006 * (t - .3) / 1.15); t += gap; gap = Math.max(.05, gap * .82); k++; } } // the same soft note, faster and faster
+  if (build === 'groan') [[.28, .42, .022, 38], [.64, .45, .03, 33], [.98, .5, .04, 28]].forEach(([t0, dur, v, rate]) => groan(t0, dur, v, rate)); // the earth groans under the strain, deeper and louder each yank
+  for (let j = 0; j < 12; j++) noise(1.0 + j * .036, .02, .006 + .0008 * j, 380, 1, 'lowpass', true); // the third yank shakes
+  const PT = 1.75; // (1.45-1.75 silent: the still beat)
+  noise(PT, .015, .04, 1100, 1.2, 'bandpass', true); tone(220, PT, .04, .12, 'sine', 360); noise(PT, .14, .045, 300, .8, 'lowpass', true); tone(90, PT, .03, .25, 'sine'); // the impact
+  [0, .1, .2].forEach((d, i) => noise(PT + .03 + d, .3, .01 - i * .002, 600, .7, 'lowpass')); // the shockwaves roll out
+  [0, 4, 7].forEach(s => mar(1.78, HOME * semi(s), .012)); } // a marimba chord on the impact
+HSC.R = () => rareC(RBUILD);
+async function levelBuilds() { try { const ref = await rmsOf(() => SND.A(), 1.2); for (const k of ['rising', 'level', 'stem', 'marimba', 'groan']) { const r = await rmsOf(() => rareC(k), 3); GAINS['HRC_' + k] = r ? ref * 1.25 / r : 1; } } catch (e) { console.warn('level builds', e); } }
+levelBuilds();
+function hear(kind) { const [x, y] = home(), b = { opt: 'P', multi: kind === 'rare' ? 'chain' : kind, rare: kind === 'rare' ? 'mixnr' : null, weight: ADD.weight, calm: ADD.calm, x, y }, s = HSND[HSET], n = gatherN++;
+  VM = (b.rare && HSET === 'C' ? GAINS['HRC_' + RBUILD] : GAINS[(b.rare ? 'HR_' : 'HP_') + HSET]) || 1; if (b.rare) s.R(); else s.P(b.multi, b.calm, b.weight);
+  VM = GAINS['HP_' + HSET] || 1; arrivals(b).forEach((a, k) => { TOFF = a.t; s.land(k, n); if (a.rare) s.landRare(); }); TOFF = 0; VM = 1; }
+
+// ---------- the scene ----------
+const OPTS = {
+  A: { life: 1.5, arrive: .82, desc: '<b>A. Pluck pop</b> (in game now): a quick green ring, a few leaves pop out like confetti, a puff of pollen drifts up; the herb flies to its row.' },
+  B: { life: 1.9, arrive: 1.55, desc: '<b>B. Uproot</b>: the herb sits half in a ring of soil; two tugs, then it pops free: straight cracks run out, root threads stretch and snap, clods fall and bounce; it hangs a beat, then arcs to its row.' },
+  C: { life: 1.9, arrive: 1.4, desc: '<b>C. Ground ripple</b>: a green wave rolls out across the ground; grass tufts spring up and bow as it passes, then sink back; the herb rises from the middle and flies to its row.' },
+  D: { life: 1.8, arrive: .62, desc: '<b>D. Vine ride</b>: a vine grows in one smooth arc from the herb to its row, leafing out as the tip passes; the herb rides the tip; then the vine lets go from the bottom up, its leaves falling away.' },
+  P: { life: 2.1, arrive: 1.57, desc: '<b>P. Pluck</b> (the Pikmin feel, with our herb): its sprout pokes out of a mound and wiggles; a wind-up (the stem stretches like a rubber band, the mound bulges, it shakes harder), then POP: it bursts out of the ground in a spray of dirt, spins high across the screen and lands in its row with a squash and a hop. A small hole is left, then fades.' },
+  S: { life: 2.2, arrive: 1.65, desc: '<b>S. Herb satchel</b>: a leather pouch swings out from behind the harvest window to the herb, mouth open; the herb hops up and drops in, the pouch dips with the weight and the drawstring cinches; it swings back to the window, tips, the herb slides out into its row, and the pouch tucks back behind the window.' },
+};
+let OPT = 'P', MULTI = 'chain', T = 0, LOOP_ACT = null, lastEnd = 0;
+const ADD = { get weight() { return document.getElementById('addWeight').checked; }, get catch() { return document.getElementById('addCatch').checked; }, get calm() { return document.getElementById('addCalm').checked; } };
+const RDESC = {
+  struggle: '<b>Rare 1. The struggle</b>: the sprout comes up gold with three buds; two yanks fail and it drags back into the ground; the third holds and shakes hard as gold light leaks through cracks; a still beat, a glint; then the big POP and the fountain, the rare herb (green border) flying highest with a sparkle trail and landing last with a gold ring and a bell.',
+  heave: '<b>Rare 2. Ground heave</b>: the ground rumbles (the view shakes, the window doesn\u2019t), a wide mound heaves up, roots burst out around it one by one; a held beat; then the POP with crisp shockwave rings rolling across the ground and a kick, everything thrown out.',
+  bulb: '<b>Rare 3. Swelling bulb</b>: a glowing bulb under the sprout swells in three pulses, squashing tighter; it holds, a glint; it bursts: the rare herb rockets straight up and hangs spinning with turning rays while the other two fountain out below, then it slams down into its row.',
+  mix: '<b>Rare 1+2 Mix</b> (round 319): a gold sprout; two yanks fail and drag it back, and with each one the ground heaves higher and rumbles harder (a little dirt kicks up); the third holds and shakes hard as roots run out along the ground; a still beat, a glint; then the POP with crisp shockwave rings, a camera kick and the Fountain throw. No light cracks.',
+  mixnr: '<b>Rare 1+2 Mix, no roots</b>: the same, without the roots running out on the third yank (in case they read as cracks): only the heaving, rumbling mound.',
+  light: '<b>Rare 4. Light shaft</b>: the world dims a touch and a shaft of light falls on the sprout, motes rising in it; the herb lifts slowly out of the ground by itself, roots trailing under a root ball; it hovers a beat; then the POP in the air and the fountain; the light fades as they land.' };
+const MDESC = {
+  one: 'One herb: the single pluck from round 316.',
+  clump: '<b>1. Clump split</b>: the sprout carries three buds; one POP pulls the whole clump up, turning as one; at the top it bursts (a ring, a flash, a few leaves) and the herbs fan out, each spinning into its own row one after another.',
+  chain: '<b>2. Root chain</b>: the first herb pops out and the others follow on its root, pop, pop, each with a small ring at the hole; tied root to root they trail it, then the roots snap in turn (a glint) and each lands in its own row.',
+  fountain: '<b>4. Fountain</b>: one bigger POP (a wider ring, more dirt) throws all three out together, each on its own arc (low, mid, high) and spin, landing in their rows one after another.' };
+function lifeOf(b) { return b.opt === 'P' ? Math.max(...arrivals(b).map(a => a.t)) + .5 : OPTS[b.opt].life; }
+const bursts = [];
+const tally = { total: 45, rows: [{ name: 'Peacebloom', n: 23, plusN: 0, plusT: -99, pulse: -99 }, { name: 'Silverleaf', n: 14, plusN: 0, plusT: -99, pulse: -99 }, { name: 'Earthroot', n: 8, plusN: 0, plusT: -99, pulse: -99 }, { name: 'Swiftthistle', n: 2, plusN: 0, plusT: -99, pulse: -99, green: true }] };
+const MERGE_T = 1.5;
+function geo() { const w = Math.min(230, W * .42), x = W - w - 20, y = Math.max(24, H * .16); return { x, y, w }; }
+function rowIcon(i) { const g = geo(); return [g.x + 22, g.y + 62 + i * 26]; }
+function home() { return [W * (W < 500 ? .3 : .36), H * .64]; }
+const RUN = [[0, 0], [-80, 26], [64, -22], [-30, -44], [96, 30]];
+
+function gather(i = 0, delay = 0) { const [hx, hy] = home(), o = RUN[i % 5]; bursts.push({ opt: OPT, t0: T + delay, x: hx + o[0], y: hy + o[1], seed: Math.floor(T * 1000) + i * 97, i, multi: MULTI, weight: ADD.weight, calm: ADD.calm, started: false, arrived: false, done: 0 }); }
+let RARE = null; // the rare pluck being shown (null = a normal node)
+function play(n, rare = RARE) { bursts.length = 0; for (let i = 0; i < n; i++) gather(i, i * 1.1); bursts.forEach(b => b.rare = rare); LOOP_ACT = n; RARE = rare; }
+
+// the harvest window: dark rounded panel, gold hairline, fading rows (style guide)
+const PAL = { pea: ['#2d3f22', '#4f9a32', '#6fbf3f', '#8fd85a', '#f3efd6'], sil: ['#2c3433', '#7f9488', '#a9bcb0', '#d6e2da', null], root: ['#3a2c1c', '#6a5a2a', '#8f7a3a', '#a89050', null], rare: ['#2a3418', '#7fa83a', '#b8d84a', '#e8e070', '#ffe28a'] };
+function herbIcon(x, y, s, a = 1, rot = 0, sx = 1, sy = 1, pal = 'pea') { if (a <= 0) return; const c = PAL[pal]; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx * s / 24, sy * s / 24);
+  const g = ctx.createLinearGradient(0, -12, 0, 12); g.addColorStop(0, c[0]); g.addColorStop(1, '#141810'); ctx.fillStyle = g; ctx.fillRect(-12, -12, 24, 24);
+  ctx.strokeStyle = c[1]; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, 9); ctx.quadraticCurveTo(1, 0, -1, -6); ctx.stroke();
+  leaf(0, 3, 10, -2.4, c[1]); leaf(0, 1, 10, -.7, c[2]); leaf(-1, -5, pal === 'pea' ? 8 : 10, -1.7, c[3]);
+  if (c[4]) { ctx.fillStyle = c[4]; ctx.beginPath(); ctx.arc(-1, -7, 2.6, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.arc(-1, -7, 1, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = pal === 'rare' ? '#1eff00' : 'rgba(210,210,210,.85)'; ctx.lineWidth = 1.5; ctx.strokeRect(-11.5, -11.5, 23, 23); ctx.restore(); }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function drawTally() { const { x, y, w } = geo(), h = 60 + tally.rows.length * 26; ctx.save();
+  rr(x, y, w, h, 8); ctx.fillStyle = 'rgba(10,10,14,.88)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.45)'; ctx.lineWidth = 1; ctx.stroke();
+  text('Harvest', x + 12, y + 16, '600 14px Georgia, serif', '#ffd36a'); text(String(tally.total), x + w - 12, y + 16, '600 14px Georgia, serif', '#ffd100', 'right');
+  text('12 min · ~185/h', x + 12, y + 32, '11px system-ui', '#9a927e');
+  text('Herbs', x + 12, y + 46, '600 11px system-ui', '#4fbf4a'); ctx.fillStyle = 'rgba(79,191,74,.35)'; ctx.fillRect(x + 50, y + 46, w - 62, 1);
+  tally.rows.forEach((r, i) => { const [ix, iy] = rowIcon(i), pu = clamp((T - r.pulse) / .5);
+    const g = ctx.createLinearGradient(x + 6, 0, x + w - 6, 0); g.addColorStop(0, `rgba(255,255,255,${.06 + (pu < 1 ? .14 * (1 - pu) : 0)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(x + 6, iy - 11, w - 12, 22);
+    const ct = ADD.catch && r.catchT !== undefined ? T - r.catchT : 9, catching = ct < .6; // row catch (round 320)
+    if (catching && ct < .45) { const sx = x + 6 + (w - 12) * eOut(ct / .45), gg = ctx.createLinearGradient(sx - 50, 0, sx + 10, 0); gg.addColorStop(0, 'rgba(120,230,100,0)'); gg.addColorStop(.8, `rgba(120,230,100,${.35 * (1 - ct / .45)})`); gg.addColorStop(1, 'rgba(120,230,100,0)'); ctx.fillStyle = gg; ctx.fillRect(Math.max(x + 6, sx - 50), iy - 11, Math.min(60, sx + 10 - (x + 6)), 22); } // a green flash runs along the row
+    const dip = catching ? (ct < .1 ? 5 * ct / .1 : 5 * (1 - eBack(clamp((ct - .1) / .35)))) : 0; // the icon dips as it catches the herb and springs back
+    herbIcon(ix, iy + dip, 20 * (!catching && pu < 1 ? 1 + .18 * Math.sin(Math.PI * pu) : 1), 1, 0, catching && ct < .1 ? 1.12 : 1, catching && ct < .1 ? .88 : 1, ['pea', 'sil', 'root', 'rare'][i]);
+    text(r.name, ix + 16, iy, '12px system-ui', '#ffffff');
+    const cw = pu < 1 ? 1 - pu : 0, col = `rgb(255,${Math.round(255 - 22 * cw)},${Math.round(255 - 87 * cw)})`;
+    if (catching && ct < .28) { const e = eOut(ct / .28); ctx.save(); ctx.beginPath(); ctx.rect(x + w - 60, iy - 9, 50, 18); ctx.clip(); // the count flips up like a counter
+      text(String(r.n - 1), x + w - 12, iy - 14 * e, '600 12px system-ui', col, 'right', 1 - e); text(String(r.n), x + w - 12, iy + 14 * (1 - e), '600 12px system-ui', col, 'right'); ctx.restore(); }
+    else text(String(r.n), x + w - 12, iy, '600 12px system-ui', col, 'right');
+    const pt = T - r.plusT; if (pt >= 0 && pt < 1.9) { const u = pt / 1.9, a = u < .75 ? 1 : 1 - (u - .75) / .25, s = u < .12 ? 1.35 - .35 * u / .12 : 1; text('+' + r.plusN, x + w - 40, iy, `600 ${Math.round(13 * s)}px system-ui`, '#ffd36a', 'right', a); }
+  }); ctx.restore(); }
+function arriveRow(b, row = 0) { const r = tally.rows[row]; r.catchT = T; r.n++; tally.total++; r.plusN = (T - r.plusT < MERGE_T) ? r.plusN + 1 : 1; r.plusT = T; r.pulse = T; }
+
+// the world: dark ground in perspective, a stand-in herb bush where the node is
+function drawWorld() { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a2030'); g.addColorStop(.42, '#232a22'); g.addColorStop(.5, '#1f271a'); g.addColorStop(1, '#141a10'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 60; i++) { const x = rnd(i) * W, y = H * (.5 + .5 * rnd(i + 50)), s = .5 + (y / H - .5) * 2; ctx.strokeStyle = `rgba(80,110,60,${.25 * s})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 2 * s, y - 6 * s); ctx.stroke(); } }
+function bush(x, y, a) { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 4, 18, 5, 0, 0, 7); ctx.fill();
+  [[-2.5, '#2f5e22'], [-1.9, '#3e7a2b'], [-1.2, '#3e7a2b'], [-.6, '#2f5e22'], [-1.55, '#4f9a32']].forEach(([r, c], i) => leaf(x, y + 2, 18 - Math.abs(i - 2) * 2, r, c));
+  [[-6, -14], [5, -16], [0, -20]].forEach(([dx, dy]) => { ctx.fillStyle = '#f3efd6'; ctx.beginPath(); ctx.arc(x + dx, y + dy, 2.6, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.arc(x + dx, y + dy, 1, 0, 7); ctx.fill(); });
+  ctx.restore(); }
+
+// the herb's flight to its row (a high arc, a short trail; it shrinks to the row's icon size)
+function fly(b, lt, t0, dur, sx, sy) { const u = clamp((lt - t0) / dur); if (u >= 1) return; const [tx, ty] = rowIcon(0), qx = lerp(sx, tx, .3), qy = ty - 40; // it comes into the row from the left, clear of the header
+  for (let k = 3; k >= 0; k--) { const e = sstep(clamp(u - k * .045)); if (u - k * .045 < 0) continue; const [px, py] = qpt(sx, sy, qx, qy, tx, ty, e); herbIcon(px, py, lerp(26, 20, e), k ? .18 * (4 - k) / 4 : 1); } }
+
+// ---------- the four bursts (pure functions of the time since the gather, so stills step cleanly) ----------
+const DRAW = {
+  A(b, lt) { const { x, y, seed } = b;
+    const u = lt / .38; if (u < 1) { ctx.strokeStyle = `rgba(150,240,120,${1 - u})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, lerp(5, 26, eOut(u)), 0, 7); ctx.stroke(); }
+    const greens = ['#b8f070', '#5cb83d', '#8cd955'];
+    for (let i = 0; i < 6; i++) { const life = R(seed + i, .8, 1.1), uu = lt / life; if (uu >= 1) continue; const t = lt * .95, vx = R(seed + i + 10, -110, 110), vy = R(seed + i + 20, 120, 200), sp = R(seed + i + 30, -12, 12);
+      leaf(x + vx * t, y - 6 - (vy * t - 280 * t * t), R(seed + i + 40, 9, 12), sp * uu, greens[i % 3], uu > .7 ? (1 - uu) / .3 : 1); }
+    for (let i = 0; i < 8; i++) { const lt2 = lt - .1, life = R(seed + i + 60, 1, 1.5); if (lt2 < 0 || lt2 > life) continue; const uu = lt2 / life, s = R(seed + i + 70, 8, 13) * (1 + uu);
+      glow(x + R(seed + i + 80, -10, 10) + R(seed + i + 90, -30, 30) * lt2, y - 6 - R(seed + i + 100, 20, 50) * lt2 - 5 * lt2 * lt2, s / 2, '255,240,170', .45 * (1 - uu)); }
+    fly(b, lt, .12, .7, x, y - 8); },
+  B(b, lt) { const { x, y, seed } = b, gy = y + 4, POP = .5;
+    const soilA = lt < 1.1 ? 1 : 1 - clamp((lt - 1.1) / .3), shake = (lt > .1 && lt < .22 ? Math.sin((lt - .1) * 60) * 1.5 : 0) + (lt > .3 && lt < .44 ? Math.sin((lt - .3) * 60) * 2 : 0);
+    // the cracks (straight, on the ground plane), after the pop
+    if (lt > POP && soilA > 0) { const cu = clamp((lt - POP) / .12); ctx.strokeStyle = `rgba(16,10,5,${.9 * soilA})`; ctx.lineWidth = 1.4;
+      for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + R(seed + i, -.3, .3), r0 = .7, r1 = lerp(.7, R(seed + i + 5, 1.5, 2.1), eOut(cu)); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 28 * r0, gy + Math.sin(a) * 8.5 * r0); ctx.lineTo(x + Math.cos(a) * 28 * r1, gy + Math.sin(a) * 8.5 * r1); ctx.stroke(); } }
+    // the soil ring (back half)
+    if (soilA > 0) { ctx.save(); ctx.globalAlpha = soilA; ctx.fillStyle = '#3a2a1c'; ctx.beginPath(); ctx.ellipse(x + shake, gy, 28, 8.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#20170e'; ctx.beginPath(); ctx.ellipse(x + shake, gy, 17, 4.8, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    // the herb: half buried, two tugs, then it pops free and hangs at the top
+    let iy, sx = 1, sy = 1, rot = 0;
+    if (lt < POP) { const t1 = clamp((lt - .1) / .12), t2 = clamp((lt - .3) / .14); iy = gy + 6 - 5 * Math.sin(Math.PI * t1) - 8 * Math.sin(Math.PI * t2); }
+    else { const u = clamp((lt - POP) / .3); iy = gy + 6 - 50 * eOut(u); const st = clamp((lt - POP) / .12); sy = lerp(1.25, 1, st); sx = lerp(.82, 1, st); rot = .12 * Math.sin((lt - POP) * 18) * (1 - u); }
+    // root threads: stretch with the herb, then snap one by one (each half recoils)
+    if (lt > POP - .02 && soilA > 0) for (let i = 0; i < 4; i++) { const ox = (i - 1.5) * 5, snap = POP + .06 + i * .025, bx = x + ox * 1.5, by = gy + 1, tx = x + ox, ty = iy + 12;
+      ctx.strokeStyle = 'rgba(214,190,140,.9)'; ctx.lineWidth = 1.2; ctx.beginPath();
+      if (lt < snap) { ctx.moveTo(bx, by); ctx.lineTo(tx, ty); }
+      else { const k = 1 - clamp((lt - snap) / .18); if (k > 0) { const mx = lerp(bx, tx, .5), my = lerp(by, ty, .5); ctx.moveTo(bx, by); ctx.lineTo(lerp(bx, mx, k), lerp(by, my, k) + 3 * (1 - k)); ctx.moveTo(tx, ty); ctx.lineTo(lerp(tx, mx, k * .6), lerp(ty, my, k * .6)); } }
+      ctx.stroke(); }
+    if (lt < .85) { ctx.save(); if (lt < POP + .06) { ctx.beginPath(); ctx.rect(x - 40, iy - 40, 80, gy + 3 - (iy - 40)); ctx.clip(); } herbIcon(x, iy, 26, 1, rot, sx, sy); ctx.restore(); }
+    if (lt > POP + .25 && lt < .85) { ctx.fillStyle = 'rgba(255,240,190,.8)'; star4(x + 14, iy - 13, 5 * Math.sin(Math.PI * clamp((lt - POP - .25) / .2)), .3); }
+    // the soil's front lip over the herb while it is in the ground
+    if (soilA > 0 && lt < POP + .06) { ctx.fillStyle = '#3a2a1c'; ctx.beginPath(); ctx.ellipse(x + shake, gy, 28, 8.5, 0, 0, Math.PI); ctx.ellipse(x + shake, gy, 17, 4.8, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#5a4430'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x + shake, gy, 17, 4.8, 0, .2, Math.PI - .2); ctx.stroke(); }
+    // clods out of the soil: they fall, bounce once and rest, then fade
+    if (lt > POP) for (let i = 0; i < 8; i++) { const t = lt - POP, vx = R(seed + i + 20, -70, 70), vy = R(seed + i + 30, 70, 150), g = 520, t1 = 2 * vy / g, s = R(seed + i + 40, 1.8, 3.4);
+      let up, px = x + vx * Math.min(t, t1 + .1); if (t < t1) up = vy * t - g * t * t / 2; else { const v2 = vy * .3, tt = t - t1; up = Math.max(0, v2 * tt - g * tt * tt / 2); }
+      const a = 1 - clamp((t - .9) / .3); if (a <= 0) continue; ctx.fillStyle = `rgba(92,66,42,${a})`; ctx.beginPath(); ctx.arc(px, gy + 2 + R(seed + i + 50, -3, 4) - up, s, 0, 7); ctx.fill(); }
+    if (lt > POP) for (let i = 0; i < 5; i++) { const u = clamp((lt - POP) / .7); glow(x + (i - 2) * 9 * (1 + u), gy - 4 - 6 * u, 10 + 10 * u, '150,120,85', .25 * (1 - u)); }
+    fly(b, lt, .85, .7, x, iy); },
+  C(b, lt) { const { x, y, seed } = b, gy = y + 4, RMAX = 130, DUR = 1;
+    const u = clamp(lt / DUR), rad = RMAX * eOut(u);
+    for (const [lag, w, a] of [[0, 2.2, .8], [.12, 1.2, .35]]) { const uu = clamp((lt - lag) / DUR), r = RMAX * eOut(uu); if (uu <= 0 || uu >= 1) continue; ctx.strokeStyle = `rgba(150,235,115,${a * (1 - uu)})`; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, gy, r, r * .33, 0, 0, 7); ctx.stroke(); }
+    // grass tufts spring up as the wave reaches them, bow outward, then sink back
+    const items = [];
+    for (let i = 0; i < 34; i++) { const a = R(seed + i, 0, 6.283), d = R(seed + i + 40, 16, RMAX - 8), px = x + Math.cos(a) * d, py = gy + Math.sin(a) * d * .33, tb = (1 - Math.pow(1 - d / RMAX, 1 / 3)) * DUR; items.push({ i, a, px, py, tb }); }
+    items.sort((p, q) => p.py - q.py).forEach(({ i, a, px, py, tb }) => { const k = lt - tb; if (k < 0) return; const grow = k < .25 ? eBack(k / .25) : 1, sink = clamp((k - .45) / .4), h = R(seed + i + 80, 7, 14) * (.75 + .25 * (py - gy + 40) / 80) * grow * (1 - sink);
+      if (h <= .3) return; const bow = Math.sign(Math.cos(a) || 1) * .45 * Math.exp(-k * 6) * Math.sin(k * 20);
+      [-1, 0, 1].forEach(j => { const ang = -Math.PI / 2 + j * .32 + bow, hx = px + j * 1.6, tipx = hx + Math.cos(ang) * h, tipy = py + Math.sin(ang) * h;
+        ctx.fillStyle = j ? '#4f9a32' : '#7fcf4a'; ctx.beginPath(); ctx.moveTo(hx - 1.2, py); ctx.lineTo(hx + 1.2, py); ctx.lineTo(tipx, tipy); ctx.closePath(); ctx.fill(); }); });
+    // the herb rises from the middle on a soft green light
+    if (lt > .15 && lt < .72) { const r = eOut(clamp((lt - .15) / .4)); glow(x, gy - 6 - 26 * r, 22, '170,240,130', .35 * r); herbIcon(x, gy - 8 - 26 * r, lerp(14, 26, r), clamp((lt - .15) / .12)); }
+    fly(b, lt, .7, .7, x, gy - 34); },
+  D(b, lt) { const { x, y, seed } = b, [tx, ty] = rowIcon(0), sx = x, sy = y - 6, qx = lerp(sx, tx, .12), qy = ty + 6, GROW = .62; // it climbs, then turns into the row from the left
+    const tip = sstep(clamp(lt / GROW)), tail = lt > .75 ? sstep(clamp((lt - .75) / .6)) : 0;
+    if (tip > tail) { const N = 48; for (let k = 0; k < N; k++) { const e0 = lerp(tail, tip, k / N), e1 = lerp(tail, tip, (k + 1) / N), [x0, y0] = qpt(sx, sy, qx, qy, tx, ty, e0), [x1, y1] = qpt(sx, sy, qx, qy, tx, ty, e1);
+        ctx.strokeStyle = '#3f7a2a'; ctx.lineWidth = lerp(3.6, 1.6, e0); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = 'rgba(140,210,90,.7)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x0, y0 - .8); ctx.lineTo(x1, y1 - .8); ctx.stroke(); } }
+    // leaves sprout as the tip passes, fall away as the vine lets go from the bottom up
+    for (let i = 0; i < 10; i++) { const p = .06 + i * .092, side = i % 2 ? 1 : -1; if (tip < p) continue; const [px, py] = qpt(sx, sy, qx, qy, tx, ty, p), [nx, ny] = qpt(sx, sy, qx, qy, tx, ty, p + .01), ang = Math.atan2(ny - py, nx - px) + side * 1.0;
+      const tSprout = GROW * p, grow = eBack(clamp((lt - tSprout) / .15)), len = lerp(11, 7, p) * grow;
+      const tDet = tail >= p && lt > .75 ? .75 + .6 * p : null;
+      if (tDet === null || lt < tDet) leaf(px, py, len, ang, i % 3 ? '#5cb83d' : '#8cd955');
+      else { const f = lt - tDet, a = 1 - clamp(f / .8); if (a <= 0) continue; leaf(px + R(seed + i, -30, 30) * f, py + 40 * f + 160 * f * f, len, ang + R(seed + i + 9, -6, 6) * f, i % 3 ? '#5cb83d' : '#8cd955', a); } }
+    // the herb rides the tip
+    if (lt < GROW) { const [px, py] = qpt(sx, sy, qx, qy, tx, ty, Math.max(0, tip - .015)); herbIcon(px, py - 6, lerp(26, 20, tip)); }
+    if (lt > GROW && lt < GROW + .25) { ctx.fillStyle = `rgba(255,240,190,${1 - (lt - GROW) / .25})`; star4(tx + 12, ty - 10, 6 * Math.sin(Math.PI * (lt - GROW) / .25), .3); } },
+  // P. Pluck: a sprout in a mound, a rubber-band wind-up, POP, a spinning arc into the row, a squash and a hop
+  P1(b, lt) { const { x, y, seed } = b, gy = y + 4, POP = .62, FL = .75, [tx, ty] = rowIcon(0); // round 316's single pluck (kept for reference)
+    const strain = clamp((lt - .28) / (POP - .28)), bulge = lt < POP ? 4 * strain * strain : 0, holeA = lt < 1.5 ? 1 : 1 - clamp((lt - 1.5) / .4);
+    if (holeA > 0) { ctx.save(); ctx.globalAlpha = holeA; ctx.fillStyle = '#4a3624'; ctx.beginPath(); ctx.ellipse(x, gy - bulge / 2, 18 + bulge, 6 + bulge, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#5c442c'; ctx.beginPath(); ctx.ellipse(x, gy - 1.5 - bulge / 2, 13 + bulge * .6, 3.5 + bulge * .7, 0, Math.PI, 0); ctx.fill();
+      if (lt >= POP) { ctx.fillStyle = '#1a1209'; ctx.beginPath(); ctx.ellipse(x, gy - 1, 8, 3, 0, 0, 7); ctx.fill(); }
+      ctx.restore(); }
+    if (lt < POP) { // the sprout: pokes up, wiggles, then strains (stretches thin, shakes harder)
+      const up = eBack(clamp(lt / .2)), stretch = 1 + .9 * strain * strain, shake = Math.sin(lt * 70) * 2.2 * strain, wig = lt < .3 ? Math.sin(lt * 28) * .35 * (1 - lt / .3) : 0;
+      const by = gy - 2 - bulge, h = 18 * up * stretch, px = x + shake, py = by - h;
+      ctx.strokeStyle = '#5cb83d'; ctx.lineWidth = 2.6 / Math.sqrt(stretch); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(px, py); ctx.stroke();
+      leaf(px, py, 12 * up, -2.6 + wig - shake * .05, '#6fbf3f'); leaf(px, py, 12 * up, -.55 + wig - shake * .05, '#8fd85a');
+      ctx.fillStyle = '#f3efd6'; ctx.beginPath(); ctx.arc(px, py - 2, 3.6 * up, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.arc(px, py - 2, 1.4 * up, 0, 7); ctx.fill();
+      return; }
+    const t = lt - POP;
+    if (t < .3) { const e = eOut(t / .3); ctx.strokeStyle = `rgba(230,255,200,${1 - t / .3})`; ctx.lineWidth = 3 * (1 - t / .3) + .5; ctx.beginPath(); ctx.ellipse(x, gy - 4, lerp(6, 42, e), lerp(3, 15, e), 0, 0, 7); ctx.stroke(); }
+    if (t < .18) { ctx.fillStyle = `rgba(255,250,220,${1 - t / .18})`; star4(x, gy - 14, 18 * (1 - t / .18) + 4, .2); }
+    for (let i = 0; i < 12; i++) { const vx = R(seed + i + 20, -120, 120), vy = R(seed + i + 30, 90, 230), g = 600, t1 = 2 * vy / g, s = R(seed + i + 40, 1.8, 3.6);
+      let up; const px = x + vx * Math.min(t, t1 + .1); if (t < t1) up = vy * t - g * t * t / 2; else { const v2 = vy * .3, tt = t - t1; up = Math.max(0, v2 * tt - g * tt * tt / 2); }
+      const a = 1 - clamp((t - .9) / .3); if (a <= 0) continue; ctx.fillStyle = `rgba(96,70,44,${a})`; ctx.beginPath(); ctx.arc(px, gy + R(seed + i + 50, -3, 4) - up, s, 0, 7); ctx.fill(); }
+    const sx = x, sy = gy - 14;
+    if (t < FL) { const u = t / FL; // one spinning arc, a short trail
+      for (let k = 3; k >= 0; k--) { const uk = u - k * .035; if (uk < 0) continue; const px = lerp(sx, tx, uk), py = lerp(sy, ty, uk) - 130 * 4 * uk * (1 - uk);
+        herbIcon(px, py, 22 + 10 * Math.sin(Math.PI * uk), k ? .15 * (4 - k) / 4 : 1, 4 * Math.PI * eOut(uk)); } }
+    else if (t < FL + .22) { const h = (t - FL) / .22, sq = h < .2 ? 1 - h / .2 : 0, hop = 10 * Math.sin(Math.PI * clamp((h - .1) / .9));
+      herbIcon(tx, ty - hop, 20, 1, 0, 1 + .3 * sq, 1 - .3 * sq); }
+    else if (t < FL + .45) { const u = (t - FL - .22) / .23; ctx.fillStyle = `rgba(255,240,190,${1 - u})`; star4(tx + 12, ty - 10, 6 * Math.sin(Math.PI * u), .3); } },
+  // S. Herb satchel: the herb's part (the pouch itself is drawn under the window, UNDER.S)
+  S(b, lt) { const { x, y, seed } = b, p = satchelPos(b, lt), [tx, ty] = rowIcon(0), mouthY = y - 46 - PS * .42;
+    if (lt > .38 && lt < .64) { const u = clamp((lt - .4) / .22), [hx, hy] = qpt(x, y - 8, x + 4, mouthY - 44, x, mouthY, sstep(u)); herbIcon(hx, hy, lerp(24, 12, eIn(u)), 1, u * 1.2); }
+    if (lt > .62 && lt < 1.05) for (let i = 0; i < 4; i++) { const t = lt - .62, vx = R(seed + i, -50, 50), vy = R(seed + i + 9, 60, 110), a = 1 - clamp(t / .43);
+      leaf(x + vx * t, mouthY - (vy * t - 300 * t * t), 7, R(seed + i + 3, -3, 3) + t * 8, i % 2 ? '#5cb83d' : '#8cd955', a); }
+    if (lt > 1.42 && lt < 1.65) { const u = clamp((lt - 1.42) / .23), mx = p.px + Math.sin(p.rot) * PS * .42, my = p.py - Math.cos(p.rot) * PS * .42, e = eOut(u);
+      herbIcon(lerp(mx, tx, e), lerp(my, ty, e) - 8 * Math.sin(Math.PI * u), lerp(12, 20, e), 1, (1 - e) * .8); }
+    if (lt >= 1.65 && lt < 1.9) { const u = (lt - 1.65) / .25; ctx.fillStyle = `rgba(255,240,190,${1 - u})`; star4(tx + 12, ty - 10, 6 * Math.sin(Math.PI * u), .3); } },
+};
+// ---------- P. Pluck with several herbs from one node (round 317) ----------
+// One node's loot: 2 Peacebloom and a Silverleaf (or just one Peacebloom). Each piece flies to its own row.
+const POP = .62;
+function pieces(b) { return b.rare ? [0, 0, 3] : b.multi === 'one' ? [0] : [0, 0, 1]; }
+function paths(b) { const { x, y } = b, sx = x, sy = y - 10, m = b.multi, rows = pieces(b);
+  if (m === 'one') return [{ t0: 0, dur: .75, sx, sy, row: 0, hgt: 130, spin: 4 * Math.PI }];
+  if (m === 'fountain') return rows.map((r, k) => ({ t0: 0, dur: [.7, .8, .9][k], sx, sy, row: r, q: [[sx - 110, sy - 170], [sx + 10, sy - 280], [sx + 150, sy - 90]][k], spin: [-4, 4, 6][k] * Math.PI })); // left, straight up, right: three ways out, all curving in to the window
+  if (m === 'chain') return rows.map((r, k) => ({ t0: k * (b.calm ? .08 : .13), dur: .75, sx, sy, row: r, hgt: 130 - 12 * k, spin: 4 * Math.PI }));
+  // clump: the clump flies to a high point and bursts there
+  const [tx] = rowIcon(0), ax = lerp(sx, tx, .35), ay = sy - 120;
+  return rows.map((r, k) => ({ t0: CLUMP + k * .08, dur: .5, sx: ax, sy: ay, row: r, hgt: 30 + 14 * k, spin: [2, -2, 3][k] * Math.PI }));
+}
+const CLUMP = .35, HOP = .2;
+// add-ons (round 320): weight on the POP (a hit-stop freeze + a jolt + a launch stretch), calm pluck (a short wind-up)
+const HS = .07; // the hit-stop
+const hsOf = b => (!b.rare && b.weight) ? HS : 0;
+function arrivals(b) { return paths(b).map(p => ({ t: popT(b) + hsOf(b) + p.t0 + p.dur + HOP, row: p.row, rare: !!p.rare })); }
+function flightPos(p, t) { const [tx, ty] = rowIcon(p.row), u = clamp((t - p.t0) / p.dur); if (p.q) { const e = 1 - Math.pow(1 - u, 1.6), [px, py] = qpt(p.sx, p.sy, p.q[0], p.q[1], tx, ty, e); return [px, py, p.spin * eOut(u), u]; } return [lerp(p.sx, tx, u), lerp(p.sy, ty, u) - p.hgt * 4 * u * (1 - u), p.spin * eOut(u), u]; }
+DRAW.P = function (b, ltRaw) { if (b.rare) return drawRare(b, ltRaw); const { x, y, seed } = b, gy = y + 4, m = b.multi, several = m !== 'one';
+  const POP = popT(b), hs = hsOf(b), lt = ltRaw < POP ? ltRaw : ltRaw < POP + hs ? POP : ltRaw - hs, s0 = Math.max(.1, POP - .34); // (the freeze holds the POP's first frame)
+  const strain = clamp((lt - s0) / (POP - s0)), bulge = lt < POP ? (several ? 5.5 : 4) * strain * strain : 0, holeA = lt < 1.7 ? 1 : 1 - clamp((lt - 1.7) / .4);
+  if (holeA > 0) { ctx.save(); ctx.globalAlpha = holeA; ctx.fillStyle = '#4a3624'; ctx.beginPath(); ctx.ellipse(x, gy - bulge / 2, 18 + bulge, 6 + bulge, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5c442c'; ctx.beginPath(); ctx.ellipse(x, gy - 1.5 - bulge / 2, 13 + bulge * .6, 3.5 + bulge * .7, 0, Math.PI, 0); ctx.fill();
+    if (lt >= POP) { ctx.fillStyle = '#1a1209'; ctx.beginPath(); ctx.ellipse(x, gy - 1, several ? 10 : 8, several ? 3.6 : 3, 0, 0, 7); ctx.fill(); }
+    ctx.restore(); }
+  if (lt < POP) { // the sprout (with more buds when the node holds more): pokes up, wiggles, strains
+    const up = eBack(clamp(lt / .2)), stretch = 1 + .9 * strain * strain, shake = Math.sin(lt * 70) * 2.2 * strain, wig = lt < .3 ? Math.sin(lt * 28) * .35 * (1 - lt / .3) : 0;
+    const by = gy - 2 - bulge, h = 18 * up * stretch, px = x + shake, py = by - h;
+    ctx.strokeStyle = '#5cb83d'; ctx.lineWidth = 2.6 / Math.sqrt(stretch); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(px, py); ctx.stroke();
+    leaf(px, py, 12 * up, -2.6 + wig - shake * .05, '#6fbf3f'); leaf(px, py, 12 * up, -.55 + wig - shake * .05, '#8fd85a');
+    const buds = several ? [[-4, 0, '#f3efd6'], [4, -1, '#f3efd6'], [0, -5, '#e4ece8']] : [[0, -2, '#f3efd6']];
+    buds.forEach(([dx, dy, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px + dx * up, py + dy * up - 1, 3.4 * up, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.arc(px + dx * up, py + dy * up - 1, 1.3 * up, 0, 7); ctx.fill(); });
+    return; }
+  const t = lt - POP, big = m === 'fountain' ? 1.35 : 1;
+  if (t < .3) { const e = eOut(t / .3); ctx.strokeStyle = `rgba(230,255,200,${1 - t / .3})`; ctx.lineWidth = 3 * (1 - t / .3) + .5; ctx.beginPath(); ctx.ellipse(x, gy - 4, lerp(6, 42 * big, e), lerp(3, 15 * big, e), 0, 0, 7); ctx.stroke(); }
+  if (t < .18) { ctx.fillStyle = `rgba(255,250,220,${1 - t / .18})`; star4(x, gy - 14, (18 * (1 - t / .18) + 4) * big, .2); }
+  for (let i = 0; i < (m === 'fountain' ? 18 : 12); i++) { const vx = R(seed + i + 20, -120, 120) * big, vy = R(seed + i + 30, 90, 230) * big, g = 600, t1 = 2 * vy / g, s = R(seed + i + 40, 1.8, 3.6);
+    let up; const px = x + vx * Math.min(t, t1 + .1); if (t < t1) up = vy * t - g * t * t / 2; else { const v2 = vy * .3, tt = t - t1; up = Math.max(0, v2 * tt - g * tt * tt / 2); }
+    const a = 1 - clamp((t - .9) / .3); if (a <= 0) continue; ctx.fillStyle = `rgba(96,70,44,${a})`; ctx.beginPath(); ctx.arc(px, gy + R(seed + i + 50, -3, 4) - up, s, 0, 7); ctx.fill(); }
+  const rows = pieces(b), P = paths(b);
+  // chain: the pieces after the first pop out of the hole in turn (a small ring each), tied root to root until they snap
+  if (m === 'chain') { for (let k = 1; k < rows.length; k++) { const tk = t - P[k].t0; if (tk >= 0 && tk < .2) { ctx.strokeStyle = `rgba(230,255,200,${1 - tk / .2})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, gy - 4, lerp(5, 24, eOut(tk / .2)), lerp(2, 9, eOut(tk / .2)), 0, 0, 7); ctx.stroke(); } }
+    for (let k = 1; k < rows.length; k++) { const snap = .36 + .07 * k, a0 = flightPos(P[k - 1], t), tk = t - P[k].t0, a1 = tk >= 0 ? flightPos(P[k], t) : [x, gy - 2]; ctx.strokeStyle = 'rgba(214,190,140,.95)'; ctx.lineWidth = 1.4; ctx.beginPath();
+      if (t < snap) { ctx.moveTo(a0[0], a0[1] + 10); ctx.lineTo(a1[0], a1[1] - (tk >= 0 ? 10 : 0)); }
+      else { const kk = 1 - clamp((t - snap) / .15); if (kk > 0) { ctx.moveTo(a0[0], a0[1] + 10); ctx.lineTo(a0[0] - 6 * kk, a0[1] + 10 + 8 * kk); ctx.moveTo(a1[0], a1[1] - 10); ctx.lineTo(a1[0] + 4 * kk, a1[1] - 10 - 8 * kk); } if (t - snap < .15) { ctx.fillStyle = `rgba(255,245,210,${1 - (t - snap) / .15})`; star4((a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2, 6, .4); } }
+      ctx.stroke(); } }
+  // clump: the herbs fly up together, turning as one, and burst apart at the top
+  if (m === 'clump' && t < CLUMP + .02) { const u = eOut(clamp(t / CLUMP)), [tx] = rowIcon(0), ax = lerp(x, tx, .35), ay = gy - 14 - 120, cx = lerp(x, ax, u), cy = lerp(gy - 14, ay, u), r0 = 2.2 * Math.PI * u;
+    [[-7, 4, 0], [7, 4, 0], [0, -6, 1]].forEach(([dx, dy, r]) => { const c = Math.cos(r0), s = Math.sin(r0); herbIcon(cx + dx * c - dy * s, cy + dx * s + dy * c, 22, 1, r0, 1, 1, r ? 'sil' : 'pea'); }); }
+  if (m === 'clump' && t >= CLUMP && t < CLUMP + .25) { const u = (t - CLUMP) / .25, [tx] = rowIcon(0), ax = lerp(x, tx, .35), ay = gy - 14 - 120; ctx.strokeStyle = `rgba(230,255,200,${1 - u})`; ctx.lineWidth = 2.5 * (1 - u) + .5; ctx.beginPath(); ctx.arc(ax, ay, lerp(8, 36, eOut(u)), 0, 7); ctx.stroke(); ctx.fillStyle = `rgba(255,250,220,${1 - u})`; star4(ax, ay, 14 * (1 - u) + 3, .2);
+    for (let i = 0; i < 6; i++) leaf(ax + Math.cos(i) * 30 * u, ay + Math.sin(i) * 30 * u + 30 * u * u, 7, i * 1.1 + u * 4, i % 2 ? '#5cb83d' : '#8cd955', 1 - u); }
+  // every piece: its spinning arc (a short trail), then a squash and a hop in its row, a glint
+  P.forEach((p, k) => { const tk = t - p.t0, kind = rows[k] ? 'sil' : 'pea', [tx, ty] = rowIcon(p.row); if (tk < 0) return;
+    if (tk < p.dur) { const u = tk / p.dur; for (let g = 3; g >= 0; g--) { const tg = t - g * .035 * p.dur; if (tg - p.t0 < 0) continue; const [px, py, rot, ug] = flightPos(p, tg), st = b.weight && ug < .15 ? 1 - ug / .15 : 0; herbIcon(px, py, 22 + 10 * Math.sin(Math.PI * ug), g ? .15 * (4 - g) / 4 : 1, rot * (1 - st), 1 - .25 * st, 1 + .35 * st, kind); } } // (weight: it leaves the ground stretched tall, then spins)
+    else if (tk < p.dur + HOP) { const h = (tk - p.dur) / HOP, sq = h < .2 ? 1 - h / .2 : 0, hop = 10 * Math.sin(Math.PI * clamp((h - .1) / .9)); herbIcon(tx, ty - hop, 20, 1, 0, 1 + .3 * sq, 1 - .3 * sq, kind); }
+    else if (tk < p.dur + HOP + .25) { const u = (tk - p.dur - HOP) / .25; ctx.fillStyle = `rgba(255,240,190,${1 - u})`; star4(tx + 12, ty - 10, 6 * Math.sin(Math.PI * u), .3); } });
+};
+// ---------- the rare pluck (round 318): four build-ups, all ending in the Fountain's big throw ----------
+// The node: 2 Peacebloom + a rare Swiftthistle (green border, its own row), which flies highest and lands last.
+const RP = { struggle: 1.6, heave: 1.55, bulb: 1.6, light: 1.55, mix: 1.75, mixnr: 1.75 }; // when it pops
+function popT(b) { return b.rare ? RP[b.rare] : b.calm ? .3 : POP; }
+const LIFT = 34; // the light shaft lifts the herb this high before it pops
+function rarePaths(b) { const { x, y } = b, sx = x, sy = y - 10 - (b.rare === 'light' ? LIFT : 0);
+  return [{ t0: 0, dur: .7, sx, sy, row: 0, q: [sx - 110, sy - 170], spin: -4 * Math.PI }, { t0: .04, dur: .8, sx, sy, row: 0, q: [sx + 150, sy - 90], spin: 4 * Math.PI },
+    b.rare === 'bulb' ? { t0: 0, dur: 1.15, sx, sy, row: 3, bulb: true, spin: 6 * Math.PI, rare: true } : { t0: .02, dur: 1.0, sx, sy, row: 3, q: [sx + 10, sy - 300], spin: 6 * Math.PI, rare: true }]; }
+const _paths = paths; paths = b => b.rare ? rarePaths(b) : _paths(b);
+const _fpos = flightPos; flightPos = (p, t) => { if (!p.bulb) return _fpos(p, t); const [tx, ty] = rowIcon(p.row), u = clamp((t - p.t0) / p.dur), ay = p.sy - 170;
+  if (u < .32) { const e = eOut(u / .32); return [p.sx, lerp(p.sy, ay, e), 2 * Math.PI * e, u]; } // rockets straight up
+  if (u < .72) { const h = (u - .32) / .4; return [p.sx, ay + 3 * Math.sin(h * 12), 2 * Math.PI + 5 * Math.PI * h, u]; } // hangs, spinning
+  const e = eIn((u - .72) / .28); return [lerp(p.sx, tx, e), lerp(ay, ty, e), 7 * Math.PI + Math.PI * e, u]; }; // and slams down into its row
+function sprout(x, by, h, shake, wig, up, gold, buds = 1) { const px = x + shake, py = by - h;
+  if (gold) glow(px, py - 2, 18 * up, '255,220,120', .45 * up);
+  ctx.strokeStyle = gold ? '#9ccf3a' : '#5cb83d'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(px, py); ctx.stroke();
+  leaf(px, py, 12 * up, -2.6 + wig - shake * .05, gold ? '#a8c840' : '#6fbf3f'); leaf(px, py, 12 * up, -.55 + wig - shake * .05, gold ? '#d8e060' : '#8fd85a');
+  const bs = buds > 1 ? [[-4, 0], [4, -1], [0, -5]] : [[0, -2]];
+  bs.forEach(([dx, dy], i) => { const g = gold && i === bs.length - 1; ctx.fillStyle = g ? '#ffe28a' : '#f3efd6'; ctx.beginPath(); ctx.arc(px + dx * up, py + dy * up - 1, (g ? 4.2 : 3.4) * up, 0, 7); ctx.fill(); ctx.fillStyle = g ? '#fff6d0' : '#ffd36a'; ctx.beginPath(); ctx.arc(px + dx * up, py + dy * up - 1, 1.4 * up, 0, 7); ctx.fill(); });
+  return [px, py]; }
+function mound(x, gy, rx, ry, dome, a = 1, hole = 0) { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = '#4a3624'; ctx.beginPath(); ctx.ellipse(x, gy, rx, ry, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5c442c'; ctx.beginPath(); ctx.ellipse(x, gy - 1.5, rx * .72, ry * .58 + dome, 0, Math.PI, 0); ctx.fill();
+  if (hole) { ctx.fillStyle = '#1a1209'; ctx.beginPath(); ctx.ellipse(x, gy - 1, 10 * hole, 3.6 * hole, 0, 0, 7); ctx.fill(); } ctx.restore(); }
+function dirt(x, gy, t, seed, n, big = 1) { for (let i = 0; i < n; i++) { const vx = R(seed + i + 20, -130, 130) * big, vy = R(seed + i + 30, 100, 250) * big, g = 600, t1 = 2 * vy / g, s = R(seed + i + 40, 1.8, 3.8);
+    let up; const px = x + vx * Math.min(t, t1 + .1); if (t < t1) up = vy * t - g * t * t / 2; else { const v2 = vy * .3, tt = t - t1; up = Math.max(0, v2 * tt - g * tt * tt / 2); }
+    const a = 1 - clamp((t - 1) / .3); if (a <= 0) continue; ctx.fillStyle = `rgba(96,70,44,${a})`; ctx.beginPath(); ctx.arc(px, gy + R(seed + i + 50, -3, 4) - up, s, 0, 7); ctx.fill(); } }
+// light shaft (drawn under the window): the world dims a touch, a shaft of light falls on the herb, motes rise in it
+function drawShaft(b, lt) { const { x, y, seed } = b, gy = y + 4, PT = RP.light, dim = (lt < PT + .5 ? clamp(lt / .3) : 1 - clamp((lt - PT - .5) / .4)), sa = (lt < PT + .3 ? clamp((lt - .1) / .3) : 1 - clamp((lt - PT - .3) / .5));
+  if (dim > 0) { ctx.fillStyle = `rgba(0,0,8,${.32 * dim})`; ctx.fillRect(-W, -H, W * 3, H * 3); }
+  if (sa > 0) { const g = ctx.createLinearGradient(0, gy - 400, 0, gy + 6); g.addColorStop(0, 'rgba(255,240,190,0)'); g.addColorStop(.7, `rgba(255,240,190,${.16 * sa})`); g.addColorStop(1, `rgba(255,236,170,${.32 * sa})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 12, gy - 400); ctx.lineTo(x + 12, gy - 400); ctx.lineTo(x + 30, gy + 6); ctx.lineTo(x - 30, gy + 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = `rgba(255,236,170,${.35 * sa})`; ctx.beginPath(); ctx.ellipse(x, gy + 4, 30, 8, 0, 0, 7); ctx.fill();
+    for (let i = 0; i < 8; i++) { const ph = (lt * .35 + rnd(seed + i)) % 1; glow(x + R(seed + i + 3, -16, 16) * (1 - ph * .5), gy - 10 - ph * 120, 3, '255,240,190', .8 * sa * Math.sin(Math.PI * ph)); } } }
+function drawRare(b, lt) { const { x, y, seed } = b, gy = y + 4, k = b.rare, PT = RP[k], t = lt - PT;
+  // ---- the build-up ----
+  if (k === 'struggle') { // two yanks fail (it drags back into the ground), the third shakes hard as light leaks through cracks, a still beat
+    const yank = (t0, dur, amp) => { const u = (lt - t0) / dur; if (u <= 0 || u >= 1) return 0; if (u < .5) return amp * eOut(u / .5); const v = (u - .5) / .5; return lerp(amp, -7, eOut(Math.min(1, v * 1.6))) + 7 * eOut(Math.max(0, (v - .6) / .4)); };
+    const third = lt >= 1.0 ? 24 * eOut(clamp((lt - 1.0) / .3)) : 0, ext = lt < 1.0 ? yank(.3, .32, 11) + yank(.66, .32, 17) : third, shake = lt > 1.0 && lt < 1.35 ? Math.sin(lt * 80) * 3.2 * clamp((lt - 1.0) / .3) : 0;
+    const crack = clamp((lt - 1.0) / .35), holeA = lt < PT ? 1 : 1 - clamp((t - .9) / .4);
+    if (crack > 0 && holeA > 0) for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + R(seed + i, -.3, .3), r1 = 1 + R(seed + i + 5, .6, 1.1) * crack; ctx.strokeStyle = `rgba(255,214,110,${.9 * holeA})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 16, gy + Math.sin(a) * 5.5); ctx.lineTo(x + Math.cos(a) * 16 * r1 * 1.5, gy + Math.sin(a) * 5.5 * r1 * 1.5); ctx.stroke(); glow(x + Math.cos(a) * 26, gy + Math.sin(a) * 8, 8, '255,214,110', .35 * crack * holeA); }
+    mound(x, gy, 18 + ext * .15, 6 + ext * .08, ext * .12, holeA, lt >= PT ? 1 : 0);
+    if (lt < PT) { const up = eBack(clamp(lt / .2)), [px, py] = sprout(x, gy - 2 - ext * .12, 18 * up + Math.max(0, ext), shake, lt < .3 ? Math.sin(lt * 28) * .35 * (1 - lt / .3) : 0, up, true, 3);
+      if (lt > 1.42) { ctx.fillStyle = `rgba(255,250,220,${Math.sin(Math.PI * clamp((lt - 1.42) / .16))})`; star4(px, py - 3, 9, .3); } }
+  }
+  if (k === 'heave') { // the ground rumbles, a wide mound heaves up, roots burst out around it; a held beat
+    const hv = eOut(clamp((lt - .25) / 1.0)), rx = 18 + 22 * hv, ry = 6 + 6 * hv, dome = 9 * hv, holeA = lt < PT ? 1 : 1 - clamp((t - .9) / .4), roots = lt < PT ? 1 : 1 - clamp(t / .5);
+    for (let i = 0; i < 6; i++) { const t0 = .5 + i * .11, u = eOut(clamp((lt - t0) / .14)); if (u <= 0 || roots <= 0) continue; const a = i / 6 * 6.283 + .3, ex = x + Math.cos(a) * rx * .9, ey = gy + Math.sin(a) * ry * .9, len = 22 + R(seed + i, 0, 12);
+      const rx2 = ex + Math.cos(a) * len * u, ry2 = ey + Math.sin(a) * len * .33 * u; ctx.strokeStyle = `rgba(200,170,120,${roots})`; ctx.lineCap = 'round'; // roots run out along the ground, tapering
+      for (const [w, f] of [[2, .5], [1.2, 1]]) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(lerp(ex, rx2, f - .5), lerp(ey, ry2, f - .5)); ctx.lineTo(lerp(ex, rx2, f), lerp(ey, ry2, f) - 1.5 * u); ctx.stroke(); }
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lerp(ex, rx2, .6), lerp(ey, ry2, .6)); ctx.lineTo(lerp(ex, rx2, .6) + Math.cos(a + .7) * 7 * u, lerp(ey, ry2, .6) + Math.sin(a + .7) * 2.5 * u); ctx.stroke(); // a side rootlet
+      if (lt - t0 < .3) dirt(ex, ey, lt - t0, seed + i * 31, 3, .35); }
+    mound(x, gy, rx, ry, lt < PT ? dome : dome * (1 - clamp(t / .15)), holeA, lt >= PT ? 1.3 : 0);
+    if (lt < PT) { const up = eBack(clamp(lt / .2)), sh = lt > .25 && lt < 1.3 ? Math.sin(lt * 60) * 1.5 * hv : 0; sprout(x, gy - 2 - dome, 18 * up, sh, 0, up, true, 3); }
+    else for (let j = 0; j < 3; j++) { const u = (t - j * .1) / .7; if (u <= 0 || u >= 1) continue; const r = 170 * eOut(u); // crisp shockwaves rolling across the ground
+      ctx.strokeStyle = `rgba(255,236,190,${.85 * (1 - u)})`; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(x, gy, r, r * .3, 0, 0, 7); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,180,90,${.5 * (1 - u)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, gy, r * .94, r * .28, 0, 0, 7); ctx.stroke(); }
+  }
+  if (k === 'mix' || k === 'mixnr') { // 1 + 2: each yank fails and drags back while the ground heaves higher and rumbles harder; the third holds, shaking, (roots run out); a still beat; POP with shockwaves
+    const yank = (t0, dur, amp) => { const u = (lt - t0) / dur; if (u <= 0 || u >= 1) return 0; if (u < .5) return amp * eOut(u / .5); const v = (u - .5) / .5; return lerp(amp, -7, eOut(Math.min(1, v * 1.6))) + 7 * eOut(Math.max(0, (v - .6) / .4)); };
+    const third = lt >= 1.0 ? 24 * eOut(clamp((lt - 1.0) / .3)) : 0, ext = lt < 1.0 ? yank(.3, .32, 11) + yank(.66, .32, 17) : third, shake = lt > 1.0 && lt < 1.45 ? Math.sin(lt * 80) * 3.2 * clamp((lt - 1.0) / .3) : 0;
+    const hv = .4 * eBack(clamp((lt - .3) / .2)) + .3 * eBack(clamp((lt - .66) / .2)) + .3 * eOut(clamp((lt - 1.0) / .3)), rx = 18 + 22 * hv, ry = 6 + 6 * hv, dome = 9 * hv;
+    const holeA = lt < PT ? 1 : 1 - clamp((t - .9) / .4), roots = k === 'mix' ? (lt < PT ? 1 : 1 - clamp(t / .5)) : 0;
+    for (let i = 0; i < 6; i++) { const t0 = 1.0 + i * .07, u = eOut(clamp((lt - t0) / .14)); if (u <= 0 || roots <= 0) continue; const a = i / 6 * 6.283 + .3, ex = x + Math.cos(a) * rx * .9, ey = gy + Math.sin(a) * ry * .9, len = 22 + R(seed + i, 0, 12);
+      const rx2 = ex + Math.cos(a) * len * u, ry2 = ey + Math.sin(a) * len * .33 * u; ctx.strokeStyle = `rgba(200,170,120,${roots})`; ctx.lineCap = 'round';
+      for (const [w, f] of [[2, .5], [1.2, 1]]) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(lerp(ex, rx2, f - .5), lerp(ey, ry2, f - .5)); ctx.lineTo(lerp(ex, rx2, f), lerp(ey, ry2, f) - 1.5 * u); ctx.stroke(); }
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lerp(ex, rx2, .6), lerp(ey, ry2, .6)); ctx.lineTo(lerp(ex, rx2, .6) + Math.cos(a + .7) * 7 * u, lerp(ey, ry2, .6) + Math.sin(a + .7) * 2.5 * u); ctx.stroke();
+      if (lt - t0 < .3) dirt(ex, ey, lt - t0, seed + i * 31, 3, .35); }
+    [.3, .66].forEach((d, i) => { if (lt > d && lt - d < .35) dirt(x, gy, lt - d, seed + 90 + i * 17, 4, .4); }); // each failed yank kicks up a little dirt
+    mound(x, gy, rx, ry, lt < PT ? dome + ext * .1 : dome * (1 - clamp(t / .15)), holeA, lt >= PT ? 1.3 : 0);
+    if (lt < PT) { const up = eBack(clamp(lt / .2)), [px, py] = sprout(x, gy - 2 - dome - ext * .1, 18 * up + Math.max(0, ext), shake, lt < .3 ? Math.sin(lt * 28) * .35 * (1 - lt / .3) : 0, up, true, 3);
+      if (lt > 1.55) { ctx.fillStyle = `rgba(255,250,220,${Math.sin(Math.PI * clamp((lt - 1.55) / .16))})`; star4(px, py - 3, 9, .3); } }
+    else for (let j = 0; j < 3; j++) { const u = (t - j * .1) / .7; if (u <= 0 || u >= 1) continue; const r = 170 * eOut(u);
+      ctx.strokeStyle = `rgba(255,236,190,${.85 * (1 - u)})`; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(x, gy, r, r * .3, 0, 0, 7); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,180,90,${.5 * (1 - u)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, gy, r * .94, r * .28, 0, 0, 7); ctx.stroke(); }
+  }
+  if (k === 'bulb') { // a bulb under the sprout swells in three pulses, glowing; it holds squashed tight
+    const holeA = lt < PT ? 1 : 1 - clamp((t - .9) / .4); mound(x, gy, 20, 7, 0, holeA, lt >= PT ? 1.2 : 0);
+    if (lt < PT) { const pulse = i => eBack(clamp((lt - (.3 + i * .35)) / .25)); const r = 7 + 4 * pulse(0) + 4 * pulse(1) + 4 * pulse(2), hold = clamp((lt - 1.35) / .1), sq = hold * .14 + .06 * Math.sin(Math.PI * clamp(((lt - .3) % .35) / .25)) * (lt < 1.35 ? 1 : 0);
+      const bx = x, by = gy - r * (1 - sq) + 1; glow(bx, by, r * 2.4, '255,220,120', .25 + .3 * (r - 7) / 12);
+      ctx.save(); ctx.translate(bx, by); ctx.scale(1 + sq, 1 - sq); const g = ctx.createRadialGradient(-r * .3, -r * .4, 1, 0, 0, r); g.addColorStop(0, '#f4f0a0'); g.addColorStop(.6, '#b8cc50'); g.addColorStop(1, '#5f8a2a'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore();
+      const up = eBack(clamp(lt / .2)), [px, py] = sprout(x, by - r * (1 - sq) + 1, 14 * up, 0, lt < .3 ? Math.sin(lt * 28) * .35 * (1 - lt / .3) : 0, up, true, 1);
+      if (lt > 1.42) { ctx.fillStyle = `rgba(255,250,220,${Math.sin(Math.PI * clamp((lt - 1.42) / .16))})`; star4(bx + r * .5, by - r * .5, 8, .3); } }
+    else if (t < .3) { const u = t / .3; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; leaf(x + Math.cos(a) * 40 * eOut(u), gy - 12 + Math.sin(a) * 30 * eOut(u) + 20 * u * u, 9, a, i % 2 ? '#b8cc50' : '#d8e070', 1 - u); } }
+  }
+  if (k === 'light') { // the shaft (UNDER.P) lights the sprout; it lifts slowly out of the ground by itself, roots trailing; it hovers
+    const lift = LIFT * sstep(clamp((lt - .5) / .8)), bob = lt > 1.3 && lt < PT ? 2 * Math.sin((lt - 1.3) * 14) : 0, holeA = 1 - clamp((lt - PT - .9) / .4);
+    mound(x, gy, 18, 6, 0, holeA, lift > 2 ? Math.min(1, lift / 10) : 0);
+    if (lt < PT) { const base = gy - 2 - lift + bob; if (lift > 1) for (let i = 0; i < 4; i++) { const ox = (i - 1.5) * 4, len = Math.min(lift, 10 + 4 * i % 3); ctx.strokeStyle = 'rgba(214,190,140,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + ox * .5, base); ctx.lineTo(x + ox + Math.sin(lt * 5 + i) * 2, base + len); ctx.stroke(); }
+      if (lift > 1) { ctx.fillStyle = '#4a3624'; ctx.beginPath(); ctx.ellipse(x, base + 1, 7, 4, 0, 0, 7); ctx.fill(); } // the root ball
+      const up = eBack(clamp((lt - .1) / .2)); sprout(x, base, 18 * up, 0, 0, up, true, 3); }
+  }
+  if (lt < PT) return;
+  // ---- the payoff: a big POP and the Fountain's throw ----
+  const py0 = gy - 14 - (k === 'light' ? LIFT : 0), air = k === 'light' || k === 'bulb';
+  if (t < .35) { const e = eOut(t / .35); ctx.strokeStyle = `rgba(255,240,190,${1 - t / .35})`; ctx.lineWidth = 3.5 * (1 - t / .35) + .5; ctx.beginPath(); if (air) ctx.arc(x, py0, lerp(8, 60, e), 0, 7); else ctx.ellipse(x, gy - 4, lerp(8, 60, e), lerp(3, 20, e), 0, 0, 7); ctx.stroke(); }
+  if (t < .2) { ctx.fillStyle = `rgba(255,250,220,${1 - t / .2})`; star4(x, py0, 26 * (1 - t / .2) + 5, .2); glow(x, py0, 40, '255,240,190', .5 * (1 - t / .2)); }
+  if (k !== 'light') dirt(x, gy, t, seed, 18, 1.3); else if (t < .5) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; ctx.fillStyle = `rgba(255,236,170,${1 - t / .5})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 70 * eOut(t / .5), py0 + Math.sin(a) * 50 * eOut(t / .5), 2, 0, 7); ctx.fill(); }
+  const rows = pieces(b), P = paths(b);
+  P.forEach((p, n) => { const tk = t - p.t0, kind = p.rare ? 'rare' : 'pea', [tx, ty] = rowIcon(p.row); if (tk < 0) return;
+    if (tk < p.dur) { if (p.rare) for (let g = 1; g < 7; g++) { const tg = t - g * .03; if (tg - p.t0 < 0) continue; const [gx, gy2] = flightPos(p, tg); ctx.fillStyle = `rgba(255,226,138,${.6 * (1 - g / 7)})`; star4(gx + R(seed + g, -4, 4), gy2 + R(seed + g + 7, -4, 4), 4 * (1 - g / 7) + 1, g); }
+      for (let g = 3; g >= 0; g--) { const tg = t - g * .035 * p.dur; if (tg - p.t0 < 0) continue; const [px, py, rot, ug] = flightPos(p, tg); const sz = (p.rare ? 26 : 22) + 10 * Math.sin(Math.PI * ug); herbIcon(px, py, sz, g ? .15 * (4 - g) / 4 : 1, rot, 1, 1, kind);
+        if (!g && p.bulb && ug > .32 && ug < .72) { const h = (ug - .32) / .4; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + h * 2; ctx.strokeStyle = `rgba(255,226,138,${.6 * Math.sin(Math.PI * h)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + Math.cos(a) * 20, py + Math.sin(a) * 20); ctx.lineTo(px + Math.cos(a) * 34, py + Math.sin(a) * 34); ctx.stroke(); } } } }
+    else if (tk < p.dur + HOP) { const h = (tk - p.dur) / HOP, sq = h < .2 ? 1 - h / .2 : 0, hop = (p.bulb ? 5 : 10) * Math.sin(Math.PI * clamp((h - .1) / .9)), s = p.bulb ? .45 : .3; herbIcon(tx, ty - hop, 20, 1, 0, 1 + s * sq, 1 - s * sq, kind);
+      if (p.rare) { ctx.strokeStyle = `rgba(255,226,138,${1 - h})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx, ty, lerp(10, 30, eOut(h)), 0, 7); ctx.stroke(); } }
+    else if (tk < p.dur + HOP + .3) { const u = (tk - p.dur - HOP) / .3; ctx.fillStyle = `rgba(255,240,190,${1 - u})`; star4(tx + 12, ty - 10, (p.rare ? 10 : 6) * Math.sin(Math.PI * u), .3); } }); }
+// the pouch: a leather sack with a gathered neck and a drawstring (simple shapes)
+const PS = 44;
+function pouch(x, y, s, rot = 0, open = 0, sy = 1) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, sy);
+  const nw = lerp(.14, .32, open) * s, top = -s * .42, cy = top + s * .12;
+  const g = ctx.createLinearGradient(-s / 2, 0, s / 2, 0); g.addColorStop(0, '#5a3a1e'); g.addColorStop(.45, '#8f6036'); g.addColorStop(1, '#4e321a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-nw, cy); ctx.bezierCurveTo(-s * .62, s * .05, -s * .5, s * .5, 0, s * .5); ctx.bezierCurveTo(s * .5, s * .5, s * .62, s * .05, nw, cy); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7a5230'; ctx.beginPath(); ctx.moveTo(-nw, cy); ctx.lineTo(-nw * 1.4 - open * s * .05, top); ctx.lineTo(nw * 1.4 + open * s * .05, top); ctx.lineTo(nw, cy); ctx.closePath(); ctx.fill();
+  if (open > .25) { ctx.fillStyle = '#21140a'; ctx.beginPath(); ctx.ellipse(0, top, nw * 1.4 + open * s * .05, s * .07 * open, 0, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#d8b46a'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-nw - 1, cy); ctx.lineTo(nw + 1, cy); ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(nw, cy); ctx.lineTo(nw + s * .14, cy + s * .18); ctx.moveTo(nw, cy); ctx.lineTo(nw + s * .05, cy + s * .22); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,220,160,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-s * .28, s * .05); ctx.quadraticCurveTo(-s * .3, s * .32, -s * .1, s * .42); ctx.stroke();
+  ctx.restore(); }
+// where the pouch is: out from behind the window, over the herb (open, catch, dip, cinch), back, tip into the row, tuck away
+function satchelPos(b, lt) { const { x, y } = b, g = geo(), [, ty] = rowIcon(0), dock = [g.x - 22, ty + 2], hide = [g.x + 26, ty + 2], hov = [x, y - 46];
+  let px, py, rot = 0, open = 0, sy = 1;
+  if (lt < .4) { const u = eOut(clamp(lt / .4)); [px, py] = qpt(hide[0], hide[1], lerp(hide[0], hov[0], .5), Math.min(hide[1], hov[1]) - 60, hov[0], hov[1], u); rot = -.35 * Math.sin(u * Math.PI); open = clamp((lt - .2) / .2); }
+  else if (lt < .82) { px = hov[0]; py = hov[1]; rot = Math.exp(-(lt - .4) * 8) * Math.sin((lt - .4) * 18) * .25; open = lt < .7 ? 1 : 1 - clamp((lt - .7) / .1);
+    if (lt > .62) { const d = Math.sin(Math.PI * clamp((lt - .62) / .2)); py += 6 * d; sy = 1 - .12 * d; } }
+  else if (lt < 1.35) { const u = sstep(clamp((lt - .82) / .53)); [px, py] = qpt(hov[0], hov[1], lerp(hov[0], dock[0], .5), Math.min(hov[1], dock[1]) - 70, dock[0], dock[1], u); rot = .3 * Math.sin(u * Math.PI); }
+  else if (lt < 1.75) { [px, py] = dock; const u = clamp((lt - 1.35) / .15), back = clamp((lt - 1.62) / .13); rot = 1.25 * eOut(u) * (1 - back); open = clamp((lt - 1.4) / .1) * (1 - back); }
+  else { const u = eIO(clamp((lt - 1.75) / .35)); px = lerp(dock[0], hide[0], u); py = dock[1]; }
+  return { px, py, rot, open, sy }; }
+const UNDER = { P(b, lt) { if (b.rare === 'light') drawShaft(b, lt); }, S(b, lt) { const p = satchelPos(b, lt); pouch(p.px, p.py, PS, p.rot, p.open, p.sy); } };
+
+function camShake() { let a = 0; for (const b of bursts) { const lt = T - b.t0, k = b.rare; if (lt < 0 || !(k === 'heave' || k === 'mix' || k === 'mixnr')) continue; const PT = RP[k];
+    if (k === 'heave') { if (lt > .25 && lt < 1.3) a += 2.5 * clamp((lt - .25) / 1.0); }
+    else { if (lt > .3 && lt < .66) a += 1; else if (lt >= .66 && lt < 1.0) a += 2; else if (lt >= 1.0 && lt < 1.45) a += 3.2; } // the ground rumbles harder with each yank, still in the held beat
+    if (lt >= PT && lt < PT + .35) a += 6 * (1 - (lt - PT) / .35); }
+  for (const b of bursts) { const lt = T - b.t0, P0 = popT(b); if (b.opt === 'P' && !b.rare && b.weight && lt >= P0 && lt < P0 + HS + .1) a += 1.2; } // weight: a 1 px jolt through the freeze
+  return a ? [Math.sin(T * 83) * a, Math.cos(T * 71) * a * .6] : [0, 0]; }
+function draw() { const [cx, cy] = camShake(); ctx.setTransform(DPR, 0, 0, DPR, cx * DPR, cy * DPR); drawWorld();
+  const [hx, hy] = home(); ctx.save(); ctx.translate(hx, hy); ctx.scale(Z, Z); ctx.translate(-hx, -hy);
+  for (let i = 0; i < 5; i++) { const o = RUN[i], bx = hx + o[0], by = hy + o[1], b = bursts.find(q => q.x === bx && q.y === by && T >= q.t0 - .001); if (i && !bursts.some(q => q.i === i)) continue;
+    const a = b ? 1 - clamp((T - b.t0 - (b.opt === 'S' ? .38 : 0)) / .15) : 1; bush(bx, by, a); }
+  for (const b of bursts) { const lt = T - b.t0; if (lt < 0 || lt > lifeOf(b) || !UNDER[b.opt]) continue; ctx.save(); UNDER[b.opt](b, lt); ctx.restore(); }
+  ctx.save(); ctx.translate(-cx / Z, -cy / Z); drawTally(); ctx.restore(); // the window is UI: it doesn't shake
+  for (const b of bursts) { const lt = T - b.t0; if (lt < 0 || lt > lifeOf(b)) continue; ctx.save(); DRAW[b.opt](b, lt); ctx.restore(); }
+  ctx.restore(); }
+
+function step(dt) { T += dt * SPEED;
+  for (const b of bursts) { const lt = T - b.t0; if (!b.started && lt >= 0) { b.started = true; b.n = gatherN++; if (b.rare === 'mixnr') { VM = (HSET === 'C' ? GAINS['HRC_' + RBUILD] : GAINS['HR_' + HSET]) || 1; HSND[HSET].R(); VM = 1; } else if (b.rare) { VM = GAINS['R_' + b.rare] || 1; SND.R(b.rare); VM = 1; } else if (b.opt === 'P') { VM = GAINS['HP_' + HSET] || 1; HSND[HSET].P(b.multi, b.calm, b.weight); VM = 1; } else playSnd(b.opt, b.multi, b.calm, b.weight); playNote(b.i); }
+    if (b.opt === 'P') { const arr = arrivals(b); while (b.done < arr.length && lt >= arr[b.done].t) { arriveRow(b, arr[b.done].row); VM = GAINS['HP_' + HSET] || 1; HSND[HSET].land(b.done, b.n || 0); if (arr[b.done].rare) HSND[HSET].landRare(); VM = 1; b.done++; } }
+    else if (!b.arrived && lt >= OPTS[b.opt].arrive) { b.arrived = true; arriveRow(b); } }
+  if (bursts.length && bursts.every(b => T - b.t0 > lifeOf(b) + .9)) { bursts.length = 0; lastEnd = T; }
+  if (!bursts.length && document.getElementById('loop').checked && LOOP_ACT && T - lastEnd > 1) play(LOOP_ACT); }
+let last = performance.now();
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+// stills: goTo(t) sets the time since the gather and redraws (for checks)
+window.goTo = (t, opt = OPT, multi = MULTI, rare = null) => { OPT = opt; bursts.length = 0; T = 100; bursts.push({ opt, t0: 100 - t, x: home()[0], y: home()[1], seed: 1, i: 0, multi, rare, weight: ADD.weight, calm: ADD.calm, started: true, arrived: true, done: 9 }); draw(); };
+
+// ---------- the panel ----------
+const fdesc = document.getElementById('fdesc');
+function setOpt(o) { OPT = o; document.querySelectorAll('#opts button').forEach(b => b.classList.toggle('on', b.dataset.o === o)); fdesc.innerHTML = OPTS[o].desc + (o === 'P' ? '<br><br>' + (RARE ? RDESC[RARE] : MDESC[MULTI]) : ''); document.querySelectorAll('#rares button').forEach(q => q.classList.toggle('on', q.dataset.r === RARE)); document.querySelectorAll('#multis button').forEach(q => q.classList.toggle('on', !RARE && q.dataset.m === MULTI)); }
+document.querySelectorAll('#opts button').forEach(b => b.onclick = () => { RARE = null; setOpt(b.dataset.o); play(1, null); });
+document.getElementById('play1').onclick = () => play(1);
+document.querySelectorAll('#hsets button').forEach(b => b.onclick = () => { HSET = b.dataset.h; document.querySelectorAll('#hsets button').forEach(q => q.classList.toggle('on', q === b)); });
+document.querySelectorAll('[data-hear]').forEach(b => b.onclick = () => hear(b.dataset.hear));
+document.querySelectorAll('#rbuilds button').forEach(b => b.onclick = () => { RBUILD = b.dataset.b; document.querySelectorAll('#rbuilds button').forEach(q => q.classList.toggle('on', q === b)); HSET = 'C'; hear('rare'); fdesc.innerHTML = ROUND + BDESC[RBUILD]; });
+// the dock: tabs, the Watch buttons, what the side box says
+const BDESC = { groan: '<b>Ground groan</b> (round 323): a deep, slow creak of the earth under strain on each yank, like an old floorboard, deeper and louder each time; no hum, no rising pitch; then the still beat’s silence and the POP.', rising: '<b>Rising rumbles</b> (old): three low swells, each a step higher; you found it "charging".', level: '<b>Level rumble</b>: one steady low ground rumble, the same pitch throughout, only getting louder, cut to silence for the still beat.', stem: '<b>Stem stretch</b>: the stem creaks as it stretches on each yank, tighter each time; the POP\u2019s snap releases it.', marimba: '<b>Marimba tension</b>: one soft low marimba note repeated faster and faster on the same pitch through the yanks, then silence, then the POP.' };
+const ROUND = '<b>Round 323: the rare\u2019s build-up sound.</b> Locked: the ground groan (round 322’s three stay to compare). Click one to hear the rare alone (the yanks, the shake, the still beat and the impact are the same).<br><br>';
+function showSide(tab) { if (tab === 'round') fdesc.innerHTML = ROUND + BDESC[RBUILD]; else setOpt(OPT); }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); showSide(b.dataset.tab); });
+document.querySelectorAll('[data-watch]').forEach(b => b.onclick = () => { const w = b.dataset.watch; HSET = 'C';
+  if (w === 'now') { RARE = null; setOpt('A'); play(1, null); return; }
+  if (w === 'rare') { RARE = 'mixnr'; } else { RARE = null; MULTI = w; } setOpt('P'); play(1, RARE); });
+document.querySelectorAll('#rares button').forEach(b => b.onclick = () => { RARE = b.dataset.r; setOpt('P'); play(1, RARE); });
+document.querySelectorAll('#multis button').forEach(b => b.onclick = () => { MULTI = b.dataset.m; RARE = null; setOpt('P'); play(1, null); });
+document.querySelectorAll('#zooms button').forEach(b => b.onclick = () => { Z = +b.dataset.z; document.querySelectorAll('#zooms button').forEach(q => q.classList.toggle('on', q === b)); });
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { SPEED = +b.dataset.s; document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); });
+setOpt('P'); showSide('round'); setTimeout(() => play(1), 400);
+</script>
+</body>
+</html>

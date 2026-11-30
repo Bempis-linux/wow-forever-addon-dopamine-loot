@@ -25,8 +25,15 @@ lives in `docs/skillup.md`; history in git log._
 - Scope (plan.md "1.4.0 order" item 4): the node burst, merging +N, climbing notes, the harvest tally (`Gather.lua`
   today). Read their current design in `docs/plan.md` first; Phase 2 = Finalization (new designs inspired by the picks).
 - Log rounds in its own file `docs/gathering.md` (a second session works on the pile at the same time). Run
-  `wow-design-ideas` before pitching; pitch one-liners, four options, one piece of gathering at a time; a page of its
-  own (`docs/mockups/gathering.html`, shell from `tailoring.html`).
+  `wow-design-ideas` before pitching; pitch one-liners, four options, one piece of gathering at a time.
+- **Progress (2026-11-29, rounds 315-323, page `docs/mockups/gathering-p2.html`; the old `gathering.html` is Phase 1's
+  page, kept):** Herbalism's motion is locked: normal = **P. Pluck** (Pikmin's pluck feel), several herbs = **Root
+  chain**, rare = **1+2 Mix, no roots** (failed yanks, the ground heaves, POP + shockwaves + the Fountain throw). The user
+  wants **upgrades** (whole moments like the skill-up redesigns), not more bursts in Phase 1's style. Add-ons locked
+  (round 320): weight on the POP, row catch, calm pluck. Sound (rounds 321-323): **C. Foley + marimba**, the rare's
+  build-up a **ground groan** (no rising pitch: "charging" was disliked). **Herbalism is DONE.** Open: keep the old
+  climbing note for herbs? (the page has it off). Next: Mining. Mockup pages now use the bottom-dock layout of
+  `gathering-p2.html` (memory `mockup-page-layout`). Details: `docs/gathering.md`.
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
 
