@@ -733,3 +733,33 @@ its way to the window; rare: a big shimmering leap with glints. A fishing loot i
   locked one. The rounds moved to **Rounds** and **Older**; Watch is kept as "Watch (old)".
 - **Gathering Phase 2 animations are DONE for all four professions.** Next: merging +N, the climbing notes, the harvest
   tally.
+
+### Round 368: several ores get their own moment (three of four pitched picked)
+- The user: only Herbalism has a unique several-item animation (the root chain). Pitched per profession (Mining:
+  Popcorn hole, Split cluster, Ricochet, Shell layers; Fishing: Stringer, School leap, Net haul, Skip relay; Skinning:
+  Cut into pieces, Stacked hides, Fold and fling, Flip toss); picked Mining 3, Fishing 3 (Stringer, School leap, Net
+  haul), Skinning 3 (Cut into pieces, Stacked hides, Flip toss). One profession at a time: Mining first.
+  - **Popcorn hole**: after the cork pop the other nuggets bubble up out of the hole one after another, pop, pop,
+    each with a puff and a pitched pop.
+  - **Split cluster**: the ore comes out as a cluster that splits with a flash and stone shards; the pieces fan out.
+  - **Ricochet**: two pieces tumble out to rest beside the hole; the first ore comes down on the left one (clack),
+    which pops onto the right one (clack), which pops off: a billiards chain.
+- Verdict: none yet; the user found the page extremely messy (every round's controls and settings on screen though
+  everything is locked).
+
+### The page cleaned up (after round 368)
+- The dock now shows three tabs only: **Deciding now** (opens first: the several-ore options, one row), **Final** (all
+  four professions together, One / Several / Rare (+ several), the Little rod setting; every play resets to the locked
+  choices), **Sound & view** (sound, phone boost, zoom, speed). The profession switch and every older round's controls
+  are hidden (still in the code). Rule written into the kit (wow-design-rounds, "The mockup page") and memory.
+- The user: Deciding now must show every open decision, not only Mining (picks for all three were made).
+
+### Round 369: several fish and several leathers (shown with Mining's in Deciding now)
+- Fishing: **Stringer** (the extra fish hooked below the main one on the line, wriggling; each flips off at the top),
+  **School leap** (the others leap out of their own splashes beside it, a fan), **Net haul** (the rod hauls up a small
+  net with the fish inside; it bursts open at the top and flings each to its row).
+- Skinning: **Cut into pieces** (strips, one per item, pop up one after another, the cuts glowing between them),
+  **Stacked hides** (a stack skids in; each cut peels the top one off and sends it flying), **Flip toss** (the tarp
+  flips up like a pancake and the extra pieces fall out in the air).
+- "Pop-out (now)" is round 367's version; a "With the rare" switch plays each on the rare.
+- Verdict (all three rows): _waiting on the user._
