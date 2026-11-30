@@ -53,9 +53,13 @@ lives in `docs/skillup.md`; history in git log._
   little rod; the bobber is the game's), Skinning **Skid in**. Rule: an entrance starts off screen or from nothing
   visible, never with the object already there. The herb tugs and rare build became a **soil crumble** (round 360:
   short low knocks read as wood).
-- **Several items (round 367):** Fishing and Skinning now pop extra items out of the same splash / cut, one after
-  another. The page opens on a **Final** tab (only the locked design per profession: One / Several / Rare / Rare +
-  several, the Little rod setting); older rounds under Rounds and Older.
+- **Several items DONE (rounds 367-375):** each profession its own moment: Herbalism the Root chain, Mining **Sky
+  burst** (the stone launches and bursts like a firework, the ores rain out), Fishing **Juggle** with Rod gives (the
+  extras hop onto the little rod's tip, which dips and flicks each up), Skinning **Flip toss** (the tarp flips like a
+  pancake, the pieces fall out). Lesson: options must differ in story/mechanism, not props or starting points (the
+  user called three rounds "too similar").
+- **The mockup page** shows three tabs only: Deciding now / Final / Sound & view (the user found the old page
+  "extremely messy"); the rule is in kit 0.9.5 (wow-design-rounds) and memory `mockup-page-layout`.
 - **Gathering Phase 2 animations DONE (all four).** Next: merging +N, the climbing notes, the harvest tally.
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).

@@ -762,4 +762,67 @@ its way to the window; rare: a big shimmering leap with glints. A fishing loot i
   **Stacked hides** (a stack skids in; each cut peels the top one off and sends it flying), **Flip toss** (the tarp
   flips up like a pancake and the extra pieces fall out in the air).
 - "Pop-out (now)" is round 367's version; a "With the rare" switch plays each on the rare.
-- Verdict (all three rows): _waiting on the user._
+- Verdict: Mining **Split cluster, locked**; Skinning **Flip toss, locked** (both now in Final). Fishing: between
+  Stringer and School leap; asked for a different version of both.
+
+### Round 370: several fish, two mixes of Stringer + School leap
+- **Leap onto the line**: as the fish is yanked out, the others leap out of their own splashes beside it and land
+  hooked on the line below it; they rise together and each flips off at the top.
+- **Pulled from the water**: the line comes up dragging the fish out one after another, each out of its own splash
+  right under the one before; they hang on the line and flip off at the top.
+- Verdict: all four (Stringer, School leap and the two mixes) look too similar: the same structure (fish leave the
+  water and fly to their rows), only the starting point differs. Lesson: for several items, differ in mechanism
+  (rhythm, anticipation, delivery, juggling), not in where the items start.
+
+### Round 371: several fish, four different mechanisms (all four picked)
+- **Rapid reel**: each fish gets its own yank: the little rod jerks back once more per fish, faster each time, the
+  line snapping taut, a jolt and a splash per fish. The count is a rhythm.
+- **Feeding frenzy**: before the catch, fins circle the bobber, tighter and tighter (a school is down there); on the
+  yank they all burst up together in a fountain.
+- **Stringer delivery**: the fish come up on one line and the whole string swings over to the harvest window like a
+  pendulum; the fish drop off into their rows one by one at the window.
+- **Juggle**: after the first fish, the next hops out of the water onto the rod tip and is flicked up, then the next.
+- Verdict: none really hitting; the user doesn't like the shadows (Feeding frenzy; noted in memory: no underwater
+  shadows in Fishing, rejected twice); **Juggle** is the most satisfying. Offered refinements; picked Rod gives, Flip at
+  the top, Real juggling (not "Main fish joins").
+
+### Round 372: Juggle + three switches (all on)
+- **Rod gives**: the little rod's tip dips under each landing (the fish squashes on it) and springs up on each flick,
+  with a jolt and a bigger flash on the final flicks; the rod stays until the last fish is off.
+- **Flip at the top**: each fish flips over with a glint at the top of its arc to the row.
+- **Real juggling**: each extra fish is tossed up and caught on the tip twice (two in the air at once, alternating
+  sides) before the final flicks; a soft tap on each landing.
+- Verdict: **Juggle with Rod gives only, locked** (Flip at the top and Real juggling off); the rare fish's rod now stays
+  and dips during the juggle too. Then: revisit several ores.
+
+### Round 373: several ores, take two (two of four pitched picked: Ore vein, Tower topple)
+- **Ore vein**: when the stone pops, a glowing vein runs out across the ground and the other ores burst up along it one
+  after another, each with a puff (the root chain in stone).
+- **Tower topple**: the ores come up out of the hole stacked in a little tower (three thunks); it wobbles for a beat,
+  tips over, and each piece flies off, the top one first (a clatter, three pops).
+- Verdict: Ore vein is ugly; Tower topple is fun. The user wants several ores to change the whole animation like the
+  herb's extra buds: a cluster pops in instead of one stone, or breaking it reveals a big core (or cores).
+
+### Round 374: several ores that change the whole gather (all four pitched, all four picked)
+- **Cluster hops in**: Burrow + Hop brings up three stones stuck together; each of the first two strikes knocks a side
+  stone off (its ore flies to the row); the third strike and the cork pop free the main one.
+- **Big stone, big core**: a bigger stone with several ore chips glinting; the strikes show a large glowing core with
+  nuggets set in it; on the pop the core bursts and the nuggets fan out.
+- **Geode**: the normal stone, but the pop splits it in half; several cores glint inside the open halves and pop out
+  one after another.
+- **Cluster + topple**: the cluster hops in, the strikes loosen it, and on the pop the stones come up stacked and
+  topple (Tower topple's ending).
+- Fix before showing: the cluster's side stones merged into one blob; spread apart so you can count three.
+- Verdict: not sure on any; they look too similar (the same story, different props: a stone shows up, is struck,
+  pieces fly).
+
+### Round 375: several ores, three different stories (three of four pitched picked)
+- **Magnet pull**: the main ore pops out and hovers, glowing; a dashed pull reaches down and the other nuggets burst up
+  out of the ground one by one and snap onto it (a click each); the clump flies apart into the rows.
+- **Sky burst**: on the pop the whole stone launches high, spinning, and bursts like a firework (a flash, a ring,
+  shards, a kick); the nuggets rain out of it into their rows.
+- **One strike each**: the main ore cork-pops as now, then each extra nugget takes one more quick strike and pops out
+  of the hole on it: the count is the rhythm of the strikes.
+- Verdict: **Sky burst, locked** (several ores).
+- **Several items DONE, all four:** Herbalism the Root chain; Mining **Sky burst**; Fishing **Juggle** (Rod gives);
+  Skinning **Flip toss**. All in Final. Next: merging +N, the climbing notes, the harvest tally.
