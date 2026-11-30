@@ -32,8 +32,13 @@ lives in `docs/skillup.md`; history in git log._
   wants **upgrades** (whole moments like the skill-up redesigns), not more bursts in Phase 1's style. Add-ons locked
   (round 320): weight on the POP, row catch, calm pluck. Sound (rounds 321-323): **C. Foley + marimba**, the rare's
   build-up a **ground groan** (no rising pitch: "charging" was disliked). **Herbalism is DONE.** Open: keep the old
-  climbing note for herbs? (the page has it off). Next: Mining. Mockup pages now use the bottom-dock layout of
-  `gathering-p2.html` (memory `mockup-page-layout`). Details: `docs/gathering.md`.
+  climbing note for herbs? (the page has it off); a quick grow-in for the herb sprout before it's plucked (the user,
+  circle back). Mockup pages now use the bottom-dock layout of `gathering-p2.html` (memory `mockup-page-layout`).
+- **Mining motion locked (rounds 324-332):** normal = **Stone shell + Cork pop** (sprout-sized, faceted stone; flakes
+  knocked off; the ore takes the mined ore's color), rare = **Gaps + Burst, dramatic**, sound **B. Stone foley +
+  marimba** (round 333). **Mining is DONE.** Lesson: what shows on screen must be small and believable. The page has a
+  Herbalism | Mining switch in its dock and levels its sounds once after it draws. Next: Fishing (then Skinning; then
+  merging +N, climbing notes and the tally). Details: `docs/gathering.md`.
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
 
