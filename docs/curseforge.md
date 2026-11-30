@@ -53,11 +53,13 @@ Full notes in the changelog.
 
 - 🔨 **New crafting animations:** while you craft, the cast bar becomes a ring in your profession's color with a new animation for each profession on it, and a count for Create All.
 - 📈 **Bigger skill-ups:** the skill-up bar you have now gets a full redesign for each profession, with more going on at every point and a big finale when you reach a new recipe.
+- 🌿 **New gathering animations:** pluck the herb, crack the ore out of its stone, yank the fish out of the water, cut the leather, each with a rare version that's a real moment.
+- 🧺 **A new harvest window and Create All pile** to go with them.
+
+**Planned for 1.5.0**
+
 - ⭐ **Leveling:** XP gains light up your XP bar, and leveling up gets a proper moment.
-- 🏰 **Dungeon recap:** a summary of your run, if there's time (otherwise it moves to 1.5.0).
-
-**Planned for 1.5.0: your requests**
-
+- 🏰 **Dungeon recap:** a summary of your run.
 - 🥷 **Pickpocketing gains:** a session list of everything you've pickpocketed and what it's worth.
 - 👗 **Collected appearances:** a moment when you collect a new appearance.
 

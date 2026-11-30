@@ -7,9 +7,10 @@ lives in `docs/skillup.md`; history in git log._
 ## Where things stand
 - **1.3.1 is the latest release** (2026-11-10). **The game is on the RELEASED copy**: switch to dev before testing new
   work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Working tree clean, everything pushed.
-- **1.4.0 = the professions redesign + leveling (+ the dungeon recap if the budget allows).** Design only so far. Order
-  (plan.md "1.4.0 order"): 1 crafting API checks (done), **2 skill-up gains (now: the revisits)**, 3 the Create All pile,
-  4 gathering, 5 the loot window, 6 build the professions; 7-10 XP, rep, level-up, build; 11 dungeon recap; 12 release.
+- **1.4.0 = the professions remaster only** (the user, 2026-11-30: after a break, release something; it's big enough).
+  Design only so far. Order (plan.md "1.4.0 order"): 1 crafting API checks (done), 2 skill-up gains (done), 3 the
+  Create All pile, 4 gathering (animations done; the harvest window remaster next), 5 the loot window, 6 build the
+  professions, 7 release. **Leveling (XP, rep, level-up) and the dungeon recap moved to 1.5.0.**
   Crafting redesign: design DONE (`docs/mockups/craft-compare.html`).
 - **Skill-up gains:** every profession is designed. **Alchemy revisit DONE** (2026-11-21, rounds 265-284,
   `docs/mockups/alchemy.html`, opens on the locked whole): the potion cabinet (open glass doors that react, Ripple hop +
@@ -89,7 +90,7 @@ lives in `docs/skillup.md`; history in git log._
   own section of this file, `git add`s only its own files, and runs `git pull --rebase` before every push. No addon code
   changes in either (design only).
 
-## 1.5.0 = player requests
+## 1.5.0 = leveling (XP, rep, level-up) + the dungeon recap + player requests (leveling and the recap moved here 2026-11-30)
 - plan.md roadmap row "1.5" (gather more first, then pick the set): pickpocketing gains (GitHub #1) and collected
   appearances as **its own module**, not another popup (#2); the dice roll is there too. Issues follow `docs/issues.md`
   (labels `planned`/`player-request`, milestones 1.4.0 and 1.5.0, close on release, never "Closes #N" in commits). Keep

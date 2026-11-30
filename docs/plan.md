@@ -497,7 +497,7 @@ No existing addon named "Dopamine Loot" was found.
 | after 1.0 | **Smarter upgrades**: usability via `C_PlayerInfo.CanUseItem`/tooltip, per-class stat weights (editable), Pawn when present; "upgrade at level N" |
 | later | Popup position (drag to move, like the rain landing height); per-style default zoom/tilt presets; dungeon recap show, screenshot mode, mail attachments, account-wide "never seen" view, sound packs, 3D props for non-model items, localization |
 
-### 1.4.0 order, revised 2026-11-14 (the user: nail down the 1.3 professions first)
+### 1.4.0 order, revised 2026-11-14 (the user: nail down the 1.3 professions first); 2026-11-30: professions only
 
 Everything designed so far counts as **Phase 1 done** (wow-design-rounds). 1.4.0 runs Phase 2 (Finalization) on what
 is left; **Phase 3 Polish for these moves to 1.4.1+** (crafting's polish took more context than expected; it is done).
@@ -519,15 +519,14 @@ Professions (from 1.3.0):
 4. Gathering animations, Phase 2 (node burst, merging +N, climbing notes, the harvest tally).
 5. The loot window ("Picked up" rows / harvest window, the loot column), Phase 2. After gathering: gathering feeds it.
 6. Build the professions set (wow-mockup-to-addon), test in game.
-Leveling:
-7. XP, Phase 2 (Phase 1 pick: xp-r10, kills Rain, quests Comet + impact).
-8. Rep, Phase 2 (Sweep + faction rings).
-9. Level-up, Phase 2 (levelup-r4: Ascension, Cinematic every tenth level).
-10. Build leveling, test in game.
-Last, if the weekly budget allows (else 1.5.0):
-11. Dungeon recap, Phase 2 (Slim strip + Final medallion), then build.
-12. Release 1.4.0.
-1.4.1+: Phase 3 Polish for skill-up, gathering, the loot window, XP, rep and level-up.
+7. Release 1.4.0: **the professions remaster** (revised 2026-11-30, the user: after a break, release something; 1.4.0
+   is big enough as a remaster update). Leveling and the dungeon recap **move to 1.5.0** (below).
+1.4.1+: Phase 3 Polish for skill-up, gathering and the loot window.
+
+Moved to **1.5.0** (2026-11-30), alongside the player requests:
+- Leveling: XP, Phase 2 (Phase 1 pick: xp-r10, kills Rain, quests Comet + impact); Rep, Phase 2 (Sweep + faction
+  rings); Level-up, Phase 2 (levelup-r4: Ascension, Cinematic every tenth level); build leveling, test in game.
+- Dungeon recap, Phase 2 (Slim strip + Final medallion), then build.
 
 ### 1.4.0 scope, revised 2026-11-12: Leveling + the dungeon recap
 
