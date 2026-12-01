@@ -1,16 +1,31 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-11-29: the **Tailoring revisit is DONE** (rounds 285-314); the Alchemy revisit was DONE 2026-11-21.
+_Last checkpoint: 2026-12-01: **the loot window design is DONE** (rounds 376-412, committed 31bc5cf). **STOP POINT: the
+next session starts the Create All pile** (1.4.0 item 3; see "Next session" below).
 Kept short on purpose (the start-up hook loads it into every session): status, the current focus and pointers. Detail
-lives in `docs/skillup.md`; history in git log._
+lives in `docs/skillup.md`, `docs/gathering.md`; history in git log._
+
+## Next session: the Create All pile (1.4.0 item 3, Phase 2)
+- Nothing exists yet: the parallel pile session of 2026-11-29 never made `docs/pile.md` or `docs/mockups/pile.html`.
+  Start there: a page of its own (`docs/mockups/pile.html`, the bottom-dock layout and three tabs of
+  `docs/mockups/loot-window.html`: Deciding now / Final / Sound & view) and a log of its own (`docs/pile.md`).
+- The pile today: the Create All tray under ProfessionsFrame (`CraftTray.lua`, 1.3.0's H3 Tumble: items tumble into a
+  heap, count, shake + sparkle, sinks when full). Old rounds: `docs/mockups/batch.html` and plan.md ("Create All").
+  Phase 2 = Finalization: new designs inspired by the pick; its own system (the craft Ring is only the cast bar's look);
+  the one link is the handoff, the made item landing in the pile at the end of the cast.
+- Before pitching: run `wow-design-ideas`; read the pile's old rounds and list what was tried (revisit rule). Pitch
+  one-liners, four clearly different options, one piece at a time. Sound: memory `no-air-sounds` (nice, supporting,
+  no air/swoosh, no high dings) and `long-session-sounds` (a Create All repeats many times).
+- After the pile: item 2b (a rank-up celebration) and the Herbalism leftovers (the climbing note, the sprout's
+  grow-in), then 6: build the professions set (skill-ups, crafting, gathering, the loot window), then 7: release.
 
 ## Where things stand
 - **1.3.1 is the latest release** (2026-11-10). **The game is on the RELEASED copy**: switch to dev before testing new
-  work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Working tree clean, everything pushed.
+  work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Everything is committed and pushed at each stop point.
 - **1.4.0 = the professions remaster only** (the user, 2026-11-30: after a break, release something; it's big enough).
-  Design only so far. Order (plan.md "1.4.0 order"): 1 crafting API checks (done), 2 skill-up gains (done), 3 the
-  Create All pile, 4 gathering (animations done; the harvest window remaster next), 5 the loot window, 6 build the
-  professions, 7 release. **Leveling (XP, rep, level-up) and the dungeon recap moved to 1.5.0.**
+  Design only so far. Order (plan.md "1.4.0 order"): 1 crafting API checks (done), 2 skill-up gains (done; 2b a
+  rank-up celebration open), 3 the Create All pile (**next**), 4 gathering (done), 5 the loot window (design done,
+  2026-12-01), 6 build the professions, 7 release. **Leveling (XP, rep, level-up) and the dungeon recap moved to 1.5.0.**
   Crafting redesign: design DONE (`docs/mockups/craft-compare.html`).
 - **Skill-up gains:** every profession is designed. **Alchemy revisit DONE** (2026-11-21, rounds 265-284,
   `docs/mockups/alchemy.html`, opens on the locked whole): the potion cabinet (open glass doors that react, Ripple hop +
@@ -77,19 +92,6 @@ lives in `docs/skillup.md`; history in git log._
   page from its shell; three tabs only. Log rounds in `docs/gathering.md` from round 376.
 - Also open: the design-ideas skill could take the Tailoring revisit's lessons (end of `docs/skillup.md`); a
   crate-themed First Aid craft ring (the user doesn't like the splint ring; ask).
-
-## Session 2 (in parallel): the Create All pile (1.4.0 item 3, Phase 2; started 2026-11-29)
-- The pile = the Create All tray under ProfessionsFrame (`CraftTray.lua`, 1.3.0's H3 Tumble: items tumble into a heap,
-  count, shake + sparkle, sinks when full). Its old rounds: `docs/mockups/batch.html` and plan.md ("Create All").
-  Phase 2 = Finalization: new designs inspired by the pick; its own system (the craft Ring is only the cast bar's look);
-  the one link is the handoff, the made item landing in the pile at the end of the cast.
-- Run `wow-design-ideas` before pitching; pitch one-liners, four options; a page of its own (`docs/mockups/pile.html`,
-  shell from `tailoring.html`). Log rounds in its own file
-  `docs/pile.md` (two sessions run at once; keep files apart).
-- **Two sessions at once (gathering + pile) share this folder and branch:** each touches only its own files (gathering:
-  `docs/mockups/gathering.html`, `docs/gathering.md`; pile: `docs/mockups/pile.html`, `docs/pile.md`), edits only its
-  own section of this file, `git add`s only its own files, and runs `git pull --rebase` before every push. No addon code
-  changes in either (design only).
 
 ## 1.5.0 = leveling (XP, rep, level-up) + the dungeon recap + player requests (leveling and the recap moved here 2026-11-30)
 - plan.md roadmap row "1.5" (gather more first, then pick the set): pickpocketing gains (GitHub #1) and collected

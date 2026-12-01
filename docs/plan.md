@@ -528,8 +528,8 @@ Professions (from 1.3.0):
    - **Minimap button (new; we have none today):** left click opens the settings; right click shows or hides the loot
      window (shown by you: it opens even before the session rule; hidden by you: it stays hidden for the rest of the
      session, gathers go to "Picked up" rows); shift-right-click ends the session. The addon compartment entry (the TOC
-     already has `AddonCompartmentFunc`) does the same. A setting hides the button. Its look: a small design round
-     (a drawn button vs. a Blizzard asset, per CLAUDE.md). Check the API on Forever first (wow-api-researcher).
+     already has `AddonCompartmentFunc`) does the same. A setting hides the button. Its look: the addon's own icon (`## IconTexture`, INV_Misc_Bag_10_Green), as most addons do (the user, 2026-12-01; no design round).
+     Check the API on Forever first (wow-api-researcher).
    - **Ending a session:** by itself (the existing timeout / too long), or by you (shift-right-click, and an "End
      session" button in the recap, step 5).
    - **Sound (round 409, quiet catches):** a gather landing in the pack makes no sound (the gather's own burst sound is enough), and **a gather that goes to a "Picked up" row is silent too** (skip `ns:PlayTierSound` in `Feed.lua` for gather loot; other small loot keeps its row sound, as in 1.3.0). Only the rarer moments sound: minimize/open, open/close, the ledger, New best!, End session.
