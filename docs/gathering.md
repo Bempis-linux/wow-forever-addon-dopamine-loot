@@ -826,3 +826,513 @@ its way to the window; rare: a big shimmering leap with glints. A fishing loot i
 - Verdict: **Sky burst, locked** (several ores).
 - **Several items DONE, all four:** Herbalism the Root chain; Mining **Sky burst**; Fishing **Juggle** (Rod gives);
   Skinning **Flip toss**. All in Final. Next: merging +N, the climbing notes, the harvest tally.
+
+## The loot window remaster (1.4.0 items 4 + 5: Picked up rows + the harvest window, one loot column)
+Page: `docs/mockups/loot-window.html` (its own page; three tabs). Order: the window as a whole, then merging +N and the
+gold ×N badge for the picked window, then the climbing notes (keep them at all?). Earlier layout rounds (cohesion.html:
+Picked up above / below / one window) are not re-pitched; V1 (today) is option A.
+
+### Round 376: the window as a whole (four whole redesigns pitched, all four built)
+- **A. Today** (1.3): Picked up rows over the harvest window, dark panel + gold hairline.
+- **B. Field ledger**: an open book; the right page is the profession being gathered (ribbon tabs for the others), a
+  quill writes each new count, "+N" in the margin, a red wax seal for a full stack, the page turns on a profession
+  change; the left page is Picked up in pencil (fades after 4 s); pace and value at the page feet; closes in a fight.
+- **C. Tally counters**: a brass-edged plate; per item rolling digit drums (+N rolls on), a gold lamp + ×N for a full
+  stack, a coin odometer for the value; Picked up chips slide through a slot at the top; drops away in a fight.
+- **D. Haul skyline**: no box; columns on a gold ground line, one per item, grouped by profession; each gather grows its
+  column a step; a full stack squashes into a gold brick at the foot; the pace as a 12-minute line; Picked up drops on
+  the line and sinks; the columns sink in a fight.
+- **E. Slim strip**: one slim line (each profession's icon + total, the value); a gather unfolds it into the full
+  window like a blind, it folds back after the last gather; Picked up chips slide out left of the strip.
+- Verdict: none is the window. The ledger is cool but far too big: the loot window is informational, compact, not cumbersome. Tally counters "not too bad". New features from the round: **the Slim strip becomes the minimized window** (top N items by count + money + session timer, so it never grows with a long session); **title-bar buttons** top right: minimize/maximize (toggles the strip), X (close, clearly), a chart icon that opens **a session recap = the Haul skyline** with a small animation; when a session expires, a **"View loot session" prompt** opens the recap before it is gone. Wants more window ideas, cohesive with the skill-up and crafting themes.
+
+### Round 377: four compact windows + the user's extras (all four pitched, all four built)
+Every option has the extras: title-bar buttons top right (a chart icon for the recap, minimize/maximize, X; a closed
+window comes back on the next gather), the slim strip when minimized (top 3 items by count, money, session time), the
+recap (Haul skyline: the ground line draws, columns rise one by one with counts ticking, gold for full stacks, then best
+haul + money), and "Your loot session ended / View loot session" when a session expires (12 s, then the haul clears).
+Long sessions: each profession shows its top 4 rows and "+ N more".
+- **1. Material rows**: each row a thin bar of its material (leaves, flecked metal, water + bubbles, stitched leather)
+  filling toward a full stack, a glinting front; a full stack flashes gold, ×N, and starts again.
+- **2. Counters, slimmed**: round 376's counters in the style-guide panel: rolling digit drums for counts and money.
+- **3. Profession rings**: the craft Ring recipe, one small ring per profession (total inside, arc toward the next
+  stack of the last gathered item); the open ring lists its items; tap a ring to look.
+- **4. Bag grid**: item slots as in the bags (quality border, count in the corner); a full stack seals the slot gold
+  (one gold slot per item with ×N), a fresh slot opens; over 18 slots, "+N".
+- Verdict: "not terrible" but variations of or add-ons to the original, not remasters. Material rows and rings do not read at a glance (skill progress? collection percentage?): a meter in the window must say what it measures. The recap is a good addition; its design waits until the window is locked, then matches it.
+- Next: agree the remaster order (the user's list: look of window + rows, button icons, gain animations, window animations, recap) before more options.
+- The user on "remaster" (2026-11-30): polished, fun, themed; today's is too basic (fine for being out of the way), but
+  the window needs **a reason to be there** so players don't dismiss or disable it. Order agreed in principle: 0 what it
+  shows (+ a reason to keep it), 1 the look of window + rows (Picked up and the strip with it), 2 button icons, 3 gain
+  animations (+ climbing notes), 4 window animations, 5 the recap, 6 sound pass, 7 player settings.
+- Step 0 picks (all four): **gold per hour** up front, **personal bests** (+ a "new best" moment), **highlights** (rare
+  finds pinned), **goals** (a target per item that its row fills toward). Picked up: in the remaster, but after the
+  loot window.
+- Step 0 LOCKED (the user, 2026-11-30): headline = haul value + gold/hour (+ a small "best" from records); highlights
+  (Uncommon+ finds, up to ~5); goals (right-click a row, "Set goal"; the only meter: "23 / 40", payoff on reach, goal
+  rows on top of their profession); rows by profession (top 4 + "+N more", ×N); pace + time line; personal bests per
+  character (gold/h and gathers/h after 10 min, biggest haul per item; "New best!" once per record per session).
+  **Values:** with Auctionator or TSM enabled, show both auction value and vendor value; an item without an auction
+  price falls back to its vendor price. Without them, vendor only. (API check on Forever: pending.)
+- **Price API check (2026-11-30, wow-api-researcher):** Auctionator 352 is installed on Forever and its API loads:
+  `Auctionator.API.v1.GetAuctionPriceByItemID(callerID, itemID)` / `...ByItemLink(callerID, link)` (callerID = any
+  non-empty string, e.g. "DopamineLoot"; returns copper or nil; errors on wrong arg types, so pcall; nil until its
+  database is set: call after PLAYER_LOGIN). Detect: `Auctionator and Auctionator.API and Auctionator.API.v1`. TSM is
+  not installed for Forever, unverified: guard `TSM_API and TSM_API.GetCustomPriceValue("dbmarket", TSM_API.ToItemString(link))`
+  in pcall, number > 0 only; check in game when someone has it. Vendor: `select(11, C_Item.GetItemInfo(link))`, may be
+  nil until cached (guard, RequestLoadItemDataByID); 0 = can't be sold. Reference: EasyFishing.lua:735-761.
+- Round 378 picks: Field scroll, Bounty board, Gatherer's satchel. Gilded frame dropped (the user never picks gilded
+  looks); a replacement pitched.
+
+### Round 378: step 1, the look: five themed windows (all built; A = today for comparison)
+Each holds the locked content (worth auction + vendor, gold/h + best with "New best!", highlights, goals, rows top 4 +
+more, pace). The strip and the recap stay placeholders until a look is locked.
+- **1. Field scroll**: parchment between wooden rollers, ink; rare finds as wax seals; dotted leaders; a goal is a
+  ruled ink line; unrolls as rows are added (spring), rolls up into the strip (its own roll-up).
+- **2. Bounty board**: planked board, brass plaque (title, worth, gold/h engraved); goals pinned as BOUNTY notes with a
+  red DONE stamp; rare finds pinned trophies; rows chalked on a slate with a chalk puff on change.
+- **3. Gatherer's satchel**: leather with stitching; a flap with a brass buckle (title, buttons); a coin purse that
+  plumps with the worth and bounces on gains; rare finds as badges on a strap; a stitched pocket per profession; goals
+  as hanging tags.
+- **4. Counting tray**: a wooden tray; coin stacks in a felt corner (a coin drops on per gather), the worth beside, gold/h
+  chalked on a slate; rare finds on a velvet strip; rows in grooves; a goal chalked on the rim.
+- **5. Lantern sign**: an iron bracket with a flickering lantern; a carved sign on chains (title, worth, gold/h); rare
+  finds hang as charms; rows on cards clipped to the chains; each gather sets it swinging (more for a rare).
+- Verdict: all fun, undecided. Liked most: the Lantern sign; the tray's running coin stacks ("really fun"); the bounty board and satchel as ideas. Recommended locking the lantern + add-ons; the user chose a round 2 of lantern vs tray, each borrowing what was liked.
+
+### Round 379: Lantern vs Tray, round 2 (each borrowing what was liked)
+- **Lantern sign v2**: tighter, a bigger lantern at the bracket's end; under the sign the charms (left) and a **brass coin
+  pan** (right) on three chains holding coin stacks, a coin dropping in per gain (the pan dips); goals are cards with a
+  red **BOUNTY** tag and a DONE stamp; everything swings per gather.
+- **Counting tray v2**: the coin stacks are the centerpiece (bigger, across the top, the worth large beside them, gold/h
+  on a slate); each coin spins as it falls, clinks with two sparks, and **the tray jolts**; goals are **bounty slips
+  tucked under the top rim**; velvet strip, grooves.
+- Verdict: before choosing, the user proposed a caravan theme (merchant / night traveler) that carries the lantern. Flagged the echo with First Aid's wagon (crates on a cart): the caravan reads as a covered merchant wagon or stall at night instead.
+
+### Round 380: the caravan (the user's idea; all four pitched takes built, round 379 kept beside them)
+- **1. Wagon side**: the painted side of a covered merchant wagon: canvas bonnet with a red title banner, the lantern on
+  the bonnet's hoop, deep red boards with gold trim, painted medallions for rare finds, an open strongbox of coin stacks,
+  wheels that turn a little per gather.
+- **2. Stall awning**: the wagon opened as a night stall: striped awning with straight-cut flaps, title on the valance,
+  lantern at its corner; a merchant's coin scale (coins drop in, the beam tips as the worth grows); goals as order slips
+  pinned up; rows along the counter, rare finds on a velvet cloth.
+- **3. Lantern on a pole**: Lantern v2 hung from the caravan's tall pole with a canvas pennant: lantern, sign, charms,
+  coin pan, cards; the sign swings, the pole stays.
+- **4. Camp crate**: an open traveler's trunk at the night camp, a lantern standing beside it: rows on paper inside the
+  upright lid, coin stacks and velvet rare finds in the tray, worth and gold/h on the front under the lock; the lid bumps.
+- Verdict: none sits quite right. The user wants a real wagon (not disproportionately tall) with crates and the lantern on the wagon. Re-flagged the First Aid wagon echo (asked whether First Aid would change if this wins).
+
+### Round 381: the merchant wagon (the user's picture: a low wagon, crates, the lantern on it); two layouts
+- Shared: a low flatbed seen from the side (wheels, a shaft), a front post with the lantern on a hook, a back post, the
+  title carved on a plank between the posts; one crate per profession (a color stripe, stenciled); an open strongbox of
+  coin stacks at the back (a coin drops in per gain); the side board painted with the worth and gold/h; a gather drops
+  into its crate (the lid hops) and the wagon settles on its springs; rare finds sit on top of their crate, glinting.
+- **1. Wagon + manifest**: crates show the top item and the profession total; the rows hang below on a cargo manifest
+  (rows by profession, goals with a BOUNTY tag).
+- **2. Stenciled crates**: no list; taller crates with their top 3 items stenciled (+N, ×N), a goal as a paper strip
+  at the crate's foot.
+- Verdict: set aside unseen; the user asked to start over (round 382).
+
+### Round 382: five new windows from scratch (the user: forget what was liked and not; lean away from the bounty board)
+- Pitched: chalk slate, cash register, balance scale, apothecary drawers; the user kept the drawers, asked for a
+  backpack, then picked three of four more pitches (strongbox dial not picked).
+- **1. Apothecary drawers**: a walnut cabinet; each profession a drawer (paper label with its total, ring pull, top 4
+  items as icons + counts, a goal line). A gather slides its drawer out, the item drops in, it shuts with a knock that
+  jolts the cabinet. A glass-front top drawer holds the rare finds; a rare leaves it ajar and glowing.
+- **2. Backpack**: a bedroll on top, the flap with title and buttons, a leather patch with the worth, a front pocket the
+  rare finds peek out of, one stitched pocket per profession (2 across). Sickle, pick, rod and knife hang off the sides;
+  a gather swings its tool, the flap lifts, the item drops into the pack, it bulges and settles, its pocket puffs.
+- **3. Explorer's map**: a folded map in a leather case; trees, hills, a lake, plains in faint ink. Each gather inks an
+  X in its profession's color in its area; a dotted route joins the last few; a rare is a gold star circled in red. The
+  key below the fold: worth, finds, rows (each profession with its X).
+- **4. Raven courier**: the plain dark panel with a raven on its top edge; it watches gathers land, and itself carries
+  rare finds and stack-filling gathers in from the node; caws (puffs up) on a new best, flaps on a goal, hops and preens.
+- **5. Bell jar showcase**: the plain dark panel with the session's best find under a glass dome (rarest, then
+  priciest) and its price; a better one lifts the dome, the old one slides to the finds row, the dome sets down with a
+  glint ("New best find!"). Dock: "A better find (Jade)".
+- Verdict: **Backpack** ("I love the design"). Polish every part: no overlaps, better use of space; tools more recognizable.
+
+### Round 383: the backpack, polish pass
+- Tools redrawn at a readable size, hung from short straps on the sides in front of the pack: a sickle (wrapped grip,
+  crescent blade) and a fishing rod (cork grip, reel, guides, line, red-and-white bobber) on the left; a pickaxe
+  (arched two-point head through the eye) and a skinning knife (riveted handle, guard, curved belly) on the right.
+- The flap's strap buckles onto the patch's top edge (it used to sit on the headline). The patch is two columns:
+  worth + vendor on the left, gold/h + best on the right (long gold sums collided before).
+- The finds pocket: the finds sit in its mouth, FINDS and ×N on its lip. Pocket rows: ×N is a small gold mark after
+  the count (the boxed badges crossed the header line and the row above). Wider pack (288).
+- Checked at PC 2x (sample haul, long session) and at phone width (375).
+- Verdict: still too busy on a full session ("very busy and messy"), some overlaps; the tools "took a step backwards": too clean, hanging off oddly.
+
+### Round 384: the backpack, calmer (only "the now") + four ways to carry the tools
+- **Content change (the user):** the window shows only the now: items, money, time. Gold/h, best, vendor price, the
+  pace and the finds list move to the recap (step 5). Rare finds sit in their profession's pocket (green border,
+  first). A goal shows on its item as 23/40 (gold ✓ once reached). ×N stays as a small gold mark after the count.
+- **At most 3 pockets** (the user): two gathering professions + fishing. Two side by side, the third full width (4
+  across). The sample sessions now use herbs + ore + fish.
+- **Tools:** redrawn worn and outlined (flat steel with nicks, wood grain, leather wraps, no gloss); only the tools of
+  the professions you have; blades face outward. The long ones (rod, pick) take the upper seats.
+- **Four ways to carry them** (dock "Backpack tools"): lashed to the sides under leather straps (the rod stands past
+  the top, bobber dangling); in tall side pockets (a gather lifts the tool out and drops it back); hanging behind the
+  edges from loops (a gather swings it); crossed behind the pack (only the working ends show at the corners).
+- Checked at PC 2x (all four) and phone width (long session).
+- Verdict: keep the rod lashed to the side; none of the other placements look right. Showing only the tools in use: keep. Add a lantern under the pack at night, and a water pouch.
+
+### Round 385: the rod stays lashed; new spots for the other tools; a night lantern and a water pouch
+- Pitched four spots for the pick, sickle and knife; the user picked three (not "hooked over corners") and asked for
+  the tools redesigned and for the professions to be toggleable from now on.
+- **Tools redesigned**: chunkier, outlined, game-like: the sickle with a capped, wrapped handle, an iron ferrule and
+  a deep crescent blade; the pickaxe with a long haft through a collared eye and a thick double-pointed head; the
+  skinning knife with a pommel, a wrapped grip, a wide guard and a broad upswept blade. The rod is unchanged.
+- **Three spots** (dock "Pick, sickle, knife"): under the bedroll's straps (heads out past the roll's ends; a gather
+  slides it out and back; the pack body moved down 6 px so the roll shows); tool loops on the flap between the title
+  and the buttons (heads above the flap; a gather tugs it up); angled behind the right side strap, with the knife in
+  its own sheath (a gather jolts it).
+- **Water pouch**: a stitched leather skin with a wooden stopper hanging on the left, under the rod.
+- **Night lantern**: at night (dock "Time of day") a lantern hangs under the pack, its warm light on the pack (the
+  pack dims a little at night); it sways and swings when the pack bulges. In game: the game time (GetGameTime).
+- **Your professions** (dock): Herbalism, Mining, Skinning, Fishing; at most two gathering (turning on a third turns
+  off the oldest). The sample haul, the gathers and the tools follow it.
+- Checked at 1.5x (all three spots, day and night) and at phone width (long session, night).
+- Verdict: still not the designs. Next: whole tool sets (all tools + water pouch + lantern lined up), four completely new themes per round.
+
+### Round 386: tool themes, whole sets lined up (rod, pickaxe, sickle, skinning knife, water pouch, lantern)
+- The page opens on a **lineup** of all four sets (tap a row, or the dock's "Tool themes", to put a set on the pack;
+  "Round 385" shows the previous drawings). Placement stays a separate choice (angled + sheath by default).
+- **A. Painted**: chunky like the game's icons: big heads, short handles, thick outlines, hard two-tone shading, warm
+  colors; a round leather flask with a red stopper; a round-bellied caged lantern.
+- **B. Wild-made**: made by hand: a bone sickle, a knapped-flint pick lashed with rawhide, a cane rod with a wooden
+  spool, a flint knife with an antler grip, a gourd, a glass jar of fireflies for the lantern (green-yellow light).
+- **C. Dwarven miner**: heavy iron, squared shapes, copper bands: an angular sickle, a pick-hammer, a rod with a
+  boxed reel, a cleaver-like skinner, a round metal canteen, a hooded miner's lamp.
+- **D. Elven**: slender and curved: pale wood, silver, a teal accent; a slim leather bottle; a teardrop lamp with a
+  cool moonlit light. (No gold or filigree in any set.)
+- Checked the lineup and Dwarven on the pack at night, at phone width.
+- Verdict: none; every set so far is "chibi" (stubby handles, big heads, thick outlines), and no sickle has fit ("too curvy?"). "Theme" was the wrong word: the user wants four different design STYLES (chibi, proportional, ...).
+
+### Round 387: real proportions, four drawing styles; Herbalism gets a bundle, a trowel or shears
+- Herbalism has no tool in the game (herbs are gathered by hand), which is likely why every sickle felt out of place.
+  The user picked three stand-ins to see: a **herb bundle** drying (hangs like the water pouch), a **hand trowel**, and
+  **pruning shears** (dock "Herbalism tool").
+- Every piece redrawn at **real proportions**: long thin handles, small heads, sized to each other (rod ~90, pick ~62,
+  knife ~34, trowel ~37, shears ~30). The same shapes are drawn in **four styles** (dock "Tool styles", the page opens
+  on the lineup): **1. Outlined** (thin crisp outline, flat color, one shade), **2. Painted** (no outline, soft
+  painted shading like the game's textures), **3. Etched** (light line art with hatching, like an engraving),
+  **4. Silhouette** (dark shapes with a warm rim light; only the lamp glows).
+- Rounds 385 and 386 sets stay in Sound & view ("Earlier tools").
+- Checked the lineup and Painted on the pack at night (bundle hanging) at phone width.
+- Verdict: **Painted** kept as an option; Outlined not it. Etched and Silhouette were my additions (the user picked only real proportions) and "don't make sense". Placement: water pouch bottom-left (spaced from the lantern), the tools on the right hanging head-down, slightly behind the bag.
+
+### Round 388: Painted, tools hanging head-down on the right, pouch bottom-left
+- The pack opens in **Painted**. The tools other than the rod hang **head-down from loops on the right side**, tilted a
+  little outward, half behind the bag (two at most: the two gathering professions; the herb bundle hangs the same
+  way). A gather swings its tool on its loop.
+- The **water pouch** hangs under the pack's **bottom-left** corner; the **lantern** (night) hangs under the bottom
+  right, about 160 px apart. Both swing when the pack bulges. The rod stays lashed on the left.
+- Earlier placements and styles stay in the dock, marked with their round.
+- Checked at phone width, night (herbs + ore + fish).
+- Verdict: placement LOCKED (tools head-down on the right, half behind; rod lashed left; lantern bottom-right at night). Remove the water pouch. Herbalism = the trowel. Next: lock the tool design itself.
+
+### Round 389: four tool designs (Painted, real proportions)
+- Water pouch removed. Herbalism's tool is the trowel (locked). The page opens on a lineup of four designs, each a
+  rod, pickaxe, trowel, skinning knife and lantern, shown the way they hang on the pack (tap a row to put it there):
+  - **1. Classic**: a curved double pick, a leaf trowel, an upswept skinner, a cork rod with a reel, a square cage lantern.
+  - **2. Rugged**: a pick-mattock (a point and an adze blade), a narrow trowel with depth notches, a gut-hook skinner,
+    a cane rod with a wooden line winder, a punched-tin lantern.
+  - **3. Craftsman**: a straight long-point pick with iron straps on the haft, a broad round trowel, a drop-point knife
+    with a long wrapped grip, a slim dark rod with a big reel, a hurricane lantern (glass globe, wire guard).
+  - **4. Frontier**: a short prospector's hammer-pick, a flat spade trowel, a half-moon skinner (ulu), a rope-grip rod
+    with its red-and-white bobber, a six-sided lantern.
+- Checked the lineup at phone width and PC width.
+- Verdict: **Classic LOCKED** (the user: "lets stick with classic and continue"). The page opens on the backpack with the Classic tools; the lineup is gone from the dock. Next: the minimized strip in the backpack look.
+
+### Round 390: the minimized pack (three designs, the user's picks from four pitches)
+- Pitched: Rolled bedroll, Belt of pouches, Flap only, Little pack + one line; the user picked all but Flap only.
+- The page opens minimized on the bedroll; the dock row "Minimized (390)" switches them and "Open the pack" restores it.
+  - **1. Rolled bedroll**: the pack rolled into a leather roll (the rolled end shows its layers), two straps with
+    buckles; the coins left of the first strap, the top 4 items (rare first, goals as 17/40, ×N) between, the clock
+    and time after the second. A gather squashes the roll.
+  - **2. Belt of pouches**: a belt with one pouch per pocket (its top item and the pocket's total; the flap in the
+    profession's color lifts as an item comes in, the pouch puffs), a coin purse with the worth, a pocket watch
+    on a chain with the time.
+  - **3. Little pack + one line**: a tiny backpack (bedroll, flap, buckle) that bulges on each gather and grows a
+    little as it fills; beside it one dark line: worth · time. Hover it (PC) or tap it (phone) for the counts, one row
+    per pocket.
+- The strips scale down to fit a narrow screen. Checked at phone and PC width. No tools on the strips.
+- The user was between the belt and the little pack; I recommended the pack (same object as the open window, smallest) with the belt's strength added: **3b. Little pack + totals** (each pocket's total in its profession color on the line, popping on a gather, before the worth and time). The page opens on 3b.
+- The user liked the belt's accents but the little pack's sense: **3c. Little pack + strap** (the line becomes the pack's stitched shoulder strap; pocket tags with a flap in the profession's color that lifts as an item comes in; the coin purse before the worth; the pocket watch, its hand ticking, before the time). The page opens on 3c, next to 3b.
+- Verdict: **3c LOCKED** (the little pack + its shoulder strap: pocket tags, coin purse, pocket watch). The dock keeps only it and "Open the pack". Step 1 (the look) is DONE; next: step 2, the button icons.
+
+### Round 391: step 2, the buttons (recap, minimize/open, close)
+- Pitched: stamped leather tabs, brass rivets, the game's own buttons, pack objects; the user picked tabs, rivets and
+  pack objects and added **metal pins** (read as badge pins: a silver rim with enamel inside).
+- On the flap and on the strap; a close-up (2.6x) bottom left. Dock row "Buttons (391)", plus "Before (plain lines)".
+  - **1. Stamped leather tabs**: stitched tan tabs, the symbol pressed in; hover lightens, a press dents.
+  - **2. Brass rivets**: round brass, the symbol engraved; hover polishes it bright with a glint, a press sinks it.
+  - **3. Metal pins**: a shape per button (round green chart, blue shield, red diamond X), silver rims, enamel.
+  - **4. Pack objects**: a tiny red ledger with a gold line (recap), the flap's buckle (open = hanging, fastened when
+    minimized), a crossed drawstring cord with a knot (close); hover lifts it.
+- Minimize is now a chevron down, open a chevron up (was a line and a square).
+- Checked at PC width on the flap and the strap.
+- Verdict: **metal pins**, "need a little work". Asked what: clearer symbols, softer colors, pinned into the pack.
+
+### Round 392: the metal pins reworked
+- Symbols in raised silver (bigger, bolder, a dark edge under a bright line); muted enamel (forest green, slate blue,
+  oxblood); pinned through the leather (it dimples around each pin: a dark pull, a lit lip below; a deeper shadow); a
+  wobble on hover and on a press, like a badge on soft leather. The page opens on them.
+- Checked at PC width on the flap, the strap and the close-up. The wobble was not watched.
+- Verdict: better, but needs more; the user couldn't say how and asked for design ideas.
+
+### Round 393: four pin designs (the user picked all four pitches)
+- Each is pinned into the leather (a dimple) and wobbles on hover and on a press. Dock row "Pins (393)"; round 392's
+  pins stay beside them.
+  - **1. Cut-out symbols**: no badge; the pin is the symbol itself in silver (chart line, arrow, X) with a tiny rivet.
+  - **2. Cloisonné set**: three identical round pins: silver rim, an enamel ring (green, blue, oxblood), the symbol in
+    silver wire on a dark center.
+  - **3. Name plates**: small silver plates on two screws, the symbol engraved; hover runs a shine across.
+  - **4. Pewter + gem**: antique pewter, the symbol cast in relief, a small colored gem at the top that glints on hover.
+- Checked at PC width on the flap and the close-up. Not checked at phone width; hover effects not watched.
+- Verdict: see round 392's shapes in the pewter texture; the symbols don't look part of the button, and the recap icon (a line chart with an arrow) is ugly and reads badly.
+
+### Round 394: 392's pins in pewter, cast symbols
+- Round, shield and diamond in dull pewter with a raised rim and a recessed field; the symbol is cast in the same metal
+  (a dark edge lower right, a lit edge upper left, the pewter face between), so it reads as part of the pin.
+- The recap symbol is now **a bar chart** (three rising bars); minimize and open are chevrons, close an X.
+- "Pewter + faded enamel": the same, with a faint tint of the old colors (green, blue, oxblood) in the field.
+- Checked at PC width and phone width.
+- Verdict: not the pewter + gem texture (shinier). Keep **pewter + gem** with the new bar-chart recap; the icons need work: carve them in.
+
+### Round 395: pewter + gem, icons carved in
+- Round 393's pewter + gem pins, the symbols (bar chart, chevrons, X) now carved into the metal: a dark groove with
+  a lit lower-right wall. Dock row "Pins (395)"; the page opens on it.
+- Checked at PC width.
+- Verdict: **LOCKED** ("lock em"). The dock shows it as locked text; step 2 (buttons) DONE. Next: step 3, gain animations.
+
+### Round 396: step 3, gains (how a gather lands in the pack)
+- Pitched: pocket catch, tool knock, gulp, peeking pile; the user picked catch, gulp and pile. Dock row "Gains (396)",
+  plus "Before (flap + bulge)". The page opens on Pocket catch.
+  - **1. Pocket catch**: the item flies to its own pocket; the pocket's top flap flips up as it comes in and snaps
+    shut on it with a puff of dust; the pocket total rolls up like a tally counter. The big flap stays shut.
+  - **2. Gulp**: the item flies to the mouth; the big flap opens wide and swallows it; a bulge travels down the
+    leather (over the patch) into its pocket, which puffs; the count flashes when the bulge arrives.
+  - **3. Peeking pile**: each pocket has items sticking out of its top, more as it fills (one per ~5); a new item
+    lands in the last spot and jostles its neighbours; a full stack pushes the pile down and stamps a big ×N over
+    the pocket, which then settles beside the count.
+- The minimized strip keeps its own reactions (not changed this round). Checked at PC width; not at phone width.
+- Verdict: **Pocket catch LOCKED** (2026-12-01). Also: the dock was cleaned up (old rounds and the button close-up removed).
+
+### Round 397: step 3, gains: a farm run (many catches into one pocket)
+- Pitched: held-open flap, hanging tag +N, straining pocket, chalk tally marks; the user picked the first three. Dock
+  row "Farm run (397)", plus "Before (one catch each)". A run = catches into one pocket less than 1 s apart; it ends
+  1 s after the last. The flap now snaps shut briefly on every catch (also in Before), so a run reads as catches.
+  - **1. Held-open flap**: from the 2nd catch the flap stays up, dipping on each catch; the total stays visible and
+    rolls each time; one big dust puff and a jolt when the run ends.
+  - **2. Hanging tag**: a leather tag on a cord drops under the pocket (from a grommet) and counts +N, swinging and
+    bumping on each catch; the total holds; when the run ends the tag flips up and the total rolls up by N.
+  - **3. Straining pocket**: each catch swells the pocket more (up to the 7th), the stitches brighten and creases fan
+    in from the side seams, with a quiver; the total holds; when the run ends it springs back and the total rolls up.
+- Checked at PC width at 2x zoom and slowed down. Not at phone width. The tag hangs over the pocket below it.
+- Verdict: **Held-open flap LOCKED**, reworked (v2): the flap stays open while two or more of that pocket's items are in the air (node, stack, mixed, farm), no open/close spam; the number stays hidden while open and rolls up from the batch start when it snaps shut (dust puff). Tag and strain dropped.
+
+### Round 398: step 3, gains: a full stack (×N) in its pocket
+- Pitched: twine bundle, pewter stack pin, embossed stamp, stack pop; the user picked all four. Dock row "Full stack
+  (398)", plus "Before" (the small gold ×N that pops in). "▶ Fill a stack (×N)" shows it.
+  - **1. Twine bundle**: a cord draws around the item's icon, cinches tight (the icon squeezes) and knots; a leather
+    ×N tag on the cord swings in after the count. It stays tied.
+  - **2. Pewter stack pin**: a small pewter pill (the buttons' metal) drops in after the count, engraved ×N, and
+    wobbles to rest.
+  - **3. Embossed stamp**: a brass stamp comes down beside the count, presses (squash, a warm ring), lifts away;
+    ×N stays pressed into the leather (dark, with a light lower edge).
+  - **4. Stack pop**: the icon pops up, three copies stack above it, they collapse back and ×N lands with a pop.
+- Checked in frozen stills at 2x on PC. Not at phone width. The twine's cord passes under the count; the ×N tag/pin
+  sits close to the pocket's right edge in the right column; the pop's stack rises over the item above.
+- Verdict: none liked; **the stack count is dropped**: no ×N in the pockets at all (2026-12-01).
+
+- 2026-12-01: **goals moved out** of the loot window (the user: better fleshed out as their own system later); the mockup has no goals now. Step 3 continues with the minimized pack's gains.
+
+### Round 399: step 3, gains on the minimized pack (3c, the strap with pocket tags, purse, watch)
+- Pitched: tag catch, swinging tag, into the pack, purse clink; the user picked all four. Dock row "Minimized (399)"
+  (each option minimizes the pack; "Open the pack" returns), plus "Before" (items into the little pack, the tag flap
+  lifts). The page opens minimized. Each tag's count now rolls when it changes.
+  - **1. Tag catch**: items fly to their tag; its flap flips open (number hidden), stays open while several of that
+    pocket's items are in the air (the big pack's held-open flap), snaps shut with dust and the count rolls up.
+  - **2. Swinging tag**: the item hits its tag, which swings on the strap and dips, then settles; the count rolls.
+  - **3. Into the pack**: items fly into the little pack (it bulges, its flap lifts); a gold +1 runs along the strap
+    to its tag, which then rolls up.
+  - **4. Purse clink**: the item lands in its tag (count rolls), then a coin flips from the tag into the purse; the
+    purse jingles and the worth flashes.
+- Checked in frozen stills at 2x on PC. Not at phone width.
+- The user asked to see 1, 2 and 4 mixed: **"1+2+4 Mixed"** (the page opens on it): the tag catch (held open for
+  several, number hidden, snaps shut with dust, count rolls) + the snap swings the tag on the strap (a small swing per
+  catch while it's held open, a full one at the snap) + after the snap a coin flips into the purse (up to 3 for a
+  batch), the purse jingles and the worth flashes.
+- Verdict: **1+2+4 Mixed LOCKED** (2026-12-01). **Step 3 (gains) DONE.**
+
+### Round 400: step 4, window motion: minimize and open
+- Pitched: pockets to tags, flap and buckle, sling it, roll up; the user picked all four. Dock row "Minimize motion
+  (400)" plus "Instant", and "▶ Minimize / open" (the pin on the flap works too). 0.8 s; opening plays it backwards.
+  How: both layouts are captured as images at the click, then animated (pieces, clips, transforms).
+  - **1. Pockets to tags**: each pocket lifts off (its spot left as empty leather) and flies in an arc to its tag on
+    the strap, shrinking into it; the pack shrinks into the little pack; the strap runs out behind.
+  - **2. Flap and buckle**: the big flap swings down over the pockets and the patch, the buckle fastens with a
+    squash, the pack shrinks into the little pack, the strap unrolls from its side.
+  - **3. Sling it**: the pack swings up and over (tilting back, shrinking) onto the strap's end, lands with a bounce;
+    the strap whips out (an overshoot).
+  - **4. Roll up**: the pack rolls up from the bottom like the bedroll (a leather roll with two straps), the pockets
+    tucking in; the roll shrinks into the little pack; the strap pulls out tight.
+- Checked in frozen stills at 2x on PC. Not at phone width. At 2x the sling's arc clips the top of the screen a little.
+- Verdict: **Flap and buckle LOCKED** (2026-12-01).
+
+### Round 401: step 4, window motion: the pack appearing (closing plays it backwards)
+- Pitched: drop in, unbuckle, toss in, pulled in; the user picked all four. Dock row "Appear (401)" plus "Instant";
+  "▶ Close, then a gather" closes the pack (backwards) and a gather 1.4 s later brings it back; "Close (X)" alone too.
+  A gather while the pack is closed triggers the appear. 0.9 s.
+  - **1. Drop in**: the pack drops from above the screen on two strap lines, swings once and settles with a bounce;
+    the strap lines fade.
+  - **2. Unbuckle**: the little pack pops in, then the locked flap-and-buckle minimize plays backwards (no strap).
+  - **3. Toss in**: tossed from the right edge, the pack tumbles one full turn in an arc and lands with a squash and
+    a puff of dust at its feet.
+  - **4. Pulled in**: a strap slides in from the right edge; the pack is pulled in behind it, skids to a stop and
+    rocks back; the strap slides away.
+- Checked in frozen stills at 2x on PC. Not at phone width.
+- Verdict: the user likes **Unbuckle** but it echoes the minimize (the same motion backwards).
+
+### Round 402: step 4, Unbuckle made its own moment (appear; closing plays it backwards)
+- Pitched: keep it, pockets pop out, drop + unbuckle, burst open; the user picked the last three. Dock row
+  "Appear (402)" plus "Unbuckle (401)" to compare; 1.3 s each. Drop in, toss in and pulled in are off the page.
+  - **1. Pockets pop out**: the little pack pops in and grows shut; the buckle snaps open, the flap flips up over
+    empty pocket spots, then the pockets pop out one by one with a bounce (the minimize never does this).
+  - **2. Drop + unbuckle**: the little pack drops in from above on its strap and lands with a squash and a wobble;
+    the buckle snaps open and the pack springs open to full size (an overshoot) as the flap lifts.
+  - **3. Burst open**: the little pack bulges and shakes, harder and harder, as if overstuffed; the buckle pops off
+    and the pack bursts open to full size with a ring of dust.
+- Checked in frozen stills at 2x on PC. Not at phone width. The little pack starts where it sits when minimized
+  (left of where the full pack opens).
+- Verdict: the user asked to see the roll as open/close (round 404), then to start over (round 405).
+
+### Round 403: step 4, items wait while the pack opens; the session rule; the minimap button (the user's plan)
+- The user: the item flew at a pack that isn't there yet (during the appear), and while leveling a node now and then
+  would always miss the pack. The plan (agreed, written into plan.md under 1.4.0 item 5):
+  - **Hold**: while any pack motion plays, a gathered item rises from the node (34 px) and hangs with a bob, then flies
+    in once the pack is in place.
+  - **Session rule**: 5 gathers within 10 min make the session real; before that, gathers go to "Picked up" rows (a
+    stand-in in the mockup) and are counted; the 5th opens the pack holding them all. "▶ Leveling: a gather every so
+    often" shows it (the hint at the top right counts toward 5).
+  - **Minimap button** (dock stand-in): right-click shows/hides the pack (hidden stays hidden for the session, gathers
+    go to Picked up rows), shift-right-click ends the session (the pack closes, the session resets). Left click =
+    settings (not in the mockup). The X on the pack now hides it the same way.
+- Checked on PC at normal speed: the leveling demo (4 rows, then the pack opens with the 5th held in the air),
+  hide -> a gather goes to the rows -> show -> end session. Not at phone width.
+- Still open: the appear pick (round 402: pockets pop out, drop + unbuckle, burst open).
+
+### Round 404: the roll as appear/close
+- The user asked to see round 400's Roll up as the open/close motion. "Roll (404)" in the Appear row (the page opens
+  on it): it appears as the rolled bundle (title flap + roll) popping in at the pack's place, then unrolls downward
+  into the full pack; closing rolls the pack up from the bottom into the bundle, which pops away. 1.3 s.
+- Checked in frozen stills at 2x on PC (pop-in, half unrolled, nearly open). Not at phone width.
+- Verdict: none of rounds 400-404's appear ideas; the user asked to start from scratch.
+
+### Round 405: open/close from scratch (closing plays each backwards)
+- Pitched: from the minimap button, out of your bags, fold-out, filled up; the user picked minimap, bags and filled
+  up. Dock row "Open / close (405)"; rounds 401-404's appear options are off the page. 1.3 s each. Stand-ins on the
+  screen: a minimap (left of the pack) with our pewter button on its ring, and the game's backpack button (bottom
+  right), shown only for their option.
+  - **1. From the minimap button**: the button pulses and the pack squeezes out of it, tiny, flies along an arc to
+    its spot, swelling to full size with a small overshoot. Closing sucks it back into the button, which pulses.
+  - **2. Out of your bags**: the bag button bumps and a little bag rises out of it, wobbling up toward the pack's
+    spot, and grows into the full pack. Closing tucks it back into your bags.
+  - **3. Filled up**: an empty, flat sack appears at the pack's spot; your items (top 10) fall in from above and it
+    plumps up into the full pack as they land. Closing: it empties and sags flat, then fades.
+- Checked in frozen stills on PC. Not at phone width. The minimap stand-in sits left of the pack (in game the pack's
+  spot is decided by the loot column).
+- Verdict: the user likes the minimized pack's little bag; wants it to come from the minimap button and turn into
+  (and back from) the full pack.
+
+### Round 406: from the minimap button as the little pack
+- "Minimap + little pack (406)" (the page opens on it): the minimap button pulses, the little pack (the minimized
+  3c pack) hops out of it, flies in an arc with a wobble, growing, to the pack's spot, then turns into the full pack
+  (the little pack swells and fades as the full pack grows out of it with an overshoot). Closing: the full pack
+  shrinks back into the little pack, which flies into the button. 1.3 s. Round 405's three stay for comparison.
+- Checked in frozen stills on PC. Not at phone width.
+- Verdict: **Minimap + little pack LOCKED** (2026-12-01). **Step 4 (window motion) DONE.**
+
+### Round 407: step 5, the recap (the chart pin)
+- Pitched: haul skyline, field ledger, laid out on the bedroll, merchant's tally slip; the user picked all four. Dock
+  row "Recap (407)" and "▶ Open / close the recap" (the chart pin toggles it too). Every form holds: gold per hour with
+  your best (or "New best!"), worth at auction and vendor (vendor only with an auction addon), the pace, the finds, the
+  top items, and **End session** (the plan.md rule: ends the session and closes the pack).
+  - **1. Field ledger**: a leather notebook slides out from behind the pack and its cover opens; left page the numbers
+    in ink, right page the finds (gold frames) and the most gathered; a red ribbon; End session as a red ink stamp.
+  - **2. Laid out on the bedroll**: the bedroll unrolls down into a wool blanket over the pack; the haul laid out in
+    rows by profession, a leather tag on a string with the numbers, the finds at the front.
+  - **3. Merchant's tally slip**: a paper slip feeds out of the coin patch, lines printing one by one (items with
+    prices, total, vendor, gold/h, best, pace); finds get a red FIND stamp; "Tear off: end session" under a perforation.
+  - **4. Haul skyline**: the old placeholder finished: the centered panel with columns per item, now with gold/h and
+    best at the top right, the finds under the title, vendor beside the worth, and End session.
+- Checked in stills on PC (each fully open). Not at phone width. The ledger sits left of the pack (below it on a
+  narrow screen); the bedroll covers the pack while open.
+- Verdict: **Field ledger LOCKED**, to clean up. The pack and the ledger together took too much screen; the user still
+  likes the skyline.
+
+### Round 408: the ledger, cleaned up
+- The user's picks: **the pack tucks away** (opening the recap minimizes the pack with the locked flap-and-buckle
+  motion; the ledger drops out under the strap and opens; closing it brings the pack back; opened while already
+  minimized, the pack stays minimized) and **the skyline inked on the right page**.
+- Cleanup from the user's screenshot (a 1-minute session showed 406g/h and 5966 gathers/h, "New best!" ran off the page):
+  gold/h, best and pace wait for 10 minutes ("after 10 minutes" in italic ink); "New best!" has its own line; text sits
+  on the ruled lines; smaller (344×224); the close mark is ink on the page; the ribbon moved clear of it.
+- Right page: Finds (2, then "+N more"), then "Most gathered" as an inked skyline: a column per item (top 7, grouped by
+  profession with a profession-color cap), the count above, the icon under the ground line; columns rise as it opens.
+- Checked on PC: open (pack minimizes, ledger under the strap), a 1-minute session, close (the pack comes back). Not
+  at phone width. **Step 5 (the recap) DONE** unless the user wants more.
+- Fix (the user): maximizing the pack (or closing it) while the ledger is open now puts the ledger away; checked both ways (ledger opened from the full pack, and from the minimized pack).
+
+### Round 409: step 6, sound
+- Pitched: leather foley, foley + marimba, quiet catches, game sounds (described); the user picked **quiet catches**:
+  a catch makes no sound (the gather already played its locked foley + marimba); only the rarer moments sound, as soft
+  foley of what you see (Web Audio in the mockup):
+  - minimize: a rustle, the flap slaps shut, a soft buckle clink; open: unbuckle, rustle, the flap settles;
+  - open/close (minimap + little pack): a pop as it hops out, a rustle as it turns into the pack, a soft landing;
+    closing: rustle, then the pop into the button;
+  - the ledger: a book thump and a page flip when it opens, a thump when it closes;
+  - New best!: three rising marimba notes (C5 E5 G5); End session: the book thump and two falling marimba notes.
+- Levels (offline, loudest 50 ms RMS): thumps and the flap ~0.06-0.09, rustle/page/buckle raised to sit just under,
+  New best! 0.15 and End session 0.12 (rare milestones in full). No bright pings (the buckle is two low triangle
+  clinks). Checked silently (gain 0) through every moment: no errors. Not heard on the phone; not compared side by
+  side with the gathering sounds (their page is gathering-p2.html).
+- Hear each alone: Sound & view, "Sound (409)"; "Sound on/off" there too.
+- Verdict: quiet catches kept; the sounds themselves went through v2 and v3, then round 410 (below).
+- The user: gathers that go to "Picked up" rows (before the session counts, or with the pack hidden) are silent too; in 1.3.0 those rows played the rarity click (UI_TRANSMOG_ITEM_CLICK by default) on top of the gather's burst sound. Noted in plan.md (skip ns:PlayTierSound for gather loot in Feed.lua). The mockup's stand-in rows were already silent.
+- The user: "not bad but a little too high-key (not pitch); more lowkey and soft". **v2**: everything about half as loud
+  (loudest 50 ms RMS now: flap/landing 0.04, book 0.03, New best! 0.06, End session 0.05; ticks and rustles 0.01),
+  slower attacks (12-14 ms, no sharp transients), lower filters (lowpass ~300-850 Hz), the buckle's metal tones gone (a
+  muted tick), fewer sounds per moment (minimize: flap + tick; open: tick + rustle; appear: pop + landing), the marimba
+  rounder (a slower strike, almost no overtone, longer ring) and spaced out more. Checked silently: no errors.
+- The user: v2 sounded the same as v1; "different sounds, more out of the way: the real show is the pickup animations
+  and the skill-ups". **v3, a new palette**: no thumps, clicks or mallet strikes. Two materials only: **air** (a breath
+  of filtered noise that swells in and out, ~0.3 s) and **felt** (a muffled pat). Fewer moments: minimize = a felt pat;
+  open = a breath; appear = a breath as it grows + a pat as it lands; close = a breath; the ledger = a faint paper
+  breath (closing it is silent); New best! = a soft swelling three-note chord (no strikes); End session = a falling
+  breath + a pat. Levels (loudest 50 ms RMS): breaths/pat ~0.015, paper ~0.01, New best! 0.03 (about a third of v1).
+  Checked silently through every moment: no errors.
+- The user: v3 "a little too out of the way"; wants **nice** sounds without loud high rings or dings, and **no
+  swoosh/air** (generated air sounds rarely sound good). Low-key = a supporting role, not quieter copies.
+
+### Round 410: four warm palettes for the rarer moments (catches stay silent)
+- Each palette plays the same small motifs in the low-mid register (C3-C5 at most, soft attacks, short tails):
+  minimize G3-C3, open C3-G3, the pack appears C3-E3-G3, closes G3-E3-C3, the ledger A3, New best! C4-E4-G4-C5,
+  End session G3-E3-C3 with a low C2. Dock row "Sound (410)": **1. Soft marimba** (rubber mallet on wood), **2. Felt
+  piano**, **3. Kalimba** (thumb piano), **4. Leather + wood** (tuned foley taps). "Hear each" under Sound & view.
+- Levels evened (loudest 50 ms RMS about 0.06-0.08 each). Checked silently in all four, every moment: no errors.
+- Verdict: **Leather + wood LOCKED** (2026-12-01). **Step 6 (sound) DONE.**
+
+### Step 7: settings (2026-12-01)
+- No mockup (the user: settings make sense to design when building). Decided list written to plan.md (1.4.0 item 5):
+  own "Loot window" page; opens by itself (gathers/minutes), start minimized, session ends after, hide in combat; worth
+  from, size, tools on the pack, window sounds; minimap button, reset your best; the pack joins Move frames. **Step 7
+  DONE** (as notes).
+
+### Round 412: the Picked up rows (stopped)
+- Pitched and started: leather rows, luggage tags, pinned slips, ink notepad (all four picked; code kept in the mockup,
+  `FEEDK`). The user stopped it: **the Picked up rows are part of the loot popups module**, not the loot window; rework
+  them in a later loot popups (maybe loot rain) revisit after 1.4.0, perhaps 1.6.0. The mockup shows today's rows again.
+- **The loot window design is done** (steps 0-7; settings as notes in plan.md). Next: the rest of 1.4.0.

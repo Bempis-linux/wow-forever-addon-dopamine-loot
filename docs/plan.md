@@ -518,6 +518,35 @@ Professions (from 1.3.0):
    handoff, the made item landing in the pile at the end of the cast, so it comes while crafting is fresh.
 4. Gathering animations, Phase 2 (node burst, merging +N, climbing notes, the harvest tally).
 5. The loot window ("Picked up" rows / harvest window, the loot column), Phase 2. After gathering: gathering feeds it.
+   **Loot window behavior (decided 2026-12-01, the user; mockup round 403 in `docs/mockups/loot-window.html`):**
+   - **When the pack appears on its own (the session rule):** 5 gathers within 10 minutes make a real session (a
+     starting value; tune in game). Before that, gathers show as today's "Picked up" rows and the session counts them
+     quietly; when it becomes real, the pack appears already holding them. A node now and then while leveling never
+     pops the pack.
+   - **Items never fly at an empty spot:** while the pack is appearing, opening or minimizing, a gathered item rises
+     from the node and hangs (a gentle bob) until the pack is in place, then flies into its pocket.
+   - **Minimap button (new; we have none today):** left click opens the settings; right click shows or hides the loot
+     window (shown by you: it opens even before the session rule; hidden by you: it stays hidden for the rest of the
+     session, gathers go to "Picked up" rows); shift-right-click ends the session. The addon compartment entry (the TOC
+     already has `AddonCompartmentFunc`) does the same. A setting hides the button. Its look: a small design round
+     (a drawn button vs. a Blizzard asset, per CLAUDE.md). Check the API on Forever first (wow-api-researcher).
+   - **Ending a session:** by itself (the existing timeout / too long), or by you (shift-right-click, and an "End
+     session" button in the recap, step 5).
+   - **Sound (round 409, quiet catches):** a gather landing in the pack makes no sound (the gather's own burst sound is enough), and **a gather that goes to a "Picked up" row is silent too** (skip `ns:PlayTierSound` in `Feed.lua` for gather loot; other small loot keeps its row sound, as in 1.3.0). Only the rarer moments sound: minimize/open, open/close, the ledger, New best!, End session.
+   - **Settings (step 7, decided 2026-12-01; no mockup: design them when building):** a new native **"Loot window"**
+     page, its main on/off switch on the first page. When: **Opens by itself** (on/off + how many gathers within how
+     many minutes make a session, default 5 in 10), **Start minimized**, **Session ends after** (minutes without
+     gathering), **Hide in combat** (tucks away in a fight, comes back after). What/look: **Worth from** (auction via
+     Auctionator/TSM, or vendor), **Size** (scales the pack and the ledger), **Tools on the pack** (the tools and the
+     night lantern), **Window sounds** (its own switch for the leather + wood taps, apart from the main Sounds).
+     Extras: **Minimap button** (show/hide; the addon menu entry stays), **Reset your best** (gold per hour). The pack
+     joins **Move frames** (it can also be dragged). Not wanted: test buttons on this page.
+   - **The "Picked up" rows are not part of the loot window** (the user, 2026-12-01): they belong to the **loot
+     popups** module. Their rework waits for a revisit of the loot popups (maybe loot rain too) once 1.4.0 is done,
+     perhaps **1.6.0**. Round 412 had started four designs (leather rows, luggage tags, pinned slips, ink notepad; the
+     code is kept in `docs/mockups/loot-window.html`, `FEEDK`) as a starting point. For 1.4.0 the rows stay as in
+     1.3.0, except gathers sent there are silent (above).
+   - **Goals** are out of the loot window: their own system later.
 6. Build the professions set (wow-mockup-to-addon), test in game.
 7. Release 1.4.0: **the professions remaster** (revised 2026-11-30, the user: after a break, release something; 1.4.0
    is big enough as a remaster update). Leveling and the dungeon recap **move to 1.5.0** (below).
