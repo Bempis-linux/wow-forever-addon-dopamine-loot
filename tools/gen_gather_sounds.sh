@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Synthesizes Dopamine Loot's gathering sounds into DopamineLoot/Media/ as OGG (original audio, sine
 # waves only; nothing copied). Separate from gen_sounds.sh so the other sets aren't re-rendered.
-#   GatherNote00..10   each gather in a run: a soft plucked bell a step higher up a major pentatonic
-#                      scale (0 2 4 7 9 12 14 16 19 21 24 semitones), resetting after a pause
 #   GatherStack        a material reaching a full stack: two quick rising bells
 #   SkillUp            a skill-up: a short bright arpeggio
 # Run: bash tools/gen_gather_sounds.sh   (needs ffmpeg; set FFMPEG or have it on PATH or in WinGet's folder)
@@ -23,12 +21,9 @@ render() { # NAME SECONDS GAIN EXPR [FILTERS]
     -af "${5:+$5,}aecho=0.8:0.5:60|120:0.2|0.1,afade=t=out:st=$fade:d=$fl,alimiter=limit=0.8" -c:a libvorbis -q:a 5 "$OUT/$1.ogg"
   echo "wrote $OUT/$1.ogg"
 }
-semis() { local p=(0 2 4 7 9); echo $(( ${p[$1 % 5]} + 12 * ($1 / 5) )); }
 hz() { awk "BEGIN{print $1 * 2 ^ ($2 / 12)}"; }
 
-for n in $(seq 0 10); do
-  render "GatherNote$(printf '%02d' "$n")" 0.7 0.22 "$(pluck 0 "$(hz 659.25 "$(semis "$n")")" 7)"
-done
+# (the climbing notes, GatherNote00..10, were dropped in 1.4.0)
 render GatherStack 0.8 0.22 "$(pluck 0 1318.5 6)+0.9*$(pluck 0.08 1975.5 6)"
 render SkillUp 1.2 0.2 "$(pluck 0 783.99 4)+$(pluck 0.07 987.77 4)+$(pluck 0.14 1174.66 4)+1.1*$(pluck 0.21 1567.98 3.5)"
 

@@ -305,3 +305,10 @@ Write("RoundRim", Fill(Canvas(64, 64), function(u, v)
   local d = RoundDist(u, v, 0.2) + 0.035 -- a rim 0.05 wide just inside the edge
   return math.max(0, math.min(1, 0.5 - (math.abs(d) - 0.025) / 0.02))
 end))
+
+-- The herb moment (docs/mockups/gathering-p2.html, Herbalism): the sprout's leaf, the page's leaf() 1:1: two
+-- quadratic curves from the base (left edge, u = 0) to the tip (right edge), half as wide as .38 x its length
+Write("Leaf", Fill(Canvas(64, 64), function(u, v)
+  local half = 0.76 * u * (1 - u) -- the curves' half-width at u (a quadratic with its control at .5, +-.38)
+  return math.max(0, math.min(1, (half - math.abs(v - 0.5)) / 0.016 + 0.5))
+end))

@@ -1345,3 +1345,39 @@ the "keeps going up" pattern the sound rules rule out. Remove them (GatherNote*)
 Behaviour is locked (plan.md item 5): left click settings, right click show/hide the loot window, shift-right-click end
 session; the little pack hops out of it (round 406). Its look was settled earlier (plan.md item 5): the addon's own icon
 (`## IconTexture`, INV_Misc_Bag_10_Green), as most addons do. A round 428 was pitched by mistake and withdrawn.
+
+## Build: Herbalism (1.4.0 step 6, 2026-12-01)
+`DopamineLoot/GatherHerb.lua` (ns.Herb), wired from `Gather.lua`. The page's Final tab (Herbalism: one, several,
+rare) ported 1:1: every frame redraws the moment from its elapsed time with pooled textures and Line widgets, in the
+page's own coordinates (y down from the node, 1 page px = 1 UI unit; Z was 1).
+- **Inventory, checked against the page**: entrance Push up + Boing (`herbEntry`, M .45 of HE .85: the mound grows
+  from a point, swells into a dome and trembles, crumbs roll off; the bendy stem shoots up stretched, squashes, sways
+  on SW(d), leaves open and flop a beat behind; 6 crumbs thrown); the pluck (`DRAW.P` with noGrow: strain from
+  POP-.34, bulge 4/5.5, the stem stretches thin and shakes, buds 1/3; POP .62, calm .3; hit-stop .07 holding the POP's
+  frame, a 1.2 px jolt through it; ring 6->42 x 3->15, star 22->4, 12 dirt crumbs bouncing once; hole fades from 1.7);
+  the flight (`flightPos`: dur .75, height 130-12k, spin 4 pi eased out, 3 ghosts at .035 dur, size 22+10 sin, the
+  weight stretch in the first 15%; hop .2 with squash; glint .25 at the row icon +12,-10); the Root chain (t0 .13k /
+  calm .08k, a small ring per piece out of the hole, root lines tied 10 px under/over the icons, snapping at .36+.07k
+  with a star); the rare `mixnr` (yanks at .3/.66, the third from 1.0, heave hv, the gold sprout with 3 buds and its
+  glow, the star at 1.55, POP at 1.75, 3 shockwave ellipses r 170, ratio .3, two strokes each, payoff ring 8->60,
+  star 31->5 + glow 40, 18 dirt at 1.3, the yanks' dirt; rarePaths: 2 normal pieces on q arcs + the rare highest,
+  dur 1.0, spin 6 pi, a star trail, a gold ring on landing, glint .3); camera shake 1/2/3.2 by yank, +6 at the POP over
+  .35 (the effects layer only).
+- **Sounds**: the page's own code rendered with `renderAll('Herb')` through its output chain (gain 1.6, its compressor
+  -6/12/3/.01/.25) and its leveling (`levelHerb`/`levelBuilds`: the pluck as loud as SND.A over 1.2 s, the rare build
+  at 1.25x over 3 s). HerbOne/HerbChain (+Calm) at the start (the entrance is in the file, the pluck at .85), HerbRare,
+  HerbLand<note+3><piece> per landing (the WANDER note by the gather count), HerbLandRare with the rare piece.
+- **Pieces from the loot window**: at LOOT_READY the slots give the pieces: one per unit, up to 3; 2+ = the Root
+  chain; any Uncommon+ = the rare (up to 2 normal pieces + the rare). The flying pieces are the real item icons with
+  their quality border. The chat lines make the rows; each row counts (and shows its +N) when its piece lands; items
+  without a piece count when the moment ends.
+- **Deliberate differences**: the shapes are textures (Circle halves for the mound, a new `Leaf.tga` for leaves, the
+  game's star4 for stars, Glow), ring strokes are straight segments; the leaves and buds in the Boing head turn with
+  it but ignore its squash; the camera shake moves our effects, not the game's or the harvest window; the **row catch
+  is left for the loot window build** (its target becomes the pack's pockets); calm keeps the page's calm pluck and
+  plays the quieter calm files (the old calm was silent); the rare plays at the page's level, which the leveling makes
+  much quieter than the pluck (about 15 dB at the peak: the page measured the pluck on its quiet entrance): **ask the
+  user after the in-game test**. The rare popup waits until just after the rare POP (HE + 1.75 + .25 s).
+- The climbing notes are removed (GatherNote*, `noGatherNotes`, `ns:PlayGatherNote`).
+- Known limit (review): the moment starts at LOOT_READY, so a herb left in the loot window (manual loot closed, bags
+  full) still plays; no count is added without its chat line. Calm: the calm pluck file and no landing notes.

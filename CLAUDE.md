@@ -35,7 +35,9 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   Mover.lua                drag-to-move for any of our frames: ns.Mover.Register{key, frame, label, point, x, y,
                            preview}; "Move frames" (Unlock) / Done (Lock) / Reset; saved in settings.pos
   Gather.lua               gathering: detect at LOOT_READY (fishing, node herb/ore, all-leather skinning), node
-                           burst, harvest tally (movable), merging +N, climbing notes (GatherNote*), calm
+                           burst, harvest tally (movable), merging +N, calm
+  GatherHerb.lua           the herb moment (gathering-p2.html): entrance, pluck, Root chain, rare; pooled
+                           textures/lines redrawn per frame in the page's coordinates; rows count as pieces land
   Feed.lua                 "Picked up" list: compact popups become harvest-style rows at the top of the loot column
   CraftTray.lua            Create All tray under ProfessionsFrame: items tumble into a heap, count, shake + sparkle
   Craft.lua                crafting: trade-skill casts (window open) play the profession's work beats over the cast,

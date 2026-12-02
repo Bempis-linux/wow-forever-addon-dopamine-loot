@@ -21,10 +21,8 @@ local function Create()
   N.Header(layout, "Gathering")
   N.Toggle(cat, "noGatherTally", "Harvest window",
     "A list in the side column of what you gathered this session, by profession, with the pace and what it's worth. It fades a while after you stop gathering, hides when a fight starts, and right-click closes it; it comes back on your next gather.", true)
-  N.Toggle(cat, "noGatherNotes", "Climbing notes",
-    "A soft note with each gather, a step higher each time; it starts low again after 8 seconds without gathering.", true)
   N.Slider(cat, "gatherCalm", "Calm after", 0, 100, 5, 40,
-    "When you gather a lot (a farming run), the bursts get small and the notes stop after this many gathers within 10 minutes. The harvest window and rare finds stay. 0: never calm down.",
+    "When you gather a lot (a farming run), the gathering effects get shorter and quieter after this many gathers within 10 minutes. The harvest window and rare finds stay. 0: never calm down.",
     function(v) return math.floor(v + 0.5) .. " gathers" end)
   N.Choice(cat, "skinRare", "Rare skinning find", {
     { "slash", "Double slash (default)" }, { "flurry", "Flurry" },
@@ -44,7 +42,7 @@ local function Create()
   N.Button(layout, "Gather once", "Test gather", function() ns.RunAction("testgather", Kind()) end,
     "A gather of the profession picked above, from the middle of the screen into the harvest window.")
   N.Button(layout, "Gather five in a row", "Test run", function() ns.RunAction("testgather", Kind() .. " run") end,
-    "Five quick gathers: hear the notes climb and see the +N add up.")
+    "Five quick gathers: see the +N add up.")
   N.Button(layout, "Find something rare", "Test rare", function() ns.RunAction("testgather", Kind() .. " rare") end,
     "A gather with an Uncommon find: the bigger burst and its popup.")
   N.Button(layout, "Complete a stack", "Fill a stack", function() ns.RunAction("testgather", Kind() .. " stack") end,

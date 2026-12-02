@@ -74,6 +74,63 @@ PSTEP.forEach((v, s) => {
   SOUNDS['PileCork' + (s + 1)] = [.1, () => pcork(0, .018 * v)];
   PSCALE.forEach((f, n) => { SOUNDS['PileLand' + n + (s + 1)] = [.1, () => pwood(0, f * .75, .022 * v)]; });
 });
+// Herbalism, the locked set (docs/mockups/gathering-p2.html: sound C, the soil tugs, the Push up + Boing entrance,
+// the weight on the POP): the mockup's own code with its VM (the level gain) and TOFF (a later start), leveled as
+// the page does (levelHerb, levelBuilds: each against SND.A's loudest 50 ms, the rare at 1.25x) and the page's
+// output gain (1.6). Landings: the wandering note (WANDER semitones -3..5, named +3: 0..8) x the piece (k 0..2).
+let hVM = 1, hTOFF = 0;
+function htone(f, t = 0, vol = .05, dec = .4, type = 'sine', f2, att = .004) { vol *= hVM; const T = t + hTOFF, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + dec * .8);
+  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + att); g.gain.exponentialRampToValueAtTime(.0001, T + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + dec + .05); }
+function hnoise(t = 0, dur = .2, vol = .04, f = 1500, q = 1, type = 'bandpass', hit) { vol *= hVM; const T = t + hTOFF, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (R(0, 1) * 2 - 1) * (hit ? Math.exp(-i / n * 6) : Math.sin(Math.PI * i / n));
+  const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = vol; s.connect(fl).connect(g).connect(OUT); s.start(T); }
+function hrnd(i) { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function hmar(t, f, v) { htone(f, t, v, .28, 'sine', null, .003); htone(f * 4, t, v * .14, .05, 'sine'); if (f * 10 < 10000) htone(f * 10, t, v * .03, .015, 'sine'); }
+function hgrains(t, dur, rate, v, f = 1000) { const T0 = t + hTOFF, sr = A.sampleRate, n = Math.floor(sr * dur), buf = A.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  let next = 0, k = 0; while (next < n) { const len = Math.floor(sr * .0018 * (.6 + .8 * hrnd(k * 3.1))), amp = .4 + .6 * hrnd(k * 5.7); for (let i = 0; i < len && next + i < n; i++) d[next + i] += (R(0, 1) * 2 - 1) * amp * Math.exp(-i / len * 3); k++; next += Math.floor(sr / (rate * (.4 + 1.2 * hrnd(k * 1.7)))); }
+  for (let i = 0; i < n; i++) { const u = i / n; d[i] *= Math.sin(Math.PI * Math.min(1, u * 3)) * (1 - .5 * u); }
+  const s = A.createBufferSource(), b1 = A.createBiquadFilter(), b2 = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; b1.type = 'bandpass'; b1.frequency.value = f; b1.Q.value = .7; b2.type = 'lowpass'; b2.frequency.value = 2600; g.gain.value = v * hVM * 6; s.connect(b1).connect(b2).connect(g).connect(OUT); s.start(T0); }
+function hsoilTug(d, i) { hgrains(d, .1 + .02 * i, 220 + 60 * i, .01 + .004 * i, 1000 + 80 * i); hnoise(d, .12, .006 + .002 * i, 160, .7, 'lowpass'); }
+function hrumble(t, dur, v0, v1, f = 140) { const T0 = t + hTOFF, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = R(0, 1) * 2 - 1;
+  const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; fl.type = 'lowpass'; fl.frequency.value = f; fl.Q.value = .7;
+  g.gain.setValueAtTime(0, T0); g.gain.linearRampToValueAtTime(v0 * hVM, T0 + .06); g.gain.linearRampToValueAtTime(v1 * hVM, T0 + dur - .03); g.gain.linearRampToValueAtTime(0, T0 + dur); s.connect(fl).connect(g).connect(OUT); s.start(T0); s.stop(T0 + dur + .02); }
+const HHOME = 392, HWANDER = [0, 2, -3, 4, 0, -1, 2, 5], HE = .85, hsemi = n => Math.pow(2, n / 12);
+const HERB = {
+  ref() { hnoise(0, .06, .03, 900, 1, 'lowpass', true); htone(520, 0, .018, .12, 'triangle'); hnoise(.03, .25, .008, 1100, .8, 'bandpass'); }, // the page's SND.A: the level reference
+  pop(t, v, weight) { hnoise(t, .015, .03 * v, 1100, 1.2, 'bandpass', true); htone(260, t, .03 * v, .09, 'sine', 420); htone(520, t, .008 * v, .06, 'sine'); hnoise(t, .1, .03 * v, 480, .8, 'lowpass', true); if (weight) hnoise(t, .05, .025 * v, 150, .8, 'lowpass', true); },
+  P0(m, calm, weight) { const o = calm ? -.32 : 0, v = calm ? .7 : 1; // HSB.P (the soil tugs)
+    hnoise(0, .06, .012 * v, 650, .8, 'lowpass', true);
+    if (!calm) [.34, .44, .53].forEach((d, i) => hsoilTug(d, i)); else hnoise(.22, .06, .012, 300, .9, 'lowpass', true);
+    const P0 = .62 + o; this.pop(P0, v, weight);
+    if (m === 'chain') (calm ? [.38, .46] : [.75, .88]).forEach((d, i) => this.pop(d, v * (.7 - i * .1), false));
+    hnoise(P0 + .06, .35, .006 * v, 650, .7, 'lowpass'); },
+  P(m, calm, weight) { hnoise(0, .04, .008, 380, .8, 'lowpass', true); htone(294, .04, .006, .08, 'sine'); const o = hTOFF; hTOFF += HE; this.P0(m, calm, weight); hTOFF = o; }, // the entrance (Boing), then the pluck
+  R0() { [.3, .66].forEach((d, i) => { hgrains(d, .22, 300, .016 + .006 * i, 900); hnoise(d, .25, .01, 150, .7, 'lowpass'); });
+    [[.28, .42], [.64, .45], [.98, .5]].forEach(([t0, dur], k) => { hgrains(t0, dur, 260 + 120 * k, .014 + .008 * k, 850); hrumble(t0, dur, .006 + .004 * k, .012 + .006 * k, 120); });
+    hgrains(1.0, .45, 520, .02, 800);
+    const PT = 1.75; hnoise(PT, .015, .04, 1100, 1.2, 'bandpass', true); htone(220, PT, .04, .12, 'sine', 360); hnoise(PT, .14, .045, 300, .8, 'lowpass', true); htone(90, PT, .03, .25, 'sine');
+    [0, .1, .2].forEach((d, i) => hnoise(PT + .03 + d, .3, .01 - i * .002, 600, .7, 'lowpass'));
+    [0, 4, 7].forEach(s => hmar(1.78, HHOME * hsemi(s), .012)); }, // rareC('soil')
+  R() { hnoise(0, .04, .008, 380, .8, 'lowpass', true); hgrains(.1, .25, 260, .01, 900); hnoise(.5, .05, .012, 400, .8, 'lowpass', true); const o = hTOFF; hTOFF += HE; this.R0(); hTOFF = o; }, // the entrance, then the rare
+  land(s, k) { hnoise(0, .05, .016, 420, .9, 'lowpass', true); hmar(.01, HHOME * hsemi(s), .02 - k * .003); },
+  landRare() { [-3, 0, 2, 5, 7].forEach((s, i) => hmar(.06 + i * .055, HHOME * 2 * hsemi(s), .014)); },
+};
+const HG = { P: 1, R: 1 }; // the level gains, set by levelHerbs()
+async function hRms(fn, dur) { const sr = 22050, off = new OfflineAudioContext(1, Math.floor(sr * dur), sr), sA = A, sO = OUT; A = off; OUT = off.createGain(); OUT.connect(off.destination); rnd = 4242; hVM = 1; hTOFF = 0;
+  try { fn(); } finally { A = sA; OUT = sO; } const b = await off.startRendering(), d = b.getChannelData(0), w = Math.floor(sr * .05); let best = 0;
+  for (let i = 0; i + w < d.length; i += Math.floor(w / 2)) { let s = 0; for (let j = i; j < i + w; j++) s += d[j] * d[j]; best = Math.max(best, Math.sqrt(s / w)); } return best; }
+async function levelHerbs() { const ref = await hRms(() => HERB.ref(), 1.2), p = await hRms(() => HERB.P('one', false, true), 1.2), r = await hRms(() => HERB.R0(), 3);
+  HG.P = p ? ref / p : 1; HG.R = r ? ref * 1.25 / r : 1; return HG; } // (as the page: the pluck measured over its first 1.2 s, the entrance included)
+const HOUT = 1.6; // the page's output gain
+const HPOST = 1; // after the page's compressor: one gain for every herb file (keeps their levels between each other)
+const hsnd = (gain, fn) => () => { hVM = HG[gain]; hTOFF = 0; fn(); hVM = 1; };
+SOUNDS.HerbOne = [2.2, hsnd('P', () => HERB.P('one', false, true))];
+SOUNDS.HerbChain = [2.4, hsnd('P', () => HERB.P('chain', false, true))];
+SOUNDS.HerbOneCalm = [1.8, hsnd('P', () => HERB.P('one', true, true))];
+SOUNDS.HerbChainCalm = [1.8, hsnd('P', () => HERB.P('chain', true, true))];
+SOUNDS.HerbRare = [3.2, hsnd('R', () => HERB.R())];
+SOUNDS.HerbLandRare = [.6, hsnd('P', () => HERB.landRare())];
+[-3, -1, 0, 2, 4, 5].forEach(s => [0, 1, 2].forEach(k => { SOUNDS['HerbLand' + (s + 3) + k] = [.35, hsnd('P', () => HERB.land(s, k))]; }));
 const QUIET = ['LeatherTug', 'AlchCork', 'TailorSnip', 'EngBoing', 'CookTss', 'SmithClang', 'EnchPing', 'AidDone', 'CraftDone',
   // the work beats too: full on a Create All's 1st item, these quiet copies on the 2nd and 3rd
   'LeatherThok', 'LeatherZip', 'AlchClink', 'AlchGlug', 'AlchFoam', 'TailorFwip', 'EngTick', 'CookSizzle', 'CookWhoosh', 'SmithTap', 'EnchChime1', 'EnchChime2', 'EnchChime3', 'AidTapA', 'AidTapB'];
@@ -82,7 +139,10 @@ const GAIN = 5; // one gain for all, so they keep the mockup's levels between ea
 function wav(buf) { const d = buf.getChannelData(0), n = d.length, b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, buf.sampleRate, true); b.setUint32(28, buf.sampleRate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
   for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return b.buffer; }
-async function renderSound(name, secs, fn, gain) { rnd = 1 + name.length * 977; A = new OfflineAudioContext(1, Math.ceil(44100 * (secs + .15)), 44100); OUT = A.createGain(); OUT.gain.value = gain; OUT.connect(A.destination); fn(); return wav(await A.startRendering()); }
+async function renderSound(name, secs, fn, gain) { rnd = 1 + name.length * 977; A = new OfflineAudioContext(1, Math.ceil(44100 * (secs + .15)), 44100); OUT = A.createGain(); OUT.gain.value = gain;
+  if (name.startsWith('Herb')) { // the gathering page's output chain: gain 1.6 -> its compressor, then one post gain
+    OUT.gain.value = HOUT; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -6; c.knee.value = 12; c.ratio.value = 3; c.attack.value = .01; c.release.value = .25; p.gain.value = HPOST; OUT.connect(c).connect(p).connect(A.destination); }
+  else OUT.connect(A.destination); fn(); return wav(await A.startRendering()); }
 
 // ---------------- art: our own drawings, 64 x 64 ----------------
 // colored tools (no tint in game) in the mockup's emoji style, and white glow shapes for the crafts (tinted in game)
@@ -121,6 +181,7 @@ document.getElementById('art').innerHTML = Object.entries(ART).map(([k, b]) => `
 
 async function post(name, buf) { await fetch('/save/' + name, { method: 'POST', body: buf }); }
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
+  if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
   for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN)); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; }
