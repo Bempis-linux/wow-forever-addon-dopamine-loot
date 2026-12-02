@@ -1418,7 +1418,7 @@ cork on, heat off, split off, MSET B, several = MSEV sky (m3On: any non-single n
   is drawn on the ground canvas under it (it sits below the clip line, nothing hides); the entrance's sounds are part
   of OreOne/OreSky/OreRare (one file per moment, from the start), not separate files; the landings reuse HerbLand*.
 
-## Build: Fishing (built 2026-12-01, not yet tested in game) — inventory from gathering-p2.html (Final: lockAll)
+## Build: Fishing (built 2026-12-01, tested in game 2026-12-02) — inventory from gathering-p2.html (Final: lockAll)
 Locked: FENT dropspring (E .6), ROD_ON (the finRod switch: on), catch ymix (Thrash + little rod, P0 1.25), rare rbu
 (Bent double stages 1-2, then Pulled under; P0 1.75), several FSEV jug2 (Juggle; JX give on, flip off, real off), sound
 FSET C with TUGS bloop. The water line wy = node + 2; the bobber is a stand-in (the game's is gone once clicked).
