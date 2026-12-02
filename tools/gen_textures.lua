@@ -341,3 +341,7 @@ Write("CRGlowH", Fill(Canvas(256, 256), LeftHalf(CrGlow(26, 14))))
 Write("CRBatchGlowH", Fill(Canvas(256, 256), LeftHalf(CrGlow(35, 7))))
 Write("CRLiquidH", Fill(Canvas(256, 256), LeftHalf(CrRing(26, 8))))
 Write("CRHighH", Fill(Canvas(256, 256), LeftHalf(CrRing(23.5, 1.2))))
+-- Leatherworking's burnish (r 26, 6 px) and its two bright edges (r +- 2.6, 1 px), whole and halves
+local function CrPair(name, fn) Write(name, Fill(Canvas(256, 256), fn)); Write(name .. "H", Fill(Canvas(256, 256), LeftHalf(fn))) end
+CrPair("CRBurnish", CrRing(26, 6))
+CrPair("CRBurnEdges", function(u, v) return math.max(CrRing(23.4, 1)(u, v), CrRing(28.6, 1)(u, v)) end)

@@ -337,7 +337,91 @@ KIND.Alchemy.Beats[#KIND.Alchemy.Beats + 1] = { at = 0.86, fn = function(s, x, y
   if s.loud then ns:PlayGatherFx("AlchFoam" .. s.loud) end
 end }
 
+---------------------------------------------------------------------------
+-- Shared bits for the kinds below
+---------------------------------------------------------------------------
+local function eBack(u) local c = 1.7; return 1 + (c + 1) * (u - 1) ^ 3 + c * (u - 1) ^ 2 end
+local function Fade(s, now) return s.madeAt and clamp(1 - (now - s.madeAt - 0.5) / 0.5) or 1 end
+local function Tangent(a) return -a - math.pi / 2 end -- (a texture's rotation along the ring at canvas angle a)
+-- a dash along the ring from s0 to s1 (fractions), w thick
+local function Dash(s0, s1, w, r, g, b, a, sub)
+  local x, y, ang = At((s0 + s1) / 2, RAD)
+  Tex(WHITE, x, y, math.max(0.5, (s1 - s0) * TAU * RAD), w, Tangent(ang), r, g, b, a, sub)
+end
+local function Beat(kind, at, fn) kind.Beats[#kind.Beats + 1] = { at = at, fn = fn } end
+local function Play(s, name) if s.loud then ns:PlayGatherFx(name .. s.loud) end end
+
+---------------------------------------------------------------------------
+-- Leatherworking: "Burnished, 3 punches" (phase 2b A = the first pass's D on the locked C, Polish "3 for all"):
+-- the ring creeps and each punch slams the fill to its hole (1/6, 1/2, 5/6) with crumbs knocked off; near the end
+-- a bright stitched thread whips once round through the holes; made: a warm gloss burnishes the ring a rich brown
+-- with bright edges, the stitches sitting in it
+---------------------------------------------------------------------------
+local LW3 = { 1 / 6, 0.5, 5 / 6 }
+KIND.Leatherworking = {
+  Elements = { { "lwBurn", "CRBurnish", 7, false, true }, { "lwEdges", "CRBurnEdges", 8, false, true } },
+  Fill = function(u) -- (lwFill: a creep, each punch jumps to its hole with a little overshoot, then on to the end)
+    local base = u < 5 / 6 and 0.4 * u or 1 / 3 + (u - 5 / 6)
+    local prev, j = 0, 0
+    for _, b in ipairs(LW3) do j = j + 0.6 * (b - prev) * eBack(clamp((u - b) / 0.1)); prev = b end
+    return math.min(1, base + j)
+  end,
+  Start = function(s) s.holes = {} end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local fd = Fade(s, now)
+    if fd <= 0 then return end
+    if s.madeAt then -- the burnish runs round once, its gloss at the front
+      local u = clamp((now - s.madeAt) / 0.5)
+      EL.lwBurn:Part(u, 0.43, 0.26, 0.125, fd)
+      EL.lwEdges:Part(u, 1, 0.84, 0.63, 0.75 * fd)
+      if u < 1 then local x, y = At(u, RAD); Tex(GLOW, x, y, 24, 24, 0, 1, 0.94, 0.82, 0.9 * fd, 1, true) end
+    end
+    for _, h in ipairs(s.holes) do -- the punched holes: a warm glow, a cream ring, the hole
+      local x, y = At(h, RAD)
+      Tex(GLOW, x, y, 14.4, 14.4, 0, 1, 0.81, 0.54, 0.55 * fd, 2, true)
+      Tex(CIRCLE, x, y, 8.3, 8.3, 0, 0.96, 0.86, 0.68, fd, 3)
+      Tex(CIRCLE, x, y, 3.2, 3.2, 0, 0.23, 0.14, 0.07, fd, 4)
+    end
+    local th = clamp((t / s.T - 0.89) / 0.1) -- the thread whipping round: a stitched line (5 on, 4 off)
+    if th > 0 then
+      for k = 0, 17 do
+        local s0 = k / 18
+        if s0 >= th then break end
+        Dash(s0, math.min(th, s0 + 5 / 9 / 18), 2.4, 1, 0.91, 0.75, 0.95 * fd, 5)
+      end
+      if th < 1 then
+        local x, y = At(th, RAD)
+        Tex(GLOW, x, y, 18, 18, 0, 1, 0.81, 0.54, 0.8 * fd, 5, true)
+        Tex(CIRCLE, x, y, 6, 6, 0, 1, 1, 1, fd, 6)
+      end
+    end
+  end,
+  Payoff = function(s, quiet)
+    local F = FxApi()
+    if F then local x, y = At(0, RAD); F.Glint(s.x + x, s.y + y, 16, 0.3) end
+    ns:PlayGatherFx(quiet and "LeatherTugQ" or "LeatherTug")
+  end,
+}
+for _, at in ipairs(LW3) do
+  Beat(KIND.Leatherworking, at, function(s, x, y)
+    s.holes[#s.holes + 1] = at
+    local F = FxApi()
+    if F then
+      F.Ring(x, y, 20, 0.3, 0, 1, 0.85, 0.63)
+      local _, _, a = At(at, RAD)
+      for _ = 1, 5 do -- leather crumbs knocked outward
+        local b, v = a + R(-0.6, 0.6), R(60, 120)
+        F.Dot({ x = x, y = y, vx = math.cos(b) * v, vy = -math.sin(b) * v, g = 400, size = R(2, 3), life = R(0.35, 0.5), r = 0.55, gg = 0.36, b = 0.2 })
+      end
+    end
+    Play(s, "LeatherThok")
+  end)
+end
+for _, at in ipairs({ 0.89, 0.92, 0.95 }) do Beat(KIND.Leatherworking, at, function(s) Play(s, "LeatherZip") end) end
+
 local COLOR = { Alchemy = { 0.6, 0.35, 0.88, light = { 0.82, 0.66, 1 } }, -- (the mockup's #9a5ae0, #d0a8ff)
+  Leatherworking = { 0.69, 0.48, 0.27, light = { 0.91, 0.75, 0.54 } }, -- (#b07a46, #e8c08a)
   other = { 1, 0.83, 0.42, light = { 1, 1, 1 } } }
 
 ---------------------------------------------------------------------------
@@ -360,6 +444,7 @@ local function Update(_, dt)
   -- a cast that never ended by an event we heard (a loading screen): the batch's safety ended it, or it ran long
   if not made and (s.ending or t > s.T + 3) then Stop() return end
   local f = made and 1 or clamp(t / s.T)
+  if not made and s.kind.Fill then f = s.kind.Fill(f) end -- (a punchy fill: the kind's own curve)
   -- the beats, each once, at their moment of the cast
   local kind = s.kind
   while not made and kind.Beats[s.beat] and t >= kind.Beats[s.beat].at * s.T do
@@ -425,6 +510,9 @@ local function Create()
   NewElement("flash", "CRFlash", 12, false)
   NewElement("madeGlow", "CRGlow", 13, true)
   NewElement("madeRing", "CRFlash", 14, false)
+  for _, k in pairs(KIND) do -- (each profession's own rings)
+    for _, e in ipairs(k.Elements or {}) do NewElement(e[1], e[2], e[3], e[4], e[5]) end
+  end
   top = CreateFrame("Frame", nil, host) -- the icon, the texts, the small shapes: over every ring
   top:SetSize(1, 1)
   top:SetPoint("CENTER")
