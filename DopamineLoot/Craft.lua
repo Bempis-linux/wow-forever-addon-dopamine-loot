@@ -512,8 +512,8 @@ ns.AddAction("testcraft", function(arg)
   if not On() then return end
   local name, count = arg:match("^(.-)%s*(%d*)$")
   count = tonumber(count) or 1
-  if not P[name] then name = "Tailoring" end
-  local T = count > 12 and 0.35 or 1.4 -- (a big test batch goes fast, to see the heap fill and sink)
+  if not P[name] and not (ns.CraftRing and ns.CraftRing.Has(name)) then name = "Tailoring" end
+  local T = count > 12 and 0.35 or (count == 1 and 3 or 1.4) -- (one craft: a real cast's 3 s; a big test batch goes fast)
   local icon = "Interface\\Icons\\INV_Fabric_Linen_01"
   for i = 0, count - 1 do
     C_Timer.After(i * (T + 0.15), function()
@@ -525,5 +525,19 @@ ns.AddAction("testcraft", function(arg)
         if i == 0 then ns.CraftTakes({ id = 0, name = "Test craft", icon = icon, quality = 1, count = count, test = true }) end
       end)
     end)
+  end
+end)
+
+-- Every crafting profession's ring in turn (one craft each, 4.5 s apart), to see them all without the professions
+local RING_ORDER = { "Blacksmithing", "Leatherworking", "Alchemy", "Tailoring", "Engineering", "Cooking", "Enchanting",
+  "First Aid", "Smelting", "Disenchanting" }
+ns.AddAction("testcraftall", function()
+  if not On() then return end
+  local k = 0
+  for _, name in ipairs(RING_ORDER) do
+    if P[name] or (ns.CraftRing and ns.CraftRing.Has(name)) then
+      C_Timer.After(k * 4.5, function() ns.RunAction("testcraft", name .. " 1") end)
+      k = k + 1
+    end
   end
 end)

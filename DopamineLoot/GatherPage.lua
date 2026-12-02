@@ -55,6 +55,8 @@ local function Create()
     "Sixty quick crafts: watch the pile grow into a mound, then sink as it fills so it never overflows.")
   N.Button(layout, "Skill up", "Test skill-up", function() ns.RunAction("testcraftskill", Craft()) end,
     "A skill-up for the crafting profession picked above. Every other press also shows a recipe changing color.")
+  N.Button(layout, "Every crafting ring", "Show all", function() ns.RunAction("testcraftall") end,
+    "One craft of each crafting profession in turn, 4.5 seconds apart, so you can see every ring without the professions.")
   N.Button(layout, "Every skill bar", "Show all", function() ns.RunAction("testcraftskill", "all") end,
     "A skill-up for each profession in turn (crafting, then gathering), about 3 seconds apart, so you can compare the bars.")
 end
