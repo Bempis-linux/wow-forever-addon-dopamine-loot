@@ -144,7 +144,7 @@ function ns:PlayGatherSound()
 end
 function ns:PlayGatherStack() if not self.settings.noSound then PlaySoundFile(MEDIA .. "GatherStack.ogg", Channel()) end end
 function ns:PlaySkillUp() if not self.settings.noSound then PlaySoundFile(MEDIA .. "SkillUp.ogg", Channel()) end end
--- A gathering touch by file name (Strike00..02, Splash, Slash, RareHerb/Ore/Fish/Skin, Unlock)
+-- A gathering touch by file name (Splash, Slash, RareFish/Skin, Unlock, the herb and ore moments' sounds)
 function ns:PlayGatherFx(name) if not self.settings.noSound then PlaySoundFile(MEDIA .. name .. ".ogg", Channel()) end end
 
 -- Loot rain: one sound as the burst sprays out, a light coin tick on bounces

@@ -5,10 +5,10 @@ first. **The pile is BUILT** (f2a5c3f, pushed): `CraftTray.lua` is the market st
 with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Tested in game
 and OK** (the user, 2026-12-01: the test and a real Create All of 2; a batch ending after its 1st item was fixed in
 4137b20: Forever says 0 left before the last cast, so Craft.lua waits the full gap while the batch expects more). The
-game is on the DEV files. **Gathering moments: one profession per increment (the user). Herbalism BUILT, NOT yet
-tested in game** (`GatherHerb.lua`, sounds `Herb*.ogg` via `renderAll('Herb')` through the page's compressor,
+game is on the DEV files. **Gathering moments: one profession per increment (the user). Herbalism BUILT and
+tested OK in game** (the user: "much better", after the fixes) (`GatherHerb.lua`, sounds `Herb*.ogg` via `renderAll('Herb')` through the page's compressor,
 `Leaf.tga`; build notes at the end of `docs/gathering.md`; climbing notes removed). First test: a hole left on screen (fixed),
-sounds 12 dB louder, the rare 14 dB more (user asks); retest pending; the pile sounds +9 dB too ("pretty quiet"). Next: Mining, Fishing, Skinning, one each.
+sounds 12 dB louder, the rare 14 dB more (user asks); the pile sounds +9 dB too ("pretty quiet"). **Mining BUILT, NOT yet tested** (`GatherOre.lua` on the new shared runner `GatherDraw.lua`, sounds `Ore*.ogg` peaking -1.4..-2.7 dB, sprites `Mine*.tga`; notes at the end of `docs/gathering.md`; needs a full restart). Next: Fishing, Skinning as kinds on GatherDraw, one each; every new sound checked with volumedetect (main ~-3 dB).
 Remaining pieces after gathering: the crafting Ring (cast bar) + each profession's skill-up gains (`craft-compare.html`,
 `docs/skillup.md`, `alchemy.html`, `tailoring.html`); the loot window + minimap button (`loot-window.html`, plan.md
 item 5; it brings the herb row catch)._

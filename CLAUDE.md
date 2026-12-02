@@ -38,6 +38,10 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
                            burst, harvest tally (movable), merging +N, calm
   GatherHerb.lua           the herb moment (gathering-p2.html): entrance, pluck, Root chain, rare; pooled
                            textures/lines redrawn per frame in the page's coordinates; rows count as pieces land
+  GatherDraw.lua           ns.GDraw: the shared runner for the other gathering moments (canvases incl. a clip frame,
+                           primitives, flights, landings and row credit); a profession is a "kind" on it
+  GatherOre.lua            the ore moment (kind on GDraw): Burrow + Hop, the stone shell + cork pop, Sky burst, rare
+                           Gaps + Burst
   Feed.lua                 "Picked up" list: compact popups become harvest-style rows at the top of the loot column
   CraftTray.lua            Create All tray under ProfessionsFrame: items tumble into a heap, count, shake + sparkle
   Craft.lua                crafting: trade-skill casts (window open) play the profession's work beats over the cast,

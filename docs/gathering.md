@@ -1383,3 +1383,37 @@ page's own coordinates (y down from the node, 1 page px = 1 UI unit; Z was 1).
 - The climbing notes are removed (GatherNote*, `noGatherNotes`, `ns:PlayGatherNote`).
 - Known limit (review): the moment starts at LOOT_READY, so a herb left in the loot window (manual loot closed, bags
   full) still plays; no count is added without its chat line. Calm: the calm pluck file and no landing notes.
+
+## Build: Mining (built 2026-12-01, not yet tested in game) — inventory from gathering-p2.html (Final: lockAll)
+Locked: MENT combo2 (Burrow + Hop, E .8: burrow part A .45 of it as `burrow` u*.55, then `hop` .2+.8r), NUBD shell,
+cork on, heat off, split off, MSET B, several = MSEV sky (m3On: any non-single nub), one = MSINGLE (nubPaths[0]), rare
+= rdram (drawRareM 'rdram' + the _drawM6 drama). All after the entrance use noGrow.
+- Normal (drawNub, shell): P0 .78, strikes .24/.42/.6; hits; cork wiggle amp [0,.18,.32,.48][hits], sin((lt-s)*22) *
+  exp(-6(lt-s)) over .3 s; sink 2.5 sin in the last .1 before P0; mound 14x4.5, hole .9 from P0, fades P0+.8..1.2; the
+  shell at by+1-1.5*hits (by = gy-2+sink), scale 1.25, clipped above gy-.5, flakes off one per strike (top, left,
+  right) flying (flyingFlake: dir, v 95, g 520, spin [6,-8,7], fade .35-.6); front lip ellipse 9x2.5 bottom half; after
+  P0: ring 5->34 x 2->11 (.3 s) + dirt 9 at .8; strikeFx at (x+8, y+12) k, big .7 (star4, ring, 5+2k sparks, 4
+  chips); cork sparkle at the top of P[0]'s flight (.42-.62 of its dur); pieces: stretch launch (ug<.15: 1-.3st,
+  1+.45st), size 18+10 sin+4ug, ghosts, hop 9, glint .25. One: path {t0 0, dur .72, sx x-4, sy gy-6, hgt 170, spin 3pi}.
+- Sky (several): pieces {t0 .36+.04i, dur .7, from (x+[-4,4,0], gy-150), q (x+[-70,20,90], gy-200+20i), spin +-3pi}; the
+  core (all flakes off) launches t<.36 to gy-150 spinning u*8 with a glow; .36-.66 the burst: glow 70, star, ring
+  8->68, 6 flakes outward; shake 2.2 at .36-.5.
+- Rare rdram: P0 .98, strikes .24/.42/.6, mound 15x4.5, shell at gy-1 x1.25; loose/pulse, 9 rays (gem color), glow,
+  the light inside the shell, flakes pushed out by loose; dust trickle .3-.7; the inhale .7-P0 (14 specks, a bright
+  point); at P0: flakes blast (x1.2, t*1.6), the gem rises in the glow, flash star 50 + glow 70, 3 shockwaves r 180,
+  chunks 10 (1.7), the gem burst (up 150 in .3 s, sparkles stream to the row, ring 26->10 + eBack icon), a bigger
+  burst ring at the top, an edge glow .32; 2 ore on q arcs (x-80,gy-170)/(x+120,gy-110); shake .7/1.5/2.6 + 7 at P0.
+- Sounds: B (MSB.normal / rare, leveled MS_B_n ref/rms 1.4 s, MS_B_r 1.25x over 2.6 s) after the combo2 entrance
+  sounds (VM 1), the sky's whoosh + burst at E+P0 (VM 1); landings = the herb's HSC.land.
+- Art from the page's canvas code (render-media.html): 3 flakes (each centered on its centroid), the ore core per ore
+  (ORES: Copper Tin Silver Iron Gold Mithril Truesilver Thorium), the chip, the shell fill, the gem, a ray wedge, a chunk.
+- **Built** as `GatherOre.lua` (ns.Ore), a kind on the shared runner `GatherDraw.lua` (ns.GDraw: canvases, primitives,
+  the time/landing/credit bookkeeping; Fishing and Skinning go on it next; GatherHerb.lua keeps its own tested copy).
+  Gather.lua routes ore like herb (`Moment(k)`: LOOT_READY starts it from the loot slots, lines attach to it); the old
+  ore burst (BURST/RARE.ore, Strike00..02, RareOre) is gone. The ore's color comes from the first ore in the loot
+  (item IDs 2770 Copper .. 10620 Thorium), Copper otherwise.
+- Sounds (render-media.html, `renderAll('Ore')`, the herb's compressor chain, OPOST 20, the rare x1.2): OreOne -2.7 dB,
+  OreSky -1.4, the calm ones -7.6 (x.6), OreRare -1.4 (not quieter than the normal: memory game-loudness).
+- Deliberate differences: the shell is clipped by a clip frame over the node (its bottom at gy-.5), so the front lip
+  is drawn on the ground canvas under it (it sits below the clip line, nothing hides); the entrance's sounds are part
+  of OreOne/OreSky/OreRare (one file per moment, from the start), not separate files; the landings reuse HerbLand*.

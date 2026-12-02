@@ -132,6 +132,59 @@ SOUNDS.HerbChainCalm = [1.8, hsnd('P', () => HERB.P('chain', true, true))];
 SOUNDS.HerbRare = [3.2, hsnd('R', () => HERB.R())];
 SOUNDS.HerbLandRare = [.6, hsnd('P', () => HERB.landRare())];
 [-3, -1, 0, 2, 4, 5].forEach(s => [0, 1, 2].forEach(k => { SOUNDS['HerbLand' + (s + 3) + k] = [.35, hsnd('P', () => HERB.land(s, k))]; }));
+// Mining, the locked set (gathering-p2.html: sound B "stone foley + marimba" after the combo2 entrance (Burrow + Hop);
+// several = the Sky burst's whoosh and burst): the page's own code. Its levels: the entrance and the sky at VM 1, the
+// body at MS_B_n (ref / its RMS over 1.4 s) or MS_B_r (1.25x over 2.6 s). Landings reuse HerbLand (the page's HSC.land).
+const OE = .8, OP0 = .78, OS = [.24, .42, .6], OR0 = .98;
+const MSB = {
+  knock(t, k, v = 1) { const f = [260, 240, 275][k % 3]; hnoise(t, .08, .03 * v, f, .8, 'lowpass', true); hnoise(t, .02, .02 * v, 900, 1.2, 'bandpass', true); [.025, .045, .07].forEach((d, i) => hnoise(t + d, .015, .005 * v * (1 - i * .25), 600, 1, 'lowpass', true)); },
+  skitter(t, v = 1) { [0, .025, .05].forEach((d, i) => hnoise(t + d, .015, .006 * v * (1 - i * .3), 1200, 3, 'bandpass', true)); },
+  pop(t, v = 1) { htone(300, t, .025 * v, .08, 'sine', 560); hnoise(t, .1, .03 * v, 480, .8, 'lowpass', true); },
+  normal() { hnoise(0, .06, .012, 500, .8, 'lowpass', true); OS.forEach((s, k) => { this.knock(s, k); this.skitter(s + .05, .9); }); this.pop(OP0); },
+  rare() { const P0 = OR0; hnoise(0, .06, .012, 500, .8, 'lowpass', true); OS.forEach((s, k) => { this.knock(s, k, 1 + .15 * k); hmar(s + .05, 659 * hsemi([0, 3, 7][k]), .008); });
+    hrumble(.24, .46, .012, .055, 150);
+    hnoise(P0, .015, .045, 1100, 1.2, 'bandpass', true); hnoise(P0, .16, .055, 280, .8, 'lowpass', true); htone(90, P0, .035, .3, 'sine'); [0, .1, .2].forEach((d, i) => hnoise(P0 + .03 + d, .3, .012 - i * .002, 600, .7, 'lowpass'));
+    for (let i = 0; i < 6; i++) this.skitter(P0 + .05 + i * .04, .7);
+    hmar(P0 + .4, 784, .012); [-3, 0, 2, 5, 7].forEach((s, i) => hmar(P0 + .45 + i * .06, 1046 * hsemi(s), .009)); },
+  entrance() { const E = OE, A = .45 * E; hgrains(0, A, 140, .012, 450); const h = A + .02; htone(220, h, .02, .08, 'sine', 380); hnoise(h, .02, .015, 800, 1.2, 'bandpass', true); hnoise(E - .08, .07, .028, 190, .8, 'lowpass', true); hnoise(E - .08, .25, .006, 700, .7, 'lowpass'); },
+  sky() { hnoise(0, .3, .006, 800, .8, 'bandpass'); hnoise(.36, .02, .035, 1000, 1.2, 'bandpass', true); hnoise(.36, .2, .04, 240, .8, 'lowpass', true); htone(330, .36, .015, .15, 'sine', 500); hnoise(.4, .4, .01, 900, .7, 'lowpass'); } };
+const MG = { n: 1, r: 1 };
+async function levelOres() { const ref = await hRms(() => HERB.ref(), 1.2), n = await hRms(() => MSB.normal(), 1.4), r = await hRms(() => MSB.rare(), 2.6);
+  MG.n = n ? ref / n : 1; MG.r = r ? ref * 1.25 / r : 1; return MG; }
+const osnd = (kind, sky, calm) => () => { const c = calm ? .6 : 1; hTOFF = 0; hVM = c; MSB.entrance(); hTOFF = OE; hVM = MG[kind] * c; kind === 'r' ? MSB.rare() : MSB.normal();
+  if (sky) { hVM = c; hTOFF = OE + OP0; MSB.sky(); } hVM = 1; hTOFF = 0; };
+SOUNDS.OreOne = [2.2, osnd('n')];
+SOUNDS.OreSky = [2.6, osnd('n', true)];
+SOUNDS.OreOneCalm = [2.2, osnd('n', false, true)];
+SOUNDS.OreSkyCalm = [2.6, osnd('n', true, true)];
+SOUNDS.OreRare = [3.6, osnd('r')];
+const OPOST = 20, ORARE = 1.2; // after the compressor: +26 dB to game loudness (OreOne peaks near -4 dB), the rare a bit above it (memory: rares never quieter)
+
+// The mining sprites, drawn by the page's own canvas code (64 x 64; the shell's units x SC around the middle)
+const SHELL_OUT = [[-10, 3], [-9, -5], [-4, -11], [3, -12], [9, -7], [11, 0], [7, 5], [-3, 6]];
+const FLAKES = [[[-4, -11], [3, -12], [9, -7], [1, -4]], [[-10, 3], [-9, -5], [-4, -11], [1, -4], [-3, 6]], [[9, -7], [11, 0], [7, 5], [-3, 6], [1, -4]]];
+const ORES = { Copper: ['#c8783a', '#e8a060'], Tin: ['#b8b4a0', '#e0dccb'], Silver: ['#c8ced8', '#f2f6fa'], Iron: ['#8a7466', '#b89a88'], Gold: ['#e8b830', '#ffe27a'], Mithril: ['#7ab8c8', '#bfe8f2'], Truesilver: ['#dce6f5', '#ffffff'], Thorium: ['#6ab88a', '#a8e8c0'] };
+const SC = 2.5; // canvas px per shell unit: a sprite is 64 / 2.5 = 25.6 units wide
+let ctx;
+function polyPath(pts) { ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); }
+const centroid = f => f.reduce((a, p) => [a[0] + p[0] / f.length, a[1] + p[1] / f.length], [0, 0]);
+function flakeFill(pts, i) { const g = ctx.createLinearGradient(0, -12, 0, 6); g.addColorStop(0, ['#948d84', '#857e76', '#7a736b'][i]); g.addColorStop(1, '#4a4641'); ctx.fillStyle = g; polyPath(pts); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = .7; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.stroke();
+  ctx.fillStyle = 'rgba(30,28,26,.45)'; [[0, 0], [2, 3], [-2, 2]].forEach(([dx, dy], k) => { const c = centroid(pts); ctx.beginPath(); ctx.arc(c[0] + dx + k, c[1] + dy - k, .7, 0, 7); ctx.fill(); }); }
+function oreCore(c, h) { const base = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), col = s => `rgb(${base.map(v => Math.min(255, Math.round(v * s))).join(',')})`;
+  ctx.fillStyle = col(.8); polyPath(SHELL_OUT.map(([px, py]) => [px * .85, py * .85 - .5])); ctx.fill();
+  ctx.fillStyle = col(1.15); polyPath([[-5, -8], [2, -10], [6, -5], [1, -3]]); ctx.fill(); ctx.fillStyle = col(.62); polyPath([[6, -5], [8, 1], [3, 4], [1, -3]]); ctx.fill();
+  ctx.strokeStyle = h; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-1, -6); ctx.moveTo(2, 1); ctx.lineTo(5, -3); ctx.stroke(); }
+const CART = {}; // name -> draw(ctx) in shell units around the middle
+FLAKES.forEach((f, i) => { CART['MineFlake' + (i + 1)] = () => { const c = centroid(f); ctx.translate(-c[0], -c[1]); flakeFill(f, i); }; }); // (centered on its centroid: it turns about it)
+Object.entries(ORES).forEach(([k, [c, h]]) => { CART['MineCore' + k] = () => { polyPath(SHELL_OUT); ctx.clip(); oreCore(c, h); }; });
+CART.MineChip = () => { ctx.fillStyle = '#fff'; polyPath([[5, -2], [8, -4], [9, 0], [6, 2]]); ctx.fill(); }; // (tinted with the ore's color)
+CART.MineFill = () => { ctx.fillStyle = '#fff'; polyPath(SHELL_OUT.map(([px, py]) => [px * .9, py * .9])); ctx.fill(); }; // the light inside (tinted)
+CART.MineGem = () => { ctx.scale(1.25, 1.25); ctx.fillStyle = '#ffd27a'; polyPath([[0, -9], [7, -2], [0, 9], [-7, -2]]); ctx.fill(); ctx.fillStyle = '#c89a3a'; polyPath([[0, -2], [7, -2], [0, 9]]); ctx.fill(); ctx.fillStyle = 'rgba(255,255,240,.85)'; polyPath([[-3, -5], [0, -8], [1, -4]]); ctx.fill(); }; // (x1.25 more: units 10.24 per half)
+CART.MineRay = () => { const len = 12.8, g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-.09) * len, Math.sin(-.09) * len); ctx.lineTo(Math.cos(.09) * len, Math.sin(.09) * len); ctx.closePath(); ctx.fill(); }; // apex in the middle, pointing right (tinted)
+CART.MineChunk = () => { const s = 10; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-s, s * .6); ctx.lineTo(-s * .4, -s * .8); ctx.lineTo(s, -s * .3); ctx.lineTo(s * .6, s * .7); ctx.closePath(); ctx.fill(); }; // (s 10 units: scaled in game)
+async function renderCanvasArt(fn) { const c = document.createElement('canvas'); c.width = c.height = 64; ctx = c.getContext('2d'); ctx.translate(32, 32); ctx.scale(SC, SC); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
+
 const QUIET = ['LeatherTug', 'AlchCork', 'TailorSnip', 'EngBoing', 'CookTss', 'SmithClang', 'EnchPing', 'AidDone', 'CraftDone',
   // the work beats too: full on a Create All's 1st item, these quiet copies on the 2nd and 3rd
   'LeatherThok', 'LeatherZip', 'AlchClink', 'AlchGlug', 'AlchFoam', 'TailorFwip', 'EngTick', 'CookSizzle', 'CookWhoosh', 'SmithTap', 'EnchChime1', 'EnchChime2', 'EnchChime3', 'AidTapA', 'AidTapB'];
@@ -142,8 +195,8 @@ function wav(buf) { const d = buf.getChannelData(0), n = d.length, b = new DataV
   w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, buf.sampleRate, true); b.setUint32(28, buf.sampleRate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
   for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return b.buffer; }
 async function renderSound(name, secs, fn, gain) { rnd = 1 + name.length * 977; A = new OfflineAudioContext(1, Math.ceil(44100 * (secs + .15)), 44100); OUT = A.createGain(); OUT.gain.value = gain;
-  if (name.startsWith('Herb')) { // the gathering page's output chain: gain 1.6 -> its compressor, then one post gain
-    OUT.gain.value = HOUT; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -6; c.knee.value = 12; c.ratio.value = 3; c.attack.value = .01; c.release.value = .25; p.gain.value = HPOST * (name === "HerbRare" ? HRARE : 1); OUT.connect(c).connect(p).connect(A.destination); }
+  if (name.startsWith('Herb') || name.startsWith('Ore')) { // the gathering page's output chain: gain 1.6 -> its compressor, then one post gain
+    OUT.gain.value = HOUT; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -6; c.knee.value = 12; c.ratio.value = 3; c.attack.value = .01; c.release.value = .25; p.gain.value = name.startsWith("Ore") ? OPOST * (name === "OreRare" ? ORARE : 1) : HPOST * (name === "HerbRare" ? HRARE : 1); OUT.connect(c).connect(p).connect(A.destination); }
   else OUT.connect(A.destination); fn(); return wav(await A.startRendering()); }
 
 // ---------------- art: our own drawings, 64 x 64 ----------------
@@ -184,8 +237,10 @@ document.getElementById('art').innerHTML = Object.entries(ART).map(([k, b]) => `
 async function post(name, buf) { await fetch('/save/' + name, { method: 'POST', body: buf }); }
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
   if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
+  if (!prefix || prefix.startsWith('Ore')) await levelOres();
   for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("Pile") ? PILE_POST : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
+  for (const [k, fn] of Object.entries(CART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderCanvasArt(fn)); n++; }
   await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; }
 </script>
 </body>

@@ -23,6 +23,8 @@ LootFeed.lua
 Bag.lua
 Gather.lua
 GatherHerb.lua
+GatherDraw.lua
+GatherOre.lua
 Feed.lua
 Craft.lua
 CraftTray.lua

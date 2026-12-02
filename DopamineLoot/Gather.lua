@@ -72,6 +72,8 @@ local sum, value, sessionStart = 0, 0, nil
 local lastShown = -999
 local dismissedAt                  -- set when the window is sent away early (right-click, combat)
 
+-- the professions with their own moment (GatherHerb.lua, GatherOre.lua): it draws the gather and flies the pieces
+local function Moment(k) return (k == "herb" and ns.Herb) or (k == "ore" and ns.Ore) or nil end
 local function On() return not ns.settings.noGather and ns.settings.enabled ~= false end
 local function CalmLimit() local v = ns.settings.gatherCalm; if v == nil then return 40 end return v end
 local function Calm()
@@ -135,7 +137,8 @@ local function OnLootReady()
   kindUntil = math.huge
   if kind then nodeX, nodeY = NodePoint() end
   -- a herb's moment starts now, from the loot slots: it knows how many pieces and whether one is rare
-  if kind == "herb" and ns.Herb then
+  local mod = kind and Moment(kind)
+  if mod then
     local list = {}
     for i = 1, GetNumLootItems and GetNumLootItems() or 0 do
       local link = GetLootSlotLink and GetLootSlotLink(i)
@@ -148,7 +151,7 @@ local function OnLootReady()
         list[#list + 1] = { key = itemID or name, icon = icon or (itemID and GetIcon(itemID)), quality = quality, count = qty }
       end
     end
-    if #list > 0 then ns.Herb.Start(lootId, nodeX, nodeY, list, Begin(lootId, false)) end
+    if #list > 0 then mod.Start(lootId, nodeX, nodeY, list, Begin(lootId, false)) end
   end
 end
 
@@ -258,39 +261,6 @@ local BURST = {} -- the whole gather's burst (with the rare part when the gather
 local RARE = {}  -- the rare part alone (a rare item arriving after the gather's first line)
 
 
-function BURST.ore(x, y, rare, m, quiet)
-  local strikes = m < 1 and 1 or 3
-  for k = 0, strikes - 1 do -- pick strikes in rhythm: a glint, sparks, chips
-    local t, sx, sy = k * 0.14, x + R(-10, 10), y + R(-4, 12)
-    Glint(sx, sy, 26 + k * 5, 1, 0.96, 0.78, 0.3, t)
-    Sound("Strike0" .. k, t, quiet)
-    for _ = 1, 5 do
-      Fx({ file = MEDIA .. "Mote.tga", x = sx, y = sy, vx = R(-160, 160), vy = R(60, 200), g = 700, size = 4, life = R(0.25, 0.45),
-        delay = t, add = true, r = 1, gg = 0.82, b = 0.48 })
-    end
-    for i = 1, 4 do
-      local c = ({ { 0.54, 0.48, 0.42 }, { 0.69, 0.63, 0.56 }, { 0.78, 0.48, 0.23 } })[(i - 1) % 3 + 1]
-      Fx({ file = MEDIA .. "Diamond.tga", x = sx, y = sy, vx = R(-110, 110), vy = R(50, 150), g = 650, size = R(4, 7), life = R(0.4, 0.7),
-        delay = t, spin = R(-10, 10), r = c[1], gg = c[2], b = c[3] })
-    end
-  end
-  for _ = 1, math.floor(6 * m + 0.5) do -- a dust puff that settles
-    Fx({ file = MEDIA .. "Circle.tga", x = x + R(-14, 14), y = y - 14, vx = R(-30, 30), vy = R(8, 26), g = 4, size = R(10, 16), size1 = 32,
-      life = R(1, 1.5), delay = 0.32, fade = true, a = 0.35, r = 0.67, gg = 0.61, b = 0.55 })
-  end
-  if rare then RARE.ore(x, y, quiet, nil, 0.38) end
-end
-function RARE.ore(x, y, quiet, _, d) -- a gem: a star flare and prismatic glints (d: after the strikes)
-  d = d or 0
-  Glint(x, y + 20, 80, 1, 1, 1, 0.7, d)
-  Glint(x, y + 20, 54, 0.49, 1, 0.69, 0.7, d + 0.06)
-  local prism = { { 1, 0.42, 0.42 }, { 1, 0.83, 0.29 }, { 0.49, 1, 0.69 }, { 0.42, 0.78, 1 }, { 0.75, 0.54, 1 } }
-  for i, c in ipairs(prism) do
-    for j = 1, 3 do Glint(x + R(-40, 40), y + 20 + R(-30, 36), R(10, 16), c[1], c[2], c[3], 0.6, d + 0.12 + i * 0.06 + j * 0.03) end
-  end
-  Sound("RareOre", d, quiet)
-end
-
 function BURST.fish(x, y, rare, m, quiet, icon)
   for k = 0, (m < 1 and 0 or 2) do -- rings rippling out on the water
     Fx({ file = MEDIA .. "Ring.tga", x = x, y = y - 24, size = 10, size1 = 70 + k * 40, flat = 0.3, life = 1, delay = k * 0.18, a = 0.8, r = 0.75, gg = 0.9, b = 1,
@@ -362,7 +332,8 @@ for i = 0, FLURRY_HITS - 1 do FLURRY_FINAL = FLURRY_FINAL + FlurryGap(i) end
 -- How long a rare find's item waits (its popup and its flight into the window) so it shows after the
 -- finale: just after the herb's rare POP, after the Flurry's last slash; 0 = right away
 function ns.GatherRareDelay(k)
-  if k == "herb" then return ns.Herb and ns.Herb.RareDelay() or 0 end
+  local mod = Moment(k)
+  if mod then return mod.RareDelay() end
   if k == "skin" and ns.settings.skinRare == "flurry" then return FLURRY_FINAL + 0.25 end
   return 0
 end
@@ -777,11 +748,11 @@ end
 -- (GatherHerb.lua) the row an item counts into, if it has one; an item's count landing in its row
 ns.GatherApi = {
   RowFor = function(key) local row = rows[key]; return row and not row.dead and row or nil end,
-  CountIn = function(d, add, test)
+  CountIn = function(d, add, test, k)
     if ns.settings.noGatherTally or not tally or not d.name then return end
     if not tally:IsShown() then ShowTally() end
     sessionStart = sessionStart or GetTime()
-    local row = Row(d, "herb")
+    local row = Row(d, k or "herb")
     Plus(row, add)
     Count(row, add, test)
   end,
@@ -798,12 +769,13 @@ function ns.Gathered(d, k, id, x, y)
   local test = id > TEST_FIRST
   -- a test is shown above the settings window (the window drops back down when it fades)
   if test then tally:SetFrameStrata("FULLSCREEN_DIALOG") end
-  if k == "herb" and ns.Herb then
+  local mod = Moment(k)
+  if mod then
     local calm = Begin(id, test)
     local shown = d.name and ShowTally()
     if shown and not test then ClearTests() end
     if shown then sessionStart = sessionStart or now; Row(d, k) end
-    ns.Herb.Attach(d, id, x, y, test, calm)
+    mod.Attach(d, id, x, y, test, calm)
     return
   end
   if id ~= poppedId then -- the gather itself: burst, calm count
@@ -939,12 +911,13 @@ local function TestGather(k, rare, count)
   local x, y = w / 2 - 140, h * 0.42
   local items = TEST_ITEMS[k] or TEST_ITEMS.herb
   local item, n = items[1 + (count and 0 or math.random(#items) - 1)], count or math.random(1, 3)
-  if k == "herb" and ns.Herb then -- the moment starts first, as from a loot window (a run spreads out)
+  local mod = Moment(k)
+  if mod then -- the moment starts first, as from a loot window (a run spreads out)
     x = x + (id % 5 - 2) * 70
-    if rare then n = 2 end -- (the page's rare node: two herbs and the rare find)
+    if rare then n = 2 end -- (the page's rare node: two pieces and the rare find)
     local list = { { key = item, icon = GetIcon(item), quality = 1, count = n } }
-    if rare then list[2] = { key = TEST_RARE.herb, icon = GetIcon(TEST_RARE.herb), quality = 2, count = 1 } end
-    ns.Herb.Start(id, x, y, list, Begin(id, true), true)
+    if rare then list[2] = { key = TEST_RARE[k], icon = GetIcon(TEST_RARE[k]), quality = 2, count = 1 } end
+    mod.Start(id, x, y, list, Begin(id, true), true)
   end
   ns.ItemData(item, n, "test", function(d) ns.Gathered(d, k, id, x, y) end)
   if rare then
