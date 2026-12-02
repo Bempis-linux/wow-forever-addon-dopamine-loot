@@ -406,7 +406,10 @@ local function Done(guid)
   local rem = Remaining()
   if craft == nil and my and my.testLeft ~= nil then rem = my.testLeft end
   -- (0.8 s even when the game says none are left: it may count down before the last cast starts)
-  local wait = (rem == 0) and 0.8 or GAP_END
+  -- (but while the batch's own count still expects more, the full gap: on Forever the game can say 0 left after the
+  -- last-but-one item, and the last cast may start more than 0.8 s later: a Create All of 2 ended after 1, 2026-12-01)
+  local expectMore = my and my.total and my.n < my.total and my.testLeft == nil
+  local wait = (rem == 0 and not expectMore) and 0.8 or GAP_END
   C_Timer.After(wait, function() if batch == my and not craft and GetTime() - lastDone >= wait - 0.05 then EndBatch() end end)
 end
 
