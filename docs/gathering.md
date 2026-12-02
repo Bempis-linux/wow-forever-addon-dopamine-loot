@@ -1384,7 +1384,7 @@ page's own coordinates (y down from the node, 1 page px = 1 UI unit; Z was 1).
 - Known limit (review): the moment starts at LOOT_READY, so a herb left in the loot window (manual loot closed, bags
   full) still plays; no count is added without its chat line. Calm: the calm pluck file and no landing notes.
 
-## Build: Mining (built 2026-12-01, not yet tested in game) — inventory from gathering-p2.html (Final: lockAll)
+## Build: Mining (built and tested in game 2026-12-01) — inventory from gathering-p2.html (Final: lockAll)
 Locked: MENT combo2 (Burrow + Hop, E .8: burrow part A .45 of it as `burrow` u*.55, then `hop` .2+.8r), NUBD shell,
 cork on, heat off, split off, MSET B, several = MSEV sky (m3On: any non-single nub), one = MSINGLE (nubPaths[0]), rare
 = rdram (drawRareM 'rdram' + the _drawM6 drama). All after the entrance use noGrow.
