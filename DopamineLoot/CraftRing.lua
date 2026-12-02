@@ -722,11 +722,97 @@ for k, b in ipairs(TS_SET) do
   end)
 end
 table.sort(KIND.Cooking.Beats, function(a, b) return a.at < b.at end)
+
+---------------------------------------------------------------------------
+-- Enchanting: "Motes draw the rune" (phase 2b F = the first pass's E + C's payoff): on each of three beats a mote
+-- draws one side of a triangle inside the ring, on rising chimes. Made: a second triangle draws over it (a star),
+-- it turns a sixth while the lines flash, then the motes spiral into the item; a halo ring and twinkles round it,
+-- then a glint and a ring from the center
+---------------------------------------------------------------------------
+local EC_F = { 0.3, 0.44, 0.58 }
+local ARC, ARC_L = { 0.62, 0.5, 1 }, { 0.82, 0.74, 1 }
+local function Corner(k, off, rot, rr)
+  local a = -math.pi / 2 + k * TAU / 3 + off + rot
+  return math.cos(a) * rr, -math.sin(a) * rr, a
+end
+local function Mote(x, y, now, a)
+  Tex(GLOW, x, y, 16, 16, 0, ARC[1], ARC[2], ARC[3], (0.35 + 0.15 * math.sin(now * 6)) * a, 3, true)
+  Tex(GLOW, x, y, 9, 9, 0, 1, 1, 1, 0.6 * a, 4, true)
+  Tex(CIRCLE, x, y, 5.2, 5.2, 0, 1, 1, 1, a, 5)
+end
+KIND.Enchanting = {
+  Start = function(s) s.beats = {} end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local made = s.madeAt ~= nil
+    local d = made and now - s.madeAt or -1
+    if d > 1.2 then return end
+    local R0 = RAD - 3
+    local rot = made and eOut(clamp(d / 0.6)) * math.pi / 3 or 0
+    local flash = made and clamp(1 - math.abs(d - 0.3) / 0.3) or 0
+    local lineFade = made and clamp(1 - (d - 0.5) / 0.4) or 1
+    local lr = ARC[1] + (ARC_L[1] - ARC[1]) * flash
+    local lg = ARC[2] + (ARC_L[2] - ARC[2]) * flash
+    local lb = ARC[3] + (ARC_L[3] - ARC[3]) * flash
+    local tips = {}
+    for k = 0, 2 do -- the first triangle: one side a beat
+      local bt = s.beats[k + 1]
+      if bt then
+        local u = eOut(clamp((now - bt) / 0.3))
+        local x1, y1 = Corner(k, 0, rot, R0)
+        local x2, y2 = Corner(k + 1, 0, rot, R0)
+        local ex, ey = x1 + (x2 - x1) * u, y1 + (y2 - y1) * u
+        Seg(x1, y1, ex, ey, 1.6, lr, lg, lb, 0.9 * lineFade, 1, true)
+        tips[k + 1] = { ex, ey }
+      end
+    end
+    if made then -- the second triangle (a star)
+      local u = eOut(clamp(d / 0.25))
+      for k = 0, 2 do
+        local x1, y1 = Corner(k, math.pi, rot, R0)
+        local x2, y2 = Corner(k + 1, math.pi, rot, R0)
+        Seg(x1, y1, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, 1.6, lr, lg, lb, 0.9 * lineFade, 1, true)
+      end
+      local sp0 = clamp((d - 0.25) / 0.25) -- the motes spiral into the item
+      local ma = d < 1 and 1 or Fade(s, now)
+      for k = 0, 2 do
+        local sp = 1 - eOut(clamp(sp0 * 1.3 - k * 0.15))
+        if sp > 0.02 then
+          local _, _, a0 = Corner(k, 0, rot, R0)
+          local a = a0 + (1 - sp) * 2.5
+          Mote(math.cos(a) * R0 * sp, -math.sin(a) * R0 * sp, now, ma)
+        end
+      end
+    else
+      for k = 1, 3 do if tips[k] then Mote(tips[k][1], tips[k][2], now, 1) end end
+    end
+  end,
+  Payoff = function(s, quiet)
+    local F = FxApi()
+    if F then
+      F.Ring(s.x, s.y, RAD * 2.4, 0.5, 0, 0.9, 0.88, 1)
+      for j = 0, 5 do
+        local a, rr = R(0, TAU), RAD + R(10, 22)
+        F.Glint(s.x + math.cos(a) * rr, s.y + math.sin(a) * rr, R(6, 10), 0.5, j * 0.08, 1, 1, 1)
+      end
+      F.Glint(s.x, s.y, 24, 0.35, 0.5, ARC_L[1], ARC_L[2], ARC_L[3])
+      F.Ring(s.x, s.y, RAD * 2.6, 0.4, 0.5, ARC[1], ARC[2], ARC[3])
+    end
+    ns:PlayGatherFx(quiet and "EnchPingQ" or "EnchPing")
+  end,
+}
+for k, at in ipairs(EC_F) do
+  Beat(KIND.Enchanting, at, function(s)
+    s.beats[#s.beats + 1] = GetTime()
+    if s.loud then ns:PlayGatherFx("EnchChime" .. k .. s.loud) end
+  end)
+end
 local COLOR = { Alchemy = { 0.6, 0.35, 0.88, light = { 0.82, 0.66, 1 } }, -- (the mockup's #9a5ae0, #d0a8ff)
   Leatherworking = { 0.69, 0.48, 0.27, light = { 0.91, 0.75, 0.54 } }, -- (#b07a46, #e8c08a)
   Tailoring = { 0.85, 0.78, 0.63, light = { 1, 0.96, 0.85 } }, -- (#d8c8a0, #fff4d8)
   Engineering = { 0.63, 0.71, 0.78, light = { 0.88, 0.93, 0.97 } }, -- (#a0b4c8, #e0ecf8)
   Cooking = { 0.88, 0.63, 0.31, light = { 1, 0.85, 0.56 } }, -- (#e0a050, #ffd890)
+  Enchanting = { 0.54, 0.42, 1, light = { 0.78, 0.69, 1 } }, -- (#8a6aff, #c8b0ff)
   other = { 1, 0.83, 0.42, light = { 1, 1, 1 } } }
 
 ---------------------------------------------------------------------------
