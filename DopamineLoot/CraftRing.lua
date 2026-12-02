@@ -626,10 +626,107 @@ for k, b in ipairs(WR3) do
     Beat(KIND.Engineering, b + WR_FWD + WR_BACK * q, function(s) if s.loud then ns:PlayGatherFx("EngTickQ") end end)
   end
 end
+
+---------------------------------------------------------------------------
+-- Cooking: "Toss the pan + burner" (phase 2b A = the first pass's E on C): the ring is a frying pan with its handle
+-- out; three times it jerks and tosses the food, which hops up out of the middle (bigger as it rises, its shadow
+-- staying in the pan) and lands with a spatter, each landing a third of the ring; the ring heats as it steps (dull
+-- red, orange, yellow-white); the third toss hangs longer and flips the food, landing at the end with a lick of
+-- flame round the ring and a gold flare
+---------------------------------------------------------------------------
+local TS_SET, TS_DURS = { 0.2, 0.45, 0.7 }, { 0.16, 0.16, 0.3 }
+local function CkHeat(h)
+  if h < 0.5 then return 0.55 + 0.45 * h * 2, 0.12 + 0.33 * h * 2, 0.08 end
+  return 1, 0.45 + 0.47 * (h - 0.5) * 2, 0.08 + 0.52 * (h - 0.5) * 2
+end
+local function Spatter(x, y, n)
+  local F = FxApi()
+  if not F then return end
+  for _ = 1, n do F.Dot({ x = x, y = y, vx = R(-70, 70), vy = R(40, 120), g = 520, size = R(1.6, 2.6), life = R(0.22, 0.34), add = true, r = 1, gg = 0.88, b = 0.55 }) end
+end
+KIND.Cooking = {
+  NoFill = true, Track = 0.07,
+  Start = function() end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local fd = Fade(s, now)
+    if fd <= 0 then return end
+    local tt = s.madeAt and 1.2 or t / s.T
+    local fill, hop, flip, jerk = 0, 0, 0, 0
+    for k, b in ipairs(TS_SET) do
+      local u = clamp((tt - b) / TS_DURS[k])
+      if u >= 1 then fill = fill + 1 / 3 end
+      if u > 0 and u < 1 then
+        hop = math.sin(math.pi * u) * (k == 3 and 2.6 or 1)
+        if k == 3 then flip = u end
+      end
+      local j = (tt - b) / 0.05
+      if j > 0 and j < 1 then jerk = math.sin(math.pi * j) end
+    end
+    local jx, jy = -jerk * 2, jerk * 3
+    -- the pan's handle (pointing down-left) and its dark inside
+    local ha = math.pi * 0.85
+    local ca, sa = math.cos(ha), -math.sin(ha)
+    Tex(WHITE, jx + ca * (RAD + 22.5), jy + sa * (RAD + 22.5), 39, 8, -ha, 0.27, 0.21, 0.16, fd, -2)
+    Tex(CIRCLE, jx + ca * (RAD + 42), jy + sa * (RAD + 42), 9, 9, 0, 0.27, 0.21, 0.16, fd, -2)
+    Tex(CIRCLE, jx, jy, 2 * (RAD - 3), 2 * (RAD - 3), 0, 0.12, 0.1, 0.094, 0.9 * fd, -1)
+    -- the ring in three steps, heating
+    if fill > 0.001 then
+      local r, g, b = CkHeat(math.min(1, fill))
+      EL.fillGlow:Part(math.min(1, fill), r, g, b, (0.3 + 0.35 * fill) * fd)
+      EL.fill:Part(math.min(1, fill), r, g, b, fd)
+    end
+    for k = 0, 2 do
+      local x1, y1 = At(k / 3, RAD - 4)
+      local x2, y2 = At(k / 3, RAD + 4)
+      Seg(x1, y1, x2, y2, 2, DARK[1], DARK[2], DARK[3], fd, 0)
+    end
+    -- the food hopping (its shadow stays in the pan), flipping on the third toss
+    if hop > 0 then Tex(CIRCLE, jx, jy - 3, 2 * (11 - hop * 2), 2 * math.max(1, 5 - hop), 0, 0, 0, 0, (0.45 - hop * 0.15) * fd, 0) end
+    local sc = 1 + hop * 0.35
+    s.iconDX, s.iconDY, s.iconSX, s.iconSY = jx, jy + hop * 22, sc, sc * math.abs(flip > 0 and math.cos(TAU * flip) or 1)
+    -- landing at the end: a lick of flame round the ring, then the gold flare
+    local age = t - (TS_SET[3] + TS_DURS[3]) * s.T
+    if age > 0 and age < 0.45 then
+      local lick = 1 - age / 0.45
+      for k = 0, 15 do
+        local h = (5 + 6 * math.sin(k * 2.3 + now * 20)) * lick
+        local x1, y1 = At(k / 16, RAD + 3)
+        local x2, y2 = At(k / 16, RAD + 3 + math.max(0.5, h))
+        Seg(x1, y1, x2, y2, 3, 1, 0.6, 0.2, 0.6 * lick * fd, 4, true)
+      end
+    end
+    local d = s.madeAt and now - s.madeAt or -1
+    if d >= 0 and d < 0.6 then
+      local g = clamp(1 - d / 0.6)
+      EL.madeGlow:Part(1, 1, 0.83, 0.42, 0.6 * g * fd)
+      EL.madeRing:Part(1, 1, 0.85, 0.45, 0.9 * g * fd)
+    end
+  end,
+  Payoff = function(s, quiet)
+    local F = FxApi()
+    if F then F.Ring(s.x, s.y, RAD * 2.6, 0.4, 0, 1, 0.85, 0.45) end
+    ns:PlayGatherFx(quiet and "CookTssQ" or "CookTss")
+  end,
+}
+for k, b in ipairs(TS_SET) do
+  Beat(KIND.Cooking, b, function(s) if s.loud then ns:PlayGatherFx("CookWhoosh" .. (k == 3 and s.loud or "Q")) end end)
+  Beat(KIND.Cooking, b + TS_DURS[k], function(s)
+    if s.loud and k < 3 then ns:PlayGatherFx("CookSizzleQ") end
+    Spatter(s.x, s.y - 4, 6 + (k - 1) * 2)
+    local x, y = At(k / 3, RAD)
+    local F = FxApi()
+    if F then -- the hot fat spitting off the end of the fill
+      for _ = 1, 4 do F.Dot({ x = s.x + x + R(-6, 6), y = s.y + y, vx = R(-60, 60), vy = R(60, 120), g = 500, size = 3, life = 0.35, add = true, r = 1, gg = 0.88, b = 0.63 }) end
+    end
+  end)
+end
+table.sort(KIND.Cooking.Beats, function(a, b) return a.at < b.at end)
 local COLOR = { Alchemy = { 0.6, 0.35, 0.88, light = { 0.82, 0.66, 1 } }, -- (the mockup's #9a5ae0, #d0a8ff)
   Leatherworking = { 0.69, 0.48, 0.27, light = { 0.91, 0.75, 0.54 } }, -- (#b07a46, #e8c08a)
   Tailoring = { 0.85, 0.78, 0.63, light = { 1, 0.96, 0.85 } }, -- (#d8c8a0, #fff4d8)
   Engineering = { 0.63, 0.71, 0.78, light = { 0.88, 0.93, 0.97 } }, -- (#a0b4c8, #e0ecf8)
+  Cooking = { 0.88, 0.63, 0.31, light = { 1, 0.85, 0.56 } }, -- (#e0a050, #ffd890)
   other = { 1, 0.83, 0.42, light = { 1, 1, 1 } } }
 
 ---------------------------------------------------------------------------
@@ -692,7 +789,15 @@ local function Update(_, dt)
     timeText:SetTextColor(s.qr or 1, s.qg or 1, s.qb or 1)
     if mt < 0.3 then EL.flash:Part(1, 1, 1, 1, 1 - mt / 0.3) end -- (the ring closing: a white flash)
   end
+  s.iconDX, s.iconDY, s.iconSX, s.iconSY = 0, 0, 1, 1
   kind.Draw(s, now, dt, f, t)
+  -- (a kind may move the item: Cooking tosses it)
+  if s.iconDX ~= s.lastDX or s.iconDY ~= s.lastDY or s.iconSX ~= s.lastSX or s.iconSY ~= s.lastSY then
+    s.lastDX, s.lastDY, s.lastSX, s.lastSY = s.iconDX, s.iconDY, s.iconSX, s.iconSY
+    icon:ClearAllPoints(); icon:SetPoint("CENTER", host, "CENTER", s.iconDX, s.iconDY)
+    iconBorder:ClearAllPoints(); iconBorder:SetPoint("CENTER", host, "CENTER", s.iconDX, s.iconDY)
+    icon:SetSize(22 * s.iconSX, math.max(0.5, 22 * s.iconSY)); iconBorder:SetSize(24 * s.iconSX, math.max(0.5, 24 * s.iconSY))
+  end
   Finish()
 end
 
