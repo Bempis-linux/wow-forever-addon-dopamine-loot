@@ -349,9 +349,9 @@ local function EndBatch()
   local b = batch
   batch = nil
   if not b then return end
-  if ns.CraftBatchDone then ns.CraftBatchDone(b) end -- the tray's finale (CraftTray.lua)
+  local wait = ns.CraftBatchDone and ns.CraftBatchDone(b) -- the pile's finale (CraftTray.lua): how long it still runs
   -- the crafted items go to the loot column, one row each, after the finale
-  C_Timer.After(b.n > 1 and 1.6 or 0, function()
+  C_Timer.After(b.n > 1 and (wait or 1.6) or 0, function() -- (after the pile has closed)
     for _, key in ipairs(b.order) do
       local d = b.items[key]
       if d then
@@ -369,7 +369,7 @@ local function Start(guid, T, icon, test, profName)
   if not batch or now - lastDone > GAP_END then
     if batch then EndBatch() end
     local rem = test and test.left or Remaining()
-    batch = { n = 0, total = rem and rem + 1 or nil, items = {}, order = {}, prof = name, icon = icon }
+    batch = { n = 0, total = rem and rem + 1 or nil, items = {}, order = {}, prof = name, icon = icon, test = test ~= nil }
     if ns.CraftBatchStart then ns.CraftBatchStart(batch) end
   end
   batch.n = batch.n + 1

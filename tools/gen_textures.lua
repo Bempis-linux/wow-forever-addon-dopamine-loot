@@ -292,3 +292,16 @@ Write("Lock", Fill(Canvas(64, 64), function(u, v)
   return math.max(body * (1 - hole), shackle)
 end))
 
+
+-- The Create All pile (docs/mockups/pile.html, the market stall): a rounded rectangle and its rim, stretched
+-- in game to the jar (26 x 30), the cork, the lantern and the signpost board
+local function RoundDist(u, v, rad) -- signed distance to a rounded square's edge (negative inside), in u units
+  local dx, dy = math.max(math.abs(u - 0.5) - (0.5 - rad), 0), math.max(math.abs(v - 0.5) - (0.5 - rad), 0)
+  local inside = math.min(math.max(math.abs(u - 0.5) - (0.5 - rad), math.abs(v - 0.5) - (0.5 - rad)), 0)
+  return math.sqrt(dx * dx + dy * dy) + inside - rad
+end
+Write("RoundRect", Fill(Canvas(64, 64), function(u, v) return math.max(0, math.min(1, 0.5 - (RoundDist(u, v, 0.2) + 0.01) / 0.02)) end))
+Write("RoundRim", Fill(Canvas(64, 64), function(u, v)
+  local d = RoundDist(u, v, 0.2) + 0.035 -- a rim 0.05 wide just inside the edge
+  return math.max(0, math.min(1, 0.5 - (math.abs(d) - 0.025) / 0.02))
+end))

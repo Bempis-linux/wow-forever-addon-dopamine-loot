@@ -215,3 +215,17 @@ blocks from the scale, a cork thup for jars, a wood clack + knock run + a low wo
   wood clack, a run of six knocks and one low wooden chime. Repeats step down after the 3rd and 8th item.
 - All on `docs/mockups/pile.html` (opens on the final stall); sizes and timings in its code (STALL, stJar, lookF,
   ADD, ENDS.combo, SNDS.D). Build with `wow-mockup-to-addon` (replaces CraftTray.lua's H3 Tumble).
+
+## Build (1.4.0 step 6, 2026-12-01): `DopamineLoot/CraftTray.lua`
+Ported 1:1 from `pile.html` (lookF + stJar + ADD unroll/lantern + ENDS.combo + SNDS.D): the strip (150 px, 12 px in
+from the window's sides, 4 px up under its edge, slides out/back in 0.3 s), the awning (32 px stripes in 8 px slices
+that follow the edge ripple, Circle.tga scallops, the shade, the gold edge, the roll on unroll/furl), the posts, the
+lantern (flicker on 0.2-0.5 s, snuffed at E0+0.1, a wisp of Mote dots), the two-tier counter, 26 spots, the jar
+(RoundRect fill + RoundRim, 0.3 s grow, minis, cork pop, label past 8), the item path (0.18 drop, bounce to 0.4, slide
+to 0.62, hop off to 0.86), the end (belly/hold/snap, 12-dent ripple, 20 falling glints + 14 dust puffs, hop wave, close at
+E0 = 1.6, strip back at 2.7 s). Sounds rendered from SNDS.D with `tools/render-media.html` (`renderAll('Pile')`):
+PileOpen, PileEnd, PileAwn1-3, PileLand<note 0-4><step 1-3>, PileCork1-3 (steps = stepV 1/.6/.38).
+Deliberate differences: the strip's corners are square (the mockup rounds them 6 px) and the roll is a plain bar; the
+count is in Friz Quadrata (no chalk font in the game); a jar's forming cork plays at the "into a jar" level (.018, the
+mockup .02); the end starts once the last item is on the counter (1 s after it was made, as in the mockup) rather than
+when the game's batch-end arrives; the Crafted rows now wait for the stall to close (`ns.CRAFT_TRAY_END`).

@@ -3,6 +3,7 @@
 # OGG sounds (trailing silence trimmed) and uncompressed 32-bit TGA pictures in DopamineLoot/Media/.
 #   bash tools/convert-media.sh
 set -euo pipefail
+shopt -s nullglob # (a sounds-only render has no pictures)
 cd "$(dirname "$0")/.."
 OUT=DopamineLoot/Media
 for f in tools/out/*.wav; do

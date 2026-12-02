@@ -32,7 +32,7 @@ local function Create()
 
   N.Header(layout, "Crafting")
   N.Toggle(cat, "noCraftTray", "Create All pile",
-    "During a Create All, a tray slides out under the profession window and every item made drops into a growing pile, with a count; on long batches the pile sinks as it fills. At the end it shakes and sparkles.", true)
+    "During a Create All, a little market stall slides out under the profession window: every item made drops onto its awning, bounces and lands on the counter (a second one of a spot fills a glass jar), with a count on a signpost. At the end the awning snaps taut and the goods hop.", true)
 
   N.Header(layout, "Skill-ups")
   N.Choice(cat, "skillBarLook", "Bar look", {

@@ -58,6 +58,22 @@ const SOUNDS = {
   ToolHerbalism: [.12, () => { tone(620, 0, .04, .08, 'sine', 980); noise(0, .06, .015, 4000, 1); }], ToolMining: [.2, () => { noise(0, .03, .06, 2400, 3, 'bandpass', true); metal(0, 900, .012, .15, [1, 2.76], [1, .3]); }],
   ToolFishing: [.15, () => { tone(420, 0, .05, .12, 'sine', 210); noise(0, .08, .02, 700, 1, 'lowpass'); }], ToolSkinning: [.22, () => { metal(0, 3200, .012, .18, [1, 1.5, 2.3], [1, .5, .3]); noise(0, .08, .02, 7000, .7, 'highpass'); }],
 };
+// The Create All pile, set D "Wooden market" (docs/mockups/pile.html SNDS.D), with the mockup's own tn/nz.
+// Repeats step down (stepV: 1, .6, .38 from the 4th and 9th item): suffixes 1, 2, 3. Landings: the scale's
+// five notes (0..4) x .75, the game picks one per item as the mockup's note(i) does.
+function ptn(f, t, v, d, type = 'sine') { const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(OUT); o.start(t); o.stop(t + d + .02); }
+function pnz(t, d, v, fc, q = 1, type = 'bandpass') { const n = A.sampleRate, buf = A.createBuffer(1, n, n), a = buf.getChannelData(0); for (let i = 0; i < n; i++) a[i] = R(0, 1) * 2 - 1; const s = A.createBufferSource(); s.buffer = buf; const f = A.createBiquadFilter(); f.type = type; f.frequency.value = fc; f.Q.value = q; const g = A.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(OUT); s.start(t, R(0, .5)); s.stop(t + d + .02); }
+const pwood = (t, f, v, d = .07) => { ptn(f, t, v, d, 'triangle'); pnz(t, .025, v * .7, f * 2.2, 3); };
+const pcork = (t, v) => { ptn(160, t, v, .06); pnz(t, .04, v * .8, 300, .8, 'lowpass'); };
+const prollers = (t, n, v, gap = .06) => { for (let k = 0; k < n; k++) pnz(t + k * gap, .02, v, 700, 2); };
+const PSCALE = [262, 294, 330, 392, 440], PSTEP = [1, .6, .38];
+SOUNDS.PileOpen = [.7, () => { prollers(.15, 5, .015, .07); pwood(.55, 330, .012); }];
+SOUNDS.PileEnd = [2.4, () => { pwood(.75, 196, .05, .12); pnz(.75, .04, .04, 800, 2); [294, 262, 330, 294, 247, 294].forEach((f, k) => pwood(.82 + k * .09, f, .02)); ptn(196, 1.4, .03, .9); ptn(392, 1.4, .01, .5); prollers(1.6, 4, .012, .07); }];
+PSTEP.forEach((v, s) => {
+  SOUNDS['PileAwn' + (s + 1)] = [.12, () => pwood(0, 147, .018 * v, .09)];
+  SOUNDS['PileCork' + (s + 1)] = [.1, () => pcork(0, .018 * v)];
+  PSCALE.forEach((f, n) => { SOUNDS['PileLand' + n + (s + 1)] = [.1, () => pwood(0, f * .75, .022 * v)]; });
+});
 const QUIET = ['LeatherTug', 'AlchCork', 'TailorSnip', 'EngBoing', 'CookTss', 'SmithClang', 'EnchPing', 'AidDone', 'CraftDone',
   // the work beats too: full on a Create All's 1st item, these quiet copies on the 2nd and 3rd
   'LeatherThok', 'LeatherZip', 'AlchClink', 'AlchGlug', 'AlchFoam', 'TailorFwip', 'EngTick', 'CookSizzle', 'CookWhoosh', 'SmithTap', 'EnchChime1', 'EnchChime2', 'EnchChime3', 'AidTapA', 'AidTapB'];
@@ -104,9 +120,9 @@ async function renderArt(body) { const img = new Image(); img.src = 'data:image/
 document.getElementById('art').innerHTML = Object.entries(ART).map(([k, b]) => `<div><img src="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg(b))))}">${k}</div>`).join('');
 
 async function post(name, buf) { await fetch('/save/' + name, { method: 'POST', body: buf }); }
-async function renderAll() { const log = document.getElementById('log'); let n = 0;
-  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { await post(k + '.wav', await renderSound(k, s, fn, GAIN)); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
-  for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
+async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
+  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN)); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
+  if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; }
 </script>
 </body>
