@@ -2,8 +2,10 @@
 
 _Last checkpoint: 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
 first. **The pile is BUILT** (f2a5c3f, pushed): `CraftTray.lua` is the market stall, sounds `Media/Pile*.ogg` rendered
-with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Not yet tested in
-game** (the game is now on the DEV files). Next: the user's in-game test, then the next build piece (ask which).
+with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Tested in game
+and OK** (the user, 2026-12-01: the test and a real Create All of 2; a batch ending after its 1st item was fixed in
+4137b20: Forever says 0 left before the last cast, so Craft.lua waits the full gap while the batch expects more). The
+game is on the DEV files. Next: the next build piece (ask which).
 Remaining pieces: the crafting Ring (cast bar) + each profession's skill-up gains (`craft-compare.html`,
 `docs/skillup.md`, `alchemy.html`, `tailoring.html`); the gathering moments (`gathering-p2.html`, `docs/gathering.md`);
 the loot window + minimap button (`loot-window.html`, plan.md item 5); remove the climbing notes (`GatherNote*` in
