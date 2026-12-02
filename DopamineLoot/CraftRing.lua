@@ -5,7 +5,8 @@
 -- the ring closes with a white flash and a ring burst. Each profession is a kind drawn on the ring
 -- (the beats "on the arc"); the first one built is Alchemy's "Boil over + bubbles, 3 beats".
 -- Kinds: KIND[name] = { Start(st), Beats = { {at, fn(st, x, y)} } (at: a fraction of the cast),
--- Draw(st, now), Payoff(st, quiet) }. Drawn with pooled Lines and textures, redrawn each frame.
+-- Draw(st, now), Payoff(st, quiet) }. The rings are smooth textures (whole) and cooldown swipes (parts); the small
+-- shapes are pooled textures, redrawn each frame.
 local _, ns = ...
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
@@ -18,7 +19,7 @@ local HOLD = 0.9        -- the made ring stays this long after the batch's last 
 local TAU = math.pi * 2
 local GOLD = { 1, 0.83, 0.42 } -- (the style guide's accent #ffd36a)
 
-local host, disk, icon, iconBorder, timeText, batchText
+local host, top, disk, icon, iconBorder, timeText, batchText
 local lines, nLine = {}, 0
 local texs, nTex = {}, 0
 local st -- the ring now: { kind, t0, T, item, n, done, madeAt, ending, loud, label, x, y, ... }
@@ -41,7 +42,7 @@ end
 local function Line()
   nLine = nLine + 1
   local l = lines[nLine]
-  if not l then l = host:CreateLine(nil, "ARTWORK"); l:SetTexture(WHITE); lines[nLine] = l end
+  if not l then l = top:CreateLine(nil, "ARTWORK"); l:SetTexture(WHITE); lines[nLine] = l end
   return l
 end
 -- An arc from f0 to f1 (fractions of the circle) at radius rr, w thick
@@ -67,7 +68,7 @@ local function Tex(file, x, y, w, h, rot, r, g, b, a, sub, add)
   if a <= 0.004 then return end
   nTex = nTex + 1
   local t = texs[nTex]
-  if not t then t = host:CreateTexture(nil, "ARTWORK"); texs[nTex] = t end
+  if not t then t = top:CreateTexture(nil, "ARTWORK"); texs[nTex] = t end
   t:SetTexture(file)
   t:SetDrawLayer("ARTWORK", sub or 0)
   t:ClearAllPoints()
@@ -80,34 +81,77 @@ local function Tex(file, x, y, w, h, rot, r, g, b, a, sub, add)
   t:Show()
 end
 local function Begin() nLine, nTex = 0, 0 end
--- A whole circle that never moves (the track, the tube): its lines are made once; only its alpha changes
-local function Circle(rr, w, r, g, b, sub, n)
-  local c = { a = -1 }
-  local px, py = At(0, rr)
-  for i = 1, n do
-    local x, y = At(i / n, rr)
-    local l = host:CreateLine(nil, "ARTWORK", nil, sub)
-    l:SetTexture(WHITE)
-    l:SetThickness(w)
-    l:SetStartPoint("CENTER", host, px, py)
-    l:SetEndPoint("CENTER", host, x, y)
-    l:SetVertexColor(r, g, b)
-    c[i] = l
-    px, py = x, y
+
+-- The rings themselves are smooth textures (tools/gen_textures.lua, CR*: one per radius and width, all shown SIZE px):
+-- a whole ring is the texture; a part of one, from the top clockwise, is the same texture through a cooldown swipe
+-- (reversed: it covers the elapsed part). If this client can't do the swipe, the parts fall back to line segments.
+-- Each element has its own frame level (lvl), so they stack as the mockup draws them.
+local SIZE = 2 * (RAD + 15)
+local BIG = 100000 -- (a swipe's duration: set back by f * BIG it shows f, and doesn't move noticeably)
+local EL, ELS = {}, {}
+local swipeOK = true
+local Element = {}
+Element.__index = Element
+local function NewElement(key, file, lvl, add, rr, w)
+  local h = CreateFrame("Frame", nil, host)
+  h:SetSize(SIZE, SIZE)
+  h:SetPoint("CENTER")
+  h:SetFrameLevel(host:GetFrameLevel() + lvl)
+  local e = setmetatable({ h = h, rr = rr, w = w, add = add, used = false, shown = false, cdOn = false }, Element)
+  e.t = h:CreateTexture(nil, "ARTWORK")
+  e.t:SetAllPoints()
+  e.t:SetTexture(MEDIA .. file .. ".tga")
+  e.t:SetBlendMode(add and "ADD" or "BLEND")
+  e.t:Hide()
+  if swipeOK then
+    local ok, cd = pcall(function()
+      local c = CreateFrame("Cooldown", nil, h)
+      c:SetAllPoints()
+      c:SetSwipeTexture(MEDIA .. file .. ".tga", 1, 1, 1, 1)
+      c:SetDrawEdge(false)
+      c:SetDrawBling(false)
+      c:SetReverse(true)
+      c:SetHideCountdownNumbers(true)
+      c.noCooldownCount = true -- (OmniCC and the like: no numbers on it)
+      c:Hide()
+      return c
+    end)
+    if ok then e.cd = cd else swipeOK = false end
   end
-  function c:SetA(a)
-    a = math.max(0, math.min(1, a))
-    if a == self.a then return end
-    self.a = a
-    for _, l in ipairs(self) do l:SetAlpha(a) end
-  end
-  c:SetA(0)
-  return c
+  EL[key] = e
+  ELS[#ELS + 1] = e
 end
-local CIRC = {} -- (made in Create; a kind that doesn't use one leaves it at 0)
+-- Shows the ring from the top to f (0..1) in this color
+function Element:Part(f, r, g, b, a)
+  if f <= 0.001 or a <= 0.004 then return end
+  a = math.min(1, a)
+  self.used = true
+  if f >= 0.999 then
+    self.t:SetVertexColor(r, g, b)
+    self.t:SetAlpha(a)
+    if not self.shown then self.t:Show(); self.shown = true end
+    if self.cdOn then self.cd:Hide(); self.cdOn = false end
+    return
+  end
+  if self.shown then self.t:Hide(); self.shown = false end
+  if self.cd and swipeOK then
+    self.cd:SetSwipeColor(r, g, b, a)
+    self.cd:SetCooldown(GetTime() - f * BIG, BIG)
+    if not self.cdOn then self.cd:Show(); self.cdOn = true end
+  else
+    Arc(self.rr, 0, f, self.w, r, g, b, a, 0, self.add)
+  end
+end
 local function Finish()
   for i = nLine + 1, #lines do lines[i]:Hide() end
   for i = nTex + 1, #texs do texs[i]:Hide() end
+  for _, e in ipairs(ELS) do
+    if not e.used then
+      if e.shown then e.t:Hide(); e.shown = false end
+      if e.cdOn then e.cd:Hide(); e.cdOn = false end
+    end
+    e.used = false
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -195,16 +239,15 @@ KIND.Alchemy = {
     local made = s.madeAt ~= nil
     local cx, cy = s.x, s.y
     -- the glass tube (11 px, faint) and its two edges
-    CIRC.tube:SetA(0.18 * fd)
-    CIRC.edgeIn:SetA(0.35 * fd)
-    CIRC.edgeOut:SetA(0.35 * fd)
+    EL.tube:Part(1, 0.86, 0.92, 1, 0.18 * fd)
+    EL.edges:Part(1, 1, 1, 1, 0.35 * fd)
     if fd > 0 then
       -- the liquid (8 px) glowing more on each beat, its highlight
       local pulse = 0
       for _, at in ipairs(s.pulses) do pulse = math.max(pulse, clamp(1 - (now - at) / 0.35)) end
-      Arc(RAD, 0, f, 12 + 8 * pulse, col[1], col[2], col[3], (0.22 + 0.25 * pulse) * fd, -1, true)
-      Arc(RAD, 0, f, 8, col[1], col[2], col[3], 0.9 * fd, 0)
-      Arc(RAD - 2.5, 0, f, 1.2, 1, 1, 1, 0.5 * fd, 1)
+      EL.liqGlow:Part(f, col[1], col[2], col[3], (0.3 + 0.35 * pulse) * fd)
+      EL.liquid:Part(f, col[1], col[2], col[3], 0.9 * fd)
+      EL.high:Part(f, 1, 1, 1, 0.5 * fd)
       if not made then -- the liquid's end sloshes
         local hx, hy, ha = At(f, RAD)
         local wob = math.sin(now * 14) * 1.5 + pulse * 3
@@ -246,8 +289,8 @@ KIND.Alchemy = {
       if u < 1 then
         local a = math.sin(math.pi * math.min(1, u * 1.6)) * (1 - u * 0.5)
         local r, g, b = Lift(col, 0.2)
-        Arc(RAD, 0, 1, 16, col[1], col[2], col[3], 0.35 * a, 5, true)
-        Arc(RAD, 0, 1, 6, r, g, b, a, 5)
+        EL.madeGlow:Part(1, col[1], col[2], col[3], 0.5 * a)
+        EL.madeRing:Part(1, r, g, b, a)
       end
     end
     if not F then return end
@@ -345,19 +388,18 @@ local function Update(_, dt)
   -- a Create All: the outer gold ring and the count
   if s.n and s.n > 1 then
     local done = math.min(s.n, s.done)
-    CIRC.batch:SetA(0.12)
-    Arc(RAD + 9, 0, done / s.n, 6, GOLD[1], GOLD[2], GOLD[3], 0.25, -7, true)
-    Arc(RAD + 9, 0, done / s.n, 2.5, GOLD[1], GOLD[2], GOLD[3], 1, -6)
+    EL.batchTrack:Part(1, 1, 1, 1, 0.12)
+    EL.batchGlow:Part(done / s.n, GOLD[1], GOLD[2], GOLD[3], 0.35)
+    EL.batch:Part(done / s.n, GOLD[1], GOLD[2], GOLD[3], 1)
     batchText:SetFormattedText("%d / %d", done, s.n)
     batchText:Show()
   else
     batchText:Hide()
-    CIRC.batch:SetA(0)
   end
   -- the track and the fill in the profession's color, with a white head
-  CIRC.track:SetA(0.12)
-  Arc(RAD, 0, f, 11, c[1], c[2], c[3], 0.3, -6, true)
-  Arc(RAD, 0, f, 5, c[1], c[2], c[3], 1, -5)
+  EL.track:Part(1, 1, 1, 1, 0.12)
+  EL.fillGlow:Part(f, c[1], c[2], c[3], 0.4)
+  EL.fill:Part(f, c[1], c[2], c[3], 1)
   if not made then
     local hx, hy = At(f, RAD)
     Tex(GLOW, hx, hy, 16, 16, 0, c.light[1], c.light[2], c.light[3], 0.7, -4, true)
@@ -367,7 +409,7 @@ local function Update(_, dt)
   else
     timeText:SetText(s.label or "")
     timeText:SetTextColor(s.qr or 1, s.qg or 1, s.qb or 1)
-    if mt < 0.3 then Arc(RAD, 0, 1, 7, 1, 1, 1, 1 - mt / 0.3, -3) end -- (the ring closing: a white flash)
+    if mt < 0.3 then EL.flash:Part(1, 1, 1, 1, 1 - mt / 0.3) end -- (the ring closing: a white flash)
   end
   kind.Draw(s, now, dt, f, t)
   Finish()
@@ -384,22 +426,36 @@ local function Create()
   disk:SetAlpha(0.95)
   disk:SetSize(2 * (RAD + 15), 2 * (RAD + 15))
   disk:SetPoint("CENTER")
-  CIRC.track = Circle(RAD, 5, 1, 1, 1, -7, SEG)
-  CIRC.batch = Circle(RAD + 9, 2.5, 1, 1, 1, -7, SEG)
-  CIRC.tube = Circle(RAD, 11, 0.86, 0.92, 1, -2, SEG) -- (Alchemy's glass tube and its edges)
-  CIRC.edgeIn = Circle(RAD - 5.5, 1, 1, 1, 1, -2, 32)
-  CIRC.edgeOut = Circle(RAD + 5.5, 1, 1, 1, 1, -2, 32)
-  icon = host:CreateTexture(nil, "OVERLAY")
+  -- the rings, bottom to top (file, level, additive, then the radius and width for the line fallback)
+  NewElement("batchGlow", "CRBatchGlow", 1, true, RAD + 9, 6)
+  NewElement("batchTrack", "CRBatch", 2, false, RAD + 9, 2.5)
+  NewElement("batch", "CRBatch", 3, false, RAD + 9, 2.5)
+  NewElement("track", "CRTrack", 4, false, RAD, 5)
+  NewElement("fillGlow", "CRGlow", 5, true, RAD, 11)
+  NewElement("fill", "CRTrack", 6, false, RAD, 5)
+  NewElement("tube", "CRTube", 7, false, RAD, 11)          -- (Alchemy: the glass tube and its edges)
+  NewElement("edges", "CRTubeEdges", 8, false, RAD, 1)
+  NewElement("liqGlow", "CRGlow", 9, true, RAD, 14)
+  NewElement("liquid", "CRLiquid", 10, false, RAD, 8)
+  NewElement("high", "CRHigh", 11, false, RAD - 2.5, 1.2)
+  NewElement("flash", "CRFlash", 12, false, RAD, 7)
+  NewElement("madeGlow", "CRGlow", 13, true, RAD, 16)
+  NewElement("madeRing", "CRFlash", 14, false, RAD, 6)
+  top = CreateFrame("Frame", nil, host) -- the icon, the texts, the small shapes: over every ring
+  top:SetSize(1, 1)
+  top:SetPoint("CENTER")
+  top:SetFrameLevel(host:GetFrameLevel() + 16)
+  icon = top:CreateTexture(nil, "OVERLAY")
   icon:SetSize(22, 22)
   icon:SetPoint("CENTER")
   icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-  iconBorder = host:CreateTexture(nil, "OVERLAY", nil, 1)
+  iconBorder = top:CreateTexture(nil, "OVERLAY", nil, 1)
   iconBorder:SetTexture(BORDER)
   iconBorder:SetSize(24, 24)
   iconBorder:SetPoint("CENTER")
-  timeText = host:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  timeText = top:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   timeText:SetPoint("CENTER", host, "CENTER", 0, -(RAD + 22))
-  batchText = host:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  batchText = top:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   batchText:SetPoint("CENTER", host, "CENTER", 0, -(RAD + 36))
   batchText:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
   host:SetScript("OnUpdate", Update)

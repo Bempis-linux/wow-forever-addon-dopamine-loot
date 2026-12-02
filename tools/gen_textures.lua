@@ -312,3 +312,23 @@ Write("Leaf", Fill(Canvas(64, 64), function(u, v)
   local half = 0.76 * u * (1 - u) -- the curves' half-width at u (a quadratic with its control at .5, +-.38)
   return math.max(0, math.min(1, (half - math.abs(v - 0.5)) / 0.016 + 0.5))
 end))
+
+-- The crafting Ring (CraftRing.lua; docs/mockups/craft-compare.html's ringBatch and Alchemy's tube): smooth rings in
+-- place of line segments (the user, 2026-12-02: the lined ring looked "pixely"). Every one is shown 82 x 82 px (the
+-- ring's dark disk, radius 26 + 15), so a ring's radius and width are given in shown px; 256 texels for a clean edge.
+-- The partial arcs use the same textures through a cooldown swipe.
+local CR_SIZE = 82
+local function RingPx(u, v) return R(u, v) * CR_SIZE / 2 end -- the distance from the center in shown px
+local function CrRing(rr, w) -- a hard-edged ring, anti-aliased over about one shown px
+  return function(u, v) return math.max(0, math.min(1, (w / 2 - math.abs(RingPx(u, v) - rr)) / 0.9 + 0.5)) end
+end
+local function CrGlow(rr, w) return function(u, v) return Bump(RingPx(u, v), rr, w / 2) end end -- a soft glow band
+Write("CRTrack", Fill(Canvas(256, 256), CrRing(26, 5)))    -- the track and the fill (5 px)
+Write("CRFlash", Fill(Canvas(256, 256), CrRing(26, 7)))    -- the closing flash (7 px)
+Write("CRBatch", Fill(Canvas(256, 256), CrRing(35, 2.5)))  -- the Create All ring (r + 9, 2.5 px)
+Write("CRGlow", Fill(Canvas(256, 256), CrGlow(26, 14)))    -- the glow round the fill (the page's shadowBlur)
+Write("CRBatchGlow", Fill(Canvas(256, 256), CrGlow(35, 7)))
+Write("CRTube", Fill(Canvas(256, 256), CrRing(26, 11)))    -- Alchemy: the glass tube (11 px)
+Write("CRTubeEdges", Fill(Canvas(256, 256), function(u, v) return math.max(CrRing(20.5, 1)(u, v), CrRing(31.5, 1)(u, v)) end))
+Write("CRLiquid", Fill(Canvas(256, 256), CrRing(26, 8)))   -- the potion (8 px)
+Write("CRHigh", Fill(Canvas(256, 256), CrRing(23.5, 1.2))) -- its highlight

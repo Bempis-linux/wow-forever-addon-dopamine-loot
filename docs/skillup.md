@@ -1220,3 +1220,7 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   on items 2-3, silent beats from the 4th), as the page plays them.
 - Not done yet: the other nine professions; the Professions window's own overlay cast bar (retail's
   `OverlayPlayerCastingBarFrame`; check whether Forever has one when the window shows a locked bar).
+- First in-game pass (the user, 2026-12-02): starts and stops right, "a little pixely" (the 48-segment line rings showed
+  ticks at the joins and jagged 1 px edges). Now the rings are textures (`tools/gen_textures.lua` CR*: one per radius
+  and width, 256 texels shown 82 px) and the parts are cooldown swipes of the same textures (reversed, set back by
+  f x a long duration each frame); lines stay only as a fallback if the swipe API is missing. Not yet tested.
