@@ -1240,3 +1240,13 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   Craft.lua (a cast in the Mining window → kind "Smelting"; spell 13262, no window → "Disenchanting"), maybe new sounds
   (render-media.html), and entries in GatherPage's CRAFTS list. Professions without a ring keep the 1.3 work beats.
   Not reviewed yet by the wow-addon-reviewer agent (the batch).
+- **User notes after the batch test (2026-12-02):** all five look right. Engineering: the crank must be a quick crank at the
+  start of each chunk, not a slow swing stretched over the cast. **Rule (the user): an action (a crank, a toss, a punch,
+  falling rocks in Smelting...) plays at the same speed on any recipe; a long cast only adds time between actions; ask
+  the user when a design could stretch one.** Done: beats take `sec` (a fixed offset) or `when(T)`; Engineering's swing
+  .25 s + back .15 s; Cooking's tosses .48/.48/.9 s (the third still lands at the end); Leatherworking's punch jumps .3 s
+  and its stitch .3 s ending at the end. Left as they were (progress, not actions): Alchemy's foam rise near the end;
+  Tailoring's plucks and Enchanting's lines were already in seconds.
+- Tests play at real speed: a real craft remembers its cast time per profession (`DopamineLootCharDB.castT`); Test craft and
+  Show all use it (3 s until that profession's first real craft). Recipes differ in cast time; the ring always uses the
+  cast's own.

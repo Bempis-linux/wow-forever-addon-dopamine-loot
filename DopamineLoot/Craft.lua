@@ -486,6 +486,8 @@ ev:SetScript("OnEvent", function(_, event, unit, guid)
     local recipeIcon = NoteRecipe() -- (for the skill-up's recipe line, even with the craft effects off)
     if not On() then return end
     local T = math.max(0.4, (endMs - startMs) / 1000)
+    local prof = Profession() -- (remembered per profession: the tests play at this cast time)
+    if prof and ns.db then ns.db.castT = ns.db.castT or {}; ns.db.castT[prof] = T end
     Start(guid, T, recipeIcon or ((not ns.Secret(tex)) and tex or nil)) -- (the item's icon; the cast's can be a placeholder)
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
     Done(guid) -- (also when switched off mid-cast: the batch still ends)
@@ -513,7 +515,9 @@ ns.AddAction("testcraft", function(arg)
   local name, count = arg:match("^(.-)%s*(%d*)$")
   count = tonumber(count) or 1
   if not P[name] and not (ns.CraftRing and ns.CraftRing.Has(name)) then name = "Tailoring" end
-  local T = count > 12 and 0.35 or (count == 1 and 3 or 1.4) -- (one craft: a real cast's 3 s; a big test batch goes fast)
+  -- one craft: the cast time of your last real craft of that profession (3 s if none yet); a big test batch goes fast
+  local real = ns.db and ns.db.castT and ns.db.castT[name]
+  local T = count > 12 and 0.35 or (count == 1 and (real or 3) or 1.4)
   local icon = "Interface\\Icons\\INV_Fabric_Linen_01"
   for i = 0, count - 1 do
     C_Timer.After(i * (T + 0.15), function()
@@ -528,16 +532,16 @@ ns.AddAction("testcraft", function(arg)
   end
 end)
 
--- Every crafting profession's ring in turn (one craft each, 4.5 s apart), to see them all without the professions
+-- Every crafting profession's ring in turn (one craft each), to see them all without the professions
 local RING_ORDER = { "Blacksmithing", "Leatherworking", "Alchemy", "Tailoring", "Engineering", "Cooking", "Enchanting",
   "First Aid", "Smelting", "Disenchanting" }
 ns.AddAction("testcraftall", function()
   if not On() then return end
-  local k = 0
+  local at = 0 -- (each ring plays at its real cast time, then 1.5 s for the made ring before the next)
   for _, name in ipairs(RING_ORDER) do
     if P[name] or (ns.CraftRing and ns.CraftRing.Has(name)) then
-      C_Timer.After(k * 4.5, function() ns.RunAction("testcraft", name .. " 1") end)
-      k = k + 1
+      C_Timer.After(at, function() ns.RunAction("testcraft", name .. " 1") end)
+      at = at + ((ns.db and ns.db.castT and ns.db.castT[name]) or 3) + 1.5
     end
   end
 end)

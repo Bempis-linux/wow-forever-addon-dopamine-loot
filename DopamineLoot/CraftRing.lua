@@ -348,7 +348,9 @@ local function Dash(s0, s1, w, r, g, b, a, sub, add)
   local x, y, ang = At((s0 + s1) / 2, RAD)
   Tex(WHITE, x, y, math.max(0.5, (s1 - s0) * TAU * RAD), w, Tangent(ang), r, g, b, a, sub, add)
 end
-local function Beat(kind, at, fn) kind.Beats[#kind.Beats + 1] = { at = at, fn = fn } end
+-- A beat at fraction `at` of the cast, plus `sec` seconds (an action's own length, the same at any cast time:
+-- only the gaps between actions stretch on a long recipe); `when(T)` gives its time in seconds outright
+local function Beat(kind, at, fn, sec, when) kind.Beats[#kind.Beats + 1] = { at = at, fn = fn, sec = sec, when = when } end
 local function Play(s, name) if s.loud then ns:PlayGatherFx(name .. s.loud) end end
 
 ---------------------------------------------------------------------------
@@ -358,12 +360,14 @@ local function Play(s, name) if s.loud then ns:PlayGatherFx(name .. s.loud) end 
 -- with bright edges, the stitches sitting in it
 ---------------------------------------------------------------------------
 local LW3 = { 1 / 6, 0.5, 5 / 6 }
+local LW_STITCH = 0.33 -- (the stitch starts this long before the end: the mockup's .89 of its 3 s cast)
 KIND.Leatherworking = {
   Elements = { { "lwBurn", "CRBurnish", 7, false, true }, { "lwEdges", "CRBurnEdges", 8, false, true } },
-  Fill = function(u) -- (lwFill: a creep, each punch jumps to its hole with a little overshoot, then on to the end)
+  Fill = function(u, T) -- (lwFill: a creep, each punch jumps to its hole with a little overshoot, then on to the end;
+    local w = 0.3 / (T or 3) -- the jump takes .3 s at any cast time)
     local base = u < 5 / 6 and 0.4 * u or 1 / 3 + (u - 5 / 6)
     local prev, j = 0, 0
-    for _, b in ipairs(LW3) do j = j + 0.6 * (b - prev) * eBack(clamp((u - b) / 0.1)); prev = b end
+    for _, b in ipairs(LW3) do j = j + 0.6 * (b - prev) * eBack(clamp((u - b) / w)); prev = b end
     return math.min(1, base + j)
   end,
   Start = function(s) s.holes = {} end,
@@ -383,7 +387,7 @@ KIND.Leatherworking = {
       Tex(CIRCLE, x, y, 8.3, 8.3, 0, 0.96, 0.86, 0.68, fd, 3)
       Tex(CIRCLE, x, y, 3.2, 3.2, 0, 0.23, 0.14, 0.07, fd, 4)
     end
-    local th = clamp((t / s.T - 0.89) / 0.1) -- the thread whipping round: a stitched line (5 on, 4 off)
+    local th = clamp((t - (s.T - LW_STITCH)) / 0.3) -- the thread whipping round in .3 s: a stitched line (5 on, 4 off)
     if th > 0 then
       for k = 0, 17 do
         local s0 = k / 18
@@ -418,7 +422,9 @@ for _, at in ipairs(LW3) do
     Play(s, "LeatherThok")
   end)
 end
-for _, at in ipairs({ 0.89, 0.92, 0.95 }) do Beat(KIND.Leatherworking, at, function(s) Play(s, "LeatherZip") end) end
+for _, d in ipairs({ 0, 0.09, 0.18 }) do
+  Beat(KIND.Leatherworking, 0.89, function(s) Play(s, "LeatherZip") end, nil, function(T) return T - LW_STITCH + d end)
+end
 
 -- a straight piece from (x1, y1) to (x2, y2), w thick (offsets from the ring's center, y up)
 local function Seg(x1, y1, x2, y2, w, r, g, b, a, sub, add)
@@ -537,7 +543,9 @@ end
 -- ratchet tick-tick (no smooth fill). Made: the machine starts: light races round the ring twice, faster the second
 -- time, the bolt glows and gives one quick spin; the boing and the puff
 ---------------------------------------------------------------------------
-local WR3, WR_FWD, WR_BACK = { 0.15, 0.42, 0.69 }, 0.12, 0.07
+-- (the swing and the swing back take fixed seconds: a quick crank at the start of each chunk, whatever the cast
+-- time; the user, 2026-12-02: "cranks right when it needs to fill up a chunk at a normal crank speed")
+local WR3, WR_FWD, WR_BACK = { 0.15, 0.42, 0.69 }, 0.25, 0.15
 local WR_SWING, WR_REST = math.rad(50), math.rad(-25)
 local function eIO(u) return u < 0.5 and 2 * u * u or 1 - (-2 * u + 2) ^ 2 / 2 end
 local DARK = { 0.024, 0.031, 0.047 }
@@ -555,10 +563,10 @@ KIND.Engineering = {
   Draw = function(s, now, dt, f, t)
     local fd = Fade(s, now)
     if fd <= 0 then return end
-    local tt = s.madeAt and 1.2 or t / s.T
+    local tt = s.madeAt and s.T + 9 or t -- (seconds into the cast; made: every swing done)
     local fill, ang, bolt = 0, WR_REST, 0
     for _, b in ipairs(WR3) do
-      local u, v = clamp((tt - b) / WR_FWD), clamp((tt - b - WR_FWD) / WR_BACK)
+      local u, v = clamp((tt - b * s.T) / WR_FWD), clamp((tt - b * s.T - WR_FWD) / WR_BACK)
       fill = fill + eOut(u) / 3
       bolt = bolt + eIO(u) * WR_SWING
       if u > 0 and u < 1 then ang = WR_REST + WR_SWING * eIO(u)
@@ -613,7 +621,7 @@ KIND.Engineering = {
   end,
 }
 for k, b in ipairs(WR3) do
-  Beat(KIND.Engineering, b + WR_FWD, function(s)
+  Beat(KIND.Engineering, b, function(s)
     local F = FxApi()
     if F then
       local x, y = At(k / 3, RAD)
@@ -621,9 +629,9 @@ for k, b in ipairs(WR3) do
       for _ = 1, 5 do F.Dot({ x = s.x + x, y = s.y + y, vx = R(-80, 80), vy = R(30, 110), g = 500, size = 2.2, life = 0.3, add = true, r = 1, gg = 0.85, b = 0.5 }) end
     end
     Play(s, "EngTick")
-  end)
+  end, WR_FWD) -- (the click lands as the swing ends)
   for _, q in ipairs({ 0.35, 0.85 }) do
-    Beat(KIND.Engineering, b + WR_FWD + WR_BACK * q, function(s) if s.loud then ns:PlayGatherFx("EngTickQ") end end)
+    Beat(KIND.Engineering, b, function(s) if s.loud then ns:PlayGatherFx("EngTickQ") end end, WR_FWD + WR_BACK * q)
   end
 end
 
@@ -634,7 +642,13 @@ end
 -- red, orange, yellow-white); the third toss hangs longer and flips the food, landing at the end with a lick of
 -- flame round the ring and a gold flare
 ---------------------------------------------------------------------------
-local TS_SET, TS_DURS = { 0.2, 0.45, 0.7 }, { 0.16, 0.16, 0.3 }
+-- (each toss takes fixed seconds, the mockup's at its 3 s cast: on a long recipe only the waits between them grow;
+-- the third still lands right at the end)
+local TS_SET, TS_DURS = { 0.2, 0.45, 0.7 }, { 0.48, 0.48, 0.9 }
+local function CkToss(k, T)
+  if k < 3 then return TS_SET[k] * T end
+  return math.max(TS_SET[2] * T + TS_DURS[2] + 0.1, T - TS_DURS[3])
+end
 local function CkHeat(h)
   if h < 0.5 then return 0.55 + 0.45 * h * 2, 0.12 + 0.33 * h * 2, 0.08 end
   return 1, 0.45 + 0.47 * (h - 0.5) * 2, 0.08 + 0.52 * (h - 0.5) * 2
@@ -651,16 +665,17 @@ KIND.Cooking = {
   Draw = function(s, now, dt, f, t)
     local fd = Fade(s, now)
     if fd <= 0 then return end
-    local tt = s.madeAt and 1.2 or t / s.T
+    local tt = s.madeAt and s.T + 9 or t -- (seconds into the cast; made: every toss landed)
     local fill, hop, flip, jerk = 0, 0, 0, 0
-    for k, b in ipairs(TS_SET) do
+    for k = 1, 3 do
+      local b = CkToss(k, s.T)
       local u = clamp((tt - b) / TS_DURS[k])
       if u >= 1 then fill = fill + 1 / 3 end
       if u > 0 and u < 1 then
         hop = math.sin(math.pi * u) * (k == 3 and 2.6 or 1)
         if k == 3 then flip = u end
       end
-      local j = (tt - b) / 0.05
+      local j = (tt - b) / 0.15
       if j > 0 and j < 1 then jerk = math.sin(math.pi * j) end
     end
     local jx, jy = -jerk * 2, jerk * 3
@@ -686,7 +701,7 @@ KIND.Cooking = {
     local sc = 1 + hop * 0.35
     s.iconDX, s.iconDY, s.iconSX, s.iconSY = jx, jy + hop * 22, sc, sc * math.abs(flip > 0 and math.cos(TAU * flip) or 1)
     -- landing at the end: a lick of flame round the ring, then the gold flare
-    local age = t - (TS_SET[3] + TS_DURS[3]) * s.T
+    local age = t - (CkToss(3, s.T) + TS_DURS[3])
     if age > 0 and age < 0.45 then
       local lick = 1 - age / 0.45
       for k = 0, 15 do
@@ -710,8 +725,8 @@ KIND.Cooking = {
   end,
 }
 for k, b in ipairs(TS_SET) do
-  Beat(KIND.Cooking, b, function(s) if s.loud then ns:PlayGatherFx("CookWhoosh" .. (k == 3 and s.loud or "Q")) end end)
-  Beat(KIND.Cooking, b + TS_DURS[k], function(s)
+  Beat(KIND.Cooking, b, function(s) if s.loud then ns:PlayGatherFx("CookWhoosh" .. (k == 3 and s.loud or "Q")) end end, nil, function(T) return CkToss(k, T) end)
+  Beat(KIND.Cooking, b, function(s)
     if s.loud and k < 3 then ns:PlayGatherFx("CookSizzleQ") end
     Spatter(s.x, s.y - 4, 6 + (k - 1) * 2)
     local x, y = At(k / 3, RAD)
@@ -719,9 +734,8 @@ for k, b in ipairs(TS_SET) do
     if F then -- the hot fat spitting off the end of the fill
       for _ = 1, 4 do F.Dot({ x = s.x + x + R(-6, 6), y = s.y + y, vx = R(-60, 60), vy = R(60, 120), g = 500, size = 3, life = 0.35, add = true, r = 1, gg = 0.88, b = 0.63 }) end
     end
-  end)
+  end, nil, function(T) return CkToss(k, T) + TS_DURS[k] end)
 end
-table.sort(KIND.Cooking.Beats, function(a, b) return a.at < b.at end)
 
 ---------------------------------------------------------------------------
 -- Enchanting: "Motes draw the rune" (phase 2b F = the first pass's E + C's payoff): on each of three beats a mote
@@ -835,12 +849,13 @@ local function Update(_, dt)
   -- a cast that never ended by an event we heard (a loading screen): the batch's safety ended it, or it ran long
   if not made and (s.ending or t > s.T + 3) then Stop() return end
   local f = made and 1 or clamp(t / s.T)
-  if not made and s.kind.Fill then f = s.kind.Fill(f) end -- (a punchy fill: the kind's own curve)
+  if not made and s.kind.Fill then f = s.kind.Fill(f, s.T) end -- (a punchy fill: the kind's own curve)
   -- the beats, each once, at their moment of the cast
   local kind = s.kind
-  while not made and kind.Beats[s.beat] and t >= kind.Beats[s.beat].at * s.T do
-    local x, y = At(kind.Beats[s.beat].at, RAD)
-    kind.Beats[s.beat].fn(s, s.x + x, s.y + y)
+  while not made and s.sched[s.beat] and t >= s.sched[s.beat].time do
+    local b = s.sched[s.beat]
+    local x, y = At(math.min(1, b.at), RAD)
+    b.fn(s, s.x + x, s.y + y)
     s.beat = s.beat + 1
   end
   Begin()
@@ -945,7 +960,11 @@ function ns.CraftRing.Start(name, T, iconFile, loud, i, n, label)
   if not host then Create() end
   local x, y = Spot()
   st = { name = name, kind = KIND[name], t0 = GetTime(), T = T, loud = loud, n = n, done = (i or 1) - 1, beat = 1,
-    label = label, x = x, y = y }
+    label = label, x = x, y = y, sched = {} }
+  for _, b in ipairs(KIND[name].Beats) do -- (this cast's beat times, in seconds)
+    st.sched[#st.sched + 1] = { at = b.at, fn = b.fn, time = b.when and b.when(T) or b.at * T + (b.sec or 0) }
+  end
+  table.sort(st.sched, function(a, b) return a.time < b.time end)
   host:ClearAllPoints()
   host:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
   icon:SetTexture(iconFile or 134400) -- (the question mark when the recipe's icon is unknown)
