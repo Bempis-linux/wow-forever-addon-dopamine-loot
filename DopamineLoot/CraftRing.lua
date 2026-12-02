@@ -420,8 +420,118 @@ for _, at in ipairs(LW3) do
 end
 for _, at in ipairs({ 0.89, 0.92, 0.95 }) do Beat(KIND.Leatherworking, at, function(s) Play(s, "LeatherZip") end) end
 
+-- a straight piece from (x1, y1) to (x2, y2), w thick (offsets from the ring's center, y up)
+local function Seg(x1, y1, x2, y2, w, r, g, b, a, sub, add)
+  local dx, dy = x2 - x1, y2 - y1
+  Tex(WHITE, (x1 + x2) / 2, (y1 + y2) / 2, math.max(0.5, math.sqrt(dx * dx + dy * dy) + 0.4), w, math.atan2(dy, dx), r, g, b, a, sub, add)
+end
+local function eOut(u) return 1 - (1 - u) ^ 3 end
+
+---------------------------------------------------------------------------
+-- Tailoring: "Plucked + runs down, 3 beats" (phase 2b A = the first pass's E on the locked D "Spool"): a spool above
+-- the ring pays thread down and round it as it fills, spinning faster each beat; the thread wound on it gets thinner
+-- (the spool is the progress too) and it hops when tugged; each beat plucks the taut thread like a string with a
+-- bead of light running down it. Made: the scissors snip it, the cut end springs back up and curls round the
+-- nearly empty spool as it spins down, the thread ring glints
+---------------------------------------------------------------------------
+local TL3 = { 0.22, 0.44, 0.66 }
+local THREAD = { 1, 0.957, 0.847 }
+KIND.Tailoring = {
+  Elements = { { "tlThread", "CRThread", 7, false, true } },
+  Start = function(s) s.beats, s.spin, s.cutAt = {}, 0, nil end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local fd = Fade(s, now)
+    if fd <= 0 then return end
+    local cut, cutAge = s.cutAt ~= nil, s.cutAt and now - s.cutAt or 0
+    s.spin = s.spin + (cut and math.max(0, 6 - cutAge * 10) or 4 + #s.beats * 4) * dt
+    EL.tlThread:Part(f, THREAD[1], THREAD[2], THREAD[3], 0.95 * fd) -- the thread round the ring
+    local sy = RAD + 22 -- the spool's center, above the ring
+    local top = RAD
+    if not cut then -- the taut thread from the spool, plucked on each beat
+      local amp = 0
+      for _, at in ipairs(s.beats) do
+        local u = now - at
+        if u >= 0 and u < 0.5 then amp = amp + 4 * math.exp(-u * 7) * math.sin(u * 60) end
+      end
+      local px, py = 0, sy - 6
+      for k = 1, 10 do
+        local u = k / 10
+        local x, y = math.sin(math.pi * u) * amp, (sy - 6) + (top - (sy - 6)) * u
+        Seg(px, py, x, y, 1.8, THREAD[1], THREAD[2], THREAD[3], 0.95 * fd, 0)
+        px, py = x, y
+      end
+      for _, at in ipairs(s.beats) do -- a bead of light running down it
+        local u = (now - at) / 0.3
+        if u >= 0 and u < 1 then
+          local y = (sy - 6) + (top - (sy - 6)) * u
+          Tex(GLOW, 0, y, 12, 12, 0, 1, 0.98, 0.94, 0.8 * fd, 1, true)
+          Tex(CIRCLE, 0, y, 4.4, 4.4, 0, 1, 0.98, 0.94, fd, 2)
+        end
+      end
+    elseif cutAge < 0.6 then -- the cut end springs back up and curls
+      local L = (sy - 6 - top) * (1 - eOut(clamp(cutAge / 0.25)))
+      local curl = clamp(cutAge / 0.25)
+      local px, py = 0, sy - 6
+      for k = 1, 8 do
+        local u = k / 8
+        local x, y = math.sin(u * math.pi * 1.5) * 5 * curl * u, sy - 6 - L * u
+        Seg(px, py, x, y, 1.8, THREAD[1], THREAD[2], THREAD[3], 0.95 * fd, 0)
+        px, py = x, y
+      end
+    end
+    -- the spool: flanges, the core, the thread wound on it (thinner as the ring fills), turning stripes; a hop when tugged
+    local hop = 0
+    for _, at in ipairs(s.beats) do
+      local u = (now - at) / 0.2
+      if u >= 0 and u < 1 then hop = math.sin(math.pi * u) * 3 end
+    end
+    local cy = sy + hop
+    local band = 1 + (0.18 - 1) * f
+    Tex(WHITE, 0, cy + 5.5, 18, 3, 0, 0.35, 0.27, 0.19, fd, 2)
+    Tex(WHITE, 0, cy - 5.5, 18, 3, 0, 0.35, 0.27, 0.19, fd, 2)
+    Tex(WHITE, 0, cy, 4, 8, 0, 0.23, 0.17, 0.11, fd, 2)
+    local w = 14 * band + 2
+    Tex(WHITE, 0, cy, w, 8, 0, 0.91, 0.86, 0.75, fd, 3)
+    for k = 0, 3 do
+      local x = -w / 2 + ((k * w / 4 + s.spin * 6) % w)
+      Tex(WHITE, x, cy, 1, 8, 0, 0.47, 0.35, 0.2, 0.8 * fd, 4)
+    end
+    if cut and cutAge < 0.5 then -- the loose end whipping round the spool
+      local a0 = s.spin * 3
+      local px, py = math.cos(a0) * 10, cy - math.sin(a0) * 10
+      for k = 1, 8 do
+        local a = a0 + 2.4 * k / 8
+        local x, y = math.cos(a) * 10, cy - math.sin(a) * 10
+        Seg(px, py, x, y, 1.4, THREAD[1], THREAD[2], THREAD[3], (1 - cutAge * 2) * fd, 5)
+        px, py = x, y
+      end
+    end
+  end,
+  Payoff = function(s, quiet)
+    s.cutAt = GetTime()
+    local F = FxApi()
+    if F then
+      local x0, y0 = s.x + 4, s.y + RAD + 9
+      F.Fx({ file = MEDIA .. "FxScissors.tga", x = x0, y = y0, size = 18, life = 0.4,
+        path = function(u) return 3 * u, 0, 1, 1 - u, -math.rad(-25 + 50 * math.min(1, u * 3)) end })
+      F.Glint(s.x, s.y + RAD, 16, 0.3)
+    end
+    ns:PlayGatherFx(quiet and "TailorSnipQ" or "TailorSnip")
+  end,
+}
+for _, at in ipairs(TL3) do
+  Beat(KIND.Tailoring, at, function(s)
+    s.beats[#s.beats + 1] = GetTime()
+    local F = FxApi()
+    if F then F.Glint(s.x, s.y + RAD + 22, 8, 0.2) end
+    Play(s, "TailorFwip")
+  end)
+end
+
 local COLOR = { Alchemy = { 0.6, 0.35, 0.88, light = { 0.82, 0.66, 1 } }, -- (the mockup's #9a5ae0, #d0a8ff)
   Leatherworking = { 0.69, 0.48, 0.27, light = { 0.91, 0.75, 0.54 } }, -- (#b07a46, #e8c08a)
+  Tailoring = { 0.85, 0.78, 0.63, light = { 1, 0.96, 0.85 } }, -- (#d8c8a0, #fff4d8)
   other = { 1, 0.83, 0.42, light = { 1, 1, 1 } } }
 
 ---------------------------------------------------------------------------

@@ -345,3 +345,4 @@ Write("CRHighH", Fill(Canvas(256, 256), LeftHalf(CrRing(23.5, 1.2))))
 local function CrPair(name, fn) Write(name, Fill(Canvas(256, 256), fn)); Write(name .. "H", Fill(Canvas(256, 256), LeftHalf(fn))) end
 CrPair("CRBurnish", CrRing(26, 6))
 CrPair("CRBurnEdges", function(u, v) return math.max(CrRing(23.4, 1)(u, v), CrRing(28.6, 1)(u, v)) end)
+CrPair("CRThread", CrRing(26, 1.8)) -- Tailoring's thread round the ring
