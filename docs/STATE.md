@@ -1,7 +1,14 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-01: **the Create All pile design is DONE** (rounds 413-427, the market stall; see "Now").
-Before it: the loot window design (rounds 376-412)._
+_Last checkpoint: 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
+first. **The pile is BUILT** (f2a5c3f, pushed): `CraftTray.lua` is the market stall, sounds `Media/Pile*.ogg` rendered
+with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Not yet tested in
+game** (the game is on the released copy: switch to dev first). Next: the user's in-game test, then the next build
+piece (gathering, skill-up gains, or the loot window + minimap; ask which)._
+
+## Build gotchas (2026-12-01)
+- `renderAll(prefix)` in `tools/render-media.html` renders only the sounds starting with prefix (no art); clear
+  `tools/out/` first so `convert-media.sh` converts only those. Lua edits with backslashes: use Write/Edit, never bash.
 Kept short on purpose (the start-up hook loads it into every session): status, the current focus and pointers. Detail
 lives in `docs/skillup.md`, `docs/gathering.md`; history in git log._
 
