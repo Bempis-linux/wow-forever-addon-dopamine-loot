@@ -14,13 +14,11 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 local CIRCLE, GLOW = MEDIA .. "Circle.tga", MEDIA .. "Glow.tga"
 local BORDER = "Interface\\COMMON\\WhiteIconFrame"
 local RAD = 26          -- the ring's radius (the mockup's px at UI scale 1)
-local SEG = 48          -- segments in a full circle
 local HOLD = 0.9        -- the made ring stays this long after the batch's last item
 local TAU = math.pi * 2
 local GOLD = { 1, 0.83, 0.42 } -- (the style guide's accent #ffd36a)
 
 local host, top, disk, icon, iconBorder, timeText, batchText
-local lines, nLine = {}, 0
 local texs, nTex = {}, 0
 local st -- the ring now: { kind, t0, T, item, n, done, madeAt, ending, loud, label, x, y, ... }
 
@@ -38,32 +36,6 @@ end
 
 ---------------------------------------------------------------------------
 -- Pooled drawing, relative to the ring's center (host)
----------------------------------------------------------------------------
-local function Line()
-  nLine = nLine + 1
-  local l = lines[nLine]
-  if not l then l = top:CreateLine(nil, "ARTWORK"); l:SetTexture(WHITE); lines[nLine] = l end
-  return l
-end
--- An arc from f0 to f1 (fractions of the circle) at radius rr, w thick
-local function Arc(rr, f0, f1, w, r, g, b, a, sub, add)
-  if f1 <= f0 or a <= 0.004 then return end
-  local n = math.max(1, math.ceil((f1 - f0) * SEG))
-  local px, py = At(f0, rr)
-  for i = 1, n do
-    local x, y = At(f0 + (f1 - f0) * i / n, rr)
-    local l = Line()
-    l:SetDrawLayer("ARTWORK", sub or 0)
-    l:SetThickness(w)
-    l:SetStartPoint("CENTER", host, px, py)
-    l:SetEndPoint("CENTER", host, x, y)
-    l:SetVertexColor(r, g, b)
-    l:SetAlpha(math.min(1, a))
-    l:SetBlendMode(add and "ADD" or "BLEND")
-    l:Show()
-    px, py = x, y
-  end
-end
 local function Tex(file, x, y, w, h, rot, r, g, b, a, sub, add)
   if a <= 0.004 then return end
   nTex = nTex + 1
@@ -80,75 +52,87 @@ local function Tex(file, x, y, w, h, rot, r, g, b, a, sub, add)
   t:SetBlendMode(add and "ADD" or "BLEND")
   t:Show()
 end
-local function Begin() nLine, nTex = 0, 0 end
+local function Begin() nTex = 0 end
 
 -- The rings themselves are smooth textures (tools/gen_textures.lua, CR*: one per radius and width, all shown SIZE px):
--- a whole ring is the texture; a part of one, from the top clockwise, is the same texture through a cooldown swipe
--- (reversed: it covers the elapsed part). If this client can't do the swipe, the parts fall back to line segments.
--- Each element has its own frame level (lvl), so they stack as the mockup draws them.
+-- a whole ring is the texture. A part of one, from the top clockwise, is two left-half rings (CR*H), each turned
+-- inside a clip frame covering one half of the ring: up to half way, the right clip shows the half turned in by f;
+-- past it, the right half is full and the left clip shows the second half turning in. (The game's cooldown swipe
+-- would do this, but it drew nothing on Forever, 2026-12-02.) Each element has its own frame level (lvl), so they
+-- stack as the mockup draws them.
 local SIZE = 2 * (RAD + 15)
-local BIG = 100000 -- (a swipe's duration: set back by f * BIG it shows f, and doesn't move noticeably)
 local EL, ELS = {}, {}
-local swipeOK = true
 local Element = {}
 Element.__index = Element
-local function NewElement(key, file, lvl, add, rr, w)
+local function HalfClip(h, file, add, side)
+  local clip = CreateFrame("Frame", nil, h)
+  clip:SetSize(SIZE / 2, SIZE)
+  clip:SetPoint(side == "right" and "LEFT" or "RIGHT", h, "CENTER")
+  clip:SetClipsChildren(true)
+  local inner = CreateFrame("Frame", nil, clip) -- (a frame clips its child frames, not its own textures)
+  inner:SetSize(SIZE, SIZE)
+  inner:SetPoint("CENTER", h, "CENTER")
+  local t = inner:CreateTexture(nil, "ARTWORK")
+  t:SetAllPoints()
+  t:SetTexture(MEDIA .. file .. ".tga")
+  t:SetBlendMode(add and "ADD" or "BLEND")
+  clip:Hide()
+  return { clip = clip, t = t, on = false }
+end
+local function NewElement(key, file, lvl, add, half)
   local h = CreateFrame("Frame", nil, host)
   h:SetSize(SIZE, SIZE)
   h:SetPoint("CENTER")
-  h:SetFrameLevel(host:GetFrameLevel() + lvl)
-  local e = setmetatable({ h = h, rr = rr, w = w, add = add, used = false, shown = false, cdOn = false }, Element)
+  h:SetFrameLevel(host:GetFrameLevel() + lvl * 3) -- (3 apart: its clip and the clip's child sit above it)
+  local e = setmetatable({ h = h, used = false, shown = false }, Element)
   e.t = h:CreateTexture(nil, "ARTWORK")
   e.t:SetAllPoints()
   e.t:SetTexture(MEDIA .. file .. ".tga")
   e.t:SetBlendMode(add and "ADD" or "BLEND")
   e.t:Hide()
-  if swipeOK then
-    local ok, cd = pcall(function()
-      local c = CreateFrame("Cooldown", nil, h)
-      c:SetAllPoints()
-      c:SetSwipeTexture(MEDIA .. file .. ".tga", 1, 1, 1, 1)
-      c:SetDrawEdge(false)
-      c:SetDrawBling(false)
-      c:SetReverse(true)
-      c:SetHideCountdownNumbers(true)
-      c.noCooldownCount = true -- (OmniCC and the like: no numbers on it)
-      c:Hide()
-      return c
-    end)
-    if ok then e.cd = cd else swipeOK = false end
-  end
+  if half then e.R, e.L = HalfClip(h, file .. "H", add, "right"), HalfClip(h, file .. "H", add, "left") end
   EL[key] = e
   ELS[#ELS + 1] = e
 end
--- Shows the ring from the top to f (0..1) in this color
+local function ShowHalf(hc, on, rot, r, g, b, a)
+  if not on then
+    if hc.on then hc.clip:Hide(); hc.on = false end
+    return
+  end
+  hc.t:SetRotation(rot)
+  hc.t:SetVertexColor(r, g, b)
+  hc.t:SetAlpha(a)
+  if not hc.on then hc.clip:Show(); hc.on = true end
+end
+-- Shows the ring from the top to f (0..1) in this color (a whole-only element shows it whole)
 function Element:Part(f, r, g, b, a)
   if f <= 0.001 or a <= 0.004 then return end
   a = math.min(1, a)
   self.used = true
-  if f >= 0.999 then
+  local whole = f >= 0.999 or not self.R
+  if whole then
     self.t:SetVertexColor(r, g, b)
     self.t:SetAlpha(a)
     if not self.shown then self.t:Show(); self.shown = true end
-    if self.cdOn then self.cd:Hide(); self.cdOn = false end
+    if self.R then ShowHalf(self.R, false); ShowHalf(self.L, false) end
     return
   end
   if self.shown then self.t:Hide(); self.shown = false end
-  if self.cd and swipeOK then
-    self.cd:SetSwipeColor(r, g, b, a)
-    self.cd:SetCooldown(GetTime() - f * BIG, BIG)
-    if not self.cdOn then self.cd:Show(); self.cdOn = true end
+  -- (SetRotation turns counter-clockwise; the ring fills clockwise)
+  if f <= 0.5 then
+    ShowHalf(self.R, true, -TAU * f, r, g, b, a)
+    ShowHalf(self.L, false)
   else
-    Arc(self.rr, 0, f, self.w, r, g, b, a, 0, self.add)
+    ShowHalf(self.R, true, -math.pi, r, g, b, a)
+    ShowHalf(self.L, true, -math.pi - TAU * (f - 0.5), r, g, b, a)
   end
 end
 local function Finish()
-  for i = nLine + 1, #lines do lines[i]:Hide() end
   for i = nTex + 1, #texs do texs[i]:Hide() end
   for _, e in ipairs(ELS) do
     if not e.used then
       if e.shown then e.t:Hide(); e.shown = false end
-      if e.cdOn then e.cd:Hide(); e.cdOn = false end
+      if e.R then ShowHalf(e.R, false); ShowHalf(e.L, false) end
     end
     e.used = false
   end
@@ -426,25 +410,25 @@ local function Create()
   disk:SetAlpha(0.95)
   disk:SetSize(2 * (RAD + 15), 2 * (RAD + 15))
   disk:SetPoint("CENTER")
-  -- the rings, bottom to top (file, level, additive, then the radius and width for the line fallback)
-  NewElement("batchGlow", "CRBatchGlow", 1, true, RAD + 9, 6)
-  NewElement("batchTrack", "CRBatch", 2, false, RAD + 9, 2.5)
-  NewElement("batch", "CRBatch", 3, false, RAD + 9, 2.5)
-  NewElement("track", "CRTrack", 4, false, RAD, 5)
-  NewElement("fillGlow", "CRGlow", 5, true, RAD, 11)
-  NewElement("fill", "CRTrack", 6, false, RAD, 5)
-  NewElement("tube", "CRTube", 7, false, RAD, 11)          -- (Alchemy: the glass tube and its edges)
-  NewElement("edges", "CRTubeEdges", 8, false, RAD, 1)
-  NewElement("liqGlow", "CRGlow", 9, true, RAD, 14)
-  NewElement("liquid", "CRLiquid", 10, false, RAD, 8)
-  NewElement("high", "CRHigh", 11, false, RAD - 2.5, 1.2)
-  NewElement("flash", "CRFlash", 12, false, RAD, 7)
-  NewElement("madeGlow", "CRGlow", 13, true, RAD, 16)
-  NewElement("madeRing", "CRFlash", 14, false, RAD, 6)
+  -- the rings, bottom to top (file, level, additive, and whether it shows parts: then it has halves)
+  NewElement("batchGlow", "CRBatchGlow", 1, true, true)
+  NewElement("batchTrack", "CRBatch", 2, false)
+  NewElement("batch", "CRBatch", 3, false, true)
+  NewElement("track", "CRTrack", 4, false)
+  NewElement("fillGlow", "CRGlow", 5, true, true)
+  NewElement("fill", "CRTrack", 6, false, true)
+  NewElement("tube", "CRTube", 7, false)          -- (Alchemy: the glass tube and its edges)
+  NewElement("edges", "CRTubeEdges", 8, false)
+  NewElement("liqGlow", "CRGlow", 9, true, true)
+  NewElement("liquid", "CRLiquid", 10, false, true)
+  NewElement("high", "CRHigh", 11, false, true)
+  NewElement("flash", "CRFlash", 12, false)
+  NewElement("madeGlow", "CRGlow", 13, true)
+  NewElement("madeRing", "CRFlash", 14, false)
   top = CreateFrame("Frame", nil, host) -- the icon, the texts, the small shapes: over every ring
   top:SetSize(1, 1)
   top:SetPoint("CENTER")
-  top:SetFrameLevel(host:GetFrameLevel() + 16)
+  top:SetFrameLevel(host:GetFrameLevel() + 50)
   icon = top:CreateTexture(nil, "OVERLAY")
   icon:SetSize(22, 22)
   icon:SetPoint("CENTER")

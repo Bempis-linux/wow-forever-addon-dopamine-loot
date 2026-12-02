@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-02: **Skinning tested in game OK (the user, 2026-12-02: every test and a real skin, "looks great").** **The crafting Ring for Alchemy: first in-game pass OK (starts and stops right) but "a little pixely"**: the line-segment rings were replaced by smooth ring textures (`CR*.tga`) and cooldown swipes for the parts; that redraw is NOT yet tested. Ring: `CraftRing.lua`, notes at the end of `docs/skillup.md`; after the Alchemy test, all other professions at once (the user).; 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
+_Last checkpoint: 2026-12-02: **Skinning tested in game OK (the user, 2026-12-02: every test and a real skin, "looks great").** **The crafting Ring for Alchemy: first in-game pass OK (starts and stops right) but "a little pixely"**: the line-segment rings were replaced by smooth ring textures (`CR*.tga`) and cooldown swipes for the parts; the swipe drew nothing on Forever (the user's 2nd test: only the whole rings and the bubbles showed), so the parts are now two left-half rings (`CR*H.tga`) turned inside two clip frames; NOT yet tested. Ring: `CraftRing.lua`, notes at the end of `docs/skillup.md`; after the Alchemy test, all other professions at once (the user).; 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
 first. **The pile is BUILT** (f2a5c3f, pushed): `CraftTray.lua` is the market stall, sounds `Media/Pile*.ogg` rendered
 with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Tested in game
 and OK** (the user, 2026-12-01: the test and a real Create All of 2; a batch ending after its 1st item was fixed in
@@ -112,7 +112,7 @@ lives in `docs/skillup.md`, `docs/gathering.md`; history in git log._
 - Side projects (not 1.4.0, don't read unless asked): `docs/side-projects/` (murloc/: the murloc + peon companion).
 
 ## To test (the user asked to be reminded; full restart: new files)
-- Crafting Ring, Alchemy, after the smooth-ring redraw (a full restart: new .tga files). Check the rings look smooth and the fill grows clockwise from the top (the swipe direction is unproven). Then as before (Test craft: Alchemy; a real potion; a Create All of 3+): the game's
+- Crafting Ring, Alchemy, after the smooth-ring redraw (a full restart: new .tga files). Check the rings look smooth and the purple fill grows clockwise from the top, with no seam at the top or bottom (the half-ring clips are new). Then as before (Test craft: Alchemy; a real potion; a Create All of 3+): the game's
   cast bar disappears and the ring sits in its place: a glass tube filling purple, bubbles livelier on 3 beats, foam
   over the head near the end, made = magenta flash, glow, the cork off the top; Create All: the gold outer ring and
   "2 / 3"; the cast bar comes back afterwards (also when a craft is cancelled by moving). Other professions unchanged.

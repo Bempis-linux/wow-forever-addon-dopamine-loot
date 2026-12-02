@@ -1224,3 +1224,6 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   ticks at the joins and jagged 1 px edges). Now the rings are textures (`tools/gen_textures.lua` CR*: one per radius
   and width, 256 texels shown 82 px) and the parts are cooldown swipes of the same textures (reversed, set back by
   f x a long duration each frame); lines stay only as a fallback if the swipe API is missing. Not yet tested.
+- Second pass (2026-12-02): the cooldown swipe drew nothing on Forever (only the whole rings and the bubbles showed). The
+  parts are now two left-half ring textures (`CR*H`) turned (SetRotation) inside two clip frames, one per half of the
+  ring (each texture on a child frame of its clip; element frame levels 3 apart). Not yet tested.

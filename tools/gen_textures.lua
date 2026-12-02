@@ -332,3 +332,12 @@ Write("CRTube", Fill(Canvas(256, 256), CrRing(26, 11)))    -- Alchemy: the glass
 Write("CRTubeEdges", Fill(Canvas(256, 256), function(u, v) return math.max(CrRing(20.5, 1)(u, v), CrRing(31.5, 1)(u, v)) end))
 Write("CRLiquid", Fill(Canvas(256, 256), CrRing(26, 8)))   -- the potion (8 px)
 Write("CRHigh", Fill(Canvas(256, 256), CrRing(23.5, 1.2))) -- its highlight
+-- The parts: the cooldown swipe didn't draw on Forever (2026-12-02), so a part is two left-half rings, each turned
+-- inside a clip frame covering one half of the ring (CraftRing.lua's Element:Part); the left half only (u < .5)
+local function LeftHalf(fn) return function(u, v) return u < 0.5 and fn(u, v) or 0 end end
+Write("CRTrackH", Fill(Canvas(256, 256), LeftHalf(CrRing(26, 5))))
+Write("CRBatchH", Fill(Canvas(256, 256), LeftHalf(CrRing(35, 2.5))))
+Write("CRGlowH", Fill(Canvas(256, 256), LeftHalf(CrGlow(26, 14))))
+Write("CRBatchGlowH", Fill(Canvas(256, 256), LeftHalf(CrGlow(35, 7))))
+Write("CRLiquidH", Fill(Canvas(256, 256), LeftHalf(CrRing(26, 8))))
+Write("CRHighH", Fill(Canvas(256, 256), LeftHalf(CrRing(23.5, 1.2))))
