@@ -1336,3 +1336,12 @@ more, pace). The strip and the recap stay placeholders until a look is locked.
   `FEEDK`). The user stopped it: **the Picked up rows are part of the loot popups module**, not the loot window; rework
   them in a later loot popups (maybe loot rain) revisit after 1.4.0, perhaps 1.6.0. The mockup shows today's rows again.
 - **The loot window design is done** (steps 0-7; settings as notes in plan.md). Next: the rest of 1.4.0.
+
+## Climbing notes DROPPED (the user, 2026-12-01)
+Every gather has its own designed sound now; a note climbing across a run would be a second tune on the same moment and
+the "keeps going up" pattern the sound rules rule out. Remove them (GatherNote*) in the build.
+
+## Minimap button look: already settled (no round)
+Behaviour is locked (plan.md item 5): left click settings, right click show/hide the loot window, shift-right-click end
+session; the little pack hops out of it (round 406). Its look was settled earlier (plan.md item 5): the addon's own icon
+(`## IconTexture`, INV_Misc_Bag_10_Green), as most addons do. A round 428 was pitched by mistake and withdrawn.

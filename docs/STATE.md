@@ -14,8 +14,7 @@ lives in `docs/skillup.md`, `docs/gathering.md`; history in git log._
 - Rules learned (in `docs/pile.md`): the pile stays **under the window** and feels part of it; **nothing flies across
   the screen**; fun small interactions; quiet under the craft animations and skill-ups; no characters (memory
   `no-characters`). Rejected rounds' pages were never committed (scratch copies only); their logs are in `docs/pile.md`.
-- Next: item 2b (a rank-up celebration) and the Herbalism leftovers (the climbing note, the sprout's
-  grow-in), then 6: build the professions set (skill-ups, crafting, gathering, the loot window), then 7: release.
+- Next (the user, 2026-12-01): **2b pushed off**; the leftovers: the climbing notes DROPPED (remove GatherNote* in the build; the sprout grow-in was covered by the entrances) (the minimap button is the addon's own icon, settled earlier); **no design leftovers**: next then 6 the build, 7 release.
 
 ## Where things stand
 - **1.3.1 is the latest release** (2026-11-10). **The game is on the RELEASED copy**: switch to dev before testing new
