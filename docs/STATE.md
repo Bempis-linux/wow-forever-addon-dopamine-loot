@@ -3,8 +3,11 @@
 _Last checkpoint: 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
 first. **The pile is BUILT** (f2a5c3f, pushed): `CraftTray.lua` is the market stall, sounds `Media/Pile*.ogg` rendered
 with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Not yet tested in
-game** (the game is on the released copy: switch to dev first). Next: the user's in-game test, then the next build
-piece (gathering, skill-up gains, or the loot window + minimap; ask which)._
+game** (the game is now on the DEV files). Next: the user's in-game test, then the next build piece (ask which).
+Remaining pieces: the crafting Ring (cast bar) + each profession's skill-up gains (`craft-compare.html`,
+`docs/skillup.md`, `alchemy.html`, `tailoring.html`); the gathering moments (`gathering-p2.html`, `docs/gathering.md`);
+the loot window + minimap button (`loot-window.html`, plan.md item 5); remove the climbing notes (`GatherNote*` in
+`Gather.lua`)._
 
 ## Build gotchas (2026-12-01)
 - `renderAll(prefix)` in `tools/render-media.html` renders only the sounds starting with prefix (no art); clear
