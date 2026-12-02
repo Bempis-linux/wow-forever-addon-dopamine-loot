@@ -135,6 +135,7 @@ SOUNDS.HerbLandRare = [.6, hsnd('P', () => HERB.landRare())];
 const QUIET = ['LeatherTug', 'AlchCork', 'TailorSnip', 'EngBoing', 'CookTss', 'SmithClang', 'EnchPing', 'AidDone', 'CraftDone',
   // the work beats too: full on a Create All's 1st item, these quiet copies on the 2nd and 3rd
   'LeatherThok', 'LeatherZip', 'AlchClink', 'AlchGlug', 'AlchFoam', 'TailorFwip', 'EngTick', 'CookSizzle', 'CookWhoosh', 'SmithTap', 'EnchChime1', 'EnchChime2', 'EnchChime3', 'AidTapA', 'AidTapB'];
+const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
 
 function wav(buf) { const d = buf.getChannelData(0), n = d.length, b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
@@ -183,7 +184,7 @@ document.getElementById('art').innerHTML = Object.entries(ART).map(([k, b]) => `
 async function post(name, buf) { await fetch('/save/' + name, { method: 'POST', body: buf }); }
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
   if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
-  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN)); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
+  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("Pile") ? PILE_POST : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; }
 </script>

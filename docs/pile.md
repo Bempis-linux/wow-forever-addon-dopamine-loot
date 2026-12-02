@@ -229,3 +229,4 @@ Deliberate differences: the strip's corners are square (the mockup rounds them 6
 count is in Friz Quadrata (no chalk font in the game); a jar's forming cork plays at the "into a jar" level (.018, the
 mockup .02); the end starts once the last item is on the counter (1 s after it was made, as in the mockup) rather than
 when the game's batch-end arrives; the Crafted rows now wait for the stall to close (`ns.CRAFT_TRAY_END`).
+- Loudness (the user, 2026-12-01: "pretty quiet"): every Pile sound +9 dB (`PILE_POST` 2.8 in render-media.html); the end peaks at -4 dB, landings about -10 dB.
