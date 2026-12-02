@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create All pile</title>
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 262px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #0d0f0b; }
+canvas { position: absolute; inset: 0; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button:hover { color: var(--text); background: none; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); background: none; }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+#side p { margin: 0 0 8px; }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+@media (max-width: 760px) {
+  :root { --dock: 40%; }
+  #infoBtn { display: inline-block; order: 3; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  body.info #infoBtn { background: #4a3c1c; border-color: #b08a3a; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #tabs button { padding: 6px 10px 7px; }
+  #body { padding: 8px 12px 10px; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 9px 12px; font-size: 14px; }
+  #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Create All pile</h1><button id="infoBtn" title="Show the description">ⓘ About</button><small>Round 427: sound. Pick a set, hear each moment, then play a batch (the design is locked; sounds are the last step).</small></div>
+<div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="decide">
+  <div class="row"><span>Add-ons (1, 6 locked)</span><div class="seg" id="adds"><button data-ad="unroll" class="on">1. Awning unrolls</button><button data-ad="banner">2. Shop sign</button><button data-ad="closed">3. Open / Closed</button><button data-ad="bell">4. Shop bell</button><button data-ad="pennant">5. Pennants</button><button data-ad="lantern" class="on">6. Lantern on / off</button><button data-ad="all">All on</button></div></div>
+  <div class="row"><span>The end</span><div class="seg" id="ends"><button data-end="combo" class="on">Combined (locked)</button><button data-end="A">A. Today</button><button data-end="wave">1. Goods wave</button><button data-end="snap">2. Awning snap</button></div></div>
+  <div class="row"><span>Round 427: sound</span><div class="seg" id="ssets"><button data-ss="A">A. Today’s placeholders</button><button data-ss="B">B. Quiet foley</button><button data-ss="C">C. Foley + one note</button><button data-ss="D" class="on">D. Wooden market</button></div></div>
+  <div class="row"><span>Hear each</span><div class="seg"><button data-hs="open">Opening</button><button data-hs="awn">Awning bounce</button><button data-hs="counter">Counter landing</button><button data-hs="jarForm">Jar forms</button><button data-hs="jar">Into a jar</button><button data-hs="end">The end</button><button data-hs="seq">Five in a row</button></div></div>
+  <div class="row"><span>Play it</span><div class="seg"><button class="play" data-n="5">▶ Create All ×5</button><button class="play" data-n="20">▶ ×20</button><button class="play" data-n="100">▶ ×100</button><button class="play" data-stock="1">▶ Stocked counter (×80, fast)</button><button data-stop="1">■ Stop (cancel)</button></div></div>
+  <div class="row"><span>Cast time</span><div class="seg" id="casts"><button data-c="1.6" class="on">1.6 s (game-like)</button><button data-c=".6">0.6 s (quick)</button><button data-c=".25">0.25 s (for ×100)</button></div></div>
+  <div class="row"><span>Profession</span><div class="seg" id="profs"><button data-p="bs" class="on">Blacksmithing</button><button data-p="lw">Leatherworking</button><button data-p="tl">Tailoring</button><button data-p="al">Alchemy</button><button data-p="ck">Cooking</button></div></div>
+</div>
+<div class="tab" data-tab="final">
+  <div class="row"><span>Today (1.3)</span><div class="seg"><button data-o="tumble">A. H3 Tumble</button></div></div>
+  <div class="row"><span>Locked</span><div><b>Market stall</b> (base, round 418), <b>two-tier counter</b> (round 419), <b>glass jar</b> for full spots (round 421); look <b>F. profession colour + cream</b> (round 424), add-ons <b>awning unrolls, lantern on / off</b> (round 425), the count on a signpost, the <b>combined ending</b> (round 426), sound <b>D. Wooden market</b> (round 427). <b>The pile design is DONE.</b> Rules: the pile stays under the window and feels like part of it; nothing flies across the screen; fun, with a little interaction; quiet enough to sit under the craft animations and skill-ups. One general pile in 1.4.0.</div></div>
+</div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="seg"><button id="sndBtn" class="on">Sound on</button><button data-hear="land">Hear an item arrive</button><button data-hear="fin">Hear the end</button></div></div>
+  <div class="row"><span>Zoom</span><div class="seg" id="zooms"><button data-z="1" class="on">Real size</button><button data-z="1.6">1.6x</button><button data-z="2.2">2.2x</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">Slow ¼</button><button data-s=".1">Very slow</button></div></div>
+  <div class="row"><span>Loop</span><div class="seg"><button id="loopBtn">Loop the batch</button></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let W = 0, H = 0; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+window.addEventListener('resize', resize); resize();
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), sstep = t => t * t * (3 - 2 * t), eIn = t => t * t;
+const eBack = t => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const R = (a, b) => a + Math.random() * (b - a);
+function rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function rr(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function vgrad(y1, y2, stops) { const g = ctx.createLinearGradient(0, y1, 0, y2); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; }
+function hgrad(x1, x2, stops) { const g = ctx.createLinearGradient(x1, 0, x2, 0); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; }
+const FRIZ = '"Friz Quadrata TT", "Trebuchet MS", sans-serif';
+function text(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; try { ctx.letterSpacing = ls; } catch (e) {} ctx.fillText(s, x, y); ctx.restore(); }
+function shadowText(s, x, y, font, col, align = 'left', a = 1) { text(s, x + 1, y + 1, font, 'rgba(0,0,0,.9)', align, a); text(s, x, y, font, col, align, a); }
+
+// ---------- layout (a virtual 1000 x 640 screen, scaled to fit) ----------
+const VW = 1000, VH = 640;
+const WX0 = 40, WY0 = 10, WW = 600, WH = 468, WB = WY0 + WH;   // the profession window (stand-in, Forever's frame)
+const DX = 52, DW = 576, DY = WB - 4, DH = 150, CX = DX + DW / 2; // the strip under the window
+const RX = 920, RY = 585;                                      // the cast (the Ring, stand-in)
+
+let T = 0, SPEED = 1, Z = 1, SNDON = true, MUTE = false, OPT = "lookF", CAST = 1.6, LOOP = false, PROF = 'bs', lastN = 5;
+let ev = [], B = null, batchId = 0;
+function After(d, fn) { ev.push({ t: T + d, fn }); }
+
+const PROFS = {
+  bs: { name: 'Blacksmithing', g: '⚒️', bar: ['#c0300a', '#ff7a1a', '#d04010'], item: 'Copper Chain Belt', ig: '⛓️', q: 2, mats: [['🧱', 'Copper Bar'], ['⛰️', 'Rough Stone']],
+    cats: [['Camping', ['Sharpening Wheel']], ['Reagents', ['Coarse Grinding Stone', 'Rough Grinding Stone']], ['Belts', ['Copper Chain Belt', 'Runed Copper Belt']], ['Mail Bracers', ['Runed Copper Bracers', 'Copper Bracers']], ['Weapon Stones', ['Rough Sharpening Stone']]] },
+  lw: { name: 'Leatherworking', g: '🧵', bar: ['#6a3a14', '#c07a3a', '#7a4418'], item: 'Light Armor Kit', ig: '🧰', q: 1, mats: [['🟫', 'Light Leather'], ['🧵', 'Coarse Thread']],
+    cats: [['Reagents', ['Cured Light Hide', 'Light Leather']], ['Armor Kits', ['Light Armor Kit', 'Medium Armor Kit']], ['Boots', ['Handstitched Leather Boots']], ['Gloves', ['Embossed Leather Gloves']], ['Belts', ['Fine Leather Belt']]] },
+  tl: { name: 'Tailoring', g: '✂️', bar: ['#8a7a5a', '#e8d8b0', '#9a8a6a'], item: 'Linen Bag', ig: '👝', q: 1, mats: [['🧶', 'Bolt of Linen Cloth'], ['🧵', 'Coarse Thread']],
+    cats: [['Reagents', ['Bolt of Linen Cloth', 'Bolt of Woolen Cloth']], ['Bags', ['Linen Bag', 'Woolen Bag']], ['Cloaks', ['Linen Cloak']], ['Shirts', ['Brown Linen Shirt']], ['Pants', ['Brown Linen Pants']]] },
+  al: { name: 'Alchemy', g: '⚗️', bar: ['#5a2a9a', '#b07ae8', '#6a3aaa'], item: 'Minor Healing Potion', ig: '🧪', q: 1, mats: [['🌿', 'Peacebloom'], ['🍶', 'Empty Vial']],
+    cats: [['Potions', ['Minor Healing Potion', 'Minor Mana Potion', 'Swiftness Potion']], ['Elixirs', ['Elixir of Minor Defense', 'Elixir of Lion’s Strength']], ['Oils', ['Oil of Immolation']], ['Transmutes', ['Transmute: Iron to Gold']]] },
+  ck: { name: 'Cooking', g: '🍳', bar: ['#8a5a10', '#f0b040', '#9a6a18'], item: 'Roasted Boar Meat', ig: '🍖', q: 1, mats: [['🥩', 'Chunk of Boar Meat'], ['🧂', 'Mild Spices']],
+    cats: [['Meat', ['Roasted Boar Meat', 'Charred Wolf Meat', 'Boiled Clams']], ['Fish', ['Brilliant Smallfish', 'Slitherskin Mackerel']], ['Bread', ['Spiced Wolf Meat']], ['Drinks', ['Gingerbread Cookie']]] },
+};
+const QC = { 1: 'rgba(235,235,235,.9)', 2: '#1eff00' };
+const P = () => PROFS[PROF];
+
+function icon(x, y, s, g, q, rot = 0, a = 1, sx = 1, sy = 1) { if (a <= 0 || s <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx * s / 26, sy * s / 26);
+  ctx.fillStyle = vgrad(-13, 13, ['#3a3226', '#14100a']); ctx.fillRect(-13, -13, 26, 26);
+  ctx.font = '17px "Segoe UI Emoji", "Apple Color Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g, 0, 1.5);
+  ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 1; ctx.strokeRect(-13, -13, 26, 26);
+  ctx.strokeStyle = QC[q] || QC[1]; ctx.lineWidth = 1.5; ctx.strokeRect(-12, -12, 24, 24); ctx.restore(); }
+function star(x, y, s, a, col = '#fff6d0') { if (a <= 0 || s <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.fillStyle = col; ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .16 : s, ang = i * Math.PI / 4; ctx.lineTo(Math.sin(ang) * r, -Math.cos(ang) * r); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+function glints(list) { for (let i = list.length - 1; i >= 0; i--) { const g = list[i], u = (T - g.t0) / .5; if (u >= 1) { list.splice(i, 1); continue; } if (u >= 0) star(g.x, g.y, g.s * Math.sin(Math.PI * Math.min(1, u * 1.4)), 1 - u); } }
+function tag(x, y, n) { if (n < 2) return; const s = '×' + n; ctx.save(); ctx.font = `11px ${FRIZ}`; const w = ctx.measureText(s).width + 8; ctx.restore(); rr(x - w / 2, y - 7, w, 14, 3); ctx.fillStyle = 'rgba(10,8,6,.85)'; ctx.fill(); text(s, x, y + .5, `11px ${FRIZ}`, '#ffffff', 'center'); }
+
+// ---------- sound (gentle; repeats step down; one quiet sound per item) ----------
+let AC = null, MST = null, NB = null;
+function ac() { if (AC) return AC; const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 2.5; MST = AC.createGain(); MST.gain.value = .9; MST.connect(comp); comp.connect(AC.destination); return AC; }
+function tn(f, t, v, d, type = 'sine') { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(MST); o.start(t); o.stop(t + d + .02); }
+function nbuf() { if (NB) return NB; NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const a = NB.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; return NB; }
+function nz(t, d, v, fc, q = 1, type = 'bandpass') { const s = AC.createBufferSource(); s.buffer = nbuf(); const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = fc; f.Q.value = q; const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(MST); s.start(t, Math.random() * .5); s.stop(t + d + .02); }
+function mar(f, t, v) { tn(f, t, v, .45); tn(f * 4, t, v * .12, .07); tn(f * 2, t, v * .06, .15); }
+function snd(fn, delay = 0) { if (!SNDON || MUTE || !ac()) return; if (AC.state === 'suspended') AC.resume(); fn(AC.currentTime + .02 + delay); }
+const SCALE = [262, 294, 330, 392, 440], SEQ = [0, 2, 1, 3, 2, 4, 1, 3];
+const note = i => SCALE[SEQ[i % SEQ.length]];
+const stepV = i => i < 3 ? 1 : i < 8 ? .6 : .38;
+
+// ---------- H3 Tumble's heap (today's CraftTray.lua, ported) ----------
+const ICON = 26, ROW = 24, COLW = 28, FALL_T = .7;
+function makeHeap(cx, maxC, floorY, tall = 4) { return { cx, maxC, HF: floorY, TALL: tall, cols: {}, sink: 0, sinkShown: 0, items: [] }; }
+function hH(hp, c) { return Math.abs(c) > hp.maxC ? 99 : (hp.cols[c] || 0); }
+function hSettle(hp, c) { for (let k = 0; k < 12; k++) { const h = hH(hp, c), l = hH(hp, c - 1), r = hH(hp, c + 1); if (l <= h - 2 && (l <= r || r > h - 2)) c--; else if (r <= h - 2) c++; else break; } return c; }
+function hAdd(hp, g, q) { const c0 = Math.floor(R(-1, 2)); let c = hSettle(hp, c0); if (hH(hp, c) >= hp.TALL) { hp.sink += ROW; for (const k in hp.cols) hp.cols[k] = Math.max(0, hp.cols[k] - 1); }
+  const h = hH(hp, c); hp.cols[c] = h + 1; const dir = c === c0 ? (Math.random() < .5 ? -1 : 1) : (c > c0 ? 1 : -1);
+  const it = { g, q, dir, roll: dir * 10, x: hp.cx + c * COLW + R(-2, 2), hy: 15 + h * ROW + hp.sink, rot: R(-14, 14) + (c - c0) * 6, rot0: R(-60, 60), t0: null, top: 0, dx0: 0 };
+  hp.items.push(it); return it; }
+function hLand(hp, it, sx, sy) { it.t0 = T; it.top = (hp.HF - sy) - (it.hy - hp.sinkShown); it.dx0 = sx - (it.x - it.roll); }
+function hFall(it, u) { const top = it.top;
+  if (u < .55) { const k = (u / .55) ** 2; return [it.dx0 * (1 - Math.min(1, u / .55)), top + (6 - top) * k, it.rot0 + (it.rot - it.dir * 30 - it.rot0) * k]; }
+  if (u < .7) { const k = (u - .55) / .15; return [it.roll * .4 * k, 6 + 6 * k, it.rot - it.dir * (30 - 15 * k)]; }
+  if (u < .9) { const k = (u - .7) / .2; return [it.roll * (.4 + .6 * k), 12 * (1 - k), it.rot - it.dir * 15 * (1 - k)]; }
+  return [it.roll, 0, it.rot]; }
+function hDraw(hp, dt, shake = 0) { if (hp.sinkShown < hp.sink) hp.sinkShown = Math.min(hp.sink, hp.sinkShown + dt * ROW / .3);
+  hp.items = hp.items.filter(it => !(it.t0 !== null && T - it.t0 > FALL_T && it.hy - hp.sinkShown < -ICON));
+  hp.items.forEach(it => { if (it.t0 === null) return; const u = Math.min(1, (T - it.t0) / FALL_T), y = it.hy - hp.sinkShown, [dx, up, deg] = hFall(it, u);
+    icon(it.x - it.roll + dx + shake * (it.x > hp.cx ? 1 : -1), hp.HF - (y + up), ICON, it.g, it.q, deg * Math.PI / 180); }); }
+
+// ---------- the options ----------
+// The market stall (LOCKED as the base idea, round 418). Round 419 tries where the goods go once they leave the awning.
+const AWY = DY + 2, AWB = DY + 40;
+const ADD = { unroll: true, banner: false, closed: false, bell: false, pennant: false, lantern: true }; // round 425: 1 and 6 LOCKED (on); the bell taken out after
+const STALL = { FD: 1.9,
+  reset() { this.items = []; this.dents = []; this.gl = []; this.cnt = {}; this.glinted = false; if (this.init) this.init(); },
+  make(i) { const d = this.dest(i); this.items.push(Object.assign({ t0: T, g: P().ig, q: P().q, i, dent: false, land: false, rot: (rnd(i) - .5) * 4 }, d)); },
+  sAwning(i) { const v = stepV(i); snd(t => { nz(t, .08, .05 * v, 300, .8, 'lowpass'); tn(147, t, .02 * v, .1); }); },
+  sLand(i) { const v = stepV(i) * .7; snd(t => { nz(t, .04, .03 * v, 480, 1.5); }); },
+  sFin() { snd(t => { nz(t, .4, .025, 300, .7, 'lowpass'); mar(392, t + .3, .05); mar(494, t + .42, .045); mar(587, t + .54, .045); nz(t + 1.0, .5, .02, 350, .8, 'lowpass'); }); },
+  finale() { this.sFin(); for (let k = 0; k < 12; k++) this.dents.push({ x: DX + 30 + k * 46, t0: T + k * .04, a: 5 }); },
+  edge(x) { let d = 0; this.dents.forEach(dd => { const a = T - dd.t0; if (a > 0 && a < 1.2) d += dd.a * Math.exp(-(((x - dd.x) / 40) ** 2)) * Math.exp(-a * 6) * Math.cos(a * 24); }); return d; },
+  // the way down: drop onto the awning, a trampoline bounce, a tumble down the canvas, off the scalloped edge, to (it.x, it.y)
+  path(it) { const a = T - it.t0, ax = it.ax !== undefined ? it.ax : it.x + (it.x - CX) * -.05, yA = AWY + 14;
+    if (a < .18) return [ax, lerp(DY - 16, yA, eIn(a / .18)), 0];
+    if (!it.dent) { it.dent = true; this.dents.push({ x: ax, t0: T, a: 6 }); this.sAwning(it.i); this.flutT = T; if (ADD.bell && B && (it.i === 0 || it.i === B.total - 1)) { this.bellT = T; snd(t => { tn(587, t, .03, .9); tn(880, t, .012, .6); tn(1175, t, .005, .3); }); } }
+    if (a < .4) { const u = (a - .18) / .22; return [ax, yA - 14 * Math.sin(Math.PI * u), it.rot * .2 * u]; }
+    if (a < .62) { const u = (a - .4) / .22; return [lerp(ax, it.x, u * .3), lerp(yA, AWB + 4, eIn(u)), it.rot * (.2 + .5 * u)]; }
+    if (a < .86) { const u = (a - .62) / .24, x0 = lerp(ax, it.x, .3); return [lerp(x0, it.x, u), AWB + 4 + (it.y - AWB - 4) * eIn(u) - 10 * Math.sin(Math.PI * u) * (1 - u), it.rot * (.7 + .3 * u)]; }
+    if (!it.land) { it.land = true; this.sLand(it.i); if (this.onLand) this.onLand(it); }
+    if (this.after) return this.after(it, a);
+    const u = clamp((a - .86) / .2); return [it.x, it.y - 5 * Math.sin(Math.PI * u), it.rot * (1 - eOut(u)) * .3]; },
+  newest() { const top = {}; this.items.forEach(it => { if (it.land && (!top[it.k] || top[it.k].t0 < it.t0)) top[it.k] = it; }); return Object.values(top); },
+  draw(dt) { const f = B && B.finT !== null ? T - B.finT : -1, furl0 = f >= ENDS[END].E0 ? sstep(clamp((f - ENDS[END].E0) / .7)) : 0; let furl = furl0; if (ADD.unroll && B && f < 0) furl = 1 - eOut(clamp((T - B.openT - .15) / .45));
+    this.items.forEach(it => { it.pp = this.path(it); });
+    this.backdrop(f);
+    this.display(dt, f);
+    if (END === "A" && f >= .2 && !this.glinted) { this.glinted = true; this.items.forEach((it, j) => { if (it.land && it.pp) this.gl.push({ x: it.pp[0] + R(-6, 6), y: it.pp[1] - R(4, 12), s: R(8, 12), t0: T + (it.pp[0] - DX) / 1400 }); }); }
+    // the awning (stripes, scallops), furling up at the end; goods on it are drawn over it
+    const bot = lerp(AWB, AWY + 8, furl) + this.endBelly(f), AC2 = this.awnCols(); for (let x = DX + 8, s = 0; x < DX + DW - 8; x += 32, s++) { const w = Math.min(32, DX + DW - 8 - x), e = this.edge(x + w / 2);
+      ctx.fillStyle = s % 2 ? AC2[1] : AC2[0]; ctx.beginPath(); ctx.moveTo(x, AWY); ctx.lineTo(x + w, AWY); ctx.lineTo(x + w, bot + this.edge(x + w)); ctx.lineTo(x, bot + this.edge(x)); ctx.closePath(); ctx.fill();
+      if (furl < 1) { ctx.beginPath(); ctx.ellipse(x + w / 2, bot + e, w / 2, 7 * (1 - furl), 0, 0, Math.PI); ctx.fill(); } }
+    ctx.fillStyle = vgrad(AWY, bot + 4, ['rgba(0,0,0,.45)', 'rgba(0,0,0,0)', 'rgba(0,0,0,.15)']); ctx.fillRect(DX + 8, AWY, DW - 16, bot - AWY + 4);
+    if (furl > 0) { rr(DX + 6, AWY + 2, DW - 12, 6 + 8 * furl, 4); ctx.fillStyle = hgrad(DX, DX + DW, [AC2[0], AC2[1], AC2[0]]); ctx.fill(); }
+    this.awnExtra(bot, furl, f); this.addonsDraw(bot, furl, f); this.endFx(f, dt);
+    this.items.forEach(it => { if (!it.land) icon(it.pp[0], it.pp[1], 24, it.g, it.q, it.pp[2]); });
+    glints(this.gl); },
+  // round 425: the add-ons (switches in the dock; each adds one thing at one moment)
+  lantLv(f) { if (!ADD.lantern) return 1; if (!B) return 0; if (f >= ENDS[END].E0 + .1) return Math.max(0, 1 - (f - ENDS[END].E0 - .1) / .15); const u = clamp((T - B.openT - .2) / .3); return u < 1 ? u * (.55 + .45 * Math.abs(Math.sin(T * 47))) : 1; },
+  addonsDraw(bot, furl, f) { const open = B ? T - B.openT : 9;
+    if (ADD.banner && furl < 1) { const u = eBack(clamp((open - .45) / .3)), w = 128 * u, y = AWY + 9 + this.edge(CX) * .4; if (w > 2) { ctx.save(); ctx.globalAlpha = 1 - furl; rr(CX - w / 2, y, w, 17, 2); ctx.fillStyle = '#e8dcc0'; ctx.fill(); ctx.strokeStyle = '#b08a3a'; ctx.lineWidth = 1.2; ctx.stroke(); if (u > .8) text(P().item, CX, y + 9, `11px ${FRIZ}`, '#4a2a10', 'center'); ctx.restore(); } }
+    if (ADD.pennant) { const a = T - (this.flutT || -9), fl = 3 * Math.exp(-a * 4) * Math.sin(a * 30); [[DX + 19, 1], [DX + DW - 19, -1]].forEach(([x, sg]) => { ctx.fillStyle = mute(P().bar[0], .2); ctx.beginPath(); ctx.moveTo(x, AWB + 2); ctx.lineTo(x + sg * 20, AWB + 7 + fl); ctx.lineTo(x, AWB + 12); ctx.closePath(); ctx.fill(); }); }
+    if (ADD.bell) { const a = T - (this.bellT || -9), sw = .5 * Math.exp(-a * 3) * Math.sin(a * 14), bx = DX + DW - 40, by = bot + 1; ctx.strokeStyle = '#3a2818'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + 4); ctx.stroke();
+      ctx.save(); ctx.translate(bx, by + 4); ctx.rotate(sw); ctx.fillStyle = vgrad(0, 12, ['#e0b860', '#9a7430']); ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(3, 0); ctx.quadraticCurveTo(5, 8, 7, 11); ctx.lineTo(-7, 11); ctx.quadraticCurveTo(-5, 8, -3, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#5a4020'; ctx.beginPath(); ctx.arc(0, 12, 1.6, 0, 7); ctx.fill(); ctx.restore(); }
+    if (ADD.closed) { const fl = f >= .6 ? clamp((f - .6) / .25) : 0, sx = Math.cos(fl * Math.PI), x = DX + DW - 40, y = DY + 96; ctx.fillStyle = '#2a1a0c'; ctx.beginPath(); ctx.arc(x, y - 10, 1.5, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(40,26,12,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - 10); ctx.lineTo(x - 12, y - 4); ctx.moveTo(x, y - 10); ctx.lineTo(x + 12, y - 4); ctx.stroke();
+      ctx.save(); ctx.translate(x, y + 3); ctx.scale(Math.max(.06, Math.abs(sx)), 1); const closed = fl > .5; rr(-19, -8, 38, 16, 2); ctx.fillStyle = closed ? '#5a2a20' : '#e8dcc0'; ctx.fill(); ctx.strokeStyle = '#3a2818'; ctx.lineWidth = 1.2; ctx.stroke(); text(closed ? 'Closed' : 'Open', 0, .5, `10px ${FRIZ}`, closed ? '#f0e0c0' : '#3a2818', 'center'); ctx.restore(); }
+    if (ADD.lantern && f >= ENDS[END].E0 + .15 && f < ENDS[END].E0 + 1) { const u = (f - ENDS[END].E0 - .15) / .85; ctx.strokeStyle = `rgba(200,200,200,${.5 * (1 - u)})`; ctx.lineWidth = 1.3; ctx.beginPath(); for (let k = 0; k <= 10; k++) { const t = k / 10, yy = AWB + 12 - t * 26 * (.4 + u), xx = DX + 40 + Math.sin(t * 5 + u * 3) * 3 * t; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } },
+  backdrop(f) { const LV = this.lantLv(f);
+    ctx.fillStyle = vgrad(DY, DY + DH, ['#1c150e', '#120d08']); ctx.fillRect(DX, DY, DW, DH);
+    ctx.fillStyle = '#4a3420'; ctx.fillRect(DX + 12, AWY, 7, DH - 6); ctx.fillRect(DX + DW - 19, AWY, 7, DH - 6);
+    ctx.strokeStyle = '#2a1c10'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(DX + 40, AWB); ctx.lineTo(DX + 40, AWB + 14); ctx.stroke(); const lg = ctx.createRadialGradient(DX + 40, AWB + 24, 0, DX + 40, AWB + 24, 40); lg.addColorStop(0, `rgba(255,190,90,${.22 * LV})`); lg.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = lg; ctx.fillRect(DX, AWB - 20, 90, 90);
+    rr(DX + 34, AWB + 14, 12, 18, 3); ctx.fillStyle = LV > .5 ? '#ffc860' : (LV > 0 ? '#c89a50' : '#4a3a28'); ctx.fill(); ctx.strokeStyle = '#3a2818'; ctx.lineWidth = 2; ctx.stroke();
+  },
+  awnCols() { return ['#8a3a2a', '#d8c8a0']; }, awnExtra() {},
+  chalk(x, y, w, h) { rr(x, y, w, h, 3); ctx.fillStyle = '#1c2420'; ctx.fill(); ctx.strokeStyle = '#6a4a2c'; ctx.lineWidth = 2.5; ctx.stroke(); if (B) text(`${B.landed}/${B.total}`, x + w / 2, y + h / 2 + .5, '12px "Comic Sans MS", system-ui', 'rgba(240,240,230,.85)', 'center'); } };
+
+// The stall's counter (LOCKED as the structure, round 419): 13 spots a row, two tiers, the chalkboard on the counter's front
+const CT = DY + DH - 28, BACKT = CT - 40;
+const stallSpot = k => { const row = k < 13 ? 0 : 1, j = k % 13, c = (j % 2 ? -1 : 1) * Math.ceil(j / 2); return [CX + c * 32, row ? BACKT - 12 : CT - 12, row]; };
+function counterDraw(self) { if (self.counterLook) return self.counterLook(); ctx.fillStyle = vgrad(BACKT, CT, ['#6a4a2c', '#4a3220']); ctx.fillRect(CX - 218, BACKT, 436, CT - BACKT); ctx.fillStyle = 'rgba(255,235,190,.25)'; ctx.fillRect(CX - 218, BACKT, 436, 1);
+  ctx.fillStyle = vgrad(CT, DY + DH, ['#8a6a44', '#5a4028']); ctx.fillRect(DX + 22, CT, DW - 44, DY + DH - CT); ctx.fillStyle = 'rgba(255,235,190,.35)'; ctx.fillRect(DX + 22, CT, DW - 44, 1);
+  signpost(); }
+// the count on a little signpost standing on the bottom shelf at its right end (round 425)
+function signpost() { const x = DX + DW - 44, by = CT, top = CT - 40, f = B && B.finT !== null ? T - B.finT : -1, tl = END === 'tally' && f >= 0;
+  ctx.fillStyle = "#5a4028"; ctx.fillRect(x - 2, top + 14, 4, by - top - 14); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x, by, 8, 2, 0, 0, 7); ctx.fill();
+  let rot = 0, sc = 1, sx = 1; if (tl) { if (f < .4) rot = Math.sin(T * 30) * .08 * (f / .4); sc = 1 + .45 * eBack(clamp((f - .55) / .3)); if (f >= 1.25) sx = Math.cos(2 * Math.PI * eOut(clamp((f - 1.25) / .35))); if (f >= 1.6) sc = lerp(1.45, 1, clamp((f - 1.6) / .2)); }
+  ctx.save(); ctx.translate(x, top + 18); ctx.rotate(rot); ctx.scale(sc * Math.max(.06, Math.abs(sx)), sc); rr(-22, -18, 44, 18, 2); ctx.fillStyle = "#1c2420"; ctx.fill(); ctx.strokeStyle = "#6a4a2c"; ctx.lineWidth = 2.5; ctx.stroke();
+  if (B && Math.abs(sx) > .25) { const done = tl && f >= .55; text(done ? String(B.landed) : `${B.landed}/${B.total}`, done ? -5 : 0, -8.5, done ? "bold 12px \"Comic Sans MS\", system-ui" : "11px \"Comic Sans MS\", system-ui", "rgba(240,240,230,.85)", "center");
+    if (done) { ctx.strokeStyle = "rgba(240,240,230,.85)"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; const u1 = clamp((f - .85) / .15); if (u1 > 0) { ctx.beginPath(); ctx.moveTo(-15, -2.5); ctx.lineTo(-15 + 20 * u1, -3); ctx.stroke(); }
+      const u2 = clamp((f - 1.0) / .2); if (u2 > 0) { ctx.beginPath(); ctx.moveTo(9, -9); const a = Math.min(1, u2 * 2.5); ctx.lineTo(9 + 3 * a, -9 + 4 * a); if (u2 > .4) { const b2 = (u2 - .4) / .6; ctx.lineTo(12 + 6 * b2, -5 - 9 * b2); } ctx.stroke(); } } }
+  ctx.restore(); }
+function carved(s, x, y) { text(s, x, y + 1, `600 10px ${FRIZ}`, 'rgba(255,230,190,.25)', 'center'); text(s, x, y, `600 10px ${FRIZ}`, '#2a1a0c', 'center'); }
+
+// A. The stall as it is (×N on a spot that gets a second item)
+const stall = Object.assign(Object.create(STALL), { name: 'A. Market stall (×N)',
+  desc: '<b>A. Market stall</b> (the locked base and structure): the awning, the two-tier counter (13 spots a row, the front row first, from the middle out), the chalkboard count on the counter’s front. Once all 26 spots are taken, a spot that gets another item shows a plain ×N: round 420 tries more fun stacks. <b>End</b>: a ripple along the awning’s edge, the goods glint, the awning furls up.',
+  dest(i) { const k = i % 26, [x, y] = stallSpot(k); this.cnt[k] = (this.cnt[k] || 0) + 1; return { k, x, y }; },
+  display(dt, f) { counterDraw(this); this.newest().sort((a, b) => a.y - b.y).forEach(it => icon(it.pp[0], it.pp[1], 24, it.g, it.q, it.pp[2]));
+    Object.keys(this.cnt).forEach(k => { if (this.cnt[k] > 1) { const [x, y] = stallSpot(+k); tag(x + 10, y + 10, this.cnt[k]); } }); } });
+
+// the stack variants: each spot keeps its items; drawSpot draws them
+const STACKS = Object.assign(Object.create(STALL), {
+  init() { this.sp = {}; },
+  dest(i) { const k = i % 26; this.cnt[k] = (this.cnt[k] || 0) + 1; const n = this.cnt[k], [x, y, row] = stallSpot(k); return { k, x: x + (this.landDX ? this.landDX(k, n) : 0), y: this.landY ? this.landY(n, y, k) : y, n, row }; },
+  onLand(it) { const s = this.sp[it.k] || (this.sp[it.k] = { n: 0, t: -9, list: [] }); s.n = it.n; s.t = T; s.list.push(it); if (this.onStack) this.onStack(it, s); },
+  display(dt, f) { counterDraw(this); [1, 0].forEach(row => Object.keys(this.sp).forEach(k => { const s = this.sp[k], [x, y, r] = stallSpot(+k); if (r === row) { const [ox, oy] = this.endOff(f, x); ctx.save(); ctx.translate(ox, oy); this.drawSpot(+k, s, x, y, r, dt); ctx.restore(); } })); } });
+
+// the item shown as a stamp: the glyph alone, in ink
+function inkGlyph(g, x, y, s, a = 1) { ctx.save(); ctx.globalAlpha *= a; try { ctx.filter = 'grayscale(1) brightness(.35) sepia(1) saturate(3) hue-rotate(-20deg)'; } catch (e) {} ctx.font = `${s}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g, x, y); ctx.restore(); }
+const settledIt = (s, it) => !(it === s.list[s.list.length - 1] && T - it.t0 < .86);
+const STK = '<p>(A spot only gets a second item once all 26 are taken: try “▶ Stocked counter”.)</p>';
+
+// 1. Parcel (the user's idea)
+const stParcel = Object.assign(Object.create(STACKS), { name: '1. Parcel',
+  desc: '<b>1. Parcel</b> (your idea): when a spot gets its second item, brown paper folds in over the two from both sides, twine crosses it, and an ink stamp of the item thumps onto the front: the spot is now a little parcel with the count pencilled in its corner. Every further item for that spot lands on the parcel and is tucked in (the parcel puffs up a little) and the count goes up. Note: First Aid’s skill-up packs and stamps its crates; check it doesn’t feel the same.' + STK,
+  onStack(it, s) { if (s.n === 2) { s.wrapT = T; const v = stepV(it.i); snd(t => { nz(t + .05, .12, .025 * v, 900, .8); nz(t + .45, .06, .05 * v, 300, 1, 'lowpass'); tn(120, t + .45, .03 * v, .1); }); } },
+  drawSpot(k, s, x, y, r) { const last = s.list[s.list.length - 1];
+    if (s.n < 2 || !s.wrapT) { const show = settledIt(s, last) ? last : s.list[s.list.length - 2]; if (show) icon(x, y, 24, show.g, show.q); return; }
+    const w = T - s.wrapT, fold = clamp(w / .28), tw = clamp((w - .28) / .18), st = clamp((w - .48) / .14), puff = T - s.t < .3 && s.n > 2 ? 1 + .08 * Math.sin(Math.PI * (T - s.t) / .3) : 1;
+    if (fold < 1) { icon(x - 4, y + 1, 22, last.g, last.q, -.1); icon(x + 4, y - 1, 22, last.g, last.q, .1); }
+    ctx.save(); ctx.translate(x, y + 12); ctx.scale(puff, puff); ctx.translate(0, -12);
+    const pw = 30, ph = 24; ctx.fillStyle = '#b08a5a';
+    if (fold < 1) { ctx.fillRect(-pw / 2, -ph / 2, pw / 2 * eOut(fold), ph); ctx.fillRect(pw / 2 - pw / 2 * eOut(fold), -ph / 2, pw / 2 * eOut(fold), ph); }
+    else { rr(-pw / 2, -ph / 2, pw, ph, 2); ctx.fill(); ctx.strokeStyle = 'rgba(70,45,20,.55)'; ctx.lineWidth = 1; ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -ph / 2); ctx.lineTo(0, ph / 2); ctx.strokeStyle = 'rgba(70,45,20,.3)'; ctx.stroke(); }
+    if (tw > 0) { ctx.strokeStyle = '#e0cfa0'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-pw / 2 * tw, 3); ctx.lineTo(pw / 2 * tw, 3); ctx.moveTo(6, -ph / 2 * tw); ctx.lineTo(6, ph / 2 * tw); ctx.stroke(); }
+    if (st > 0) { const sc = lerp(1.6, 1, eOut(st)); ctx.save(); ctx.translate(-5, -2); ctx.scale(sc, sc); inkGlyph(last.g, 0, 0, 13, .85 * st); ctx.restore(); }
+    if (fold >= 1) text(String(s.n), pw / 2 - 5, -ph / 2 + 6, `italic 9px ${FRIZ}`, '#3a2408', 'center');
+    ctx.restore(); } });
+
+// 2. Glass jar
+const stJar = Object.assign(Object.create(STACKS), { name: '2. Glass jar',
+  desc: '<b>2. Glass jar</b>: when a spot gets its second item, a little glass jar with a cork grows up around it and the goods shrink into minis inside. Every further item for that spot pops the cork for a moment, drops in with a plink and adds to the minis, so the jar fills up from the bottom (eight minis fill it; after that a paper label on the jar shows the count).' + STK,
+  onStack(it, s) { if (s.n === 2) s.jarT = T; else { const v = stepV(it.i) * .6; snd(t => { tn(523, t, .012 * v, .06); nz(t, .03, .015 * v, 1000, 3); }); } },
+  drawSpot(k, s, x, y, r) { const last = s.list[s.list.length - 1];
+    if (s.n < 2 || !s.jarT) { const show = settledIt(s, last) ? last : s.list[s.list.length - 2]; if (show) icon(x, y, 24, show.g, show.q); return; }
+    const gr = eOut(clamp((T - s.jarT) / .3)), jw = 26, jh = 30, by = y + 12, pop = T - s.t < .3 && s.n > 2 ? Math.sin(Math.PI * (T - s.t) / .3) : 0;
+    if (gr < 1) icon(x, y + 4 * gr, 24 * (1 - .5 * gr), last.g, last.q);
+    const minis = Math.min(8, settledIt(s, last) ? s.n : s.n - 1); for (let m = 0; m < minis && gr >= 1; m++) { const col = m % 2, row = Math.floor(m / 2); icon(x - 5 + col * 10, by - 6 - row * 6.5, 10, last.g, last.q, (rnd(m + k) - .5) * .5); }
+    ctx.save(); ctx.translate(x, by); ctx.scale(1, gr); rr(-jw / 2, -jh, jw, jh, 5); ctx.fillStyle = 'rgba(200,230,240,.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(220,240,250,.7)'; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(-jw / 2 + 3, -jh + 5, 2, jh - 10); ctx.restore();
+    if (gr >= 1) { rr(x - 8, by - jh - 4 - 4 * pop, 16, 6, 2); ctx.fillStyle = '#a07a50'; ctx.fill(); if (s.n > 8) { rr(x - 9, by - 18, 18, 10, 1); ctx.fillStyle = '#e8dcc0'; ctx.fill(); text(String(s.n), x, by - 12.5, `600 8px ${FRIZ}`, '#3a2408', 'center'); } } } });
+
+// 3. Showcase
+const stShow = Object.assign(Object.create(STACKS), { name: '3. Showcase',
+  desc: '<b>3. Showcase</b>: the more of an item a spot gets, the grander its display. The second makes a cloth napkin unfurl under it; at three it’s lifted onto a little velvet cushion with a brass plaque for the count; at four a glass dome lowers over it with a soft clink and a glint. Each further item makes it hop and the plaque count on.' + STK,
+  onStack(it, s) { s.lvT = T; if (s.n === 4) { const v = stepV(it.i); snd(t => { tn(880, t + .3, .012 * v, .15); tn(1320, t + .32, .006 * v, .12); }); } },
+  drawSpot(k, s, x, y, r) { const last = s.list[s.list.length - 1], show = settledIt(s, last) ? last : s.list[s.list.length - 2] || last, n = settledIt(s, last) ? s.n : s.n - 1, a = T - s.t, hop = a < .25 && n >= 2 ? 4 * Math.sin(Math.PI * a / .25) : 0;
+    const base = y + 12, cush = n >= 3 ? 7 * eBack(clamp((T - s.lvT) / .25) || 1) : 0;
+    if (n >= 2) { const u = n === 2 ? eOut(clamp((T - s.lvT) / .25)) : 1; ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.moveTo(x - 15 * u, base); ctx.lineTo(x + 15 * u, base); ctx.lineTo(x + 11 * u, base - 3); ctx.lineTo(x - 11 * u, base - 3); ctx.closePath(); ctx.fill(); }
+    if (n >= 3) { ctx.fillStyle = '#6a1a28'; rr(x - 14, base - 3 - cush, 28, cush + 1, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,200,200,.2)'; ctx.fillRect(x - 12, base - 3 - cush, 24, 1);
+      rr(x - 8, base - 3 - cush / 2 - 3, 16, 7, 1); ctx.fillStyle = '#c8a050'; ctx.fill(); text(String(n), x, base - 3 - cush / 2 + .5, `600 7px ${FRIZ}`, '#3a2408', 'center'); }
+    icon(x, y - 3 * (n >= 2) - cush - hop, n >= 4 ? 22 : 24, show.g, show.q);
+    if (n >= 4) { const d = s.domeT || (s.domeT = T), u = eOut(clamp((T - d - .1) / .3)), dy = (1 - u) * -30; ctx.save(); ctx.globalAlpha = u; ctx.translate(x, base - 3 - cush + dy); ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-14, -18); ctx.quadraticCurveTo(-14, -30, 0, -30); ctx.quadraticCurveTo(14, -30, 14, -18); ctx.lineTo(14, 0); ctx.fillStyle = 'rgba(200,230,240,.1)'; ctx.fill(); ctx.strokeStyle = 'rgba(220,240,250,.65)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.arc(0, -31, 2, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-11, -22, 2, 14); ctx.restore();
+      if (u >= 1 && !s.domeGl) { s.domeGl = true; this.gl.push({ x: x + 8, y: base - 30 - cush, s: 9, t0: T }); } } } });
+
+// 4. Pedestal blocks
+const stBlock = Object.assign(Object.create(STACKS), { name: '4. Pedestal blocks',
+  desc: '<b>4. Pedestal blocks</b>: each further item for a spot shoves a little wooden block in under it from the side and the item hops up onto it, so busy spots stand taller (three blocks at most; after that the top block has the count carved in its front and the item just hops). Sound: a soft wooden knock as the block slides in.' + STK,
+  onStack(it, s) { s.blockT = T; const v = stepV(it.i) * .7; snd(t => { nz(t + .05, .04, .03 * v, 520, 1.6); }); },
+  landY(n, y) { return y - Math.min(3, n - 1) * 7; },
+  drawSpot(k, s, x, y, r) { const last = s.list[s.list.length - 1], show = settledIt(s, last) ? last : s.list[s.list.length - 2] || last, n = settledIt(s, last) ? s.n : s.n - 1, nb = Math.min(3, n - 1), a = T - (s.blockT || -9), base = y + 12, BH = 7;
+    for (let b = 0; b < nb; b++) { const isNew = b === nb - 1 && n - 1 <= 3 && a < .25, sl = isNew ? (1 - eOut(a / .25)) * 24 : 0; rr(x - 14 + sl, base - (b + 1) * BH, 28, BH, 1.5); ctx.fillStyle = b % 2 ? '#8a6440' : '#a07a50'; ctx.fill(); ctx.strokeStyle = 'rgba(40,24,10,.6)'; ctx.lineWidth = 1; ctx.stroke(); }
+    if (n > 4) carved(String(n), x, base - nb * BH + 3.5);
+    const hop = a < .3 && n >= 2 ? 6 * Math.sin(Math.PI * a / .3) : 0, lift = nb * BH - (a < .25 && n - 1 <= 3 && n >= 2 ? BH * (1 - eOut(a / .25)) : 0);
+    icon(x, y - lift - hop, 24, show.g, show.q); } });
+
+// ---------- round 422: the look (the stall + counter + jars, unchanged motion) ----------
+function mute(hex, k, to = [42, 30, 20]) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * (1 - k) + to[i] * k)); return `rgb(${c.join(',')})`; }
+const LOOKNOTE = '<p>Everything moves as before (the awning bounce, the two-tier counter, the jars for full spots); only the look changes. Switch Profession to see how each sits with other windows.</p>';
+const lookA = Object.assign(Object.create(stJar), { name: 'A. Today’s look', desc: '<b>A. Today’s look</b>: red and cream stripes, plain wood, one lantern on the left post, a chalkboard count.' + LOOKNOTE });
+
+// B. Window-matched
+const lookWin = Object.assign(Object.create(stJar), { name: 'B. Window-matched',
+  desc: '<b>B. Window-matched</b>: made from the profession window’s own parts: its dark wood and thin gold trim on the posts, the awning’s edge and the counter, the count on a gold header plate like the recipe list’s section headers, and the awning striped in the profession’s own colour (fire orange for Blacksmithing, purple for Alchemy...). No lantern.' + LOOKNOTE,
+  backdrop() { ctx.fillStyle = vgrad(DY, DY + DH, ['#16120e', '#0f0c09']); ctx.fillRect(DX, DY, DW, DH);
+    [DX + 12, DX + DW - 19].forEach(x => { ctx.fillStyle = '#2a1e14'; ctx.fillRect(x, AWY, 7, DH - 6); ctx.fillStyle = '#b08a3a'; ctx.fillRect(x - 1, DY + DH - 10, 9, 3); ctx.fillStyle = 'rgba(200,170,110,.35)'; ctx.fillRect(x + 6, AWY, 1, DH - 6); }); },
+  awnCols() { const b = P().bar; return [mute(b[0], .25), '#33251a']; },
+  awnExtra(bot, furl) { ctx.fillStyle = '#b08a3a'; ctx.fillRect(DX + 8, AWY, DW - 16, 1.5); if (furl < 1) { ctx.globalAlpha = 1 - furl; ctx.fillRect(DX + 8, bot - 1, DW - 16, 1.5); ctx.globalAlpha = 1; } },
+  counterLook() { ctx.fillStyle = vgrad(BACKT, CT, ['#2e2216', '#1e150d']); ctx.fillRect(CX - 218, BACKT, 436, CT - BACKT); ctx.fillStyle = 'rgba(200,160,80,.7)'; ctx.fillRect(CX - 218, BACKT, 436, 1);
+    ctx.fillStyle = vgrad(CT, DY + DH, ['#3a2a1c', '#22180e']); ctx.fillRect(DX + 22, CT, DW - 44, DY + DH - CT); ctx.fillStyle = '#b08a3a'; ctx.fillRect(DX + 22, CT, DW - 44, 1.5); ctx.fillStyle = 'rgba(200,170,110,.25)'; ctx.fillRect(DX + 22, DY + DH - 6, DW - 44, 1);
+    const x = CX + 222, y = BACKT - 26, w = 50, h = 20; rr(x, y, w, h, 3); ctx.fillStyle = vgrad(y, y + h, ['#3e2d18', '#24190c']); ctx.fill(); ctx.strokeStyle = '#6a5030'; ctx.lineWidth = 1; ctx.stroke(); if (B) shadowText(`${B.landed}/${B.total}`, x + w / 2, y + h / 2 + .5, `12px ${FRIZ}`, '#ffd100', 'center'); } });
+
+// C. Night bazaar
+const NL = 6, nlx = j => CX + [-5.5, -3.5, -1.5, 1.5, 3.5, 5.5][j] * 32, NCOL = ['#e0a040', '#c85a3a', '#e0a040', '#7aa870'];
+const lookNight = Object.assign(Object.create(stJar), { name: 'C. Night bazaar',
+  desc: '<b>C. Night bazaar</b>: a deep indigo awning at night with a string of paper lanterns hanging from its edge (from the rug round you liked); each lantern throws a warm pool of light onto the counter, so the goods and jars sit in pockets of lamplight. A chalkboard count. At the end the lanterns sway with the awning’s ripple.' + LOOKNOTE,
+  backdrop() { ctx.fillStyle = vgrad(DY, DY + DH, ['#0e0c18', '#0a0810']); ctx.fillRect(DX, DY, DW, DH); ctx.fillStyle = '#2a2030'; ctx.fillRect(DX + 12, AWY, 7, DH - 6); ctx.fillRect(DX + DW - 19, AWY, 7, DH - 6); },
+  awnCols() { return ['#262650', '#3a3a70']; },
+  awnExtra(bot, furl) { if (furl >= 1) return; ctx.globalAlpha = 1 - furl;
+    for (let j = 0; j < NL; j++) { const x = nlx(j), e = this.edge(x), sw = e * .04, y = bot + 6 + e; ctx.strokeStyle = '#1a1420'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, bot + e - 2); ctx.lineTo(x + sw * 20, y + 4); ctx.stroke();
+      ctx.save(); ctx.translate(x + sw * 20, y + 12); ctx.rotate(sw); rr(-6, -8, 12, 16, 5); ctx.fillStyle = NCOL[j % 4]; ctx.fill(); ctx.fillStyle = 'rgba(255,240,200,.45)'; rr(-3, -5, 6, 10, 3); ctx.fill(); ctx.fillStyle = '#1a1420'; ctx.fillRect(-4, -9, 8, 2); ctx.fillRect(-4, 7, 8, 2); ctx.restore(); }
+    ctx.globalAlpha = 1; },
+  counterLook() { ctx.fillStyle = vgrad(BACKT, CT, ['#3a2a22', '#261a14']); ctx.fillRect(CX - 218, BACKT, 436, CT - BACKT); ctx.fillStyle = 'rgba(255,235,190,.15)'; ctx.fillRect(CX - 218, BACKT, 436, 1);
+    ctx.fillStyle = vgrad(CT, DY + DH, ['#4a3626', '#2a1c12']); ctx.fillRect(DX + 22, CT, DW - 44, DY + DH - CT); ctx.fillStyle = 'rgba(255,235,190,.2)'; ctx.fillRect(DX + 22, CT, DW - 44, 1);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < NL; j++) { const x = nlx(j), g = ctx.createRadialGradient(x, BACKT + 10, 0, x, BACKT + 10, 62); g.addColorStop(0, 'rgba(255,170,70,.16)'); g.addColorStop(1, 'rgba(255,170,70,0)'); ctx.fillStyle = g; ctx.fillRect(x - 62, AWB, 124, DY + DH - AWB); } ctx.restore();
+    this.chalk(CX + 224, BACKT - 30, 46, 26); } });
+
+// D. Desert bazaar
+const lookDesert = Object.assign(Object.create(stJar), { name: 'D. Desert bazaar',
+  desc: '<b>D. Desert bazaar</b>: sand-coloured canvas with a terracotta band of little diamonds along its edge, your liked rug draped over the counter’s front (its fringe hanging below), a brass oil lamp on the left post and a pair of clay pots at the counter’s ends. A chalkboard count.' + LOOKNOTE,
+  backdrop() { ctx.fillStyle = vgrad(DY, DY + DH, ['#2a1c10', '#1a1008']); ctx.fillRect(DX, DY, DW, DH); ctx.fillStyle = '#6a4a2c'; ctx.fillRect(DX + 12, AWY, 7, DH - 6); ctx.fillRect(DX + DW - 19, AWY, 7, DH - 6);
+    const lg = ctx.createRadialGradient(DX + 40, AWB + 26, 0, DX + 40, AWB + 26, 44); lg.addColorStop(0, 'rgba(255,190,90,.2)'); lg.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = lg; ctx.fillRect(DX, AWB - 20, 90, 90);
+    ctx.strokeStyle = '#3a2818'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(DX + 40, AWB); ctx.lineTo(DX + 40, AWB + 12); ctx.stroke();
+    ctx.fillStyle = '#a8843e'; ctx.beginPath(); ctx.ellipse(DX + 40, AWB + 22, 9, 6, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(DX + 47, AWB + 21); ctx.quadraticCurveTo(DX + 56, AWB + 19, DX + 57, AWB + 15); ctx.lineTo(DX + 54, AWB + 21); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffd080'; ctx.beginPath(); ctx.ellipse(DX + 57, AWB + 12, 2, 3.5, 0, 0, 7); ctx.fill(); },
+  awnCols() { return ['#c0a070', '#dcc494']; },
+  awnExtra(bot, furl) { if (furl >= 1) return; ctx.globalAlpha = 1 - furl; ctx.fillStyle = '#9a4a28'; ctx.fillRect(DX + 8, bot - 9, DW - 16, 7); ctx.fillStyle = '#2a4a6a'; for (let x = DX + 16; x < DX + DW - 12; x += 16) { const y = bot - 5.5 + this.edge(x) * .5; ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x + 3, y); ctx.lineTo(x, y + 3); ctx.lineTo(x - 3, y); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; },
+  counterLook() { ctx.fillStyle = vgrad(BACKT, CT, ['#7a5a34', '#5a4024']); ctx.fillRect(CX - 218, BACKT, 436, CT - BACKT); ctx.fillStyle = 'rgba(255,235,190,.3)'; ctx.fillRect(CX - 218, BACKT, 436, 1);
+    const y0 = CT, y1 = DY + DH - 6; ctx.fillStyle = '#7a2a24'; ctx.fillRect(DX + 22, y0, DW - 44, y1 - y0); ctx.fillStyle = '#24324a'; ctx.fillRect(DX + 26, y0 + 4, DW - 52, y1 - y0 - 8); ctx.fillStyle = '#8a3028'; ctx.fillRect(DX + 30, y0 + 7, DW - 60, y1 - y0 - 14);
+    ctx.fillStyle = '#b08a3a'; for (let x = DX + 60; x < DX + DW - 50; x += 60) { const cy = (y0 + y1) / 2; ctx.beginPath(); ctx.moveTo(x, cy - 5); ctx.lineTo(x + 8, cy); ctx.lineTo(x, cy + 5); ctx.lineTo(x - 8, cy); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,235,190,.3)'; ctx.fillRect(DX + 22, y0, DW - 44, 1); ctx.strokeStyle = '#c8b890'; ctx.lineWidth = 1; for (let x = DX + 24; x < DX + DW - 22; x += 5) { ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y1 + 5); ctx.stroke(); }
+    [DX + 34, DX + DW - 34].forEach(x => { const by = DY + DH - 2; ctx.fillStyle = '#a0583a'; ctx.beginPath(); ctx.ellipse(x, by - 14, 11, 13, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#8a4a30'; ctx.fillRect(x - 6, by - 31, 12, 5); ctx.fillStyle = 'rgba(255,220,180,.25)'; ctx.beginPath(); ctx.ellipse(x - 4, by - 18, 3, 6, -.3, 0, 7); ctx.fill(); });
+    this.chalk(CX + 224, BACKT - 30, 46, 26); } });
+
+// round 423: between A and B
+// E. A's market + B's frame: red and cream awning, the lantern, warm wood; the window's gold trim and gold count plate
+const lookE = Object.assign(Object.create(stJar), { name: 'E. A’s market, B’s frame',
+  desc: '<b>E. A’s market, B’s frame</b>: A’s red and cream awning, its lantern and warm wood, finished with B’s window details: a thin gold trim along the awning’s top and edge, gold-capped posts and the counter’s edge, and the count on a gold header plate like the recipe list’s headers.' + LOOKNOTE,
+  backdrop(f) { STALL.backdrop.call(this, f); [DX + 12, DX + DW - 19].forEach(x => { ctx.fillStyle = '#b08a3a'; ctx.fillRect(x - 1, DY + DH - 10, 9, 3); ctx.fillStyle = 'rgba(200,170,110,.3)'; ctx.fillRect(x + 6, AWY, 1, DH - 6); }); },
+  awnExtra: lookWin.awnExtra,
+  counterLook() { ctx.fillStyle = vgrad(BACKT, CT, ['#6a4a2c', '#4a3220']); ctx.fillRect(CX - 218, BACKT, 436, CT - BACKT); ctx.fillStyle = 'rgba(200,160,80,.7)'; ctx.fillRect(CX - 218, BACKT, 436, 1);
+    ctx.fillStyle = vgrad(CT, DY + DH, ['#8a6a44', '#5a4028']); ctx.fillRect(DX + 22, CT, DW - 44, DY + DH - CT); ctx.fillStyle = '#b08a3a'; ctx.fillRect(DX + 22, CT, DW - 44, 1.5);
+    const x = CX + 222, y = BACKT - 26, w = 50, h = 20; rr(x, y, w, h, 3); ctx.fillStyle = vgrad(y, y + h, ['#3e2d18', '#24190c']); ctx.fill(); ctx.strokeStyle = '#6a5030'; ctx.lineWidth = 1; ctx.stroke(); if (B) shadowText(`${B.landed}/${B.total}`, x + w / 2, y + h / 2 + .5, `12px ${FRIZ}`, '#ffd100', 'center'); } });
+
+// F. B's profession colour on A's cream: the awning striped profession colour and cream, A's lantern, wood and chalkboard, a gold edge
+const lookF = Object.assign(Object.create(stJar), { name: 'F. Profession colour + cream',
+  desc: '<b>F. Profession colour + cream</b>: A’s stall (warm wood, the lantern, the chalkboard count), but the awning is striped in the profession’s colour and cream, so it changes with the window you’re in, with a thin gold line along its edge. Halfway between: A’s market feel, B’s tie to the profession.' + LOOKNOTE,
+  awnCols() { const b = P().bar; return [mute(b[0], .3), '#d8c8a0']; },
+  awnExtra(bot, furl) { if (furl < 1) { ctx.globalAlpha = 1 - furl; ctx.fillStyle = '#b08a3a'; ctx.fillRect(DX + 8, bot - 1, DW - 16, 1.2); ctx.globalAlpha = 1; } } });
+
+// round 424: refining F (each option changes one thing from F)
+const CREAM = [216, 200, 160];
+// F1. Brighter stripes
+const lookF1 = Object.assign(Object.create(lookF), { name: 'F1. Brighter',
+  desc: '<b>F1. Brighter</b>: F with the profession’s colour at near full strength on the stripes (F mutes it toward brown), so the awning really shows which window you’re in. Everything else as F.' + LOOKNOTE,
+  awnCols() { const b = P().bar; return [mute(b[1], .2), '#d8c8a0']; } });
+// F2. Two-tone profession
+const lookF2 = Object.assign(Object.create(lookF), { name: 'F2. Two-tone',
+  desc: '<b>F2. Two-tone</b>: no cream: the awning is striped in a deep and a light shade of the profession’s colour, so it’s fully that profession while staying soft. Everything else as F.' + LOOKNOTE,
+  awnCols() { const b = P().bar; return [mute(b[0], .3), mute(b[1], .55, CREAM)]; } });
+// F3. Profession accents
+const lookF3 = Object.assign(Object.create(lookF), { name: 'F3. Accents',
+  desc: '<b>F3. Accents</b>: F, plus the profession’s colour carried down onto the stall: a cloth runner along the counter’s front (with a cream edge) and the lantern glowing in a tint of it. The posts and wood stay warm and plain.' + LOOKNOTE,
+  backdrop(f) { STALL.backdrop.call(this, f); const c = mute(P().bar[1], .35, CREAM); rr(DX + 34, AWB + 14, 12, 18, 3); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = '#3a2818'; ctx.lineWidth = 2; ctx.stroke(); },
+  counterLook() { ctx.fillStyle = vgrad(BACKT, CT, ['#6a4a2c', '#4a3220']); ctx.fillRect(CX - 218, BACKT, 436, CT - BACKT); ctx.fillStyle = 'rgba(255,235,190,.25)'; ctx.fillRect(CX - 218, BACKT, 436, 1);
+    ctx.fillStyle = vgrad(CT, DY + DH, ['#8a6a44', '#5a4028']); ctx.fillRect(DX + 22, CT, DW - 44, DY + DH - CT); ctx.fillStyle = 'rgba(255,235,190,.35)'; ctx.fillRect(DX + 22, CT, DW - 44, 1);
+    const b = P().bar; ctx.fillStyle = mute(b[0], .3); ctx.fillRect(DX + 40, CT + 2, DW - 80, 16); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(DX + 40, CT + 2, DW - 80, 1.5); ctx.fillRect(DX + 40, CT + 16.5, DW - 80, 1.5);
+    this.chalk(CX + 224, BACKT - 30, 46, 26); } });
+// F4. Gold count plate
+const lookF4 = Object.assign(Object.create(lookF), { name: 'F4. Gold plate',
+  desc: '<b>F4. Gold plate</b>: F, but the count sits on the gold header plate (like the recipe list’s section headers) instead of the chalkboard, and the posts get small gold caps, tying it to the window’s frame. Everything else as F.' + LOOKNOTE,
+  backdrop(f) { STALL.backdrop.call(this, f); [DX + 12, DX + DW - 19].forEach(x => { ctx.fillStyle = '#b08a3a'; ctx.fillRect(x - 1, DY + DH - 10, 9, 3); }); },
+  counterLook: lookE.counterLook });
+
+// ---------- round 426: the end. Each story runs until E0, then the locked close (the lantern snuffed, the awning furls) ----------
+let END = 'combo'; // round 426: the combined ending (A + 1 + 2) LOCKED
+const ENDS = {
+  A: { E0: .8, snd() {} },
+  wave: { E0: 1.6, snd() { snd(t => { nz(t, .5, .01, 500, 1); for (let k = 0; k < 6; k++) nz(t + .7 + k * .1, .035, .025, 620 - (k % 2) * 60, 1.8); mar(392, t + 1.35, .05); mar(494, t + 1.43, .045); }); } },
+  snap: { E0: 1.4, snd() { snd(t => { nz(t, .6, .012, 200, .7, 'lowpass'); nz(t + .75, .1, .06, 260, .8, 'lowpass'); tn(110, t + .75, .05, .15); mar(392, t + .95, .045); mar(494, t + 1.05, .04); }); } },
+  combo: { E0: 1.6, snd() { snd(t => { nz(t, .6, .012, 200, .7, 'lowpass'); nz(t + .75, .1, .06, 260, .8, 'lowpass'); tn(110, t + .75, .05, .15); for (let k = 0; k < 5; k++) nz(t + .85 + k * .11, .035, .02, 620 - (k % 2) * 60, 1.8); mar(392, t + 1.4, .045); mar(494, t + 1.48, .04); }); } },
+  tally: { E0: 1.8, snd() { snd(t => { nz(t + .1, .04, .015, 600, 1.6); nz(t + .3, .04, .015, 600, 1.6); nz(t + .9, .05, .02, 800, 2); nz(t + 1.05, .03, .02, 800, 2); nz(t + 1.15, .03, .02, 800, 2); nz(t + 1.3, .04, .02, 520, 1.6); mar(392, t + 1.35, .05); mar(523, t + 1.47, .045); }); } },
+};
+Object.assign(STALL, {
+  finale() { if (END === 'A') { this.sFin(); for (let k = 0; k < 12; k++) this.dents.push({ x: DX + 30 + k * 46, t0: T + k * .04, a: 5 }); } else ENDS[END].snd(); if (END === 'combo') for (let k = 0; k < 12; k++) this.dents.push({ x: DX + 30 + k * 46, t0: T + .76 + k * .045, a: 4 }); this.fall = []; this.fell = false; },
+  endFD() { return ENDS[END].E0 + 1.1; },
+  endOff(f, x) { if (f < 0) return [0, 0];
+    if (END === 'wave') { if (f < .5) return [Math.sin(T * 45 + x) * 1.2 * (f / .5), 0]; const a = f - .65 - (x - DX) / 700; return [0, a > 0 && a < .28 ? -10 * Math.sin(Math.PI * a / .28) : 0]; }
+    if (END === 'snap') return [0, f >= .8 && f < 1.1 ? -9 * Math.sin(Math.PI * (f - .8) / .3) : 0];
+    if (END === 'combo') { if (f < .6) return [Math.sin(T * 45 + x) * 1.2 * (f / .6), 0]; const a = f - .78 - (x - DX) / 700; return [0, a > 0 && a < .28 ? -10 * Math.sin(Math.PI * a / .28) : 0]; }
+    if (END === 'tally') return [0, f >= 1.3 && f < 1.55 ? -7 * Math.sin(Math.PI * (f - 1.3) / .25) : 0];
+    return [0, 0]; },
+  endBelly(f) { if ((END !== 'snap' && END !== 'combo') || f < 0) return 0; if (f < .6) return 7 * sstep(f / .6) + Math.sin(T * 40) * 1.4 * (f / .6); if (f < .75) return 7; const k = f - .75; return k < .05 ? lerp(7, -5, k / .05) : -5 * Math.exp(-(k - .05) * 10) * Math.cos((k - .05) * 30); },
+  endFx(f, dt) { if ((END !== 'snap' && END !== 'combo') || f < 0) return; if (f >= .75 && !this.fell) { this.fell = true; for (let k = 0; k < 20; k++) this.fall.push({ x: R(DX + 40, DX + DW - 40), y: AWB + R(0, 6), vy: R(25, 70), s: R(5, 9), t0: T + R(0, .15) }); for (let k = 0; k < 14; k++) this.fall.push({ x: DX + 20 + k * 40, y: AWB, vy: -R(5, 20), dust: 1, t0: T }); }
+    (this.fall || []).forEach(p => { const a = T - p.t0; if (a < 0 || a > .9) return; const y = p.y + p.vy * a + (p.dust ? 0 : 60 * a * a); if (p.dust) { ctx.fillStyle = `rgba(220,210,190,${.35 * (1 - a / .9)})`; ctx.beginPath(); ctx.arc(p.x, y, 2 + 5 * a, 0, 7); ctx.fill(); } else star(p.x, y, p.s * (1 - a / .9), 1 - a / .9); }); },
+});
+// A. H3 Tumble (today, 1.3): a plain tray; items fall in from under the window
+const tumble = { name: 'A. H3 Tumble (today)', FD: 1.6,
+  desc: '<b>A. H3 Tumble</b> (today, 1.3): a plain tray slides out; each item made falls in, lands on the heap with a bounce and rolls a step down the slope. Once it is as tall as the tray, the heap sinks a row with each new item. The end: a shake and a sparkle, then the tray slides back (the items go on to the Crafted row).',
+  reset() { this.hp = makeHeap(CX, 9, DY + DH - 8); this.gl = []; },
+  make(i) { const it = hAdd(this.hp, P().ig, P().q); hLand(this.hp, it, it.x - it.roll, DY + 20); },
+  sLand() {}, sFin() { snd(t => { mar(392, t, .07); mar(494, t + .09, .06); mar(587, t + .18, .06); }); },
+  finale() { for (let i = 0; i < 10; i++) this.gl.push({ x: CX + R(-90, 90), y: R(DY + 30, DY + DH - 20), s: R(10, 16), t0: T + .15 + i * .04 }); this.sFin(); },
+  draw(dt) { ctx.fillStyle = vgrad(DY, DY + DH, ['#1a130b', '#0e0a06']); ctx.fillRect(DX, DY, DW, DH);
+    let shake = 0; if (B && B.finT !== null) { const f = T - B.finT; if (f < .32) shake = 3 * Math.sin(f * 60) * (1 - f / .32); }
+    hDraw(this.hp, dt, shake); glints(this.gl);
+    if (B) { text(P().name.toUpperCase() + ' · CREATE ALL', DX + 12, DY + 13, '700 10px system-ui', 'rgba(217,199,154,.8)', 'left', 1, '1.5px'); text(`${B.landed} / ${B.total}`, DX + DW - 12, DY + 14, `15px ${FRIZ}`, '#ffd36a', 'right'); } } };
+
+const OPTS = { stall, stParcel, stJar, stShow, stBlock, lookA, lookWin, lookNight, lookDesert, lookE, lookF, lookF1, lookF2, lookF3, lookF4, tumble };
+// ---------- round 427: sound sets (every pile sound goes through SNDS[SNDSET]) ----------
+let SNDSET = 'D'; // round 427: D. Wooden market LOCKED
+const wood = (t, f, v, d = .07) => { tn(f, t, v, d, 'triangle'); nz(t, .025, v * .7, f * 2.2, 3); };
+const glassLow = (t, f, v) => { tn(f, t, v, .14); tn(f * 1.5, t, v * .45, .09); };
+const cork = (t, v) => { tn(160, t, v, .06); nz(t, .04, v * .8, 300, .8, 'lowpass'); };
+const rollerTicks = (t, n, v, gap = .06) => { for (let k = 0; k < n; k++) nz(t + k * gap, .02, v, 700, 2); };
+const NOTES_C = [392, 330, 440, 330];
+const SNDS = {
+  A: { name: 'A. Today’s placeholders',
+    open() {}, awn(i) { const v = stepV(i); snd(t => { nz(t, .08, .05 * v, 300, .8, 'lowpass'); tn(147, t, .02 * v, .1); }); },
+    counter(i) { const v = stepV(i) * .7; snd(t => nz(t, .04, .03 * v, 480, 1.5)); }, jarForm(i) { this.counter(i); },
+    jar(i) { const v = stepV(i) * .6; snd(t => { tn(523, t, .012 * v, .06); nz(t, .03, .015 * v, 1000, 3); }); },
+    end() { snd(t => { nz(t, .6, .012, 200, .7, 'lowpass'); nz(t + .75, .1, .06, 260, .8, 'lowpass'); tn(110, t + .75, .05, .15); for (let k = 0; k < 5; k++) nz(t + .85 + k * .11, .035, .02, 620 - (k % 2) * 60, 1.8); mar(392, t + 1.4, .045); mar(494, t + 1.48, .04); }); } },
+  B: { name: 'B. Quiet foley',
+    open() { snd(t => { rollerTicks(t + .15, 6, .012); nz(t + .55, .015, .01, 1100, 3); }); },
+    awn(i) { const v = stepV(i); snd(t => nz(t, .06, .035 * v, 220, .7, 'lowpass')); },
+    counter(i) { const v = stepV(i); snd(t => { nz(t, .035, .028 * v, 520, 1.6); tn(180, t, .012 * v, .04); }); },
+    jarForm(i) { const v = stepV(i); snd(t => { nz(t, .035, .024 * v, 520, 1.6); glassLow(t + .3, 392, .012 * v); }); },
+    jar(i) { const v = stepV(i); snd(t => { glassLow(t, 330 + (i % 3) * 22, .012 * v); nz(t, .02, .008 * v, 900, 4); }); },
+    end() { snd(t => { nz(t, .6, .01, 180, .7, 'lowpass'); nz(t + .75, .05, .05, 900, .7); nz(t + .75, .1, .045, 250, .8, 'lowpass'); for (let k = 0; k < 6; k++) nz(t + .82 + k * .09, .03, .015, 600 - (k % 2) * 50, 1.8); rollerTicks(t + 1.6, 5, .01, .07); }); } },
+  C: { name: 'C. Foley + one note',
+    open() { SNDS.B.open(); }, awn(i) { SNDS.B.awn(i); },
+    counter(i) { SNDS.B.counter(i); const v = stepV(i); snd(t => mar(NOTES_C[i % 4], t + .01, .022 * v)); },
+    jarForm(i) { SNDS.B.jarForm(i); const v = stepV(i); snd(t => mar(NOTES_C[i % 4], t + .01, .02 * v)); },
+    jar(i) { SNDS.B.jar(i); const v = stepV(i); snd(t => mar(NOTES_C[i % 4], t + .01, .018 * v)); },
+    end() { SNDS.B.end(); snd(t => { mar(392, t + 1.35, .045); mar(494, t + 1.45, .04); mar(587, t + 1.55, .04); }); } },
+  D: { name: 'D. Wooden market',
+    open() { snd(t => { rollerTicks(t + .15, 5, .015, .07); wood(t + .55, 330, .012); }); },
+    awn(i) { const v = stepV(i); snd(t => wood(t, 147, .018 * v, .09)); },
+    counter(i) { const v = stepV(i); snd(t => wood(t, note(i) * .75, .022 * v)); },
+    jarForm(i) { const v = stepV(i); snd(t => { wood(t, note(i) * .75, .02 * v); cork(t + .3, .02 * v); }); },
+    jar(i) { const v = stepV(i); snd(t => cork(t, .018 * v)); },
+    end() { snd(t => { wood(t + .75, 196, .05, .12); nz(t + .75, .04, .04, 800, 2); [294, 262, 330, 294, 247, 294].forEach((f, k) => wood(t + .82 + k * .09, f, .02)); tn(196, t + 1.4, .03, .9); tn(392, t + 1.4, .01, .5); rollerTicks(t + 1.6, 4, .012, .07); }); } },
+};
+STALL.sAwning = function (i) { SNDS[SNDSET].awn(i); };
+ENDS.combo.snd = () => SNDS[SNDSET].end();
+lookF.sLand = function () {};
+lookF.onStack = function (it, s) { if (s.n === 2) s.jarT = T; };
+lookF.onLand = function (it) { STACKS.onLand.call(this, it); const S = SNDS[SNDSET]; if (it.n === 1) S.counter(it.i); else if (it.n === 2) S.jarForm(it.i); else S.jar(it.i); };
+lookF.sOpen = () => SNDS[SNDSET].open();
+const O = () => OPTS[OPT];
+
+// ---------- the batch ----------
+function startBatch(n) { lastN = n; batchId++; ev = []; O().reset(n); B = { id: batchId, total: n, started: 0, landed: 0, casting: false, castT0: 0, finT: null, openT: T, closeT: null, stopped: false }; if (O().sOpen) O().sOpen(); After(.45, cast); }
+function cast() { if (!B || B.stopped || B.started >= B.total) return; B.started++; B.casting = true; B.castT0 = T; const CASTB = B.cast || CAST;
+  const id = B.id; After(CASTB, () => { if (!B || B.id !== id || B.stopped) return; B.casting = false; B.landed++; O().make(B.started - 1); if (B.started < B.total) After(.15, cast); else After(1.0, finale); }); }
+function stop() { if (!B || B.finT !== null || B.stopped) return; B.stopped = true; if (B.casting) { B.casting = false; B.started--; } B.total = B.started; if (B.started > 0) After(1.0, finale); else After(.35, closeStrip); }
+function finale() { if (!B || B.finT !== null) return; B.finT = T; O().finale(); const id = B.id; After(O().endFD ? O().endFD() : O().FD, () => { if (B && B.id === id) closeStrip(); }); }
+function closeStrip() { if (!B) return; B.closeT = T; const id = B.id; After(.35, () => { if (B && B.id === id) { B = null; if (LOOP) After(.8, () => { if (!B) startBatch(lastN); }); } }); }
+function openK() { if (!B) return 0; if (B.closeT !== null) { const u = clamp((T - B.closeT) / .3); return 1 - u * u; } const u = clamp((T - B.openT) / .3); return (1 - (1 - u) ** 3) * (u < 1 ? 1 + .05 * Math.sin(Math.PI * u) : 1); }
+function drawOpt(dt) { const k = openK(); if (k <= 0) return; const o = O(); ctx.save(); rr(DX, DY, DW, DH * k, 6); ctx.clip(); ctx.translate(0, -(1 - k) * DH); o.draw(dt); ctx.restore();
+  rr(DX, DY, DW, DH * k, 6); ctx.strokeStyle = o === tumble ? 'rgba(255,211,106,.45)' : '#4a4036'; ctx.lineWidth = o === tumble ? 1 : 3; ctx.stroke(); }
+
+// ---------- the stand-ins: Forever's profession window (from the user's screenshots), the cast Ring ----------
+function framePanel(x, y, w, h) { rr(x, y, w, h, 6); ctx.fillStyle = '#16120e'; ctx.fill(); ctx.strokeStyle = '#4a4036'; ctx.lineWidth = 3; ctx.stroke(); rr(x + 3, y + 3, w - 6, h - 6, 4); ctx.strokeStyle = 'rgba(200,170,110,.22)'; ctx.lineWidth = 1; ctx.stroke(); }
+function goldHeader(x, y, w, label) { rr(x, y, w, 20, 3); ctx.fillStyle = vgrad(y, y + 20, ['#3e2d18', '#24190c']); ctx.fill(); ctx.strokeStyle = '#6a5030'; ctx.lineWidth = 1; ctx.stroke(); shadowText(label, x + 8, y + 10.5, `14px ${FRIZ}`, '#ffd100'); }
+function drawWindow() { const p = P(), remaining = B ? B.total - B.landed : 0;
+  framePanel(WX0, WY0, WW, WH);
+  rr(WX0 + 60, WY0 + 4, WW - 100, 22, 3); ctx.fillStyle = vgrad(WY0 + 4, WY0 + 26, ['#2a231b', '#191410']); ctx.fill(); shadowText(p.name, WX0 + WW / 2, WY0 + 15, `13px ${FRIZ}`, '#ffd100', 'center');
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(WX0 + 24, WY0 + 22, 26, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a7a5a'; ctx.lineWidth = 3; ctx.stroke(); text(p.g, WX0 + 24, WY0 + 24, '24px "Segoe UI Emoji", sans-serif', '#fff', 'center');
+  rr(WX0 + WW - 30, WY0 + 4, 22, 22, 3); ctx.fillStyle = '#5a1408'; ctx.fill(); ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 1.5; ctx.stroke(); text('✕', WX0 + WW - 19, WY0 + 15.5, '700 14px system-ui', '#ffd100', 'center');
+  const bx = WX0 + 100, bw = WW - 200, by = WY0 + 40; rr(bx, by, bw, 18, 4); ctx.fillStyle = '#000'; ctx.fill(); ctx.save(); rr(bx, by, bw, 18, 4); ctx.clip(); ctx.fillStyle = hgrad(bx, bx + bw * .45, p.bar); ctx.fillRect(bx, by, bw * .45, 18); ctx.restore();
+  rr(bx, by, bw, 18, 4); ctx.strokeStyle = '#6a6056'; ctx.lineWidth = 1.5; ctx.stroke(); shadowText(`${p.name} 67/150`, bx + bw / 2, by + 9.5, `12px ${FRIZ}`, '#ffffff', 'center');
+  rr(WX0 + 10, WY0 + 70, 262, 362, 4); ctx.fillStyle = '#0e0b09'; ctx.fill(); ctx.strokeStyle = '#3a3128'; ctx.lineWidth = 1.5; ctx.stroke();
+  rr(WX0 + 18, WY0 + 78, 168, 18, 3); ctx.fillStyle = '#000'; ctx.fill(); ctx.strokeStyle = '#7a6a5a'; ctx.lineWidth = 1; ctx.stroke(); text('⌕ Search', WX0 + 24, WY0 + 87, '11px system-ui', '#6a6a6a');
+  rr(WX0 + 192, WY0 + 77, 70, 20, 3); ctx.fillStyle = vgrad(WY0 + 77, WY0 + 97, ['#3a3026', '#1e1812']); ctx.fill(); ctx.strokeStyle = '#7a6a5a'; ctx.stroke(); shadowText('Filter ▸', WX0 + 227, WY0 + 87.5, `12px ${FRIZ}`, '#ffd100', 'center');
+  let y = WY0 + 106; ctx.save(); ctx.beginPath(); ctx.rect(WX0 + 12, WY0 + 100, 250, 330); ctx.clip();
+  p.cats.forEach(([cat, items]) => { goldHeader(WX0 + 16, y, 240, cat); text('−', WX0 + 246, y + 10, `600 14px ${FRIZ}`, '#ffd100', 'center'); y += 26;
+    items.forEach(it => { const sel = it === p.item; if (sel) { ctx.fillStyle = hgrad(WX0 + 30, WX0 + 256, ['rgba(255,209,0,.28)', 'rgba(255,209,0,.04)']); ctx.fillRect(WX0 + 30, y - 9, 226, 18); ctx.fillStyle = 'rgba(255,209,0,.7)'; ctx.fillRect(WX0 + 30, y + 9, 226, 1); }
+      shadowText(it, WX0 + 40, y, `12px ${FRIZ}`, sel ? '#ffffff' : '#d8d8d8'); y += 21; }); y += 6; });
+  ctx.restore(); ctx.fillStyle = '#2a241c'; ctx.fillRect(WX0 + 264, WY0 + 104, 4, 320); ctx.fillStyle = '#6a5a46'; ctx.fillRect(WX0 + 264, WY0 + 110, 4, 110);
+  rr(WX0 + 280, WY0 + 70, 310, 362, 4); ctx.fillStyle = '#120f0c'; ctx.fill(); ctx.strokeStyle = '#3a3128'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#1a1612'; ctx.beginPath(); ctx.arc(358, 112, 22, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a7a5a'; ctx.lineWidth = 3; ctx.stroke(); text(p.ig, 358, 114, '22px "Segoe UI Emoji", sans-serif', '#fff', 'center');
+  shadowText(p.item, 390, 108, `15px ${FRIZ}`, p.q === 2 ? '#1eff00' : '#ffffff'); text('☆', 600, 108, '18px system-ui', '#8a8a8a', 'center');
+  shadowText('Craft ' + (/^[AEIOU]/.test(p.item) ? 'an ' : 'a ') + p.item + '.', 338, 146, `12px ${FRIZ}`, '#e8e8e8');
+  shadowText('Reagents:', 338, 182, `12px ${FRIZ}`, '#ffd100');
+  const have = B ? Math.max(0, B.total - B.started) : lastN; p.mats.forEach(([g, n], j) => { const yy = 214 + j * 40; rr(336, yy - 16, 32, 32, 4); ctx.fillStyle = '#000'; ctx.fill(); icon(352, yy, 30, g, 1); shadowText(`${have}/1  ${n}`, 376, yy, `12px ${FRIZ}`, have > 0 ? '#ffffff' : '#9a9a9a'); });
+  ctx.save(); ctx.globalAlpha = .07; ctx.fillStyle = '#d8c8a8'; ctx.strokeStyle = '#d8c8a8'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(476, 372, 54, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(436, 352); ctx.lineTo(516, 352); ctx.lineTo(500, 372); ctx.lineTo(488, 372); ctx.lineTo(492, 398); ctx.lineTo(460, 398); ctx.lineTo(464, 372); ctx.lineTo(448, 372); ctx.closePath(); ctx.fill(); ctx.restore();
+  rr(566, 418, 14, 14, 2); ctx.fillStyle = '#000'; ctx.fill(); ctx.strokeStyle = '#5a5046'; ctx.lineWidth = 1; ctx.stroke(); text('Track Recipe', 562, 425, `11px ${FRIZ}`, '#9a9a9a', 'right');
+  const btn = (x, w, s, on) => { rr(x, WB - 30, w, 22, 3); ctx.fillStyle = vgrad(WB - 30, WB - 8, on ? ['#5a1a10', '#2a0a06'] : ['#2a2622', '#14110e']); ctx.fill(); ctx.strokeStyle = '#6a5a46'; ctx.lineWidth = 1; ctx.stroke(); shadowText(s, x + w / 2, WB - 18.5, `12px ${FRIZ}`, on ? '#ffd100' : '#9a8a72', 'center'); };
+  btn(WX0 + 280, 112, `Create All [${B ? remaining : lastN}]`, !!B); btn(WX0 + 400, 18, '◂', false); rr(WX0 + 422, WB - 30, 40, 22, 3); ctx.fillStyle = '#000'; ctx.fill(); ctx.strokeStyle = '#6a5a46'; ctx.stroke(); text(String(B ? remaining : lastN), WX0 + 442, WB - 19, '12px system-ui', '#fff', 'center'); btn(WX0 + 466, 18, '▸', false); btn(WX0 + 516, 74, 'Create', false);
+  [['🔨', 80], [p.g, 132], ['⛏️', 184], ['🩸', 236], ['📖', 380], ['🔧', 432]].forEach(([g, ty], j) => { rr(WX0 + WW + 2, ty, 42, 46, 8); ctx.fillStyle = '#1a1612'; ctx.fill(); ctx.strokeStyle = j === 1 ? '#ffd36a' : '#5a4a36'; ctx.lineWidth = 2.5; ctx.stroke(); text(g, WX0 + WW + 23, ty + 24, '22px "Segoe UI Emoji", sans-serif', '#fff', 'center'); }); }
+function drawRing() { const casting = B && B.casting, p = casting ? clamp((T - B.castT0) / (B.cast || CAST)) : 0; ctx.save(); ctx.globalAlpha = B ? 1 : .45;
+  ctx.fillStyle = 'rgba(10,10,14,.8)'; ctx.beginPath(); ctx.arc(RX, RY, 27, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(RX, RY, 22, 0, 7); ctx.stroke();
+  if (p > 0) { ctx.strokeStyle = '#ffd36a'; ctx.beginPath(); ctx.arc(RX, RY, 22, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); ctx.stroke(); }
+  if (casting) icon(RX, RY, 22, P().ig, P().q, 0, .9); ctx.restore(); text('the cast (the Ring, stand-in)', RX, RY + 40, '10px system-ui', 'rgba(232,226,208,.4)', 'center'); }
+
+// ---------- the frame ----------
+let last = performance.now();
+function frame(now) { const dt = clamp((now - last) / 1000, 0, .05) * SPEED; last = now; T += dt;
+  const due = ev.filter(e => e.t <= T); ev = ev.filter(e => e.t > T); due.forEach(e => e.fn());
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const bg = ctx.createRadialGradient(W * .55, H * .7, 0, W * .55, H * .7, Math.max(W, H)); bg.addColorStop(0, '#3a4a30'); bg.addColorStop(.55, '#1c2616'); bg.addColorStop(1, '#0e130b'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const sc0 = Math.min(W / VW, H / VH), sc = sc0 * Z; let ox = (W - VW * sc) / 2, oy = (H - VH * sc) / 2; if (Z > 1) { ox = W / 2 - CX * sc; oy = H / 2 - (DY + 50) * sc; }
+  ctx.setTransform(DPR * sc, 0, 0, DPR * sc, DPR * ox, DPR * oy);
+  drawOpt(dt); drawWindow(); drawRing();
+  requestAnimationFrame(frame); }
+
+// ---------- the dock ----------
+const COMMON = '<p><b>Shared by every option</b>: only for Create All (two items or more). It lives in a strip that slides out from under the window, in the window’s frame; each item comes out of the window’s bottom edge the moment its cast ends (nothing flies across the screen). One quiet sound per item, stepping down after the 3rd and 8th. Stop cancels: the end plays for what was made.</p>';
+const ADDDESC = '<p><b>Round 425: add-ons</b> on the locked stall (look F). Each adds one thing at one moment; switch any on and a batch plays. <b>1. Awning unrolls</b> (opening): the awning rolls down out of the window’s edge. <b>2. Shop sign</b> (opening): a painted banner with the recipe’s name unfurls on the awning and jiggles as items bounce. <b>3. Open / Closed</b> (end): a little sign by the right post flips to Closed. <b>4. Shop bell</b> (first + last item): a small brass bell gives one soft ding and swings. <b>5. Pennants</b> (every item): a pennant on each post flutters. <b>6. Lantern on / off</b> (opening + end): it flickers on, and is snuffed with a wisp at the end.</p>';
+function setOpt(k) { OPT = k; document.querySelectorAll('[data-o]').forEach(b => b.classList.toggle('on', b.dataset.o === k)); document.getElementById('fdesc').innerHTML = '<p>' + O().desc + '</p>' + COMMON; B = null; ev = []; startBatch(lastN); }
+function seg(sel, fn) { document.querySelectorAll(sel).forEach(b => b.onclick = () => { b.parentElement.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); fn(b); }); }
+document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => setOpt(b.dataset.o));
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => startBatch(+b.dataset.n));
+document.querySelector('[data-stop]').onclick = stop; document.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { SNDSET = b.dataset.ss; document.querySelectorAll('[data-ss]').forEach(q => q.classList.toggle('on', q === b)); }); document.querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { const S = SNDS[SNDSET], h = b.dataset.hs; if (h === 'seq') { for (let k = 0; k < 5; k++) setTimeout(() => { S.awn(k); setTimeout(() => S.counter(k), 520); }, k * 700); } else S[h](0); }); document.querySelectorAll('[data-end]').forEach(b => b.onclick = () => { END = b.dataset.end; document.querySelectorAll('[data-end]').forEach(q => q.classList.toggle('on', q === b)); startBatch(6); B.cast = .3; }); document.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { const k = b.dataset.ad; if (k === 'all') { const on = !Object.values(ADD).every(v => v); Object.keys(ADD).forEach(q => ADD[q] = on); } else ADD[k] = !ADD[k]; document.querySelectorAll('[data-ad]').forEach(q => q.classList.toggle('on', q.dataset.ad === 'all' ? Object.values(ADD).every(v => v) : !!ADD[q.dataset.ad])); document.getElementById('fdesc').innerHTML = ADDDESC + COMMON; startBatch(lastN); }); document.querySelector('[data-stock]').onclick = () => { startBatch(80); B.cast = .2; };
+seg('#casts button', b => CAST = +b.dataset.c);
+seg('#profs button', b => PROF = b.dataset.p);
+seg('#zooms button', b => Z = +b.dataset.z);
+seg('#speeds button', b => SPEED = +b.dataset.s);
+document.getElementById('loopBtn').onclick = e => { LOOP = !LOOP; e.target.classList.toggle('on', LOOP); };
+document.getElementById('sndBtn').onclick = e => { SNDON = !SNDON; e.target.classList.toggle('on', SNDON); e.target.textContent = SNDON ? 'Sound on' : 'Sound off'; };
+document.querySelectorAll('[data-hear]').forEach(b => b.onclick = () => { if (b.dataset.hear === 'land') { const o = O(); (o.sLand || o.sTock).call(o, 0, 0); } else O().sFin(); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+setOpt("lookF"); document.getElementById("fdesc").innerHTML = ADDDESC + COMMON; requestAnimationFrame(frame);
+</script>
+</body>
+</html>

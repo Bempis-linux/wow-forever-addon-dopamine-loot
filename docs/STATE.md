@@ -1,22 +1,20 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-01: **the loot window design is DONE** (rounds 376-412, committed 31bc5cf). **STOP POINT: the
-next session starts the Create All pile** (1.4.0 item 3; see "Next session" below).
+_Last checkpoint: 2026-12-01: **the Create All pile design is DONE** (rounds 413-427, the market stall; see "Now").
+Before it: the loot window design (rounds 376-412)._
 Kept short on purpose (the start-up hook loads it into every session): status, the current focus and pointers. Detail
 lives in `docs/skillup.md`, `docs/gathering.md`; history in git log._
 
-## Next session: the Create All pile (1.4.0 item 3, Phase 2)
-- Nothing exists yet: the parallel pile session of 2026-11-29 never made `docs/pile.md` or `docs/mockups/pile.html`.
-  Start there: a page of its own (`docs/mockups/pile.html`, the bottom-dock layout and three tabs of
-  `docs/mockups/loot-window.html`: Deciding now / Final / Sound & view) and a log of its own (`docs/pile.md`).
-- The pile today: the Create All tray under ProfessionsFrame (`CraftTray.lua`, 1.3.0's H3 Tumble: items tumble into a
-  heap, count, shake + sparkle, sinks when full). Old rounds: `docs/mockups/batch.html` and plan.md ("Create All").
-  Phase 2 = Finalization: new designs inspired by the pick; its own system (the craft Ring is only the cast bar's look);
-  the one link is the handoff, the made item landing in the pile at the end of the cast.
-- Before pitching: run `wow-design-ideas`; read the pile's old rounds and list what was tried (revisit rule). Pitch
-  one-liners, four clearly different options, one piece at a time. Sound: memory `no-air-sounds` (nice, supporting,
-  no air/swoosh, no high dings) and `long-session-sounds` (a Create All repeats many times).
-- After the pile: item 2b (a rank-up celebration) and the Herbalism leftovers (the climbing note, the sprout's
+## Now: the Create All pile (1.4.0 item 3) design is DONE
+- **FINAL summary in `docs/pile.md`** ("FINAL", rounds 413-427), page `docs/mockups/pile.html` (opens on the final stall;
+  a stand-in of Forever's profession window from the user's screenshots). The market stall under the window: items drop
+  out of the window's edge onto a profession-coloured awning, bounce, tumble onto a two-tier counter; full spots become
+  corked glass jars; a chalk signpost count; the awning unrolls on open, the lantern lights/snuffs; the combined ending
+  (belly, hold, snap → ripple + hop wave, close); wooden-market sound. It replaces `CraftTray.lua`'s H3 Tumble in the build.
+- Rules learned (in `docs/pile.md`): the pile stays **under the window** and feels part of it; **nothing flies across
+  the screen**; fun small interactions; quiet under the craft animations and skill-ups; no characters (memory
+  `no-characters`). Rejected rounds' pages were never committed (scratch copies only); their logs are in `docs/pile.md`.
+- Next: item 2b (a rank-up celebration) and the Herbalism leftovers (the climbing note, the sprout's
   grow-in), then 6: build the professions set (skill-ups, crafting, gathering, the loot window), then 7: release.
 
 ## Where things stand
@@ -24,7 +22,7 @@ lives in `docs/skillup.md`, `docs/gathering.md`; history in git log._
   work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Everything is committed and pushed at each stop point.
 - **1.4.0 = the professions remaster only** (the user, 2026-11-30: after a break, release something; it's big enough).
   Design only so far. Order (plan.md "1.4.0 order"): 1 crafting API checks (done), 2 skill-up gains (done; 2b a
-  rank-up celebration open), 3 the Create All pile (**next**), 4 gathering (done), 5 the loot window (design done,
+  rank-up celebration open), 3 the Create All pile (design done, 2026-12-01), 4 gathering (done), 5 the loot window (design done,
   2026-12-01), 6 build the professions, 7 release. **Leveling (XP, rep, level-up) and the dungeon recap moved to 1.5.0.**
   Crafting redesign: design DONE (`docs/mockups/craft-compare.html`).
 - **Skill-up gains:** every profession is designed. **Alchemy revisit DONE** (2026-11-21, rounds 265-284,

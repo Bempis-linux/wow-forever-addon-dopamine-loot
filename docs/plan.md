@@ -516,6 +516,10 @@ Professions (from 1.3.0):
    animation for reaching a new rank (Journeyman, Expert, Artisan), on top of the per-recipe finale.
 3. Create All pile (CraftTray), Phase 2: its own system (the Ring is only the cast bar's new look); the one link is the
    handoff, the made item landing in the pile at the end of the cast, so it comes while crafting is fresh.
+   **DESIGN DONE (2026-12-01, rounds 413-427, `docs/pile.md` FINAL): the market stall** (awning bounce, two-tier counter,
+   glass jars for full spots, look F, awning unroll + lantern, the combined ending, wooden-market sound).
+   1.4.0 builds **one general pile** for every profession (the user, 2026-12-01). **Later (after 1.4.0, release not
+   picked yet): a profession-themed pile** per profession (the user's idea from the workbench pitch).
 4. Gathering animations, Phase 2 (node burst, merging +N, climbing notes, the harvest tally).
 5. The loot window ("Picked up" rows / harvest window, the loot column), Phase 2. After gathering: gathering feeds it.
    **Loot window behavior (decided 2026-12-01, the user; mockup round 403 in `docs/mockups/loot-window.html`):**
