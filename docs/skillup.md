@@ -1227,3 +1227,5 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
 - Second pass (2026-12-02): the cooldown swipe drew nothing on Forever (only the whole rings and the bubbles showed). The
   parts are now two left-half ring textures (`CR*H`) turned (SetRotation) inside two clip frames, one per half of the
   ring (each texture on a child frame of its clip; element frame levels 3 apart). Not yet tested.
+- **Tested OK in game (the user, 2026-12-02: "looks pretty good")**: the fill, the Create All ring and count, the made
+  ring with the recipe's name. Next: the other nine professions at once, on the same elements (a kind each).
