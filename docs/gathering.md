@@ -1417,3 +1417,34 @@ cork on, heat off, split off, MSET B, several = MSEV sky (m3On: any non-single n
 - Deliberate differences: the shell is clipped by a clip frame over the node (its bottom at gy-.5), so the front lip
   is drawn on the ground canvas under it (it sits below the clip line, nothing hides); the entrance's sounds are part
   of OreOne/OreSky/OreRare (one file per moment, from the start), not separate files; the landings reuse HerbLand*.
+
+## Build: Fishing (built 2026-12-01, not yet tested in game) — inventory from gathering-p2.html (Final: lockAll)
+Locked: FENT dropspring (E .6), ROD_ON (the finRod switch: on), catch ymix (Thrash + little rod, P0 1.25), rare rbu
+(Bent double stages 1-2, then Pulled under; P0 1.75), several FSEV jug2 (Juggle; JX give on, flip off, real off), sound
+FSET C with TUGS bloop. The water line wy = node + 2; the bobber is a stand-in (the game's is gone once clicked).
+- Entrance (dropspring): u<.4 the rod falls in from 90 above, leaning A1+.3(1-u/.4), straight (bend 3); then 'spring'
+  over the rest at s = v*.5 (hf 0->1.3->.9->1, the tip whipping sw 8 exp(-7s) sin 24s), line to the bobber (sag 6),
+  ripple 18 + 6 drops at the rod's base. Rod: base (x-40, wy+4), tip (x-28, wy-40); miniRod = a 2 px #7a5a34 quad
+  curve, a 3.4 px #3a2a1a grip (to .35), a #c9a24a reel r2.2.
+- Catch: <.25 the bobber dragged under (ripple 16) and the rod dips; .25-.95 thrash (sw sin 26tt; the fish clipped at
+  the water; white water 18+4|sw| x 4 at .35; 9 flings of 3 drops; ripple .2 period; each thrash pulls the tip);
+  .95-P0 the held beat (rod bent 14-20, trembling sin 90, shake .5); P0 the yank (kick 2.4 over .2): the rod springs
+  back exp(-6t)cos 26t; ripples 44/28, 16 drops, a 12-dot streak; the line still hooked .12, then slack with the hook's
+  glint (star 7); the rod sinks at .45 + hold over .3. Flight {t0 0, dur .8, (x, wy-8), q (x-20, wy-240), 4pi}: 4
+  ghosts, size 20+8 sin, drips; hop 9; glint 6 over .25.
+- Rare: stages .25 / .65 (thrashAt, amp 0 / 1, shake 1 / 2), from 1.05 the tip dragged under (p .75->1.3, 8 bubbles,
+  faint below the surface; shake 3.2 to 1.45), still to 1.75; the burst: a water column (95 sin, x-6), shockwaves r 170,
+  14 drops, a flash star 26, the rod springing (x1.2) with the fish on the line for .2; kick 6.5 over .4. Flight {t0 .1,
+  dur 1, (x-6, wy-80), q (x+10, wy-360), 4pi}: a sparkle trail of 4, size 24+10 sin, a gold ring 10->30, glint 10.
+- Juggle (each extra j): hops from the water onto the tip at P0 + t0 + .22j (.2 s), lands (the tip dips), flicked at
+  +.08 (a flash star 11 + glow 16, a jolt 1.2); flight {dur .65, from the tip, q tip + (40 | -20, -170), +-2pi}, a
+  pop flash, hop 8; the rod is held for the juggle (hold .28 + .22(n-1) + .15). Sounds: a tap on each landing, a
+  small pop on each flick.
+- **Built** as `GatherFish.lua` (ns.Fish) on GatherDraw. Sounds (render-media.html `renderAll('Fish')`, the herb's
+  compressor chain, FPOST 24; the body leveled like the page's levelFishC): FishOne -3.1 dB, FishOneCalm -7.7 (x.6),
+  FishRare -1.0, the extras' FishPop0/1 -7 and FishTap -27.5 (+6 dB over the page). The water column is a new sprite
+  (`FishColumn.tga`, drawn by the page's own path at its peak, stretched with its height). The old fish burst
+  (BURST/RARE.fish, Splash, RareFish) is gone.
+- Deliberate differences: the page's camera shake ran on the burst's start (before the entrance), so its kicks came
+  .6 s early; the game times them on the beats after the entrance. The extras' taps and pops are their own files,
+  played on time (skipped when calm). The rare test is the rare fish alone (the page's rare had no extras).

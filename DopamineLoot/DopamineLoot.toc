@@ -25,6 +25,7 @@ Gather.lua
 GatherHerb.lua
 GatherDraw.lua
 GatherOre.lua
+GatherFish.lua
 Feed.lua
 Craft.lua
 CraftTray.lua

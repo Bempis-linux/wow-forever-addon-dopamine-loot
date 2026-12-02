@@ -159,6 +159,32 @@ SOUNDS.OreOneCalm = [2.2, osnd('n', false, true)];
 SOUNDS.OreSkyCalm = [2.6, osnd('n', true, true)];
 SOUNDS.OreRare = [3.6, osnd('r')];
 const OPOST = 20, ORARE = 1.2; // after the compressor: +26 dB to game loudness (OreOne peaks near -4 dB), the rare a bit above it (memory: rares never quieter)
+// Fishing, the locked set (gathering-p2.html: sound C "Pop + marimba" with bloop tugs, after the Drop + spring entrance
+// at VM 1; the body leveled as the page's levelFishC: ref / its RMS over 2.6 s, the rare 1.25x). Several fish: each extra
+// fish's small pop (FishPop0/1) and a tap as it lands on the rod tip (FishTap), at VM 1, played by the addon on time.
+const FE = .6, FPY = 1.25, FPR = 1.75;
+const FSB = {
+  tug(s, i, v) { htone(280 + 30 * (i % 3), s, .008 * v, .06, 'sine', 400 + 40 * (i % 3)); hnoise(s, .06, .004 * v, 800, .8, 'lowpass', true); }, // a bubbly bloop
+  pop(t, v = 1, f = 300) { htone(f, t, .035 * v, .14, 'sine', f * 1.85); hnoise(t, .02, .03 * v, 900, 1.4, 'bandpass', true); hnoise(t, .09, .035 * v, 400, .8, 'lowpass', true); }, // the water POP
+  normal() { hnoise(0, .07, .008, 500, 1, 'lowpass', true); [.35, .6, .85].forEach((s, i) => this.tug(s, i, 1)); this.pop(FPY); hnoise(FPY + .02, .25, .01, 1400, .7, 'lowpass'); },
+  rare() { hnoise(0, .07, .008, 500, 1, 'lowpass', true); [.3, .45, .7, .85].forEach((s, i) => this.tug(s, i, 1 + .15 * i));
+    [0, .1, .2].forEach((d, i) => htone(300 + 40 * i, 1.08 + d, .006, .06, 'sine', 400 + 40 * i));
+    const P0 = FPR; this.pop(P0, 1.4, 240); hnoise(P0, .2, .035, 260, .8, 'lowpass', true); [0, 4, 7].forEach(s => hmar(P0 + .03, 392 * hsemi(s), .011)); hnoise(P0 + .02, .45, .016, 1300, .6, 'lowpass');
+    for (let i = 0; i < 5; i++) hmar(P0 + .35 + i * .07, 1046 * hsemi([7, 4, 0, 4, 7][i]), .003); },
+  entrance() { hnoise(.24, .05, .014, 600, 1, 'lowpass', true); hnoise(.24, .2, .008, 1300, .7, 'lowpass'); hnoise(.27, .12, .005, 1200, .7, 'lowpass'); }, // the rod drops in (a plunk and a splash)
+  extra(j) { htone(330 + 40 * j, 0, .012, .08, 'sine', 560 + 60 * j); hnoise(0, .05, .01, 700, 1, 'lowpass', true); },
+  tap() { hnoise(0, .03, .006, 900, 1, 'lowpass', true); } };
+const FG = { n: 1, r: 1 };
+async function levelFish() { const ref = await hRms(() => HERB.ref(), 1.2), n = await hRms(() => FSB.normal(), 2.6), r = await hRms(() => FSB.rare(), 2.6);
+  FG.n = n ? ref / n : 1; FG.r = r ? ref * 1.25 / r : 1; return FG; }
+const fsnd = (kind, calm) => () => { const c = calm ? .6 : 1; hTOFF = 0; hVM = c; FSB.entrance(); hTOFF = FE; hVM = FG[kind] * c; kind === 'r' ? FSB.rare() : FSB.normal(); hVM = 1; hTOFF = 0; };
+SOUNDS.FishOne = [3.2, fsnd('n')];
+SOUNDS.FishOneCalm = [3.2, fsnd('n', true)];
+SOUNDS.FishRare = [3.6, fsnd('r')];
+SOUNDS.FishPop0 = [.3, () => { hVM = 1; hTOFF = 0; FSB.extra(0); }];
+SOUNDS.FishPop1 = [.3, () => { hVM = 1; hTOFF = 0; FSB.extra(1); }];
+SOUNDS.FishTap = [.2, () => { hVM = 1; hTOFF = 0; FSB.tap(); }];
+const FPOST = 24, FRARE = 1, FXTRA = 2; // after the compressor: FishOne peaks near -3 dB, the rare above it; the extra pops and taps +6 dB (game loudness)
 
 // The mining sprites, drawn by the page's own canvas code (64 x 64; the shell's units x SC around the middle)
 const SHELL_OUT = [[-10, 3], [-9, -5], [-4, -11], [3, -12], [9, -7], [11, 0], [7, 5], [-3, 6]];
@@ -183,6 +209,9 @@ CART.MineFill = () => { ctx.fillStyle = '#fff'; polyPath(SHELL_OUT.map(([px, py]
 CART.MineGem = () => { ctx.scale(1.25, 1.25); ctx.fillStyle = '#ffd27a'; polyPath([[0, -9], [7, -2], [0, 9], [-7, -2]]); ctx.fill(); ctx.fillStyle = '#c89a3a'; polyPath([[0, -2], [7, -2], [0, 9]]); ctx.fill(); ctx.fillStyle = 'rgba(255,255,240,.85)'; polyPath([[-3, -5], [0, -8], [1, -4]]); ctx.fill(); }; // (x1.25 more: units 10.24 per half)
 CART.MineRay = () => { const len = 12.8, g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-.09) * len, Math.sin(-.09) * len); ctx.lineTo(Math.cos(.09) * len, Math.sin(.09) * len); ctx.closePath(); ctx.fill(); }; // apex in the middle, pointing right (tinted)
 CART.MineChunk = () => { const s = 10; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-s, s * .6); ctx.lineTo(-s * .4, -s * .8); ctx.lineTo(s, -s * .3); ctx.lineTo(s * .6, s * .7); ctx.closePath(); ctx.fill(); }; // (s 10 units: scaled in game)
+CART.FishColumn = () => { ctx.setTransform(1, 0, 0, 1, 0, 0); const k = 64 / 103, X = v => 32 + v * 2, Y = v => 64 - v * k; // the rare fish's water column (gathering-p2.html runder) at its peak (95 + the 8 cap), 32 units wide: x 2 px per unit; stretched in game as it rises
+  const g = ctx.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(235,248,255,.95)'); g.addColorStop(1, 'rgba(150,200,240,.5)'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(X(-16), 64); ctx.quadraticCurveTo(X(-11), Y(95 * .6), X(-5), Y(95)); ctx.quadraticCurveTo(X(0), Y(103), X(5), Y(95)); ctx.quadraticCurveTo(X(11), Y(95 * .6), X(16), 64); ctx.closePath(); ctx.fill(); };
 async function renderCanvasArt(fn) { const c = document.createElement('canvas'); c.width = c.height = 64; ctx = c.getContext('2d'); ctx.translate(32, 32); ctx.scale(SC, SC); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
 
 const QUIET = ['LeatherTug', 'AlchCork', 'TailorSnip', 'EngBoing', 'CookTss', 'SmithClang', 'EnchPing', 'AidDone', 'CraftDone',
@@ -195,8 +224,8 @@ function wav(buf) { const d = buf.getChannelData(0), n = d.length, b = new DataV
   w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, buf.sampleRate, true); b.setUint32(28, buf.sampleRate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
   for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return b.buffer; }
 async function renderSound(name, secs, fn, gain) { rnd = 1 + name.length * 977; A = new OfflineAudioContext(1, Math.ceil(44100 * (secs + .15)), 44100); OUT = A.createGain(); OUT.gain.value = gain;
-  if (name.startsWith('Herb') || name.startsWith('Ore')) { // the gathering page's output chain: gain 1.6 -> its compressor, then one post gain
-    OUT.gain.value = HOUT; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -6; c.knee.value = 12; c.ratio.value = 3; c.attack.value = .01; c.release.value = .25; p.gain.value = name.startsWith("Ore") ? OPOST * (name === "OreRare" ? ORARE : 1) : HPOST * (name === "HerbRare" ? HRARE : 1); OUT.connect(c).connect(p).connect(A.destination); }
+  if (name.startsWith('Herb') || name.startsWith('Ore') || name.startsWith('Fish')) { // the gathering page's output chain: gain 1.6 -> its compressor, then one post gain
+    OUT.gain.value = HOUT; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -6; c.knee.value = 12; c.ratio.value = 3; c.attack.value = .01; c.release.value = .25; p.gain.value = name.startsWith("Fish") ? FPOST * (name === "FishRare" ? FRARE : (name.startsWith("FishPop") || name === "FishTap") ? FXTRA : 1) : name.startsWith("Ore") ? OPOST * (name === "OreRare" ? ORARE : 1) : HPOST * (name === "HerbRare" ? HRARE : 1); OUT.connect(c).connect(p).connect(A.destination); }
   else OUT.connect(A.destination); fn(); return wav(await A.startRendering()); }
 
 // ---------------- art: our own drawings, 64 x 64 ----------------
@@ -238,6 +267,7 @@ async function post(name, buf) { await fetch('/save/' + name, { method: 'POST', 
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
   if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
   if (!prefix || prefix.startsWith('Ore')) await levelOres();
+  if (!prefix || prefix.startsWith('Fish')) await levelFish();
   for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("Pile") ? PILE_POST : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   for (const [k, fn] of Object.entries(CART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderCanvasArt(fn)); n++; }

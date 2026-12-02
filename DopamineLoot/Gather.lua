@@ -72,8 +72,8 @@ local sum, value, sessionStart = 0, 0, nil
 local lastShown = -999
 local dismissedAt                  -- set when the window is sent away early (right-click, combat)
 
--- the professions with their own moment (GatherHerb.lua, GatherOre.lua): it draws the gather and flies the pieces
-local function Moment(k) return (k == "herb" and ns.Herb) or (k == "ore" and ns.Ore) or nil end
+-- the professions with their own moment (GatherHerb.lua, GatherOre.lua, GatherFish.lua): it draws the gather and flies the pieces
+local function Moment(k) return (k == "herb" and ns.Herb) or (k == "ore" and ns.Ore) or (k == "fish" and ns.Fish) or nil end
 local function On() return not ns.settings.noGather and ns.settings.enabled ~= false end
 local function CalmLimit() local v = ns.settings.gatherCalm; if v == nil then return 40 end return v end
 local function Calm()
@@ -260,29 +260,6 @@ end
 local BURST = {} -- the whole gather's burst (with the rare part when the gather itself is rare)
 local RARE = {}  -- the rare part alone (a rare item arriving after the gather's first line)
 
-
-function BURST.fish(x, y, rare, m, quiet, icon)
-  for k = 0, (m < 1 and 0 or 2) do -- rings rippling out on the water
-    Fx({ file = MEDIA .. "Ring.tga", x = x, y = y - 24, size = 10, size1 = 70 + k * 40, flat = 0.3, life = 1, delay = k * 0.18, a = 0.8, r = 0.75, gg = 0.9, b = 1,
-      path = function() return 0, 0, 0 end })
-  end
-  for _ = 1, math.floor(12 * m + 0.5) do
-    Fx({ file = MEDIA .. "Circle.tga", x = x + R(-8, 8), y = y - 18, vx = R(-80, 80), vy = R(100, 200), g = 650, size = R(3, 5),
-      life = R(0.5, 0.8), r = 0.81, gg = 0.93, b = 1 })
-  end
-  Sound("Splash", 0, quiet)
-  if rare then RARE.fish(x, y, quiet, icon) end
-end
-function RARE.fish(x, y, quiet, icon) -- a big shimmering leap
-  Fx({ file = icon or MEDIA .. "Mote.tga", x = x, y = y, size = 30, life = 1.1,
-    path = function(u) return 90 * u, 130 * math.sin(math.pi * u), 0.7 - 1.4 * u end })
-  for i = 0, 13 do
-    local u = i / 14
-    Glint(x + 90 * u + R(-6, 6), y + 130 * math.sin(math.pi * u) + R(-6, 6), R(10, 15), 0.75, 0.9, 1, 0.5, i * 0.07)
-  end
-  Fx({ file = MEDIA .. "Ring.tga", x = x + 90, y = y - 24, size = 10, size1 = 120, flat = 0.3, life = 0.9, delay = 1, a = 0.9, r = 0.75, gg = 0.9, b = 1 })
-  Sound("RareFish", 0, quiet)
-end
 
 -- A knife glint: a streak at angle a (radians, 0.49 = up-right), w long; tip: a bright point running
 -- along the blade as it cuts; life, alpha: optional (an afterimage is fainter and lingers)
@@ -791,7 +768,7 @@ function ns.Gathered(d, k, id, x, y)
   local n = d.count or 1
   Plus(row, n)
   local count = math.min(n, 3)
-  local wait = rare and (ns.GatherRareDelay(k) > 0 and ns.GatherRareDelay(k) or (k == "fish" and 0.9 or 0.4)) or 0.12
+  local wait = rare and (ns.GatherRareDelay(k) > 0 and ns.GatherRareDelay(k) or 0.4) or 0.12
   for i = 1, count do
     local add = (i == count) and (n - count + 1) or 1
     Fly(d.icon, x, y + 10, row, wait + (i - 1) * 0.09, FLIGHT[k], function()
@@ -914,12 +891,13 @@ local function TestGather(k, rare, count)
   local mod = Moment(k)
   if mod then -- the moment starts first, as from a loot window (a run spreads out)
     x = x + (id % 5 - 2) * 70
-    if rare then n = 2 end -- (the page's rare node: two pieces and the rare find)
+    if rare then n = 2 end -- (the page's rare node: two pieces and the rare find; the rare fish comes alone)
     local list = { { key = item, icon = GetIcon(item), quality = 1, count = n } }
-    if rare then list[2] = { key = TEST_RARE[k], icon = GetIcon(TEST_RARE[k]), quality = 2, count = 1 } end
+    if rare and k == "fish" then list = {} end
+    if rare then list[#list + 1] = { key = TEST_RARE[k], icon = GetIcon(TEST_RARE[k]), quality = 2, count = 1 } end
     mod.Start(id, x, y, list, Begin(id, true), true)
   end
-  ns.ItemData(item, n, "test", function(d) ns.Gathered(d, k, id, x, y) end)
+  if not (rare and k == "fish") then ns.ItemData(item, n, "test", function(d) ns.Gathered(d, k, id, x, y) end) end
   if rare then
     ns.ItemData(TEST_RARE[k] or 818, 1, "test", function(d)
       d.rare, d.test = true, true -- (a test popup shows above the settings window)

@@ -42,6 +42,8 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
                            primitives, flights, landings and row credit); a profession is a "kind" on it
   GatherOre.lua            the ore moment (kind on GDraw): Burrow + Hop, the stone shell + cork pop, Sky burst, rare
                            Gaps + Burst
+  GatherFish.lua           the fish moment (kind on GDraw): Drop + spring rod, Thrash + little rod, Juggle for
+                           several, rare Bent double + Pulled under
   Feed.lua                 "Picked up" list: compact popups become harvest-style rows at the top of the loot column
   CraftTray.lua            Create All tray under ProfessionsFrame: items tumble into a heap, count, shake + sparkle
   Craft.lua                crafting: trade-skill casts (window open) play the profession's work beats over the cast,

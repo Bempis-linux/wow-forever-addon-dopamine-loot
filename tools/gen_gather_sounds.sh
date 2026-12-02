@@ -23,15 +23,13 @@ render() { # NAME SECONDS GAIN EXPR [FILTERS]
 }
 hz() { awk "BEGIN{print $1 * 2 ^ ($2 / 12)}"; }
 
-# (the climbing notes GatherNote00..10, the strikes Strike00..02, RareHerb, RareOre and HerbPop were dropped in 1.4.0:
-#  the herb and ore moments have their own sounds, rendered in tools/render-media.html)
+# (the climbing notes GatherNote00..10, the strikes Strike00..02, RareHerb, RareOre, HerbPop, Splash and RareFish were dropped in 1.4.0:
+#  the herb, ore and fish moments have their own sounds, rendered in tools/render-media.html)
 render GatherStack 0.8 0.22 "$(pluck 0 1318.5 6)+0.9*$(pluck 0.08 1975.5 6)"
 render SkillUp 1.2 0.2 "$(pluck 0 783.99 4)+$(pluck 0.07 987.77 4)+$(pluck 0.14 1174.66 4)+1.1*$(pluck 0.21 1567.98 3.5)"
 
 # Per-profession touches (docs/mockups/gather-themes.html):
-#   Splash         fishing: a soft bloop with a little spray
 #   Slash          skinning: a quick bright swish
-#   RareFish       a leap: a rising slide and a splash
 #   RareSkin       a shine sweep: a shimmering high slide
 #   Unlock         something new to gather / a rank maxed: an arpeggio into a held chord
 glide() { # START F0 F1 DUR DECAY: a sine sliding from F0 to F1 over DUR, fading
@@ -39,9 +37,7 @@ glide() { # START F0 F1 DUR DECAY: a sine sliding from F0 to F1 over DUR, fading
   r=$(awk "BEGIN{print log($3 / $2)}")
   echo "gte(t,$s)*min(1,$u*200)*sin(2*PI*$f0*$d/$r*(exp($r*min($u,$d)/$d)-1))*exp(-$k*$u)"
 }
-render Splash 0.6 0.25 "$(glide 0 520 180 0.12 9)+0.25*(random(0)*2-1)*exp(-14*t)*min(1,t*80)"
 render Slash 0.3 0.18 "(random(0)*2-1)*sin(PI*min(t/0.16,1))*exp(-4*t)*(0.5+0.5*sin(2*PI*2400*t))"
-render RareFish 1.2 0.2 "$(glide 0 300 900 0.45 2)+0.3*gte(t,0.85)*(random(0)*2-1)*exp(-12*(t-0.85))"
 render RareSkin 0.9 0.14 "$(glide 0 1500 3200 0.4 3)+0.6*$(glide 0.05 2250 4800 0.4 3)"
 render Unlock 1.8 0.18 "$(pluck 0 523.25 3)+$(pluck 0.1 659.25 3)+$(pluck 0.2 783.99 3)+$(pluck 0.3 1046.5 2)+0.8*($(pluck 0.45 1318.5 1.6)+$(pluck 0.45 1568 1.6))"
 
