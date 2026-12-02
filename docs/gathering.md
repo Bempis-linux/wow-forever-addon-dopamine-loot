@@ -1375,7 +1375,8 @@ page's own coordinates (y down from the node, 1 page px = 1 UI unit; Z was 1).
   game's star4 for stars, Glow), ring strokes are straight segments; the leaves and buds in the Boing head turn with
   it but ignore its squash; the camera shake moves our effects, not the game's or the harvest window; the **row catch
   is left for the loot window build** (its target becomes the pack's pockets); calm keeps the page's calm pluck and
-  plays the quieter calm files (the old calm was silent); the rare plays at the page's level, which the leveling makes
+  plays the quieter calm files (the old calm was silent); after the first test every herb file was raised 12 dB
+  (HPOST 4: "barely hear it"; the pluck peaks at -2.5 dB); the rare plays at the page's level, which the leveling makes
   much quieter than the pluck (about 15 dB at the peak: the page measured the pluck on its quiet entrance): **ask the
   user after the in-game test**. The rare popup waits until just after the rare POP (HE + 1.75 + .25 s).
 - The climbing notes are removed (GatherNote*, `noGatherNotes`, `ns:PlayGatherNote`).

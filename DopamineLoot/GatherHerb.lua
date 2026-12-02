@@ -489,9 +489,9 @@ local function Update()
     local m = moments[i]
     local lt = now - m.t0
     Y0 = m.y -- (the node: page y 0 is this game y)
-    if lt < HE then Entry(m, lt / HE) elseif m.rare then Rare(m, lt - HE) else Pluck(m, lt - HE) end
     while m.done < #m.arrive and lt >= m.arrive[m.done + 1] do m.done = m.done + 1; Land(m, m.done) end
-    if lt >= m.endT then Finish(m); table.remove(moments, i) end
+    if lt >= m.endT then Finish(m); table.remove(moments, i) -- (not drawn: the hide pass below clears it)
+    elseif lt < HE then Entry(m, lt / HE) elseif m.rare then Rare(m, lt - HE) else Pluck(m, lt - HE) end
   end
   for j = nT + 1, shownT do texs[j]:Hide() end
   for j = nL + 1, shownL do lines[j]:Hide() end
@@ -553,7 +553,9 @@ function H.Start(id, x, y, list, calm, test)
   local hs = rare and 0 or HS
   for k, p in ipairs(paths) do m.arrive[k] = HE + m.pop + hs + p.t0 + p.dur + HOP end
   table.sort(m.arrive) -- (the page lands them in path order; its times rise the same way)
-  m.endT = m.arrive[#m.arrive] + 0.4
+  -- the end: after the last glint and after the hole has faded (normal: from 1.7 to 2.1 after the freeze;
+  -- rare: .9 to 1.3 after its POP)
+  m.endT = math.max(m.arrive[#m.arrive] + 0.4, HE + hs + (rare and RARE_POP + 1.35 or 2.15))
   moments[#moments + 1] = m
   byId[id] = m
   Sound(rare and "HerbRare" or ((m.multi == "chain" and "HerbChain" or "HerbOne") .. (m.calm and "Calm" or "")))

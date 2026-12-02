@@ -122,7 +122,7 @@ async function hRms(fn, dur) { const sr = 22050, off = new OfflineAudioContext(1
 async function levelHerbs() { const ref = await hRms(() => HERB.ref(), 1.2), p = await hRms(() => HERB.P('one', false, true), 1.2), r = await hRms(() => HERB.R0(), 3);
   HG.P = p ? ref / p : 1; HG.R = r ? ref * 1.25 / r : 1; return HG; } // (as the page: the pluck measured over its first 1.2 s, the entrance included)
 const HOUT = 1.6; // the page's output gain
-const HPOST = 1; // after the page's compressor: one gain for every herb file (keeps their levels between each other)
+const HPOST = 4; // after the page's compressor: one gain for every herb file (keeps their levels between each other)
 const hsnd = (gain, fn) => () => { hVM = HG[gain]; hTOFF = 0; fn(); hVM = 1; };
 SOUNDS.HerbOne = [2.2, hsnd('P', () => HERB.P('one', false, true))];
 SOUNDS.HerbChain = [2.4, hsnd('P', () => HERB.P('chain', false, true))];
