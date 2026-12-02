@@ -7,8 +7,8 @@ and OK** (the user, 2026-12-01: the test and a real Create All of 2; a batch end
 4137b20: Forever says 0 left before the last cast, so Craft.lua waits the full gap while the batch expects more). The
 game is on the DEV files. **Gathering moments: one profession per increment (the user). Herbalism BUILT, NOT yet
 tested in game** (`GatherHerb.lua`, sounds `Herb*.ogg` via `renderAll('Herb')` through the page's compressor,
-`Leaf.tga`; build notes at the end of `docs/gathering.md`; climbing notes removed). Open after the test: the rare
-plays ~15 dB under the pluck (the page's leveling; ask). Next: Mining, Fishing, Skinning, one each.
+`Leaf.tga`; build notes at the end of `docs/gathering.md`; climbing notes removed). First test: a hole left on screen (fixed),
+sounds 12 dB louder, the rare 14 dB more (user asks); retest pending. Next: Mining, Fishing, Skinning, one each.
 Remaining pieces after gathering: the crafting Ring (cast bar) + each profession's skill-up gains (`craft-compare.html`,
 `docs/skillup.md`, `alchemy.html`, `tailoring.html`); the loot window + minimap button (`loot-window.html`, plan.md
 item 5; it brings the herb row catch)._

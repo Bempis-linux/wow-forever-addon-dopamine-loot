@@ -1376,9 +1376,10 @@ page's own coordinates (y down from the node, 1 page px = 1 UI unit; Z was 1).
   it but ignore its squash; the camera shake moves our effects, not the game's or the harvest window; the **row catch
   is left for the loot window build** (its target becomes the pack's pockets); calm keeps the page's calm pluck and
   plays the quieter calm files (the old calm was silent); after the first test every herb file was raised 12 dB
-  (HPOST 4: "barely hear it"; the pluck peaks at -2.5 dB); the rare plays at the page's level, which the leveling makes
+  (HPOST 4: "barely hear it"; the pluck peaks at -2.5 dB), and HerbRare 14 dB more (HRARE 5, "make rare louder":
+  it peaks at -3.4 dB like the pluck). Before that the rare played at the page's level, which the leveling makes
   much quieter than the pluck (about 15 dB at the peak: the page measured the pluck on its quiet entrance): **ask the
-  user after the in-game test**. The rare popup waits until just after the rare POP (HE + 1.75 + .25 s).
+  user after the in-game test** (answered: louder). The rare popup waits until just after the rare POP (HE + 1.75 + .25 s).
 - The climbing notes are removed (GatherNote*, `noGatherNotes`, `ns:PlayGatherNote`).
 - Known limit (review): the moment starts at LOOT_READY, so a herb left in the loot window (manual loot closed, bags
   full) still plays; no count is added without its chat line. Calm: the calm pluck file and no landing notes.
