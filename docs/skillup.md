@@ -1229,3 +1229,14 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   ring (each texture on a child frame of its clip; element frame levels 3 apart). Not yet tested.
 - **Tested OK in game (the user, 2026-12-02: "looks pretty good")**: the fill, the Create All ring and count, the made
   ring with the recipe's name. Next: the other nine professions at once, on the same elements (a kind each).
+- **Batch of rings (2026-12-02, one commit each, preflight-clean, NOT yet tested in game):** Leatherworking (punches,
+  dashed stitch, burnished), Tailoring (spool, plucked thread, scissors), Engineering (wrench in 3 turns, starts up),
+  Cooking (pan tosses the food 3 times, heat fill), Enchanting (phase 2b F: motes draw a triangle on EC .3/.44/.58 with
+  EnchChime1-3; made: a second triangle makes a star, it turns a sixth while the lines flash, the motes spiral into the
+  item; halo ring + 6 twinkles, then a center glint + ring, EnchPing). Test: Professions page "Every crafting ring" →
+  Show all (plays each built ring 4.5 s apart); single ones via "Crafting to test" + Test craft (3 s cast).
+- **Left:** First Aid (phase 2b E, craft-compare.html ~1510-1534; AidTapA/B, AidDone exist), Blacksmithing (F, ~1110-1152;
+  SmithTap/Hiss/Clang exist), Smelting (K, ~1700-1753) and Disenchanting (H, ~1800-1875): these two need detection in
+  Craft.lua (a cast in the Mining window → kind "Smelting"; spell 13262, no window → "Disenchanting"), maybe new sounds
+  (render-media.html), and entries in GatherPage's CRAFTS list. Professions without a ring keep the 1.3 work beats.
+  Not reviewed yet by the wow-addon-reviewer agent (the batch).

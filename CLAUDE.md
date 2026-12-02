@@ -49,6 +49,8 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   CraftTray.lua            Create All tray under ProfessionsFrame: items tumble into a heap, count, shake + sparkle
   Craft.lua                crafting: trade-skill casts (window open) play the profession's work beats over the cast,
                            the payoff when made; batches; crafted items -> Crafted rows (tools/gen_craft_sounds.sh)
+  CraftRing.lua            the crafting Ring on the cast bar: a kind per profession (elements = ring textures CR*,
+                           parts = half rings turned in clip frames), beats, payoff; professions without one keep Craft.lua's
   Skill.lua                skill-up banner (CHAT_MSG_SKILL): bar in the profession's color to the next unlock
   SkillBar.lua             skill bars: crafting ones made of the material with a tool at the tip (ns.MakeSkillBar)
   GatherPage.lua           "Professions" page (native): gathering, crafting, skill-up look, tests
