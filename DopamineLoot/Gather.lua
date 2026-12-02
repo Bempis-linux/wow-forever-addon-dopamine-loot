@@ -1,15 +1,12 @@
 -- Dopamine Loot gathering (docs/mockups/gathering.html round 3, personalized per profession in
 -- docs/mockups/gather-themes.html). Gathering is addictive already: this adds to it without getting in
 -- the way for hours.
---   Every gather bursts where you clicked, in the profession's own style:
---     Herbalism  its own moment (GatherHerb.lua, docs/mockups/gathering-p2.html): the sprout pushes up and
---                is plucked; several herbs come out on a root chain; a rare heaves the ground first
---     Mining    three pick strikes in rhythm (sparks, chips), a settling dust puff; rare gem: a star flare
---                and prismatic glints
---     Fishing    rings ripple out, droplets fly, the fish flips on its way; rare: a big shimmering leap
---     Skinning   a quick knife-glint slash, fur tufts drifting down, the hide flops on its way; rare: a
---                long shine sweep
---   and the pieces fly into the harvest window.
+--   Every gather plays its profession's moment where you clicked (docs/mockups/gathering-p2.html):
+--     Herbalism  GatherHerb.lua: the sprout is plucked; several come on a root chain; a rare heaves the ground
+--     Mining     GatherOre.lua: a stone shell, cork pop; a rare cracks open and bursts
+--     Fishing    GatherFish.lua: a thrash and a little rod; a rare bends it double, then pulls it under
+--     Skinning   GatherSkin.lua: a leather tarp skids in, combo cuts; a rare is the Omnislash
+--   and the pieces fly into the harvest window (the last three run on GatherDraw.lua).
 --   The harvest window: what you gathered this session, grouped by profession (Herbs, Ore, Fish,
 --   Leather), in the game's look; the pace ("37 in 12 min · ~185/h") and what the haul sells for; a
 --   "+N" that adds up while gathers come fast; a full stack (the item's real stack size) stamps a gold
@@ -64,7 +61,7 @@ local fx, tweens = {}, {}
 local fxOn = false                 -- any particle alive (else the particle loop is skipped)
 local kind, kindUntil, lootOpen = nil, 0, false
 local nodeX, nodeY
-local lootId, poppedId = 0, -1
+local lootId = 0
 local detected = false             -- decided once per loot window (LOOT_READY may fire twice with autoloot)
 local hist = {}                    -- times of recent real gathers (calm, linger)
 local Begin                        -- the gather itself, once per loot window (below)
@@ -72,8 +69,8 @@ local sum, value, sessionStart = 0, 0, nil
 local lastShown = -999
 local dismissedAt                  -- set when the window is sent away early (right-click, combat)
 
--- the professions with their own moment (GatherHerb.lua, GatherOre.lua, GatherFish.lua): it draws the gather and flies the pieces
-local function Moment(k) return (k == "herb" and ns.Herb) or (k == "ore" and ns.Ore) or (k == "fish" and ns.Fish) or nil end
+-- the professions with their own moment (GatherHerb.lua, GatherOre.lua, GatherFish.lua, GatherSkin.lua): it draws the gather and flies the pieces
+local function Moment(k) return (k == "herb" and ns.Herb) or (k == "ore" and ns.Ore) or (k == "fish" and ns.Fish) or (k == "skin" and ns.Skin) or nil end
 local function On() return not ns.settings.noGather and ns.settings.enabled ~= false end
 local function CalmLimit() local v = ns.settings.gatherCalm; if v == nil then return 40 end return v end
 local function Calm()
@@ -249,125 +246,12 @@ local function Glint(x, y, size, r, g, b, life, delay)
   Fx({ file = STAR, x = x, y = y, size = size, size1 = size, pulse = true, life = life, delay = delay, add = true, r = r, gg = g, b = b,
     rot = R(0, 0.5), spin = 1 })
 end
-local function Sound(name, delay, quiet)
-  if quiet then return end
-  if delay and delay > 0 then C_Timer.After(delay, function() ns:PlayGatherFx(name) end) else ns:PlayGatherFx(name) end
-end
-
----------------------------------------------------------------------------
--- The bursts, one per profession. m: 1, or 0.4 when calm (quiet: no sounds); icon: the rare's icon
----------------------------------------------------------------------------
-local BURST = {} -- the whole gather's burst (with the rare part when the gather itself is rare)
-local RARE = {}  -- the rare part alone (a rare item arriving after the gather's first line)
-
-
--- A knife glint: a streak at angle a (radians, 0.49 = up-right), w long; tip: a bright point running
--- along the blade as it cuts; life, alpha: optional (an afterimage is fainter and lingers)
-local function Slash(x, y, w, a, delay, tip, life, alpha)
-  local ca, sa = math.cos(a), math.sin(a)
-  Fx({ file = MEDIA .. "Streak.tga", x = x, y = y, size = 10, size1 = w, life = life or 0.4, delay = delay, add = true, rot = a, a = alpha,
-    path = function(u) return 4 * u * ca, 4 * u * sa, a end })
-  if tip then
-    Fx({ file = MEDIA .. "Mote.tga", x = x, y = y, size = 9, life = 0.4, delay = delay, add = true,
-      path = function(u) local d = -w / 2 + w * u; return d * ca, d * sa, 0 end })
-  end
-end
-local function Tufts(x, y, n) -- soft, fluffy fur tufts drifting down
-  for i = 1, n do
-    local dx, ph = R(-50, 50), i
-    Fx({ file = MEDIA .. "Glow.tga", x = x, y = y, size = R(12, 17), life = R(1.1, 1.6), delay = 0.08 + i * 0.02, fade = true,
-      r = 0.76, gg = 0.56, b = 0.36, a = 0.85,
-      path = function(u) return dx * u + 8 * math.sin(u * 9 + ph), 30 * math.sin(math.pi * math.min(u * 1.6, 1)) - 50 * u * u, 0 end })
-  end
-end
-function BURST.skin(x, y, rare, m, quiet)
-  if rare then -- the rare's double slash replaces the single one
-    Tufts(x, y, 6)
-    RARE.skin(x, y, quiet)
-    return
-  end
-  -- one knife glint (the user, 2026-11-09: back to a single slash), leather scraps tumbling with the tufts
-  Slash(x, y + 6, 90, 0.49, 0)
-  Sound("Slash", 0, quiet)
-  Tufts(x, y, math.floor(7 * m + 0.5))
-  local scraps = { { 0.54, 0.35, 0.19 }, { 0.63, 0.47, 0.31 }, { 0.42, 0.25, 0.13 } }
-  for i = 1, math.floor(4 * m + 0.5) do
-    local c = scraps[(i - 1) % 3 + 1]
-    Fx({ file = MEDIA .. "Diamond.tga", x = x, y = y, vx = R(-90, 90), vy = R(60, 140), g = 420, size = R(5, 8), life = R(0.6, 0.9),
-      spin = R(-9, 9), r = c[1], gg = c[2], b = c[3] })
-  end
-end
--- R4 "Flurry" (docs/mockups/gather-polish.html): the screen dims, a storm of quick slashes cuts in from
--- every angle around the carcass, faster and faster, a beat of stillness, then one big final slash with
--- a white flash, a shockwave and a spray of sparks
-local dim, flash -- full-screen textures on the effects layer (made in Create)
-local FLURRY_START, FLURRY_HITS, FLURRY_PAUSE = 0.1, 11, 0.32
-local function FlurryGap(i) return math.max(0.045, 0.13 - i * 0.009) end
-local FLURRY_FINAL = FLURRY_START + FLURRY_PAUSE -- when the final slash lands
-for i = 0, FLURRY_HITS - 1 do FLURRY_FINAL = FLURRY_FINAL + FlurryGap(i) end
 
 -- How long a rare find's item waits (its popup and its flight into the window) so it shows after the
--- finale: just after the herb's rare POP, after the Flurry's last slash; 0 = right away
+-- moment's payoff; 0 = right away
 function ns.GatherRareDelay(k)
   local mod = Moment(k)
-  if mod then return mod.RareDelay() end
-  if k == "skin" and ns.settings.skinRare == "flurry" then return FLURRY_FINAL + 0.25 end
-  return 0
-end
-local function Flurry(x, y, quiet)
-  local cx, cy = x, y + 16
-  Tween(2, function(u) dim:SetAlpha(0.55 * math.min(1, u / 0.12, (1 - u) / 0.2)) end)
-  local t = FLURRY_START
-  for i = 0, FLURRY_HITS - 1 do
-    local a = math.rad(R(-80, 80) + (i % 2 == 1 and 180 or 0))
-    local len, off = R(110, 170), R(-26, 26)
-    local sx, sy = cx - off * math.sin(a), cy + off * math.cos(a)
-    Slash(sx, sy, len, a, t, false, 0.22)
-    Slash(sx, sy - 2, len, a, t + 0.1, false, 0.38, 0.4) -- a faint afterimage
-    Fx({ file = MEDIA .. "Mote.tga", x = sx, y = sy, vx = R(-120, 120), vy = R(20, 140), g = 300, size = 5, life = R(0.3, 0.5),
-      delay = t + 0.05, add = true, r = 0.91, gg = 0.96, b = 1 })
-    Glint(sx + R(-10, 10), sy + R(-10, 10), 16, 1, 1, 1, 0.25, t + 0.06)
-    Sound("FlurryHit", t, quiet)
-    t = t + FlurryGap(i) -- faster and faster
-  end
-  local fin = t + FLURRY_PAUSE -- a beat of stillness, then the final slash
-  Slash(cx, cy, 300, 0.96, fin, false, 0.5)
-  Slash(cx, cy - 3, 300, 0.96, fin + 0.03, false, 0.7, 0.6)
-  Tween(0.26, function(u) flash:SetAlpha(0.55 * (1 - u)) end, fin)
-  Fx({ file = MEDIA .. "Ring.tga", x = cx, y = cy, size = 20, size1 = 220, life = 0.6, delay = fin, add = true })
-  Fx({ file = MEDIA .. "Ring.tga", x = cx, y = cy, size = 14, size1 = 140, life = 0.5, delay = fin + 0.06, add = true, r = 0.75, gg = 0.88, b = 1 })
-  Glint(cx, cy, 80, 1, 1, 1, 0.6, fin)
-  Glint(cx, cy, 50, 0.81, 0.91, 1, 0.6, fin + 0.05)
-  for i = 1, 30 do
-    local warm = i % 3 == 0
-    Fx({ file = MEDIA .. "Mote.tga", x = cx, y = cy, vx = R(-260, 260), vy = R(-60, 260), g = 380, size = R(4, 6), life = R(0.5, 0.9),
-      delay = fin, add = true, r = 1, gg = warm and 0.88 or 1, b = warm and 0.69 or 1 })
-  end
-  C_Timer.After(fin, function() Tufts(cx, cy - 16, 8) end)
-  Sound("FlurryFinal", fin, quiet)
-end
-
--- The rare skinning find: the Double slash (default) or the Flurry (setting skinRare, Professions page)
-function RARE.skin(x, y, quiet)
-  if ns.settings.skinRare == "flurry" then return Flurry(x, y, quiet) end
-  -- R1 "Double slash": two glints cross in an X, a flash where they meet, sparks
-  local cy = y + 10
-  Slash(x, cy, 170, 0.56, 0)
-  Slash(x, cy, 170, -0.56, 0.12)
-  Sound("Slash", 0, quiet)
-  Sound("Slash", 0.12, quiet)
-  Fx({ file = MEDIA .. "Ring.tga", x = x, y = cy, size = 10, size1 = 70, life = 0.4, delay = 0.17, add = true })
-  Glint(x, cy, 46, 1, 1, 1, 0.5, 0.17)
-  Glint(x, cy, 30, 1, 0.88, 0.69, 0.5, 0.22)
-  for k = 0, 1 do
-    local a = k == 0 and 0.56 or -0.56
-    for _ = 1, 6 do
-      local d = R(-80, 80)
-      Fx({ file = MEDIA .. "Mote.tga", x = x + d * math.cos(a), y = cy + d * math.sin(a), vx = R(-60, 60), vy = R(20, 90), g = 300,
-        size = 5, life = R(0.35, 0.6), delay = 0.05 + k * 0.12, add = true, r = 1, gg = 0.91, b = 0.75 })
-    end
-  end
-  Sound("RareSkin", 0.17, quiet)
+  return mod and mod.RareDelay() or 0
 end
 
 ---------------------------------------------------------------------------
@@ -673,41 +557,6 @@ local function ShowTally()
   return true
 end
 
--- A piece flying from the node into its row (icon + border pairs, reused). style: "flip" (a fish turns
--- over), "flop" (a hide wobbles), or nil
-local pieces = {}
-local function Piece()
-  for _, p in ipairs(pieces) do if not p.busy then p.busy = true; return p end end
-  local p = { t = layer:CreateTexture(nil, "OVERLAY"), b = layer:CreateTexture(nil, "OVERLAY", nil, 1), busy = true }
-  p.b:SetTexture(BORDER)
-  p.b:SetAllPoints(p.t)
-  pieces[#pieces + 1] = p
-  return p
-end
-local function Fly(icon, x0, y0, row, delay, style, onArrive)
-  local p = Piece()
-  local t, b = p.t, p.b
-  t:SetTexture(icon)
-  t:Hide(); b:Hide()
-  Tween(0.6, function(u)
-    local x1, y1 = row.icon:GetCenter()
-    local k = row:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    x1, y1 = (x1 or x0) * k, (y1 or y0) * k
-    local e = u * u * (3 - 2 * u)
-    local s = 22 * (1 - 0.45 * u)
-    local rot = 0
-    if style == "flip" then rot = -2 * math.pi * math.min(1, u * 1.4)
-    elseif style == "flop" then rot = 0.4 * math.sin(u * 14) * (1 - u) end
-    t:ClearAllPoints()
-    t:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x0 + (x1 - x0) * e, y0 + (y1 - y0) * e + 75 * math.sin(math.pi * u))
-    t:SetSize(s, s)
-    t:SetRotation(rot); b:SetRotation(rot)
-    t:Show(); b:Show()
-    if u >= 1 then t:Hide(); b:Hide(); t:SetRotation(0); b:SetRotation(0); p.busy = false; onArrive() end
-  end, delay)
-end
-local FLIGHT = { fish = "flip", skin = "flop" }
-
 ---------------------------------------------------------------------------
 -- A gathered item (from the loot feed, or a test). Each gather (one loot window) bursts once; every
 -- item flies into the window. Herbs: their moment (GatherHerb.lua) flies the pieces, rows count as they land.
@@ -715,7 +564,6 @@ local FLIGHT = { fish = "flip", skin = "flop" }
 -- The gather itself, once per loot window: counts toward calm (not tests); true if calm now
 local begun = {} -- (gathers already counted: a late line of an earlier gather doesn't count it again)
 function Begin(id, test) -- (declared at the top)
-  poppedId = id
   if begun[id] then return Calm() end
   begun[id] = true
   if not test then hist[#hist + 1] = GetTime() end
@@ -741,41 +589,16 @@ function ns.Gathered(d, k, id, x, y)
   id = id or lootId
   x, y = x or nodeX, y or nodeY
   if not x then x, y = NodePoint() end
-  local rare = (d.quality or 1) >= 2 or d.rare
-  local now = GetTime()
   local test = id > TEST_FIRST
   -- a test is shown above the settings window (the window drops back down when it fades)
   if test then tally:SetFrameStrata("FULLSCREEN_DIALOG") end
-  local mod = Moment(k)
-  if mod then
-    local calm = Begin(id, test)
-    local shown = d.name and ShowTally()
-    if shown and not test then ClearTests() end
-    if shown then sessionStart = sessionStart or now; Row(d, k) end
-    mod.Attach(d, id, x, y, test, calm)
-    return
-  end
-  if id ~= poppedId then -- the gather itself: burst, calm count
-    local quiet = Begin(id, test) and not rare
-    BURST[k](x, y, rare, quiet and 0.4 or 1, quiet, d.icon)
-  elseif rare then
-    RARE[k](x, y, false, d.icon)
-  end
-  if not d.name or not ShowTally() then return end
-  if not test then ClearTests() end
-  sessionStart = sessionStart or now
-  local row = Row(d, k)
-  local n = d.count or 1
-  Plus(row, n)
-  local count = math.min(n, 3)
-  local wait = rare and (ns.GatherRareDelay(k) > 0 and ns.GatherRareDelay(k) or 0.4) or 0.12
-  for i = 1, count do
-    local add = (i == count) and (n - count + 1) or 1
-    Fly(d.icon, x, y + 10, row, wait + (i - 1) * 0.09, FLIGHT[k], function()
-      if row.dead then row = Row(d, k) end -- (its row was dropped while this piece flew)
-      Count(row, add, test)
-    end)
-  end
+  local mod = Moment(k) -- (every profession has its moment, Gather*.lua: it draws the gather, flies the pieces)
+  if not mod then return end
+  local calm = Begin(id, test)
+  local shown = d.name and ShowTally()
+  if shown and not test then ClearTests() end
+  if shown then sessionStart = sessionStart or GetTime(); Row(d, k) end
+  mod.Attach(d, id, x, y, test, calm)
 end
 
 ---------------------------------------------------------------------------
@@ -786,15 +609,6 @@ local function Create()
   layer:SetAllPoints(UIParent)
   layer:SetFrameStrata("FULLSCREEN_DIALOG") -- bursts and flying pieces (above the settings window for tests)
   layer:SetFrameLevel(100) -- (above the window too, when a test raises it to the same strata)
-  dim = layer:CreateTexture(nil, "BACKGROUND") -- the Flurry's dimmed screen (darker at the edges)
-  dim:SetAllPoints()
-  dim:SetTexture(MEDIA .. "Vignette.tga")
-  dim:SetVertexColor(0, 0, 0)
-  dim:SetAlpha(0)
-  flash = layer:CreateTexture(nil, "BACKGROUND", nil, 1) -- and its white flash
-  flash:SetAllPoints()
-  flash:SetColorTexture(1, 1, 1, 1)
-  flash:SetAlpha(0)
   layer:SetScript("OnUpdate", Step)
   -- the loot column (docs/mockups/cohesion.html, V1): one movable spot on the right for everything
   -- small: the Picked up list (Feed.lua) on top, the harvest window under it
@@ -893,11 +707,11 @@ local function TestGather(k, rare, count)
     x = x + (id % 5 - 2) * 70
     if rare then n = 2 end -- (the page's rare node: two pieces and the rare find; the rare fish comes alone)
     local list = { { key = item, icon = GetIcon(item), quality = 1, count = n } }
-    if rare and k == "fish" then list = {} end
+    if rare and (k == "fish" or k == "skin") then list = {} end
     if rare then list[#list + 1] = { key = TEST_RARE[k], icon = GetIcon(TEST_RARE[k]), quality = 2, count = 1 } end
     mod.Start(id, x, y, list, Begin(id, true), true)
   end
-  if not (rare and k == "fish") then ns.ItemData(item, n, "test", function(d) ns.Gathered(d, k, id, x, y) end) end
+  if not (rare and (k == "fish" or k == "skin")) then ns.ItemData(item, n, "test", function(d) ns.Gathered(d, k, id, x, y) end) end
   if rare then
     ns.ItemData(TEST_RARE[k] or 818, 1, "test", function(d)
       d.rare, d.test = true, true -- (a test popup shows above the settings window)

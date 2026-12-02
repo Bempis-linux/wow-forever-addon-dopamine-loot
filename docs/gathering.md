@@ -1448,3 +1448,24 @@ FSET C with TUGS bloop. The water line wy = node + 2; the bobber is a stand-in (
 - Deliberate differences: the page's camera shake ran on the burst's start (before the entrance), so its kicks came
   .6 s early; the game times them on the beats after the entrance. The extras' taps and pops are their own files,
   played on time (skipped when calm). The rare test is the rare fish alone (the page's rare had no extras).
+
+## Build: Skinning (built 2026-12-02, not yet tested in game) — inventory from gathering-p2.html (Final: lockAll)
+Locked: the leather tarp (two-tone, stitched) skids in (E .28), Combo cuts (P0 .82), rare Omnislash (payoff at R0
+1.75 from the start), sound B "Cuts that bite".
+- Entrance: the tarp skids in from the side over E, dust at its edge.
+- Catch (Combo): three SlashFX cuts (kicks .8 / 1.2 / 1.6), fur tufts, the pelt splits (top and bottom halves), the
+  leather rises and POPs at P0 (kick 1). Flight {t0 0, dur .75, from gy-22, q (x+25, gy-210), 2pi}, hop .2.
+- Several: the main shifts (t0 +.25, from gy-55, q (x+20, gy-234)); extras {t0 .12+.06j, dur .7, x-+8, gy-45,
+  q x-55 | x+60, gy-150, +-2pi}, a small pop sound each (SkinPop0/1, skipped when calm).
+- Rare (Omnislash): dashing cuts (3 / 5 / 8 per stage) that stay as scars, a jolt per cut, the screen dims; the waiting
+  point (x-14, gy-80); the drop slash at 1.33, the scars flare, a white flash, shockwave rings, dust; payoff kick 6.5
+  + 1. Flight {t0 .06, dur 1, from gy-12, q (x-30, gy-344), 4pi}: a gold trail and ring. The pancake flip shows the
+  tarp's back (SkinTarpBack).
+- **Built** as `GatherSkin.lua` (ns.Skin) on GatherDraw. Sounds (render-media.html `renderAll('Skin')`, the herb's
+  compressor chain, SKPOST 20): SkinOne -3.6 dB, SkinOneCalm -8.0, SkinRare -2.2, SkinPop0/1 about -6.7. Art:
+  `SkinTarp.tga`, `SkinTarpBack.tga` (the page's tarp path). The old skin burst (Slash, Flurry, Double slash, the
+  skinRare setting, Slash/RareSkin/FlurryHit/FlurryFinal.ogg) is gone; with it every profession runs its moment and
+  Gather.lua's old burst and flight code (BURST/RARE, Fly, the dim and flash textures) is removed.
+- Deliberate differences: the pelt split uses top/bottom texture halves (the page's cut is near level, .12 rad); the
+  camera kicks run on the beats after the entrance (as Fishing); the dim and white flash are full-screen textures on
+  the moment's under/over canvases. The rare test is the rare alone.

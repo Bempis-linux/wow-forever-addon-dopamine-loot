@@ -24,9 +24,6 @@ local function Create()
   N.Slider(cat, "gatherCalm", "Calm after", 0, 100, 5, 40,
     "When you gather a lot (a farming run), the gathering effects get shorter and quieter after this many gathers within 10 minutes. The harvest window and rare finds stay. 0: never calm down.",
     function(v) return math.floor(v + 0.5) .. " gathers" end)
-  N.Choice(cat, "skinRare", "Rare skinning find", {
-    { "slash", "Double slash (default)" }, { "flurry", "Flurry" },
-  }, "slash", "How a rare skinning find plays: two glints crossing in an X, or a flurry of quick slashes from every angle ending in one big slash.")
 
   N.Header(layout, "Crafting")
   N.Toggle(cat, "noCraftTray", "Create All pile",

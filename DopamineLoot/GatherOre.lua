@@ -356,7 +356,7 @@ local function Rare(m, lt)
     local va = 0.32 * (1 - clamp(t / 0.7)) -- a gem-colored glow at the screen's edges
     if va > 0 then
       local w, h = UIParent:GetWidth(), UIParent:GetHeight()
-      Tex(MEDIA .. "Vignette.tga", w / 2, m.y - h / 2, w, h, 0, GEMC, va, -8, true)
+      Tex(MEDIA .. "Vignette.tga", w / 2, m.y - h / 2, w + 40, h + 40, 0, GEMC, va, -8, true) -- (a margin: the shake)
     end
     D.Use(D.Under())
     Pieces(m, t)

@@ -29,23 +29,15 @@ render GatherStack 0.8 0.22 "$(pluck 0 1318.5 6)+0.9*$(pluck 0.08 1975.5 6)"
 render SkillUp 1.2 0.2 "$(pluck 0 783.99 4)+$(pluck 0.07 987.77 4)+$(pluck 0.14 1174.66 4)+1.1*$(pluck 0.21 1567.98 3.5)"
 
 # Per-profession touches (docs/mockups/gather-themes.html):
-#   Slash          skinning: a quick bright swish
-#   RareSkin       a shine sweep: a shimmering high slide
+#   (Slash, RareSkin, FlurryHit, FlurryFinal: the old skin burst, replaced by the skin moment in 1.4.0;
+#    its sounds come from tools/render-media.html, renderAll('Skin'))
 #   Unlock         something new to gather / a rank maxed: an arpeggio into a held chord
 glide() { # START F0 F1 DUR DECAY: a sine sliding from F0 to F1 over DUR, fading
   local s=$1 f0=$2 f1=$3 d=$4 k=$5 u="(t-$1)" r
   r=$(awk "BEGIN{print log($3 / $2)}")
   echo "gte(t,$s)*min(1,$u*200)*sin(2*PI*$f0*$d/$r*(exp($r*min($u,$d)/$d)-1))*exp(-$k*$u)"
 }
-render Slash 0.3 0.18 "(random(0)*2-1)*sin(PI*min(t/0.16,1))*exp(-4*t)*(0.5+0.5*sin(2*PI*2400*t))"
-render RareSkin 0.9 0.14 "$(glide 0 1500 3200 0.4 3)+0.6*$(glide 0.05 2250 4800 0.4 3)"
 render Unlock 1.8 0.18 "$(pluck 0 523.25 3)+$(pluck 0.1 659.25 3)+$(pluck 0.2 783.99 3)+$(pluck 0.3 1046.5 2)+0.8*($(pluck 0.45 1318.5 1.6)+$(pluck 0.45 1568 1.6))"
-
-# Round 2 (docs/mockups/gather-polish.html):
-#   FlurryHit     skinning rare "Flurry": one quick slash of the storm (a short bright tick)
-#   FlurryFinal   the flurry's big final slash: a low hit, a whoosh and two bright bells
-render FlurryHit 0.15 0.14 "(random(0)*2-1)*exp(-45*t)*(0.4+0.6*sin(2*PI*3200*t))+0.4*sin(2*PI*2800*t)*exp(-60*t)"
-render FlurryFinal 1.3 0.22 "sin(2*PI*(55*t+40*(1-exp(-8*t))))*exp(-5*t)+0.35*(random(0)*2-1)*exp(-9*t)+0.35*$(pluck 0.02 1760 4)+0.3*$(pluck 0.06 2637 4)"
 
 # The final bulging bag (docs/mockups/bag-final.html):
 #   BagGulp     an item swallowed: a soft low gulp

@@ -184,6 +184,29 @@ SOUNDS.FishRare = [3.6, fsnd('r')];
 SOUNDS.FishPop0 = [.3, () => { hVM = 1; hTOFF = 0; FSB.extra(0); }];
 SOUNDS.FishPop1 = [.3, () => { hVM = 1; hTOFF = 0; FSB.extra(1); }];
 SOUNDS.FishTap = [.2, () => { hVM = 1; hTOFF = 0; FSB.tap(); }];
+// Skinning, the locked set (gathering-p2.html: sound B "cuts that bite" over the Skid in entrance; the rare Omnislash with
+// dim; leveled as the page's levelSkin: ref / its RMS over 2.6 s, the rare 1.25x). Several (Flip): each extra a small POP.
+const SKE = .28, SKP = .82, SKR = 1.75;
+const SKOMNI = (() => { const out = [], bursts = [[.3, 3, .1], [.68, 5, .07], [1.06, 8, .045]]; let k = 0; bursts.forEach(([s, n, gap], bi) => { for (let i = 0; i < n; i++) { out.push({ t: s + i * gap, b: bi }); k++; } }); return out; })();
+const SKB = {
+  pop(t, v = 1, f = 330) { htone(f, t, .03 * v, .12, 'sine', f * 1.8); hnoise(t, .02, .02 * v, 800, 1.3, 'bandpass', true); hnoise(t, .08, .025 * v, 380, .8, 'lowpass', true); },
+  cut(t, v = 1, f = 800) { hnoise(t, .06, .012 * v, f, 1, 'bandpass'); hnoise(t + .015, .05, .016 * v, 320, .8, 'lowpass', true); },
+  normal() { hnoise(.1, .16, .006, 600, .7, 'lowpass'); hnoise(.24, .05, .009, 300, .8, 'lowpass', true);
+    const o = hTOFF; hTOFF += SKE; [[.12, .8, 760], [.32, .9, 820], [.56, 1.15, 700]].forEach(([s, v, f]) => this.cut(s, v, f)); this.pop(SKP); hTOFF = o; },
+  rare() { hnoise(.1, .16, .006, 600, .7, 'lowpass'); hnoise(.24, .05, .009, 300, .8, 'lowpass', true);
+    SKOMNI.forEach((s, i) => this.cut(s.t, .35 + .18 * s.b, [720, 780, 840, 760, 800][i % 5])); [.3, .68, 1.06].forEach((s, i) => hrumble(s, .36, .003 + .003 * i, .008 + .006 * i, 160));
+    const P0 = SKR; hnoise(1.45, .3, .004, 200, .7, 'lowpass');
+    hnoise(P0, .08, .03, 700, 1, 'bandpass'); hnoise(P0 + .01, .22, .05, 240, .8, 'lowpass', true); this.pop(P0 + .02, 1.4, 260); [0, 4, 7].forEach(s => hmar(P0 + .05, 392 * hsemi(s), .011)); hnoise(P0 + .05, .35, .01, 800, .7, 'lowpass'); } };
+const SKG = { n: 1, r: 1 };
+async function levelSkin() { const ref = await hRms(() => HERB.ref(), 1.2), n = await hRms(() => SKB.normal(), 2.6), r = await hRms(() => SKB.rare(), 2.6);
+  SKG.n = n ? ref / n : 1; SKG.r = r ? ref * 1.25 / r : 1; return SKG; }
+const sksnd = (kind, calm) => () => { hTOFF = 0; hVM = SKG[kind] * (calm ? .6 : 1); kind === 'r' ? SKB.rare() : SKB.normal(); hVM = 1; };
+SOUNDS.SkinOne = [1.6, sksnd('n')];
+SOUNDS.SkinOneCalm = [1.6, sksnd('n', true)];
+SOUNDS.SkinRare = [2.9, sksnd('r')];
+SOUNDS.SkinPop0 = [.3, () => { hVM = 1; hTOFF = 0; SKB.pop(0, .5, 360); }];
+SOUNDS.SkinPop1 = [.3, () => { hVM = 1; hTOFF = 0; SKB.pop(0, .5, 400); }];
+const SKPOST = 20, SKRARE = 1, SKXTRA = 2; // after the compressor; tuned after measuring (main ~-3 dB)
 const FPOST = 24, FRARE = 1, FXTRA = 2; // after the compressor: FishOne peaks near -3 dB, the rare above it; the extra pops and taps +6 dB (game loudness)
 
 // The mining sprites, drawn by the page's own canvas code (64 x 64; the shell's units x SC around the middle)
@@ -212,6 +235,14 @@ CART.MineChunk = () => { const s = 10; ctx.fillStyle = '#fff'; ctx.beginPath(); 
 CART.FishColumn = () => { ctx.setTransform(1, 0, 0, 1, 0, 0); const k = 64 / 103, X = v => 32 + v * 2, Y = v => 64 - v * k; // the rare fish's water column (gathering-p2.html runder) at its peak (95 + the 8 cap), 32 units wide: x 2 px per unit; stretched in game as it rises
   const g = ctx.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(235,248,255,.95)'); g.addColorStop(1, 'rgba(150,200,240,.5)'); ctx.fillStyle = g;
   ctx.beginPath(); ctx.moveTo(X(-16), 64); ctx.quadraticCurveTo(X(-11), Y(95 * .6), X(-5), Y(95)); ctx.quadraticCurveTo(X(0), Y(103), X(5), Y(95)); ctx.quadraticCurveTo(X(11), Y(95 * .6), X(16), 64); ctx.closePath(); ctx.fill(); };
+// The skinning tarp (gathering-p2.html round 350 hideShape: the classic hide, two-tone, stitched), in its own units (x -13..13): 25.6 units across; back = the flip's underside
+function tarpPath() { ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(4, -12); ctx.quadraticCurveTo(7, -12, 8, -9); ctx.quadraticCurveTo(11, -10, 13, -7); ctx.quadraticCurveTo(12, -4, 10, -3); ctx.quadraticCurveTo(8, 1, 10, 5); ctx.quadraticCurveTo(13, 7, 12, 10); ctx.quadraticCurveTo(8, 12, 4, 10); ctx.lineTo(0, 13);
+  ctx.lineTo(-4, 10); ctx.quadraticCurveTo(-8, 12, -12, 10); ctx.quadraticCurveTo(-13, 7, -10, 5); ctx.quadraticCurveTo(-8, 1, -10, -3); ctx.quadraticCurveTo(-12, -4, -13, -7); ctx.quadraticCurveTo(-11, -10, -8, -9); ctx.quadraticCurveTo(-7, -12, -4, -12); ctx.closePath(); }
+function hideShape(back) { tarpPath(); ctx.fillStyle = back ? '#c89a6a' : '#9a6038'; ctx.fill(); ctx.save(); tarpPath(); ctx.clip(); ctx.beginPath(); ctx.moveTo(1, -14); ctx.bezierCurveTo(-5, -3, 7, 3, 1, 15); ctx.lineTo(20, 15); ctx.lineTo(20, -14); ctx.closePath(); ctx.fillStyle = back ? '#a87a4e' : '#6a3e22'; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.scale(.76, .76); tarpPath(); ctx.restore(); ctx.strokeStyle = back ? '#e0c09a' : '#c98a5a'; ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.setLineDash([2.2, 2]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
+  ctx.fillStyle = '#e8d8c0'; ctx.beginPath(); ctx.arc(2.5, -6, 1.1, 0, 7); ctx.fill(); tarpPath(); ctx.strokeStyle = '#3e2414'; ctx.lineWidth = .9; ctx.stroke(); }
+CART.SkinTarp = () => hideShape(false);
+CART.SkinTarpBack = () => hideShape(true);
 async function renderCanvasArt(fn) { const c = document.createElement('canvas'); c.width = c.height = 64; ctx = c.getContext('2d'); ctx.translate(32, 32); ctx.scale(SC, SC); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
 
 const QUIET = ['LeatherTug', 'AlchCork', 'TailorSnip', 'EngBoing', 'CookTss', 'SmithClang', 'EnchPing', 'AidDone', 'CraftDone',
@@ -224,8 +255,8 @@ function wav(buf) { const d = buf.getChannelData(0), n = d.length, b = new DataV
   w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, buf.sampleRate, true); b.setUint32(28, buf.sampleRate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
   for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return b.buffer; }
 async function renderSound(name, secs, fn, gain) { rnd = 1 + name.length * 977; A = new OfflineAudioContext(1, Math.ceil(44100 * (secs + .15)), 44100); OUT = A.createGain(); OUT.gain.value = gain;
-  if (name.startsWith('Herb') || name.startsWith('Ore') || name.startsWith('Fish')) { // the gathering page's output chain: gain 1.6 -> its compressor, then one post gain
-    OUT.gain.value = HOUT; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -6; c.knee.value = 12; c.ratio.value = 3; c.attack.value = .01; c.release.value = .25; p.gain.value = name.startsWith("Fish") ? FPOST * (name === "FishRare" ? FRARE : (name.startsWith("FishPop") || name === "FishTap") ? FXTRA : 1) : name.startsWith("Ore") ? OPOST * (name === "OreRare" ? ORARE : 1) : HPOST * (name === "HerbRare" ? HRARE : 1); OUT.connect(c).connect(p).connect(A.destination); }
+  if (name.startsWith('Herb') || name.startsWith('Ore') || name.startsWith('Fish') || name.startsWith('Skin')) { // the gathering page's output chain: gain 1.6 -> its compressor, then one post gain
+    OUT.gain.value = HOUT; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -6; c.knee.value = 12; c.ratio.value = 3; c.attack.value = .01; c.release.value = .25; p.gain.value = name.startsWith("Skin") ? SKPOST * (name === "SkinRare" ? SKRARE : name.startsWith("SkinPop") ? SKXTRA : 1) : name.startsWith("Fish") ? FPOST * (name === "FishRare" ? FRARE : (name.startsWith("FishPop") || name === "FishTap") ? FXTRA : 1) : name.startsWith("Ore") ? OPOST * (name === "OreRare" ? ORARE : 1) : HPOST * (name === "HerbRare" ? HRARE : 1); OUT.connect(c).connect(p).connect(A.destination); }
   else OUT.connect(A.destination); fn(); return wav(await A.startRendering()); }
 
 // ---------------- art: our own drawings, 64 x 64 ----------------
@@ -268,6 +299,7 @@ async function renderAll(prefix) { const log = document.getElementById('log'); l
   if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
   if (!prefix || prefix.startsWith('Ore')) await levelOres();
   if (!prefix || prefix.startsWith('Fish')) await levelFish();
+  if (!prefix || prefix.startsWith('Skin')) await levelSkin();
   for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("Pile") ? PILE_POST : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   for (const [k, fn] of Object.entries(CART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderCanvasArt(fn)); n++; }

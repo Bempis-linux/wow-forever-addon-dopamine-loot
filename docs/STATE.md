@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
+_Last checkpoint: 2026-12-02 (Skinning built, untested); 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
 first. **The pile is BUILT** (f2a5c3f, pushed): `CraftTray.lua` is the market stall, sounds `Media/Pile*.ogg` rendered
 with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Tested in game
 and OK** (the user, 2026-12-01: the test and a real Create All of 2; a batch ending after its 1st item was fixed in
@@ -8,7 +8,7 @@ and OK** (the user, 2026-12-01: the test and a real Create All of 2; a batch end
 game is on the DEV files. **Gathering moments: one profession per increment (the user). Herbalism BUILT and
 tested OK in game** (the user: "much better", after the fixes) (`GatherHerb.lua`, sounds `Herb*.ogg` via `renderAll('Herb')` through the page's compressor,
 `Leaf.tga`; build notes at the end of `docs/gathering.md`; climbing notes removed). First test: a hole left on screen (fixed),
-sounds 12 dB louder, the rare 14 dB more (user asks); the pile sounds +9 dB too ("pretty quiet"). **Mining BUILT and tested in game, no errors (the user, 2026-12-01)** (`GatherOre.lua` on the new shared runner `GatherDraw.lua`, sounds `Ore*.ogg` peaking -1.4..-2.7 dB, sprites `Mine*.tga`; notes at the end of `docs/gathering.md`). **Fishing BUILT and tested in game, no errors (the user, 2026-12-02: tests and a real catch, "reads pretty good")** (`GatherFish.lua`, sounds `Fish*.ogg` -1.0..-3.1 dB, `FishColumn.tga`; notes at the end of `docs/gathering.md`). Next: Skinning as a kind on GatherDraw; every new sound checked with volumedetect (main ~-3 dB).
+sounds 12 dB louder, the rare 14 dB more (user asks); the pile sounds +9 dB too ("pretty quiet"). **Mining BUILT and tested in game, no errors (the user, 2026-12-01)** (`GatherOre.lua` on the new shared runner `GatherDraw.lua`, sounds `Ore*.ogg` peaking -1.4..-2.7 dB, sprites `Mine*.tga`; notes at the end of `docs/gathering.md`). **Fishing BUILT and tested in game, no errors (the user, 2026-12-02: tests and a real catch, "reads pretty good")** (`GatherFish.lua`, sounds `Fish*.ogg` -1.0..-3.1 dB, `FishColumn.tga`; notes at the end of `docs/gathering.md`). **Skinning BUILT 2026-12-02, NOT yet tested in game** (`GatherSkin.lua`, sounds `Skin*.ogg` -2.2..-3.6 dB, `SkinTarp*.tga`; the old skin burst and its skinRare setting removed, so every profession runs its moment; notes at the end of `docs/gathering.md`). Next: the user tests Skinning (full restart: new file), then the crafting Ring + skill-up gains; every new sound checked with volumedetect (main ~-3 dB).
 Remaining pieces after gathering: the crafting Ring (cast bar) + each profession's skill-up gains (`craft-compare.html`,
 `docs/skillup.md`, `alchemy.html`, `tailoring.html`); the loot window + minimap button (`loot-window.html`, plan.md
 item 5; it brings the herb row catch)._
