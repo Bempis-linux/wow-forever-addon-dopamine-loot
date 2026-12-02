@@ -346,3 +346,4 @@ local function CrPair(name, fn) Write(name, Fill(Canvas(256, 256), fn)); Write(n
 CrPair("CRBurnish", CrRing(26, 6))
 CrPair("CRBurnEdges", function(u, v) return math.max(CrRing(23.4, 1)(u, v), CrRing(28.6, 1)(u, v)) end)
 CrPair("CRThread", CrRing(26, 1.8)) -- Tailoring's thread round the ring
+Write("CRWrenchRing", Fill(Canvas(256, 256), CrRing(31, 2))) -- Engineering: the wrench's ring end round the track

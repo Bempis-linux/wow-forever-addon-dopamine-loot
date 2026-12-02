@@ -344,9 +344,9 @@ local function eBack(u) local c = 1.7; return 1 + (c + 1) * (u - 1) ^ 3 + c * (u
 local function Fade(s, now) return s.madeAt and clamp(1 - (now - s.madeAt - 0.5) / 0.5) or 1 end
 local function Tangent(a) return -a - math.pi / 2 end -- (a texture's rotation along the ring at canvas angle a)
 -- a dash along the ring from s0 to s1 (fractions), w thick
-local function Dash(s0, s1, w, r, g, b, a, sub)
+local function Dash(s0, s1, w, r, g, b, a, sub, add)
   local x, y, ang = At((s0 + s1) / 2, RAD)
-  Tex(WHITE, x, y, math.max(0.5, (s1 - s0) * TAU * RAD), w, Tangent(ang), r, g, b, a, sub)
+  Tex(WHITE, x, y, math.max(0.5, (s1 - s0) * TAU * RAD), w, Tangent(ang), r, g, b, a, sub, add)
 end
 local function Beat(kind, at, fn) kind.Beats[#kind.Beats + 1] = { at = at, fn = fn } end
 local function Play(s, name) if s.loud then ns:PlayGatherFx(name .. s.loud) end end
@@ -529,9 +529,107 @@ for _, at in ipairs(TL3) do
   end)
 end
 
+
+---------------------------------------------------------------------------
+-- Engineering: "Wrench, 3 turns + it starts up" (Polish "3 for all"; phase 2b A = the first pass's D): the ring is
+-- a wrench's ring end round the item, its handle sticking out; the handle swings three times, each swing turning the
+-- bolt (the hex round the item) and stepping the ring a third with a solid click, then swinging back with a light
+-- ratchet tick-tick (no smooth fill). Made: the machine starts: light races round the ring twice, faster the second
+-- time, the bolt glows and gives one quick spin; the boing and the puff
+---------------------------------------------------------------------------
+local WR3, WR_FWD, WR_BACK = { 0.15, 0.42, 0.69 }, 0.12, 0.07
+local WR_SWING, WR_REST = math.rad(50), math.rad(-25)
+local function eIO(u) return u < 0.5 and 2 * u * u or 1 - (-2 * u + 2) ^ 2 / 2 end
+local DARK = { 0.024, 0.031, 0.047 }
+local function Hex(rot, rr, w, r, g, b, a, sub, add)
+  for k = 0, 5 do
+    local a1, a2 = rot + k * math.pi / 3, rot + (k + 1) * math.pi / 3
+    Seg(math.cos(a1) * rr, -math.sin(a1) * rr, math.cos(a2) * rr, -math.sin(a2) * rr, w, r, g, b, a, sub, add)
+  end
+end
+KIND.Engineering = {
+  NoFill = true, Track = 0.06,
+  Elements = { { "enWrench", "CRWrenchRing", 7, false } },
+  Start = function() end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local fd = Fade(s, now)
+    if fd <= 0 then return end
+    local tt = s.madeAt and 1.2 or t / s.T
+    local fill, ang, bolt = 0, WR_REST, 0
+    for _, b in ipairs(WR3) do
+      local u, v = clamp((tt - b) / WR_FWD), clamp((tt - b - WR_FWD) / WR_BACK)
+      fill = fill + eOut(u) / 3
+      bolt = bolt + eIO(u) * WR_SWING
+      if u > 0 and u < 1 then ang = WR_REST + WR_SWING * eIO(u)
+      elseif u >= 1 and v < 1 then ang = WR_REST + WR_SWING * (1 - eIO(v)) end
+    end
+    local d = s.madeAt and now - s.madeAt or -1
+    if d >= 0 then bolt = bolt + TAU * eOut(clamp(d / 0.5)) end
+    -- the fill in three steps, steel-blue, its sections marked
+    EL.fillGlow:Part(math.min(1, fill), 0.62, 0.82, 1, 0.45 * fd)
+    EL.fill:Part(math.min(1, fill), 0.89, 0.94, 1, fd)
+    for k = 0, 2 do
+      local x1, y1 = At(k / 3, RAD - 4)
+      local x2, y2 = At(k / 3, RAD + 4)
+      Seg(x1, y1, x2, y2, 2, DARK[1], DARK[2], DARK[3], fd, 0)
+    end
+    Hex(bolt, 18.5, 2, 0.78, 0.83, 0.88, 0.75 * fd, 0) -- the bolt (Hex takes the canvas angle, clockwise)
+    -- the wrench: its ring end round the track, the handle swinging about the centre
+    EL.enWrench:Part(1, 0.43, 0.49, 0.54, fd)
+    local ca, sa = math.cos(ang), -math.sin(ang)
+    local function P(l) return ca * l, sa * l end
+    local hx, hy = P(RAD + 24.5)
+    Tex(WHITE, hx, hy, 39, 9, -ang, 0.66, 0.71, 0.77, fd, 1)
+    Tex(WHITE, hx, hy + 0, 39, 3, -ang, 0.9, 0.93, 0.96, 0.45 * fd, 2) -- (its light top edge, the page's gradient)
+    local ex, ey = P(RAD + 44)
+    Tex(CIRCLE, ex, ey, 9, 9, 0, 0.66, 0.71, 0.77, fd, 1)
+    local x1, y1 = P(RAD + 12)
+    local x2, y2 = P(RAD + 40)
+    Seg(x1, y1, x2, y2, 1, 0.24, 0.27, 0.32, 0.6 * fd, 3)
+    -- it starts up: light races round twice, faster the second time; the bolt glows
+    if d >= 0 and d <= 0.8 then
+      local u = d / 0.7
+      if u < 1 then
+        local pos = u < 0.55 and u / 0.55 or 1 + (u - 0.55) / 0.45
+        local p = pos % 1
+        for k = 0, 15 do -- (a quarter-turn tail, brightest at the front)
+          local s0, s1 = p - 0.25 + k / 64, p - 0.25 + (k + 1) / 64
+          Dash(s0, s1, 7, 0.9, 0.96, 1, (k + 1) / 16 * fd, 4, true)
+        end
+      end
+      local glow = clamp(1 - d / 0.8)
+      Hex(bolt, 18.5, 2.2, 0.78, 0.9, 1, 0.8 * glow * fd, 5, true)
+    end
+  end,
+  Payoff = function(s, quiet)
+    local F = FxApi()
+    if F then
+      local x, y = s.x, s.y + RAD
+      F.Dot({ x = x, y = y + 4, vx = 6, vy = 30, g = -10, size = 14, grow = 2, life = 0.8, a = 0.4 })
+      F.Glint(x, y, 12, 0.3)
+    end
+    ns:PlayGatherFx(quiet and "EngBoingQ" or "EngBoing")
+  end,
+}
+for k, b in ipairs(WR3) do
+  Beat(KIND.Engineering, b + WR_FWD, function(s)
+    local F = FxApi()
+    if F then
+      local x, y = At(k / 3, RAD)
+      F.Glint(s.x + x, s.y + y, 12, 0.22, 0, 0.88, 0.94, 1)
+      for _ = 1, 5 do F.Dot({ x = s.x + x, y = s.y + y, vx = R(-80, 80), vy = R(30, 110), g = 500, size = 2.2, life = 0.3, add = true, r = 1, gg = 0.85, b = 0.5 }) end
+    end
+    Play(s, "EngTick")
+  end)
+  for _, q in ipairs({ 0.35, 0.85 }) do
+    Beat(KIND.Engineering, b + WR_FWD + WR_BACK * q, function(s) if s.loud then ns:PlayGatherFx("EngTickQ") end end)
+  end
+end
 local COLOR = { Alchemy = { 0.6, 0.35, 0.88, light = { 0.82, 0.66, 1 } }, -- (the mockup's #9a5ae0, #d0a8ff)
   Leatherworking = { 0.69, 0.48, 0.27, light = { 0.91, 0.75, 0.54 } }, -- (#b07a46, #e8c08a)
   Tailoring = { 0.85, 0.78, 0.63, light = { 1, 0.96, 0.85 } }, -- (#d8c8a0, #fff4d8)
+  Engineering = { 0.63, 0.71, 0.78, light = { 0.88, 0.93, 0.97 } }, -- (#a0b4c8, #e0ecf8)
   other = { 1, 0.83, 0.42, light = { 1, 1, 1 } } }
 
 ---------------------------------------------------------------------------
@@ -576,13 +674,17 @@ local function Update(_, dt)
     batchText:Hide()
   end
   -- the track and the fill in the profession's color, with a white head
-  EL.track:Part(1, 1, 1, 1, 0.12)
-  EL.fillGlow:Part(f, c[1], c[2], c[3], 0.4)
-  EL.fill:Part(f, c[1], c[2], c[3], 1)
+  EL.track:Part(1, 1, 1, 1, kind.Track or 0.12)
+  if not kind.NoFill then -- (a kind that fills the ring its own way draws it itself)
+    EL.fillGlow:Part(f, c[1], c[2], c[3], 0.4)
+    EL.fill:Part(f, c[1], c[2], c[3], 1)
+  end
   if not made then
-    local hx, hy = At(f, RAD)
-    Tex(GLOW, hx, hy, 16, 16, 0, c.light[1], c.light[2], c.light[3], 0.7, -4, true)
-    Tex(CIRCLE, hx, hy, 6, 6, 0, 1, 1, 1, 1, -4)
+    if not kind.NoFill then -- the white head
+      local hx, hy = At(f, RAD)
+      Tex(GLOW, hx, hy, 16, 16, 0, c.light[1], c.light[2], c.light[3], 0.7, -4, true)
+      Tex(CIRCLE, hx, hy, 6, 6, 0, 1, 1, 1, 1, -4)
+    end
     timeText:SetFormattedText("%.1f", math.max(0, s.T - t))
     timeText:SetTextColor(1, 1, 1)
   else
