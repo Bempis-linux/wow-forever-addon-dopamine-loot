@@ -1200,3 +1200,23 @@ Skinning's skill-up (a knife cut through a hide) is taken too.
   (7) The page's auto-leveling had silently failed from round 285 to 291 (`noise` at a negative time); check
   `GAINS` after adding sounds. (8) Voice-typed "the sound behind the ding" took three questions to place; describe the
   candidate sounds by when they play.
+
+## Build: the crafting Ring (1.4.0 step 6, started 2026-12-02; Alchemy first as the proof of concept)
+The user: build one profession's ring, test it in game, then apply all the others at once. **Alchemy BUILT, not yet
+tested.** `CraftRing.lua` (ns.CraftRing), driven by Craft.lua (Start/Done/Cancel/Finish); a profession with a KIND plays
+on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
+- The ring (the mockup's `ringBatch`, r 26): a dark disk (r+15, #06080c .95), the recipe icon in the middle with the
+  item-slot border, a 5 px track (white .12) and the fill in the profession's color with a glow, a white head dot with
+  a light glow, the time left under it (r+22), the recipe's name when made; a Create All: an outer 2.5 px ring at r+9
+  filling gold and "2 / 5" (r+36). Made: a 7 px white flash fading over .3 s and a ring burst (2r, .5 s). It stays
+  .9 s after the batch's last item. It sits at the centre of the game's cast bar, which is made transparent (alpha only,
+  hooks on OnEvent/OnUpdate/OnShow; never hidden or moved; left alone in Edit Mode) and restored after.
+- Alchemy = phase 2b A "Boil over + bubbles", Polish "3 for all" (beats .2 / .42 / .64), fill "as picked" (smooth),
+  ring "as picked" (the 11 px glass tube, 8 px liquid): the tube with its edges, the purple liquid glowing more on each
+  beat, its sloshing end, bubbles drifting inside, the boil livelier each beat, vapor wisps and bubbles off the head
+  (the page's per-frame rolls turned into the same rate at any frame rate), at .86 the foam puff and the foam rising over
+  the head; made: magenta, a glow flash in the middle, the ring's glow, a shine and the cork off the top, the foam
+  settling. Sounds: the 1.3 files (AlchClink at the start, AlchGlug on the beats, AlchFoam at .86, AlchCork; Q copies
+  on items 2-3, silent beats from the 4th), as the page plays them.
+- Not done yet: the other nine professions; the Professions window's own overlay cast bar (retail's
+  `OverlayPlayerCastingBarFrame`; check whether Forever has one when the window shows a locked bar).

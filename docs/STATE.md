@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-02 (Skinning built, untested); 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
+_Last checkpoint: 2026-12-02: **Skinning built and the crafting Ring for Alchemy built, both NOT yet tested in game** (the user tests them together; test lists below under "To test"). Ring: `CraftRing.lua`, notes at the end of `docs/skillup.md`; after the Alchemy test, all other professions at once (the user).; 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
 first. **The pile is BUILT** (f2a5c3f, pushed): `CraftTray.lua` is the market stall, sounds `Media/Pile*.ogg` rendered
 with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Tested in game
 and OK** (the user, 2026-12-01: the test and a real Create All of 2; a batch ending after its 1st item was fixed in
@@ -110,6 +110,15 @@ lives in `docs/skillup.md`, `docs/gathering.md`; history in git log._
   (labels `planned`/`player-request`, milestones 1.4.0 and 1.5.0, close on release, never "Closes #N" in commits). Keep
   CurseForge's "Coming next" (`docs/curseforge.md`) and the milestone blurbs in step.
 - Side projects (not 1.4.0, don't read unless asked): `docs/side-projects/` (murloc/: the murloc + peon companion).
+
+## To test (the user asked to be reminded; full restart: new files)
+- Skinning (Professions page, Gathering to test > Skinning): once (tarp skids in, three cuts, the leather pops to its
+  row); five in a row (calmer, quieter); rare (Omnislash: dim, scars, drop slash, flash; the rare reaches its row after
+  the flash); stack (the tarp flips, extras pop out); a real skin.
+- Crafting Ring, Alchemy (Professions page, Test craft: Alchemy; then a real potion and a Create All of 3+): the game's
+  cast bar disappears and the ring sits in its place: a glass tube filling purple, bubbles livelier on 3 beats, foam
+  over the head near the end, made = magenta flash, glow, the cork off the top; Create All: the gold outer ring and
+  "2 / 3"; the cast bar comes back afterwards (also when a craft is cancelled by moving). Other professions unchanged.
 
 ## Not yet verified in game
 - The recipe-color line after a real crafting skill-up; big batches (100+) sinking the pile; `/dl` in combat; a

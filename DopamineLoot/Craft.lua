@@ -95,6 +95,7 @@ local function Ring(x, y, size, life, delay, r, g, b)
     path = function(u) return 0, 0, 0.12 + 0.88 * u, 1 - u end })
 end
 local function Dot(o) o.file = o.file or MEDIA .. "Circle.tga"; o.fade = o.fade ~= false; Fx(o) end
+ns.CraftFx = { Fx = Fx, Dot = Dot, Glint = Glint, Ring = Ring } -- (CraftRing.lua's particles)
 
 -- Runs fn after t seconds unless the craft it belongs to has ended (cancelled)
 local function After(t, guid, fn)
@@ -348,6 +349,7 @@ end
 local function EndBatch()
   local b = batch
   batch = nil
+  if ns.CraftRing then ns.CraftRing.Finish() end -- (the ring's last close stays its moment, then goes)
   if not b then return end
   local wait = ns.CraftBatchDone and ns.CraftBatchDone(b) -- the pile's finale (CraftTray.lua): how long it still runs
   -- the crafted items go to the loot column, one row each, after the finale
@@ -384,7 +386,10 @@ local function Start(guid, T, icon, test, profName)
   -- the beats: full on the 1st item, quieter on the 2nd and 3rd, silent after (the game plays its own craft
   -- sounds; ours step down instead of stopping all at once). loud: "" (full), "Q" (the quiet copies) or false
   local loud = (batch.n == 1 and "") or (batch.n <= FULL_ITEMS and "Q") or false
-  p.work(x, y, T, guid, full and 1 or 0.65, loud, icon)
+  -- a profession on the crafting Ring (CraftRing.lua) plays there, in the cast bar's place; the rest beside the bar
+  craft.ring = ns.CraftRing and ns.CraftRing.Has(name) and ns.CraftRing.Start(name, T, icon, loud, batch.n, batch.total,
+    test and "Test craft" or (ns.lastRecipe and ns.lastRecipe.name))
+  if not craft.ring then p.work(x, y, T, guid, full and 1 or 0.65, loud, icon) end
   -- a safety: if this cast never ends by an event we hear (a loading screen...), close it anyway
   local my = batch
   C_Timer.After(T + GAP_END + 1, function()
@@ -396,8 +401,11 @@ end
 local function Done(guid)
   if not craft or craft.guid ~= guid then return end
   local p, n = craft.prof, batch and batch.n or 1
-  local x, y = Spot()
-  p.payoff(x, y, n <= FULL_ITEMS and 1 or 0.65, n > FULL_ITEMS, craft.icon)
+  if craft.ring then ns.CraftRing.Done(n > FULL_ITEMS, n)
+  else
+    local x, y = Spot()
+    p.payoff(x, y, n <= FULL_ITEMS and 1 or 0.65, n > FULL_ITEMS, craft.icon)
+  end
   if ns.CraftItemDone and batch then ns.CraftItemDone(batch, batch.itemIcon or craft.icon) end
   craft = nil
   lastDone = GetTime()
@@ -415,6 +423,7 @@ end
 
 local function Cancel(guid) -- only our craft's own cast: another spell failing doesn't end a batch
   if not (craft and craft.guid == guid) then return end
+  if craft.ring then ns.CraftRing.Cancel() end
   craft = nil
   lastDone = GetTime()
   local my = batch

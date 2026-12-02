@@ -29,6 +29,7 @@ GatherFish.lua
 GatherSkin.lua
 Feed.lua
 Craft.lua
+CraftRing.lua
 CraftTray.lua
 SkillBar.lua
 Skill.lua
