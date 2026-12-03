@@ -435,6 +435,33 @@ SOUNDS.SkEnStormBuild = [3.4, () => PUL210.forEach((at, i) => { if (i < 6) roll2
 SOUNDS.SkEnStormPay = [3.4, () => { const t = 0, big = .68 * 1.6; [0, .04, .08, .13, .19].forEach((d, i) => nz228(t + d, .16, (.022 - i * .003) * big, 'lowpass', 2600, 900, .7, .004)); nz228(t + .03, 3.3, .05 * big, 'lowpass', 900, 50, .7, .08); nz228(t + .5, 2.7, .03 * big, 'lowpass', 420, 45, .7, .4); osc228(t + .05, 42, 2.4, .02 * big, 'sine', .25); }];
 SOUNDS.SkEnArcBuild = [2.6, () => { for (let j = 0; j < 26; j++) { const at = 2 * .95 * Math.sqrt(j / 26) + .32; trim234(2.2, () => grains228(at, 3, .05, .004 + .004 * j / 26, 4200, 6)); } trim234(2.2, () => osc228(2, 784, .4 + .14, .004, 'sine', .4 + .1)); }];
 SOUNDS.SkEnArcPay = [3.1, () => trim234(.53, () => { const t = 0; nz228(t, .05, .025, 'lowpass', 2500, 900, .7, .001); [[1, 1], [2.01, .35], [2.76, .18], [5.4, .06]].forEach(([r, g], i) => osc228(t, 98 * r, 3 * (1 - i * .18), .03 * g, 'sine', .004)); glide234(t, 70, 45, 1, .016, 'sine', .01); enGlint(t + .3, .003); })];
+// ---------- First Aid's skill-up scene (firstaid.html, the locked iron-bound wagon; sounds rounds 261-264): the foley
+// (a cloth thud into straw, a wooden lid clap, an ink-stamp thunk) + C Wood ping per point (the stamp's a fifth up);
+// the finale: B Crack and rattle's beats (.55 / .8 / 1.02), B3 Crate jolt + the rattle at the launch, the unlock rise
+// (0/4/7) at .25 and the landing thump at .5. FATR = the page's measured trims (TR261/262/263), set by faLevels()
+const faF = i => 587 * semi(PENT42[i % 6]);
+const faPing = (f, g, t = 0) => { tone(f, t, .02 * g, .32, 'sine', null, .002); tone(f * 2.76, t, .004 * g, .08, 'sine', null, .002); tone(f * .5, t, .006 * g, .2, 'sine', null, .003); };
+const FAF = {
+  land(g, t = 0) { noise(t, .09, .05 * g, 200, .8, 'lowpass', true); for (let k = 0; k < 5; k++) noise(t + .01 + k * .018, .025, .012 * g * (1 - k * .15), 900 + k * 90, 1.2, 'bandpass', true); },
+  lid(g, t = 0) { noise(t, .04, .05 * g, 650, 2.5, 'bandpass', true); noise(t, .1, .04 * g, 160, .8, 'lowpass', true); },
+  stamp(g, t = 0) { noise(t, .07, .07 * g, 220, .9, 'lowpass', true); noise(t + .005, .03, .015 * g, 500, 1, 'bandpass', true); } };
+const FATR = { fol: 1, ping: 1, pay: 1, bt: 1, im: 1, hit: 1 };
+const faP = (i, g = 1, up = 0, t = 0) => faPing(faF(i) * semi(up), FATR.ping * g, t);
+const faPay = t => [0, 4, 7].forEach((s, k) => faP(2, FATR.pay * (1 - k * .1), s, t + k * .09));
+const faBeat = (i, g, t) => { for (let k = 0; k < 6 + i * 3; k++) noise(t + k * .035, .018, .02 * g, 1000 + (k % 3) * 120, 1.6, 'bandpass', true); faPing(587 * semi([0, 2, 4][i]), FATR.ping * g * .7, t + .02); };
+const faImpB = g => { noise(0, .02, .08 * g, 1200, 2.4, 'bandpass', true); noise(.004, .05, .03 * g, 300, .9, 'lowpass', true); for (let k = 0; k < 7; k++) noise(.06 + k * .045, .025, .03 * g * (1 - k / 8), 700 + (k % 2) * 200, 2, 'bandpass', true); };
+const faRattle = (g, t) => { for (let k = 0; k < 7; k++) noise(t + k * .045, .025, .03 * g * (1 - k / 8), 700 + (k % 2) * 200, 2, 'bandpass', true); };
+const faHit = (g, t) => { [0, .012, .022, .03].forEach((d, k) => noise(t + d, .06, .05 * g, 240 + k * 30, 2.5, 'bandpass', true)); noise(t, .08, .04 * g, 140, .8, 'lowpass', true); };
+async function faRms(fn, dur) { const sA = A, sO = OUT, off = new OfflineAudioContext(1, Math.ceil(44100 * dur), 44100); A = off; OUT = off.createGain(); OUT.connect(off.destination); rnd = 4242;
+  try { fn(); } finally { A = sA; OUT = sO; } const d = (await off.startRendering()).getChannelData(0), w = 2205; let best = 0;
+  for (let i = 0; i + w <= d.length; i += 220) { let s = 0; for (let j = i; j < i + w; j++) s += d[j] * d[j]; best = Math.max(best, Math.sqrt(s / w)); } return best; }
+async function faLevels() { FATR.fol = .0055 / await faRms(() => FAF.land(1), 1.6); FATR.ping = .0055 / await faRms(() => faPing(faF(2), 1), 1.6);
+  FATR.pay = .007 / await faRms(() => faPay(0), 1.6); let b = 0; for (let i = 0; i < 3; i++) b = Math.max(b, await faRms(() => faBeat(i, 1, 0), 1.2)); FATR.bt = .005 / b;
+  FATR.im = .0085 / await faRms(() => faImpB(1), 1.5); FATR.hit = .0085 / await faRms(() => faHit(1, 0), 1.2); return FATR; }
+for (let i = 0; i < 5; i++) { SOUNDS['SkFaLand' + (i + 1)] = [.7, () => { FAF.land(FATR.fol); faP(i, 1, 0, .05); }]; SOUNDS['SkFaStamp' + (i + 1)] = [.8, () => { FAF.stamp(FATR.fol * 1.1); faP(i, 1.1, 7, .04); }]; }
+SOUNDS.SkFaLid1 = [.3, () => FAF.lid(FATR.fol)];
+SOUNDS.SkFaBuild = [1.5, () => [.55, .8, 1.02].forEach((at, i) => faBeat(i, FATR.bt, at))];
+SOUNDS.SkFaPay = [1.4, () => { faHit(FATR.hit, 0); faRattle(FATR.im * .9, .06); faPay(.25); noise(.5, .07, .03 * FATR.fol, 200, .9, 'lowpass', true); }];
 function smGlug(p) { tone(220 * p, 0, .045, .08, 'sine', 140 * p); tone(262 * p, .07, .04, .08, 'sine', 165 * p); noise(.02, .14, .01, 4000, .8, 'highpass'); }
 const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
@@ -671,6 +698,48 @@ PART.SkEnPlume = [[512, 64], 512 / 364, () => { ctx.translate(126, 27.5); const 
 // a flame tongue (flame197: three layers, red, orange, cream), pointing up, its base at the bottom middle; 20 x 20 units
 PART.SkEnFlame = [64, 3.2, () => { const x = 10, by = 19.5, H = 18, w = 4.2;
   [[1, 'rgba(255,70,15,.55)'], [.68, 'rgba(255,150,40,.8)'], [.38, 'rgba(255,240,190,.95)']].forEach(([s, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w * s, by); ctx.quadraticCurveTo(x - w * s * 1.1, by - H * s * .55, x, by - H * s); ctx.quadraticCurveTo(x + w * s * 1.1, by - H * s * .55, x + w * s, by); ctx.closePath(); ctx.fill(); }); }];
+// ---------- First Aid's skill-up scene (firstaid.html crate246 / wagon252 F1): stretched in game to each crate's size
+// SkFaCrate the crate's front (colored; drawn at 26 x 16, the planks, grain, posts, brace, rails, nails, outline),
+// SkFaSide its shaded right side (5 x 21), SkFaTri a corner triangle (white), SkFaEnd the wagon's end (7 x 19, white),
+// SkFaFlag the pennant (12.2 x 7, white), SkFaRoll a bandage roll (2.5 rolls wide, centered)
+const faMix = (a, b, u) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), P = p(a), Q = p(b); return `rgb(${P.map((v, i) => Math.round(v + (Q[i] - v) * u)).join(',')})`; };
+PART.SkFaCrate = [[128, 64], 1, () => { ctx.scale(128 / 26, 64 / 16); const l = 0, w = 26, hh = 16, top = 0, base = 16, r = 26;
+  const pl = ['#b8844c', '#a8763f', '#b07c46'], ph = hh / 3; for (let i = 0; i < 3; i++) { const y = top + i * ph, g = ctx.createLinearGradient(0, y, 0, y + ph); g.addColorStop(0, faMix(pl[i], '#ffffff', .12)); g.addColorStop(1, faMix(pl[i], '#000000', .15)); ctx.fillStyle = g; ctx.fillRect(l, y, w, ph);
+    ctx.strokeStyle = 'rgba(80,46,18,.35)'; ctx.lineWidth = .5; for (let k = 0; k < 2; k++) { const gy = y + ph * (.35 + k * .3); ctx.beginPath(); ctx.moveTo(l, gy); ctx.bezierCurveTo(l + w * .3, gy + .5, l + w * .6, gy - .5, r, gy + .2); ctx.stroke(); } }
+  ctx.fillStyle = 'rgba(20,10,4,.75)'; [1, 2].forEach(i => ctx.fillRect(l, top + i * ph - .5, w, 1));
+  const post = Math.max(2, w * .1); ctx.fillStyle = '#8a5a30'; ctx.fillRect(l, top, post, hh); ctx.fillRect(r - post, top, post, hh); ctx.fillStyle = 'rgba(255,220,170,.25)'; ctx.fillRect(l, top, .8, hh); ctx.fillRect(r - post, top, .8, hh);
+  ctx.save(); ctx.beginPath(); ctx.rect(l + post, top, w - post * 2, hh); ctx.clip(); ctx.strokeStyle = '#94623a'; ctx.lineWidth = post * .9; ctx.beginPath(); ctx.moveTo(l + post, base - 1); ctx.lineTo(r - post, top + 1); ctx.stroke(); ctx.strokeStyle = 'rgba(30,16,6,.5)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(l + post, base - 1 + post * .5); ctx.lineTo(r - post, top + 1 + post * .5); ctx.stroke(); ctx.restore();
+  const rl = Math.max(1.4, hh * .08); ctx.fillStyle = '#7a4c26'; ctx.fillRect(l, top, w, rl); ctx.fillRect(l, base - rl, w, rl);
+  [[l + post / 2, top + 2], [l + post / 2, base - 2], [r - post / 2, top + 2], [r - post / 2, base - 2], [l + post + 2, base - 2.5], [r - post - 2, top + 2.5]].forEach(([a, b]) => { ctx.fillStyle = '#2a1a0c'; ctx.fillRect(a - .6, b - .6, 1.2, 1.2); ctx.fillStyle = 'rgba(255,230,190,.35)'; ctx.fillRect(a - .6, b - .6, .6, .6); });
+  ctx.strokeStyle = 'rgba(20,10,4,.8)'; ctx.lineWidth = .8; ctx.strokeRect(l, top, w, hh); }];
+PART.SkFaSide = [[16, 64], 1, () => { ctx.scale(16 / 5, 64 / 21); ctx.fillStyle = '#4e3018'; ctx.beginPath(); ctx.moveTo(0, 21); ctx.lineTo(0, 5); ctx.lineTo(5, 0); ctx.lineTo(5, 16); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(20,10,4,.55)'; ctx.lineWidth = .6; [1 / 3, 2 / 3].forEach(q => { ctx.beginPath(); ctx.moveTo(0, 21 - 16 * q); ctx.lineTo(5, 16 - 16 * q); ctx.stroke(); }); }];
+PART.SkFaTri = [32, 1, () => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 32); ctx.lineTo(32, 32); ctx.lineTo(32, 0); ctx.closePath(); ctx.fill(); }];
+PART.SkFaEnd = [[32, 64], 1, () => { ctx.scale(32 / 7, 64 / 19); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 7); ctx.lineTo(7, 0); ctx.lineTo(7, 12); ctx.lineTo(0, 19); ctx.closePath(); ctx.fill(); }];
+PART.SkFaFlag = [[64, 32], 1, () => { ctx.scale(64 / 12.2, 32 / 7); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(12.2, 3); ctx.lineTo(0, 7); ctx.closePath(); ctx.fill(); }];
+PART.SkFaRoll = [64, 64 / 2.5, () => { ctx.translate(1.25, 1.25); const s = 1, g = ctx.createLinearGradient(0, -s, 0, s); g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#bcb096'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-s * .9, -s * .75, s * 1.8, s * 1.5, .37); ctx.fill();
+  ctx.fillStyle = '#f4ecda'; ctx.strokeStyle = 'rgba(110,96,70,.7)'; ctx.lineWidth = .15; ctx.beginPath(); ctx.ellipse(s * .9, 0, s * .32, s * .75, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c8a878'; ctx.beginPath(); ctx.ellipse(s * .9, 0, s * .1, s * .24, 0, 0, 7); ctx.fill(); }];
+// SkFaBoard the wagon's front sideboard (F1 iron-bound: board, edge, straps, brackets, rivets, the two green crosses;
+// page x 36..220, y 3..15), SkFaBack its back (floor, back wall, the left end's inner face; x 36..227, y -4..15),
+// SkFaPlus the plus painted on a sealed crate (10 wide in 12), SkFaStampS / SkFaStampF the stamp side-on (handle up;
+// x -8..8, y -12.6..3.4 about the block's middle) and face-on (block 12.4 x 7.4; x -8..8, y -8..8)
+const faRiv = (x, y, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, .9, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - .5, y - .6, .5, .5); };
+const faPlusB = (x, y, s, a) => { ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.fillStyle = '#3ec85a'; ctx.fillRect(-s / 2, -s / 6, s, s / 3); ctx.fillRect(-s / 6, -s / 2, s / 3, s); ctx.fillStyle = 'rgba(200,255,200,.35)'; ctx.fillRect(-s / 2, -s / 6, s, s / 10); ctx.restore(); };
+PART.SkFaBoard = [[512, 32], 1, () => { ctx.scale(512 / 184, 32 / 12); ctx.translate(-36, -3); const x0 = 36, x1 = 220, top = 3, bot = 15, W = 184, h = 12, rim = '#3a3e46';
+  const g = ctx.createLinearGradient(0, top, 0, bot); g.addColorStop(0, '#b8844c'); g.addColorStop(1, '#8a5a30'); ctx.fillStyle = g; ctx.fillRect(x0, top, W, h); ctx.fillStyle = '#c8945a'; ctx.fillRect(x0, top, W, 1.6); ctx.fillStyle = 'rgba(30,16,6,.5)'; ctx.fillRect(x0, bot - 1, W, 1);
+  ctx.fillStyle = 'rgba(60,34,14,.25)'; [top + h / 3, top + h * 2 / 3].forEach(y => ctx.fillRect(x0, y, W, .6)); [x0 + 16, x1 - 16].forEach(x => { ctx.fillStyle = rim; ctx.fillRect(x - 1.6, top, 3.2, h); faRiv(x, top + 3, '#7a7e86'); faRiv(x, bot - 3, '#7a7e86'); });
+  [[x0, top, 1, 1], [x1, top, -1, 1], [x0, bot, 1, -1], [x1, bot, -1, -1]].forEach(([x, y, sx, sy]) => { ctx.fillStyle = rim; ctx.fillRect(sx > 0 ? x : x - 6, sy > 0 ? y : y - 2.2, 6, 2.2); ctx.fillRect(sx > 0 ? x : x - 2.2, sy > 0 ? y : y - 6, 2.2, 6); faRiv(x + sx * 3.5, y + sy * 1.1, '#7a7e86'); });
+  ctx.strokeStyle = 'rgba(30,16,6,.7)'; ctx.lineWidth = .8; ctx.strokeRect(x0, top, W, h); [x0 + 9, x1 - 9].forEach(x => faPlusB(x, 9.5, 7, .95)); }];
+PART.SkFaBack = [[512, 64], 1, () => { ctx.scale(512 / 191, 64 / 19); ctx.translate(-36, 4); const x0 = 36, x1 = 220, D = 7, fb = 8, top = 3, bot = 15;
+  const fg = ctx.createLinearGradient(0, fb - D, 0, fb); fg.addColorStop(0, '#6a4426'); fg.addColorStop(1, '#8a5a32'); ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(x0, fb); ctx.lineTo(x1, fb); ctx.lineTo(x1 + D, fb - D); ctx.lineTo(x0 + D, fb - D); ctx.closePath(); ctx.fill();
+  const y = top - D, hh = fb - top, g = ctx.createLinearGradient(0, y, 0, y + hh); g.addColorStop(0, '#7a4e2a'); g.addColorStop(1, '#5e3c20'); ctx.fillStyle = g; ctx.fillRect(x0 + D, y, x1 - x0, hh); ctx.fillStyle = 'rgba(255,230,190,.25)'; ctx.fillRect(x0 + D, y, x1 - x0, .7); ctx.fillStyle = 'rgba(20,10,4,.5)'; ctx.fillRect(x0 + D, y + hh - .6, x1 - x0, .6);
+  ctx.fillStyle = '#c8945a'; ctx.fillRect(x0 + D, y, x1 - x0, 1.4); ctx.fillStyle = '#5a381c'; ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x0 + D, top - D); ctx.lineTo(x0 + D, bot - D); ctx.lineTo(x0, bot); ctx.closePath(); ctx.fill(); }];
+PART.SkFaPlus = [32, 32 / 12, () => { ctx.translate(6, 6); const s = 10; ctx.fillStyle = '#2a8a3a'; ctx.fillRect(-s / 2 + .6, -s / 6 + .6, s, s / 3); ctx.fillRect(-s / 6 + .6, -s / 2 + .6, s / 3, s); ctx.fillStyle = '#46d060'; ctx.fillRect(-s / 2, -s / 6, s, s / 3); ctx.fillRect(-s / 6, -s / 2, s / 3, s); ctx.fillStyle = 'rgba(220,255,220,.4)'; ctx.fillRect(-s / 2, -s / 6, s, s / 12); }];
+const faBlock = (bw, bh) => { const g = ctx.createLinearGradient(0, -bh / 2, 0, bh / 2); g.addColorStop(0, '#9a6a3e'); g.addColorStop(1, '#5a3a20'); ctx.fillStyle = g; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); };
+PART.SkFaStampS = [64, 4, () => { ctx.translate(8, 12.6); const bw = 11, bh = 3.6; ctx.fillStyle = '#46d060'; ctx.fillRect(-bw / 2, bh / 2, bw, 1.5); faBlock(bw, bh); ctx.fillStyle = '#8a5a34'; ctx.fillRect(-1.2, -bh / 2 - 6.4, 2.4, 6.4);
+  const ky = -bh / 2 - 7.9, kr = 2.8; ctx.beginPath(); ctx.arc(0, ky, kr, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,220,180,.35)'; ctx.beginPath(); ctx.arc(-kr * .35, ky - kr * .35, kr * .4, 0, 7); ctx.fill(); }];
+PART.SkFaStampF = [64, 4, () => { ctx.translate(8, 8); const bw = 12.4, bh = 7.4, kr = Math.min(bw, bh) * .3; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-bw / 2 + 1, -bh / 2 + 1.5, bw, bh); ctx.fillStyle = '#46d060'; ctx.fillRect(-bw / 2 - .8, -bh / 2 - .8, bw + 1.6, bh + 1.6); faBlock(bw, bh);
+  ctx.fillStyle = '#6a4426'; ctx.beginPath(); ctx.arc(0, 0, kr, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,220,180,.35)'; ctx.beginPath(); ctx.arc(-kr * .35, -kr * .35, kr * .4, 0, 7); ctx.fill(); }];
 PART.SkIngotHot = [64, 1, ingotPart(0)];
 PART.SkIngotCool = [64, 1, ingotPart(1)];
 async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); [c.width, c.height] = Array.isArray(size) ? size : [size, size]; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }

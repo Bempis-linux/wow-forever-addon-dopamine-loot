@@ -1353,3 +1353,21 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
     segments (no quadratic smoothing), their wide glow strokes soft dots or faint wide lines; the plume's cone is one
     pre-drawn texture squashed for its flicker, 40 of its 80 flame puffs, embers about one a frame (the page spawns 4);
     gradients along lines are two segments.
+- **First Aid built 2026-12-03, NOT tested in game** (`firstaid.html` key 1: FA239.F1, the iron-bound supply wagon with
+  the pennant, the ADD253 add-ons and the exaggerated Roll out of round 258). The roll lands at .6 s (it falls .55 s
+  first), the lid slams .45 s later and the stamp thumps 1 s after the landing; the finale .4 s after the landing,
+  burnout beats at .55 / .8 / 1.02, the hold from 1.2, the launch at 1.6, the payoff at 1.85. Everything goes through
+  one canvas-style transform (the wagon's squash and wheelie about its back wheel, a crate's rock and squash);
+  turned pieces are textured lines (`TLn`, new next to `Ln`: a stretched picture between two points), so the wheelie
+  turns the crates, wagon and handles whole. Sounds `SkFaLand1-5`, `SkFaLid1`, `SkFaStamp1-5` (+Q), `SkFaBuild` (the
+  three B beats), `SkFaPay` (B3 Crate jolt + the rattle, the unlock rise at .25, the landing thump at .5), rendered
+  with the page's measured trims (`faLevels()`, as meas259). Art: `SkFaCrate` (the front, stretched to each crate),
+  `SkFaSide`, `SkFaTri`, `SkFaEnd`, `SkFaFlag`, `SkFaRoll`, `SkFaBoard` (the sideboard with its iron and crosses),
+  `SkFaBack` (floor, wall, left end), `SkFaPlus`, `SkFaStampS` / `SkFaStampF`.
+  - **Deliberate differences:** no "N to X" / "Unlocked!" on the sideboard (the banner's note says it); the stamp's
+    turn is a cross-fade of its side-on and face-on pictures (sized between them), not a continuous morph; the lid's
+    two plank lines and dark outline, the wheel rims' highlight arc and the falling roll's spin marks are left out;
+    a parallelogram is a rect and two corner triangles (once the wagon turns, those triangles are square); the
+    shine sweep fades at the crate's edges instead of being clipped; a second-row crate pops in over .3 s from .05 s
+    (the page starts it 1 s before the landing, before the banner shows); one roll per skill-up (several points at
+    once count as made before, the last one drops); particles are capped by the shared 120.

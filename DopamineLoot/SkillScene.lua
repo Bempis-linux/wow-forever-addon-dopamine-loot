@@ -77,6 +77,25 @@ local function Ln(x1, y1, x2, y2, th, r, g, b, a, sub) -- (a line on the top lay
   l:SetEndPoint("LEFT", host, x2, y2)
   l:Show()
 end
+-- A textured line: a picture stretched from one point to another, th thick (a rotated rectangle of any shape;
+-- a rotated texture must be square)
+local tlines, nTLine = {}, 0
+local function TLn(file, x1, y1, x2, y2, th, r, g, b, a, sub, add)
+  if a <= 0.004 then return end
+  nTLine = nTLine + 1
+  local l = tlines[nTLine]
+  if not l then l = top:CreateLine(nil, "ARTWORK"); tlines[nTLine] = l end
+  if l._f ~= file then l:SetTexture(file); l._f = file end
+  l:SetDrawLayer("ARTWORK", sub or 0)
+  l:SetVertexColor(r, g, b)
+  l:SetAlpha(math.min(1, a))
+  local bm = add and "ADD" or "BLEND"
+  if l._b ~= bm then l:SetBlendMode(bm); l._b = bm end
+  l:SetThickness(math.max(0.1, th))
+  l:SetStartPoint("LEFT", host, x1, y1)
+  l:SetEndPoint("LEFT", host, x2, y2)
+  l:Show()
+end
 -- A smooth stroke along y = fy(x): a chain of small overlapping soft dots (textures are smoothed by the game, its
 -- lines aren't: a 2-3 px vine or crest drawn with lines looked speckled)
 local DOT = MEDIA .. "Circle.tga"
@@ -94,6 +113,7 @@ local function Finish()
   for i = nTex + 1, #texs do texs[i]:Hide() end
   for i = ncTex + 1, #ctexs do ctexs[i]:Hide() end
   for i = nLine + 1, #lines do lines[i]:Hide() end
+  for i = nTLine + 1, #tlines do tlines[i]:Hide() end
 end
 
 -- The screen point of a scene point (for the shared particles, ns.CraftFx)
@@ -3740,6 +3760,558 @@ do
   }
 end
 
+-- First Aid (docs/mockups/firstaid.html key 1: FA239.F1, the locked iron-bound supply wagon, rounds 239-264): supply
+-- crates ride a wagon bed (one per point up to 15, a share of the points each above that; two rows past 8). The
+-- bandage just crafted drops in from above with its ribbon tail and lands in the straw (the crate rocks, straw
+-- bursts); a full crate's lid slams (the others jump), nails pop, the stamp rises from behind it, turns, thumps the
+-- front and sinks back: the green plus pops on with a shine. Finale (Roll out): the handles lift, the wheels burn out
+-- spraying dirt as the crates rattle, it squats back and freezes, then blasts off into a wheelie with a flash, three
+-- rings, a dust cloud and speed streaks, and is gone as the recipe unlocks. Everything goes through one transform (the
+-- wagon's squash and wheelie, a crate's rock and squash) in the page's px (x from the bar's left, y down from its
+-- middle); a turned piece is a textured line (a turned texture must be square).
+do
+  local FA_HIT, FB, FP = 0.6, 1.2, 1.6 -- (the landing: the roll falls .55 s first; FB239 / FP239)
+  local FA_CLOSE = FA_HIT + 0.4
+  local G = { x0 = 36, x1 = 220, cx = 128, D = 7, fb = 8, top = 3, bot = 15 } -- (bed251: the bed, its floor, the sideboard)
+  local A = {}
+  for _, n in ipairs({ "Crate", "Side", "Tri", "Roll", "End", "Flag", "Board", "Back", "Plus", "StampS", "StampF" }) do A[n] = MEDIA .. "SkFa" .. n .. ".tga" end
+  A.Fade = MEDIA .. "SkFadeH.tga"
+  local HX = setmetatable({}, { __index = function(t, k)
+    local v = { tonumber(k:sub(1, 2), 16) / 255, tonumber(k:sub(3, 4), 16) / 255, tonumber(k:sub(5, 6), 16) / 255 }
+    t[k] = v
+    return v
+  end })
+  local function damp(t, f, k) return t < 0 and 0 or math.sin(t * f) * math.exp(-t * k) end
+  local function sm(u) return u * u * (3 - 2 * u) end
+  local function h244(n) local v = math.sin(n * 127.1 + 311.7) * 43758.5453; return v - math.floor(v) end
+
+  -- the transform (the canvas's, page px, y down) and a stack for it; GA = the wagon's fade
+  local M = { 1, 0, 0, 1, 0, 0, n = 0, ga = 1, ox = 0, oy = 0 }
+  local stk = {}
+  local function mI() M[1], M[2], M[3], M[4], M[5], M[6] = 1, 0, 0, 1, 0, 0 end
+  local function mT(x, y) M[5] = M[1] * x + M[3] * y + M[5]; M[6] = M[2] * x + M[4] * y + M[6] end
+  local function mS(sx, sy) M[1], M[2], M[3], M[4] = M[1] * sx, M[2] * sx, M[3] * sy, M[4] * sy end
+  local function mR(r)
+    local c, s = math.cos(r), math.sin(r)
+    local a, b, cc, d = M[1], M[2], M[3], M[4]
+    M[1], M[2], M[3], M[4] = a * c + cc * s, b * c + d * s, cc * c - a * s, d * c - b * s
+  end
+  local function Push() local i = M.n * 6; for j = 1, 6 do stk[i + j] = M[j] end; M.n = M.n + 1 end
+  local function Pop() M.n = M.n - 1; local i = M.n * 6; for j = 1, 6 do M[j] = stk[i + j] end end
+  local function P(x, y) return M[1] * x + M[3] * y + M[5], M[2] * x + M[4] * y + M[6] end
+  local function Col(col) return type(col) == "table" and col or HX[col] end
+
+  -- A page rect by its middle (a textured line once turned)
+  local function Q(file, cx, cy, w, h, col, a, sub, add)
+    a = a * M.ga
+    if a <= 0.004 or w <= 0 or h <= 0 then return end
+    local c = Col(col)
+    local X, Y = P(cx, cy)
+    local lw, lh = math.sqrt(M[1] * M[1] + M[2] * M[2]) * w, math.sqrt(M[3] * M[3] + M[4] * M[4]) * h
+    if math.abs(M[2]) < 0.002 * math.abs(M[1]) then Tex(file, X * K, -Y * K, lw * K, lh * K, 0, c[1], c[2], c[3], a, add, sub); return end
+    local an = math.atan2(M[2], M[1])
+    local dx, dy = math.cos(an) * lw / 2, math.sin(an) * lw / 2
+    TLn(file, (X - dx) * K, -(Y - dy) * K, (X + dx) * K, -(Y + dy) * K, lh * K, c[1], c[2], c[3], a, sub, add)
+  end
+  -- A page line th thick (also a turned rect: the grip, the shine)
+  local function Seg(x1, y1, x2, y2, th, col, a, sub)
+    a = a * M.ga
+    if a <= 0.004 then return end
+    local c = Col(col)
+    local X1, Y1 = P(x1, y1)
+    local X2, Y2 = P(x2, y2)
+    Ln(X1 * K, -Y1 * K, X2 * K, -Y2 * K, th * math.sqrt(math.abs(M[1] * M[4] - M[2] * M[3])) * K, c[1], c[2], c[3], a, sub)
+  end
+  -- A corner triangle filling the box x0..x1, y0..y1 but for one corner (miss); SkFaTri leaves out the top left
+  local TC = { TL = { 0, 1, 0, 1 }, TR = { 1, 0, 0, 1 }, BL = { 0, 1, 1, 0 }, BR = { 1, 0, 1, 0 } }
+  local function Tri(x0, y0, x1, y1, miss, col, a, sub)
+    a = a * M.ga
+    if a <= 0.004 or x1 - x0 < 0.05 or y1 - y0 < 0.05 then return end
+    local c = Col(col)
+    local X, Y = P((x0 + x1) / 2, (y0 + y1) / 2)
+    local w = math.sqrt(M[1] * M[1] + M[2] * M[2]) * (x1 - x0) * K
+    local h = math.sqrt(M[3] * M[3] + M[4] * M[4]) * (y1 - y0) * K
+    if math.abs(M[2]) < 0.002 * math.abs(M[1]) then
+      nTex = nTex + 1
+      local tx = Pool(texs, nTex, top, A.Tri, X * K, -Y * K, w, h, 0, c[1], c[2], c[3], a, false, sub)
+      local q = TC[miss]
+      tx:SetTexCoord(q[1], q[2], q[3], q[4])
+      tx._tc = true
+      return
+    end
+    local sz = (w + h) / 2 -- (turned, only the shut lids and the sides: left-out top left or bottom right, near square)
+    Tex(A.Tri, X * K, -Y * K, sz, sz, -math.atan2(M[2], M[1]) + (miss == "BR" and math.pi or 0), c[1], c[2], c[3], a, false, sub)
+  end
+  -- A picture about its middle, turned by rot more (square ones only)
+  local function Img(file, cx, cy, w, h, rot, a, sub)
+    a = a * M.ga
+    if a <= 0.004 then return end
+    local X, Y = P(cx, cy)
+    local sx, sy = math.sqrt(M[1] * M[1] + M[2] * M[2]), math.sqrt(M[3] * M[3] + M[4] * M[4])
+    Tex(file, X * K, -Y * K, w * sx * K, h * sy * K, -(math.atan2(M[2], M[1]) + rot), 1, 1, 1, a, false, sub)
+  end
+  -- A parallelogram: its top or bottom edge from (bx, by) w long, its slanted side (fx <= 0, fy)
+  local function Para(bx, by, w, fx, fy, col, a, sub)
+    if math.abs(fy) < 0.05 then return end
+    local y0, y1 = math.min(by, by + fy), math.max(by, by + fy)
+    Q(WHITE, bx + (w + fx) / 2, (y0 + y1) / 2, w + fx, y1 - y0, col, a, sub)
+    Tri(bx + fx, y0, bx, y1, fy > 0 and "TL" or "BL", col, a, sub)
+    Tri(bx + w + fx, y0, bx + w, y1, fy > 0 and "BR" or "TR", col, a, sub)
+  end
+
+  -- wheel252 (iron-rimmed, eight spokes), turned by an
+  local function Wheel(x, y, r, an)
+    for i = 0, 7 do
+      local a = an + i * math.pi / 4
+      Seg(x, y, x + math.cos(a) * (r - 1.5), y + math.sin(a) * (r - 1.5), 1.2, "8a5a30", 1, -8)
+    end
+    local X, Y = P(x, y)
+    local sx, sy = math.sqrt(M[1] * M[1] + M[2] * M[2]) * K, math.sqrt(M[3] * M[3] + M[4] * M[4]) * K
+    local c = HX["8a5a30"]
+    RingTex(X * K, -Y * K, (r - 1.6) * sx, (r - 1.6) * sy, 2 * sx, c[1], c[2], c[3], M.ga, -8)
+    c = HX["3a3e46"]
+    RingTex(X * K, -Y * K, r * sx, r * sy, 1.8 * sx, c[1], c[2], c[3], M.ga, -8)
+    Q(DOT, x, y, 4.6, 4.6, "5a5e66", 1, -7)
+    Q(DOT, x - 0.6, y - 0.6, 1.8, 1.8, "ffffff", 0.4, -6)
+  end
+  -- The wagon's back: the far handle (behind the bed), the pennant, the floor, back wall and left end (handles252, wagon252)
+  local function Back(lift, pf, t)
+    local D = G.D
+    local ax, ay = G.x0 + 2 + D, G.top + 5 - D
+    local ex, ey = ax - 40, ay - 9 - lift * 9
+    Seg(ax, ay, ex, ey, 3, "6a4426", 1, -8)
+    local k = (ax - 37) / (ax - ex) -- (its light edge only left of the wagon's end)
+    Seg(ax + (ex - ax) * k, ay - 0.5 + (ey - ay) * k, ex, ey - 0.5, 1.6, "a87444", 1, -7)
+    local cx, cy = ex - D - 1, ey + D + 0.5 -- the crossbar with its grip
+    Seg(cx, cy, cx + D, cy - D, 2.6, "6a4426", 1, -8)
+    Seg(cx + D * 0.25, cy - D * 0.25, cx + D * 0.75, cy - D * 0.75, 3, "3a2414", 1, -7)
+    local px, py = G.x1 + D - 3, G.top - D
+    Q(WHITE, px, py - 12, 1.6, 24, "6a4426", 1, -8)
+    Q(DOT, px, py - 25, 2.8, 2.8, "5a5e66", 1, -7)
+    local fl = math.sin(t * 3 * pf) * 1.2 * math.min(1, pf)
+    local X1, Y1 = P(px + 0.8, py - 19.5)
+    local X2, Y2 = P(px + 13, py - 19.5 + fl * 0.5)
+    local c = HX["46d060"]
+    TLn(A.Flag, X1 * K, -Y1 * K, X2 * K, -Y2 * K, 7 * math.sqrt(M[3] * M[3] + M[4] * M[4]) * K, c[1], c[2], c[3], M.ga, -8)
+    Q(WHITE, px + 3.3, py - 22.6, 5, 0.8, "ffffff", 0.25, -7)
+    Q(A.Back, (G.x0 + G.x1 + D) / 2, (G.top - D + G.bot) / 2, G.x1 + D - G.x0, G.bot - G.top + D, "ffffff", 1, -7)
+  end
+  -- The front: the right end's outer face, the iron-bound sideboard (its crosses), the near handle and grip
+  local function Front(lift)
+    local D = G.D
+    Q(A.End, G.x1 + D / 2, (G.top - D + G.bot) / 2, D, G.bot - G.top + D, "6a4426", 1, 3)
+    Seg(G.x1, G.top + 0.7, G.x1 + D, G.top - D + 0.7, 1, "c8945a", 1, 4)
+    Q(A.Board, (G.x0 + G.x1) / 2, (G.top + G.bot) / 2, G.x1 - G.x0, G.bot - G.top, "ffffff", 1, 3)
+    local ax, ay = G.x0 + 2, G.top + 5
+    local ex, ey = ax - 40, ay - 9 - lift * 9
+    Seg(ax, ay, ex, ey, 3, "6a4426", 1, 4)
+    Seg(ax, ay - 0.5, ex, ey - 0.5, 1.6, "a87444", 1, 5)
+    local an = math.atan2(ay - ey, ax - ex)
+    Seg(ex + 3, ey + 0.6, ex + 3 + math.cos(an) * 7, ey + 0.6 + math.sin(an) * 7, 3.6, "3a2414", 1, 6)
+  end
+
+  -- The crates (crate246, lid246): c = x, base, w, hh, d, u (lid 0 open .. 1 shut), mark, markAge, sq, jig, count, m,
+  -- landJ / land (the roll landing now), rs (roll size), straw, n1 / n2 (nails), shine, glow; L = the row's first layer
+  local function Lid(x, base, w, hh, d, u, L)
+    local l, top = x - w / 2, base - hh
+    if u >= 0.98 then -- (shut: the face, the lip with its light edge)
+      Para(l + d, top - d, w, -(d - 1.6), d - 1.6, "c8935a", 1, L)
+      Q(WHITE, x, top - 1.3, w + 1, 0.6, "b89272", 1, L)
+      Q(WHITE, x, top - 0.4, w + 1, 1.2, "9a6436", 1, L)
+      return
+    end
+    local a = (1 - clamp(u)) * math.pi * 0.38
+    local p, q, v = HX["5e3c20"], HX["c8935a"], clamp(u)
+    M.lc = M.lc or {}
+    M.lc[1], M.lc[2], M.lc[3] = lerp(p[1], q[1], v), lerp(p[2], q[2], v), lerp(p[3], q[3], v)
+    Para(l + d, top - d, w, -math.cos(a) * d, -math.sin(a) * (d + 2) + math.cos(a) * d, M.lc, 1, L)
+  end
+  local function Crate(c, L)
+    local x, base, w, hh, d, u = c.x, c.base, c.w, c.hh, c.d, c.u
+    local l, r, top = x - w / 2, x + w / 2, base - hh
+    Push()
+    mT(x + c.jig, base); mS(1 + c.sq * 0.1, 1 - c.sq * 0.1); mT(-x, -base)
+    Q(DOT, x + d / 2, base + 0.5, w + 4, 4, "000000", 0.35, L)
+    if u < 0.5 then Lid(x, base, w, hh, d, u, L) end
+    if u < 1 then -- the opening, straw on top
+      Para(l + d, top - d, w, -d, d, "1e1208", 1, L)
+      for i = 0, math.min(10, math.floor(w / 2.5 + 0.5)) - 1 do
+        local sx = l + 1 + h244(i + x) * (w - 2) + h244(i + 3) * d * 0.6
+        local sy = top - h244(i + 7) * d * 0.8
+        Seg(sx, sy, sx + 1.6 - h244(i) * 3.2, sy - 0.8 - h244(i + 1), 0.6, "dcb45a", 0.75, L + 1)
+      end
+    end
+    if u < 0.55 then -- the rolls inside (the front boards hide all but their tops), a straw sticking out
+      for j = 0, c.count - 1 do
+        local land = j == c.landJ and c.land or 9
+        local sp = c.m > 1 and (j + 0.5) / c.m or 0.5
+        local up = 2.4 + (land < 0.45 and math.max(0, damp(land, 18, 7)) * 6 or 0)
+        Img(A.Roll, l + 3 + sp * (w - 6) + d * 0.4, top - up, 2.5 * c.rs, 2.5 * c.rs, ((j * 1.7) % 1 - 0.5) * 0.6, 1, L + 1)
+      end
+      if c.straw ~= 0 then
+        Seg(x + c.straw, top + 1, x + c.straw + 2.5, top - 6.5, 0.9, "e8c860", 1, L + 1)
+        Seg(x + c.straw - 3, top + 1, x + c.straw - 5.5, top - 4, 0.9, "c8a040", 1, L + 1)
+      end
+    end
+    Q(A.Side, r + d / 2, (top - d + base) / 2, d, hh + d, "ffffff", 1, L + 2)
+    Q(A.Crate, x, top + hh / 2, w, hh, "ffffff", 1, L + 2)
+    if c.mark > 0 then
+      local pop = (c.markAge and c.markAge < 0.25) and 1 + damp(c.markAge, 22, 9) * 0.5 or 1
+      local sz = math.min(10, w * 0.42) * pop * 1.2
+      Img(A.Plus, x, top + hh * 0.5, sz, sz, 0, clamp(c.mark), L + 3)
+    end
+    if c.glow > 0 then Q(GLOW, x, top + hh * 0.5, w * 0.9, math.min(hh, w * 0.9), "78ff8c", 0.55 * c.glow, L + 3, true) end
+    if c.shine > 0 and c.shine < 1 then -- a slanted light band sweeping across the front
+      local sx = lerp(l - 12, r + 12, c.shine)
+      Seg(sx, base, sx + 6, top, 6 * hh / math.sqrt(hh * hh + 36), "fffae6", 0.55 * clamp((sx - l) / 4) * clamp((r - sx - 6) / 4), L + 3)
+    end
+    if u >= 0.5 then Lid(x, base, w, hh, d, u, L + 2) end
+    if c.n1 >= 0 then Q(DOT, l + 2.5, top - 0.7, 2, 2, "2a2e34", 1, L + 3) end
+    if c.n2 >= 0 then Q(DOT, r - 2.5, top - 0.7, 2, 2, "2a2e34", 1, L + 3) end
+    Pop()
+  end
+  -- The stamp, turning from side-on (handle up) to face-on (stampMorph247: the two pictures cross over)
+  local function Stamp(x, y, th, sc, sq, W1, H1, sub)
+    local kx, ky = sc * (1 + sq * 0.08), sc * (1 - sq * 0.08)
+    Q(A.StampS, x, y - 4.6 * ky, 16 * kx, 16 * ky, "ffffff", clamp((1 - th) * 1.6), sub)
+    Q(A.StampF, x, y, 16 * W1 / 12.4 * kx, 16 * H1 / 7.4 * ky, "ffffff", clamp(th * 1.6), sub)
+  end
+  -- sPose251: it rises from behind the crate, swings over its top toward us, turns, thumps the front, swings back and
+  -- sinks (t from the thump): behind, x, y, th, sc, sq
+  local function SPose(t, x, topY, hh, d)
+    if t < -0.55 or t > 0.5 then return nil end
+    local fy, bx, over = topY + hh * 0.5, x + d + 1, topY - 13
+    if t < -0.32 then return true, bx, lerp(topY + 8, over, eOut((t + 0.55) / 0.23)), 0, 1, 0 end
+    if t < -0.2 then local u = sm((t + 0.32) / 0.12); return false, lerp(bx, x, u), lerp(over, fy - 2, u) - math.sin(u * math.pi) * 4, u, lerp(1, 1.6, u), 0 end
+    if t < -0.1 then return false, x, fy - 2, 1, 1.6 + math.sin((t + 0.2) / 0.1 * math.pi) * 0.04, 0 end
+    if t < 0 then local u = (t + 0.1) / 0.1; return false, x, fy, 1, lerp(1.6, 1, u * u), 0 end
+    if t < 0.07 then return false, x, fy, 1, 1, 1 end
+    if t < 0.2 then local u = eOut((t - 0.07) / 0.13); return false, x, fy - u * 3, 1, lerp(1, 1.5, u), 0 end
+    if t < 0.32 then local u = sm((t - 0.2) / 0.12); return u > 0.6, lerp(x, bx, u), lerp(fy - 3, over, u) - math.sin(u * math.pi) * 4, 1 - u, lerp(1.5, 1, u), 0 end
+    return true, bx, lerp(over, topY + 8, sm((t - 0.32) / 0.18)), 0, 1, 0
+  end
+  local function Pos(s, k) -- (wpos251: one row, or two from 9 crates: the back row raised 4 and shifted)
+    if not s.two then return G.x0 + 3 + (k + 0.5) * s.cell, G.fb end
+    if k < s.nb then return G.x0 + 3 + (k + 0.5) * s.cell + 4, G.fb - 4 end
+    return G.x0 + 3 + (k - s.nb + 0.5) * s.cell + (s.nb - (s.N - s.nb)) * s.cell / 2, G.fb
+  end
+
+  -- Particles at page points (moved by the wagon's offset M.ox, M.oy), page velocities (y down), radii
+  local function PBit(x, y, vx, vy, g, size, life, col, vr)
+    local c = HX[col]
+    Bit((x + M.ox) * K, -(y + M.oy) * K, vx * K, -vy * K, g * K, size * 2 * K, life, c[1], c[2], c[3], vr)
+  end
+  local function PDot(x, y, vx, vy, g, size, life, col, a)
+    local F = Fx()
+    if not F then return end
+    local c = HX[col]
+    local sx, sy = Scr((x + M.ox) * K, -(y + M.oy) * K)
+    F.Dot({ x = sx, y = sy, vx = vx * K, vy = -vy * K, g = g * K, size = size * 2 * K, life = life, a = a, r = c[1], gg = c[2], b = c[3] })
+  end
+  local function PRing(x, y, size, grow, life, col)
+    local F = Fx()
+    if not F then return end
+    local c = HX[col]
+    local sx, sy = Scr((x + M.ox) * K, -(y + M.oy) * K)
+    F.Ring(sx, sy, 2 * (size + grow) * K, life, 0, c[1], c[2], c[3])
+  end
+  local function Spark(x, y, n, sp)
+    for _ = 1, n do PBit(x - 5, y + 1, -40 - math.random() * sp, -20 - math.random() * sp * 0.5, 260, 0.8, 0.35, math.random() < 0.5 and "ffb040" or "ffe080", 0) end
+  end
+
+  -- draw246 with the F1 hooks: the stamp behind, every crate (its lid, rolls, plus, add-ons), the stamp in front
+  local CR = {}
+  local function Crates(s, t, ts, fin, rattle, cb, cl)
+    local ev, N, w, hh, d = s.ev, s.N, s.w, s.hh, s.d
+    local T, lidT, stT = FA_HIT, FA_HIT + 0.45, FA_HIT + 1
+    local W1, H1 = math.min(14, w * 0.62), math.min(12, hh * 0.62)
+    local sb, sx, sy, sth, ssc, ssq
+    if ev.full then
+      local ex, eb = Pos(s, ev.k)
+      sb, sx, sy, sth, ssc, ssq = SPose(t - stT, ex, eb - hh, hh, d)
+    end
+    if sx and sb then Stamp(sx, sy, sth, ssc, ssq, W1, H1, -6) end
+    for k = 0, N - 1 do
+      local x, base = Pos(s, k)
+      local topY = base - hh
+      local m, bef, mine = s.tot[k], s.bef[k], ev.k == k
+      local fe = mine and ev.full
+      local tl = t - T
+      local exi = 1
+      if s.two and k >= s.nb and bef == 0 then exi = mine and clamp((t - 0.05) / 0.3) or 0 end -- (a second-row crate pops in for its first roll)
+      if exi > 0 then
+        CR.x, CR.base, CR.w, CR.hh, CR.d, CR.rs, CR.m = x, base, w, hh, d, s.s, m
+        CR.count, CR.sq, CR.u, CR.mark, CR.markAge, CR.jig, CR.landJ, CR.land = bef, 0, 0, 0, nil, 0, -1, 9
+        if mine and tl >= 0 then
+          CR.count, CR.landJ, CR.land = bef + 1, ev.j, tl
+          if tl < 0.3 then CR.sq = damp(tl, 30, 9) * 0.45 end
+        end
+        if ev.full and math.abs(ev.k - k) == 1 then
+          local q = t - lidT
+          if q >= 0 and q < 0.4 then CR.jig = damp(q, 50, 10) * 1.2 * (k > ev.k and 1 or -1) end
+        end
+        if bef >= m then CR.u, CR.mark = 1, 1
+        elseif fe then
+          local q = t - lidT
+          CR.u = q < -0.2 and 0 or (q < 0 and ((q + 0.2) / 0.2) ^ 2 or 1 - damp(q, 26, 8) * 0.12)
+          if q >= 0 and q < 0.25 then CR.sq = math.max(CR.sq, damp(q, 36, 10) * 0.8) end
+          local qs = t - stT
+          if qs >= 0.07 then CR.mark, CR.markAge = 1, qs - 0.07 end
+          if qs >= 0 and qs < 0.2 then CR.sq = math.max(CR.sq, damp(qs, 40, 12) * 0.9) end
+        end
+        if fin and ts >= FP and k == N - 1 then CR.mark = 1 end
+        -- the add-ons (ADD253): crate rock, the others jump on a seal, nail pops, shine and glow, a straw that stays
+        local rock, jy = 0, 0
+        if mine and tl >= 0 and tl < 0.8 then rock = damp(tl, 19, 5.5) * 0.11 * (s.p1 % 2 == 1 and 1 or -1) end
+        if ev.full and not mine then
+          for i = 1, 2 do
+            local dt = t - (i == 1 and lidT or stT) - math.abs(k - ev.k) * 0.045
+            if dt >= 0 and dt < 0.24 then jy = jy + math.sin(dt / 0.24 * math.pi) * (i == 1 and 2.6 or 2) end
+          end
+        end
+        CR.n1, CR.n2 = -1, -1
+        if bef >= m then CR.n1, CR.n2 = 9, 9
+        elseif fe and t >= lidT then CR.n1, CR.n2 = t - lidT - 0.12, t - lidT - 0.24 end
+        CR.shine = fe and (t - stT - 0.12) / 0.35 or -1
+        CR.glow = (fe and t >= stT + 0.07) and clamp(1 - (t - stT - 0.07) / 0.9) or 0
+        CR.straw = CR.count > 0 and ((k * 7) % 5) - 2 + 0.01 or 0
+        jy = jy + math.sin(t * 57 + k * 1.9) * rattle + cb * (1 + (k % 3) * 0.25)
+        Push()
+        if exi < 1 then local sc = math.max(0.05, eBack(exi)); mT(x, base); mS(sc, sc); mT(-x, -base) end
+        if cl ~= 0 then mT(cl * (1 + k * 0.06), 0) end
+        if rock ~= 0 then local px = x + (rock > 0 and 1 or -1) * w / 2; mT(px, base); mR(rock); mT(-px, -base) end
+        if jy ~= 0 then mT(0, -jy) end
+        Crate(CR, (s.two and k < s.nb) and -5 or -1)
+        Pop()
+        -- its moments' bits (straw burst, lid dust, nail pops, stamp ink, the pop-in's dust)
+        if exi < 1 and not s.exP then s.exP = true; for _ = 1, 5 do PDot(x + R(-0.5, 0.5) * w, base - 1, R(-20, 20), -8 - math.random() * 10, -10, 1.2, 0.4, "c8aa78", 0.5) end end
+        if mine and tl >= 0 and not s.landP then
+          s.landP = true
+          for i = 0, 11 do PBit(x + R(-0.25, 0.25) * w, topY - 2, R(-45, 45), -45 - math.random() * 45, 260, 0.9, 0.6, i % 3 ~= 0 and "e8c860" or "c8a040", 14) end
+          for i = 0, 5 do PBit(x + (math.random() - 0.3) * w * 0.6, topY - 2, R(-25, 25), -25 - math.random() * 30, 200, 0.8, 0.45, i % 2 == 1 and "e8c860" or "c8a040", 10) end
+        end
+        if fe and t >= lidT and not s.lidP then
+          s.lidP = true
+          for _ = 1, 5 do PDot(x + R(-0.5, 0.5) * w, topY - 1, R(-20, 20), -8 - math.random() * 14, -10, 1.2 + math.random(), 0.5, "c8aa78", 0.5) end
+        end
+        for j = 1, 2 do
+          if fe and t >= lidT + 0.12 * j and not s.nailP[j] then
+            s.nailP[j] = true
+            local nx = x + (j == 2 and w / 2 - 2.5 or -w / 2 + 2.5)
+            PRing(nx, topY - 1, 1, 5, 0.2, "ffffff")
+            local F = Fx()
+            if F then local gx, gy = Scr((nx + M.ox) * K, -(topY - 0.7 + M.oy) * K); F.Glint(gx, gy, 10 * K, 0.25, 0, 1, 1, 1) end
+          end
+        end
+        if fe and t >= stT and not s.stP then
+          s.stP = true
+          for _ = 1, 7 do
+            local a = math.random() * 6.28
+            PBit(x + math.cos(a) * w * 0.35, topY + hh * 0.5 + math.sin(a) * hh * 0.3, math.cos(a) * 50, math.sin(a) * 30 - 10, 150, 0.8, 0.35, "46d060", 0)
+          end
+        end
+      end
+    end
+    if sx and not sb then Stamp(sx, sy, sth, ssc, ssq, W1, H1, 7) end
+  end
+  -- The roll in flight: it falls level from above, spinning, its ribbon unwinding off its top (rewinds as it lands)
+  local function Drop(s, t)
+    local tt = t - FA_HIT
+    if tt < -0.55 or tt >= 0 then return end
+    local u = (tt + 0.55) / 0.55
+    local x, base = Pos(s, s.ev.k)
+    local L = (s.two and s.ev.k < s.nb) and -5 or -1
+    local px, py, rs = x + s.d * 0.4, lerp(-75, base - s.hh - 1, u * u), s.s
+    local al = clamp(u / 0.2)
+    local len = u < 0.8 and 5 + u * 20 or 21 * (1 - (u - 0.8) / 0.2)
+    if len > 0.5 then
+      local y0, sway = py - rs * 0.75, math.sin(u * 9) * 1.2
+      Seg(px, y0, px + sway, y0 - len, rs * 1.7, "f4ecda", 0.92 * al, L)
+      Seg(px - rs * 0.9, y0, px - rs * 0.8 + sway, y0 - len, 0.6, "96886e", 0.7 * al, L + 1)
+      Seg(px + rs * 0.9, y0, px + rs * 0.8 + sway, y0 - len, 0.6, "96886e", 0.7 * al, L + 1)
+    end
+    Img(A.Roll, px, py, 2.5 * rs, 2.5 * rs, math.sin(u * 7) * 0.08, al, L + 1)
+  end
+  -- rollFx256 (the exaggerated Roll out): the burnout's dirt, gravel and sparks; the blast (scorch marks, a flash, three
+  -- rings, a cone of dust and grit, a billowing cloud), the front's landing, speed streaks
+  local function FinFx(s, t, ts, wx)
+    M.ox, M.oy = 0, 0
+    local gy, rear, front = 23, G.x0 + 20 + wx, G.x1 - 18 + wx
+    local bt = clamp((ts - 0.35) / (FB - 0.35))
+    if ts >= 0.35 and ts < FB then
+      for i = 1, 2 do
+        local x = i == 1 and rear or front
+        if Chance(s, t, bt * 1.8) then
+          for _ = 1, math.random() < bt and 2 or 1 do
+            local vx, vy = -60 - math.random() * 170 * (0.4 + bt), -15 - math.random() * 80 * (0.4 + bt)
+            if math.random() < 0.5 then PBit(x - 7, gy - 1, vx, vy, 320, 0.9 + math.random(), 0.5, math.random() < 0.5 and "6a4a2a" or "8a6a44", 12)
+            else PDot(x - 7, gy - 1, vx, vy, -10, 2 + math.random() * 2.5, 0.8, "aa8c64", 0.4) end
+          end
+        end
+        if Chance(s, t, bt * 0.7) then Spark(x, gy, 1, 120) end
+      end
+    end
+    for i = 1, 3 do
+      if ts >= ({ 0.55, 0.8, 1.02 })[i] and ts < FB and not s.rb[i] then
+        s.rb[i] = true
+        for j = 1, 2 do
+          local x = j == 1 and rear or front
+          Spark(x, gy, 3 + 2 * (i - 1), 160)
+          for _ = 1, 6 + 3 * (i - 1) do PDot(x - 4 + R(-4, 4), gy, -20 - math.random() * 70, -6 - math.random() * 18, -8, 2 + math.random() * 2.5, 0.7, "aa8c64", 0.45) end
+        end
+      end
+    end
+    if ts < FP then return end
+    local q = ts - FP
+    local fa = clamp(1 - (q - 1) / 0.8)
+    if fa > 0 then
+      for _, x0 in ipairs({ G.x0 + 8, G.x1 - 30 }) do Seg(x0, gy + 1.5, math.min(x0 + wx + 12, x0 + 220), gy + 1.5, 2.4, "1a120a", fa * 0.55, -8) end
+    end
+    if not s.rgo then
+      s.rgo = true
+      PRing(rear - 10, gy - 8, 6, 90, 0.5, "fff4e0"); PRing(rear - 10, gy - 8, 12, 140, 0.7, "e8d8b0"); PRing(rear - 10, gy - 8, 18, 190, 0.9, "c8b890")
+      for j = 0, 59 do
+        local a, v = math.pi + (math.random() - 0.5) * 1.3, 140 + math.random() * 320
+        local vx, vy = math.cos(a) * v, math.sin(a) * v * 0.6 - 25
+        if j % 3 == 0 then PBit(rear - 8, gy - 4, vx, vy, 300, 1 + math.random(), 0.6, "6a4a2a", 10)
+        else PDot(rear - 8, gy - 4, vx, vy, -6, 2.6 + math.random() * 3.5, 1, "bea078", 0.5) end
+      end
+      for _ = 1, 18 do PDot(rear - 14 + R(-10, 10), gy - 4, -20 - math.random() * 50, -18 - math.random() * 45, -14, 6 + math.random() * 6, R(1.3, 1.8), "c8af8c", 0.28) end
+      Spark(rear, gy, 16, 260); Spark(front, gy, 10, 220)
+    end
+    if q < 0.22 then Q(GLOW, rear - 16, gy - 8, 220, 100, "fff0d2", 0.95 * (1 - q / 0.22), 7, true) end
+    if q >= 0.5 and not s.rland then
+      s.rland = true
+      Spark(front, gy, 8, 180)
+      for _ = 1, 12 do PDot(front + R(-6, 6), gy, R(-45, 45), -10 - math.random() * 24, -6, 2 + math.random() * 2, 0.6, "aa8c64", 0.45) end
+    end
+    if q < 0.7 and Chance(s, t, 0.9) then Spark(rear, gy, 1, 200) end
+    local SK = s.sk -- the streaks: born near the wagon at random heights, shooting back, stretching then fading
+    if q < 0.75 and t - (s.skT or 0) > 0.012 then
+      s.skT = t
+      for _ = 1, q < 0.25 and 3 or 2 do
+        SK[#SK + 1] = { t = t, x = G.x0 + wx - 10 + math.random() * (G.x1 - G.x0) * 0.6, y = -18 + math.random() * 40, v = 400 + math.random() * 500, L = 18 + math.random() * 50, w = 0.8 + math.random() * 1.6, life = 0.25 + math.random() * 0.25 }
+      end
+    end
+    for j = #SK, 1, -1 do
+      local k2 = SK[j]
+      local a = t - k2.t
+      if a > k2.life then table.remove(SK, j)
+      else
+        local u = a / k2.life
+        local hx = k2.x - k2.v * a * 0.35
+        local len = k2.L * math.sin(math.min(1, u * 1.6) * math.pi * 0.5) * (1 - u * 0.4)
+        Q(A.Fade, hx - len / 2, k2.y, len, k2.w, "fff4dc", 0.75 * (1 - u), 7)
+      end
+    end
+    if ts >= FP + 0.95 and not s.fi then s.fi = true; PRing(UX / K, 0, 8, 26, 0.5, "c8ffd0") end
+  end
+
+  KIND["First Aid"] = {
+    payAt = FA_CLOSE + FP + 0.25,
+    lift = 28, drop = 9, -- (the pennant above the bar, the wheels and their dust below)
+    Start = function(s)
+      s.run = Run("aid")
+      local n = math.max(1, s.n)
+      local N = math.min(n, 15)
+      local per = n / N
+      local function kOf(L) return math.min(N - 1, math.floor(L / per + 1e-6)) end
+      s.p1 = math.floor(s.f1 * n + 0.5)
+      local L = math.max(0, math.min(n - 1, s.p1 - 1)) -- (the point just made: one roll per skill-up)
+      s.tot, s.bef = {}, {}
+      for k = 0, N - 1 do s.tot[k], s.bef[k] = 0, 0 end
+      for q = 0, n - 1 do
+        local k = kOf(q)
+        s.tot[k] = s.tot[k] + 1
+        if q < L then s.bef[k] = s.bef[k] + 1 end
+      end
+      local k = kOf(L)
+      s.ev = { k = k, j = s.bef[k], full = s.bef[k] + 1 >= s.tot[k] }
+      s.N = N
+      -- wsize251: the crates fill the bed, two rows past 8
+      s.two = N > 8
+      s.nb = s.two and math.ceil(N / 2) or N
+      s.cell = (G.x1 - G.x0 - 6 - (s.two and 4 or 0)) / s.nb
+      s.w = s.cell - 3.5
+      s.hh = math.min(s.two and 12 or 16, math.max(9, s.w * 0.7))
+      s.d = math.min(5, math.max(3, s.w * 0.2))
+      s.s = math.min(4.8, math.max(2.6, s.w * 0.22))
+      s.sk, s.rb, s.nailP = {}, {}, {}
+    end,
+    Draw = function(s, t)
+      local ts = s.reached and t - FA_CLOSE or -1
+      local fin = s.reached and ts >= 0
+      local ev, T = s.ev, FA_HIT
+      local lidT, stT = T + 0.45, T + 1
+      if t >= T and not s.landS then s.landS = true; Hit(s, "SkFaLand", s.p1 % 5 + 1) end
+      if ev.full and t >= lidT and not s.lidS then s.lidS = true; Hit(s, "SkFaLid", 1) end
+      if ev.full and t >= stT and not s.stS then s.stS = true; Hit(s, "SkFaStamp", s.p1 % 5 + 1) end
+      if fin and not s.buildS then s.buildS = true; ns:PlayGatherFx("SkFaBuild") end
+      if fin and ts >= FP and not s.payS then s.payS = true; ns:PlayGatherFx("SkFaPay") end
+      -- the wagon's motion: a thump per landing, lid slam and stamp; the finale's burnout, squat and launch (roll256)
+      local a = t - T
+      local wx, wy, al, lift, pf, ws, rot, rattle, cb, cl, sx, sy = 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1
+      if a >= 0 then wy = damp(a, 30, 8) * 0.7 end
+      if ev.full then wy = wy + damp(a - 0.45, 32, 8) * 1.4 + damp(a - 1, 36, 10) * 0.9 end
+      if fin then
+        lift = clamp((ts - 0.4) / 0.4)
+        local ws0 = 3 * (8 * (FB - 0.35) + 16 * (FB - 0.35) ^ 2)
+        if ts < FB then
+          local bt = clamp((ts - 0.35) / (FB - 0.35))
+          ws = ts > 0.35 and 3 * (8 * (ts - 0.35) + 16 * (ts - 0.35) ^ 2) or 0
+          wx, wy = math.sin(t * 71) * bt * 2.2, wy + math.cos(t * 63) * bt * 1.5
+          wy = wy + damp(ts - 0.55, 30, 8) * 1.4 + damp(ts - 0.8, 30, 8) * 1.4 + damp(ts - 1.02, 30, 8) * 1.4
+          rattle, pf = bt * 1.5, 1 + bt * 3
+        elseif ts < FP then
+          local h = eOut(clamp((ts - FB) / 0.16))
+          ws, wx = ws0, -12 * h + math.sin(t * 90) * 0.5 * h
+          sx, sy, rot, pf, lift = 1 + 0.12 * h, 1 - 0.16 * h, -0.04 * h, 0, 1
+        else
+          local q = ts - FP
+          ws, wx = ws0 + q * 40, -12 + 1500 * q * q + 180 * q
+          local st = q < 0.14 and 1 - q / 0.14 or 0
+          sx = 1 + 0.55 * st + (q >= 0.14 and damp(q - 0.14, 26, 8) * 0.12 or 0)
+          sy = 1 - 0.28 * st
+          rot = -0.62 * math.sin(clamp(q / 0.5) * math.pi) ^ 0.8
+          cl = q < 0.32 and -16 * math.sin(q / 0.32 * math.pi) or 0
+          cb = math.max(0, math.sin(clamp(q / 0.34) * math.pi)) * 8 + (q > 0.5 and damp(q - 0.5, 30, 8) * 3 or 0)
+          wy = wy + (q > 0.5 and damp(q - 0.5, 32, 8) * 2.5 or 0)
+          lift, pf, al = 1, 4, 1 - clamp((wx - 140) / 80)
+        end
+      end
+      M.ga, M.n = 1, 0
+      mI()
+      if fin then FinFx(s, t, ts, wx) end
+      -- the wagon: squashed and turned about its back wheel (wr256), wheels, then everything on it moved by (wx, wy)
+      M.ga = al
+      if sx ~= 1 or sy ~= 1 then mT(G.cx + wx, 24); mS(sx, sy); mT(-(G.cx + wx), -24) end
+      if rot ~= 0 then mT(G.x0 + 20 + wx, 24); mR(rot); mT(-(G.x0 + 20 + wx), -24) end
+      Wheel(G.x0 + 20 + wx, 16, 8, wx / 8 + ws)
+      Wheel(G.x1 - 18 + wx, 16, 8, wx / 8 + ws)
+      mT(wx, wy)
+      M.ox, M.oy = wx, wy
+      Back(lift, pf, t)
+      Crates(s, t, ts, fin, rattle, cb, cl)
+      Front(lift)
+      Drop(s, t)
+      M.ga = 1
+      -- the module shakes (sh239), jolts on the slam and the thump (A2), hard at the launch (F1)
+      local jx, jy = 0, 0
+      if ts >= 0 and ts < FB then local k = ts / FB * 1.4; jx, jy = math.sin(t * 70) * k, math.cos(t * 53) * k * 0.6
+      elseif ts >= FP and ts < FP + 0.25 then local k = (1 - (ts - FP) / 0.25) * 3; jx, jy = math.sin(t * 90) * k, math.cos(t * 77) * k end
+      if fin and ts >= FP and ts < FP + 0.45 then
+        local k = (1 - (ts - FP) / 0.45) * 6
+        jx, jy = jx + math.sin(t * 95) * k, jy + math.cos(t * 83) * k
+      elseif ev.full then
+        if a >= 0.45 and a < 0.51 then jy = jy + 1.4 elseif a >= 1 and a < 1.06 then jy = jy - 1.2 end
+      end
+      s.dx, s.dy = jx * K, -jy * K
+      if s.reached then Payoff(s, ts - (FP + 0.25), 0) end
+      s.lastT = t
+    end,
+  }
+end
+
 local function Create(parent)
   host = CreateFrame("Frame", nil, parent)
   host:SetSize(W, H)
@@ -3767,7 +4339,7 @@ end
 -- Each frame of the banner: t = seconds since it showed, a = its own fade
 function ns.SkillScene.Update(t, a)
   if not st then return end
-  nTex, ncTex, nLine = 0, 0, 0
+  nTex, ncTex, nLine, nTLine = 0, 0, 0, 0
   if bclip then bclip:Hide() end
   st.dx, st.dy, st.iconSize, st.iconLit, st.iconSx, st.iconSy = 0, 0, 20, false, 1, 1
   st.kind.Draw(st, t)
