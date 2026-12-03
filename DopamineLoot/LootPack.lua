@@ -17,7 +17,7 @@
 --   the little pack and the strap unrolls (opening plays it backwards); the pack appears as the little pack hopping
 --   out of the minimap button and turning into the pack (closing plays it backwards). Items gathered while the pack
 --   moves rise and wait in the air. Leather + wood sounds on those rarer moments only (catches are silent).
--- Built in increments. Still to come: the field ledger (recap).
+-- Built in increments: the pack, the little pack and the motions, the tools and lantern, the field ledger.
 local _, ns = ...
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
@@ -64,6 +64,7 @@ local mini, DrawMini, mot          -- the minimized pack; the motion playing (ni
 local closing = false              -- a close is playing: gathers go to Picked up rows
 local awayV, awayOn = 0, false     -- a fight: the pack tucks away
 local mm                           -- the minimap button
+local L = {}                       -- the field ledger (the recap): its frame and parts, L.min (it minimized the pack)
 
 local function Prof(p)
   local s = profs[p]
@@ -99,7 +100,8 @@ local function Item(d, k)
   local key = d.id or d.name
   local it = items[key]
   if it then return it end
-  it = { key = key, d = d, prof = PROF[k] and k or "herb", n = 0, test = 0, price = Price(d), catchT = -9, q = d.quality or 1 }
+  it = { key = key, d = d, prof = PROF[k] and k or "herb", n = 0, test = 0, price = Price(d), catchT = -9, q = d.quality or 1,
+    vprice = select(11, GetInfo(d.link or d.id or 0)) or 0 }
   items[key] = it
   itemList[#itemList + 1] = it
   Prof(it.prof)
@@ -109,6 +111,7 @@ end
 local function Reset()
   wipe(items); wipe(itemList); wipe(profs); wipe(begun)
   ses.valid, ses.hidden, ses.start, ses.last, ses.testOnly, ses.min = false, false, nil, 0, nil, nil
+  ses.bestBeaten, ses.bestFirst = nil, nil
   wipe(ses.times)
   testN = 0
 end
@@ -786,7 +789,7 @@ function DrawMini(_, dt)
   local tagsW = 0
   for _, p in ipairs(ps) do tagsW = tagsW + TAGW[Digits(Prof(p).total)] + 6 end
   local cw, tw = mWorth:GetStringWidth() or 40, mTime:GetStringWidth() or 30
-  local lw = 19 + tagsW + 8 + 22 + cw + 14 + 22 + tw + 12 + 37 -- (two pins; the page's 56 has the recap pin too)
+  local lw = 19 + tagsW + 8 + 22 + cw + 14 + 22 + tw + 12 + 56 -- (three pins: recap, open, close)
   local MW = lw + bw + 14
   mini:SetWidth(MW)
   local lx, xr = MW - lw, MW
@@ -840,7 +843,7 @@ function DrawMini(_, dt)
   mBag:SetAlpha(mini.bagA or 1)
   mBagHit:ClearAllPoints(); mBagHit:SetPoint("TOPLEFT", mini, "TOPLEFT", pcx - bw / 2 - 4, -(top - 8)); mBagHit:SetSize(bw + 8, bh + 14)
   -- the peek
-  peekA = peekA + (((over or peekOn) and not mot and 1 or 0) - peekA) * min(1, dt * 12)
+  peekA = peekA + (((over or peekOn) and not mot and not (L.f and L.f:IsShown()) and 1 or 0) - peekA) * min(1, dt * 12)
   if peekA > 0.02 and #ps > 0 then DrawPeek(ps, xr); peek:SetAlpha(peekA); peek:Show() else peek:Hide() end
   awayV = awayV + ((awayOn and 1 or 0) - awayV) * min(1, dt / 0.4 * 3)
   mini:SetAlpha(1 - awayV)
@@ -1006,6 +1009,7 @@ end
 
 local function StartMot(to, toMini, after)
   if mot then MotEnd() end
+  if (to == "open" or to == "close") and L.f then L.f:Hide(); L.min = false end -- (opening or closing the pack puts the ledger away)
   Natural()
   -- both forms laid out at their spots (shown; what isn't in the motion yet is invisible), so they can be measured
   pack.motA = (to == "appear" or to == "open" or (to == "close" and toMini)) and 0 or 1
@@ -1049,6 +1053,293 @@ end
 
 local function Minimize() if Shown() and not mot and not ses.min then StartMot("min", true) end end
 local function Maximize() if Shown() and not mot and ses.min then StartMot("open", false) end end
+
+---------------------------------------------------------------------------
+-- The field ledger, the recap (loot-window.html drawLedger, round 408): the chart pin opens it. The open pack tucks
+-- away first (the minimize motion), then a leather notebook drops out under the strap and its cover opens; the left
+-- page holds the numbers in ink (gold per hour and your best, the worth, the pace: those two after 10 minutes), the
+-- right page the finds and the most gathered as an inked skyline whose columns rise as it opens. End session as a
+-- red ink stamp. Closing it brings the pack back if it tucked it away. Units as the page's (344 x 224), y down.
+---------------------------------------------------------------------------
+local LW, LH = 344, 224
+local INK = { 0.18, 0.133, 0.078 }
+local RED = { 0.659, 0.157, 0.11 }
+local function LRY(k) return 27 + 15 * k end
+local function ByQ(a, b) return a.q > b.q end
+local function ByN(a, b) return a.n > b.n end
+-- a line's look (size, faded or not), set only when it changes
+local function Look(f, size, faded)
+  if f._s == size and f._f == faded then return end
+  f._s, f._f = size, faded
+  f:SetFont(FRIZ, size, ""); f:SetTextColor(INK[1], INK[2], INK[3], faded and 0.6 or 1)
+end
+
+local function SndNow(name) if not S().noPackSound then ns:PlayGatherFx("PackSnd" .. name) end end
+
+-- the session's numbers (the page's rStats)
+local function Stats(now)
+  local st = L.st or {}; L.st = st
+  local mins = ses.start and max(1, floor((now - ses.start) / 60 + 0.5)) or 1
+  local hours = ses.start and max(1 / 60, (now - ses.start) / 3600) or 1 / 60
+  local auc, ven, total = 0, 0, 0
+  for _, it in ipairs(itemList) do auc = auc + it.n * it.price; ven = ven + it.n * it.vprice; total = total + it.n end
+  st.mins, st.auc, st.ven = mins, auc, ven
+  st.g, st.pace = floor(auc / hours + 0.5), floor(total / hours + 0.5)
+  st.early = not ses.start or now - ses.start < 600
+  local a = _G.Auctionator
+  st.ah = S().packWorth ~= "vendor" and ((a and a.API and a.API.v1) or _G.TSM_API) and true or false
+  return st
+end
+
+-- a gather counted: past 10 minutes, a gold per hour above your best is the new best ("New best!" once a session)
+function L.CheckBest()
+  local now = GetTime()
+  if not (ses.valid and ses.start) or now - ses.start < 600 then return end
+  local g = Stats(now).g
+  if not ns.db.packBest or ses.bestFirst then -- (the first session sets it: nothing to beat yet)
+    ses.bestFirst = true; ns.db.packBest = max(ns.db.packBest or 0, g) return
+  end
+  if g > ns.db.packBest then
+    ns.db.packBest = g
+    if not ses.bestBeaten then ses.bestBeaten = true; SndNow("Best") end
+  end
+end
+
+-- ink on the page: no shadow
+local function Ink(parent, size, c, a)
+  local f = parent:CreateFontString(nil, "OVERLAY")
+  f:SetFont(FRIZ, size, "")
+  f:SetTextColor(c[1], c[2], c[3], a or 1)
+  f:SetJustifyH("LEFT")
+  return f
+end
+local function Put(f, x, y, text, point)
+  if f._t ~= text then f._t = text; f:SetText(text) end
+  f:ClearAllPoints(); f:SetPoint(point or "LEFT", L.f, "TOPLEFT", x, -y); f:Show()
+end
+-- a 1-unit outline of four boxes
+local function Frame4(parent, layer, sub, r, g, b, a)
+  local o = {}
+  for i = 1, 4 do o[i] = Box(parent, layer, sub, r, g, b, a) end
+  return o
+end
+local function Outline(o, parent, x, y, w, h, t)
+  At(o[1], parent, x, y, w, t); At(o[2], parent, x, y + h - t, w, t)
+  At(o[3], parent, x, y, t, h); At(o[4], parent, x + w - t, y, t, h)
+  for i = 1, 4 do o[i]:Show() end
+end
+
+local function LedgerDraw(f, dt)
+  local now = GetTime()
+  local tt = now - L.t0
+  local live = tt >= 0 and not awayOn and not mot -- (clicks only while it's seen: not while the pack tucks away, nor in a fight)
+  if L.live ~= live then L.live = live; f:EnableMouse(live); L.endB:EnableMouse(live); L.xB:EnableMouse(live) end
+  if tt < 0 then f:SetAlpha(0) return end
+  local st = Stats(now)
+  local sx = LW / 2
+  local drop, open, ca = eOut(clamp(tt / 0.28)), sstep(clamp((tt - 0.22) / 0.34)), clamp((tt - 0.52) / 0.3)
+  f:ClearAllPoints(); f:SetPoint("TOPRIGHT", mini, "TOPRIGHT", -4, -(LY + 16) + (1 - drop) * 26) -- (under the strap, its right end)
+  f:SetAlpha(clamp(tt / 0.12))
+  -- the back cover and the right page (ruled), the ribbon
+  Place(L.shR, sx - 4 + 3, 5, LW / 2 + 4, LH); Place(L.coverR, sx - 4, 0, LW / 2 + 4, LH)
+  local RPx, RPw = sx + 2, LW / 2 - 10
+  Place(L.pageR, RPx, 6, RPw, LH - 12)
+  for i, b in ipairs(L.rulesR) do At(b, f, RPx + 8, 36 + (i - 1) * 15, RPw - 16, 1) end
+  At(L.ribbon, f, RPx + RPw - 44, -3, 7, 30 * max(0.2, open))
+  -- the cover: the front folds back to the spine, then the left cover and page unfold from it
+  if open < 0.5 then
+    local k = 1 - 2 * open
+    At(L.front, f, sx - 2, 0, max(0.01, (LW / 2 + 2) * k), LH); L.front:Show()
+    L.frontT:SetAlpha(k); Put(L.frontT, sx + LW / 4 * k, LH / 2, "Harvest", "CENTER")
+    for _, t in ipairs(L.coverL.t) do t:Hide() end
+    for _, t in ipairs(L.shL.t) do t:Hide() end
+    for _, t in ipairs(L.pageL.t) do t:Hide() end
+    for _, b in ipairs(L.rulesL) do b:Hide() end
+  else
+    local k = 2 * open - 1
+    L.front:Hide(); L.frontT:Hide()
+    local cw = (LW / 2 + 4) * k
+    Place(L.shL, sx - (LW / 2) * k + 3, 5, max(1, cw), LH); Place(L.coverL, sx - (LW / 2) * k, 0, max(1, cw), LH)
+    local pw = (LW / 2 - 10) * k
+    Place(L.pageL, sx - (LW / 2 - 8) * k, 6, max(1, pw), LH - 12)
+    for i, b in ipairs(L.rulesL) do At(b, f, sx - (LW / 2 - 8) * k + 8 * k, 36 + (i - 1) * 15, max(0.01, pw - 16 * k), 1); b:Show() end
+    for _, t in ipairs(L.coverL.t) do t:Show() end
+    for _, t in ipairs(L.shL.t) do t:Show() end
+    for _, t in ipairs(L.pageL.t) do t:Show() end
+  end
+  At(L.spine, f, sx - 1, 6, 2, LH - 12)
+  -- the ink, once it's open
+  L.ink:SetAlpha(ca)
+  if ca <= 0 then return end
+  local lx = 20
+  Put(L.title, lx, 18, "Harvest · " .. TimeText(st.mins))
+  Put(L.gphL, lx, LRY(1), "Gold per hour")
+  if st.early then
+    Put(L.gph, lx, LRY(2), "after 10 minutes"); Look(L.gph, 10, true)
+    L.best:Hide()
+  else
+    Put(L.gph, lx, LRY(2), Money(st.g)); Look(L.gph, 13, false)
+    if ses.bestBeaten then
+      Put(L.best, lx, LRY(3), "New best!"); L.best:SetTextColor(RED[1], RED[2], RED[3])
+    elseif (ns.db.packBest or 0) > 0 then
+      Put(L.best, lx, LRY(3), "best  " .. Money(ns.db.packBest)); L.best:SetTextColor(INK[1], INK[2], INK[3], 0.6)
+    else L.best:Hide() end
+  end
+  Put(L.worthL, lx, LRY(4), "Worth")
+  Put(L.worth, lx, LRY(5), Money(st.auc))
+  if st.ah then Put(L.ven, lx, LRY(6), "vendor  " .. Money(st.ven)) else L.ven:Hide() end
+  Put(L.paceL, lx, LRY(7), "Pace")
+  if st.early then
+    Put(L.pace, lx, LRY(8), "after 10 minutes"); Look(L.pace, 10, true)
+  else
+    Put(L.pace, lx, LRY(8), st.pace .. " gathers / hour"); Look(L.pace, 11, false)
+  end
+  local eb = L.endB
+  eb:ClearAllPoints(); eb:SetPoint("TOPLEFT", f, "TOPLEFT", lx, -(LH - 36))
+  eb.fill:SetAlpha(eb:IsMouseOver() and 0.12 or 0)
+  -- the right page: the finds, then the most gathered
+  local rx = RPx + 12
+  Put(L.findsL, rx, 18, "Finds")
+  wipe(L.finds); wipe(L.top)
+  for _, it in ipairs(itemList) do if it.n > 0 then if it.q >= 2 then L.finds[#L.finds + 1] = it else L.top[#L.top + 1] = it end end end
+  table.sort(L.finds, ByQ)
+  if #L.finds == 0 then Put(L.none, rx, LRY(1), "none yet") else L.none:Hide() end
+  for i = 1, 2 do
+    local r, it = L.findRows[i], L.finds[i]
+    if it then
+      At(r.icon, f, rx + 7 - 6.5, LRY(i) - 6.5, 13, 13); r.icon:SetTexture(it.d.icon); r.icon:Show()
+      Outline(r.frame, f, rx + 7 - 8, LRY(i) - 8, 16, 16, 1.6)
+      Put(r.name, rx + 19, LRY(i), (it.d.name or "?") .. (it.n > 1 and (" ×" .. it.n) or ""))
+    else r.icon:Hide(); r.name:Hide(); for k = 1, 4 do r.frame[k]:Hide() end end
+  end
+  if #L.finds > 2 then Put(L.more, rx + RPw - 26, LRY(2), "+" .. (#L.finds - 2) .. " more", "RIGHT") else L.more:Hide() end
+  Put(L.mostL, rx, LRY(3.4), "Most gathered")
+  -- the skyline: a column per item (top 7, grouped by profession), the count above, the icon under the ground line
+  table.sort(L.top, ByN)
+  wipe(L.cols)
+  for _, p in ipairs(ORDER) do for _, it in ipairs(L.top) do if it.prof == p and #L.cols < 7 then L.cols[#L.cols + 1] = it end end end
+  local gy, top = LH - 34, LRY(4.6)
+  local cw, gap, pg = 14, 5, 9
+  local np, lastP, maxN = 0, nil, 1
+  for _, it in ipairs(L.cols) do if it.prof ~= lastP then np = np + 1; lastP = it.prof end; maxN = max(maxN, it.n) end
+  local tot = #L.cols * (cw + gap) - gap + max(0, np - 1) * pg
+  At(L.ground, f, rx, gy - 0.1, RPw - 24, 1.2)
+  local cx = rx + (RPw - 24 - tot) / 2
+  lastP = nil
+  for i = 1, 7 do
+    local c, it = L.colW[i], L.cols[i]
+    if it then
+      if lastP and it.prof ~= lastP then cx = cx + pg end
+      lastP = it.prof
+      local u = clamp(ca * 1.6 - (i - 1) * 0.08)
+      local hg = max(2, (gy - top - 12) * it.n / maxN * eOut(u))
+      At(c.fill, f, cx, gy - hg, cw, hg); c.fill:Show()
+      Outline(c.line, f, cx, gy - hg, cw, hg, 1)
+      local col = PROF[it.prof][2]
+      c.cap:SetVertexColor(col[1], col[2], col[3]); At(c.cap, f, cx + 1, gy - hg + 1, cw - 2, 2); c.cap:Show()
+      c.n:SetAlpha(u); Put(c.n, cx + cw / 2, gy - hg - 6, tostring(it.n), "CENTER")
+      c.icon:SetTexture(it.d.icon); c.icon:SetAlpha(u); At(c.icon, f, cx + cw / 2 - 6, gy + 10 - 6, 12, 12); c.icon:Show()
+      cx = cx + cw + gap
+    else
+      c.fill:Hide(); c.cap:Hide(); c.n:Hide(); c.icon:Hide(); for k = 1, 4 do c.line[k]:Hide() end
+    end
+  end
+  -- the close mark: ink on the page, red on hover
+  local xb = L.xB
+  local hc = xb:IsMouseOver() and RED or INK
+  for _, l in ipairs(xb.l) do l:SetColorTexture(hc[1], hc[2], hc[3], xb:IsMouseOver() and 1 or 0.6) end
+end
+
+function L.Close()
+  if not L.f:IsShown() then return end
+  L.f:Hide()
+  if L.min then L.min = false; if ses.min then Maximize() end end
+end
+
+function L.Toggle()
+  if L.f:IsShown() then L.Close() return end
+  if #itemList == 0 then return end
+  local d = 0
+  if not ses.min and Shown() and not mot then Minimize(); L.min = true; d = 0.85 end
+  L.t0 = GetTime() + d
+  L.f:SetAlpha(0); L.f:Show()
+  local my = L.t0
+  C_Timer.After(d + 0.3, function() if L.f:IsShown() and L.t0 == my then SndNow("Ledger") end end)
+end
+
+local function EndFromLedger()
+  L.min = false; L.f:Hide()
+  SndNow("End")
+  Pack.End()
+end
+
+function L.Create()
+  local f = CreateFrame("Frame", nil, mini)
+  f:SetSize(LW, LH)
+  f:SetFrameLevel(mini:GetFrameLevel() + 12)
+  f:EnableMouse(true) -- (the book takes its clicks)
+  f:Hide()
+  L.f, L.finds, L.top, L.cols = f, {}, {}, {}
+  L.shR = Slice(f, MEDIA .. "PackLCover.tga", "BACKGROUND", 0, 64, 64, 10, 10); Tint(L.shR, 0, 0, 0, 0.4)
+  L.coverR = Slice(f, MEDIA .. "PackLCover.tga", "BACKGROUND", 1, 64, 64, 10, 10)
+  L.pageR = Slice(f, MEDIA .. "PackLPaper.tga", "BORDER", 0, 64, 64, 4, 4)
+  L.shL = Slice(f, MEDIA .. "PackLCover.tga", "BACKGROUND", 2, 64, 64, 10, 10); Tint(L.shL, 0, 0, 0, 0.4)
+  L.coverL = Slice(f, MEDIA .. "PackLCover.tga", "BACKGROUND", 3, 64, 64, 10, 10)
+  L.pageL = Slice(f, MEDIA .. "PackLPaper.tga", "BORDER", 1, 64, 64, 4, 4)
+  L.rulesR, L.rulesL = {}, {}
+  for _ = 36, LH - 13, 15 do -- (the ruled lines: from 30 down the page, which starts 6 down)
+    L.rulesR[#L.rulesR + 1] = Box(f, "BORDER", 2, 120 / 255, 90 / 255, 50 / 255, 0.13)
+    L.rulesL[#L.rulesL + 1] = Box(f, "BORDER", 2, 120 / 255, 90 / 255, 50 / 255, 0.13)
+  end
+  L.ribbon = Box(f, "ARTWORK", 0, RED[1], RED[2], RED[3])
+  L.spine = Box(f, "ARTWORK", 1, 40 / 255, 26 / 255, 12 / 255, 0.5)
+  L.front = f:CreateTexture(nil, "ARTWORK", nil, 2); L.front:SetTexture(MEDIA .. "PackLFront.tga"); L.front:SetTexCoord(0, 176 / 226, 0, 1)
+  L.frontT = Ink(f, 17, { 1, 0.925, 0.784 }, 0.75)
+  -- the ink: its own frame, so it fades in as one
+  local k = CreateFrame("Frame", nil, f)
+  k:SetAllPoints(f); k:SetFrameLevel(f:GetFrameLevel() + 1)
+  L.ink = k
+  L.title = Ink(k, 12, INK)
+  L.gphL = Ink(k, 10, INK, 0.6); L.gph = Ink(k, 13, INK); L.best = Ink(k, 10, INK)
+  L.worthL = Ink(k, 10, INK, 0.6); L.worth = Ink(k, 12, INK); L.ven = Ink(k, 10, INK, 0.6)
+  L.paceL = Ink(k, 10, INK, 0.6); L.pace = Ink(k, 11, INK)
+  L.findsL = Ink(k, 12, INK); L.none = Ink(k, 10, INK, 0.6); L.more = Ink(k, 10, INK, 0.6); L.mostL = Ink(k, 11, INK)
+  L.findRows = {}
+  for i = 1, 2 do
+    local r = { icon = k:CreateTexture(nil, "ARTWORK"), frame = Frame4(k, "ARTWORK", 1, 1, 0.82, 0), name = Ink(k, 10, INK) }
+    r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    r.name:SetWidth(LW / 2 - 50); r.name:SetWordWrap(false)
+    L.findRows[i] = r
+  end
+  L.ground = Box(k, "ARTWORK", 0, INK[1], INK[2], INK[3])
+  L.colW = {}
+  for i = 1, 7 do
+    local c = { fill = Box(k, "ARTWORK", 0, 46 / 255, 34 / 255, 20 / 255, 0.14), line = Frame4(k, "ARTWORK", 1, INK[1], INK[2], INK[3]),
+      cap = Box(k, "ARTWORK", 2, 1, 1, 1), n = Ink(k, 9, INK), icon = k:CreateTexture(nil, "ARTWORK", nil, 3) }
+    c.n:SetJustifyH("CENTER")
+    c.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    L.colW[i] = c
+  end
+  -- End session: a red ink stamp
+  local eb = CreateFrame("Button", nil, k)
+  eb:SetSize(92, 21)
+  eb.fill = eb:CreateTexture(nil, "BACKGROUND"); eb.fill:SetAllPoints(); eb.fill:SetColorTexture(RED[1], RED[2], RED[3]); eb.fill:SetAlpha(0)
+  local o = Frame4(eb, "ARTWORK", 0, RED[1], RED[2], RED[3])
+  At(o[1], eb, 0, 0, 92, 1.4); At(o[2], eb, 0, 21 - 1.4, 92, 1.4); At(o[3], eb, 0, 0, 1.4, 21); At(o[4], eb, 92 - 1.4, 0, 1.4, 21)
+  local lb = Ink(eb, 11, RED); lb:SetPoint("CENTER", 0, 0.5); lb:SetText("End session")
+  eb:SetScript("OnClick", EndFromLedger)
+  L.endB = eb
+  -- the close mark
+  local xb = CreateFrame("Button", nil, k)
+  xb:SetSize(20, 20); xb:SetPoint("CENTER", f, "TOPLEFT", LW - 18, -16)
+  xb.l = { xb:CreateLine(nil, "ARTWORK"), xb:CreateLine(nil, "ARTWORK") }
+  xb.l[1]:SetStartPoint("CENTER", xb, -3.5, 3.5); xb.l[1]:SetEndPoint("CENTER", xb, 3.5, -3.5)
+  xb.l[2]:SetStartPoint("CENTER", xb, 3.5, 3.5); xb.l[2]:SetEndPoint("CENTER", xb, -3.5, -3.5)
+  for _, l in ipairs(xb.l) do l:SetThickness(1.6) end
+  xb:SetScript("OnClick", function() L.Close() end)
+  L.xB = xb
+  f:SetScript("OnUpdate", LedgerDraw)
+end
 
 ---------------------------------------------------------------------------
 -- Gathers: a gather starts (Expect), its pieces fly (RowFor), each lands (CountIn)
@@ -1133,6 +1424,7 @@ local function CountIn(d, add, test, k)
   Prof(it.prof).total = Prof(it.prof).total + add
   if test then it.test = it.test + add; testN = testN + add end
   ses.last = GetTime()
+  if not test then L.CheckBest() end
   if Shown() then
     if awayV < 0.5 then Arrive(it, add) end
   elseif ns.PickedUp then -- (not a session yet, or hidden by you): a quiet Picked up row
@@ -1315,6 +1607,7 @@ local function CreateMini()
   mTime = Font(strapClip, 11, "", 1, 0.957, 0.878)
   mTop = CreateFrame("Frame", nil, mini); mTop:SetAllPoints(mini); mTop:SetFrameLevel(mini:GetFrameLevel() + 7) -- (the pins: not in the clip, so nothing clips their clicks; they show once the strap is out)
   mPins = {}
+  Pin(mPins, mTop, "Recap", function() L.Toggle() end)
   Pin(mPins, mTop, "Max", function() Maximize() end)
   Pin(mPins, mTop, "Close", function() Pack.ShowHide() end)
   -- the little pack: hover it (or click it) for all your loot
@@ -1390,6 +1683,7 @@ local function Create()
   title:SetPoint("LEFT", pack, "TOPLEFT", PX + 12, -(TOP + 13))
   -- the pins, right of the title: minimize, close (the recap pin comes with the ledger)
   pins = {}
+  Pin(pins, top, "Recap", function() L.Toggle() end):SetPoint("CENTER", pack, "TOPLEFT", PX + PW - 4 - 10 - 38, -(TOP + 13))
   Pin(pins, top, "Min", function() Minimize() end):SetPoint("CENTER", pack, "TOPLEFT", PX + PW - 4 - 10 - 19, -(TOP + 13))
   Pin(pins, top, "Close", function() Pack.ShowHide() end):SetPoint("CENTER", pack, "TOPLEFT", PX + PW - 4 - 10, -(TOP + 13))
   -- the big flap that swings down over the pockets as the pack minimizes, and its buckle (between the pockets and the flap)
@@ -1406,6 +1700,7 @@ local function Create()
   Draggable(pack)
   pack:SetScript("OnUpdate", Draw)
   CreateMini()
+  L.Create()
   Anchor(0)
 end
 
@@ -1477,6 +1772,8 @@ local function CreatePage()
     "The loot window's size (default 100%).",
     function(v) return math.floor(v * 100 + 0.5) .. "%" end)
   N.Header(layout, "Extras")
+  N.Button(layout, "Your best gold per hour", "Reset your best", function() ns.db.packBest = nil end,
+    "Forgets this character's best gold per hour (the field ledger's \"best\", kept from your sessions of 10 minutes or more), so the next good session sets it anew.")
   N.Toggle(cat, "noMinimap", "Minimap button",
     "Dopamine Loot's button on the minimap: left-click opens these settings, right-click shows or hides the loot window, shift-right-click ends the gathering session. The addon menu entry stays either way.", true,
     function() Pack.SyncMinimap() end)

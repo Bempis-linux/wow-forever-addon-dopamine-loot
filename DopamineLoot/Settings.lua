@@ -365,7 +365,7 @@ local function CreateGeneral()
     "Turns every Dopamine Loot sound on or off at once. The game's own sounds are not affected. More settings on the Sounds page.", true)
   N.Header(layout, "Placement")
   N.Button(layout, "Drag frames into place", "Move frames", function() ns.Mover.Unlock() end,
-    "Shows a box over each Dopamine Loot frame you can move (the popups, the side column with the harvest window, the skill-up banner): drag them where you want them, then click Done. Close this window to see them.")
+    "Shows a box over each Dopamine Loot frame you can move (the popups, the loot column with the loot window, the skill-up banner): drag them where you want them, then click Done. Close this window to see them.")
   N.Button(layout, "Put them back", "Reset positions", function() ns.Mover.Reset() end,
     "Moves every movable Dopamine Loot frame back to where it started.")
   N.Header(layout, "Try it")

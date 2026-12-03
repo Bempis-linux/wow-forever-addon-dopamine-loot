@@ -1528,5 +1528,25 @@ S2 / D1, trowel, 'hangR'): `PackT*.tga`, the tool's hang point at the texture's 
   button "Test night" on the Loot window page (30 s).
 - **Deliberate differences:** the glow is the addon's soft Glow texture, not the page's linear radial gradient; the
   lamp glass doesn't flicker (only its glow does).
-- **Still to build:** increment 3: the field ledger (recap pin, ledger sound, New best!, End session sounds rendered already:
+- **Tested in game (the user, 2026-12-03):** the little pack, its peek, the motions, the sounds (after +4..8 dB: peaks
+  -1 dB through a limiter) and the tools look good; the lantern not seen yet (daytime; the Test night button exists).
+
+## Build: the loot window, increment 3 (2026-12-03): the field ledger
+`LootPack.lua` (the L block), art `PackLCover/PackLPaper/PackLFront.tga` (`renderAll('PackL')`), sounds
+`PackSndLedger/Best/End.ogg` (rendered in increment 2a).
+- The chart pin on both forms (the strap now holds three pins). From the open pack: it minimizes (the locked motion),
+  then 0.85 s later the ledger drops out under the strap (.28 s), the cover folds open (.22-.56), the ink fades in
+  (.52-.82) and the skyline's columns rise one after another; the ledger sound 0.3 s after it starts. Closing it (its
+  ink X or the chart pin) opens the pack again if the ledger minimized it; opening or closing the pack puts it away.
+- Left page: Harvest · time; Gold per hour and best / "New best!" and Pace wait for 10 minutes ("after 10
+  minutes"); Worth (auction or vendor as set) and "vendor" when an auction addon gives the prices; End session (a red
+  ink stamp: the End sound, the session ends and the pack closes). Right page: Finds (Uncommon+, two then "+N more",
+  gold frames) and Most gathered (top 7 by count, grouped by profession, a profession-colored cap, the count above,
+  the icon under the ground line).
+- Best: per character (`DopamineLootCharDB.packBest`, gold per hour), checked on each real gather after 10 minutes;
+  beating it plays New best! once a session. "Reset your best" on the Loot window page.
+- The old harvest window (the tally) is gone from Gather.lua; its row builder stays for the Picked up list.
+- **Deliberate differences:** no italic ink (the game has no italic Friz); the cover's "Harvest" fades as the cover
+  folds instead of squeezing; the ledger appears instantly on close (as the page) with no closing motion.
+- **Still to build:** nothing for the loot window; the old increment-3 note follows for the record: the field ledger (recap pin, ledger sound, New best!, End session sounds rendered already:
   `PackSndLedger/Best/End`). Then remove the old tally code from Gather.lua.

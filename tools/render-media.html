@@ -589,6 +589,11 @@ PART.PackMWatch = [128, 4, () => { ctx.translate(18, 16); const w = 0; ctx.strok
 PART.PackMCoin = [32, 4, () => { ctx.fillStyle = '#ffd100'; ctx.beginPath(); ctx.arc(4, 4, 3.6, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a14'; ctx.lineWidth = .9; ctx.stroke(); }];
 // the big flap swinging down over the pockets when the pack minimizes (drawMotU 'flap'), sliced in nine; shadow 2 right, 3 down
 PART.PackMCover = [128, 2, () => { ctx.fillStyle = 'rgba(0,0,0,.35)'; pRR(2, 3, 62, 61, 16); ctx.fill(); pRR(0, 0, 62, 61, 16); ctx.fillStyle = pGrad(0, 61, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); pStitch(5, 4, 52, 52, 12, 'rgba(255,230,180,.38)'); }];
+// the field ledger (loot-window.html drawLedger, round 408): its leather cover sliced in nine (r 8), the paper page sliced
+// in nine (r 3), and the closed front cover whole (174 x 224 units at 256/226 px per unit: its stitched border, r 6, inset 8)
+PART.PackLCover = [128, 2, () => { pRR(.6, .6, 62.8, 62.8, 8); ctx.fillStyle = pGrad(0, 64, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.2; ctx.stroke(); }];
+PART.PackLPaper = [128, 2, () => { pRR(0, 0, 64, 64, 3); ctx.fillStyle = pGrad(0, 64, '#f1e8d2', '#e2d4b0'); ctx.fill(); }];
+PART.PackLFront = [256, 256 / 226, () => { pRR(.6, .6, 173, 223, 8); ctx.fillStyle = pGrad(0, 224, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.2; ctx.stroke(); pStitch(8, 8, 158, 208, 6, 'rgba(255,230,180,.35)'); }];
 // skill-up scenes (SkillScene.lua): a white ellipse (Herbalism's leaves, tinted), the sickle's slash (skillup-p2 VAR29.Herbalism.B):
 // an arc of r 16 from -1.1 to 1.1 rad, gold 3 px with a white 1 px core, centred 12 left of the canvas middle like the page
 PART.SkEllipse = [64, 1, () => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(32, 32, 30, 13, 0, 0, 7); ctx.fill(); }];

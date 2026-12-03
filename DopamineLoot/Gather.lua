@@ -6,16 +6,10 @@
 --     Mining     GatherOre.lua: a stone shell, cork pop; a rare cracks open and bursts
 --     Fishing    GatherFish.lua: a thrash and a little rod; a rare bends it double, then pulls it under
 --     Skinning   GatherSkin.lua: a leather tarp skids in, combo cuts; a rare is the Omnislash
---   and the pieces fly into the harvest window (the last three run on GatherDraw.lua).
---   The harvest window: what you gathered this session, grouped by profession (Herbs, Ore, Fish,
---   Leather), in the game's look; the pace ("37 in 12 min · ~185/h") and what the haul sells for; a
---   "+N" that adds up while gathers come fast; a full stack (the item's real stack size) stamps a gold
---   "×N" badge on its row with a shine. It lingers by how much you gather (12 s for one herb picked on
---   the way, up to 90 s farming), steps away when a fight starts, hides on right-click; it comes back
---   on the next gather. Movable (Mover.lua: "Move frames").
+--   and the pieces fly into the loot window (LootPack.lua; the last three run on GatherDraw.lua).
 --   Rare finds (Uncommon or better) get the bigger burst; their popup comes from the normal loot feed.
---   Calm: after many gathers in 10 minutes (setting gatherCalm, default 40; 0 = never) the bursts get
---   small and silent; the window, stacks and rare finds stay as they are.
+--   Calm: after many gathers in 10 minutes (setting gatherCalm, default 40; 0 = never) the moments get
+--   small and silent; the loot window and rare finds stay as they are.
 -- What counts as a gather (decided once per loot window, kept until a second after it closes): fishing
 -- loot; an herb or ore/stone from a game object (a node); a creature's loot that is all leather and
 -- hides (skinning). Gathered items don't rain: LootFeed hands them here.
@@ -23,51 +17,30 @@ local _, ns = ...
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local BORDER = "Interface\\COMMON\\WhiteIconFrame"
-local STAR = "Interface\\Cooldown\\star4" -- the game's four-point sparkle
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local MORPHEUS = "Fonts\\MORPHEUS.TTF"
 local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
 local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
 local TRADE_GOODS = 7
 local SUB_HERB, SUB_METAL_STONE, SUB_LEATHER = 9, 7, 6
-local CALM_WINDOW, GRACE, MERGE_T, MAX_ROWS, MAX_FX = 600, 1, 1.5, 8, 120
--- How long the window stays after the last gather: 12 s for a herb picked on the way while questing,
--- 2 s more for each gather in the last 10 minutes, up to 90 s in a real farming run
-local LINGER_MIN, LINGER_PER, LINGER_MAX = 12, 2, 90
-local ROW_W, ROW_H, SEC_H, TOP_H = 230, 26, 16, 32
+local CALM_WINDOW, GRACE = 600, 1
+local ROW_W, ROW_H = 230, 26
 local TEST_FIRST = 100000 -- test gathers number from here: they don't count toward calm
 
--- Each profession's section in the window: its name, color, and an item whose icon heads it
-local PROF = {
-  herb = { label = "Herbs", color = { 0.31, 0.75, 0.29 }, icon = 2447 },
-  ore = { label = "Ore", color = { 0.82, 0.48, 0.23 }, icon = 2770 },
-  fish = { label = "Fish", color = { 0.23, 0.55, 1 }, icon = 6291 },
-  skin = { label = "Leather", color = { 0.69, 0.48, 0.27 }, icon = 2318 },
-}
+-- the gathering professions (the loot window has their colors)
+local PROF = { herb = true, ore = true, fish = true, skin = true }
 
-local layer, tally, header, total, paceText, valueText
-local column -- the loot column's anchor (movable); the harvest window hangs under the Picked up list
+local layer
+local column -- the loot column's anchor (movable): the Picked up list on top, the loot window under it
 
--- The Picked up list's height (Feed.lua tells us as it grows and fades): the harvest window sits under it
-function ns.SetFeedHeight(h)
-  if not (tally and column) then return end
-  tally:ClearAllPoints()
-  tally:SetPoint("TOPRIGHT", column, "TOPRIGHT", 0, -(h > 0 and h + 8 or 0))
-end
-local rows, rowList = {}, {}       -- rows by item; every row in display order
-local sections, sectionOrder = {}, {}
-local fx, tweens = {}, {}
-local fxOn = false                 -- any particle alive (else the particle loop is skipped)
+-- The Picked up list's height (Feed.lua tells us as it grows and fades); LootPack.lua hangs the pack under it
+function ns.SetFeedHeight() end
 local kind, kindUntil, lootOpen = nil, 0, false
 local nodeX, nodeY
 local lootId = 0
 local detected = false             -- decided once per loot window (LOOT_READY may fire twice with autoloot)
-local hist = {}                    -- times of recent real gathers (calm, linger)
+local hist = {}                    -- times of recent real gathers (calm)
 local Begin                        -- the gather itself, once per loot window (below)
-local sum, value, sessionStart = 0, 0, nil
-local lastShown = -999
-local dismissedAt                  -- set when the window is sent away early (right-click, combat)
 
 -- the professions with their own moment (GatherHerb.lua, GatherOre.lua, GatherFish.lua, GatherSkin.lua): it draws the gather and flies the pieces
 local function Moment(k) return (k == "herb" and ns.Herb) or (k == "ore" and ns.Ore) or (k == "fish" and ns.Fish) or (k == "skin" and ns.Skin) or nil end
@@ -78,11 +51,6 @@ local function Calm()
   while hist[1] and now - hist[1] > CALM_WINDOW do table.remove(hist, 1) end
   return limit > 0 and #hist >= limit
 end
-local function Linger()
-  Calm() -- (drops gathers older than 10 minutes)
-  return math.min(LINGER_MAX, LINGER_MIN + LINGER_PER * #hist)
-end
-local function R(a, b) return a + math.random() * (b - a) end
 
 ---------------------------------------------------------------------------
 -- What counts as a gather
@@ -159,93 +127,6 @@ function ns.GatherKind()
   if lootOpen or GetTime() <= kindUntil then return kind, lootId, nodeX, nodeY end
 end
 
----------------------------------------------------------------------------
--- Little effects: plain textures moved in one OnUpdate, and tweens.
--- Fx o: file, x, y (screen), vx, vy, g (falling), or path(u) -> dx, dy, rot; size .. size1; life, delay;
--- rot, spin; r, gg, b, a; add (additive); fade (fades all the way), pulse (grows in and out: glints)
----------------------------------------------------------------------------
-local function Fx(o)
-  local p
-  for _, q in ipairs(fx) do if not q.on then p = q; break end end
-  if not p then
-    if #fx >= MAX_FX then return end
-    p = { tex = layer:CreateTexture(nil, "OVERLAY") }
-    fx[#fx + 1] = p
-  end
-  p.on, p.t, fxOn = true, -(o.delay or 0), true
-  p.x, p.y, p.vx, p.vy, p.g, p.path = o.x, o.y, o.vx or 0, o.vy or 0, o.g or 0, o.path
-  p.size, p.size1, p.life, p.a = o.size, o.size1 or o.size, o.life, o.a or 1
-  p.rot, p.spin, p.fade, p.pulse, p.flat = o.rot or 0, o.spin or 0, o.fade, o.pulse, o.flat or 1
-  p.tex:SetTexture(o.file)
-  p.tex:SetVertexColor(o.r or 1, o.gg or 1, o.b or 1)
-  p.tex:SetBlendMode(o.add and "ADD" or "BLEND")
-  p.tex:SetRotation(p.rot)
-  p.tex:Hide()
-end
-
-local function Tween(dur, fn, delay) tweens[#tweens + 1] = { t = -(delay or 0), dur = dur, fn = fn } end
-
-local function StepFx(dt)
-  fxOn = false
-  for _, p in ipairs(fx) do
-    if p.on then
-      fxOn = true
-      p.t = p.t + dt
-      if p.t >= p.life then p.on = false; p.tex:Hide()
-      elseif p.t >= 0 then
-        local u = p.t / p.life
-        local x, y, rot
-        if p.path then
-          local dx, dy, r = p.path(u)
-          x, y, rot = p.x + dx, p.y + dy, r
-        else
-          x, y = p.x + p.vx * p.t, p.y + p.vy * p.t - 0.5 * p.g * p.t * p.t
-          rot = p.rot + p.spin * p.t
-        end
-        local s = p.pulse and p.size1 * math.sin(math.pi * math.min(1, u * 1.4)) or p.size + (p.size1 - p.size) * u
-        p.tex:ClearAllPoints()
-        p.tex:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
-        p.tex:SetSize(math.max(0.1, s), math.max(0.1, s * p.flat))
-        p.tex:SetRotation(rot)
-        p.tex:SetAlpha(p.a * (p.fade and (1 - u) or math.min(1, (1 - u) * 4)))
-        p.tex:Show()
-      end
-    end
-  end
-end
-
-local function Step(_, dt)
-  if fxOn then StepFx(dt) end
-  for i = #tweens, 1, -1 do
-    local w = tweens[i]
-    w.t = w.t + dt
-    if w.t >= 0 then
-      local u = math.min(1, w.t / w.dur)
-      w.fn(u)
-      if u >= 1 then table.remove(tweens, i) end
-    end
-  end
-  -- the window fades after a while without gathering, or at once when dismissed (not while it's being placed)
-  if tally and tally:IsShown() and not (ns.Mover and ns.Mover.IsUnlocked()) then
-    local now = GetTime()
-    local start, dur = lastShown + Linger(), 0.6
-    if dismissedAt then start, dur = dismissedAt, 0.3 end
-    if now > start then
-      local a = 1 - (now - start) / dur
-      if a <= 0 then tally:Hide(); tally:SetFrameStrata("MEDIUM") else tally:SetAlpha(math.min(tally:GetAlpha(), a)) end
-    end
-  end
-end
-
--- Hides the window now (right-click, a fight starting); it comes back on the next gather
-local function Dismiss()
-  if tally and tally:IsShown() and not (ns.Mover and ns.Mover.IsUnlocked()) then dismissedAt = GetTime() end
-end
-
-local function Glint(x, y, size, r, g, b, life, delay)
-  Fx({ file = STAR, x = x, y = y, size = size, size1 = size, pulse = true, life = life, delay = delay, add = true, r = r, gg = g, b = b,
-    rot = R(0, 0.5), spin = 1 })
-end
 
 -- How long a rare find's item waits (its popup and its flight into the window) so it shows after the
 -- moment's payoff; 0 = right away
@@ -255,8 +136,7 @@ function ns.GatherRareDelay(k)
 end
 
 ---------------------------------------------------------------------------
--- The harvest window: a header (Harvest, total), the pace and value line, then a section per
--- profession with its rows
+-- A row in the game's look (the Picked up list, Feed.lua)
 ---------------------------------------------------------------------------
 local function QualityColor(q)
   local c = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q or 1]
@@ -264,70 +144,11 @@ local function QualityColor(q)
   return 1, 1, 1
 end
 
-local function Layout()
-  local y = -TOP_H
-  for _, k in ipairs(sectionOrder) do
-    local s = sections[k]
-    if #s.rows > 0 then
-      s.head:ClearAllPoints()
-      s.head:SetPoint("TOPRIGHT", tally, "TOPRIGHT", 0, y)
-      s.head:Show()
-      y = y - SEC_H
-      for _, row in ipairs(s.rows) do
-        row:ClearAllPoints()
-        row:SetPoint("TOPRIGHT", tally, "TOPRIGHT", 0, y)
-        y = y - ROW_H - 2
-      end
-      y = y - 3
-    else
-      s.head:Hide()
-    end
-  end
-  tally:SetHeight(-y)
-end
-
-local function Section(k)
-  local s = sections[k]
-  if s then return s end
-  local P = PROF[k] or PROF.herb
-  local c = P.color
-  local head = CreateFrame("Frame", nil, tally)
-  head:SetSize(ROW_W, SEC_H)
-  -- a small glowing diamond in the profession's color (harvest-polish.html, S2 "color pip")
-  local glow = head:CreateTexture(nil, "BORDER")
-  glow:SetSize(16, 16)
-  glow:SetPoint("LEFT", 2, 0)
-  glow:SetTexture(MEDIA .. "Glow.tga")
-  glow:SetBlendMode("ADD")
-  glow:SetVertexColor(c[1], c[2], c[3], 0.6)
-  local ic = head:CreateTexture(nil, "ARTWORK")
-  ic:SetSize(8, 8)
-  ic:SetPoint("CENTER", glow, "CENTER")
-  ic:SetTexture(MEDIA .. "Diamond.tga")
-  ic:SetVertexColor(c[1], c[2], c[3])
-  local text = head:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  text:SetPoint("LEFT", ic, "RIGHT", 4, 0)
-  text:SetText(P.label:upper())
-  text:SetTextColor(c[1], c[2], c[3])
-  local line = head:CreateTexture(nil, "ARTWORK")
-  line:SetTexture(WHITE)
-  line:SetHeight(1)
-  line:SetPoint("LEFT", text, "RIGHT", 6, 0)
-  line:SetPoint("RIGHT", head, "RIGHT", -4, 0)
-  if not pcall(line.SetGradient, line, "HORIZONTAL", CreateColor(c[1], c[2], c[3], 0.6), CreateColor(c[1], c[2], c[3], 0)) then
-    line:SetVertexColor(c[1], c[2], c[3], 0.4)
-  end
-  s = { head = head, rows = {}, color = c }
-  sections[k] = s
-  sectionOrder[#sectionOrder + 1] = k
-  return s
-end
-
 -- One row in the game's look: the item's icon with its quality border, its name in the quality color, a
 -- gold count, a colored stripe on the left (color: {r, g, b}, nil for none). Shared with the Picked up
 -- list (Feed.lua) as ns.NewLootRow, so everything small on screen looks the same.
 local function NewRow(d, color, parent)
-  local row = CreateFrame("Frame", nil, parent or tally)
+  local row = CreateFrame("Frame", nil, parent)
   row:SetSize(ROW_W, ROW_H)
   if row.SetClipsChildren then row:SetClipsChildren(true) end -- (the shine stays inside)
   local bg = row:CreateTexture(nil, "BACKGROUND")
@@ -423,143 +244,9 @@ function ns.SetLootRow(row, d)
   row.n = 0
 end
 
-local function RemoveRow(row)
-  row.dead = true -- (a piece still flying to it counts into a fresh row instead)
-  row:Hide()
-  for i, r in ipairs(rowList) do if r == row then table.remove(rowList, i); break end end
-  for _, s in pairs(sections) do
-    for i, r in ipairs(s.rows) do if r == row then table.remove(s.rows, i); break end end
-  end
-  for key, r in pairs(rows) do if r == row then rows[key] = nil end end
-end
-
-local function Row(d, k)
-  local key = d.id or d.name
-  local row = rows[key]
-  if row then row.used = GetTime(); return row end
-  if #rowList >= MAX_ROWS then -- drop the one updated longest ago
-    local old
-    for _, r in ipairs(rowList) do if not old or r.used < old.used then old = r end end
-    RemoveRow(old)
-  end
-  local s = Section(k)
-  row = NewRow(d, s.color, tally)
-  rows[key] = row
-  rowList[#rowList + 1] = row
-  s.rows[#s.rows + 1] = row
-  Layout()
-  row:SetAlpha(0)
-  Tween(0.25, function(u) row:SetAlpha(u) end)
-  return row
-end
-
--- "+N" beside the row; gathers within MERGE_T seconds add up on the same label
-local function Plus(row, n)
-  local now = GetTime()
-  row.plusN = (now - row.plusT < MERGE_T) and row.plusN + n or n
-  row.plusT = now
-  row.plus:SetText("+" .. row.plusN)
-  local my = now
-  row.plusAt = my
-  Tween(1.9, function(u)
-    if row.plusAt ~= my then return end
-    local a = u < 0.75 and 1 or 1 - (u - 0.75) / 0.25
-    row.plus:SetAlpha(a)
-    row.badge:SetAlpha(1 - a)
-    row.plus:SetTextHeight(13 * (u < 0.12 and 1.35 - 0.35 * u / 0.12 or 1))
-  end)
-end
-
-local function Money(copper)
-  if GetCoinTextureString then return GetCoinTextureString(copper) end
-  return ns.MoneyName and ns.MoneyName(copper) or tostring(copper)
-end
-
--- The pace and value line: "37 in 12 min · ~185/h" (the rate after two minutes), what the haul sells for
-local function Meta()
-  if not sessionStart then return end
-  local secs = math.max(1, GetTime() - sessionStart)
-  local text = ("%d min"):format(math.max(1, math.ceil(secs / 60))) -- (the total is in the header)
-  if secs >= 120 then text = text .. (" · ~%d/h"):format(math.floor(sum * 3600 / secs + 0.5)) end
-  paceText:SetText(text)
-  valueText:SetText(value > 0 and ("worth " .. Money(value)) or "")
-end
-
--- A full stack: the badge stamps on, a shine sweeps the row, glints, a chime
-local function Milestone(row, stacks)
-  row.plusAt = nil -- the "+N" steps aside at once so the stamp is seen
-  row.plus:SetAlpha(0)
-  row.badge.text:SetText("×" .. stacks)
-  row.badge:SetWidth(row.badge.text:GetStringWidth() + 12)
-  row.badge:Show()
-  Tween(0.42, function(u)
-    local s = u < 0.6 and 2.2 - 1.3 * u / 0.6 or 0.9 + 0.1 * (u - 0.6) / 0.4
-    row.badge:SetScale(s)
-    row.badge:SetAlpha(math.min(1, u / 0.3))
-  end)
-  row.shine:Show()
-  Tween(0.7, function(u)
-    row.shine:ClearAllPoints()
-    row.shine:SetPoint("LEFT", row, "LEFT", -70 + (ROW_W + 80) * u, 0)
-    if u >= 1 then row.shine:Hide() end
-  end)
-  Tween(1.1, function(u) row.flash:SetAlpha(0.35 * (1 - u)) end)
-  local l, b, w, h = row:GetLeft(), row:GetBottom(), row:GetWidth(), row:GetHeight()
-  if l then
-    local k = row:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    for i = 1, 8 do Glint((l + R(10, w - 10)) * k, (b + R(0, h)) * k, R(12, 18), 1, 0.89, 0.54, 0.5, i * 0.05) end
-  end
-  ns:PlayGatherStack()
-end
-
--- test: from a test button (kept apart: the next real gather takes them back out)
-local testSum = 0
-local function Count(row, add, test)
-  local before = row.n
-  row.n = row.n + add
-  sum = sum + add
-  value = value + add * (row.price or 0)
-  if test then row.testN = row.testN + add; testSum = testSum + add end
-  row.count:SetText(row.n)
-  total:SetText(sum)
-  Meta()
-  Tween(0.22, function(u) local w = 1 - u; row.count:SetTextColor(1, 0.91 + 0.09 * w, 0.66 + 0.34 * w) end)
-  local size = row.maxStack or 1
-  if size > 1 and math.floor(row.n / size) > math.floor(before / size) then Milestone(row, math.floor(row.n / size)) end
-end
-
--- The first real gather after tests: the test amounts come back out (rows only tests filled go away)
-local function ClearTests()
-  if testSum == 0 then return end
-  for i = #rowList, 1, -1 do
-    local row = rowList[i]
-    if row.testN > 0 then
-      row.n = row.n - row.testN
-      sum = sum - row.testN
-      value = value - row.testN * (row.price or 0)
-      row.testN = 0
-      if row.n <= 0 then RemoveRow(row) else row.count:SetText(row.n) end
-    end
-  end
-  testSum = 0
-  if sum <= 0 then sum, value, sessionStart = 0, 0, nil end
-  total:SetText(sum > 0 and sum or "")
-  Layout()
-  paceText:SetText(""); valueText:SetText("")
-  Meta()
-end
-
-local function ShowTally()
-  if ns.Pack or ns.settings.noGatherTally then return false end -- (the loot window, LootPack.lua, replaces the harvest window; this code goes once the pack is done)
-  lastShown, dismissedAt = GetTime(), nil
-  tally:SetAlpha(1)
-  tally:Show()
-  return true
-end
-
 ---------------------------------------------------------------------------
--- A gathered item (from the loot feed, or a test). Each gather (one loot window) bursts once; every
--- item flies into the window. Herbs: their moment (GatherHerb.lua) flies the pieces, rows count as they land.
+-- A gathered item (from the loot feed, or a test). Each gather (one loot window) plays its moment once;
+-- every item flies into the loot window (LootPack.lua: the session rule, the pockets, ns.GatherApi).
 ---------------------------------------------------------------------------
 -- The gather itself, once per loot window: counts toward calm (not tests); true if calm now
 local begun = {} -- (gathers already counted: a late line of an earlier gather doesn't count it again)
@@ -570,18 +257,6 @@ function Begin(id, test) -- (declared at the top)
   return Calm()
 end
 
--- (GatherHerb.lua) the row an item counts into, if it has one; an item's count landing in its row
-ns.GatherApi = {
-  RowFor = function(key) local row = rows[key]; return row and not row.dead and row or nil end,
-  CountIn = function(d, add, test, k)
-    if ns.settings.noGatherTally or not tally or not d.name then return end
-    if not tally:IsShown() then ShowTally() end
-    sessionStart = sessionStart or GetTime()
-    local row = Row(d, k or "herb")
-    Plus(row, add)
-    Count(row, add, test)
-  end,
-}
 
 function ns.Gathered(d, k, id, x, y)
   if not layer then return end
@@ -590,15 +265,10 @@ function ns.Gathered(d, k, id, x, y)
   x, y = x or nodeX, y or nodeY
   if not x then x, y = NodePoint() end
   local test = id > TEST_FIRST
-  -- a test is shown above the settings window (the window drops back down when it fades)
-  if test then tally:SetFrameStrata("FULLSCREEN_DIALOG") end
   local mod = Moment(k) -- (every profession has its moment, Gather*.lua: it draws the gather, flies the pieces)
   if not mod then return end
   local calm = Begin(id, test)
   if ns.Pack then ns.Pack.Expect(d, k, id, test) end -- (the loot window: the session rule, the pocket for the pieces)
-  local shown = d.name and ShowTally()
-  if shown and not test then ClearTests() end
-  if shown then sessionStart = sessionStart or GetTime(); Row(d, k) end
   mod.Attach(d, id, x, y, test, calm)
 end
 
@@ -608,73 +278,17 @@ end
 local function Create()
   layer = CreateFrame("Frame", nil, UIParent)
   layer:SetAllPoints(UIParent)
-  layer:SetFrameStrata("FULLSCREEN_DIALOG") -- bursts and flying pieces (above the settings window for tests)
-  layer:SetFrameLevel(100) -- (above the window too, when a test raises it to the same strata)
-  layer:SetScript("OnUpdate", Step)
   -- the loot column (docs/mockups/cohesion.html, V1): one movable spot on the right for everything
-  -- small: the Picked up list (Feed.lua) on top, the harvest window under it
+  -- small: the Picked up list (Feed.lua) on top, the loot window under it
   column = CreateFrame("Frame", nil, UIParent)
   column:SetSize(ROW_W, 120)
   ns.LootColumn = column
-  tally = CreateFrame("Frame", nil, UIParent)
-  tally:SetFrameStrata("MEDIUM")
-  tally:SetSize(ROW_W, TOP_H)
-  tally:Hide()
-  ns.SetFeedHeight(0)
-  -- right-click sends it away until the next gather (only clicks on it are caught; it's small)
-  tally:EnableMouse(true)
-  tally:SetScript("OnMouseUp", function(_, button) if button == "RightButton" then Dismiss() end end)
-  tally:SetScript("OnEnter", function(self)
-    ns.Tooltip():SetOwner(self, "ANCHOR_LEFT")
-    ns.Tooltip():SetText("Harvest", 1, 0.82, 0)
-    ns.Tooltip():AddLine("What you gathered this session, how fast, and what it sells for at a vendor. Right-click to hide it; it comes back on your next gather.", 1, 1, 1, true)
-    ns.Tooltip():Show()
-  end)
-  tally:SetScript("OnLeave", function(self) if ns.Tooltip():IsOwned(self) then ns.Tooltip():Hide() end end)
-  header = tally:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  header:SetPoint("TOPLEFT", 4, 0)
-  header:SetText("Harvest")
-  total = tally:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  total:SetPoint("TOPRIGHT", -6, 0)
-  total:SetText("")
-  paceText = tally:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  paceText:SetPoint("TOPLEFT", 4, -15)
-  paceText:SetTextColor(0.73, 0.69, 0.6)
-  valueText = tally:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  valueText:SetPoint("TOPRIGHT", -6, -15)
-  local wantSample, sampleRow
-  ns.Mover.Register({ key = "tally", frame = column, label = "Loot column", point = "TOPRIGHT", x = -18, y = -230,
-    w = ROW_W, h = 120, preview = function(on)
-      if ns.Pack or ns.settings.noGatherTally then return end
-      if on then -- a sample row while it's being placed (when the window is empty)
-        if #rowList == 0 and not wantSample then
-          wantSample = true
-          ns.ItemData(2447, 1, "test", function(d)
-            if wantSample and #rowList == 0 then sampleRow = Row(d, "herb"); sampleRow.count:SetText("12") end
-          end)
-        end
-        tally:SetAlpha(1); tally:Show()
-      else
-        wantSample = false
-        if sampleRow then -- take the sample out (unless a real gather counted into it meanwhile)
-          if sampleRow.n == 0 then RemoveRow(sampleRow); Layout() else sampleRow.count:SetText(sampleRow.n) end
-          sampleRow = nil
-        end
-        if #rowList == 0 then tally:Hide() end
-        lastShown = GetTime()
-      end
-    end })
+  ns.Mover.Register({ key = "tally", frame = column, label = "Loot column", point = "TOPRIGHT", x = -18, y = -230, w = ROW_W, h = 120 })
 end
 
 ns.OnInit(function()
   Create()
-  ns:RegisterEvents("LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED", "PLAYER_REGEN_DISABLED")
-  -- a fight starts: the window steps out of the way (back on the next gather)
-  local regen = ns.PLAYER_REGEN_DISABLED
-  ns.PLAYER_REGEN_DISABLED = function(self, ...)
-    if regen then regen(self, ...) end
-    Dismiss()
-  end
+  ns:RegisterEvents("LOOT_READY", "LOOT_OPENED", "LOOT_CLOSED")
   -- LootFeed.lua handles LOOT_OPENED and LOOT_CLOSED too: run both
   local opened, closed = ns.LOOT_OPENED, ns.LOOT_CLOSED
   ns.LOOT_OPENED = function(self, ...)
@@ -729,16 +343,6 @@ ns.AddAction("testgather", function(arg)
   k = TEST_ITEMS[k] and k or "herb"
   if mode == "run" then
     for i = 0, 4 do C_Timer.After(i * 0.3, function() TestGather(k) end) end
-  elseif mode == "stack" then -- tops the first item up to just under a full stack, then gathers into it
-    local d0 = TEST_ITEMS[k][1]
-    ns.ItemData(d0, 1, "test", function(d)
-      if not ShowTally() then return end
-      local row = Row(d, k)
-      local size = row.maxStack or 20
-      local need = size - row.n % size
-      if need > 3 then Count(row, need - 3, true) end
-      C_Timer.After(0.3, function() TestGather(k, false, 3) end)
-    end)
   else
     TestGather(k, mode == "rare")
   end
