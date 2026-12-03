@@ -77,6 +77,19 @@ local function Ln(x1, y1, x2, y2, th, r, g, b, a, sub) -- (a line on the top lay
   l:SetEndPoint("LEFT", host, x2, y2)
   l:Show()
 end
+-- A smooth stroke along y = fy(x): a chain of small overlapping soft dots (textures are smoothed by the game, its
+-- lines aren't: a 2-3 px vine or crest drawn with lines looked speckled)
+local DOT = MEDIA .. "Circle.tga"
+local function Strand(fy, xa, xb, size, r, g, b, sub)
+  if xb <= xa then return end
+  local step = size * 0.45
+  local x = xa
+  while x < xb do
+    Tex(DOT, x, fy(x), size, size, 0, r, g, b, 1, false, sub)
+    x = x + step
+  end
+  Tex(DOT, xb, fy(xb), size, size, 0, r, g, b, 1, false, sub)
+end
 local function Finish()
   for i = nTex + 1, #texs do texs[i]:Hide() end
   for i = ncTex + 1, #ctexs do ctexs[i]:Hide() end
@@ -323,19 +336,9 @@ KIND.Herbalism = {
     Slim(s)
     Ln(0, 0, W, 0, 2 * K, 1, 1, 1, 0.1, -5) -- (the faint rail line)
     -- the stem: cut and dark left of the slash
-    local step = 2 * K
-    local px, py = 0, wy(0)
-    local n = math.ceil(len / step)
-    for i = 1, n do
-      local x = math.min(i * step, len)
-      local y = wy(x)
-      if x <= sx then Ln(px, py, x, y, 2 * K, 0.18, 0.48, 0.16, 1, 0)
-      else
-        Ln(px, py, x, y, 3.6 * K, 0.25, 0.66, 0.23, 0.3, -1) -- (a soft edge: the game's lines aren't smoothed)
-        Ln(px, py, x, y, 2.2 * K, 0.25, 0.66, 0.23, 1, 0)
-      end
-      px, py = x, y
-    end
+    local cut = math.max(0, math.min(sx, len))
+    Strand(wy, 0, cut, 2.2 * K, 0.18, 0.48, 0.16, 0)
+    Strand(wy, cut, len, 2.6 * K, 0.25, 0.66, 0.23, 0)
     -- the leaves (sheared as the slash passes: a stub stays, the leaf flies up)
     local i = 0
     local x = 7 * K
@@ -459,7 +462,7 @@ KIND.Fishing = {
     end
     -- the depth bands sliding in the filled water
     if tipX > 0 then
-      local bw = 4 * K
+      local bw = 6 * K
       x = -2 * K
       while x < tipX do
         local xc = math.min(x + bw / 2, tipX)
@@ -480,14 +483,9 @@ KIND.Fishing = {
       local xe = math.min(x, W + K)
       local y = surf(xe)
       Ln(px, py, xe, y, K, 0.47, 0.67, 0.82, 0.35, -5)
-      if px < tipX then
-        local xb = math.min(xe, tipX)
-        local yb = xb == xe and y or surf(xb)
-        Ln(px, py, xb, yb, 3.6 * K, 0.91, 0.97, 1, 0.3, -5) -- (a soft edge under the crest)
-        Ln(px, py, xb, yb, 2 * K, 0.91, 0.97, 1, 1, -4)
-      end
       px, py, x = xe, y, x + step
     end
+    Strand(surf, -K, math.min(tipX, W + K), 2.4 * K, 0.91, 0.97, 1, -4)
     -- the frame: open at the top (sides from just above the middle, the bottom)
     Tex(WHITE, -2 * K, -2 * K, 1, 8 * K, 0, 1, 0.83, 0.42, 0.55, false, -3)
     Tex(WHITE, W + 2 * K, -2 * K, 1, 8 * K, 0, 1, 0.83, 0.42, 0.55, false, -3)
@@ -905,10 +903,10 @@ KIND.Blacksmithing = {
         local xb = math.min(xe, tipX)
         local yb = xb == xe and y or surf(xb)
         Ln(px, py, xb, yb, 3.5 * K, 1, 0.54, 0.19, 0.35, -5)
-        Ln(px, py, xb, yb, 1.2 * K, 1, 0.95, 0.69, 1, -4)
       end
       px, py, x = xe, y, x + step
     end
+    Strand(surf, -K, math.min(tipX, W + K), 2 * K, 1, 0.95, 0.69, -4)
     Tex(WHITE, -2 * K, -2 * K, 1, 8 * K, 0, 1, 0.83, 0.42, 0.55, false, -3)
     Tex(WHITE, W + 2 * K, -2 * K, 1, 8 * K, 0, 1, 0.83, 0.42, 0.55, false, -3)
     Tex(WHITE, W / 2, BOT, W + 4 * K, 1, 0, 1, 0.83, 0.42, 0.55, false, -3)
