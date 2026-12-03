@@ -1298,6 +1298,7 @@ local function CreateMini()
   strapClip:SetClipsChildren(true)
   strapClip:SetFrameLevel(mini:GetFrameLevel() + 1)
   mStrap = Slice(strapClip, MEDIA .. "PackMStrap.tga", "BACKGROUND", 0, 64, 22, 8)
+  mStrap.p = mini -- (clipped by strapClip, placed in the little pack's units like the rest)
   mStitch = {}
   for i = 1, 2 do
     local t = strapClip:CreateTexture(nil, "BACKGROUND", nil, 1)
