@@ -388,6 +388,33 @@ ns.AddAction("testskill", function(arg)
   ns.ShowSkillUp(name, level, false)
 end)
 
+-- Test (Professions page, "Skill-up to test"): one profession's skill-ups. "one": a skill-up; "five": five in
+-- a row (the hits step down in volume); "fill": the bar from its last unlock to the next, in up to 10 steps,
+-- the last one reaching it (the finale and the reveal); "unlock": straight to reaching the next unlock
+ns.AddAction("testskillup", function(arg)
+  local name, mode = arg:match("^(.-)%s+(%a+)$")
+  if not (name and PROF[name]) then name, mode = "Mining", "one" end
+  local level = testLevel[name] or 63
+  if mode == "unlock" then
+    local _, to = Next(name, level)
+    testLevel[name] = to
+    ns.ShowSkillUp(name, to, RANKS[to] ~= nil)
+  elseif mode == "five" then
+    for i = 1, 5 do C_Timer.After((i - 1) * 0.8, function() testLevel[name] = level + i; ns.ShowSkillUp(name, level + i, false) end) end
+  elseif mode == "fill" then
+    local from, to = Next(name, level)
+    from = math.min(from or level, level)
+    local steps = math.min(10, math.max(1, to - from))
+    for i = 1, steps do
+      local lv = (i == steps) and to or math.floor(from + (to - from) * i / steps)
+      C_Timer.After((i - 1) * 0.9, function() testLevel[name] = lv; ns.ShowSkillUp(name, lv, i == steps and RANKS[lv] ~= nil) end)
+    end
+  else
+    testLevel[name] = level + 1
+    ns.ShowSkillUp(name, level + 1, false)
+  end
+end)
+
 -- Test (Professions page, crafting): a skill-up for the crafting profession picked there; every other
 -- press the recipe just crafted turns yellow, then green, then gray
 local testRecipe = 0

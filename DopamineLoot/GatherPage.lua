@@ -60,6 +60,19 @@ local function Create()
     "One craft of each crafting profession in turn, 4.5 seconds apart, so you can see every ring without the professions.")
   N.Button(layout, "Every skill bar", "Show all", function() ns.RunAction("testcraftskill", "all") end,
     "A skill-up for each profession in turn (crafting, then gathering), about 3 seconds apart, so you can compare the bars.")
+  local SKILLS = {}
+  for _, n in ipairs({ "Mining", "Herbalism", "Fishing", "Skinning", "Alchemy", "Blacksmithing", "Cooking", "Enchanting",
+    "Engineering", "First Aid", "Leatherworking", "Tailoring" }) do SKILLS[#SKILLS + 1] = { n, n .. (n == "Mining" and " (has its scene)" or "") } end
+  local function Skill() return ns.settings.testSkill or "Mining" end
+  N.Choice(cat, "testSkill", "Skill-up to test", SKILLS, "Mining", "Which profession the skill-up tests below show.")
+  N.Button(layout, "One skill-up", "Test skill-up", function() ns.RunAction("testskillup", Skill() .. " one") end,
+    "A skill-up of the profession picked above.")
+  N.Button(layout, "Five in a row", "Test five", function() ns.RunAction("testskillup", Skill() .. " five") end,
+    "Five quick skill-ups in a row: the sounds step down after the second.")
+  N.Button(layout, "Up to the next unlock", "Fill the bar", function() ns.RunAction("testskillup", Skill() .. " fill") end,
+    "Skill-ups that fill the bar from the last unlock to the next (up to 10 steps); the last one reaches it.")
+  N.Button(layout, "Reach the next unlock", "Test unlock", function() ns.RunAction("testskillup", Skill() .. " unlock") end,
+    "One skill-up that reaches the next unlock: the finale, then what's new.")
 end
 
 ns.OnInit(function() if not sub then Create() end end)
