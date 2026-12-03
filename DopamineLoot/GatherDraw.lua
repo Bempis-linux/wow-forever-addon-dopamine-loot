@@ -181,12 +181,14 @@ end
 function D.FlightPos(m, p, t) -- the page's flightPos: a q arc, or a lob of height hgt
   local tx, ty = D.Target(m, p)
   local u = clamp((t - p.t0) / p.dur)
+  if u > 0 then p.flying = true end -- (in the air: a moving loot window holds it)
+  local sy = p.held and p.sy - 34 * eOut(math.min(1, p.held / 0.4)) or p.sy -- (held while the loot window moved)
   if p.q then
     local e = 1 - (1 - u) ^ 1.6
-    local px, py = D.qpt(p.sx, p.sy, p.q[1], p.q[2], tx, ty, e)
+    local px, py = D.qpt(p.sx, sy, p.q[1], p.q[2], tx, ty, e)
     return px, py, p.spin * eOut(u), u
   end
-  return lerp(p.sx, tx, u), lerp(p.sy, ty, u) - p.hgt * 4 * u * (1 - u), p.spin * eOut(u), u
+  return lerp(p.sx, tx, u), lerp(sy, ty, u) - p.hgt * 4 * u * (1 - u), p.spin * eOut(u), u
 end
 
 local function CountIn(m, it, add) ns.GatherApi.CountIn(it.d, add, it.test, m.kind.name) end
@@ -215,8 +217,26 @@ local function Finish(m)
   if m.clip then m.clip.frame:Hide(); freeClips[#freeClips + 1] = m.clip; m.clip = nil end
 end
 
+-- the loot window is moving (it opens, minimizes): pieces not yet in wait where they are, raised 34 (FlightPos)
+local lastUp
+local function Hold(m, dt)
+  local any = false
+  for k = m.done + 1, #m.arrive do
+    local p = m.paths[m.arrive[k]]
+    if p.flying then p.t0 = p.t0 + dt; p.arriveT = p.arriveT + dt; p.held = (p.held or 0) + dt; any = true end
+  end
+  if not any then return end
+  for k = m.done + 2, #m.arrive do -- (the landing order stays: a piece not yet launched lands after the held ones)
+    local a, b = m.paths[m.arrive[k - 1]], m.paths[m.arrive[k]]
+    if b.arriveT < a.arriveT then b.arriveT = a.arriveT end
+  end
+  m.endT = m.endT + dt
+end
 local function Update()
   local now = GetTime()
+  local dt = lastUp and now - lastUp or 0
+  lastUp = now
+  if dt > 0 and ns.GatherApi and ns.GatherApi.Held and ns.GatherApi.Held() then for _, m in ipairs(moments) do Hold(m, dt) end end
   local a = 0
   for _, m in ipairs(moments) do a = a + (m.kind.Shake and m.kind.Shake(m, now - m.t0) or 0) end
   OX, OY = 0, 0
@@ -241,7 +261,7 @@ local function Update()
   end
   Flush(under); Flush(over)
   for _, c in ipairs(clips) do Flush(c) end
-  if #moments == 0 then driver:Hide() end
+  if #moments == 0 then driver:Hide(); lastUp = nil end
 end
 
 local function Create()

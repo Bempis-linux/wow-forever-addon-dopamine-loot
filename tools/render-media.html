@@ -463,6 +463,20 @@ SOUNDS.SkFaLid1 = [.3, () => FAF.lid(FATR.fol)];
 SOUNDS.SkFaBuild = [1.5, () => [.55, .8, 1.02].forEach((at, i) => faBeat(i, FATR.bt, at))];
 SOUNDS.SkFaPay = [1.4, () => { faHit(FATR.hit, 0); faRattle(FATR.im * .9, .06); faPay(.25); noise(.5, .07, .03 * FATR.fol, 200, .9, 'lowpass', true); }];
 function smGlug(p) { tone(220 * p, 0, .045, .08, 'sine', 140 * p); tone(262 * p, .07, .04, .08, 'sine', 165 * p); noise(.02, .14, .01, 4000, .8, 'highpass'); }
+// the loot window's rarer moments (loot-window.html round 410, Leather + wood, locked): tuned leather and wood taps,
+// the page's foley voice (lowpassed noise at 380 + a short sine at 3/4 of the note), its gain .2, its motifs
+const lwNoise = (t, dur, f, q, g, atk) => { const n = Math.floor(A.sampleRate * dur) + 1, buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = R(0, 1) * 2 - 1;
+  const s = A.createBufferSource(), fl = A.createBiquadFilter(), e = A.createGain(); s.buffer = buf; fl.type = 'lowpass'; fl.frequency.value = f; fl.Q.value = q; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + atk); e.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(fl).connect(e).connect(OUT); s.start(t); s.stop(t + dur + .02); };
+const lwEnv = (t, f, dur, g, atk) => { const o = A.createOscillator(), e = A.createGain(); o.frequency.value = f; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + atk); e.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(e).connect(OUT); o.start(t); o.stop(t + dur + .02); };
+const LWNT = { C2: 65.41, C3: 130.81, E3: 164.81, G3: 196, A3: 220, C4: 261.63, E4: 329.63, G4: 392, C5: 523.25 };
+const lwMotif = (notes, k = 1) => notes.forEach(([n, d]) => { const g = .2 * k * (n === 'C2' ? .7 : 1), f = LWNT[n]; lwNoise(d, .09, 380, .7, g * 2.2, .006); lwEnv(d, f * .75, .09, g * .9, .006); });
+SOUNDS.PackSndMin = [.4, () => lwMotif([['G3', 0], ['C3', .1]])];
+SOUNDS.PackSndOpen = [.4, () => lwMotif([['C3', 0], ['G3', .1]])];
+SOUNDS.PackSndAppear = [.5, () => lwMotif([['C3', 0], ['E3', .09], ['G3', .18]])];
+SOUNDS.PackSndClose = [.5, () => lwMotif([['G3', 0], ['E3', .08], ['C3', .16]])];
+SOUNDS.PackSndLedger = [.3, () => lwMotif([['A3', 0]])];
+SOUNDS.PackSndBest = [.7, () => lwMotif([['C4', 0], ['E4', .12], ['G4', .24], ['C5', .38]], .85)];
+SOUNDS.PackSndEnd = [.7, () => lwMotif([['G3', 0], ['E3', .16], ['C3', .34], ['C2', .34]])];
 const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
 
@@ -543,6 +557,38 @@ function pPin(kind, hov) { ctx.translate(12, 12); const k2 = kind === 'max' ? 'm
   ctx.fillStyle = '#5a564e'; ctx.beginPath(); ctx.arc(0, -6.2, 2.5, 0, 7); ctx.fill(); const gg = ctx.createRadialGradient(-.6, -6.8, .2, 0, -6.2, 2); gg.addColorStop(0, '#ffffff'); gg.addColorStop(.35, EN[2]); gg.addColorStop(1, EN[1]); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, -6.2, 1.8, 0, 7); ctx.fill();
   if (hov) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(-3.5, -6.2); ctx.lineTo(3.5, -6.2); ctx.moveTo(0, -9.7); ctx.lineTo(0, -2.7); ctx.stroke(); } }
 ['recap', 'min', 'max', 'close'].forEach(k => { const n = k[0].toUpperCase() + k.slice(1); PART['PackPin' + n] = [64, 64 / 24, () => pPin(k, false)]; PART['PackPin' + n + 'H'] = [64, 64 / 24, () => pPin(k, true)]; });
+// the loot window's minimized pack (loot-window.html miniPack + strapLine, 3c with round 399's 1+2+4 mix): the little
+// pack at its base size (bw 32, bh 32; the addon stretches it as it fills: 28..37 x 30..34), its body centred at
+// (32, 34) of 64 units, so the texture's middle is 2 units above it; a lighter copy for hover
+const pMiniBag = hov => { const cx = 32, top = 18, bw = 32, bh = 32; ctx.fillStyle = 'rgba(0,0,0,.45)'; pRR(cx - bw / 2 + 3, top + 4, bw, bh, 9); ctx.fill();
+  pRR(cx - bw / 2, top, bw, bh, 9); ctx.fillStyle = pGrad(top, top + bh, hov ? '#8e7450' : '#7e6646', '#4c3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.3; ctx.stroke(); pStitch(cx - bw / 2 + 3, top + 3, bw - 6, bh - 6, 6, 'rgba(255,230,180,.28)');
+  pRR(cx - bw / 2 + 5, top + bh - 13, bw - 10, 9, 3); ctx.fillStyle = 'rgba(28,18,8,.45)'; ctx.fill();
+  pRR(cx - bw / 2 + 4, top - 8, bw - 8, 9, 4.5); ctx.fillStyle = pGrad(top - 8, top + 1, '#6e7e5a', '#3e4a32'); ctx.fill(); ctx.strokeStyle = '#26301e'; ctx.lineWidth = 1; ctx.stroke();
+  pRR(cx - bw / 2 - 1, top - 1, bw + 2, 13, 6); ctx.fillStyle = pGrad(top, top + 13, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#3a2414'; ctx.fillRect(cx - 2.5, top + 9, 5, 9); ctx.strokeStyle = '#b8b0a0'; ctx.lineWidth = 1.4; ctx.strokeRect(cx - 4, top + 15, 8, 5); };
+PART.PackMBag = [128, 2, () => pMiniBag(false)];
+PART.PackMBagH = [128, 2, () => pMiniBag(true)];
+// the shoulder strap (its shadow 2 right, 2 down), sliced in three; the stitches are their own tiled texture
+PART.PackMPanel = [128, 2, () => { pRR(.5, .5, 63, 63, 8); ctx.fillStyle = 'rgba(10,10,14,.92)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.45)'; ctx.lineWidth = 1; ctx.stroke(); }]; // the peek: the style guide's dark panel, gold hairline
+PART.PackMStrap = [128, 2, () => { ctx.fillStyle = 'rgba(0,0,0,.45)'; pRR(2, 3, 62, 18, 5); ctx.fill(); pRR(0, 1, 62, 18, 5); ctx.fillStyle = pGrad(1, 19, '#6a4428', '#3a2414'); ctx.fill(); ctx.strokeStyle = '#1a1008'; ctx.lineWidth = 1; ctx.stroke(); }];
+// one stitched seam, tiled along a length: 16 units = three 3-unit dashes (the page's 3 / 2.5 dash, the gap a touch shorter so it repeats)
+PART.PackMStitch = [[64, 8], 4, () => { ctx.strokeStyle = 'rgba(255,230,180,1)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(i * 16 / 3, 1); ctx.lineTo(i * 16 / 3 + 3, 1); } ctx.stroke(); }];
+// the pocket tags, one per width (a total of 1..5 digits: 22, 29, 36, 43, 50 wide), square so they can swing: the tag's
+// top middle (its pivot) at the middle of 64 units, the tag hanging down 23 (its shadow 1.5 right, 2.5 down)
+[22, 29, 36, 43, 50].forEach((qw, i) => { PART['PackMTag' + (i + 1)] = [128, 2, () => { const cx = 32 - qw / 2, ty = 32; ctx.fillStyle = 'rgba(0,0,0,.4)'; pRR(cx + 1.5, ty + 2.5, qw, 23, 5); ctx.fill(); pRR(cx, ty, qw, 23, 5); ctx.fillStyle = pGrad(ty, ty + 23, '#8a7050', '#54402a'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); }];
+  // its flap, lying along x (0 = the pivot, 8 long) for a textured line across the tag's width (y); the colour stripe and the rivet are drawn in game
+  PART['PackMFlap' + (i + 1)] = [[32, 128], 1, () => { ctx.save(); ctx.scale(32 / 8, 128 / (qw + 2)); pRR(0, 0, 8, qw + 2, 3); ctx.fillStyle = '#5a3c22'; ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = .5; ctx.stroke(); ctx.restore(); }]; });
+// the coin purse (its centre at the middle of 32 units: it jingles about there), the pocket watch (face, ring, crown,
+// the hour hand; the minute hand is a line in game), a coin that flips into the purse
+PART.PackMPurse = [128, 4, () => { ctx.translate(16, 16); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(1.5, 2, 8.5, 7.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = pGrad(-8, 8, '#8a6a3e', '#5a3c22'); ctx.beginPath(); ctx.ellipse(0, 0, 8.5, 7.5, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#ffd100'; ctx.beginPath(); ctx.arc(2, -7.5, 2.6, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#6a4a2a'; pRR(-4.5, -10.5, 9, 4.5, 2); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.stroke(); ctx.strokeStyle = '#c8a050'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-4.5, -7); ctx.lineTo(4.5, -7); ctx.stroke(); }];
+PART.PackMWatch = [128, 4, () => { ctx.translate(18, 16); const w = 0; ctx.strokeStyle = '#c8b890'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(w - 10, -7); ctx.quadraticCurveTo(w - 8, -12, w, -10); ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(1.5, 1.5, 8, 0, 7); ctx.fill(); ctx.fillStyle = '#e8dfc6'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, 7); ctx.fill(); ctx.strokeStyle = '#a08a50'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.fillStyle = '#a08a50'; ctx.fillRect(-1.5, -11, 3, 3);
+  ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -4.5); ctx.stroke(); }];
+PART.PackMCoin = [32, 4, () => { ctx.fillStyle = '#ffd100'; ctx.beginPath(); ctx.arc(4, 4, 3.6, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a6a14'; ctx.lineWidth = .9; ctx.stroke(); }];
+// the big flap swinging down over the pockets when the pack minimizes (drawMotU 'flap'), sliced in nine; shadow 2 right, 3 down
+PART.PackMCover = [128, 2, () => { ctx.fillStyle = 'rgba(0,0,0,.35)'; pRR(2, 3, 62, 61, 16); ctx.fill(); pRR(0, 0, 62, 61, 16); ctx.fillStyle = pGrad(0, 61, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); pStitch(5, 4, 52, 52, 12, 'rgba(255,230,180,.38)'); }];
 // skill-up scenes (SkillScene.lua): a white ellipse (Herbalism's leaves, tinted), the sickle's slash (skillup-p2 VAR29.Herbalism.B):
 // an arc of r 16 from -1.1 to 1.1 rad, gold 3 px with a white 1 px core, centred 12 left of the canvas middle like the page
 PART.SkEllipse = [64, 1, () => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(32, 32, 30, 13, 0, 0, 7); ctx.fill(); }];

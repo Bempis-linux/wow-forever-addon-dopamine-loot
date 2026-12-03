@@ -9,9 +9,15 @@
 --   before that (and while you've hidden the pack) gathers go to the "Picked up" rows, silently, and are
 --   still counted. The session ends after some minutes without gathering (or shift-right-click the
 --   minimap button). The minimap button: left click settings, right click show/hide, shift-right end.
--- Built in increments: this one is the pack, its catches, the session and the minimap button. Still to
--- come: the minimized little pack + strap, the motions (flap and buckle, the hop out of the minimap
--- button), the tools and the night lantern, the sounds (leather + wood), the field ledger (recap).
+--   Minimized (the chevron pin): the little pack with its shoulder strap: a tag per pocket (its total), the coin
+--   purse and the worth, the pocket watch and the time. A gather lands in its tag (Tag catch + Swinging tag +
+--   Purse clink: the tag's flap flips open, it swings on the strap, a coin flips into the purse); hover the
+--   little pack (or click it) for all your loot, one row per pocket.
+--   The motions: minimize = the big flap swings down over the pockets, the buckle fastens, the pack shrinks into
+--   the little pack and the strap unrolls (opening plays it backwards); the pack appears as the little pack hopping
+--   out of the minimap button and turning into the pack (closing plays it backwards). Items gathered while the pack
+--   moves rise and wait in the air. Leather + wood sounds on those rarer moments only (catches are silent).
+-- Built in increments. Still to come: the field ledger (recap).
 local _, ns = ...
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
@@ -19,7 +25,7 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 local GLOW = MEDIA .. "Glow.tga"
 local FRIZ = "Fonts\\FRIZQT__.TTF"
 local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
-local floor, max, min, sin, pi = math.floor, math.max, math.min, math.sin, math.pi
+local floor, max, min, sin, cos, pi = math.floor, math.max, math.min, math.sin, math.cos, math.pi
 
 -- the mockup's numbers (BP.draw): the frame is 290 wide, the pack's body 230 from x 30 (room for the tools)
 local W, PX, PW = 290, 30, 230
@@ -54,6 +60,10 @@ local ses = { valid = false, hidden = false, times = {}, start = nil, last = 0 }
 local testN = 0                           -- test gathers in the haul (the next real gather takes them out)
 local begun = {}                          -- gather ids already counted toward the session rule
 local pack, Draw, Appear, Close
+local mini, DrawMini, mot          -- the minimized pack; the motion playing (nil at rest)
+local closing = false              -- a close is playing: gathers go to Picked up rows
+local awayV, awayOn = 0, false     -- a fight: the pack tucks away
+local mm                           -- the minimap button
 
 local function Prof(p)
   local s = profs[p]
@@ -98,7 +108,7 @@ end
 
 local function Reset()
   wipe(items); wipe(itemList); wipe(profs); wipe(begun)
-  ses.valid, ses.hidden, ses.start, ses.last, ses.testOnly = false, false, nil, 0, nil
+  ses.valid, ses.hidden, ses.start, ses.last, ses.testOnly, ses.min = false, false, nil, 0, nil, nil
   wipe(ses.times)
   testN = 0
 end
@@ -128,7 +138,7 @@ local function ClearTests()
 end
 
 function Pack.On() return not S().noPack and S().enabled ~= false end
-local function Shown() return pack and pack:IsShown() and not pack.closing end
+local function Shown() return pack and (pack:IsShown() or (mini and mini:IsShown())) and not closing end
 -- a gather with no pack: a quiet Picked up row (or, with the side column off, its compact popup)
 local function Quiet(f)
   if ns.PickedUp and ns.PickedUp(f) then return end
@@ -207,7 +217,7 @@ local function TimeText(m) return m < 60 and ("%d min"):format(m) or ("%d h %d m
 ---------------------------------------------------------------------------
 -- The pack
 ---------------------------------------------------------------------------
-local body, shadow, roll, patch, flap, strap, buckle, title, worth, clock, timeText, pins
+local body, shadow, roll, patch, flap, strap, buckle, title, worth, clock, timeText, pins, cover, cbk
 local pockets = {}  -- 3 slots, each bound to a profession each frame
 local dust = {}     -- { p, t, x, vx, vy, tex }
 local bulgeAt = -9
@@ -265,6 +275,16 @@ local function Flyers(s, now)
   return max(s.fPrev, s.fCur)
 end
 
+-- a run (held-open flap) ends once nothing of this pocket is in the air and its last catch is .12 s old: returns
+-- the run when it was held open (its catches then land all at once: dust, the count rolls up)
+local function RunEnd(s, now)
+  local r = s.run
+  if r and not r.ended and Flyers(s, now) == 0 and now - r.last >= 0.12 then
+    r.ended = true
+    if r.hold then return r end
+  end
+end
+
 local activeBuf = {}
 local function Active()
   wipe(activeBuf)
@@ -281,15 +301,13 @@ local function DrawPocket(q, p, now, dt, qx, qy, qw, qh, per)
   local s = Prof(p)
   q.p = p
   -- a run (held-open flap): ends once nothing of this pocket is in the air and its last catch is .12 s old
-  local r = s.run
   local fly = Flyers(s, now)
-  if r and not r.ended and fly == 0 and now - r.last >= 0.12 then
-    r.ended = true
-    if r.hold then
-      bulgeAt = now - 0.25; s.puff = now; s.rollFrom = r.from; s.roll = now
-      for _ = 1, 12 do dust[#dust + 1] = { p = p, t = now, x = 0.1 + math.random() * 0.8, vx = math.random() * 2 - 1, vy = -math.random() * 0.9 - 0.2 } end
-    end
+  local held = RunEnd(s, now)
+  if held then
+    bulgeAt = now - 0.25; s.puff = now; s.rollFrom = held.from; s.roll = now
+    for _ = 1, 12 do dust[#dust + 1] = { p = p, t = now, x = 0.1 + math.random() * 0.8, vx = math.random() * 2 - 1, vy = -math.random() * 0.9 - 0.2 } end
   end
+  local r = s.run
   local incoming = now - s.fT < 0.06
   local holdOpen = (r and r.hold and not r.ended) or (fly >= 2 and incoming)
   local holdN = (r and r.hold and not r.ended) and (s.total - r.from) or 0
@@ -379,9 +397,155 @@ local function DrawDust(now)
   for i = n + 1, #dustTex do dustTex[i]:Hide() end
 end
 
+-- hovering a pin lightens it and wobbles it (the gem glints); a press sinks it
+local function PinsHover(list, now)
+  for _, b in ipairs(list) do
+    local over = b:IsMouseOver()
+    if over and not b.overT then b.overT = now elseif not over then b.overT = nil end
+    local file = over and b.fileH or b.file; if b._f ~= file then b._f = file; b.tex:SetTexture(file) end
+    local wt = min(b.overT and now - b.overT or 9, now - (b.pressT or -9))
+    b.tex:SetRotation(sin(wt * 20) * math.exp(-wt * 6) * 0.22)
+    local pr = (now - (b.pressT or -9)) < 0.15 and 0.88 or 1
+    b.tex:SetSize(24 * pr, 24 * pr)
+  end
+end
+
+---------------------------------------------------------------------------
+-- The tools on the pack (loot-window.html bpTools, 'hangR', the Classic set, art rendered from the page) and the
+-- night lantern: the rod lashed on the left side, standing past the top, its bobber dangling from the tip; up to two
+-- of pick / trowel / knife hanging head-down on the right, half behind, in leather loops; a catch into a profession
+-- kicks its tool. At night (game time) a lantern hangs under the pack, its warm light on it; it sways and swings
+-- when the pack bulges. Only the character's professions. Units as the page's (TS: the tools' scale).
+---------------------------------------------------------------------------
+local TS = 1.15
+local SKILL_ID = { [182] = "herb", [186] = "ore", [356] = "fish", [393] = "skin" }
+local SKILL_NAME = { Herbalism = "herb", Mining = "ore", Fishing = "fish", Skinning = "skin" }
+local HANG = { "ore", "herb", "skin" }
+local tl = { loop = {}, known = {}, knownT = -99, lampV = 0 }
+
+local function Known(now)
+  local k = tl.known
+  if now - tl.knownT < 5 then return k end
+  tl.knownT = now
+  wipe(k)
+  if GetProfessions and GetProfessionInfo then
+    local ok, a, b, c, d, e, f = pcall(GetProfessions)
+    if ok then
+      for j = 1, 6 do -- (not ipairs: the list has holes)
+        local i = select(j, a, b, c, d, e, f)
+        if i then
+          local ok2, name, _, _, _, _, _, line = pcall(GetProfessionInfo, i)
+          if ok2 then
+            local p = (type(line) == "number" and not ns.Secret(line) and SKILL_ID[line])
+              or (type(name) == "string" and not ns.Secret(name) and SKILL_NAME[name])
+            if p then k[p] = true end
+          end
+        end
+      end
+    end
+  elseif GetNumSkillLines and GetSkillLineInfo then
+    for i = 1, GetNumSkillLines() do
+      local name = GetSkillLineInfo(i)
+      if type(name) == "string" and SKILL_NAME[name] then k[SKILL_NAME[name]] = true end
+    end
+  end
+  for p, s in pairs(profs) do if s.total > 0 then k[p] = true end end -- (gathered this session: surely yours)
+  return k
+end
+
+local function Kick(p, now)
+  local s = profs[p]
+  local st = now - (s and s.lastIn or -9)
+  return (st >= 0 and st < 1.4) and sin(st * 14) * math.exp(-st * 4) or 0
+end
+
+local function DrawTools(now, dt, H, bottom)
+  local on = not S().noPackTools
+  local k = on and Known(now) or tl.known
+  -- the rod: its butt low on the left side, the tip past the top; it rocks about the lashing on a catch
+  if on and k.fish then
+    local kk = Kick("fish", now)
+    local ox, oy = PX - 9, TOP + H * 0.58
+    local len = max(52, (oy - (TOP - 18)) / TS)
+    local s, c = sin(kk * 0.14), cos(kk * 0.14)
+    local pvy = oy - 16 * TS
+    local bx, by = ox - 16 * TS * s, pvy + 16 * TS * c
+    local tx, ty = ox + (len - 16) * TS * s, pvy - (len - 16) * TS * c
+    local rod = tl.rod
+    rod:SetStartPoint("TOPLEFT", pack, bx, -by); rod:SetEndPoint("TOPLEFT", pack, tx, -ty)
+    rod:SetThickness(32 * TS); rod:SetTexCoord(0, min(1, len / 128), 0, 1); rod:Show()
+    local sw = sin(now * 1.6) * 1.5 + kk * 4
+    local ln = tl.line
+    ln:SetStartPoint("TOPLEFT", pack, tx, -ty); ln:SetEndPoint("TOPLEFT", pack, tx + sw, -(ty + 11)); ln:SetThickness(1); ln:Show()
+    At(tl.bob, pack, tx + sw - 4, ty + 10, 8, 8); tl.bob:Show()
+    At(tl.rstrap, pack, ox + 3 - 16, oy - 16 * TS - 16, 32, 32); tl.rstrap:Show()
+  else
+    tl.rod:Hide(); tl.line:Hide(); tl.bob:Hide(); tl.rstrap:Hide()
+  end
+  -- the others hang head-down on the right side from loops, swaying; a catch kicks them
+  local n = 0
+  for _, p in ipairs(HANG) do
+    local t = tl[p]
+    if on and k[p] and n < 2 then
+      local x, y = PX + PW + 2, TOP + H * (0.14 + n * 0.38)
+      local a = -0.12 + sin(now * 1.1 + n * 2) * 0.03 + Kick(p, now) * 0.35
+      local side = 160 * TS
+      At(t, pack, x - side / 2, y - side / 2, side, side); t:SetRotation(-a); t:Show()
+      n = n + 1
+      At(tl.loop[n], pack, x - 8, y - 8, 16, 16); tl.loop[n]:Show()
+    else t:Hide() end
+  end
+  for i = n + 1, 2 do tl.loop[i]:Hide() end
+  -- the lantern at night: the pack dims a little, the lamp's warm glow on it
+  local night = false
+  if on and GetGameTime then local h = GetGameTime(); night = h >= 20 or h < 6 end
+  if on and now < (tl.nightUntil or 0) then night = true end -- (the Test night button)
+  tl.lampV = tl.lampV + ((night and 1 or 0) - tl.lampV) * min(1, dt * 3)
+  local lv = tl.lampV
+  if lv > 0.01 then
+    local lx = PX + PW - 52
+    local fl = 0.85 + 0.1 * sin(now * 9) + 0.05 * sin(now * 23)
+    local bt = now - bulgeAt
+    local la = sin(now * 1.3) * 0.06 + ((bt >= 0 and bt < 0.6) and sin(bt * 16) * 0.12 * (1 - bt / 0.6) or 0)
+    Place(tl.dark, PX, TOP - 2, PW, bottom - TOP + 2)
+    Tint(tl.dark, 4 / 255, 6 / 255, 22 / 255, 0.28 * lv)
+    for _, t in ipairs(tl.dark.t) do t:Show() end
+    At(tl.glow, pack, lx - 200, bottom + 24 - 200, 400, 400); tl.glow:SetAlpha(0.34 * fl * lv); tl.glow:Show()
+    At(tl.ring, pack, lx - 4, bottom + 1 - 4, 8, 8); tl.ring:SetAlpha(lv); tl.ring:Show()
+    At(tl.lamp, pack, lx - 64, bottom - 64, 128, 128); tl.lamp:SetRotation(-la); tl.lamp:SetAlpha(lv); tl.lamp:Show()
+  else
+    for _, t in ipairs(tl.dark.t) do t:Hide() end
+    tl.glow:Hide(); tl.ring:Hide(); tl.lamp:Hide()
+  end
+end
+
+local function CreateTools()
+  for _, p in ipairs(HANG) do
+    local t = pack:CreateTexture(nil, "BACKGROUND", nil, -4)
+    t:SetTexture(MEDIA .. "PackT" .. (p == "ore" and "Ore" or p == "herb" and "Herb" or "Skin") .. ".tga")
+    tl[p] = t
+  end
+  tl.rod = pack:CreateLine(nil, "BACKGROUND", nil, -4); tl.rod:SetTexture(MEDIA .. "PackTRod.tga")
+  tl.line = pack:CreateLine(nil, "BACKGROUND", nil, -3); tl.line:SetColorTexture(0.9, 0.9, 0.9, 0.55)
+  tl.bob = pack:CreateTexture(nil, "BACKGROUND", nil, -3); tl.bob:SetTexture(MEDIA .. "PackTBobber.tga")
+  -- in front of the pack: the straps and loops, the night's dimming and the lantern
+  local f = CreateFrame("Frame", nil, pack)
+  f:SetAllPoints(pack)
+  f:SetFrameLevel(pack:GetFrameLevel() + 5)
+  tl.rstrap = f:CreateTexture(nil, "ARTWORK"); tl.rstrap:SetTexture(MEDIA .. "PackTStrap.tga")
+  for i = 1, 2 do tl.loop[i] = f:CreateTexture(nil, "ARTWORK"); tl.loop[i]:SetTexture(MEDIA .. "PackTLoop.tga") end
+  tl.dark = Slice(f, MEDIA .. "PackShape.tga", "BACKGROUND", 0, 64, 64, 22, 22)
+  for _, t in ipairs(tl.dark.t) do t:Hide() end
+  tl.glow = f:CreateTexture(nil, "ARTWORK", nil, 1); tl.glow:SetTexture(GLOW); tl.glow:SetBlendMode("ADD")
+  tl.glow:SetVertexColor(1, 0.745, 0.353)
+  tl.ring = f:CreateTexture(nil, "OVERLAY"); tl.ring:SetTexture(MEDIA .. "PackTRing.tga")
+  tl.lamp = f:CreateTexture(nil, "OVERLAY", nil, 1); tl.lamp:SetTexture(MEDIA .. "PackTLamp.tga")
+  for _, t in ipairs({ tl.rod, tl.line, tl.bob, tl.rstrap, tl.loop[1], tl.loop[2], tl.glow, tl.ring, tl.lamp }) do t:Hide() end
+end
+
 function Draw(_, dt)
   local sc = S().packScale or 1
-  if pack.scaleV ~= sc then pack.scaleV = sc; pack:SetScale(sc) end
+  if not mot and pack.scaleV ~= sc then pack.scaleV = sc; pack:SetScale(sc) end
   local now = GetTime()
   local ps = Active()
   -- the pockets' sizes: two side by side, a third full width (4 across); one alone full width
@@ -436,49 +600,454 @@ function Draw(_, dt)
   At(buckle, pack, sx - 8, PATCH_Y - 7.5, 16, 16)
   -- the flap over the mouth with the title and the pins
   Place(flap, PX - 2, TOP - 2, PW + 4, 36)
-  -- hovering a pin lightens it and wobbles it (the gem glints)
-  for _, b in ipairs(pins) do
-    local over = b:IsMouseOver()
-    if over and not b.overT then b.overT = now elseif not over then b.overT = nil end
-    local file = over and b.fileH or b.file; if b._f ~= file then b._f = file; b.tex:SetTexture(file) end
-    local wt = min(b.overT and now - b.overT or 9, now - (b.pressT or -9))
-    b.tex:SetRotation(sin(wt * 20) * math.exp(-wt * 6) * 0.22)
-    local pr = (now - (b.pressT or -9)) < 0.15 and 0.88 or 1
-    b.tex:SetSize(24 * pr, 24 * pr)
+  PinsHover(pins, now)
+  -- minimizing: the big flap swings down over the pockets and the buckle fastens (drawMotU 'flap')
+  local cv = pack.cover
+  if cv and cv.f > 0 then
+    local y0 = TOP + FLAP_H - 6
+    local ch = (H + 2 - FLAP_H + 8) * cv.f
+    Place(cover, PX + 2, y0, PW - 4, max(1, ch))
+    for _, t in ipairs(cover.t) do t:Show() end
+    local bx, by = PX + PW / 2, y0 + ch - 12
+    if cv.f > 0.7 then
+      At(cbk.strap, pack, bx - 6, by - 14, 12, 14)
+      At(cbk[1], pack, bx - 10, by - 2, 20, 2.2); At(cbk[2], pack, bx - 10, by + 7.8, 20, 2.2)
+      At(cbk[3], pack, bx - 10, by - 2, 2.2, 12); At(cbk[4], pack, bx + 7.8, by - 2, 2.2, 12)
+      At(cbk[5], pack, bx - 0.9, by - 2, 1.8, 4 + 8 * cv.bk)
+      cbk.strap:Show(); for i = 1, 5 do cbk[i]:Show() end
+    else cbk.strap:Hide(); for i = 1, 5 do cbk[i]:Hide() end end
+  else
+    for _, t in ipairs(cover.t) do t:Hide() end
+    cbk.strap:Hide(); for i = 1, 5 do cbk[i]:Hide() end
   end
-  -- combat: tucked away
-  local a = pack.away or 0
-  if pack.fade then
-    local u = clamp((now - pack.fade.t) / pack.fade.d)
-    local v = pack.fade.from + (pack.fade.to - pack.fade.from) * eOut(u)
-    pack:SetAlpha(v)
-    if u >= 1 then
-      local done = pack.fade.done
-      pack.fade = nil
-      if done then done() end
-    end
-  elseif a then pack:SetAlpha(1 - a) end
+  DrawTools(now, dt or 0, H, bottom)
+  -- a fight tucks it away; a motion sets how much of it shows
+  awayV =awayV + ((awayOn and 1 or 0) - awayV) * min(1, (dt or 0) / 0.4 * 3)
+  pack:SetAlpha((pack.motA or 1) * (1 - awayV))
 end
 
-local function Fade(to, d, done)
-  pack.fade = { t = GetTime(), d = d, from = pack:GetAlpha(), to = to, done = done }
+---------------------------------------------------------------------------
+-- The minimized pack (loot-window.html miniPack + strapLine, 3c, with round 399's 1+2+4 mix): the little pack,
+-- the shoulder strap out of its side with a tag per pocket, the coin purse and the worth, the pocket watch and
+-- the time, the pins. Units as the page's; y down from the frame's top; the strap's middle line at LY.
+---------------------------------------------------------------------------
+local LY = 30
+local TAGW = { 22, 29, 36, 43, 50 } -- a tag's width by its total's digits (the page: the text + 14)
+local strapClip, mTop, mBag, mBagHit, mStrap, mStitch, mPurse, mWorth, mWatch, mHand, mTime, mPins, peek
+local mTags, mCoins, mDust, mCoinTex, mDustTex = {}, {}, {}, {}, {}
+local MiniFx
+local purseT = -9                   -- the last coin into the purse: it jingles, the worth flashes
+local peekOn, peekA = false, 0
+
+local function bump(t0, d, now) local t = now - t0; return (t >= 0 and t < d) and sin(t / d * pi) * (1 - t / d) or 0 end
+local function MLine(l, x1, y1, x2, y2, th)
+  l:SetStartPoint("TOPLEFT", mini, x1, -y1); l:SetEndPoint("TOPLEFT", mini, x2, -y2); l:SetThickness(max(0.1, th)); l:Show()
 end
+local function Digits(n) return min(5, max(1, #tostring(n))) end
+
+local function NewTag(i)
+  local g = {}
+  g.f1 = CreateFrame("Frame", nil, strapClip); g.f1:SetAllPoints(mini); g.f1:SetFrameLevel(strapClip:GetFrameLevel() + 1)
+  g.f2 = CreateFrame("Frame", nil, strapClip); g.f2:SetAllPoints(mini); g.f2:SetFrameLevel(strapClip:GetFrameLevel() + 3)
+  g.tex = g.f1:CreateTexture(nil, "ARTWORK", nil, 0)
+  g.mouth = g.f1:CreateLine(nil, "ARTWORK", nil, 1); g.mouth:SetColorTexture(0.08, 0.05, 0.02)
+  g.clip = CreateFrame("Frame", nil, g.f1); g.clip:SetClipsChildren(true); g.clip:SetFrameLevel(g.f1:GetFrameLevel() + 1)
+  g.num = Font(g.clip, 12, "", 1, 0.957, 0.878)
+  g.old = Font(g.clip, 12, "", 1, 0.827, 0.416)
+  g.flap = g.f2:CreateLine(nil, "ARTWORK", nil, 0)
+  g.stripe = g.f2:CreateLine(nil, "ARTWORK", nil, 1)
+  g.rivet = g.f2:CreateTexture(nil, "ARTWORK", nil, 2); g.rivet:SetTexture(MEDIA .. "Circle.tga"); g.rivet:SetVertexColor(0.72, 0.69, 0.63)
+  g.target = CreateFrame("Frame", nil, strapClip); g.target:SetSize(1, 1); g.target.icon = g.target
+  mTags[i] = g
+  return g
+end
+-- a point on the swinging tag, y down its middle line from the pivot (DrawTag sets TR)
+local TR = {}
+local function TagPt(y) y = y + TR.dy; return TR.px - y * TR.sn, TR.ty + y * TR.c end
+
+local function HideTag(g)
+  g.tex:Hide(); g.mouth:Hide(); g.clip:Hide(); g.flap:Hide(); g.stripe:Hide(); g.rivet:Hide(); g.target:Hide(); g.p = nil
+end
+
+-- A pocket's tag: its total; the flap lifts while its items come in (held open for several), the count rolls up;
+-- a catch swings it on the strap (the page rotates it about its top middle)
+local function DrawTag(g, p, now, dt, cx)
+  local s = Prof(p)
+  g.p = p
+  local held = RunEnd(s, now)
+  if held then -- the held-open flap snaps shut: a full swing, coins into the purse, dust
+    s.sw = { t = now, dir = s.sw and -s.sw.dir or 1, a = 1 }
+    for c = 1, min(held.n, 3) do mCoins[#mCoins + 1] = { p = p, t = now + 0.15 + (c - 1) * 0.1 } end
+    for _ = 1, 9 do mDust[#mDust + 1] = { x = (s.tagX or cx) + (s.tagW or 22) * (0.15 + math.random() * 0.7), y = LY - 9, t = now, vx = math.random() * 2 - 1, vy = -math.random() * 0.9 - 0.2 } end
+  end
+  local r = s.run
+  local tot = s.total
+  local digits = Digits(tot)
+  local qw = TAGW[digits]
+  local ty = LY - 11
+  local fly = Flyers(s, now)
+  local inc = now - s.fT < 0.06
+  local holding = r and r.hold and not r.ended
+  local hold = holding or (fly >= 2 and inc)
+  local target = holding and r.from or tot
+  local md = s.md
+  if not md then md = { v = target, from = target, t = -9 }; s.md = md end
+  if md.v ~= target then md.from = md.v; md.v = target; md.t = now end
+  local want = (inc or hold) and (hold or now - s.lastIn >= 0.14) and 1 or 0
+  s.hl = s.hl + (want - s.hl) * min(1, dt * 16)
+  local lift = s.hl
+  local sw = s.sw
+  local st = sw and now - sw.t or 9
+  local rot = (st >= 0 and st < 1.6) and sin(st * 13) * math.exp(-st * 3.2) * 0.34 * sw.dir * (sw.a or 1) or 0
+  local dy = (st >= 0 and st < 0.45) and sin(st / 0.45 * pi) * 4 or 0
+  TR.px, TR.ty, TR.c, TR.sn, TR.dy = cx + qw / 2, ty, cos(rot), sin(rot), dy
+  local R = TagPt
+  s.tagX, s.tagW, s.tagY = cx, qw, ty
+  -- the tag (square art, its pivot in the middle, so it can swing)
+  local ox, oy = R(0)
+  if g.tex._d ~= digits then g.tex._d = digits; g.tex:SetTexture(MEDIA .. "PackMTag" .. digits .. ".tga") end
+  At(g.tex, mini, ox - 32, oy - 32, 64, 64); g.tex:SetRotation(-rot); g.tex:Show()
+  if lift > 0.02 then local a1, b1 = R(1); local a2, b2 = R(8); MLine(g.mouth, a1, b1, a2, b2, qw - 4) else g.mouth:Hide() end
+  -- the count (hidden while the flap is up), rolling up when it changes (the number stays upright as the tag swings)
+  local ta = clamp(1 - lift * 2.5)
+  local nx, ny = R(15)
+  g.clip:ClearAllPoints(); g.clip:SetPoint("CENTER", mini, "TOPLEFT", nx, -ny); g.clip:SetSize(qw - 2, 15); g.clip:Show()
+  local rt = now - md.t
+  g.num:ClearAllPoints()
+  if rt >= 0 and rt < 0.3 then
+    local u = eOut(rt / 0.3)
+    g.old:SetText(md.from); g.old:ClearAllPoints(); g.old:SetPoint("CENTER", g.clip, "CENTER", 0, 12 * u); g.old:SetAlpha(ta); g.old:Show()
+    g.num:SetText(md.v); g.num:SetTextColor(1, 0.902, 0.627); g.num:SetPoint("CENTER", g.clip, "CENTER", 0, -12 * (1 - u))
+  else
+    g.old:Hide()
+    g.num:SetText(md.v); g.num:SetTextColor(1, 0.957, 0.878); g.num:SetPoint("CENTER", g.clip, "CENTER", 0, 0)
+  end
+  g.num:SetAlpha(ta)
+  -- the flap: flips up (its back side, darker) as items come in, snaps down on them; its profession stripe, the rivet
+  local fs = 1 - 1.45 * lift
+  if math.abs(fs) < 0.05 then fs = fs < 0 and -0.05 or 0.05 end
+  local a1, b1 = R(-fs)
+  local a2, b2 = R(7 * fs)
+  if g.flap._d ~= digits then g.flap._d = digits; g.flap:SetTexture(MEDIA .. "PackMFlap" .. digits .. ".tga") end
+  if fs < 0 then g.flap:SetVertexColor(0.69, 0.67, 0.59) else g.flap:SetVertexColor(1, 1, 1) end
+  MLine(g.flap, a1, b1, a2, b2, qw + 2)
+  if g.stripe._p ~= p then g.stripe._p = p; local col = PROF[p][2]; g.stripe:SetColorTexture(col[1], col[2], col[3]) end
+  a1, b1 = R(5 * fs); a2, b2 = R(7 * fs)
+  MLine(g.stripe, a1, b1, a2, b2, qw)
+  local rx, ry = R(4 * fs)
+  At(g.rivet, mini, rx - 1.5, ry - 1.5, 3, 3); g.rivet:Show()
+  local gx, gy = R(4)
+  g.target:ClearAllPoints(); g.target:SetPoint("CENTER", mini, "TOPLEFT", gx, -gy); g.target:Show()
+  return qw
+end
+
+-- The peek (hover the little pack, or click it): all your loot, one row per pocket (its total, then its items)
+local function DrawPeek(ps, xr)
+  local rw, rh = 210, 10 + #ps * 22
+  peek:ClearAllPoints(); peek:SetPoint("TOPLEFT", mini, "TOPLEFT", xr - rw, -(LY + 16 - (1 - peekA) * 6)); peek:SetSize(rw, rh)
+  Place(peek.bg, 0, 0, rw, rh)
+  for i = 1, 3 do
+    local row, p = peek.rows[i], ps[i]
+    if not p then
+      row.bar:Hide(); row.tot:Hide(); for _, c in ipairs(row.cells) do c.icon:Hide(); c.n:Hide() end
+    else
+      local yy = 16 + (i - 1) * 22
+      local col = PROF[p][2]
+      row.bar:SetVertexColor(col[1], col[2], col[3]); At(row.bar, peek, 8, yy - 7, 2, 14); row.bar:Show()
+      row.tot:SetText(Prof(p).total); row.tot:ClearAllPoints(); row.tot:SetPoint("LEFT", peek, "TOPLEFT", 16, -yy); row.tot:Show()
+      local list = CellsOf(p)
+      local ix = 48
+      for ci, cell in ipairs(row.cells) do
+        local it = list[ci]
+        if it and ix < rw - 24 then
+          cell.icon:SetTexture(it.d.icon); At(cell.icon, peek, ix - 7, yy - 7, 14, 14); cell.icon:Show()
+          cell.n:SetText(it.n); cell.n:ClearAllPoints(); cell.n:SetPoint("LEFT", peek, "TOPLEFT", ix + 10, -yy); cell.n:Show()
+          ix = ix + 20 + (cell.n:GetStringWidth() or 8) + 6
+        else cell.icon:Hide(); cell.n:Hide() end
+      end
+    end
+  end
+end
+
+function DrawMini(_, dt)
+  dt = dt or 0
+  local now = GetTime()
+  local sc = S().packScale or 1
+  if not mot and mini.scaleV ~= sc then mini.scaleV = sc; mini:SetScale(sc) end
+  local ps = Active()
+  -- the little pack grows a little as the haul grows
+  local n = 0
+  for _, it in ipairs(itemList) do n = n + it.n end
+  local f = min(1, math.log(1 + n) / math.log(300))
+  local bw, bh = 28 + 9 * f, 30 + 4 * f
+  local v = Worth(); if mWorth._t ~= v then mWorth._t = v; mWorth:SetText(Money(v)) end
+  local mins = ses.start and max(1, floor((now - ses.start) / 60 + 0.5)) or 1
+  if mTime._t ~= mins then mTime._t = mins; mTime:SetText(TimeText(mins)) end
+  local tagsW = 0
+  for _, p in ipairs(ps) do tagsW = tagsW + TAGW[Digits(Prof(p).total)] + 6 end
+  local cw, tw = mWorth:GetStringWidth() or 40, mTime:GetStringWidth() or 30
+  local lw = 19 + tagsW + 8 + 22 + cw + 14 + 22 + tw + 12 + 37 -- (two pins; the page's 56 has the recap pin too)
+  local MW = lw + bw + 14
+  mini:SetWidth(MW)
+  local lx, xr = MW - lw, MW
+  local pcx = lx - bw / 2 + 4
+  local top = LY - bh / 2 - 2
+  local MB = mini.MB or {}; mini.MB = MB
+  MB.x, MB.y, MB.w, MB.h = pcx - bw / 2 - 6, top - 12, bw + 12, bh + 20
+  mini.bagW = 64 * bw / 32
+  -- the strap, out of the little pack's side (a motion unrolls it: the clip widens)
+  local x0 = pcx + bw / 2 + 3
+  strapClip:ClearAllPoints(); strapClip:SetPoint("TOPLEFT", mini, "TOPLEFT", x0, 24)
+  strapClip:SetSize(max(0.01, (xr + 6 - x0) * clamp(mini.strapK or 1)), LY + 64)
+  Place(mStrap, lx - 14, LY - 10, xr - lx + 16, 22)
+  local sl = xr - 6 - (lx - 8)
+  for i, st in ipairs(mStitch) do At(st, mini, lx - 8, LY + (i == 1 and -6.5 or 5.5), sl, 1); st:SetTexCoord(0, sl / 16, 0.25, 0.75) end
+  -- the pocket tags
+  local cx = lx + 7
+  for i = 1, 3 do
+    local g = mTags[i] or NewTag(i)
+    if ps[i] then cx = cx + DrawTag(g, ps[i], now, dt, cx) + 6 else HideTag(g) end
+  end
+  cx = cx + 8
+  -- the coin purse (it jingles as a coin drops in), then the worth (it flashes)
+  local pcx2 = cx + 9
+  local pj = now - purseT
+  local pk = 1 + 0.12 * bump(purseT, 0.45, now)
+  At(mPurse, mini, pcx2 - 16 * pk, LY + 2 - 16 * pk, 32 * pk, 32 * pk)
+  mPurse:SetRotation((pj >= 0 and pj < 0.5) and -sin(pj * 30) * (1 - pj / 0.5) * 0.2 or 0)
+  cx = cx + 22
+  mWorth:ClearAllPoints(); mWorth:SetPoint("LEFT", mini, "TOPLEFT", cx, -LY)
+  if pj >= 0 and pj < 0.4 then mWorth:SetTextColor(1, 0.902, 0.502) else mWorth:SetTextColor(1, 0.957, 0.878) end
+  cx = cx + cw + 14
+  -- the pocket watch on its chain, its hand going round, then the time
+  local wcx = cx + 9
+  At(mWatch, mini, wcx - 18, LY - 16, 32, 32)
+  local ma = now * 0.5
+  MLine(mHand, wcx, LY, wcx + sin(ma) * 5.5, LY - cos(ma) * 5.5, 1.1)
+  cx = cx + 22
+  mTime:ClearAllPoints(); mTime:SetPoint("LEFT", mini, "TOPLEFT", cx, -LY)
+  -- the pins at the strap's end: open the pack, close it
+  for i, b in ipairs(mPins) do b:ClearAllPoints(); b:SetPoint("CENTER", mini, "TOPLEFT", xr - 12 - (#mPins - i) * 19, -LY) end
+  PinsHover(mPins, now)
+  MiniFx(now, pcx2)
+  -- the little pack (lighter on hover)
+  local over = mBagHit:IsMouseOver()
+  local file = over and "PackMBagH" or "PackMBag"
+  if mBag._f ~= file then mBag._f = file; mBag:SetTexture(MEDIA .. file .. ".tga") end
+  local tw2, th2 = 64 * bw / 32, 64 * bh / 32
+  At(mBag, mini, pcx - tw2 / 2, LY - 2 - 2 * bh / 32 - th2 / 2, tw2, th2)
+  mBag:SetAlpha(mini.bagA or 1)
+  mBagHit:ClearAllPoints(); mBagHit:SetPoint("TOPLEFT", mini, "TOPLEFT", pcx - bw / 2 - 4, -(top - 8)); mBagHit:SetSize(bw + 8, bh + 14)
+  -- the peek
+  peekA = peekA + (((over or peekOn) and not mot and 1 or 0) - peekA) * min(1, dt * 12)
+  if peekA > 0.02 and #ps > 0 then DrawPeek(ps, xr); peek:SetAlpha(peekA); peek:Show() else peek:Hide() end
+  awayV = awayV + ((awayOn and 1 or 0) - awayV) * min(1, dt / 0.4 * 3)
+  mini:SetAlpha(1 - awayV)
+end
+
+-- coins flipping from a tag into the purse (the purse jingles as each drops in), dust off a tag as its flap snaps shut
+function MiniFx(now, pcx2)
+  local nC = 0
+  for i = #mCoins, 1, -1 do
+    local m = mCoins[i]
+    local u = (now - m.t) / 0.45
+    local s = Prof(m.p)
+    if u >= 1 then purseT = now; table.remove(mCoins, i)
+    elseif u >= 0 and s.tagX then
+      nC = nC + 1
+      local t = mCoinTex[nC]
+      if not t then t = mTop:CreateTexture(nil, "OVERLAY", nil, 3); t:SetTexture(MEDIA .. "PackMCoin.tga"); mCoinTex[nC] = t end
+      local sx, sy = s.tagX + s.tagW / 2, s.tagY - 2
+      local x, y = sx + (pcx2 - sx) * u, sy + (LY - 8 - sy) * u - sin(u * pi) * 16
+      local k = math.abs(cos(u * 9)) * 0.8 + 0.2
+      At(t, mini, x - 4 * k, y - 4, 8 * k, 8); t:Show()
+    end
+  end
+  for i = nC + 1, #mCoinTex do mCoinTex[i]:Hide() end
+  -- dust off a tag as its flap snaps shut
+  local nD = 0
+  for i = #mDust, 1, -1 do
+    local d = mDust[i]
+    local u = (now - d.t) / 0.5
+    if u >= 1 then table.remove(mDust, i)
+    elseif u >= 0 then
+      nD = nD + 1
+      local t = mDustTex[nD]
+      if not t then t = mTop:CreateTexture(nil, "OVERLAY", nil, 2); t:SetTexture(GLOW); t:SetVertexColor(0.82, 0.75, 0.59); mDustTex[nD] = t end
+      local r = 1.3 + u * 2.5
+      At(t, mini, d.x + d.vx * u * 12 - r * 1.6, d.y + d.vy * u * 9 - r * 1.6, r * 3.2, r * 3.2); t:SetAlpha(0.8 * (1 - u)); t:Show()
+    end
+  end
+  for i = nD + 1, #mDustTex do mDustTex[i]:Hide() end
+end
+
+---------------------------------------------------------------------------
+-- The motions (the page's drawMotU 'flap' and drawMmBag): minimize / open (.8 s), appear / close (1.3 s, the little
+-- pack hopping out of the minimap button). The page animates pictures of both forms; here the pack itself is
+-- scaled and moved (uniformly: the page's small squash at the buckle is left out), the strap unrolls in its clip.
+---------------------------------------------------------------------------
+local MOTD = { min = 0.8, open = 0.8, appear = 1.3, close = 1.3 }
+local motF, hopF, hopTex, Anchor
+local function sstep(u) return u * u * (3 - 2 * u) end
+local function Snd(name, at, m) -- (not if its motion was cut short)
+  C_Timer.After(at, function() if mot == m and not S().noPackSound then ns:PlayGatherFx("PackSnd" .. name) end end)
+end
+-- the forms take clicks only at rest and out of a fight (a motion shows both, one of them invisible)
+local function Mouse(on)
+  pack:EnableMouse(on); mini:EnableMouse(on); mBagHit:EnableMouse(on)
+  for _, b in ipairs(pins) do b:EnableMouse(on) end
+  for _, b in ipairs(mPins) do b:EnableMouse(on) end
+end
+local function Natural() -- the pack and the little pack back on their anchors at the set size
+  local sc = S().packScale or 1
+  pack:SetScale(sc); pack.scaleV = sc; mini:SetScale(sc); mini.scaleV = sc
+  Anchor()
+end
+-- the full pack's body and the little pack's box: centres and sizes in UIParent units
+local function Geo()
+  local sc = S().packScale or 1
+  local L, T, ML, MT = pack:GetLeft(), pack:GetTop(), mini:GetLeft(), mini:GetTop()
+  if not (L and T and ML and MT and mini.MB) then return nil end
+  local g = { sc = sc, fcx = PX + PW / 2, fcy = (TOP - 2 + hh) / 2 }
+  g.fw, g.fh = PW * sc, (hh - TOP + 2) * sc
+  g.fx, g.fy = (L + g.fcx) * sc, (T - g.fcy) * sc
+  local B = mini.MB
+  g.mw, g.mh = B.w * sc, B.h * sc
+  g.mx, g.my = (ML + B.x + B.w / 2) * sc, (MT - B.y - B.h / 2) * sc
+  g.bag = mini.bagW
+  local k = UIParent:GetEffectiveScale()
+  if mm and mm:IsVisible() and mm:GetCenter() then
+    local x, y = mm:GetCenter()
+    local s = mm:GetEffectiveScale() / k
+    g.sx, g.sy = x * s, y * s
+  else g.sx, g.sy = g.fx + 140, g.fy + 90 end -- (no minimap button: from up and to the right)
+  return g
+end
+local function PlacePack(x, y, k, g)
+  local s = g.sc * k
+  pack:SetScale(s)
+  pack:ClearAllPoints()
+  pack:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / s - g.fcx, y / s + g.fcy)
+end
+
+local function MotEnd()
+  local m = mot
+  mot = nil
+  motF:Hide(); hopF:Hide()
+  if mm and mm.icon then mm.icon:SetSize(17, 17) end
+  pack.motA, mini.bagA, mini.strapK = 1, 1, 1
+  pack.cover.f = 0
+  Natural()
+  Mouse(not awayOn)
+  if not m then return end
+  if m.to == "min" then ses.min = true; pack:Hide(); mini:Show()
+  elseif m.to == "open" then ses.min = false; mini:Hide(); pack:Show()
+  elseif m.to == "appear" then if m.mini then pack:Hide(); mini:Show() else mini:Hide(); pack:Show() end
+  else
+    pack:Hide(); mini:Hide(); closing = false
+    if m.after then m.after() end
+  end
+end
+
+local function MotStep()
+  local m = mot
+  if not m then motF:Hide() return end
+  local pr = clamp((GetTime() - m.t0) / m.d)
+  local g = m.g
+  if m.to == "min" or m.to == "open" then
+    -- the flap swings down (0-.34), the buckle fastens (.30-.36), the pack shrinks into the little pack (.46-.84),
+    -- the strap unrolls (.70-.92), the little pack takes over (.84-1); opening plays it backwards
+    local u = m.to == "min" and pr or 1 - pr
+    local p1 = sstep(clamp((u - 0.46) / 0.38))
+    local fin = sstep(clamp((u - 0.84) / 0.16))
+    local k = 1 + (min(g.mw / g.fw, g.mh / g.fh) - 1) * p1
+    PlacePack(g.fx + (g.mx - g.fx) * p1, g.fy + (g.my - g.fy) * p1, k, g)
+    pack.motA = 1 - fin
+    pack.cover.f, pack.cover.bk = eOut(clamp(u / 0.34)), clamp((u - 0.3) / 0.06)
+    mini.bagA = fin
+    mini.strapK = clamp((u - 0.7) / 0.22)
+  else
+    -- the minimap button pulses, the little pack hops out of it and flies in an arc with a wobble, growing; then it
+    -- swells and fades as the pack grows out of it (an overshoot); closing plays it backwards. Minimized: it lands
+    -- as the little pack and the strap unrolls.
+    local u = m.to == "appear" and pr or 1 - pr
+    if mm and mm.icon then local q = u < 0.14 and sin(u / 0.14 * pi) or 0; mm.icon:SetSize(17 * (1 + 0.35 * q), 17 * (1 + 0.35 * q)) end
+    local tx, ty, b1 = g.fx, g.fy, 1.8
+    if m.mini then tx, ty, b1 = g.mx, g.my, 1 end
+    local f = clamp((u - 0.06) / (m.mini and 0.6 or 0.54))
+    local e = sstep(f)
+    local cpx, cpy = (g.sx + tx) / 2, max(g.sy, ty) + 60
+    local x = (1 - e) * (1 - e) * g.sx + 2 * (1 - e) * e * cpx + e * e * tx
+    local y = (1 - e) * (1 - e) * g.sy + 2 * (1 - e) * e * cpy + e * e * ty
+    local bs = 0.35 + (b1 - 0.35) * e
+    local hop = f < 0.2 and sin(f / 0.2 * pi) or 0
+    local rot = sin(f * 2 * pi) * 0.18 * (1 - f)
+    local gg = m.mini and 0 or clamp((u - 0.6) / 0.4)
+    local ga
+    if u < 0.06 then ga = 0 elseif m.mini then ga = f < 1 and 1 or 0 else ga = 1 - clamp(gg / 0.25) end
+    if ga > 0 then
+      local side = g.bag * g.sc * bs * (1 + 0.15 * hop) * (1 + 0.5 * gg)
+      hopTex:SetSize(side, side)
+      hopTex:ClearAllPoints(); hopTex:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+      hopTex:SetRotation(-rot); hopTex:SetAlpha(ga); hopF:Show()
+    else hopF:Hide() end
+    if m.mini then
+      mini.bagA = f >= 1 and 1 or 0
+      mini.strapK = eOut(clamp((u - 0.7) / 0.3))
+    elseif gg > 0 then
+      local k0 = min(g.mw * 1.8 * 1.6 / g.fw, g.mh * 1.8 * 1.6 / g.fh)
+      PlacePack(g.fx, g.fy, k0 + (1 - k0) * eBack(gg), g)
+      pack.motA = clamp(gg / 0.2)
+    else pack.motA = 0 end
+  end
+  if pr >= 1 then MotEnd() end
+end
+
+local function StartMot(to, toMini, after)
+  if mot then MotEnd() end
+  Natural()
+  -- both forms laid out at their spots (shown; what isn't in the motion yet is invisible), so they can be measured
+  pack.motA = (to == "appear" or to == "open" or (to == "close" and toMini)) and 0 or 1
+  pack.cover.f = 0
+  mini.bagA, mini.strapK = 0, 0
+  if to == "close" and toMini then mini.bagA, mini.strapK = 1, 1 end
+  peekOn = false
+  pack:Show(); mini:Show()
+  Mouse(false)
+  Draw(pack, 0); DrawMini(mini, 0)
+  local g = Geo()
+  local m = { to = to, mini = toMini, t0 = GetTime(), d = MOTD[to], g = g, after = after }
+  mot = m
+  if to == "close" then closing = true end
+  if not g then MotEnd() return end -- (nothing to measure: straight to the end)
+  if to == "min" then Snd("Min", 0.34 * MOTD.min, m)
+  elseif to == "open" then Snd("Open", 0.5 * MOTD.open, m)
+  elseif to == "appear" then Snd("Appear", 0.55 * MOTD.appear, m)
+  else Snd("Close", 0.25 * MOTD.close, m) end
+  motF:Show()
+  MotStep()
+end
+
+-- a motion still playing ends at once (its close's after runs) before anything reads the session
+local function Settle() if mot then MotEnd() end end
 
 function Appear()
-  if Shown() or not pack then return end
-  pack.closing = nil
+  if not pack then return end
+  Settle()
+  if Shown() then return end
   if not ses.start then ses.start = GetTime() end
-  pack:SetAlpha(0)
-  pack:Show()
-  Draw(pack, 0)
-  Fade(1, 0.25)
+  if ses.min == nil then ses.min = S().packStartMin and true or false end
+  StartMot("appear", ses.min)
 end
 
 function Close(after)
+  if pack then Settle() end
   if not Shown() then if after then after() end return end
-  pack.closing = true
-  Fade(0, 0.3, function() pack:Hide(); pack.closing = nil; if after then after() end end)
+  StartMot("close", ses.min, after)
 end
+
+local function Minimize() if Shown() and not mot and not ses.min then StartMot("min", true) end end
+local function Maximize() if Shown() and not mot and ses.min then StartMot("open", false) end end
 
 ---------------------------------------------------------------------------
 -- Gathers: a gather starts (Expect), its pieces fly (RowFor), each lands (CountIn)
@@ -487,6 +1056,7 @@ end
 -- from now on so the pieces have somewhere to fly
 function Pack.Expect(d, k, id, test)
   if not Pack.On() or not d or not d.name then return end
+  if closing then Settle() end -- (a gather during a close: the close finishes first, then the gather counts)
   if not test then ClearTests() end
   local now = GetTime()
   if not begun[id] then
@@ -494,9 +1064,9 @@ function Pack.Expect(d, k, id, test)
     ses.last = now
     if test then
       if not ses.valid then ses.valid, ses.testOnly = true, true end -- (a test shows the pack at once, above the settings window)
-      pack:SetFrameStrata("FULLSCREEN_DIALOG")
+      pack:SetFrameStrata("FULLSCREEN_DIALOG"); mini:SetFrameStrata("FULLSCREEN_DIALOG")
     else
-      pack:SetFrameStrata("MEDIUM")
+      pack:SetFrameStrata("MEDIUM"); mini:SetFrameStrata("MEDIUM")
       local win = (S().packMins or 10) * 60
       ses.times[#ses.times + 1] = now
       while ses.times[1] and now - ses.times[1] > win do table.remove(ses.times, 1) end
@@ -510,12 +1080,16 @@ end
 -- Where a piece flies: its pocket's mouth (only while the pack is up)
 local function RowFor(key, piece)
   local it = items[key]
-  if not it or not Shown() or (pack.away or 0) > 0.5 then return nil end
+  if not it or not Shown() or awayV > 0.5 then return nil end
   local s = Prof(it.prof)
   local now = GetTime()
   if s.fT ~= now then s.fPrev = s.fCur; s.fCur = 0; s.fT = now; wipe(s.seen) end
   if not piece then s.fCur = s.fCur + 1 elseif not s.seen[piece] then s.seen[piece] = true; s.fCur = s.fCur + 1 end -- (a piece asks several times a frame: count it once)
-  for _, q in ipairs(pockets) do if q.p == it.prof then return q.target end end
+  if ses.min and not (mot and mot.to == "open") then
+    for _, g in ipairs(mTags) do if g.p == it.prof then return g.target end end
+  else
+    for _, q in ipairs(pockets) do if q.p == it.prof then return q.target end end
+  end
   return nil
 end
 
@@ -530,6 +1104,14 @@ local function Arrive(it, add)
   r.n = r.n + 1; r.last = now; r.ended = false
   local others = max(s.fPrev, s.fT == now and s.fCur or 0) - 1
   if not r.hold and others > 0 and now - s.fT < 0.1 then r.hold = true; r.from = s.total - add end
+  if ses.min then -- the little pack (1+2+4 mix): the tag swings (a small swing while it's held open), a coin flips into the purse
+    s.sw = { t = now, dir = s.sw and -s.sw.dir or 1, a = r.hold and 0.4 or 1 }
+    if not r.hold then
+      mCoins[#mCoins + 1] = { p = it.prof, t = now + 0.25 }
+      for _ = 1, 6 do mDust[#mDust + 1] = { x = (s.tagX or 0) + (s.tagW or 22) * (0.15 + math.random() * 0.7), y = (s.tagY or LY - 11) + 2, t = now + 0.1, vx = math.random() * 2 - 1, vy = -math.random() * 0.9 - 0.2 } end
+    end
+    return
+  end
   bulgeAt = now - 0.25
   if r.hold then s.puff = now + 0.04
   else
@@ -550,7 +1132,7 @@ local function CountIn(d, add, test, k)
   if test then it.test = it.test + add; testN = testN + add end
   ses.last = GetTime()
   if Shown() then
-    if (pack.away or 0) < 0.5 then Arrive(it, add) end
+    if awayV < 0.5 then Arrive(it, add) end
   elseif ns.PickedUp then -- (not a session yet, or hidden by you): a quiet Picked up row
     local f = {}
     for key, v in pairs(d) do f[key] = v end
@@ -560,13 +1142,14 @@ local function CountIn(d, add, test, k)
 end
 
 -- the moments (GatherHerb.lua, GatherDraw.lua) fly their pieces through this
-ns.GatherApi = { RowFor = RowFor, CountIn = CountIn }
+ns.GatherApi = { RowFor = RowFor, CountIn = CountIn, Held = function() return mot ~= nil and mot.to ~= "close" end } -- (Held: the pack is moving, pieces wait in the air)
 
 ---------------------------------------------------------------------------
 -- Showing, hiding, ending (the X pin, the minimap button, the addon menu)
 ---------------------------------------------------------------------------
 function Pack.ShowHide()
-  if not Pack.On() then return end
+  if not Pack.On() or not pack then return end
+  Settle()
   if Shown() then ses.hidden = true; Close()
   else
     ses.hidden, ses.valid = false, true -- (shown by you: before the session rule too)
@@ -588,7 +1171,6 @@ end
 ---------------------------------------------------------------------------
 -- The minimap button: the addon's own icon on the minimap's rim (drag to move it around)
 ---------------------------------------------------------------------------
-local mm
 local function MinimapPos()
   local a = math.rad(S().mmAngle or 200)
   local r = (Minimap:GetWidth() / 2) + 10
@@ -615,7 +1197,7 @@ local function CreateMinimapButton()
   bg:SetSize(20, 20); bg:SetPoint("TOPLEFT", 7, -5)
   local icon = mm:CreateTexture(nil, "ARTWORK")
   icon:SetTexture("Interface\\Icons\\INV_Misc_Bag_10_Green")
-  icon:SetSize(17, 17); icon:SetPoint("TOPLEFT", 7, -6)
+  icon:SetSize(17, 17); icon:SetPoint("CENTER", mm, "TOPLEFT", 15.5, -14.5); mm.icon = icon -- (centred: it pulses as the little pack hops out)
   icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
   local border = mm:CreateTexture(nil, "OVERLAY")
   border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
@@ -652,12 +1234,121 @@ end
 ---------------------------------------------------------------------------
 -- Setup
 ---------------------------------------------------------------------------
-local function Anchor(feedH)
+local feedH = 0
+function Anchor(h) -- (a motion places the pack itself; it comes back here when the motion ends)
+  if h then feedH = h end
   local col = ns.LootColumn
-  if not (pack and col) then return end
+  if not (pack and col) or mot then return end
+  local y = -(feedH > 0 and feedH + 8 or 0)
   pack:ClearAllPoints()
   -- the body's right edge on the loot column's right (the frame keeps 30 on each side for the tools)
-  pack:SetPoint("TOPRIGHT", col, "TOPRIGHT", PX, -((feedH or 0) > 0 and feedH + 8 or 0))
+  pack:SetPoint("TOPRIGHT", col, "TOPRIGHT", PX, y)
+  if mini then mini:ClearAllPoints(); mini:SetPoint("TOPRIGHT", col, "TOPRIGHT", 0, y) end
+end
+
+-- the pewter pins (round 395): the symbol carved in, a gem that glints on hover
+local function Pin(list, parent, kind, onClick)
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(20, 20)
+  b.kind = kind
+  b.file, b.fileH = MEDIA .. "PackPin" .. kind .. ".tga", MEDIA .. "PackPin" .. kind .. "H.tga"
+  b.tex = b:CreateTexture(nil, "ARTWORK")
+  b.tex:SetPoint("CENTER")
+  b.tex:SetSize(24, 24)
+  b:SetScript("OnClick", function(self) self.pressT = GetTime(); onClick() end)
+  list[#list + 1] = b
+  return b
+end
+
+-- dragging either form moves the loot column (saved like "Move frames")
+local function Draggable(f)
+  f:EnableMouse(true)
+  f:SetMovable(true)
+  f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", function()
+    local col = ns.LootColumn
+    if col and not InCombatLockdown() and not mot then col:SetMovable(true); col:StartMoving() end
+  end)
+  f:SetScript("OnDragStop", function()
+    local col = ns.LootColumn
+    if not col then return end
+    col:StopMovingOrSizing()
+    local x, y = col:GetRight(), col:GetTop()
+    if x then
+      local k = col:GetEffectiveScale() / UIParent:GetEffectiveScale()
+      ns.settings.pos = ns.settings.pos or {}
+      ns.settings.pos.tally = { "TOPRIGHT", floor(x * k - UIParent:GetRight() + 0.5), floor(y * k - UIParent:GetTop() + 0.5) }
+    end
+    ns.Mover.Apply("tally")
+  end)
+end
+
+local function CreateMini()
+  mini = CreateFrame("Frame", "DopamineLootPackMini", UIParent)
+  mini:SetFrameStrata("MEDIUM")
+  mini:SetSize(200, LY + 30)
+  mini:SetClampedToScreen(true)
+  mini:Hide()
+  mini.scaleV = S().packScale or 1
+  mini:SetScale(mini.scaleV)
+  mBag = mini:CreateTexture(nil, "ARTWORK", nil, 0)
+  mBag:SetTexture(MEDIA .. "PackMBag.tga"); mBag._f = "PackMBag"
+  -- the strap and everything on it, in a clip (the minimize unrolls it)
+  strapClip = CreateFrame("Frame", nil, mini)
+  strapClip:SetClipsChildren(true)
+  strapClip:SetFrameLevel(mini:GetFrameLevel() + 1)
+  mStrap = Slice(strapClip, MEDIA .. "PackMStrap.tga", "BACKGROUND", 0, 64, 22, 8)
+  mStitch = {}
+  for i = 1, 2 do
+    local t = strapClip:CreateTexture(nil, "BACKGROUND", nil, 1)
+    t:SetTexture(MEDIA .. "PackMStitch.tga", "REPEAT", "CLAMP")
+    t:SetAlpha(0.3)
+    mStitch[i] = t
+  end
+  mPurse = strapClip:CreateTexture(nil, "ARTWORK", nil, 0); mPurse:SetTexture(MEDIA .. "PackMPurse.tga")
+  mWatch = strapClip:CreateTexture(nil, "ARTWORK", nil, 0); mWatch:SetTexture(MEDIA .. "PackMWatch.tga")
+  mHand = strapClip:CreateLine(nil, "ARTWORK", nil, 1); mHand:SetColorTexture(0.165, 0.118, 0.063)
+  mWorth = Font(strapClip, 13, "", 1, 0.957, 0.878)
+  mTime = Font(strapClip, 11, "", 1, 0.957, 0.878)
+  mTop = CreateFrame("Frame", nil, strapClip); mTop:SetAllPoints(mini); mTop:SetFrameLevel(strapClip:GetFrameLevel() + 6)
+  mPins = {}
+  Pin(mPins, mTop, "Max", function() Maximize() end)
+  Pin(mPins, mTop, "Close", function() Pack.ShowHide() end)
+  -- the little pack: hover it (or click it) for all your loot
+  mBagHit = CreateFrame("Button", nil, mini)
+  mBagHit:SetFrameLevel(mini:GetFrameLevel() + 8)
+  mBagHit:RegisterForDrag("LeftButton")
+  mBagHit:SetScript("OnClick", function() peekOn = not peekOn end)
+  mBagHit:SetScript("OnDragStart", function() local f = mini:GetScript("OnDragStart"); if f then f(mini) end end)
+  mBagHit:SetScript("OnDragStop", function() local f = mini:GetScript("OnDragStop"); if f then f(mini) end end)
+  peek = CreateFrame("Frame", nil, mini)
+  peek:SetFrameLevel(mini:GetFrameLevel() + 10)
+  peek:Hide()
+  peek.bg = Slice(peek, MEDIA .. "PackMPanel.tga", "BACKGROUND", 0, 64, 64, 10, 10)
+  peek.rows = {}
+  for i = 1, 3 do
+    local row = { cells = {} }
+    row.bar = Box(peek, "ARTWORK", 0, 1, 1, 1)
+    row.tot = Font(peek, 11, "", 1, 0.827, 0.416)
+    for c = 1, 5 do
+      local icon = peek:CreateTexture(nil, "ARTWORK", nil, 1)
+      icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+      row.cells[c] = { icon = icon, n = Font(peek, 10, "", 1, 0.957, 0.878) }
+    end
+    peek.rows[i] = row
+  end
+  Draggable(mini)
+  mini:SetScript("OnUpdate", DrawMini)
+  -- the little pack hopping in and out of the minimap button (above everything while it flies)
+  hopF = CreateFrame("Frame", nil, UIParent)
+  hopF:SetFrameStrata("FULLSCREEN_DIALOG")
+  hopF:SetAllPoints(UIParent)
+  hopF:Hide()
+  hopTex = hopF:CreateTexture(nil, "ARTWORK")
+  hopTex:SetTexture(MEDIA .. "PackMBag.tga")
+  motF = CreateFrame("Frame")
+  motF:Hide()
+  motF:SetScript("OnUpdate", MotStep)
 end
 
 local function Create()
@@ -694,42 +1385,24 @@ local function Create()
   title = Font(top, 14, "", 1, 0.941, 0.847)
   title:SetText("Harvest")
   title:SetPoint("LEFT", pack, "TOPLEFT", PX + 12, -(TOP + 13))
-  -- the pins, right of the title: only the close pin for now (minimize and the recap come with their parts)
+  -- the pins, right of the title: minimize, close (the recap pin comes with the ledger)
   pins = {}
-  local function Pin(kind, cx, onClick)
-    local b = CreateFrame("Button", nil, top)
-    b:SetSize(20, 20)
-    b:SetPoint("CENTER", pack, "TOPLEFT", cx, -(TOP + 13))
-    b.kind = kind
-    b.file, b.fileH = MEDIA .. "PackPin" .. kind .. ".tga", MEDIA .. "PackPin" .. kind .. "H.tga"
-    b.tex = b:CreateTexture(nil, "ARTWORK")
-    b.tex:SetPoint("CENTER")
-    b.tex:SetSize(24, 24)
-    b:SetScript("OnClick", function(self) self.pressT = GetTime(); onClick() end)
-    pins[#pins + 1] = b
-  end
-  Pin("Close", PX + PW - 4 - 10, function() Pack.ShowHide() end)
-  -- drag the pack by its flap or body to move the loot column (saved like "Move frames")
-  pack:EnableMouse(true)
-  pack:SetMovable(true)
-  pack:RegisterForDrag("LeftButton")
-  pack:SetScript("OnDragStart", function()
-    local col = ns.LootColumn
-    if col and not InCombatLockdown() then col:SetMovable(true); col:StartMoving() end
-  end)
-  pack:SetScript("OnDragStop", function()
-    local col = ns.LootColumn
-    if not col then return end
-    col:StopMovingOrSizing()
-    local x, y = col:GetRight(), col:GetTop()
-    if x then
-      local k = col:GetEffectiveScale() / UIParent:GetEffectiveScale()
-      ns.settings.pos = ns.settings.pos or {}
-      ns.settings.pos.tally = { "TOPRIGHT", floor(x * k - UIParent:GetRight() + 0.5), floor(y * k - UIParent:GetTop() + 0.5) }
-    end
-    ns.Mover.Apply("tally")
-  end)
+  Pin(pins, top, "Min", function() Minimize() end):SetPoint("CENTER", pack, "TOPLEFT", PX + PW - 4 - 10 - 19, -(TOP + 13))
+  Pin(pins, top, "Close", function() Pack.ShowHide() end):SetPoint("CENTER", pack, "TOPLEFT", PX + PW - 4 - 10, -(TOP + 13))
+  -- the big flap that swings down over the pockets as the pack minimizes, and its buckle (between the pockets and the flap)
+  local cf = CreateFrame("Frame", nil, pack)
+  cf:SetAllPoints(pack)
+  cf:SetFrameLevel(pack:GetFrameLevel() + 3)
+  cover = Slice(cf, MEDIA .. "PackMCover.tga", "ARTWORK", 0, 64, 64, 18, 18)
+  pack.cover = { f = 0, bk = 0 }
+  CreateTools()
+  for _, t in ipairs(cover.t) do t:Hide() end
+  cbk = { strap = Box(cf, "OVERLAY", 0, Hex("3a2414")) }
+  for i = 1, 5 do cbk[i] = Box(cf, "OVERLAY", 1, Hex("c8c0b0")) end
+  -- drag the pack by its flap or body to move the loot column
+  Draggable(pack)
   pack:SetScript("OnUpdate", Draw)
+  CreateMini()
   Anchor(0)
 end
 
@@ -740,7 +1413,13 @@ function ns.SetFeedHeight(h)
   Anchor(h)
 end
 
-function Pack.SetScale(v) if pack then pack:SetScale(v or 1) end end
+function Pack.SetScale(v) if pack and not mot then pack:SetScale(v or 1); mini:SetScale(v or 1) end end
+
+-- a fight: the pack tucks away (back after); the setting can keep it up
+local function SetAway(on)
+  awayOn = on
+  if not mot then Mouse(not on) end
+end
 
 ns.OnInit(function()
   Create()
@@ -750,11 +1429,11 @@ ns.OnInit(function()
   local dis, en = ns.PLAYER_REGEN_DISABLED, ns.PLAYER_REGEN_ENABLED
   ns.PLAYER_REGEN_DISABLED = function(self, ...)
     if dis then dis(self, ...) end
-    if pack and Shown() and not S().noPackCombat then pack.away = 1; pack:EnableMouse(false); for _, b in ipairs(pins) do b:EnableMouse(false) end; Fade(0, 0.4) end
+    if pack and Shown() and not S().noPackCombat then SetAway(true) end
   end
   ns.PLAYER_REGEN_ENABLED = function(self, ...)
     if en then en(self, ...) end
-    if pack and pack.away then pack.away = nil; pack:EnableMouse(true); for _, b in ipairs(pins) do b:EnableMouse(true) end; if Shown() then Fade(1, 0.6) end end
+    if pack and awayOn then SetAway(false) end
   end
   ns:RegisterEvents("PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED")
 end)
@@ -781,7 +1460,13 @@ local function CreatePage()
     function(v) return math.floor(v + 0.5) .. " min" end)
   N.Toggle(cat, "noPackCombat", "Hide in combat",
     "The loot window tucks away when a fight starts and comes back after it.", true)
+  N.Toggle(cat, "packStartMin", "Start minimized",
+    "A new session's loot window opens as the little pack with its shoulder strap (a tag per pocket, the purse, the watch). The chevron pin switches between the two any time.")
   N.Header(layout, "Look")
+  N.Toggle(cat, "noPackSound", "Window sounds",
+    "Soft leather and wood taps when the loot window opens, closes, minimizes or opens up again. Items landing in it are always silent (the gather already played its sound).", true)
+  N.Toggle(cat, "noPackTools", "Tools on the pack",
+    "Your gathering tools hang on the open pack: the fishing rod lashed to its side, the pick, trowel or skinning knife on the other, each kicking when a catch of its profession lands. At night (game time) a lantern hangs under it. Only the professions you have.", true)
   N.Choice(cat, "packWorth", "Worth from", {
     { "auction", "Auction price (Auctionator or TSM), else vendor (default)" }, { "vendor", "Vendor price" },
   }, "auction", "What the haul's worth is counted from. The auction price needs Auctionator or TradeSkillMaster; without one the vendor price is used.")
@@ -792,6 +1477,11 @@ local function CreatePage()
   N.Toggle(cat, "noMinimap", "Minimap button",
     "Dopamine Loot's button on the minimap: left-click opens these settings, right-click shows or hides the loot window, shift-right-click ends the gathering session. The addon menu entry stays either way.", true,
     function() Pack.SyncMinimap() end)
+  N.Header(layout, "Try it")
+  N.Button(layout, "The night lantern", "Test night", function()
+    tl.nightUntil = GetTime() + 30
+    ns.RunAction("testgather", ns.settings.testGather or "herb")
+  end, "Opens the loot window with a test gather and lights the night lantern under it for 30 seconds, whatever the game time.")
 end
 
 function ns:OpenPack()

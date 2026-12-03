@@ -554,7 +554,9 @@ Professions (from 1.3.0):
 6. Build the professions set (wow-mockup-to-addon), test in game.
 7. Release 1.4.0: **the professions remaster** (revised 2026-11-30, the user: after a break, release something; 1.4.0
    is big enough as a remaster update). Leveling and the dungeon recap **move to 1.5.0** (below).
-1.4.1+: Phase 3 Polish for skill-up, gathering and the loot window.
+1.4.0 finish order (the user, 2026-12-03): the loot window increments 2 and 3, then the polish/redesign of the open
+  (maximized) pack, then the calmer Create All pile, then release 1.4.0; the Mining animations follow shortly after (1.4.1).
+1.4.1+: Phase 3 Polish for skill-up and gathering.
   Also in 1.4.1 (the user, 2026-12-02): revisit the Mining skill-up as a mine cart on rails (Sapper's rail cart, the
   cart lurching forward; maybe the dynamite bundle), after 1.4.0 ships with every profession's scene as designed
   (docs/skillup.md "Mining revisit note").

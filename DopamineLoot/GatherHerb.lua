@@ -153,12 +153,14 @@ end
 local function FlightPos(m, p, t)
   local tx, ty = Target(m, p)
   local u = clamp((t - p.t0) / p.dur)
+  if u > 0 then p.flying = true end -- (in the air: a moving loot window holds it)
+  local sy = p.held and p.sy - 34 * eOut(math.min(1, p.held / 0.4)) or p.sy -- (held while the loot window moved)
   if p.q then
     local e = 1 - (1 - u) ^ 1.6
-    local px, py = qpt(p.sx, p.sy, p.q[1], p.q[2], tx, ty, e)
+    local px, py = qpt(p.sx, sy, p.q[1], p.q[2], tx, ty, e)
     return px, py, p.spin * eOut(u), u
   end
-  return lerp(p.sx, tx, u), lerp(p.sy, ty, u) - p.hgt * 4 * u * (1 - u), p.spin * eOut(u), u
+  return lerp(p.sx, tx, u), lerp(sy, ty, u) - p.hgt * 4 * u * (1 - u), p.spin * eOut(u), u
 end
 
 -- dirt thrown out and bouncing once (the pluck's own: spread 120, up 90-230, fading at .9; dirt(): 130, 100-250, at 1)
@@ -478,8 +480,25 @@ local function Finish(m)
   end
 end
 
+-- the loot window is moving (it opens, minimizes): pieces not yet in wait where they are, raised 34 (FlightPos)
+local lastUp
+local function Hold(m, dt)
+  local any = false
+  for k = m.done + 1, #m.arrive do
+    local p = m.paths[k]
+    if p.flying then p.t0 = p.t0 + dt; p.held = (p.held or 0) + dt; m.arrive[k] = m.arrive[k] + dt; any = true end
+  end
+  if not any then return end
+  for k = m.done + 2, #m.arrive do -- (pieces land in order: one not yet launched lands after the held ones)
+    if m.arrive[k] < m.arrive[k - 1] then m.arrive[k] = m.arrive[k - 1] end
+  end
+  m.endT = m.endT + dt
+end
 local function Update()
   local now = GetTime()
+  local dt = lastUp and now - lastUp or 0
+  lastUp = now
+  if dt > 0 and ns.GatherApi and ns.GatherApi.Held and ns.GatherApi.Held() then for _, m in ipairs(moments) do Hold(m, dt) end end
   local a = 0
   for _, m in ipairs(moments) do a = a + Shake(m, now - m.t0 - HE) end
   OX, OY = 0, 0
@@ -496,7 +515,7 @@ local function Update()
   for j = nT + 1, shownT do texs[j]:Hide() end
   for j = nL + 1, shownL do lines[j]:Hide() end
   shownT, shownL = nT, nL
-  if #moments == 0 then driver:Hide() end
+  if #moments == 0 then driver:Hide(); lastUp = nil end
 end
 
 local function Create()

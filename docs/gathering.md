@@ -1493,6 +1493,40 @@ rendered by `tools/render-media.html` PART (`renderAll('Pack')`) to `Media/Pack*
   (Classic) and the night lantern; the sounds (leather + wood) with "Window sounds" and "Start minimized" and
   "Tools on the pack" settings. Increment 3: the field ledger (recap pin, gold/h and best after 10 min, finds,
   the inked skyline, End session, "Reset your best"). Then remove the old tally code from Gather.lua.
-- **Polish pass on the maximized look (the user, 2026-12-03):** revisit when we get back to the mining animations (the
-  Mining cart, 1.4.1). The user still likes the idea and "really really" likes the minimized look, but the maximized
+- **Polish pass on the maximized look (the user, 2026-12-03):** in 1.4.0, right after increments 2 and 3 (the user, 2026-12-03;
+  before the calmer pile and the release). The user still likes the idea and "really really" likes the minimized look, but the maximized
   (open) pack lacks the minimized one's polish: bring the open window up to the same finish (design rounds first).
+
+## Build: the loot window, increment 2a (2026-12-03): the minimized pack, the motions, the sounds
+`LootPack.lua` (mini, MotStep), art `PackM*.tga` and sounds `PackSnd*.ogg` from `tools/render-media.html`
+(`renderAll('PackM')`; the sounds rendered at gain 1 then +7 dB in the conversion: peaks -4.6..-7.2 dB, a supporting
+level under the gathering sounds; Leather + wood: the page's foley voice and motifs).
+- **In this increment:** the little pack + shoulder strap (3c): a tag per pocket (its total; widths by digits, the
+  page's text + 14), the coin purse + the worth, the pocket watch (its hand turning) + the time, the Max and Close
+  pins; the gains (1+2+4 mix): tag catch (flap flips open, held open for several, the count rolls), the swing (a small
+  one per catch while held, a full one at the snap), coins flip into the purse (up to 3 for a batch), the purse
+  jingles and the worth flashes; hover (or click) the little pack for the peek (one row per pocket: total + items).
+  The motions: minimize = flap and buckle (.8 s), opening backwards; appear = the little pack hops out of the minimap
+  button (1.3 s), closing backwards; "Start minimized" appears as the little pack and unrolls the strap. Items wait in
+  the air (rise 34) while the pack moves (`GatherApi.Held`, GatherDraw/GatherHerb shift their unlanded pieces).
+  Sounds: minimize, open, appear, close (setting "Window sounds"). Settings: Start minimized, Window sounds.
+- **Deliberate differences:** the page animates pictures of both forms; here the pack itself is scaled and moved
+  (uniform scale: the squash at the buckle and the hop's squash are left out); a tag's number stays upright while the
+  tag swings; the recap pin is left out until the ledger (two pins on the strap, the page reserves three).
+- **Reviewer fixes (2a):** a motion still playing ends first (`Settle`) before Appear / Close / show-hide / a gather
+  read the session (a close's Reset no longer wipes a new session); only pieces already in the air are held (the
+  landing order kept); the invisible form takes no clicks during a motion; a cut-short motion's sound doesn't play.
+
+## Build: the loot window, increment 2b (2026-12-03): the tools and the night lantern
+Art rendered from the page's own drawing code (`tool()`, `RPparts('lamp')`, `strapAt`, the loops, bobber, ring; set
+S2 / D1, trowel, 'hangR'): `PackT*.tga`, the tool's hang point at the texture's centre (1.6 px per unit; lamp 2.4).
+- The rod (a Line, its texcoord cropped to the length the pack's height asks for) lashed on the left, rocking about the
+  lashing on a fish catch, the line and bobber swaying from the tip; up to two of pick / trowel / knife hanging on the
+  right from loops (sway, a kick on a catch into that profession); only your professions (GetProfessions skill lines,
+  else the skill list, plus anything gathered this session). Night = game time 20:00-6:00: the pack dims (.28), the
+  lantern's additive glow (r 200, flicker), the lamp sways and swings on a bulge. Setting "Tools on the pack"; test
+  button "Test night" on the Loot window page (30 s).
+- **Deliberate differences:** the glow is the addon's soft Glow texture, not the page's linear radial gradient; the
+  lamp glass doesn't flicker (only its glow does).
+- **Still to build:** increment 3: the field ledger (recap pin, ledger sound, New best!, End session sounds rendered already:
+  `PackSndLedger/Best/End`). Then remove the old tally code from Gather.lua.
