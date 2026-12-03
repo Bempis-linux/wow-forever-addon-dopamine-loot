@@ -69,6 +69,10 @@ local function Ln(x1, y1, x2, y2, th, r, g, b, a, sub) -- (a line on the top lay
   l:SetDrawLayer("ARTWORK", sub or 0)
   l:SetColorTexture(r, g, b, math.min(1, a))
   l:SetThickness(th)
+  -- (each end a half pixel longer: the game softens a line's ends, so chained segments showed dark spots at joints)
+  local dx, dy = x2 - x1, y2 - y1
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d > 0 then dx, dy = dx / d * 0.5, dy / d * 0.5; x1, y1, x2, y2 = x1 - dx, y1 - dy, x2 + dx, y2 + dy end
   l:SetStartPoint("LEFT", host, x1, y1)
   l:SetEndPoint("LEFT", host, x2, y2)
   l:Show()
@@ -497,7 +501,8 @@ KIND.Fishing = {
     Tex(MEDIA .. "SkRing.tga", rx, ry, 14.9 * K, 14.9 * K, 0, 0.78, 0.72, 0.54, 1, false, 0)
     for i = 0, 2 do
       local a = -(ang + i * 2.094)
-      Ln(rx, ry, rx + math.cos(a) * 6.5 * K, ry + math.sin(a) * 6.5 * K, K, 0.78, 0.72, 0.54, 1, 0)
+      Ln(rx, ry, rx + math.cos(a) * 6.5 * K, ry + math.sin(a) * 6.5 * K, 2.2 * K, 0.78, 0.72, 0.54, 0.3, -1)
+      Ln(rx, ry, rx + math.cos(a) * 6.5 * K, ry + math.sin(a) * 6.5 * K, 1.2 * K, 0.78, 0.72, 0.54, 1, 0)
     end
     Tex(MEDIA .. "Circle.tga", rx + math.cos(-ang) * 6.5 * K, ry + math.sin(-ang) * 6.5 * K, 3.7 * K, 3.7 * K, 0, 0.54, 0.42, 0.23, 1, false, 1)
     -- the bobber at the front (dips on the skill-up) and the line to it (taut, then slack; it twangs)
@@ -915,7 +920,8 @@ KIND.Blacksmithing = {
         local sc = 0.7 + rnd53(k + c * 3 + 1703) * 0.5
         if xm > 4 and ph < HB.rise then
           local r = (1.6 + eOut(ph / HB.rise) * 4.4) * sc * K
-          Tex(MEDIA .. "SkDome.tga", xm * K, surf(xm * K) + 0.4 * K + 1.2 * r, 3.2 * r, 3.2 * r, 0, 1, 1, 1, 1, false, 0)
+          -- (the dome's base sits .6 r below the texture's middle, just under the surface)
+          Tex(MEDIA .. "SkDome.tga", xm * K, surf(xm * K) - 0.4 * K + 0.6 * r, 3.2 * r, 3.2 * r, 0, 1, 1, 1, 1, false, 0)
         end
       end
       for _, p in ipairs(pops) do
