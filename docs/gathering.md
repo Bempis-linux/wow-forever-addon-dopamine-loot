@@ -1487,7 +1487,9 @@ rendered by `tools/render-media.html` PART (`renderAll('Pack')`) to `Media/Pack*
 - **Deliberate for now:** the pack appears and closes with a plain fade (the minimap hop is increment 2); the
   bulge widens the body only (no non-uniform scale in WoW); the pocket swell scales its leather, not its text.
 - **Still to build:** increment 2: the minimized little pack + strap (tag catch, swing, purse coin) and the min
-  pin; the motions (flap and buckle; the hop out of the minimap button, items waiting in the air); the tools
+  pin, **with its hover (PC) / tap (phone) that shows all your loot, one row per pocket** (the user, 2026-12-02:
+  "make sure that's not missed"); the motions (flap and buckle; the hop out of the minimap button, items waiting in
+  the air); the tools hung on the back (the user noticed them missing in game, 2026-12-02: expected, not built)
   (Classic) and the night lantern; the sounds (leather + wood) with "Window sounds" and "Start minimized" and
   "Tools on the pack" settings. Increment 3: the field ledger (recap pin, gold/h and best after 10 min, finds,
   the inked skyline, End session, "Reset your best"). Then remove the old tally code from Gather.lua.

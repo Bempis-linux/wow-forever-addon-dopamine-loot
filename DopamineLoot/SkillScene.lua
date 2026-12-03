@@ -141,7 +141,7 @@ local function Payoff(s, pay, h)
   if not s.paid then
     s.paid = true
     local F = Fx()
-    if F then local sx, sy = Scr(UX, 0); F.Ring(sx, sy, 72, 0.7, 0, 1, 1, 1) end
+    if F then local sx, sy = Scr(UX, s.kind.iconY or 0); F.Ring(sx, sy, 72, 0.7, 0, 1, 1, 1) end
   end
   local fl = clamp(1 - pay / 0.5)
   if fl > 0 then Tex(WHITE, W / 2, 0, W, h or H, 0, 1, 1, 1, fl * 0.8, true, 3) end
@@ -1278,6 +1278,410 @@ KIND.Leatherworking = {
 }
 
 ---------------------------------------------------------------------------
+-- Alchemy (alchemy.html, the locked whole: drawH 'react' + 'boom3-roll'): an apothecary cabinet under the title, its
+-- two glass doors open past square on brass hinges; each point a potion (its own shape and color) rises into its slot
+-- from the front, squashes and rocks; the doors swing in a little and the cabinet bobs; the neighbors hop outward in
+-- a wave (Ripple hop) and a glint sweeps the open doors (Glass glint). Reaching the next recipe: the bottles shake
+-- harder and harder with the doors rattling; the doors slam (a held beat, light at the seams, a crack); a breath in,
+-- then the doors are blown off, a white core, a small shockwave at each potion rolling out from the middle (each
+-- bursts as its ring goes: glass, a little dark spray), two big rings, the camera kicking with each, debris falls and
+-- settles; the crest flies and lands; the inside chars and cools; the potion rises out and arcs into the recipe.
+-- Sound: the skill-up D4 (SkAlchUp1-2), the finale A on one track, a pop per potion
+---------------------------------------------------------------------------
+local eIn = function(u) return u * u * u end
+local BCOL = { { 0.88, 0.28, 0.28 }, { 0.28, 0.47, 0.91 }, { 0.28, 0.75, 0.38 }, { 0.69, 0.35, 0.88 }, { 0.91, 0.63, 0.19 }, { 0.25, 0.78, 0.78 } }
+-- (page px: x from the bar's left, y down from the cabinet's top; the page puts the top 4 px above the bar's middle,
+-- here it hangs from the track's bottom edge and Skill.lua moves the note down by `drop`)
+local AL_CT = -6
+local AL = { cl = 4, cr = 232, il = 10, ir = 226, mid = 118, it = 5, ib = 45, cb = 50, iy = 25 }
+local AL_BT = 1.95 -- the blast, after the bar closes
+local AL_RINGS = { 0, 0.08, 0.17, 0.27, 0.38 }
+local AL_RW = { 0.02, 0.05, 0.1, 0.2 } -- (SkRingW1-4: the stroke as a share of the radius)
+local CRACK = { { -6, -7 }, { 7, -3 }, { -2, 8 } }
+local cab = { sx = 1, sy = 1, dx = 0, dy = 0 } -- the cabinet's squash (around its base middle) and shake
+local function CX(mx) return (AL.mid + (mx - AL.mid) * cab.sx) * K + cab.dx end
+local function CY(my) return AL_CT - (AL.cb + (my - AL.cb) * cab.sy) * K + cab.dy end
+local function Rect(mx, my, mw, mh, r, g, b, a, sub, file, add) -- (a page rect: top-left, size)
+  if mw <= 0 or mh <= 0 then return end
+  Tex(file or WHITE, CX(mx + mw / 2), CY(my + mh / 2), mw * cab.sx * K, mh * cab.sy * K, 0, r, g, b, a, add, sub)
+end
+local function GlassLine(xa, ya, xb, yb, L, Rr, th, a) -- (a page line, cut to L..Rr: the sheen and glint on a door's glass)
+  if a <= 0.004 or Rr <= L then return end
+  local dx, dy = xb - xa, yb - ya
+  local t0, t1 = 0, 1
+  if dx ~= 0 then
+    local ta, tb = (L - xa) / dx, (Rr - xa) / dx
+    if ta > tb then ta, tb = tb, ta end
+    t0, t1 = math.max(0, ta), math.min(1, tb)
+  elseif xa < L or xa > Rr then return end
+  if t1 <= t0 then return end
+  Ln(CX(xa + dx * t0), CY(ya + dy * t0), CX(xa + dx * t1), CY(ya + dy * t1), th * K, 1, 1, 1, a, 5)
+end
+local function RingTex(x, y, rw, rh, w, r, g, b, a, sub) -- (game px: a ring of radii rw x rh, its stroke about w)
+  if a <= 0.004 or rw <= 0 then return end
+  local want, best = w / math.max(rw, 0.5), 1
+  for i = 2, 4 do if math.abs(math.log(AL_RW[i] / want)) < math.abs(math.log(AL_RW[best] / want)) then best = i end end
+  local rt = 60 / (1 + AL_RW[best] / 2)
+  Tex(MEDIA .. "SkRingW" .. best .. ".tga", x, y, 2 * rw * 64 / rt, 2 * rh * 64 / rt, 0, r, g, b, a, false, sub)
+end
+local function ARing(mx, my, r, w, a) -- (the page's ring: white, a warm inner line, its ripple along the floor)
+  if a <= 0 or r <= 0 then return end
+  local x, y = mx * K, AL_CT - my * K
+  RingTex(x, y, r * K, r * K, w * K, 1, 1, 1, a, 6)
+  if r > w then local ri = math.max(1, r - w * 0.9) * K; RingTex(x, y, ri, ri, math.max(0.6, w * 0.5) * K, 1, 0.84, 0.55, a * 0.6, 6) end
+  RingTex(x, AL_CT - (AL.cb + 4) * K, r * 1.25 * K, math.max(1, r * 0.1) * K, math.max(0.6, w * 0.6) * K, 1, 0.9, 0.75, a * 0.7, 6)
+end
+local function Bottle(kind, bx, by, w, h, col, lvl, al, k) -- (game px: its base point, width, height; k its scale)
+  if al <= 0.004 then return end
+  local lift = 2 * h / 124 -- (the art's base sits 2 px above its bottom edge; 64 x 128, the bottle 60 x 124)
+  local Ht, Wt = h * 128 / 124, w * 64 / 60
+  local vt = (126 - 86.8 * lvl) / 128 -- (the liquid: its rows from the level down)
+  if vt < 1 then
+    local r, g, b = col[1] + (1 - col[1]) * 0.35, col[2] + (1 - col[2]) * 0.35, col[3] + (1 - col[3]) * 0.35
+    local hh = (1 - vt) * Ht
+    nTex = nTex + 1
+    local lt = Pool(texs, nTex, top, MEDIA .. "SkLiquid" .. kind .. ".tga", bx, by - lift + hh / 2, Wt, hh, 0, r, g, b, al, false, 1)
+    lt:SetTexCoord(0, 1, vt, 1)
+    lt._tc = true
+  end
+  Tex(MEDIA .. "SkBottle" .. kind .. ".tga", bx, by - lift + Ht / 2, Wt, Ht, 0, 1, 1, 1, al, false, 2)
+  local tp = kind == 2 and 0.72 or kind == 3 and 0.9 or 1
+  Tex(DOT, bx, by + h * tp, w * (kind == 2 and 0.64 or 0.4), 4.4 * K * k, 0, col[1] * 0.75, col[2] * 0.75, col[3] * 0.75, al, false, 3)
+  Tex(DOT, bx, by + h * tp + 0.5 * K * k, 2.2 * K * k, 2.2 * K * k, 0, 1, 0.83, 0.42, al, false, 3)
+end
+local function Debris(file, x, y, vx, vy, g, size, life, r, gg, b, a, rot, vr, floor) -- (game px; floor: how far below it settles)
+  local F = Fx()
+  if not F then return end
+  local sx, sy = Scr(x, y)
+  local px, py, pvx, pvy, prot, pvr, last = 0, 0, vx, vy, rot, vr, 0
+  F.Fx({ file = file, x = sx, y = sy, size = size, life = life, r = r, gg = gg, b = b, a = a,
+    path = function(u)
+      local tt = u * life
+      while last < tt do
+        local dt = math.min(1 / 60, tt - last)
+        last = last + dt
+        pvy = pvy - g * dt
+        px, py, prot = px + pvx * dt, py + pvy * dt, prot + pvr * dt
+        if floor and py < -floor and pvy < 0 then -- (lands, bounces a little, settles)
+          py, pvy, pvx, pvr = -floor, -pvy * 0.32, pvx * 0.55, pvr * 0.4
+          if math.abs(pvy) < 12 then pvy, pvx = 0, pvx * 0.5 end
+        end
+      end
+      return px, py, 1, math.min(1, (1 - u) * 1.6), -prot
+    end })
+end
+local SHARD, SPLINTER = MEDIA .. "SkShard.tga", MEDIA .. "SkSplinter.tga"
+KIND.Alchemy = {
+  payAt = CLOSE_AT + AL_BT + 1.15,
+  drop = 64, -- (the cabinet hangs below the track: the note sits under it)
+  iconY = AL_CT - AL.iy * K, -- (the recipe beside the cabinet's middle)
+  Start = function(s)
+    s.run = Run("alch")
+    s.N = math.min(math.max(1, s.n), 15)
+    s.p0, s.p1 = math.floor(s.f0 * s.n + 0.5), math.floor(s.f1 * s.n + 0.5)
+    s.popped = {}
+  end,
+  Draw = function(s, t)
+    local n, N = math.max(1, s.n), s.N
+    local function slotOf(p) return p <= 0 and -1 or math.min(N - 1, math.floor((p - 1) * N / n)) end
+    local function level(i, p) local a, b = i * n / N, (i + 1) * n / N; return clamp((p - a) / (b - a)) end
+    local sw = (AL.ir - AL.il) / N
+    local bw = math.min(18, sw * 0.72)
+    local bh = math.min(32, AL.ib - AL.it - 6, bw * 2.2)
+    local ha = t - HIT_AT
+    local v = ha >= 0 and s.p1 or s.p0
+    local since = ha >= 0 and ha or 9
+    local sN = slotOf(s.p1)
+    local isNew = s.p0 <= 0 or slotOf(s.p0) ~= sN
+    local ft = s.reached and t - CLOSE_AT or -1
+    local bu = (ft >= 0 and ft < 1.5) and eIn(ft / 1.5) or 0
+    local hold = ft >= 1.62 and ft < AL_BT
+    local burst = ft >= AL_BT
+    local u = ft - AL_BT
+    local seamI = hold and 0.6 + 0.4 * math.sin(t * 30) or 0
+    local half = (N - 1) / 2
+    local function tbOf(i) return half > 0 and math.abs(i - half) / half * 0.26 or 0 end
+    if ha >= 0 and not s.hit then s.hit = true; Hit(s, "SkAlchUp", s.p0 % 2 + 1) end
+    if ft >= 0 and not s.finS then s.finS = true; ns:PlayGatherFx("SkAlchFinale") end
+    -- the camera: a hard downward kick with each ring that springs back, and a decaying rumble
+    if burst and u < 0.9 then
+      local kick = 0
+      for i, r0 in ipairs(AL_RINGS) do if u >= r0 then kick = kick + 7 * 0.72 ^ (i - 1) * math.exp(-12 * (u - r0)) * math.cos((u - r0) * 28) end end
+      local sh = (1 - u / 0.9) * 3
+      s.dx, s.dy = R(-0.5, 0.5) * sh * K, -(kick + R(-0.5, 0.5) * sh) * K
+    end
+    -- the doors: open past square, jostled by each new potion; in the finale rattling, slammed, then blown off
+    local oL, oR = 1, 1
+    if ha >= 0 and ha <= 1 then
+      local d = 0.3 * math.exp(-5 * ha) * math.abs(math.sin(ha * 13))
+      if AL.il + sw * (sN + 0.5) < AL.mid then oL, oR = oL - d, oR - d * 0.4 else oL, oR = oL - d * 0.4, oR - d end
+    end
+    if ft >= 0 then
+      if ft < 1.5 then oL, oR = 1 - 0.1 * bu * math.abs(math.sin(t * 41)), 1 - 0.1 * bu * math.abs(math.sin(t * 37 + 1))
+      elseif ft < 1.62 then oL = 1 - eIn((ft - 1.5) / 0.12); oR = oL
+      elseif ft < AL_BT then oL, oR = 0, 0
+      else oL, oR = -1, -1 end
+    end
+    -- the cabinet: a bob on each skill-up; in the finale a rattle, swollen in the held beat, a breath in, the recoil
+    local shk = hold and 0 or 1.2 * bu
+    local bob = since < 0.3 and math.sin(since / 0.3 * math.pi) * 0.8 or 0
+    local inf = hold and 0.5 or 0
+    local rec = (burst and u < 0.5) and math.exp(-u * 7) * math.cos(u * 22) or 0
+    cab.sx, cab.sy = 1 + 0.05 * inf + 0.06 * rec, 1 + 0.08 * inf - 0.16 * rec
+    if ft >= AL_BT - 0.12 and ft < AL_BT then local q = eIn((ft - (AL_BT - 0.12)) / 0.12); cab.sx, cab.sy = cab.sx * (1 - 0.09 * q), cab.sy * (1 + 0.05 * q) end
+    cab.dx, cab.dy = R(-0.5, 0.5) * shk * K, -(R(-0.5, 0.5) * shk + bob) * K
+    local W2, IW, IH = AL.cr - AL.cl, AL.ir - AL.il, AL.ib - AL.it
+    Tex(GLOW, CX(AL.mid), CY(AL.cb + 6), 2 * 137 * K * cab.sx, 2 * 16.4 * K, 0, 0, 0, 0, 0.5, false, -8)
+    if hold and seamI > 0 then
+      local c = BCOL[math.floor(t * 6) % 6 + 1]
+      Tex(GLOW, CX(AL.mid), CY(AL.cb + 6), 180 * K, 30 * K, 0, c[1], c[2], c[3], 0.35 * seamI, true, -8)
+    end
+    Rect(AL.cl + 3.75, AL.cb, 6.5, 6, 0.23, 0.14, 0.07, 1, -8)
+    Rect(AL.cr - 10.25, AL.cb, 6.5, 6, 0.23, 0.14, 0.07, 1, -8)
+    Rect(AL.cl, 0, W2, AL.cb, 0.29, 0.16, 0.07, 1, -7)
+    Rect(AL.cl, 0, W2, AL.cb, 0.43, 0.26, 0.13, 1, -6, MEDIA .. "SkFadeV.tga")
+    Rect(AL.cl - 5, -8, W2 + 10, 9, 0.49, 0.3, 0.15, 1, -5)
+    Rect(AL.cl - 5, -1.6, W2 + 10, 1.2, 0.78, 0.63, 0.31, 1, -4)
+    Rect(AL.cl - 5, -8, W2 + 10, 1.5, 1, 0.86, 0.67, 0.15, -4)
+    -- the brass crest: blown up in the blast, it lands back on top with a few little bounces
+    local cdy, crot = 0, 0
+    if burst then
+      local cu = u / 1.1
+      if cu < 1 then cdy, crot = -300 * cu * (1 - cu), cu * math.pi * 4
+      else local b = u - 1.1; cdy = -math.abs(math.sin(b * 12)) * 5 * math.exp(-b * 6) end
+    end
+    local cs = 64 / 3.5 * K
+    Tex(MEDIA .. "SkCrest.tga", CX(AL.mid), CY(-8 + cdy - 8 / 3.5), cs, cs, -crot, 1, 1, 1, 1, false, -6)
+    Rect(AL.cl, AL.cb - 2, W2, 2, 0.35, 0.2, 0.09, 1, -4)
+    -- the inside: dark boards, a soft light from above, the shelf; charred after the blast, embers and small flames
+    Rect(AL.il, AL.it, IW, IH, 0.18, 0.1, 0.05, 1, -3)
+    Rect(AL.il, AL.it, IW, IH, 0.1, 0.055, 0.024, 1, -2, MEDIA .. "SkFadeV.tga")
+    for x = AL.il + 9, AL.ir - 1, 11 do Rect(x - 0.5, AL.it, 1, IH, 0.47, 0.27, 0.12, 0.18, -2) end
+    Tex(GLOW, CX(AL.mid), CY(AL.it + 8), IW * 1.1 * K * cab.sx, 30 * K * cab.sy, 0, 1, 0.86, 0.63, 0.1, true, -2)
+    Rect(AL.il, AL.ib - 1, IW, 3, 0.54, 0.35, 0.19, 1, -1)
+    Rect(AL.il, AL.ib - 1, IW, 0.8, 0.78, 0.63, 0.31, 1, -1)
+    if burst then
+      local ch = clamp(1 - (u - 1.2) / 1.2)
+      if ch > 0 then
+        Rect(AL.il, AL.it, IW, IH, 0.03, 0.016, 0.008, 0.85 * ch, 0)
+        for j = 0, 13 do
+          local ex, ey = AL.il + 6 + rnd53(j + 40) * (IW - 12), AL.it + 4 + rnd53(j + 60) * (IH - 8)
+          local fl = 0.5 + 0.5 * math.sin(t * (4 + rnd53(j) * 5) + j)
+          local d = (0.9 + rnd53(j + 7) * 0.9) * 2 * K
+          Tex(DOT, CX(ex), CY(ey), d, d, 0, 1, (120 + 80 * fl) / 255, 0.16, ch * (0.3 + 0.6 * fl), false, 1)
+        end
+        if u < 1.2 then
+          for j = 0, 4 do
+            local fx = lerp(AL.il + 14, AL.ir - 14, j / 4)
+            local h = (5 + 3 * math.sin(t * 11 + j * 2)) * (1 - u / 1.2)
+            Tex(DOT, CX(fx), CY(AL.ib - 1.5 - h), 5 * K, (2 * h + 1) * K, 0, 1, j % 2 == 1 and 0.69 or 0.42, j % 2 == 1 and 0.25 or 0.13, 1, false, 1)
+          end
+        end
+      end
+    end
+    -- the potions: a new one rises into its slot from the front, squashes and rocks; the neighbors hop outward; in
+    -- the finale they all shake harder and harder, each bursting as its ring rolls past
+    for i = 0, N - 1 do
+      if not (burst and u >= tbOf(i)) then
+        local x = AL.il + sw * (i + 0.5)
+        local kind = math.floor(rnd53(i * 3 + 1) * 4)
+        local col = BCOL[math.floor(rnd53(i * 5 + 2) * 6) + 1]
+        local firstP = math.floor(i * n / N) + 1
+        local j = firstP - s.p0 - 1
+        local lvl = level(i, v)
+        local dy, xo, al, sc, rock, slosh = 0, 0, 1, 1, 0, 0
+        local show = true
+        if isNew and i ~= sN and ha >= 0 and ha <= 1.2 then
+          local d = math.abs(i - sN)
+          if d <= 7 then
+            local uu = ha - (d - 1) * 0.07
+            if uu >= 0 and uu < 0.28 then dy = dy - 6 * 0.72 ^ (d - 1) * math.sin(uu / 0.28 * math.pi) end
+          end
+        end
+        if j == 0 and ha < 0 then
+          local uu = clamp((ha + 0.45) / 0.45)
+          if uu <= 0 then show = false end
+          sc, dy, al, lvl = lerp(1.6, 1, eIn(uu)), lerp(34, 0, eOut(uu)), clamp(uu * 4), level(i, firstP)
+        elseif lvl <= 0 then show = false end
+        if show then
+          if j == 0 and ha >= 0 then rock = 0.16 * math.exp(-6 * ha) * math.sin(ha * 16) end
+          if ft >= 0 then
+            local A = burst and 1 or ft < 1.5 and bu ^ 1.2 or hold and 0.12 or 1
+            xo = math.sin(t * (53 + i * 3.1) + i) * 3.6 * A
+            dy = dy - math.abs(math.sin(t * (29 + i * 1.7) + i * 2)) * 5 * A
+            rock = rock + math.sin(t * (47 + i * 2.3)) * 0.3 * A
+            slosh = math.sin(t * 25 + i) * 0.1 * A
+          end
+          local sq = (j == 0 and ha >= 0 and ha < 0.15) and math.sin(ha / 0.15 * math.pi) * 0.12 or 0
+          local lv = lvl
+          if ha >= 0 and sN == i and since < 0.4 and j ~= 0 then lv = lerp(level(i, s.p1 - 1), lvl, eOut(since / 0.4)) end
+          -- (the game turns a texture only when it's square: the rock and the twist sway the bottle instead)
+          xo = xo + rock * bh * 0.45
+          Bottle(kind, CX(x + xo), CY(AL.ib + dy), bw * K * cab.sx * sc * (1 + sq), bh * K * cab.sy * sc * (1 - sq), col,
+            clamp(math.max(0.15, lv) + slosh), al, sc)
+        end
+      end
+    end
+    if ha >= 0 and not s.placed then -- (a sparkle on the new potion, a little dust off the shelf)
+      s.placed = true
+      local x = AL.il + sw * (sN + 0.5)
+      local F = Fx()
+      if F then local gx, gy = Scr(CX(x + bw * 0.3), CY(AL.ib - bh * 0.6)); F.Glint(gx, gy, 16, 0.4, 0, 1, 1, 1) end
+      Puff(CX(x), CY(AL.ib), 4, 6)
+    end
+    -- the doors (a glint sweeps their glass as a potion lands), the light at the seams, the crack
+    local gl = (ha >= 0 and since < 0.55 and ft < 0) and since / 0.55 or -1
+    local function Door(hx, W0, o, dir)
+      local ang = o * 1.85
+      local w = W0 * math.cos(ang)
+      local x0 = dir > 0 and (w >= 0 and hx or hx + w) or (w >= 0 and hx - w or hx)
+      local aw = math.abs(w)
+      local it, ib = AL.it, AL.ib
+      if aw < 0.6 then Rect(hx - (dir > 0 and 0 or 2), it - 1, 2, ib - it + 2, 0.23, 0.13, 0.06, 1, 4); return end
+      local sh = 1 - 0.45 * math.abs(math.sin(ang))
+      local r, g, b = lerp(0.23, 0.43, sh), lerp(0.13, 0.26, sh), lerp(0.06, 0.125, sh)
+      local e = math.min(3, aw)
+      Rect(x0, it - 1, aw, 3, r, g, b, 1, 4)
+      Rect(x0, ib - 2, aw, 3, r, g, b, 1, 4)
+      Rect(x0, it - 1, e, ib - it + 2, r, g, b, 1, 4)
+      Rect(x0 + aw - e, it - 1, e, ib - it + 2, r, g, b, 1, 4)
+      if aw > 6 then
+        Rect(x0 + 3, it + 2, aw - 6, ib - it - 4, 0.78, 0.88, 1, 0.07 + 0.18 * (1 - sh), 4)
+        local s0 = ((t * 0.15 + (dir > 0 and 0 or 0.5)) % 1.6) - 0.3
+        GlassLine(x0 + aw * s0, ib, x0 + aw * (s0 + 0.3), it, x0 + 3, x0 + aw - 3, 2, 0.2)
+        if gl >= 0 and gl < 1 then
+          local gx = x0 + lerp(-10, aw + 10, dir > 0 and gl or 1 - gl)
+          local hh = (ib - it) / 2 * 0.45
+          GlassLine(gx + hh, it, gx - hh, ib, x0 + 3, x0 + aw - 3, 9, 0.45 * math.sin(gl * math.pi))
+        end
+      end
+      if aw > 8 then
+        local kx = dir > 0 and (w >= 0 and x0 + aw - 6 or x0 + 3) or (w >= 0 and x0 + 4 or x0 + aw - 5)
+        Rect(kx, AL.iy - 5, 2, 10, 0.78, 0.63, 0.31, 1, 5)
+      end
+      Rect(hx - 1, it + 4, 2, 3, 0.78, 0.63, 0.31, 1, 5)
+      Rect(hx - 1, ib - 6, 2, 3, 0.78, 0.63, 0.31, 1, 5)
+    end
+    if oL >= 0 then Door(AL.il, AL.mid - AL.il, math.min(1.08, math.max(0, oL)), 1)
+    else
+      for _, hx in ipairs({ AL.il, AL.ir }) do
+        Rect(hx - 1, AL.it + 4, 2, 3, 0.78, 0.63, 0.31, 1, 5)
+        Rect(hx - 1, AL.ib - 6, 2, 3, 0.78, 0.63, 0.31, 1, 5)
+      end
+    end
+    if oR >= 0 then Door(AL.ir, AL.ir - AL.mid, math.min(1.08, math.max(0, oR)), -1) end
+    if hold and seamI > 0 then
+      local c = BCOL[math.floor(t * 9) % 6 + 1]
+      for _, x in ipairs({ AL.mid - 0.7, AL.il - 0.5, AL.ir - 1 }) do
+        Rect(x, AL.it, 1.4, IH, c[1], c[2], c[3], 0.95 * math.min(1, seamI), 5)
+        Tex(GLOW, CX(x + 0.7), CY(AL.iy), 10 * K, IH * 1.3 * K, 0, c[1], c[2], c[3], 0.5 * seamI, true, 5)
+      end
+    end
+    if hold and ft >= 1.85 then
+      local c0, c1 = AL.mid - 22, AL.iy - 4
+      for _, d in ipairs(CRACK) do Ln(CX(c0), CY(c1), CX(c0 + d[1]), CY(c1 + d[2]), K, 1, 1, 1, 0.85, 6) end
+    end
+    cab.sx, cab.sy, cab.dx, cab.dy = 1, 1, 0, 0
+    if burst then
+      -- the blast: debris (glass and wood fall to the floor and settle), embers
+      if not s.boom then
+        s.boom = true
+        for _ = 1, 22 do
+          local my = lerp(AL.it, AL.ib, math.random())
+          local sz = R(2, 4.5) * 2 * K * 64 / 56
+          Debris(SHARD, lerp(AL.il, AL.ir, math.random()) * K, AL_CT - my * K, R(-160, 160) * K, R(80, 250) * K, 430 * K, sz,
+            R(2.2, 2.7), 0.9, 0.94, 1, 0.85, R(0, 6), R(-13, 13), (AL.cb + 3 + R(0, 4) - my) * K)
+        end
+        for q = 1, 14 do
+          local my = lerp(0, AL.cb, math.random())
+          local c = q % 2 == 0 and 0.49 or 0.35
+          Debris(SPLINTER, lerp(AL.cl, AL.cr, math.random()) * K, AL_CT - my * K, R(-130, 130) * K, R(60, 210) * K, 420 * K,
+            R(2, 4) * 3.6 * K * 64 / 60, R(2.2, 2.7), c, c * 0.6, c * 0.3, 1, R(0, 6), R(-10, 10), (AL.cb + 3 + R(0, 4) - my) * K)
+        end
+        for q = 1, 8 do
+          local d = R(1, 2) * 2 * K
+          Debris(DOT, (AL.mid + R(-45, 45)) * K, AL_CT - (AL.iy + R(-10, 10)) * K, R(-60, 60) * K, R(50, 160) * K, 70 * K, d,
+            R(1.4, 2.2), 1, q % 2 == 0 and 0.69 or 0.91, q % 2 == 0 and 0.25 or 0.63, 1, 0, 0)
+        end
+      end
+      local ccx, ccy = AL.mid * K, AL_CT - AL.iy * K
+      if u < 0.14 then local d = 2 * (30 * (1 - u / 0.14) + 6) * K; Tex(DOT, ccx, ccy, d, d, 0, 1, 0.99, 0.94, 1 - u / 0.14, false, 7) end
+      -- a quick ring at each potion, rolling out from the middle to both ends; each potion bursts with its ring
+      for i = 0, N - 1 do
+        if level(i, v) > 0 then
+          local ui = u - tbOf(i)
+          local x, y0 = AL.il + sw * (i + 0.5), AL.ib - bh * 0.45
+          if ui >= 0 and not s.popped[i] then
+            s.popped[i] = true
+            ns:PlayGatherFx("SkAlchPop" .. (i % 6 + 1))
+            local c = BCOL[math.floor(rnd53(i * 5 + 2) * 6) + 1]
+            for _ = 1, 5 do
+              local an, sp, dk = -math.pi / 2 + R(-1.3, 1.3), R(70, 300), 1 - R(0, 0.3)
+              Spray((x + R(-1.5, 1.5)) * K, AL_CT - (y0 + R(-3, 3)) * K, math.cos(an) * sp * K, -math.sin(an) * sp * K, 520 * K,
+                R(0.55, 1.45) * 2 * K, R(0.45, 0.95), c[1] * dk, c[2] * dk, c[3] * dk)
+            end
+            for _ = 1, 4 do
+              Debris(SHARD, x * K, AL_CT - y0 * K, R(-90, 90) * K, R(40, 170) * K, 500 * K, R(1.2, 2.4) * 2 * K * 64 / 56, 0.6,
+                0.9, 0.94, 1, 0.85, R(0, 6), R(-13, 13))
+            end
+          end
+          if ui >= 0 and ui < 0.3 then local e = eOut(ui / 0.3); ARing(x, y0, 30 * e + 3, 3.2 * (1 - e) + 0.6, 0.9 * (1 - e)) end
+        end
+      end
+      for q = 1, 2 do -- then two big rings
+        local ui = u - (q == 1 and 0.3 or 0.4)
+        if ui >= 0 and ui < 0.5 then
+          local e = eOut(ui / 0.5)
+          ARing(AL.mid, AL.iy, (q == 1 and 200 or 260) * e + 10, (q == 1 and 7 or 5) * (1 - e) + 0.8, 1 - e)
+        end
+      end
+      -- the doors blown off and gone
+      if u <= 1.3 then
+        local W0, hl = (AL.ir - AL.il) / 2, (AL.ib - AL.it) / 2 * K
+        for q = 1, 2 do
+          local hx, dir = q == 1 and AL.il or AL.ir, q == 1 and 1 or -1
+          local x, y, rot = hx + dir * W0 / 2 - dir * 340 * u, AL.iy - 200 * u + 300 * u * u, -dir * 16 * u
+          local gx, gy, ux, uy = x * K, AL_CT - y * K, math.sin(rot), math.cos(rot)
+          Ln(gx - ux * hl, gy - uy * hl, gx + ux * hl, gy + uy * hl, W0 * K, 0.43, 0.26, 0.125, 1, 6)
+          local h2 = hl - 3 * K
+          Ln(gx - ux * h2, gy - uy * h2, gx + ux * h2, gy + uy * h2, (W0 - 6) * K, 0.78, 0.88, 1, 0.2, 7)
+        end
+      end
+      -- the finished potion rises out of the smoke, right of the title, and drops into the recipe
+      local pu = u - 0.4
+      if pu >= 0 and pu < 0.75 then
+        local x0, top0 = AL.mid + 72, -44
+        local ix, iy = UX / K, AL.iy
+        local x, y
+        if pu < 0.3 then x, y = x0, lerp(AL.iy - 20, top0, eOut(pu / 0.3))
+        else
+          local e = eIn((pu - 0.3) / 0.45)
+          local qx, qy = (x0 + ix) / 2, top0 - 20
+          x = (1 - e) ^ 2 * x0 + 2 * (1 - e) * e * qx + e * e * ix
+          y = (1 - e) ^ 2 * top0 + 2 * (1 - e) * e * qy + e * e * iy
+        end
+        local gx, gy = x * K, AL_CT - y * K
+        Tex(GLOW, gx, gy, 48 * K, 48 * K, 0, 1, 0.91, 0.63, 0.5, true, 6)
+        local d = 11 * K * 64 / 28
+        Tex(MEDIA .. "SkFlask.tga", gx, gy, d, d, -pu * 12, 1, 1, 1, 1, false, 7)
+        if Chance(s, t, 0.8) then Puff(gx, gy - 8 * K, 1, 6) end
+      end
+      if u >= 1.15 and not s.closeFx then -- (the page's closeIt: a gold ring and stars from the recipe)
+        s.closeFx = true
+        local F = Fx()
+        if F then local sx, sy = Scr(UX, KIND.Alchemy.iconY); F.Ring(sx, sy, 70, 0.6, 0, 1, 0.83, 0.42) end
+        for q = 1, 12 do
+          Debris(MEDIA .. "SkStar.tga", UX, KIND.Alchemy.iconY, R(-45, 45) * K, R(40, 100) * K, 120 * K, 5 * K, 0.8,
+            1, q % 2 == 0 and 0.83 or 0.91, q % 2 == 0 and 0.42 or 0.63, 1, R(0, 6), 0)
+        end
+      end
+      Payoff(s, u - 1.15, 0.01)
+    end
+    s.lastT = t
+  end,
+}
+
+---------------------------------------------------------------------------
 local function Create(parent)
   host = CreateFrame("Frame", nil, parent)
   host:SetSize(W, H)
@@ -1316,14 +1720,25 @@ function ns.SkillScene.Update(t, a)
   if unlockTex then -- (the next unlock waits dimmed until it's reached)
     unlockTex:SetSize(st.iconSize, st.iconSize)
     unlockTex:SetAlpha(a * (st.iconLit and 1 or 0.5))
+    if st.kind.iconY then -- (a scene taller than the bar puts the next unlock beside its middle)
+      unlockTex:ClearAllPoints()
+      unlockTex:SetPoint("CENTER", host, "LEFT", UX, st.kind.iconY)
+      st.movedIcon = true
+    end
   end
 end
 function ns.SkillScene.Stop()
+  if st and st.movedIcon and unlockTex then
+    unlockTex:ClearAllPoints()
+    unlockTex:SetPoint("LEFT", st.track, "RIGHT", 6, 0) -- (Skill.lua's place for it)
+  end
   st = nil
   if host then host:Hide() end
   if unlockTex then unlockTex:SetSize(20, 20) end
 end
 function ns.SkillScene.Active() return st ~= nil end
+-- How far below the bar a scene reaches (Skill.lua moves the note and the banner's bottom down by it)
+function ns.SkillScene.Drop(name) return KIND[name] and KIND[name].drop or 0 end
 -- When the scene's payoff lights the next unlock (Skill.lua reveals what's new then)
 function ns.SkillScene.PayAt(name)
   local p = KIND[name] and KIND[name].payAt

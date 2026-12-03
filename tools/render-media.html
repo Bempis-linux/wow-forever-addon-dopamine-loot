@@ -323,6 +323,30 @@ const mallet97 = (f, t, v) => { tone(f, t, v, .45, 'sine', null, .003); tone(f *
 for (let j = 0; j < 10; j++) SOUNDS['SkLeatherTok' + (j + 1)] = [.5, () => mallet97(262 * semi(PENT42[j % 10]), 0, .022)];
 SOUNDS.SkLeatherBig = [.6, () => { mallet97(131, 0, .03); drum46(90, 0, .016); }];
 SOUNDS.SkLeatherPay = [.7, () => { mallet97(196, 0, .024); mallet97(294, .1, .02); }];
+// Alchemy (alchemy.html, the locked cabinet 'react' + 'boom3-roll'): the skill-up D4 (a bubble bloop, a soft set-down, a
+// quick arpeggio of drips: the home chord, then its relative minor, SkAlchUp1-2); the finale A on one timeline from the
+// bar closing (the glass rattle speeding up + three whums, the slam at 1.62, a crack, the blast at 1.95 with its crack,
+// sub thump and glass cascade, two deep whumps, debris tinkles, the potion's rise, the crest landing, the unlock at 3.1);
+// each potion's own pop as its ring rolls out (SkAlchPop1-6)
+const lerp = (a, b, u) => a + (b - a) * u;
+const alDBase = () => { tone(230, 0, .035, .13, 'sine', 460); noise(.06, .04, .03, 520, 1, 'lowpass', true); };
+[[0, 4, 7], [-3, 0, 4]].forEach((ch, k) => { SOUNDS['SkAlchUp' + (k + 1)] = [.5, () => { alDBase(); ch.forEach((n, q) => { const f = 523 * semi(n); tone(f, .15 + q * .06, .018, .1, 'sine', f * .75); }); }]; });
+const alWhum = (t, f, vol) => { noise(t, .6, vol, 260 + f, .7, 'lowpass'); tone(f, t, vol * .5, .6, 'sine', null, .25); };
+const alWhump = (t, i, vol) => { tone(72 - i * 5, t, vol, .4, 'sine', 38); noise(t, .06, vol * .7, 420, .8, 'lowpass', true); };
+SOUNDS.SkAlchFinale = [3.9, () => { const BT = 1.95;
+  alWhum(.1, 98, .026); alWhum(.6, 117, .03); alWhum(1.1, 131, .034);
+  for (let i = 0; i < 44; i++) { const d = 1.5 * (1 - Math.pow(1 - i / 44, 2)); tone(1050 + hrnd(i + 200) * 520, d, .0025 + .0045 * (i / 44), .07, 'triangle'); if (i % 3 === 0) noise(d, .025, .006 + .01 * (i / 44), 700, 2, 'bandpass', true); }
+  noise(1.62, .08, .05, 380, .8, 'lowpass', true); tone(120, 1.62, .03, .15, 'sine', 90);
+  tone(1700, 1.85, .006, .12, 'triangle'); noise(1.85, .02, .015, 3000, 2, 'bandpass', true);
+  noise(BT, .06, .075, 1000, 1, 'bandpass', true); tone(85, BT, .06, .45, 'sine', 44); noise(BT, .45, .04, 800, .6, 'lowpass'); [.1, .18, .27, .38].forEach((d, j) => noise(BT + d, .05, .02 - j * .004, 600, 1, 'lowpass', true));
+  [0, .03, .06, .1, .15, .2].forEach((d, j) => tone(lerp(800, 1300, hrnd(j + 95)), BT + d + .05, .008, .3, 'triangle'));
+  noise(BT, .02, .05, 2600, 1.5, 'bandpass', true); tone(55, BT, .05, .6, 'sine', 32); [0, .02, .05, .09, .14, .2, .27, .35].forEach((d, j) => tone(lerp(900, 1500, hrnd(j + 130)), BT + d + .03, .007 - j * .0006, .2, 'triangle'));
+  alWhump(BT + .3, 0, .055); alWhump(BT + .4, 1, .04);
+  [.62, .7, .78, .9, 1.02].forEach((d, j) => tone(1100 + hrnd(j + 170) * 700, BT + d, .0045, .14, 'triangle'));
+  noise(BT + .4, .3, .02, 900, .7, 'lowpass');
+  tone(1500, BT + 1.1, .008, .3, 'triangle'); noise(BT + 1.1, .03, .02, 1800, 2, 'bandpass', true);
+  const C = BT + 1.15; tone(784, C, .02, .3, 'triangle'); tone(659, C + .06, .035, .6); tone(988, C + .16, .03, .8); noise(C, .04, .04, 1300, 1, 'bandpass', true); tone(180, C, .035, .25, 'sine', 130); }];
+for (let s = 0; s < 6; s++) SOUNDS['SkAlchPop' + (s + 1)] = [.35, () => { noise(0, .04, .02, 600, 1, 'lowpass', true); noise(0, .03, .03, 1500, 1.2, 'bandpass', true); tone(lerp(900, 1300, hrnd(s + 150)), .01, .006, .2, 'triangle'); }];
 function smGlug(p) { tone(220 * p, 0, .045, .08, 'sine', 140 * p); tone(262 * p, .07, .04, .08, 'sine', 165 * p); noise(.02, .14, .01, 4000, .8, 'highpass'); }
 const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
@@ -432,9 +456,30 @@ const ingotPart = cool => () => { const mixc = (a, b) => { const p = s => [1, 3,
 // Leatherworking's rolled hide (roll96): the disc (its light stays up-left) and the spiral (turns as it rolls)
 PART.SkRollBase = [64, 1, () => { const r = 30, g = ctx.createRadialGradient(32 - r * .35, 32 - r * .4, 1.9, 32, 32, r); g.addColorStop(0, '#d8a874'); g.addColorStop(.6, '#9a6a3e'); g.addColorStop(1, '#4a2c14'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(32, 32, r, 0, 7); ctx.fill(); }];
 PART.SkRollSpiral = [64, 1, () => { const r = 30; ctx.strokeStyle = 'rgba(60,32,12,.75)'; ctx.lineWidth = 3.4; ctx.beginPath(); for (let a = 0; a < 5 * Math.PI; a += .1) { const rr = r * (.15 + .8 * a / (5 * Math.PI)); ctx.lineTo(32 + Math.cos(a) * rr, 32 + Math.sin(a) * rr); } ctx.stroke(); }];
+// Alchemy's cabinet: the four bottles (glass, outline, highlight; 64 x 128, w 62, h 124, base at 126) and their liquid
+// (white, light at the full level to darker at the base; cropped from the top in game for the level); a fade (white,
+// opaque at the top), thin rings by stroke (W1-W4: 2, 5, 10, 20 % of the radius), the finished flask, a shard, a splinter
+const alShape = (kind, x, by, w, h) => { ctx.beginPath();
+  if (kind === 0) { const r = w * .5; ctx.arc(x, by - r, r, -Math.PI / 2 + .5, Math.PI * 1.5 - .5); ctx.lineTo(x - w * .16, by - h); ctx.lineTo(x + w * .16, by - h); ctx.closePath(); }
+  else if (kind === 1) { ctx.roundRect(x - w * .38, by - h * .72, w * .76, h * .72, 4); ctx.rect(x - w * .14, by - h, w * .28, h * .3); }
+  else if (kind === 2) { ctx.roundRect(x - w * .48, by - h * .6, w * .96, h * .6, 6); ctx.rect(x - w * .3, by - h * .72, w * .6, h * .14); }
+  else { ctx.roundRect(x - w * .22, by - h * .9, w * .44, h * .9, [2, 2, 8, 8]); } };
+for (let k = 0; k < 4; k++) {
+  PART['SkBottle' + k] = [[64, 128], 1, () => { alShape(k, 32, 126, 60, 124); ctx.fillStyle = 'rgba(210,230,255,.14)'; ctx.fill(); ctx.strokeStyle = 'rgba(230,240,255,.8)'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(32 - 60 * .28, 126 - 124 * .55, 3, 124 * .3); }];
+  PART['SkLiquid' + k] = [[64, 128], 1, () => { alShape(k, 32, 126, 60, 124); ctx.clip(); const g = ctx.createLinearGradient(0, 126 - 124 * .7, 0, 126); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#5a5a5a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 128); }];
+}
+PART.SkFadeV = [64, 1, () => { const g = ctx.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64); }];
+[.02, .05, .1, .2].forEach((f, i) => { PART['SkRingW' + (i + 1)] = [128, 1, () => { const r = 60 / (1 + f / 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = r * f; ctx.beginPath(); ctx.arc(64, 64, r, 0, 7); ctx.stroke(); }]; });
+PART.SkFlask = [64, 1, () => { const s = 28; ctx.translate(32, 34); ctx.fillStyle = 'rgba(220,235,255,.22)'; ctx.strokeStyle = 'rgba(230,240,255,.85)'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(0, s * .25, s * .62, -Math.PI / 2 + .45, Math.PI * 1.5 - .45); ctx.lineTo(-s * .2, -s * .85); ctx.lineTo(s * .2, -s * .85); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.arc(0, s * .25, s * .58, 0, 7); ctx.clip(); ctx.fillStyle = '#e04848'; ctx.fillRect(-s, s * .05, s * 2, s); ctx.fillStyle = '#ffe9a0'; ctx.fillRect(-s, s * .05, s * 2, s * .1); ctx.restore();
+  ctx.fillStyle = '#c8a050'; ctx.fillRect(-s * .26, -s * 1, s * .52, s * .2); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-s * .25, 0, s * .08, s * .22, .3, 0, 7); ctx.fill(); }];
+PART.SkShard = [64, 1, () => { ctx.translate(32, 32); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-28, -11); ctx.lineTo(28, 0); ctx.lineTo(-8, 17); ctx.closePath(); ctx.fill(); }];
+PART.SkSplinter = [64, 1, () => { ctx.fillStyle = '#fff'; ctx.fillRect(2, 26, 60, 12); }];
+PART.SkCrest = [64, 1, () => { ctx.translate(32, 40); ctx.scale(3.5, 3.5); ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.ellipse(0, 0, 8, 5, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#7e4c26'; ctx.beginPath(); ctx.arc(0, -1.5, 2, 0, 7); ctx.fill(); ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(-.6, -2, .7, 0, 7); ctx.fill(); }];
 PART.SkIngotHot = [64, 1, ingotPart(0)];
 PART.SkIngotCool = [64, 1, ingotPart(1)];
-async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); c.width = c.height = size; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
+async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); [c.width, c.height] = Array.isArray(size) ? size : [size, size]; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
 
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
   for (const [k, p] of Object.entries(PART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderPart(p)); n++; }
