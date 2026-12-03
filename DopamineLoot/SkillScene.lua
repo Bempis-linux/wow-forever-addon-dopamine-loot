@@ -101,13 +101,21 @@ local function Flash(x, t, s) -- (the white-hot flash of a blast)
 end
 local function Blast(x, big) -- (MIN48's blast: a ring, chunks in every direction, dust)
   local F = Fx()
-  if F then local sx, sy = Scr(x, 0); F.Ring(sx, sy, big and 60 or 36, 0.3, 0, 1, 0.85, 0.63) end
-  for q = 1, big and 12 or 7 do -- (chunks50: up 40)
-    local an, sp = R(0, math.pi * 2), (big and 120 or 90) * R(0.5, 1.2)
-    local c = q % 3 ~= 0 and 0.54 or 0.78
-    Bit(x, 0, math.cos(an) * sp, -(math.sin(an) * sp - 40), 380, R(1.8, 3.4), 0.9, c, c * 0.91, c * 0.83, 10)
+  -- (bolder than the mockup after the first test, 2026-12-02: the blast was hard to tell from the hot glow)
+  if F then
+    local sx, sy = Scr(x, 0)
+    F.Ring(sx, sy, big and 72 or 50, 0.32, 0, 1, 0.85, 0.63)
+    for i = 1, 3 do -- a quick fireball: white-yellow puffs swelling out and gone in a third of a second
+      F.Dot({ file = GLOW, x = sx + R(-3, 3), y = sy + R(-2, 4), vx = R(-14, 14), vy = R(8, 26), size = (big and 30 or 22) - i * 3, grow = 2.2, life = 0.34, a = 0.95, add = true,
+        r = 1, gg = i == 1 and 0.95 or 0.72, b = i == 1 and 0.75 or 0.32 })
+    end
   end
-  Puff(x, 0, 3, 9)
+  for q = 1, big and 14 or 11 do -- (chunks50: up 40)
+    local an, sp = R(0, math.pi * 2), (big and 130 or 105) * R(0.5, 1.2)
+    local c = q % 3 ~= 0 and 0.54 or 0.78
+    Bit(x, 0, math.cos(an) * sp, -(math.sin(an) * sp - 45), 380, R(2.4, 4.2), 0.95, c, c * 0.91, c * 0.83, 10)
+  end
+  Puff(x, 0, 4, 11)
 end
 local function Nugget(x, y, rot, j)
   local c = ORECOL[j % 4 + 1]
@@ -178,7 +186,7 @@ KIND.Mining = {
         Bit(tipX, 0, R(-70, 70), R(50, 130), 420, 1.5, 0.6, c[1], c[2], c[3], 9)
       end
     end
-    if not done then Flash(tipX, ha, 9) end
+    if not done then Flash(tipX, ha, 13) end
     -- the finale: the chain of blasts down the bar, each throwing ore into the icon
     if done then
       if not s.finaled then s.finaled = true; ns:PlayGatherFx("SkMineFinale") end
