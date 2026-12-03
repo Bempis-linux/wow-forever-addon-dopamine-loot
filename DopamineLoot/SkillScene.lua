@@ -1084,6 +1084,200 @@ KIND.Blacksmithing = {
 }
 
 ---------------------------------------------------------------------------
+-- Leatherworking (r97 C: r96 B on LWB92): the hide is stretched along the bar, pegged at its top and bottom edge, a
+-- pair per point (VAR21.Skinning.B). Each skill-up the loose hide at the front pulls taut, a bright swing streak and an
+-- impact ring set the top peg, then the bottom one, the bar jolting with each, and the trimmed scraps drop away (LW94.C
+-- + ADD93.D). Reaching the next recipe (One sweep, FIN96.B): the hide rolls up from the start while a strike knocks out
+-- each peg pair just ahead of the roll (a knock climbing the scale, the pegs flying off); the roll hops into the icon
+-- as one big streak lands on it, and the icon lights. Sound: Wooden mallet + creak (SET97.C)
+---------------------------------------------------------------------------
+local HIDE = { 0.6, 0.42, 0.24 }
+local SC91 = { { 0.78, 0.6, 0.42 }, { 0.66, 0.45, 0.27 }, { 0.88, 0.71, 0.5 } }
+local SCRAPS = { { -1, 0.9 }, { 1, 1 }, { 1, 0.7 }, { -1, 0.6 }, { 1, 0.5 } }
+local LWH = 6 * K -- (half the bar's height: the mockup's 12 px track)
+local RING = MEDIA .. "SkRing.tga"
+local function Streak(x, y, sy, u, k, al) -- (streak95: a swing arcing down onto a peg; sy -1 the top one; y up)
+  if u <= 0 or u >= 1.6 then return end
+  local a = al * clamp(1.6 - u) / 1.6
+  local cx, cy, r = x + 16 * k * K, sy * 12 * k * K, 17 * k * K -- (cy as on the canvas: down)
+  local a1 = math.pi + sy * 0.95
+  local a0 = math.pi + sy * 0.95 * (1 - clamp(u))
+  local px, py
+  for q = 0, 6 do
+    local an = lerp(a0, a1, q / 6)
+    local xx, yy = cx + math.cos(an) * r, y - (cy + math.sin(an) * r)
+    if px then Ln(px, py, xx, yy, 2 * k * K, 1, 0.94, 0.82, a, 6) end
+    px, py = xx, yy
+  end
+end
+local function PegRing(x, y, u) -- (hit94 and the white ring: two rings out from a struck peg)
+  if u < 0 then return end
+  if u < 0.25 then
+    local e = 1 - u / 0.25
+    local d = (1.5 + (1 - e) * 7) * K * 64 / 28
+    Tex(RING, x, y, d, d, 0, 1, 0.93, 0.78, 0.9 * e, true, 7)
+  end
+  if u < 0.35 then
+    local e = 1 - u / 0.35
+    local d = (1 + (1 - e) * 12) * K * 64 / 28
+    Tex(RING, x, y, d, d, 0, 1, 1, 1, e, true, 7)
+  end
+end
+local LW_R0 = 0.8 -- (the roll starts, after the bar closes)
+local function lwStrikeAt(x) return LW_R0 + clamp((x - 5 * K) / (W + 6 * K)) * 0.7 end
+KIND.Leatherworking = {
+  payAt = CLOSE_AT + 2,
+  Start = function(s)
+    s.run = Run("leather")
+    s.P = s.n <= 30 and math.max(1, s.n) or 15 -- (a peg pair per point; on a long span, one per notch)
+    s.toked, s.pegs = {}, {}
+  end,
+  Draw = function(s, t)
+    local f = lerp(s.f0, s.f1, eOut(clamp((t - HIT_AT) / 0.45)))
+    local g = f * W
+    local ha = t - HIT_AT
+    local ts = t - CLOSE_AT
+    local sweep = s.reached and ts >= LW_R0
+    local gx = s.f1 * W
+    local taut = clamp((ha - 0.1) / 0.25)
+    -- the pegs so far (o: how far each one has set, -1 not yet); the new pair at the front, top at .42, bottom at .6
+    local pegs, n = s.pegs, 0
+    local function add(x, ot, ob)
+      n = n + 1
+      local p = pegs[n] or {}
+      pegs[n] = p
+      p.x, p.ot, p.ob = x, ot, ob
+    end
+    for j = 1, s.P do
+      local x = j / s.P * W
+      if sweep or x < gx - 0.5 then add(x, 1, 1) end
+    end
+    if not sweep then
+      local function o(t0) return ha < t0 and -1 or clamp((ha - t0) / 0.12) end
+      add(gx, o(0.42), o(0.6))
+    end
+    for i = n + 1, #pegs do pegs[i] = nil end
+    -- the finale's roll: the hide left of it is rolled up, the pegs just ahead of it knocked out
+    local rx, cut = nil, -2 * K
+    if sweep then
+      rx = lerp(-3 * K, W + 3 * K, clamp((ts - LW_R0) / 0.7))
+      cut = rx
+      for i = 1, n do
+        local x = pegs[i].x
+        if ts >= lwStrikeAt(x) and x + 3 * K > cut then cut = x + 3 * K end
+      end
+    end
+    -- the track and the hide: columns of exact widths, the edges dipping between pegs, the loose front pinched in
+    Tex(WHITE, W / 2, 0, W + 4 * K, 2 * LWH, 0, 0.03, 0.03, 0.05, 0.82, false, -8)
+    if rx and cut > rx + 0.5 then -- (the strip between the roll and the knocked-out pegs lies flat)
+      local xb = math.min(cut, W + 2 * K)
+      Tex(WHITE, (rx + xb) / 2, 2.25 * K, xb - rx, 4.5 * K, 0, 0.69, 0.47, 0.29, 1, false, -7)
+      Tex(WHITE, (rx + xb) / 2, -2.25 * K, xb - rx, 4.5 * K, 0, 0.48, 0.31, 0.16, 1, false, -7)
+    end
+    local xa = math.max(cut, -2 * K)
+    if g > xa then
+      local k, px = 1, -2 * K
+      local x = xa
+      while x < g - 0.01 do
+        local w = math.min(2 * K, g - x)
+        local xc = x + w / 2
+        while k <= n and pegs[k].x <= xc and pegs[k].x <= g + K do px = pegs[k].x; k = k + 1 end
+        local b, yb, c
+        if k <= n and pegs[k].x <= g + K then b, yb, c = pegs[k].x, 5 * K, 3.5 * K
+        else b, yb, c = g, (3.5 - 2 * (1 - taut)) * K, (3 - 1.5 * (1 - taut)) * K end
+        local u = b > px and clamp((xc - px) / (b - px)) or 1
+        local e = (1 - u) ^ 2 * 5 * K + 2 * u * (1 - u) * c + u * u * yb
+        Tex(WHITE, xc, 0, w, 2 * e, 0, HIDE[1], HIDE[2], HIDE[3], 1, false, -7)
+        x = x + w
+      end
+      local la = math.max(xa, 0)
+      if g > la then Tex(WHITE, (la + g) / 2, K, g - la, 1, 0, 0.91, 0.78, 0.59, 0.35, false, -6) end
+    end
+    for i = 1, n do
+      local p = pegs[i]
+      if p.x <= g + K and p.x >= cut then
+        for sy = -1, 1, 2 do
+          local o = sy < 0 and p.ot or p.ob
+          if o >= 0 then
+            local sc = 1 + (1 - o) * 0.8
+            local y = -sy * 5 * K
+            Tex(DOT, p.x, y, 3.8 * sc * K, 3.8 * sc * K, 0, 0.35, 0.23, 0.12, 1, false, -5)
+            Tex(DOT, p.x - 0.4 * K, y + 0.4 * K, 1.6 * sc * K, 1.6 * sc * K, 0, 0.91, 0.78, 0.6, 1, false, -4)
+          end
+        end
+      end
+    end
+    local N = math.min(math.max(1, s.n), 15)
+    for j = 1, N - 1 do if j / N * W > cut then Tex(WHITE, j / N * W, 0, 1, 2 * LWH - 2, 0, 0, 0, 0, 0.35, false, -3) end end
+    Tex(WHITE, W / 2, LWH, W + 4 * K, 1, 0, 1, 0.83, 0.42, 0.55, false, -2)
+    Tex(WHITE, W / 2, -LWH, W + 4 * K, 1, 0, 1, 0.83, 0.42, 0.55, false, -2)
+    Tex(WHITE, -2 * K, 0, 1, 2 * LWH, 0, 1, 0.83, 0.42, 0.55, false, -2)
+    Tex(WHITE, W + 2 * K, 0, 1, 2 * LWH, 0, 1, 0.83, 0.42, 0.55, false, -2)
+    -- the skill-up: a streak and rings on each new peg, the bar jolting; the scraps drop away
+    if ha >= 0 and not s.hit then s.hit = true; Hit(s, "SkLeatherUp", (s.run - 1) % 5 + 1) end
+    local jolt = 0
+    for q = 1, 2 do
+      local tc, sy = q == 1 and 0.42 or 0.6, q == 1 and -1 or 1
+      Streak(gx, 0, sy, (ha - tc + 0.06) / 0.06, 1, 0.7)
+      PegRing(gx, -sy * 6.5 * K, ha - tc)
+      if ha >= tc and ha < tc + 0.1 then jolt = jolt + 1 - (ha - tc) / 0.1 end
+    end
+    s.dy = -1.2 * K * jolt
+    if ha >= 0.72 and not s.scraps then
+      s.scraps = true
+      for q, o in ipairs(SCRAPS) do
+        local c = SC91[(q - 1) % 3 + 1]
+        Bit(gx + (1 + q) * K, -o[1] * 5 * K, R(8, 33) * K, o[1] < 0 and 30 * K or -R(10, 30) * K, 260 * K, 3.2 * o[2] * K, 0.85, c[1], c[2], c[3], R(-7, 7))
+      end
+    end
+    if not sweep then return end
+    -- the sweep: each peg pair struck out just ahead of the roll
+    for i = 1, n do
+      local x = pegs[i].x
+      local t0 = lwStrikeAt(x)
+      local u = (ts - t0 + 0.06) / 0.06
+      Streak(x, 6.5 * K, -1, u, 1, 0.75)
+      Streak(x, -6.5 * K, 1, u, 1, 0.75)
+      PegRing(x, 6.5 * K, ts - t0)
+      PegRing(x, -6.5 * K, ts - t0)
+      if ts >= t0 and not s.toked[i] then
+        s.toked[i] = true
+        ns:PlayGatherFx("SkLeatherTok" .. ((i - 1) % 10 + 1))
+        for sy = -1, 1, 2 do
+          Bit(x, -sy * 5 * K, R(10, 40) * K, -(sy * R(40, 70) - 20) * K, 300 * K, 2.8 * K, 0.7, 0.35, 0.23, 0.12, 10)
+        end
+      end
+    end
+    -- the big strike on the icon, the roll hopping into it
+    local tb = LW_R0 + 1.1
+    Streak(UX, 0, -1, (ts - tb + 0.08) / 0.08, 1.6, 0.75)
+    if ts >= tb then
+      if not s.big then s.big = true; ns:PlayGatherFx("SkLeatherBig") end
+      local u = ts - tb
+      if u < 0.45 then
+        local e = 1 - u / 0.45
+        local d = (3 + (1 - e) * 18) * K * 64 / 28
+        Tex(RING, UX, 0, d, d, 0, 1, 1, 1, e, true, 7)
+      end
+    end
+    local hop = clamp((ts - LW_R0 - 0.75) / 0.4)
+    if hop < 1 then
+      local rolled = rx / K
+      local r = math.min(8, 2.5 + rolled * 0.028) * K
+      local cx = lerp(rx, UX, eOut(hop))
+      local cy = -(lerp(5 * K - r, 0, hop) - math.sin(math.pi * hop) * 14 * K)
+      local sc = 1 - hop * 0.6
+      Tex(DOT, cx + K * sc, cy - (r + 0.5 * K) * sc, 1.8 * r * sc, 2.8 * K * sc, 0, 0, 0, 0, 0.3, false, 4)
+      local d = 2 * r * sc * 64 / 60
+      Tex(MEDIA .. "SkRollBase.tga", cx, cy, d, d, 0, 1, 1, 1, 1, false, 5)
+      Tex(MEDIA .. "SkRollSpiral.tga", cx, cy, d, d, -(rolled / 5 + hop * 8), 1, 1, 1, 1, false, 6)
+    end
+    if ts >= 2 and not s.payS then s.payS = true; ns:PlayGatherFx("SkLeatherPay") end
+    Payoff(s, ts - 2, 2 * LWH)
+  end,
+}
+
+---------------------------------------------------------------------------
 local function Create(parent)
   host = CreateFrame("Frame", nil, parent)
   host:SetSize(W, H)
