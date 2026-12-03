@@ -1306,3 +1306,18 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
 - Next: Leatherworking (`r97('C')`, old-rounds.js), Alchemy (`alchemy.html` cabinet), Tailoring (`tailoring.html`
   knitting), Engineering (`r126('A')`), Cooking (`r167('B', K183)`), Enchanting (`enchant.html`), First Aid
   (`firstaid.html`).
+- **Tested in game OK (the user, 2026-12-02: "im good with these for now"):** Herbalism, Fishing, Skinning,
+  Blacksmithing, after three rounds of fixes. **Lessons for the remaining scenes (drawing small things in game):**
+  - The game's Line widgets have hard pixel edges: at 2-3 px a wavy stem or crest looks speckled/jagged, and
+    chained segments show dark spots at the joints (each end is softened). For any thin curve that matters, draw a
+    **strand of small overlapping soft dots** (`Strand`: Circle.tga every .45 of its size); keep lines for straight
+    or faint things (trails, spokes, a faint crest). `Ln` now lengthens each end by half a pixel.
+  - Columns of textures (water, magma) must **meet exactly with opaque colors**: overlaps show as vertical lines while
+    the banner fades in (each texture takes the host's alpha on its own).
+  - Place a texture's shape by where it sits **inside the canvas** (the dome's base was .6 r below the middle, not
+    1.2 r): bubbles floated above the magma.
+  - Two converging edges thinner than the line between them vanish under it halfway: keep a cut's light edges open
+    the whole length and close them only just behind the tip.
+  - Cache texture state in the pool (file, layer, rotation, blend; reset texcoords) - hundreds of pieces a frame.
+  - A profession with no herb/ore list counts to a stop every 20 points within a rank (the user, 2026-12-02); each
+    stop plays the finale toward the profession's icon. The crafts will do the same.
