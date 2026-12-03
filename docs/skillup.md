@@ -1290,3 +1290,19 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   and lights, a ring, a white track flash). Sounds `SkMineHit1-3` (a 3rd hit within 8 s plays the Q copy) and
   `SkMineFinale`, rendered from the page (SET52.A), peaks ~-3 dB.
 - Test: Professions/gathering page, kind Mining (ore): Test skill-up, and the unlock test for the finale.
+- **Herbalism, Fishing, Skinning, Blacksmithing built (5cd3fa8, NOT tested in game).** Sources: Herbalism
+  `VAR29.Herbalism.B` + `SET45.D`; Fishing `r44('D')` (FIN44.D on F43 = VAR42.Fishing.B: Depth bands, Water drops);
+  Skinning `VAR36.Skinning.A` (fin36 'steps'); Blacksmithing `r82('A')` (r80 D on r77 C). Mockup x/y scaled by
+  K = 260/230. Sounds `SkHerb*`, `SkFish*`, `SkSkin*` (Lock, Locked, Chop1-15, Done), `SkSmith*`: rendered in
+  render-media.html, driven +7 dB into a limiter at -1.5 dB (Q copies -6 dB). Art: SkEllipse, SkSickle, SkBobber,
+  SkFish, SkCurl, SkRing, SkStar, SkAnvil, SkMagma (column-cropped gradient), SkDome, SkCrate, SkIngotHot/Cool.
+- Shared now: `Run` (the step-down), `Hit`, `Payoff`, `Slim`, a Line pool, `ns.SkillScene.PayAt(name)` (the reveal
+  waits for each kind's payoff; Mining keeps 1.5). A rank's cap (75/150/225) now plays the finale too, with the
+  profession's icon as the target (Fishing and Skinning have no herb/ore list; the crafts neither).
+- Deliberate differences: the page's payoff chime is left out (the reveal's own Unlock sound plays); leaf/fur
+  bits are tinted SkEllipse; the hide's chopped pieces are thick lines (they rotate); the magma bands are one
+  gradient per column (their wavy band edges dropped); the bead's emergence squeezes it above the surface instead
+  of clipping; the peon is drawn from lines and rects like the page.
+- Next: Leatherworking (`r97('C')`, old-rounds.js), Alchemy (`alchemy.html` cabinet), Tailoring (`tailoring.html`
+  knitting), Engineering (`r126('A')`), Cooking (`r167('B', K183)`), Enchanting (`enchant.html`), First Aid
+  (`firstaid.html`).
