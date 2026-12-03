@@ -2401,6 +2401,474 @@ do
 end
 
 ---------------------------------------------------------------------------
+-- Cooking (skillup-p2-old-rounds.js r167('B', K183): the angled board cleaver, chop v3 (chopV174), the slice ripple with
+-- the salt shaker, the apex shing, the board shockwave + chunk spray, finale v2 fin179, sound v3 SX183): a board seen from
+-- about 30 degrees with the ingredient along it (carrot, cucumber or sausage links; another one after each finale); at
+-- most 15 slices to the next recipe, a long gap scores the notch deeper each point. Each point the cleaver glides to the
+-- cut, rises on an elbow arc, hangs with a glint, swings down and bites; the slice pops out, flips and lands. Reaching
+-- the recipe: slam, the slices jump, one slash halves them, they mince finer; the cleaver flips, hangs and sticks; the
+-- mince clouds up into a wooden bowl, the shaker sprinkles, the bowl hops into the recipe.
+---------------------------------------------------------------------------
+do
+  local FB, FP = 1.3, 1.65
+  local L0 = FP + 0.07
+  local UP = 0.85
+  local E, CY, BT = 224, -2, 2.5
+  local REST = CY - 6.5
+  local CKCOL = { { 0.97, 0.63, 0.25 }, { 0.72, 0.88, 0.56 }, { 0.78, 0.42, 0.29 } }   -- ingCol170
+  local MC = { { { 0.88, 0.44, 0.1 }, { 1, 0.69, 0.38 } }, { { 0.18, 0.42, 0.16 }, { 0.85, 0.93, 0.69 } }, { { 0.54, 0.19, 0.09 }, { 0.82, 0.48, 0.32 } } }
+  local ckIng, ckNext = math.random(0, 2), nil
+  local function EX(px) return px * K end
+  local function EY(py) return -py * K end
+  local function hash(x) local v = math.sin(x * 12.9898) * 43758.5453; return v - math.floor(v) end
+  local function Rot(x, y, px, py, a) -- (page coords, y down: turn (x, y) round (px, py) like the canvas)
+    local c, s = math.cos(a), math.sin(a)
+    return px + (x - px) * c - (y - py) * s, py + (x - px) * s + (y - py) * c
+  end
+  local function Span(file, xa, xb, ua, ub, yc, hh, va, vb, cxa, cxb, r, g, b, a, sub) -- (a horizontal strip: page x xa..xb
+    -- shows u ua..ub, clipped to cxa..cxb; yc, hh its middle and height in page px, v va..vb)
+    local la, lb = math.max(xa, cxa or xa), math.min(xb, cxb or xb)
+    if lb <= la + 0.01 or a <= 0.004 then return end
+    local ka, kb = (la - xa) / (xb - xa), (lb - xa) / (xb - xa)
+    nTex = nTex + 1
+    local tx = Pool(texs, nTex, top, file, EX((la + lb) / 2), EY(yc), (lb - la) * K, hh * K, 0, r or 1, g or 1, b or 1, a, false, sub)
+    tx:SetTexCoord(lerp(ua, ub, ka), lerp(ua, ub, kb), va or 0, vb or 1)
+    tx._tc = true
+  end
+  local function CR(x) return lerp(4.8, 2.4, clamp(1 - (E - x) / 230)) end -- (the carrot's radius along it)
+  local function Link(l, r, sq, cxa, cxb, va, sub) -- (link172 sliced: rounded ends kept, the middle stretched)
+    local R, hh = 3.9, 8 * sq
+    local yc = CY + 4.5 + (CY - (CY + 4.5)) * sq + (va and (va * 8 * sq) / 2 or 0)
+    local h2 = hh * (1 - (va or 0))
+    local file = MEDIA .. "SkLink.tga"
+    if r - l < 2 * R then Span(file, l, r, 0, 1, yc, h2, va or 0, 1, cxa, cxb, 1, 1, 1, 1, sub); return end
+    Span(file, l, l + R, 0, R / 16, yc, h2, va or 0, 1, cxa, cxb, 1, 1, 1, 1, sub)
+    Span(file, l + R, r - R, R / 16, 1 - R / 16, yc, h2, va or 0, 1, cxa, cxb, 1, 1, 1, 1, sub)
+    Span(file, r - R, r, 1 - R / 16, 1, yc, h2, va or 0, 1, cxa, cxb, 1, 1, 1, 1, sub)
+  end
+  -- the ingredient from a to its end (squashed to sq about its foot; with cxa..cxb only its near half there: the part
+  -- the page draws over the blade)
+  local function Food(ii, a, sw, notchX, depth, sq, cxa, cxb, dx, dy)
+    dx, dy = dx or 0, dy or 0
+    local near = cxa ~= nil
+    if ii < 2 then
+      if not near and E > a + 1 then Tex(DOT, EX((a + E) / 2 + 1 + dx), EY(CY + 5 + dy), ((E - a) + 6) * K, 4.4 * K, 0, 0.16, 0.08, 0.03, 0.35, false, -7) end
+      local yc = CY + 4.5 + (CY - (CY + 4.5)) * sq + dy
+      local va = near and (15.2 / 32) or 0
+      local vb = near and (25.2 / 32) or 1
+      local hh = 32 * sq * (vb - va)
+      local ycc = yc - 16 * sq + (va + vb) / 2 * 32 * sq
+      Span(MEDIA .. "SkFood" .. ii .. ".tga", -8 + dx, 248 + dx, 0, 1, ycc, hh, va, vb, math.max(cxa or a, a) + dx, (cxb or 248) + dx, 1, 1, 1, 1, near and 3 or -6)
+      if not near and E > a + 1 then
+        local rr = (ii == 0 and CR(a) or 4.3) - 0.4
+        if ii == 0 then Tex(DOT, EX(a + 0.6 + dx), EY(CY + dy), 3 * K, 2 * rr * K * sq, 0, 1, 0.82, 0.54, 1, false, -5)
+        else Tex(DOT, EX(a + 0.6 + dx), EY(CY + dy), 3 * K, 2 * rr * K * sq, 0, 0.85, 0.93, 0.69, 1, false, -5) end
+        if depth > 0 and notchX < E then
+          local rn = ii == 0 and CR(notchX) or 4.3
+          Ln(EX(notchX + dx), EY(CY - rn + dy), EX(notchX + dx), EY(CY - rn + 2 * rn * depth + dy), 1.1 * K, 0.16, 0.06, 0.02, 0.9, -5)
+        end
+      end
+      return
+    end
+    -- the sausage: links of the slot width, twisted between
+    if not near and E > a + 1 then Tex(DOT, EX((a + E) / 2 + 1 + dx), EY(CY + 5 + dy), ((E - a) + 4) * K, 4 * K, 0, 0.16, 0.08, 0.03, 0.35, false, -7) end
+    local l = 0
+    while l < E - 0.5 do
+      local la, ra = math.max(a, l), math.min(E, l + sw)
+      if ra > la + 1.5 then Link(la + 0.7 + dx, ra - 0.7 + dx, sq, cxa and cxa + dx, cxb and cxb + dx, near and 0.4 or nil, near and 3 or -6) end
+      l = l + sw
+    end
+    if not near then
+      l = sw
+      while l < E - 1 do
+        if l > a + 1 then
+          Tex(DOT, EX(l + dx), EY(CY + dy), 2 * K, 4 * K * sq, 0, 0.42, 0.14, 0.07, 1, false, -5)
+          if depth > 0 and math.abs(l - notchX) < 0.6 then Ln(EX(l + dx), EY(CY - 3.9 + dy), EX(l + dx), EY(CY - 3.9 + 7.8 * depth + dy), 1 * K, 0.12, 0.03, 0.02, 0.9, -5) end
+        end
+        l = l + sw
+      end
+    end
+  end
+  local function Piece(ii, x, y, sx, sy, rot, a, ps, lp, half, sub) -- (a slice: coin or sausage piece, whole or a half)
+    local file, d
+    if ii < 2 then file, d = MEDIA .. "SkCoin" .. (half or "") .. ii .. ".tga", 64 / 4.5 * ps
+    else file, d = MEDIA .. "SkSaus" .. (half or "") .. ".tga", 64 / 3.5 * lp / 14 end
+    if math.abs(sx - sy) > 0.01 then rot = 0 end
+    Tex(file, EX(x), EY(y), d * sx * K, d * sy * K, -(rot or 0), 1, 1, 1, a or 1, false, sub or 4)
+  end
+  local function CleaverTex(qx, qy, ang, s, a, sub) Tex(MEDIA .. "SkCleaver.tga", EX(qx), EY(qy), 32 * s * K, 32 * s * K, -ang, 1, 1, 1, a or 1, false, sub or 1) end
+  local function Cleaver(x, e, rot, s, A, Px, Py, a, sub) -- (cleaver169, turned on the page's elbow by A)
+    local qx, qy = Rot(x + 7 * s, e - 5 * s, x + 20 * s, e - 7.5 * s, rot or 0)
+    if A and A ~= 0 then qx, qy = Rot(qx, qy, Px, Py, A) end
+    CleaverTex(qx, qy, (rot or 0) + (A or 0), s, a, sub)
+  end
+  local function ArcCleaver(c, t, a, sub) -- (drawArc174: the cleaver on the elbow arc, its glint while it hangs)
+    local s = c.s
+    local Px, Py = c.x + 40, c.e - 6
+    Cleaver(c.x, c.e, c.w or 0, s, c.A or 0, Px, Py, a, sub)
+    if c.glint then
+      local gx, gy = Rot(c.x - 5 * s, c.e - 9.5 * s, c.x + 20 * s, c.e - 7.5 * s, c.w or 0)
+      gx, gy = Rot(gx, gy, Px, Py, c.A or 0)
+      Tex(MEDIA .. "SkStar.tga", EX(gx), EY(gy), 7.2 * 1.6 * K, 7.2 * 1.6 * K, -t * 4, 1, 1, 1, 1, true, 2)
+    end
+  end
+  local function Spin(X, Y, a, glint, t) -- (fin179's spin: the cleaver turned about (X, Y))
+    local ox, oy = Rot(-5.5 + 7 * 1.1, 6.6 - 5 * 1.1, 0, 0, a)
+    CleaverTex(X + ox, Y + oy, a, 1.1)
+    if glint then local gx, gy = Rot(-10, -3, 0, 0, a); Tex(MEDIA .. "SkStar.tga", EX(X + gx), EY(Y + gy), 16 * K, 16 * K, -t * 4, 1, 1, 1, 1, true, 2) end
+  end
+  local function Shaker(x, y, rot, h) -- (shaker175: its base at (x, y))
+    local cx, cy = Rot(x, y - 6, x, y, rot or 0)
+    Tex(MEDIA .. "SkShaker.tga", EX(cx), EY(cy), 16 * K, 16 * K, -(rot or 0), 1, 1, 1, 1, false, -6)
+  end
+  local function Chop(o, a, b, rest, low) -- (chopV174: glide, rise on the elbow, hang, swing, bite, lift back)
+    if not o or o < -0.72 or o > 0.5 then return nil end
+    local te = math.max(0, o - 0.05)
+    if o < -0.47 then local u = eOut(clamp((o + 0.72) / 0.25)); return { x = lerp(a, b, u), e = rest - 2 * math.sin(math.pi * u), A = 0, w = 0, s = 1.1 } end
+    if o < -0.18 then local u = eOut(clamp((o + 0.47) / 0.29)); return { x = b, e = lerp(rest, low, u), A = UP * u, w = 0.3 * u, s = 1.1 - 0.15 * u } end
+    if o < -0.09 then local u = clamp((o + 0.18) / 0.09); return { x = b, e = low, A = UP, w = 0.3 + 0.04 * math.sin(math.pi * u), s = 0.95, glint = true } end
+    if o < 0 then local u = clamp((o + 0.09) / 0.09); local q = u * u; return { x = b, e = low, A = lerp(UP, -0.03, q), w = lerp(0.3, 0, q), s = lerp(0.95, 1.2, q), smear = u } end
+    if te < 0.06 then return { x = b, e = low, A = -0.03 * (1 - te / 0.06), w = 0, s = lerp(1.2, 1.1, te / 0.06), bite = true } end
+    if te < 0.16 then return { x = b, e = low, A = 0, w = 0, s = 1.1, bite = true } end
+    local u = clamp((te - 0.16) / 0.29)
+    return { x = b, e = lerp(low, rest, eOut(u)), A = 0, w = 0.12 * math.sin(u * 15) * (1 - u), s = 1.1, bite = u < 0.5 }
+  end
+  local function Wave(s, ot, c) -- (FX176.wave: the board shockwave out from the cut)
+    if ot < 0 or ot > 0.4 then return end
+    local u = ot / 0.4
+    local d, al = 4 + 70 * eOut(u), 1 - u
+    Tex(WHITE, EX(c), EY(BT + 0.75), 2 * d * K, 2.5 * K, 0, 1, 0.86, 0.63, 0.14 * al, true, 6)
+    for _, sg in ipairs({ -1, 1 }) do
+      Ln(EX(c + sg * d), EY(BT + 0.6), EX(c + sg * math.max(2, d - 3 - 12 * al)), EY(BT + 0.6), (0.5 + 1.6 * al) * K, 1, 0.94, 0.78, 0.95 * al, 6)
+    end
+    if ot < 0.1 then Ln(EX(c - 0.5), EY(CY - 6), EX(c - 0.5), EY(BT + 1), 1.6 * K, 1, 1, 1, 1 - ot / 0.1, 6) end
+  end
+  local function ERing(s, px, py, size, grow, life, r, g, b, a) s.rings[#s.rings + 1] = { s.now, px, py, size, grow, life, r, g, b, a } end
+  local function Flash(s, px, py, r, a, life) s.flashes[#s.flashes + 1] = { s.now, px, py, r, a, life or 0.15 } end
+  local function Bits(px, py, n, vxa, vxb, vya, vyb, g, life, size, cols, sq)
+    for q = 0, n - 1 do
+      local c = cols[q % #cols + 1]
+      if sq then Bit(EX(px), EY(py), R(vxa, vxb) * K, R(vya, vyb) * K, g * K, size * 2 * K, life, c[1], c[2], c[3], R(-11, 11))
+      else Spray(EX(px), EY(py), R(vxa, vxb) * K, R(vya, vyb) * K, g * K, size * 2 * K, life, c[1], c[2], c[3]) end
+    end
+  end
+  KIND.Cooking = {
+    payAt = CLOSE_AT + 2.95,
+    lift = 30, drop = 9, -- (the cleaver rises well above the bar; the board's edge below it)
+    Start = function(s)
+      s.run = Run("cook")
+      s.rings, s.flashes = {}, {}
+      if ckNext then ckIng, ckNext = ckNext, nil end
+      s.ii = ckIng
+      s.p0, s.p1 = math.floor(s.f0 * s.n + 0.5), math.floor(s.f1 * s.n + 0.5)
+    end,
+    Draw = function(s, t)
+      s.now = t
+      local ii = s.ii
+      local n = math.max(1, s.n)
+      local N = math.min(n, 15)
+      local per, x0, x1 = n / N, 0, 230
+      local sw = (x1 - x0) / N
+      local ps = clamp((sw / 10.5 - 1) / 0.5) * 0.5 + 1
+      local lp = math.min(sw - 1.4, 18)
+      local function sx(k) return x0 + (k + 0.5) * sw end
+      local function restAt(k) return sx(k) - 2.5, CY + (ii == 2 and 4 or 4.5) end
+      local ot = t - HIT_AT
+      local o = (ot > -0.9 and ot < 1.3) and ot or nil
+      local ts = s.reached and t - CLOSE_AT or -1
+      local sdx, sdy = 0, 0
+      local cutA, cutB = math.floor(s.p0 / per + 1e-6), math.floor(s.p1 / per + 1e-6)
+      local cutBy = cutB > cutA and math.min(N - 1, cutB - 1) or -1
+      -- the board (its whole width, the shaker's corner too)
+      Tex(MEDIA .. "SkBoard.tga", EX(-28 + 132), EY(-8 + 16.5), 264 * K, 33 * K, 0, 1, 1, 1, 1, false, -8)
+      if ts < 0 then
+        -- the chop: the sounds, the cut so far, the cleaver's path
+        if ot >= 0.05 and not s.chopS then s.chopS = true; Hit(s, ii == 2 and "SkCookChopS" or "SkCookChopV", s.p1 % 5 + 1) end
+        if ot >= 0.6 and cutBy >= 0 and not s.landS then s.landS = true; Hit(s, ii == 2 and "SkCookLandS" or "SkCookLandV", s.p1 % 5 + 1) end
+        local vD = ot >= 0 and s.p1 or s.p0
+        local done = math.min(N, math.floor(vD / per + 1e-6))
+        local part = done >= N and 0 or clamp(vD / per - done)
+        local function bx(k) return math.min(E - 2, x0 + (k + 1) * sw) end
+        local a = math.min(E, x0 + done * sw)
+        local anim, te = -1, 0
+        if o and o >= 0 and o < 0.95 then anim = cutBy; te = math.max(0, o - 0.05) end
+        local jolt, sq = 0, 1
+        if o and o >= 0 and o < 0.55 then
+          local k = anim >= 0 and 1.8 or 0.8
+          jolt = o < 0.05 and k or k * math.exp(-te * 11) * math.cos(te * 40)
+          if te < 0.12 then sq = 1 - (anim >= 0 and 0.14 or 0.07) * (1 - te / 0.12) end
+          if o >= 0.05 and o < 0.15 then local m = 1.2 * (1 - (o - 0.05) / 0.1); sdx, sdy = (math.random() - 0.5) * 2 * m, (math.random() - 0.5) * 2 * m end
+        end
+        sdy = sdy + jolt
+        local tgt = bx(math.min(N - 1, math.floor(s.p1 / per - 1e-6)))
+        local c = o and Chop(o, math.min(E - 2, a), tgt, REST, BT) or nil
+        if not c then c = { x = math.min(E - 2, math.max(x0, a)), e = REST, A = 0, w = 0, s = 1.1 } end
+        -- the ripple: a hop wave back through the slices, the shaker last
+        local function ripple(k)
+          if not o or o < 0.05 or o > 1.3 then return 0 end
+          local sI, amp = cutBy >= 0 and cutBy - 1 or done - 1, cutBy >= 0 and 3.4 or 1.8
+          if k > sI then return 0 end
+          local tj = o - 0.1 - (sI - k) * 0.035
+          return (tj > 0 and tj < 0.16) and amp * math.sin(math.pi * tj / 0.16) or 0
+        end
+        for k = 0, done - 1 do
+          local nx = x0 + (k + 1) * sw + (hash(k + 3) - 0.5) * 1.4
+          Ln(EX(nx - 0.6), EY(CY + 3.6), EX(nx + 0.4), EY(CY + 5.4), 0.7 * K, 0.27, 0.16, 0.06, 0.5, -7)
+        end
+        local hs = ripple(-1) * 1.3
+        if o then
+          local s1 = (cutBy >= 0 and cutBy - 1 or done - 1) + 1
+          if o - 0.1 - s1 * 0.035 >= 0.08 and not s.salt then s.salt = true; Bits(x0 - 15, CY - 1 - 12, 5, -9, 9, 14, 28, 90, 0.45, 0.8, { { 0.97, 0.96, 0.93 }, { 0.42, 0.38, 0.35 } }) end
+        end
+        Tex(DOT, EX(x0 - 14), EY(CY), (8 - hs * 0.6) * K, 2.8 * K, 0, 0.16, 0.08, 0.03, 0.3, false, -7)
+        Shaker(x0 - 15, CY - 1 - hs, 0.06 * hs * math.sin(t * 40))
+        Food(ii, a, sw, bx(done), part, sq)
+        -- the cleaver (a smear on the swing), then the near half of the food over its edge while it is in the cut
+        if c.smear then
+          for g = 3, 1, -1 do
+            local q = math.max(0, c.smear - g * 0.2)
+            if q > 0 then local qq = q * q; ArcCleaver({ x = c.x, e = c.e, A = lerp(UP, -0.03, qq), w = lerp(0.3, 0, qq), s = lerp(0.95, 1.2, qq) }, t, 0.24 / g, 0) end
+          end
+        end
+        ArcCleaver(c, t, 1, 1)
+        if c.bite or (c.smear and c.smear > 0.85) then Food(ii, a, sw, 0, 0, sq, c.x - 8, c.x + 32) end
+        -- the slices, in front of the cleaver; the one cut pops out, flips and lands
+        for k = 0, done - 1 do
+          local rx, ry = restAt(k)
+          ry = ry - ripple(k)
+          if anim >= 0 and k == anim - 1 and te > 0.55 and te < 0.7 then rx = rx - 1.2 * math.sin(math.pi * (te - 0.55) / 0.15) end
+          if k ~= anim then Piece(ii, rx, ry, 1, 1, ii == 2 and 0 or -0.15, 1, ps, lp)
+          else
+            local cutX = x0 + (k + 1) * sw
+            if te < 0.05 then
+              local p = te / 0.05
+              if ii == 2 then Piece(ii, sx(k) - 1.5 * p, CY + 0.5, 1, 1, 0, 1, ps, lp, nil, 5)
+              else Piece(ii, cutX - 3 - p, CY + 1, 0.35, 1.73, 0, 1, ps, lp, nil, 5) end
+            else
+              local u = clamp((te - 0.05) / 0.5)
+              local e = eOut(u)
+              local land = (te > 0.55 and te < 0.63) and math.sin(math.pi * (te - 0.55) / 0.08) or 0
+              local b2 = (te >= 0.63 and te < 0.78) and 2.5 * math.sin(math.pi * (te - 0.63) / 0.15) or 0
+              local x0p, y0p = ii == 2 and sx(k) - 1.5 or cutX - 4, ii == 2 and CY + 0.5 or CY + 1
+              local x, yy = lerp(x0p, rx, e), lerp(y0p, ry, u) - 13 * math.sin(math.pi * u) ^ 0.7 - b2
+              if ii == 2 then
+                if land > 0 then Piece(ii, x, yy, 1 + 0.12 * land, 1 - 0.22 * land, 0, 1, ps, lp, nil, 5)
+                else Piece(ii, x, yy, 1, 1, 2 * math.pi * eOut(math.min(1, u / 0.85)), 1, ps, lp, nil, 5) end
+              else
+                local fsx, fsy = lerp(0.35, 1, e), lerp(1.73, 1, e)
+                fsy = fsy * math.max(0.12, math.abs(math.cos(2 * math.pi * eOut(math.min(1, u / 0.85))))) * (1 - 0.28 * land)
+                fsx = fsx * (1 + 0.14 * land)
+                Piece(ii, x, yy, fsx, fsy, -0.15 * e, 1, ps, lp, nil, 5)
+              end
+              -- the shing as it peaks (FX176.shing)
+              if te >= 0.24 and te <= 0.48 then
+                local hu = (te - 0.24) / 0.24
+                local hx, hy = x, yy + b2
+                local st = 8 * math.sin(math.pi * hu)
+                Tex(MEDIA .. "SkStar.tga", EX(hx + 2), EY(hy - 2), 2.4 * st * K, 2.4 * st * K, -(0.4 + hu), 1, 0.96, 0.82, 1, true, 6)
+                Ln(EX(hx - 9 * hu - 2), EY(hy - 2), EX(hx + 9 * hu + 6), EY(hy - 2), 1 * K, 1, 0.98, 0.86, 0.8 * math.sin(math.pi * hu), 6)
+                if te > 0.3 and not s.shg then s.shg = true; for _ = 1, 3 do local F = Fx(); if F then local gx, gy = Scr(EX(hx + R(-4, 4)), EY(hy - 2 + R(-3, 3))); F.Glint(gx, gy, 7 * K, 0.4, 0, 1, 0.97, 0.88) end end end
+              end
+            end
+          end
+        end
+        -- the cut's flash, the board shockwave, the chunks and their stain (FX176.wave, .chunks), crumbs and a ring
+        if anim >= 0 and o > -0.02 and te < 0.1 then local cutX = x0 + (anim + 1) * sw; Ln(EX(cutX - 0.5), EY(CY - 5), EX(cutX - 0.5), EY(CY + 5), 1.2 * K, 1, 1, 1, 1 - te / 0.1, 6) end
+        if o then Wave(s, o, c.x) end
+        if o and o >= 0.03 and o <= 0.6 then
+          local col = CKCOL[ii + 1]
+          if not s.chunks then
+            s.chunks = true
+            Bits(c.x - 1, CY + 1, 12, -59, 36, 40, 105, 420, 0.6, 1.2, { col, col, { 1, 0.94, 0.85 } }, true)
+            Bits(c.x - 2, BT, 4, -20, 20, 10, 25, 200, 0.3, 0.7, { { 1, 1, 1 } })
+            Bits(c.x - 2, CY, 6, -55, -10, 15, 45, 260, 0.3, 0.8, { { 0.96, 0.93, 0.85 }, col })
+            ERing(s, c.x, BT, 1.5, 12, 0.22, 1, 1, 1, 1)
+          end
+          local u = (o - 0.03) / 0.57
+          Tex(DOT, EX(c.x - 3), EY(BT + 1.6), 2 * (3 + 2 * eOut(math.min(1, u * 4))) * K, 2.4 * K, 0, col[1], col[2], col[3], 0.65 * (1 - u), false, 4)
+          for _, d in ipairs({ { -7, 0.8 }, { 2, 1.4 }, { -11, 2 } }) do Tex(DOT, EX(c.x + d[1]), EY(BT + d[2]), 1.4 * K, 1.4 * K, 0, col[1], col[2], col[3], 0.65 * (1 - u), false, 4) end
+        end
+      else
+        -- the finale (fin179)
+        local H2 = E - 18
+        local SX, IX, BX, MM = (x0 + H2) / 2, H2 + 8, H2 - 19, 48
+        local ux = UX / K
+        local c = MC[ii + 1]
+        local mv = ts - 0.8
+        local mph = 2 * math.pi * (2.6 * mv + 3.4 * mv * mv)
+        local mch = (mv > 0 and ts < FB) and math.floor(mph / (2 * math.pi) + 0.5) or (ts >= FB and 6 or 0)
+        local lv = math.min(6, mch) / 6
+        local function hitS(a0, d, m) if ts >= a0 and ts < a0 + d then local k = m * (1 - (ts - a0) / d); sdx, sdy = sdx + (math.random() - 0.5) * k, sdy + (math.random() - 0.5) * k end end
+        hitS(0.14, 0.2, 2.4); hitS(L0, 0.3, 3)
+        local va = ts < FB and 1.4 * ts / FB or (ts >= FP and ts < FP + 0.4) and 3 * (1 - (ts - FP) / 0.4) or 0
+        sdx, sdy = sdx + (math.random() - 0.5) * 2 * va, sdy + (math.random() - 0.5) * 2 * va
+        -- the sounds, one a beat
+        if ts >= 0.14 and not s.f1S then s.f1S = true; ns:PlayGatherFx("SkCookSlam") end
+        if ts >= 0.3 and not s.f2S then s.f2S = true; ns:PlayGatherFx("SkCookShhk") end
+        if ts >= L0 and not s.f3S then s.f3S = true; ns:PlayGatherFx("SkCookThunk") end
+        if ts >= 2.0 and not s.f4S then s.f4S = true; ns:PlayGatherFx("SkCookPour") end
+        -- the bowl slides on, fills with the falling mince, hops into the recipe
+        local bIn, bHop = clamp((ts - L0) / 0.3), clamp((ts - 2.6) / 0.35)
+        local bxx = lerp(x0 - 22, BX, eOut(bIn))
+        local byy = BT + 3 + ((ts > 2 and ts < 2.55) and 0.8 * math.abs(math.sin(ts * 30)) * (1 - (ts - 2) / 0.55) or 0)
+        if bIn >= 1 and not s.bp then s.bp = true; Bits(BX, BT + 3, 6, -20, 20, 0, 8, 30, 0.7, 1.3, { { 0.9, 0.84, 0.75 } }) end
+        local bsc = 1 - 0.3 * bHop
+        if bHop > 0 then bxx = lerp(BX, ux, eOut(bHop)); byy = lerp(BT + 3, 4, bHop) - 24 * math.sin(math.pi * bHop) end
+        local fill = clamp((ts - 2.0) / 0.5)
+        if ts >= L0 and bHop < 1 then
+          Tex(MEDIA .. "SkBowl.tga", EX(bxx), EY(byy - 4 * bsc), 32 * bsc * K, 32 * bsc * K, 0, 1, 1, 1, 1, false, 4)
+          if fill > 0 then
+            local fw = math.min(1, fill * 1.6)
+            Tex(DOT, EX(bxx), EY(byy - 8 * bsc), 25.2 * fw * bsc * K, 5 * fw * bsc * K, 0, c[1][1], c[1][2], c[1][3], 1, false, 5)
+            nTex = nTex + 1
+            local mh = (2 + 2.5 * fill) * bsc
+            local mt = Pool(texs, nTex, top, DOT, EX(bxx), EY(byy + (-8 - 2.5 * fill) * bsc - mh / 2), 23 * fw * bsc * K, mh * K, 0, c[1][1], c[1][2], c[1][3], 1, false, 5)
+            mt:SetTexCoord(0, 1, 0, 0.5); mt._tc = true
+            for q = 0, math.floor(9 * fill) - 1 do Tex(WHITE, EX(bxx + (-8 + hash(q + 3) * 16) * bsc), EY(byy + (-9 - 3.5 * fill * hash(q + 5)) * bsc), 1.3 * K, 1 * K, 0, c[2][1], c[2][2], c[2][3], 1, false, 6) end
+          end
+        end
+        -- the shaker: home; a quick sprinkle over the full bowl, then home
+        do
+          local sx0, sy0, tpx, tpy = x0 - 15, CY - 1, BX - 10, BT - 16
+          local px, py, sr = sx0, sy0, 0
+          if ts >= 2.3 and ts < 2.45 then local p = (ts - 2.3) / 0.15; px, py, sr = lerp(sx0, tpx, p), lerp(sy0, tpy, p) - 12 * math.sin(math.pi * p), 2.3 * p
+          elseif ts >= 2.45 and ts < 2.58 then
+            px, py, sr = tpx, tpy, 2.3 + 0.3 * math.sin(ts * 55)
+            local st = math.floor(ts * 45)
+            if s.sb ~= st then
+              s.sb = st
+              Bits(tpx + 8, tpy + 4, 3, 15, 35, -25, -10, 160, 0.3, 0.9, { { 0.97, 0.96, 0.93 }, { 0.42, 0.38, 0.35 } })
+              if st % 2 == 1 then local F = Fx(); if F then local gx, gy = Scr(EX(BX + R(-7, 7)), EY(BT - 7)); F.Glint(gx, gy, 9 * K, 0.35, 0, 1, 0.97, 0.88) end end
+            end
+          elseif ts >= 2.58 and ts < 2.85 then local p = (ts - 2.58) / 0.27; px, py, sr = lerp(tpx, sx0, p), lerp(tpy, sy0, p) - 12 * math.sin(math.pi * p), 2.3 * (1 - p) end
+          if py >= sy0 - 0.01 then Tex(DOT, EX(sx0 + 1), EY(sy0 + 1), 8 * K, 2.8 * K, 0, 0.16, 0.08, 0.03, 0.3, false, -7) end
+          Shaker(px, py, sr)
+        end
+        -- the slices: launched by the slam, halved by the slash, rain into a heap; the heap minces finer chop by chop,
+        -- clouds up and pours into the bowl
+        local slx = lerp(x0 - 12, E + 4, clamp((ts - 0.3) / 0.12))
+        local function heapAt(j) local dx = (hash(j * 3 + 1) - 0.5) * 18; return H2 + dx, CY + 4.6 - math.max(0, (1 - math.abs(dx) / 10) * 8 * hash(j + 7)) end
+        local function cloudAt(k) return BX - 16 + hash(k + 11) * 32, CY - 13 - hash(k + 13) * 7 end
+        if mch <= 0 then
+          for k = 0, N - 1 do
+            local rx, ry = restAt(k)
+            local up = eOut(clamp((ts - 0.14) / 0.18))
+            local ay, r0 = ry - (13 + 4 * hash(k + 2)) * up, up * 5 * (hash(k) - 0.5)
+            if ts < 0.3 or slx < rx then Piece(ii, rx, ay, 1, 1, r0 - 0.15, 1, ps, lp)
+            else
+              local cut = clamp((ts - 0.3 - (rx - x0) / (E - x0) * 0.12) / 0.1)
+              for h, sg in ipairs({ -1, 1 }) do
+                local j = k * 2 + h - 1
+                local v = clamp((ts - 0.42 - k * 0.012) / 0.33)
+                local hx, hy = heapAt(j)
+                local x, yy = lerp(rx + sg * 2.5 * cut, hx, eOut(v)), lerp(ay, hy, v * v)
+                Piece(ii, x, yy, 1, 1, r0 * (1 - v) - 0.15 + sg * 0.3 * v, 1, ps, lp, sg < 0 and "L" or "R")
+                if cut > 0 then Tex(WHITE, EX(x), EY(yy - 0.7 * ps), 1.2 * K, 5 * ps * K, 0, c[2][1], c[2][2], c[2][3], 1, false, 5) end
+              end
+            end
+          end
+        elseif ts < L0 + 1.5 then
+          local cnt = math.floor(lerp(2 * N, MM, lv) + 0.5)
+          local sz = lerp(3.6, 1.4, lv)
+          for k = 0, cnt - 1 do
+            local hx, hy = heapAt(k)
+            local rr = k
+            local skip = false
+            if ts >= L0 then
+              local v = ts - L0 - (k % 7) * 0.01
+              local p = eOut(clamp(v / 0.3))
+              local cx2, cy2 = cloudAt(k)
+              hx, hy = lerp(hx, cx2, p), lerp(hy, cy2, p) + math.sin(t * 6 + k) * p
+              rr = rr + v * 6
+              local w = clamp((ts - 2.0 - k * 0.004) / 0.3)
+              if w >= 1 then skip = true elseif w > 0 then hx, hy = lerp(hx, BX + (hash(k + 4) - 0.5) * 14, w), lerp(hy, BT - 7, w * w) end
+            end
+            if not skip then
+              Tex(DOT, EX(hx + 0.3), EY(hy + 0.4), 1.12 * sz * K, 1.12 * sz * K, 0, 0.16, 0.06, 0.02, 0.55, false, 4)
+              Tex(DOT, EX(hx), EY(hy), sz * K, 0.88 * sz * K, 0, c[1][1], c[1][2], c[1][3], 1, false, 5)
+              local ox, oy = Rot(-0.12 * sz, -0.12 * sz, 0, 0, rr)
+              Tex(DOT, EX(hx + ox), EY(hy + oy), 0.56 * sz * K, 0.4 * sz * K, 0, c[2][1], c[2][2], c[2][3], 1, false, 6)
+            end
+          end
+          if ts >= L0 then
+            for j = 0, 7 do
+              if ts >= L0 + 0.22 + j * 0.03 and not s["cs" .. j] then
+                s["cs" .. j] = true
+                local F = Fx()
+                if F then local cx2, cy2 = cloudAt(j * 5); local gx, gy = Scr(EX(cx2), EY(cy2)); F.Glint(gx, gy, 12 * K, 0.35, 0, 1, 0.96, 0.82) end
+              end
+            end
+          end
+        end
+        -- the ingredient's end (the carrot's greens, the cucumber's cap) flies into the bowl too
+        local w = clamp((ts - 2.15) / 0.3)
+        if w < 1 and ii < 2 then
+          local ddx, ddy = 0, 0
+          if ts >= L0 then local p = eOut(clamp((ts - L0) / 0.3)); ddx, ddy = lerp(0, BX + 6 - E, math.max(p * 0.3, w)), -16 * p * (1 - w) + lerp(0, BT - 6 - CY, w) end
+          Food(ii, E, sw, 0, 0, 1, nil, nil, ddx, ddy)
+        end
+        -- the next ingredient slides on
+        if ckNext and ts >= 3.3 then local si = clamp((ts - 3.3) / 0.5); Food(ckNext, x0, sw, 0, 0, 1, nil, nil, lerp(-80, 0, eOut(si)), 0) end
+        if ts >= 0.14 and ts < 0.5 then Wave(s, ts - 0.14, SX) end
+        if ts >= L0 and ts < L0 + 0.4 then Wave(s, ts - L0, IX) end
+        -- the cleaver: lift, slam, the slash across, mince, flip and hang, stuck, pull free, home
+        if ts < 0.14 then local p = ts / 0.14; Cleaver(lerp(E - 2, SX, p), lerp(REST, REST - 12, math.sin(math.pi * p * 0.8)) + (p > 0.8 and (p - 0.8) * 5 * (BT - REST + 12) or 0), 0.5 * math.sin(math.pi * p), 1.1)
+        elseif ts < 0.3 then local p = (ts - 0.14) / 0.16; Cleaver(SX, lerp(BT, CY - 20, eOut(p)), 0, 1.1)
+        elseif ts < 0.42 then
+          Spin(slx, CY - 13, -math.pi / 2, false, t)
+          Ln(EX(x0 - 12), EY(CY - 13), EX(slx), EY(CY - 13), 1.6 * K, 1, 0.98, 0.9, 0.9, 6)
+        elseif ts < 0.8 then
+          local p = clamp((ts - 0.42) / 0.3)
+          Ln(EX(x0 - 12), EY(CY - 13), EX(E + 4), EY(CY - 13), 1.2 * K, 1, 1, 1, 1 - clamp((ts - 0.42) / 0.12), 6)
+          Spin(lerp(E + 4, H2 - 4, eOut(p)), lerp(CY - 13, REST - 6, p), lerp(-math.pi / 2, 0, eOut(p)), false, t)
+        elseif ts < FB then
+          local cc = (1 + math.cos(mph)) / 2
+          Cleaver(H2 - 4 + 5 * math.sin(mch * 2.3), lerp(BT, REST - 2, cc), 0.3 * cc, 1.1)
+          if mch > 0 and s.fm ~= mch then
+            s.fm = mch
+            ns:PlayGatherFx((ii == 2 and "SkCookMinceS" or "SkCookMinceV") .. math.min(6, mch))
+            Bits(H2, CY + 1, 5, -30, 30, 20, 60, 380, 0.35, 0.8, { c[1], c[2] }, true)
+          end
+        elseif ts < FP then local p = clamp((ts - FB) / 0.2); Spin(lerp(H2, H2 + 4, eOut(p)), lerp(CY - 6, CY - 34, eOut(p)), 4 * math.pi * eOut(p), p >= 1, t)
+        elseif ts < L0 then local p = (ts - FP) / (L0 - FP); Spin(lerp(H2 + 4, IX + 5, p), lerp(CY - 34, BT - 6, p * p), 0, false, t)
+        elseif ts < 2.9 then local v = ts - L0; Cleaver(IX, BT + 3, 0.12 * math.sin(v * 40) * math.exp(-v * 5), 1.1)
+        else local p = clamp((ts - 2.9) / 0.55); Cleaver(lerp(IX, x0, eOut(p)), lerp(BT + 3, REST, math.min(1, p * 3)) - 6 * math.sin(math.pi * p), 0, 1.1) end
+        if ts >= 0.14 and not s.slam then s.slam = true; Flash(s, SX, BT, 70, 0.45); ERing(s, SX, BT, 5, 70, 0.5, 1, 1, 1, 1) end
+        if ts >= L0 and not s.stuck then
+          s.stuck = true
+          ckNext = (ii + 1 + math.random(0, 1)) % 3
+          Flash(s, IX, BT, 110, 0.6)
+          ERing(s, IX, BT, 6, 90, 0.6, 1, 1, 1, 1)
+          ERing(s, IX, BT, 10, 140, 0.8, 1, 0.82, 0.44, 1)
+          Bits(IX, CY, 12, -55, 55, 40, 100, 420, 0.5, 1, { c[1], c[2] }, true)
+        end
+        if s.reached and t >= CLOSE_AT + 2.95 and not s.payS then s.payS = true; ns:PlayGatherFx("SkCookPay") end
+        Payoff(s, t - (CLOSE_AT + 2.95), 0.01)
+      end
+      -- the rings and the quick flashes
+      for i = #s.rings, 1, -1 do
+        local q = s.rings[i]
+        local age = t - q[1]
+        if age >= q[6] then table.remove(s.rings, i)
+        elseif age >= 0 then
+          local a = 1 - age / q[6]
+          local rr = (q[4] + (1 - a) * q[5]) * K
+          RingTex(EX(q[2]), EY(q[3]), rr, rr, 1.6 * a * K, q[7], q[8], q[9], a * q[10], 7)
+        end
+      end
+      for i = #s.flashes, 1, -1 do
+        local q = s.flashes[i]
+        local age = t - q[1]
+        if age >= q[6] then table.remove(s.flashes, i)
+        else Tex(GLOW, EX(q[2]), EY(q[3]), 2.6 * q[4] * K, 2.6 * q[4] * K, 0, 1, 0.94, 0.86, q[5] * (1 - age / q[6]), true, 7) end
+      end
+      s.dx, s.dy = sdx * K, -sdy * K
+      s.lastT = t
+    end,
+  }
+end
+
+---------------------------------------------------------------------------
 local function Create(parent)
   host = CreateFrame("Frame", nil, parent)
   host:SetSize(W, H)
