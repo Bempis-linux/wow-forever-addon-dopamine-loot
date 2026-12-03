@@ -9,6 +9,7 @@ local KINDS = { { "herb", "Herbalism" }, { "ore", "Mining" }, { "fish", "Fishing
 local CRAFTS = {
   { "Leatherworking", "Leatherworking" }, { "Alchemy", "Alchemy" }, { "Tailoring", "Tailoring" }, { "Engineering", "Engineering" },
   { "Cooking", "Cooking" }, { "Blacksmithing", "Blacksmithing" }, { "Enchanting", "Enchanting" }, { "First Aid", "First Aid" },
+  { "Smelting", "Smelting" }, { "Disenchanting", "Disenchanting" },
 }
 local function Kind() return ns.settings.testGather or "herb" end
 local function Craft() return ns.settings.testCraft or "Tailoring" end

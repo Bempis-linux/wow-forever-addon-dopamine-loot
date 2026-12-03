@@ -43,6 +43,14 @@ const SOUNDS = {
   AlchClink: [.5, () => AS.clink(0)], AlchGlug: [.25, () => AS.glug(0)], AlchFoam: [.3, () => noise(0, .2, .025, 3000, .7)], AlchCork: [.3, () => AS.cork(0)],
   TailorFwip: [.12, () => noise(0, .05, .02, 5400, 4)], TailorSnip: [.2, () => { tone(3300, 0, .03, .06, 'triangle'); tone(3700, .05, .03, .06, 'triangle'); }],
   EngTick: [.15, () => E1.tick(1)], EngBoing: [.6, () => E1.pay(1)],
+  // the crafting Ring (craft-compare.html's finals, 2026-12-02): Blacksmithing's rising taps, First Aid's third tie,
+  // Smelting K (glugs, the mould's crack + clatter + tink), Disenchanting H (the crackle, the storm into the pop)
+  SmithT1: [.3, () => H2.strike(0, 1)], SmithT2: [.3, () => H2.strike(.75, 1)], SmithT3: [.3, () => H2.strike(1.5, 1)],
+  AidTapC: [.15, () => { tone(265, 0, .045, .06, 'sine', 185); noise(0, .04, .02, 2000, 2); }],
+  SmeltGlug1: [.3, () => smGlug(1)], SmeltGlug2: [.3, () => smGlug(1.12)], SmeltGlug3: [.3, () => smGlug(1.26)],
+  SmeltClatterTink: [.8, () => { noise(0, .05, .06, 2400, 2.5, 'bandpass', true); tone(140, 0, .04, .12, 'triangle', 80); for (let k = 0; k < 6; k++) click(.06 + k * .04 + R(0, 1) * .02, .028 * (1 - k * .12), 2400 + R(0, 1) * 1600, 5); noise(.22, .5, .011, 6000, .6, 'highpass'); tone(2637, .34, .018, .25, 'sine', null, .002); tone(3951, .345, .008, .18, 'sine', null, .002); }],
+  DisCrackle: [.3, () => { for (let k = 0; k < 7; k++) click(R(0, 1) * .16, .02 + R(0, 1) * .012, 2600 + R(0, 1) * 3400, 3); noise(0, .22, .012, 1400, .7); }],
+  DisStormPop: [.9, () => { [880, 1108, 1318, 1760].forEach((f, i) => tone(f, i * .07, .011, .28)); noise(0, .38, .01, 5200, .6, 'highpass'); tone(160, .36, .05, .18, 'sine', 70); click(.38, .05, 2400, 3); tone(1568, .39, .012, .4); }],
   CookSizzle: [.2, () => noise(0, .12, .025, 6000, .6, 'highpass')], CookWhoosh: [.3, () => noise(0, .2, .02, 900, .8)], CookTss: [.45, () => { noise(0, .3, .03, 6000, .5, 'highpass'); tone(260, 0, .03, .08, 'triangle'); }],
   SmithTap: [.15, () => H2.strike(0, 1)], SmithClang: [.5, () => H2.strike(2, 1)], SmithHiss: [.5, () => H2.after()],
   EnchChime1: [.45, () => tone(1046 * semi(PENTA[0]), 0, .03, .35)], EnchChime2: [.45, () => tone(1046 * semi(PENTA[2]), 0, .03, .35)], EnchChime3: [.45, () => tone(1046 * semi(PENTA[4]), 0, .03, .35)],
@@ -247,7 +255,9 @@ async function renderCanvasArt(fn) { const c = document.createElement('canvas');
 
 const QUIET = ['LeatherTug', 'AlchCork', 'TailorSnip', 'EngBoing', 'CookTss', 'SmithClang', 'EnchPing', 'AidDone', 'CraftDone',
   // the work beats too: full on a Create All's 1st item, these quiet copies on the 2nd and 3rd
-  'LeatherThok', 'LeatherZip', 'AlchClink', 'AlchGlug', 'AlchFoam', 'TailorFwip', 'EngTick', 'CookSizzle', 'CookWhoosh', 'SmithTap', 'EnchChime1', 'EnchChime2', 'EnchChime3', 'AidTapA', 'AidTapB'];
+  'LeatherThok', 'LeatherZip', 'AlchClink', 'AlchGlug', 'AlchFoam', 'TailorFwip', 'EngTick', 'CookSizzle', 'CookWhoosh', 'SmithTap', 'EnchChime1', 'EnchChime2', 'EnchChime3', 'AidTapA', 'AidTapB',
+  'SmithT1', 'SmithT2', 'SmithT3', 'AidTapC', 'SmeltGlug1', 'SmeltGlug2', 'SmeltGlug3', 'SmeltClatterTink', 'DisCrackle', 'DisStormPop'];
+function smGlug(p) { tone(220 * p, 0, .045, .08, 'sine', 140 * p); tone(262 * p, .07, .04, .08, 'sine', 165 * p); noise(.02, .14, .01, 4000, .8, 'highpass'); }
 const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
 

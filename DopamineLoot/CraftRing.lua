@@ -36,12 +36,13 @@ end
 
 ---------------------------------------------------------------------------
 -- Pooled drawing, relative to the ring's center (host)
-local function Tex(file, x, y, w, h, rot, r, g, b, a, sub, add)
+local function Tex(file, x, y, w, h, rot, r, g, b, a, sub, add, l, rr, tt, bb) -- (l..bb: a part of the texture)
   if a <= 0.004 then return end
   nTex = nTex + 1
   local t = texs[nTex]
   if not t then t = top:CreateTexture(nil, "ARTWORK"); texs[nTex] = t end
   t:SetTexture(file)
+  if l then t:SetTexCoord(l, rr, tt, bb) else t:SetTexCoord(0, 1, 0, 1) end
   t:SetDrawLayer("ARTWORK", sub or 0)
   t:ClearAllPoints()
   t:SetPoint("CENTER", host, "CENTER", x, y)
@@ -586,14 +587,13 @@ KIND.Engineering = {
     -- the wrench: its ring end round the track, the handle swinging about the centre
     EL.enWrench:Part(1, 0.43, 0.49, 0.54, fd)
     local ca, sa = math.cos(ang), -math.sin(ang)
-    local function P(l) return ca * l, sa * l end
-    local hx, hy = P(RAD + 24.5)
+    local hx, hy = ca * (RAD + 24.5), sa * (RAD + 24.5)
     Tex(WHITE, hx, hy, 39, 9, -ang, 0.66, 0.71, 0.77, fd, 1)
     Tex(WHITE, hx, hy + 0, 39, 3, -ang, 0.9, 0.93, 0.96, 0.45 * fd, 2) -- (its light top edge, the page's gradient)
-    local ex, ey = P(RAD + 44)
+    local ex, ey = ca * (RAD + 44), sa * (RAD + 44)
     Tex(CIRCLE, ex, ey, 9, 9, 0, 0.66, 0.71, 0.77, fd, 1)
-    local x1, y1 = P(RAD + 12)
-    local x2, y2 = P(RAD + 40)
+    local x1, y1 = ca * (RAD + 12), sa * (RAD + 12)
+    local x2, y2 = ca * (RAD + 40), sa * (RAD + 40)
     Seg(x1, y1, x2, y2, 1, 0.24, 0.27, 0.32, 0.6 * fd, 3)
     -- it starts up: light races round twice, faster the second time; the bolt glows
     if d >= 0 and d <= 0.8 then
@@ -768,7 +768,6 @@ KIND.Enchanting = {
     local lr = ARC[1] + (ARC_L[1] - ARC[1]) * flash
     local lg = ARC[2] + (ARC_L[2] - ARC[2]) * flash
     local lb = ARC[3] + (ARC_L[3] - ARC[3]) * flash
-    local tips = {}
     for k = 0, 2 do -- the first triangle: one side a beat
       local bt = s.beats[k + 1]
       if bt then
@@ -777,7 +776,7 @@ KIND.Enchanting = {
         local x2, y2 = Corner(k + 1, 0, rot, R0)
         local ex, ey = x1 + (x2 - x1) * u, y1 + (y2 - y1) * u
         Seg(x1, y1, ex, ey, 1.6, lr, lg, lb, 0.9 * lineFade, 1, true)
-        tips[k + 1] = { ex, ey }
+        if not made then Mote(ex, ey, now, 1) end -- (the mote drawing it, at its tip)
       end
     end
     if made then -- the second triangle (a star)
@@ -797,8 +796,6 @@ KIND.Enchanting = {
           Mote(math.cos(a) * R0 * sp, -math.sin(a) * R0 * sp, now, ma)
         end
       end
-    else
-      for k = 1, 3 do if tips[k] then Mote(tips[k][1], tips[k][2], now, 1) end end
     end
   end,
   Payoff = function(s, quiet)
@@ -821,12 +818,492 @@ for k, at in ipairs(EC_F) do
     if s.loud then ns:PlayGatherFx("EnchChime" .. k .. s.loud) end
   end)
 end
-local COLOR = { Alchemy = { 0.6, 0.35, 0.88, light = { 0.82, 0.66, 1 } }, -- (the mockup's #9a5ae0, #d0a8ff)
+---------------------------------------------------------------------------
+-- Shared by the forge kinds: the mockup's heat colours (dark red, orange, yellow, white-hot)
+local HEAT = { { 0, 0.35, 0.08, 0.04 }, { 0.35, 0.75, 0.2, 0.06 }, { 0.65, 1, 0.55, 0.15 }, { 0.85, 1, 0.82, 0.4 }, { 1, 1, 0.98, 0.9 } }
+local function HeatCol(h)
+  for i = 2, #HEAT do
+    local b = HEAT[i]
+    if h <= b[1] then
+      local a = HEAT[i - 1]
+      local u = (h - a[1]) / (b[1] - a[1])
+      return a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u, a[4] + (b[4] - a[4]) * u
+    end
+  end
+  return 1, 0.98, 0.9
+end
+local SPARK = { 1, 0.7, 0.25 }
+local COLOR_BS = { 0.88, 0.48, 0.16, light = { 1, 0.69, 0.44 } } -- (Blacksmithing: the ring cools to it)
+local function Sparks(x, y, n) -- (smithSpark: a fan of sparks thrown upward)
+  local F = FxApi()
+  if not F then return end
+  for _ = 1, n do
+    local a, v = R(-math.pi, 0), R(90, 200)
+    F.Dot({ x = x, y = y, vx = math.cos(a) * v, vy = -math.sin(a) * v, g = 520, size = R(1.6, 3), life = R(0.3, 0.55), add = true, r = SPARK[1], gg = SPARK[2], b = SPARK[3], fade = false })
+  end
+end
+local function Embers(x, y, n, spread) -- (bsEmbers: embers drifting up)
+  local F = FxApi()
+  if not F then return end
+  for _ = 1, n do F.Dot({ x = x + R(-spread, spread), y = y + R(-3, 3), vx = R(-12, 12), vy = R(35, 75), g = -20, size = R(1.5, 2.5), life = R(0.5, 0.9), add = true, r = 1, gg = 0.6, b = 0.2 }) end
+end
+local function Flare(list, now) -- (bsFlare: each pump flares, fading fast)
+  local fl = 0
+  for _, at in ipairs(list) do fl = fl + math.exp(-(now - at) * 6) end
+  return math.min(1, fl)
+end
+local function lerp(a, b, u) return a + (b - a) * u end
+
+---------------------------------------------------------------------------
+-- Blacksmithing: "Hammer + heat" (phase 2b F = B's hammer and anvil with A's effects): a hammer over the top of the
+-- ring strikes three times, each blow forging a third of the ring white-hot (cooling to dark red behind), throwing
+-- sparks off the top and a fan along the curve, the forged metal flaring with embers rising. Made: the fourth blow is
+-- the CLANG, sparks burst all round with a shockwave, then a cooling wave runs round from the top with steam
+---------------------------------------------------------------------------
+local HM_SET = { 0.25, 0.5, 0.75 }
+local BS_SEGS = {}
+local HM_UP, HM_DOWN, HM_BACK = 0.27, 0.12, 0.18 -- (the hammer's lift, blow and return, in seconds: the same on any recipe)
+local function HammerAngle(dt) -- (dt: seconds from the blow; the angle the mockup turns it by, clockwise)
+  local up = (dt + HM_DOWN + HM_UP) / HM_UP
+  local dn = (dt + HM_DOWN) / HM_DOWN
+  local back = dt / HM_BACK
+  if up > 0 and up < 1 then return lerp(0.95, 1.5, eOut(up)) end
+  if dn > 0 and dn < 1 then return lerp(1.5, 0, dn * dn) end
+  if back >= 0 and back < 1 then return lerp(0, 0.95, eOut(back)) end
+end
+KIND.Blacksmithing = {
+  NoFill = true, Track = 0.07,
+  Elements = { { "bsGlow", "CRGlow", 7, true, true }, { "bsSeg3", "CRTrack", 8, false, true }, { "bsSeg2", "CRTrack", 9, false, true },
+    { "bsSeg1", "CRTrack", 10, false, true }, { "bsFlareGlow", "CRGlow", 11, true, true }, { "bsFlare", "CRTrack", 12, true, true } },
+  Start = function(s) s.blows = {} end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local fd = Fade(s, now)
+    if fd <= 0 then return end
+    local d = s.madeAt and now - s.madeAt or -1
+    local c = COLOR_BS
+    if d < 0 then -- each blow forges its third, white-hot and cooling behind
+      local segs = BS_SEGS; segs[1], segs[2], segs[3] = EL.bsSeg1, EL.bsSeg2, EL.bsSeg3
+      local hNew = 0
+      for k, at in ipairs(s.blows) do
+        local age = now - at
+        local h = math.max(0.12, 0.98 - age / 1.4)
+        local r, g, b = HeatCol(h)
+        segs[k]:Part((k - 1 + eOut(clamp(age / 0.08))) / 3, r, g, b, fd)
+        hNew = h
+      end
+      local n = #s.blows
+      if n > 0 then
+        local r, g, b = HeatCol(hNew)
+        EL.bsGlow:Part(n / 3, r, g, b, 0.5 * hNew * fd)
+        local fl = Flare(s.blows, now) -- (the bellows: the forged metal flares)
+        if fl > 0.02 then
+          r, g, b = HeatCol(0.85)
+          EL.bsFlare:Part(n / 3, r, g, b, 0.5 * fl * fd)
+          EL.bsFlareGlow:Part(n / 3, r, g, b, 0.35 * fl * fd)
+        end
+      end
+    else -- the CLANG: white-hot, then the cooling wave runs round from the top, leaving the ring its colour
+      local wave = clamp((d - 0.15) / 0.7)
+      local r, g, b = HeatCol(0.98)
+      EL.bsSeg3:Part(1, r, g, b, fd)
+      EL.bsGlow:Part(1, r, g, b, 0.4 * (1 - wave) * fd)
+      if wave > 0 then EL.bsSeg1:Part(wave, c[1], c[2], c[3], fd) end
+      if wave > 0 and wave < 1 then
+        local F = FxApi()
+        local x, y = At(wave, RAD)
+        if F then
+          for _ = 1, Spawn(0.5, dt) do F.Dot({ file = GLOW, x = s.x + x, y = s.y + y, vx = R(-8, 8), vy = R(25, 45), g = -10, size = R(7, 10), grow = 2, life = R(0.6, 0.9), a = 0.3, r = 0.92, gg = 0.95, b = 1 }) end
+        end
+      end
+    end
+    for k = 0, 2 do -- the thirds marked
+      local x1, y1 = At(k / 3, RAD - 4)
+      local x2, y2 = At(k / 3, RAD + 4)
+      Seg(x1, y1, x2, y2, 2, DARK[1], DARK[2], DARK[3], fd, 0)
+    end
+    -- the hammer, pivoting over the top right: lifts, comes down hard on the ring's top, swings back
+    local ang = 0.95 ---@type number|false
+    if d < 0 then
+      for k = 1, 4 do
+        local a = HammerAngle(t - (k < 4 and HM_SET[k] or 1) * s.T)
+        if a then ang = a end
+      end
+    elseif d < 0.5 then
+      ang = d < 0.1 and 0 or lerp(0, 0.95, eOut(clamp((d - 0.1) / 0.2)))
+    else
+      ang = false -- (gone: the CLANG is done)
+    end
+    if ang then
+      local ca, sa = math.cos(ang), math.sin(ang)
+      local px, py = 36, RAD + 10
+      Tex(WHITE, px - 17 * ca, py + 17 * sa, 34, 3.6, -ang, 0.48, 0.35, 0.23, fd, 2)
+      Tex(WHITE, px - 36.5 * ca, py + 36.5 * sa, 11, 12, -ang, 0.6, 0.65, 0.7, fd, 3)
+      Tex(WHITE, px - 36.5 * ca - 4.75 * sa, py + 36.5 * sa - 4.75 * ca, 11, 2.5, -ang, 1, 1, 1, 0.35 * fd, 4)
+    end
+  end,
+  Payoff = function(s, quiet)
+    local F = FxApi()
+    local tx, ty = s.x, s.y + RAD
+    Sparks(tx, ty + 4, 14)
+    if F then
+      F.Glint(tx, ty, 24, 0.3, 0, 1, 0.82, 0.48)
+      F.Ring(s.x, s.y, RAD * 4, 0.5, 0, 1, 0.82, 0.48)
+      for i = 0, 25 do -- the burst outward from the whole ring
+        local a, sp = i / 26 * TAU, R(120, 200)
+        F.Dot({ x = s.x + math.cos(a) * RAD, y = s.y - math.sin(a) * RAD, vx = math.cos(a) * sp, vy = -math.sin(a) * sp, g = 200, size = R(2, 3), life = R(0.35, 0.6), add = true, r = SPARK[1], gg = SPARK[2], b = SPARK[3], fade = false })
+      end
+    end
+    ns:PlayGatherFx(quiet and "SmithClangQ" or "SmithClang")
+    if not quiet then C_Timer.After(0.08, function() ns:PlayGatherFx("SmithHiss") end) end
+  end,
+}
+for k, b in ipairs(HM_SET) do
+  Beat(KIND.Blacksmithing, b, function(s)
+    s.blows[#s.blows + 1] = GetTime()
+    if s.loud then ns:PlayGatherFx("SmithT" .. k .. s.loud) end
+    local tx, ty = s.x, s.y + RAD + 4
+    Sparks(tx, ty, 9 + (k - 1) * 2)
+    local F = FxApi()
+    if F then
+      F.Glint(tx, ty, 16, 0.2, 0, 1, 0.95, 0.8)
+      local x, y, a = At(k / 3, RAD) -- a fan of sparks off along the curve
+      local ttx, tty = -math.sin(a), math.cos(a)
+      for _ = 1, 8 do
+        local sp, ox, oy = R(110, 220), math.cos(a) * R(0, 0.5), math.sin(a) * R(0, 0.5)
+        F.Dot({ x = s.x + x, y = s.y + y, vx = (ttx + ox) * sp, vy = -(tty + oy) * sp, g = 260, size = R(2, 3.5), life = R(0.3, 0.5), add = true, r = SPARK[1], gg = SPARK[2], b = SPARK[3], fade = false })
+      end
+    end
+    Embers(s.x, s.y, 6, 24)
+  end)
+end
+
+---------------------------------------------------------------------------
+-- First Aid: "Splint + heft + relief" (phase 2b E): two sticks are laid either side of the item, and on each beat a
+-- linen strip wraps across them and cinches (a puff of dust off the sticks, the splint jolts); made: a double tug
+-- knots the middle with a glint, then a warm glow breathes out once and soft motes drift up
+---------------------------------------------------------------------------
+local FA_F = { 0.3, 0.46, 0.62 }
+local FA_TUGS, FA_SIDES = { 0, 0.2 }, { -1, 1 }
+local LINEN, LINEN_D = { 0.91, 0.87, 0.78 }, { 0.47, 0.39, 0.27 }
+local function Puff(x, y)
+  local F = FxApi()
+  if F then F.Dot({ file = GLOW, x = x + R(-6, 6), y = y + R(-4, 4), vx = R(-25, 25), vy = R(15, 45), g = -10, size = R(9, 14), grow = 2, life = R(0.6, 0.9), a = 0.35, r = 0.7, gg = 0.65, b = 0.55 }) end
+end
+KIND["First Aid"] = {
+  Start = function(s) s.ties = {} end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local fd = Fade(s, now)
+    if fd <= 0 then return end
+    local d = s.madeAt and now - s.madeAt or -1
+    local j = 0 -- the jolt: each tie, and the knot's double tug
+    for _, at in ipairs(s.ties) do
+      local u = (now - at - 0.05) / 0.18
+      if u >= 0 and u < 1 then j = math.max(j, math.sin(math.pi * u)) end
+    end
+    if d >= 0 then
+      for _, t0 in ipairs(FA_TUGS) do
+        local u = (d - t0) / 0.12
+        if u >= 0 and u < 1 then j = math.max(j, math.sin(math.pi * u)) end
+      end
+    end
+    local kx, ky = 1 + j * 0.06, 1 - j * 0.06
+    -- the sticks, laid in at the start (in .45 s)
+    local lay = eOut(clamp((t - 0.15) / 0.45))
+    if s.madeAt then lay = 1 end
+    for _, sd in ipairs(FA_SIDES) do
+      local x = sd * (15 + (1 - lay) * 14) * kx
+      Tex(WHITE, x, 0, 3.6 * kx, 32 * ky, 0, 0.54, 0.38, 0.22, lay * fd, 1)
+      Tex(WHITE, x - 1.2 * kx, 0, 1.2 * kx, 32 * ky, 0, 1, 0.86, 0.67, 0.25 * lay * fd, 2)
+    end
+    -- the ties, top to bottom: each pulls across from the left and cinches with a squash
+    for k, at in ipairs(s.ties) do
+      local age = now - at
+      local u = clamp((age + 0.08) / 0.14)
+      local w = 38 * eOut(u)
+      local sq = u >= 1 and 1 - 0.25 * math.sin(math.pi * clamp((age - 0.06) / 0.15)) or 1
+      local y = (9 - (k - 1) * 9) * ky
+      if w > 0.3 then
+        Tex(WHITE, (-19 + w / 2) * kx, y, w * kx, 5 * sq * ky, 0, LINEN[1], LINEN[2], LINEN[3], fd, 3)
+        for q = 0, math.floor(w / 5) - 1 do
+          local x0 = (-19 + q * 5) * kx
+          Seg(x0, y + 2.5 * sq * ky, x0 + 2 * kx, y - 2.5 * sq * ky, 0.8, LINEN_D[1], LINEN_D[2], LINEN_D[3], 0.7 * fd, 4)
+        end
+      end
+    end
+    if d >= 0 then -- the knot on the middle tie, right side
+      local u = eBack(clamp(d / 0.2))
+      local x = 20 * kx
+      Tex(WHITE, x + 5 * u, 3.5 * u, 6 * u, 3.5 * u, 0.6, LINEN[1], LINEN[2], LINEN[3], fd, 5)
+      Tex(WHITE, x + 5 * u, -3.5 * u, 6 * u, 3.5 * u, -0.6, LINEN[1], LINEN[2], LINEN[3], fd, 5)
+      Tex(CIRCLE, x, 0, 4.4 * u, 4.4 * u, 0, LINEN[1] * 0.85, LINEN[2] * 0.85, LINEN[3] * 0.85, fd, 6)
+    end
+    if d >= 0.3 then -- the relief: a warm glow breathes out once
+      local g = math.sin(math.pi * clamp((d - 0.3) / 0.9))
+      if g > 0 then Tex(GLOW, 0, 0, 2 * (24 + 6 * g), 2 * (24 + 6 * g), 0, 1, 0.84, 0.59, 0.45 * g * fd, 7, true) end
+    end
+  end,
+  Payoff = function(s, quiet)
+    local F = FxApi()
+    if F then
+      F.Glint(s.x + 20, s.y, 12, 0.3, 0.22, 1, 0.95, 0.85)
+      F.Ring(s.x, s.y, RAD * 2.4, 0.5, 0.35, 1, 0.85, 0.55)
+      for _ = 1, 7 do F.Dot({ x = s.x + R(-12, 12), y = s.y + R(-8, 6), vx = R(-8, 8), vy = R(25, 45), g = -8, size = R(1.4, 2.4), life = R(0.7, 1.1), add = true, delay = 0.35, r = 1, gg = 0.88, b = 0.6 }) end
+    end
+    ns:PlayGatherFx(quiet and "AidDoneQ" or "AidDone")
+  end,
+}
+local AID_TAP = { "AidTapA", "AidTapB", "AidTapC" }
+for k, b in ipairs(FA_F) do
+  Beat(KIND["First Aid"], b, function(s)
+    s.ties[#s.ties + 1] = GetTime()
+    if s.loud then ns:PlayGatherFx(AID_TAP[k] .. s.loud) end
+    Puff(s.x + 18, s.y + 8 - (k - 1) * 8)
+  end)
+  Beat(KIND["First Aid"], b, function(s) -- (heft: dust puffs off both sticks as it cinches)
+    local y = s.y + 9 - (k - 1) * 9
+    Puff(s.x - 16, y); Puff(s.x + 16, y)
+  end, 0.05)
+end
+
+---------------------------------------------------------------------------
+-- Smelting (a cast in the Mining window): "Glug + clatter + tink" (phase 2b K): the ring is a mould turning
+-- clockwise under a hopper; molten metal pours from its spout, white-hot where it lands and cooling along the ring.
+-- On each beat ore drops into the hopper with a splash and sparks, the mould lurches forward a chunk and a bright
+-- wave runs back along the new metal. Made: the mould cracks away in pieces and the cast cools to copper
+---------------------------------------------------------------------------
+local B3 = { 0.25, 0.5, 0.75 }
+local SM_BANDEL = {}
+local SM_BANDS = { 0.06, 0.15, 0.26, 0.38 } -- (the cooling along the ring, in bands)
+local ORE = { 0.42, 0.4, 0.38 }
+local COPPER = { 0.78, 0.46, 0.2 }
+local function SmFill(t, T) -- (smChunkFill: a slow turn; each beat lurches a fifth in .3 s with an overshoot)
+  local v = 0.4 * clamp((t / T - 0.04) / 0.92)
+  for _, b in ipairs(B3) do v = v + 0.2 * eBack(clamp((t - b * T) / 0.3)) end
+  return math.min(1, v)
+end
+KIND.Smelting = {
+  NoFill = true, Track = 0,
+  Elements = { { "smMould", "CRTube", 7, false }, { "smGlow", "CRGlow", 8, true, true }, { "smB5", "CRTrack", 9, false, true },
+    { "smB4", "CRTrack", 10, false, true }, { "smB3", "CRTrack", 11, false, true }, { "smB2", "CRTrack", 12, false, true },
+    { "smB1", "CRTrack", 13, false, true }, { "smFlare", "CRTrack", 14, true, true } },
+  Start = function(s) s.flashes, s.waves, s.splash = {}, {}, nil end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local fd = Fade(s, now)
+    if fd <= 0 then return end
+    local d = s.madeAt and now - s.madeAt or -1
+    local fill = d >= 0 and 1 or SmFill(t, s.T)
+    local fl = Flare(s.flashes, now)
+    local bands = SM_BANDEL; bands[1], bands[2], bands[3], bands[4] = EL.smB1, EL.smB2, EL.smB3, EL.smB4
+    if d < 0 then
+      EL.smMould:Part(1, 0.24, 0.22, 0.2, fd) -- the dark mould
+      if fill > 0.002 then -- white-hot at the spout (the top), cooling along the ring
+        for i, e in ipairs(SM_BANDS) do
+          local mid = (i == 1 and 0 or SM_BANDS[i - 1]) + e
+          local r, g, b = HeatCol(0.5 + 0.48 * clamp(1 - mid / 2 / 0.45))
+          bands[i]:Part(math.min(fill, e), r, g, b, fd)
+        end
+        local r, g, b = HeatCol(0.5)
+        EL.smB5:Part(fill, r, g, b, fd)
+        r, g, b = HeatCol(0.98)
+        EL.smGlow:Part(math.min(fill, 0.08), r, g, b, 0.3 * fd)
+        if fl > 0.02 then r, g, b = HeatCol(0.8); EL.smFlare:Part(fill, r, g, b, 0.5 * fl * fd) end
+      end
+      for _, at in ipairs(s.waves) do -- a bright wave runs back along the new metal
+        local u = (now - at) / 0.4
+        if u >= 0 and u < 1 and u * 0.22 < fill then
+          Dash(u * 0.22 - 0.025, u * 0.22 + 0.025, 7, 1, 1, 0.88, 0.9 * (1 - u) * fd, 5, true)
+        end
+      end
+    else -- cracked out: it cools to copper, a wave coming round from the far end
+      local wave = clamp((d - 0.1) / 0.6)
+      EL.smB5:Part(1, COPPER[1], COPPER[2], COPPER[3], fd)
+      if wave < 1 then
+        local r, g, b = HeatCol(0.97)
+        EL.smB1:Part(1 - wave, r, g, b, fd)
+        EL.smGlow:Part(1 - wave, r, g, b, 0.3 * fd)
+      end
+    end
+    -- the hopper over the top, its molten metal, the stream down to the mould
+    if d < 0.4 then
+      local ha = fd * (d >= 0 and 1 - d / 0.4 or 1)
+      local hy = RAD + 9
+      Tex(GLOW, 0, hy + 10, 36, 36, 0, 1, 0.6, 0.25, (0.2 + 0.5 * fl) * ha, -2, true)
+      Tex(WHITE, 0, hy + 8.5, 18, 9, 0, 0.31, 0.27, 0.25, ha, 1)
+      Tex(WHITE, 0, hy + 2, 6, 5, 0, 0.31, 0.27, 0.25, ha, 1)
+      Tex(WHITE, 0, hy + 13, 18, 1.2, 0, 0.78, 0.7, 0.63, 0.75 * ha, 2)
+      local r, g, b = HeatCol(0.9 + 0.08 * fl)
+      Tex(CIRCLE, 0, hy + 12, 14, 3.4, 0, r, g, b, ha, 3)
+      Tex(GLOW, 0, hy + 12, 22, 10, 0, r, g, b, (0.3 + 0.5 * fl) * ha, 4, true)
+      if d < 0 and t / s.T > 0.04 and t / s.T < 0.96 then
+        r, g, b = HeatCol(0.92)
+        Tex(WHITE, 0, (hy - 3 + RAD) / 2, 8, hy - 3 - RAD, 0, r, g, b, 0.3 * ha, 4, true)
+        Tex(WHITE, 0, (hy - 3 + RAD) / 2, 2.4 + 1.8 * fl, hy - 3 - RAD + 1, 0, r, g, b, ha, 5)
+      end
+      local sp = s.splash and now - s.splash or -1
+      if sp >= 0 and sp < 0.35 then Tex(GLOW, 0, RAD + 21, 36, 36, 0, 1, 0.94, 0.78, (1 - sp / 0.35) * ha, 6, true) end
+    end
+  end,
+  Payoff = function(s, quiet)
+    local F = FxApi()
+    if F then
+      for k = 0, 9 do -- the mould cracks away in pieces
+        local a = k / 10 * TAU
+        F.Fx({ file = WHITE, x = s.x + math.cos(a) * (RAD + 1), y = s.y - math.sin(a) * (RAD + 1), w = 12, h = 5, life = 0.6, r = 0.24, gg = 0.22, b = 0.2,
+          path = function(u) return math.cos(a) * 40 * u, -(math.sin(a) * 30 * u + 60 * u * u), 1, 1 - u, -(a + u * 3) end })
+      end
+      F.Glint(s.x, s.y + RAD, 20, 0.3, 0, 1, 0.95, 0.8)
+      F.Glint(s.x + 4, s.y + 4, 14, 0.35, 0.75, 1, 0.85, 0.6)
+    end
+    Sparks(s.x, s.y + RAD, 8)
+    ns:PlayGatherFx(quiet and "SmeltClatterTinkQ" or "SmeltClatterTink")
+  end,
+}
+for k, b in ipairs(B3) do
+  Beat(KIND.Smelting, b, function(s) -- the bellows pump: the hopper flares, embers
+    s.flashes[#s.flashes + 1] = GetTime()
+    Embers(s.x, s.y + RAD + 21, 6, 6)
+  end, -0.18)
+  Beat(KIND.Smelting, b, function(s) -- the ore drops in
+    local F = FxApi()
+    if not F then return end
+    for j = 0, 2 do
+      F.Fx({ file = CIRCLE, x = s.x + (j - 1) * 3.5, y = s.y + RAD + 21, w = 7.2, h = 6, life = 0.2, delay = j * 0.02, r = ORE[1], gg = ORE[2], b = ORE[3],
+        path = function(u) return 0, 44 * (1 - u * u), 1, 1, j end })
+    end
+  end, -0.22)
+  Beat(KIND.Smelting, b, function(s) -- it splashes in: the glug, sparks off the spout, the mould lurches
+    if s.loud then ns:PlayGatherFx("SmeltGlug" .. k .. s.loud) end
+    local now = GetTime()
+    s.flashes[#s.flashes + 1] = now; s.flashes[#s.flashes + 1] = now
+    s.splash = now
+    s.waves[#s.waves + 1] = now
+    local F = FxApi()
+    if not F then return end
+    local hx, hy = s.x, s.y + RAD + 21
+    F.Glint(hx, hy, 16, 0.25, 0, 1, 0.9, 0.6)
+    F.Ring(hx, hy - 1, 20, 0.3, 0, 1, 0.8, 0.45)
+    for _ = 1, 14 do F.Dot({ x = hx + R(-4, 4), y = hy, vx = R(-60, 60), vy = R(70, 160), g = 420, size = R(1.8, 3.2), life = R(0.35, 0.6), add = true, r = 1, gg = R(0.55, 0.85), b = 0.25, fade = false }) end
+  end)
+end
+
+---------------------------------------------------------------------------
+-- Disenchanting (spell 13262, no window): "Burn away + embers + storm into implosion" (phase 2b H): violet fire
+-- eats the item from its edges (an 8 x 8 grid of slices of its icon, each flaring violet as the burn passes, then
+-- gone), ash flaking up; on each beat it burns a big chunk with a crackle, and embers off the burning edge are drawn
+-- into the ring. Made: the embers lift off the ring and spiral in while what's left collapses to a bright point;
+-- they meet in a pop (a shockwave, sparks) and the dust appears
+---------------------------------------------------------------------------
+local DE_F = { 0.3, 0.5, 0.7 }
+local DCOL, DCOL_L = { 0.62, 0.5, 1 }, { 0.85, 0.78, 1 }
+local DUST = "Interface\\Icons\\INV_Enchant_DustStrange"
+local IC0, IC1 = 0.08, 0.92 -- (the icon's crop, as the ring's icon)
+local function DeChunk(t, T)
+  local v = 0.1 * clamp(t / (0.95 * T))
+  for _, b in ipairs(DE_F) do v = v + 0.3 * eBack(clamp((t - b * T) / 0.3)) end
+  return math.min(1, v)
+end
+local function Ember(s, F, life, delay)
+  local a = R(0, TAU)
+  local x0, y0 = math.cos(a) * 8, math.sin(a) * 8
+  local px, py = At(clamp((s.f or 0) - R(0, 0.3)), RAD)
+  F.Fx({ file = CIRCLE, x = s.x + x0, y = s.y + y0, size = 3.2, life = life, delay = delay, add = true, r = 1, gg = 0.75, b = 1,
+    path = function(u) local e = eOut(u); return (px - x0) * e, (py - y0) * e + math.sin(math.pi * u) * 6, 1, 1 - u * 0.3 end })
+  F.Glint(s.x + px, s.y + py, 6, 0.15, delay + life, DCOL_L[1], DCOL_L[2], DCOL_L[3])
+end
+KIND.Disenchanting = {
+  HideIcon = true,
+  Start = function(s)
+    s.cells = {}
+    for j = 0, 63 do
+      local cx, cy = j % 8, math.floor(j / 8)
+      local dist = math.sqrt((cx - 3.5) ^ 2 + (cy - 3.5) ^ 2)
+      s.cells[j + 1] = { cx = cx, cy = cy, th = math.random() * 0.85 * 0.55 + (1 - dist / 5) * 0.45 }
+    end
+  end,
+  Beats = {},
+  Draw = function(s, now, dt, f, t)
+    local fd = Fade(s, now)
+    if fd <= 0 then return end
+    s.f = f
+    local d = s.madeAt and now - s.madeAt - 0.1 or -1 -- (the mockup counts its finale from .1 s after it's made)
+    local p = s.madeAt and 1 or DeChunk(t, s.T)
+    local cs, cw = 22 / 8, (IC1 - IC0) / 8
+    local F = FxApi()
+    for _, cl in ipairs(s.cells) do -- the item, burning away from its edges
+      local x, y = -11 + (cl.cx + 0.5) * cs, 11 - (cl.cy + 0.5) * cs
+      if p < cl.th then
+        local l, tp = IC0 + cl.cx * cw, IC0 + cl.cy * cw
+        Tex(s.iconFile, x, y, cs + 0.3, cs + 0.3, 0, 1, 1, 1, fd, 1, false, l, l + cw, tp, tp + cw)
+      elseif p < cl.th + 0.08 then
+        Tex(WHITE, x, y, cs + 0.3, cs + 0.3, 0, 0.85, 0.55, 1, 0.95 * fd, 2)
+        if F then for _ = 1, Spawn(0.04, dt) do F.Dot({ x = s.x + x, y = s.y + y, vx = R(-10, 10), vy = R(20, 45), g = -8, size = R(1, 1.8), life = R(0.5, 0.9), r = 0.35, gg = 0.3, b = 0.4 }) end end
+      end
+    end
+    Tex(GLOW, 0, 0, 40, 40, 0, DCOL[1], DCOL[2], DCOL[3], 0.25 * p * fd, 3, true)
+    if not s.madeAt and F then -- embers drifting from the burning item into the ring
+      for _ = 1, Spawn(0.3, dt) do
+        local a = R(0, TAU)
+        local x0, y0 = math.cos(a) * 9, math.sin(a) * 9
+        local px, py = At(clamp(f - R(0, 0.25)), RAD)
+        F.Dot({ x = s.x + x0, y = s.y + y0, vx = (px - x0) / 0.5, vy = (py - y0) / 0.5, size = 2.6, life = 0.5, add = true, r = 1, gg = 0.7, b = 1 })
+      end
+    end
+    if d >= 0.3 then -- the dust appears where it was
+      local u = eBack(clamp((d - 0.3) / 0.25))
+      Tex(DUST, 0, 0, 22 * u, 22 * u, 0, 1, 1, 1, fd, 4, false, IC0, IC1, IC0, IC1)
+    end
+  end,
+  Payoff = function(s, quiet)
+    local F = FxApi()
+    if F then
+      for i = 1, 26 do -- the embers lift off the ring and spiral in
+        local a0, spin, life = R(0, TAU), R(1.2, 2.2), R(0.35, 0.5)
+        local c = i % 2 == 1 and DCOL_L or { 1, 0.75, 1 }
+        F.Fx({ file = CIRCLE, x = s.x, y = s.y, size = 3.4, life = life, delay = R(0, 0.08), add = true, r = c[1], gg = c[2], b = c[3],
+          path = function(u) local a, rr = a0 + spin * u, RAD * (1 - eIO(u)); return math.cos(a) * rr, -math.sin(a) * rr, 1, 1 - u * 0.4 end })
+      end
+      -- what's left collapses to a bright point
+      F.Fx({ file = GLOW, x = s.x, y = s.y, size = 45, life = 0.38, add = true, r = 1, gg = 0.96, b = 1,
+        path = function(u) return 0, 0, (16 * (1 - eIO(u)) + 6.5) / 22.5, 1 end })
+      F.Glint(s.x, s.y, 20, 0.35, 0.42, 1, 0.9, 1)
+      -- they meet: the pop
+      F.Ring(s.x, s.y, RAD * 2.8, 0.4, 0.4, DCOL_L[1], DCOL_L[2], DCOL_L[3])
+      F.Glint(s.x, s.y, 24, 0.3, 0.4, 1, 0.9, 1)
+      for i = 1, 16 do
+        local a, v = R(0, TAU), R(60, 150)
+        local c = i % 2 == 1 and DCOL_L or { 1, 0.75, 1 }
+        F.Dot({ x = s.x, y = s.y, vx = math.cos(a) * v, vy = math.sin(a) * v, g = 60, size = R(1.4, 2.4), life = R(0.35, 0.6), delay = 0.4, add = true, r = c[1], gg = c[2], b = c[3] })
+      end
+    end
+    ns:PlayGatherFx(quiet and "DisStormPopQ" or "DisStormPop")
+  end,
+}
+for _, b in ipairs(DE_F) do
+  Beat(KIND.Disenchanting, b, function(s)
+    if s.loud then ns:PlayGatherFx("DisCrackle" .. s.loud) end
+    local F = FxApi()
+    if not F then return end
+    for i = 1, 10 do -- it flares
+      local c = i % 2 == 0 and DCOL_L or { 1, 0.7, 0.9 }
+      F.Dot({ x = s.x + R(-10, 10), y = s.y + R(-10, 10), vx = R(-20, 20), vy = R(30, 70), g = -10, size = R(1.4, 2.6), life = R(0.5, 0.8), add = true, r = c[1], gg = c[2], b = c[3] })
+    end
+    for j = 0, 7 do Ember(s, F, R(0.35, 0.55), j * 0.03) end -- a stream of embers into the ring
+  end)
+end
+
+local COLOR = { Alchemy ={ 0.6, 0.35, 0.88, light = { 0.82, 0.66, 1 } }, -- (the mockup's #9a5ae0, #d0a8ff)
   Leatherworking = { 0.69, 0.48, 0.27, light = { 0.91, 0.75, 0.54 } }, -- (#b07a46, #e8c08a)
   Tailoring = { 0.85, 0.78, 0.63, light = { 1, 0.96, 0.85 } }, -- (#d8c8a0, #fff4d8)
   Engineering = { 0.63, 0.71, 0.78, light = { 0.88, 0.93, 0.97 } }, -- (#a0b4c8, #e0ecf8)
   Cooking = { 0.88, 0.63, 0.31, light = { 1, 0.85, 0.56 } }, -- (#e0a050, #ffd890)
   Enchanting = { 0.54, 0.42, 1, light = { 0.78, 0.69, 1 } }, -- (#8a6aff, #c8b0ff)
+  Blacksmithing = COLOR_BS, -- (#e07a2a, #ffb070)
+  ["First Aid"] = { 0.88, 0.35, 0.35, light = { 1, 0.69, 0.69 } }, -- (#e05a5a, #ffb0b0)
+  Smelting = { 0.78, 0.46, 0.2, light = { 1, 0.8, 0.55 } },
+  Disenchanting = { 0.62, 0.5, 1, light = { 0.85, 0.78, 1 } },
   other = { 1, 0.83, 0.42, light = { 1, 1, 1 } } }
 
 ---------------------------------------------------------------------------
@@ -968,6 +1445,8 @@ function ns.CraftRing.Start(name, T, iconFile, loud, i, n, label)
   host:ClearAllPoints()
   host:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
   icon:SetTexture(iconFile or 134400) -- (the question mark when the recipe's icon is unknown)
+  icon:SetAlpha(KIND[name].HideIcon and 0 or 1) -- (Disenchanting burns the item away in pieces: its own slices)
+  st.iconFile = iconFile or 134400
   KIND[name].Start(st)
   HideBar(true)
   host:Show()
@@ -976,6 +1455,13 @@ end
 -- The item was made: the ring closes (quiet: from the 4th item of a Create All)
 function ns.CraftRing.Done(quiet, done, label)
   if not st or st.madeAt then return end
+  -- (a beat due right at the cast's end, e.g. Cooking's last landing: the made event can come a frame before it)
+  while st.sched[st.beat] and st.sched[st.beat].time <= st.T + 0.05 do
+    local b = st.sched[st.beat]
+    local x, y = At(math.min(1, b.at), RAD)
+    b.fn(st, st.x + x, st.y + y)
+    st.beat = st.beat + 1
+  end
   st.madeAt = GetTime()
   st.done = done or st.done + 1
   if label then st.label = label end

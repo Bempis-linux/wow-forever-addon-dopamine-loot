@@ -1250,3 +1250,25 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
 - Tests play at real speed: a real craft remembers its cast time per profession (`DopamineLootCharDB.castT`); Test craft and
   Show all use it (3 s until that profession's first real craft). Recipes differ in cast time; the ring always uses the
   cast's own.
+- **The last four rings (2026-12-02, one bundled pass, NOT yet tested in game):**
+  - Blacksmithing (phase 2b F, hammer + heat): the hammer over the top right lifts (.27 s), comes down (.12 s) and
+    swings back (.18 s) at .25/.5/.75 and on the CLANG (fixed seconds); each blow forges its third white-hot (3 layered
+    half rings, cooling to dark red over 1.4 s), sparks off the top, a fan along the curve, embers, the bellows flare.
+    Made: white-hot, the burst of 26 sparks + shockwave, the cooling wave round from the top with steam. Sounds:
+    SmithT1-3 (new, rising), SmithClang + SmithHiss.
+  - First Aid (phase 2b E, splint + heft + relief): sticks laid in (.45 s), three linen ties at .3/.46/.62 (AidTapA/B/C,
+    C new) with dust puffs and a jolt; made: a double tug, the knot, a glint, the warm breath and motes, AidDone.
+  - Smelting (phase 2b K): a cast in the Mining window (Profession() maps Mining -> "Smelting"). The mould (dark band)
+    under a hopper; the cast in 5 heat bands (white-hot at the spout at the top, cooling along the ring; layered half
+    rings stand in for the page's gradient); each beat (.25/.5/.75): the bellows flare (-.18 s), ore drops in (-.22 s),
+    the glug (SmeltGlug1-3, new), a splash, sparks, the lurch (.3 s, fixed) and a bright wave back along the metal.
+    Made: the mould cracks away in 10 pieces, the cast cools to copper from the far end; SmeltClatterTink (new).
+    Deliberate difference: the page's small "pop" scale of the ring on each beat is left out (the elements can't scale).
+  - Disenchanting (phase 2b H): spell 13262 (no window). The item is the one clicked while the spell targets (hooks on
+    Use/PickupContainerItem; else the cast's icon); its icon is hidden and drawn as 8 x 8 slices (SetTexCoord) that
+    burn violet and vanish from the edges in (beats .3/.5/.7, a .3 s chunk each, DisCrackle new), embers into the ring.
+    Made: 26 embers spiral in, the remains collapse to a point, the pop (ring, glint, sparks, DisStormPop new), then
+    the dust (Strange Dust's icon) appears. The made ring shows the item's name.
+  - New sounds rendered with `tools/render-media.html` (added to its SOUNDS + QUIET) at the mockup's levels, like the
+    other craft sounds (beats -12..-22 dB, the Smelting/Disenchant finales ~-11 dB; the anvil CLANG stays the loudest).
+  - The Professions page's "Crafting to test" lists Smelting and Disenchanting too.

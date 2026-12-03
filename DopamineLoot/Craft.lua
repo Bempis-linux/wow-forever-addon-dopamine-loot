@@ -308,10 +308,12 @@ local function Profession()
   if not ok or type(info) ~= "table" then return nil end
   local name = info.professionName
   if type(name) == "string" and not ns.Secret(name) and P[name] then return name end
+  if type(name) == "string" and not ns.Secret(name) and name == "Mining" then return "Smelting" end -- (the Mining window is smelting: its own ring)
   local id = info.profession
   if id ~= nil and not ns.Secret(id) and Enum and Enum.Profession then
     for key, v in pairs(Enum.Profession) do
       if v == id and BYNORM[Norm(key)] then return BYNORM[Norm(key)] end
+      if v == id and key == "Mining" then return "Smelting" end
     end
   end
   return (type(name) == "string" and not ns.Secret(name)) and name or nil
@@ -364,6 +366,29 @@ local function EndBatch()
   end)
 end
 
+-- Disenchanting (no window): the item it burns is the one clicked while the spell waits for a target
+local DISENCHANT = 13262
+local deItem = {}
+local function NoteDE(bag, slot)
+  -- (every click, timed: the hook runs after the click has used up the targeting cursor; a Disenchant cast
+  -- starting within 1.5 s of it is on this item)
+  local icon, link
+  if C_Container and C_Container.GetContainerItemInfo then
+    local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
+    if ok and type(info) == "table" then icon, link = info["iconFile"], info["hyperlink"] end
+  elseif _G.GetContainerItemInfo then
+    local ok, ic, _, _, _, _, _, ln = pcall(_G.GetContainerItemInfo, bag, slot)
+    if ok then icon, link = ic, ln end
+  end
+  if ns.Secret(icon) or ns.Secret(link) then return end
+  deItem.icon, deItem.at = icon, GetTime()
+  deItem.name = type(link) == "string" and link:match("%[(.-)%]") or nil
+end
+for _, fn in ipairs({ "UseContainerItem", "PickupContainerItem" }) do
+  if C_Container and C_Container[fn] then hooksecurefunc(C_Container, fn, NoteDE) end
+  if _G[fn] then hooksecurefunc(fn, NoteDE) end
+end
+
 local function Start(guid, T, icon, test, profName)
   local name = profName or Profession()
   local p = P[name] or DEFAULT
@@ -388,7 +413,7 @@ local function Start(guid, T, icon, test, profName)
   local loud = (batch.n == 1 and "") or (batch.n <= FULL_ITEMS and "Q") or false
   -- a profession on the crafting Ring (CraftRing.lua) plays there, in the cast bar's place; the rest beside the bar
   craft.ring = ns.CraftRing and ns.CraftRing.Has(name) and ns.CraftRing.Start(name, T, icon, loud, batch.n, batch.total,
-    test and "Test craft" or (ns.lastRecipe and ns.lastRecipe.name))
+    test and "Test craft" or (name == "Disenchanting" and (deItem.name or "")) or (ns.lastRecipe and ns.lastRecipe.name))
   if not craft.ring then p.work(x, y, T, guid, full and 1 or 0.65, loud, icon) end
   -- a safety: if this cast never ends by an event we hear (a loading screen...), close it anyway
   local my = batch
@@ -480,9 +505,18 @@ local ev = CreateFrame("Frame")
 ev:SetScript("OnEvent", function(_, event, unit, guid)
   if unit ~= "player" or ns.Secret(guid) then return end
   if event == "UNIT_SPELLCAST_START" then
-    if not WindowOpen() then return end
-    local ok, _, _, tex, startMs, endMs, isTrade = pcall(UnitCastingInfo, "player")
-    if not ok or ns.Secret(isTrade) or not isTrade or ns.Secret(startMs) or ns.Secret(endMs) or not startMs or not endMs then return end
+    local ok, _, _, tex, startMs, endMs, isTrade, _, _, spellID = pcall(UnitCastingInfo, "player")
+    if not ok or ns.Secret(startMs) or ns.Secret(endMs) or not startMs or not endMs then return end
+    if not ns.Secret(spellID) and spellID == DISENCHANT then -- (Disenchant: no window, not a trade skill cast)
+      if not On() then return end
+      local T = math.max(0.4, (endMs - startMs) / 1000)
+      if ns.db then ns.db.castT = ns.db.castT or {}; ns.db.castT.Disenchanting = T end
+      local fresh = deItem.at and GetTime() - deItem.at < 1.5
+      if not fresh then deItem.icon, deItem.name = nil, nil end
+      Start(guid, T, deItem.icon or ((not ns.Secret(tex)) and tex or nil), nil, "Disenchanting")
+      return
+    end
+    if not WindowOpen() or ns.Secret(isTrade) or not isTrade then return end
     local recipeIcon = NoteRecipe() -- (for the skill-up's recipe line, even with the craft effects off)
     if not On() then return end
     local T = math.max(0.4, (endMs - startMs) / 1000)
@@ -518,7 +552,7 @@ ns.AddAction("testcraft", function(arg)
   -- one craft: the cast time of your last real craft of that profession (3 s if none yet); a big test batch goes fast
   local real = ns.db and ns.db.castT and ns.db.castT[name]
   local T = count > 12 and 0.35 or (count == 1 and (real or 3) or 1.4)
-  local icon = "Interface\\Icons\\INV_Fabric_Linen_01"
+  local icon = name == "Disenchanting" and "Interface\\Icons\\INV_Sword_04" or "Interface\\Icons\\INV_Fabric_Linen_01"
   for i = 0, count - 1 do
     C_Timer.After(i * (T + 0.15), function()
       testN = testN + 1
