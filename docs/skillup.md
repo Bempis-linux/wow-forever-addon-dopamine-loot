@@ -1321,3 +1321,22 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   - Cache texture state in the pool (file, layer, rotation, blend; reset texcoords) - hundreds of pieces a frame.
   - A profession with no herb/ore list counts to a stop every 20 points within a rank (the user, 2026-12-02); each
     stop plays the finale toward the profession's icon. The crafts will do the same.
+- **Built 2026-12-02, NOT tested in game (one commit each, pushed):** Leatherworking (8d9156a), Alchemy (3e4d2de),
+  Tailoring (f9fc1ca), Engineering (55a6df0), Cooking (8ae52a9). Each kind in `SkillScene.lua` ports its locked page
+  1:1 with the page's own timings; sounds and art rendered from the page's code in `tools/render-media.html`
+  (`SkLeather*`, `SkAlch*`, `SkTail*`, `SkEng*`, `SkCook*`; art `SkRoll*`, `SkBottle*`/`SkLiquid*`, `SkRingW1-4`,
+  `SkScarf`/`SkSlots`/`SkYarn*`/`SkMarker`, `SkGear6-12`/`SkGearO6-12`/`SkDrum`/`SkBeam`, `SkBoard`/`SkFood0-1`/`SkLink`/
+  `SkCoin*`/`SkSaus*`/`SkCleaver`/`SkShaker`/`SkBowl`). New scene API: `kind.drop` (below the bar: note and banner move
+  down), `kind.lift` (above: the bar moves down under the title), `kind.iconY`, and per frame `s.iconSx/iconSy` (Tailoring's
+  gulp) and `s.iconDy` (Engineering's recipe thrown up by the blast).
+  - Close times as on each page: skillup-p2 kinds close at `CLOSE_AT`; alchemy.html .5 s after the last point,
+    tailoring.html .7 s. Payoffs: Leatherworking +2, Alchemy +1.95+1.15, Tailoring +1.5, Engineering +2.45, Cooking +2.95.
+  - **Deliberate differences:** Alchemy's bottles sway instead of rotating (rotation only on square textures), the crest
+    and the flying doors are simplified, debris is approximated; Tailoring's scarf is a tiled strip (period 38.4); Engineering's
+    cogs are capped at radius 10 (few points to the recipe made them huge), an inked wedge shows as the whole cog inking in
+    with the pen line at the wedge edge (no pie clip in game), the housing grid is thin rects, the frame's left end a half
+    ring; Cooking's ingredient is a pre-drawn strip cropped at the cut (the carrot's highlight line keeps the full-length
+    slope), sausage links are sliced textures, a flipping slice doesn't tilt (rotation needs a square size), the mince bits
+    don't rotate, the page's one-frame glows last .15 s, the ingredient for the next bar is kept for the session only.
+- Next: Enchanting (`enchant.html`, the rotating whole: Fire SPB, Lightning LX3, Arcane AST with their locked sounds),
+  First Aid (`firstaid.html`); then a reviewer pass over all seven and the in-game test.
