@@ -1295,6 +1295,7 @@ local BCOL = { { 0.88, 0.28, 0.28 }, { 0.28, 0.47, 0.91 }, { 0.28, 0.75, 0.38 },
 local AL_CT = -6
 local AL = { cl = 4, cr = 232, il = 10, ir = 226, mid = 118, it = 5, ib = 45, cb = 50, iy = 25 }
 local AL_BT = 1.95 -- the blast, after the bar closes
+local AL_CLOSE = HIT_AT + 0.5
 local AL_RINGS = { 0, 0.08, 0.17, 0.27, 0.38 }
 local AL_RW = { 0.02, 0.05, 0.1, 0.2 } -- (SkRingW1-4: the stroke as a share of the radius)
 local CRACK = { { -6, -7 }, { 7, -3 }, { -2, 8 } }
@@ -1372,7 +1373,7 @@ local function Debris(file, x, y, vx, vy, g, size, life, r, gg, b, a, rot, vr, f
 end
 local SHARD, SPLINTER = MEDIA .. "SkShard.tga", MEDIA .. "SkSplinter.tga"
 KIND.Alchemy = {
-  payAt = CLOSE_AT + AL_BT + 1.15,
+  payAt = AL_CLOSE + AL_BT + 1.15,
   drop = 64, -- (the cabinet hangs below the track: the note sits under it)
   iconY = AL_CT - AL.iy * K, -- (the recipe beside the cabinet's middle)
   Start = function(s)
@@ -1393,7 +1394,7 @@ KIND.Alchemy = {
     local since = ha >= 0 and ha or 9
     local sN = slotOf(s.p1)
     local isNew = s.p0 <= 0 or slotOf(s.p0) ~= sN
-    local ft = s.reached and t - CLOSE_AT or -1
+    local ft = s.reached and t - AL_CLOSE or -1 -- (the page closes .5 s after the last point)
     local bu = (ft >= 0 and ft < 1.5) and eIn(ft / 1.5) or 0
     local hold = ft >= 1.62 and ft < AL_BT
     local burst = ft >= AL_BT
@@ -1682,6 +1683,342 @@ KIND.Alchemy = {
 }
 
 ---------------------------------------------------------------------------
+-- Tailoring (tailoring.html, the locked design: drawK 'frame mark add', the clacking pair, finale G 'quick' with the
+-- frame light run, garment reveal and markers reset): a red and cream scarf knits into a dark trough with the gold
+-- hairline; a brass stitch marker a point sits on the rim ahead, the next one lit. Each point the clacking pair makes a
+-- real knit stitch (the right needle stabs in behind the left, wraps, pulls the loop out, the left tips the stitch
+-- off); the knit tugs, a pulse runs back, the fresh stitch glows; the marker pops. A chunky yarn ball above the bar's
+-- end, its strand to the right hand, hops and turns with each tug. Reaching the next recipe: a held beat, the cast-off
+-- edge zips right to left with a ring at every marker, the needles flick up; the scarf slides off the end into the
+-- recipe, which gulps it; the garment pops up; a light runs the frame; the markers drop back; a fresh ball drops in.
+-- Sound: upKM (SkTailUp1-8) and finG (SkTailFinale)
+---------------------------------------------------------------------------
+local eIO = function(u) return u < 0.5 and 4 * u * u * u or 1 - (-2 * u + 2) ^ 3 / 2 end
+local TL_L = 266                -- the page's knit length (page px; x from its start, y down from the bar's middle)
+local KT = W / TL_L
+local TL_CLOSE = HIT_AT + 0.7   -- (the page closes .7 s after the last point)
+local SCARF, SLOTS, FADEH, MARK = MEDIA .. "SkScarf.tga", MEDIA .. "SkSlots.tga", MEDIA .. "SkFadeH.tga", MEDIA .. "SkMarker.tga"
+local CREAM = { 0.94, 0.9, 0.82 }
+local P_SC = 38.4 -- (one period of the strip: 6 red and 6 cream columns)
+local function TX(mx) return mx * KT end
+local function TY(my) return -my * KT end
+local function ScarfSpan(file, xa, xb, x0, yoff, sy, a, sub) -- the strip from xa to xb, its pattern starting at x0
+  if xb <= xa + 0.01 or a <= 0.004 then return end
+  local k = math.floor((xa - x0) / P_SC)
+  while true do
+    local ts = x0 + k * P_SC
+    if ts >= xb then break end
+    local ta, tb = math.max(xa, ts), math.min(xb, ts + P_SC)
+    if tb > ta then
+      nTex = nTex + 1
+      local tx = Pool(texs, nTex, top, file, TX((ta + tb) / 2), TY(yoff), (tb - ta) * KT, 14 * sy * KT, 0, 1, 1, 1, a, false, sub)
+      tx:SetTexCoord((ta - ts) / P_SC, (tb - ts) / P_SC, 0, 1)
+      tx._tc = true
+    end
+    k = k + 1
+  end
+end
+local function Needle(x1, y1, x2, y2, sub) -- a wooden needle, its knob at (x1, y1)
+  Ln(TX(x1), TY(y1), TX(x2), TY(y2), 2.2 * KT, 0.69, 0.47, 0.25, 1, sub)
+  Ln(TX(x1), TY(y1 - 0.6), TX(x2), TY(y2 - 0.6), 0.6 * KT, 1, 0.86, 0.67, 0.5, sub + 1)
+  Tex(DOT, TX(x2), TY(y2), 2.2 * KT, 2.2 * KT, 0, 0.69, 0.47, 0.25, 1, false, sub)
+  Tex(DOT, TX(x1), TY(y1), 5.2 * KT, 5.2 * KT, 0, 0.48, 0.29, 0.14, 1, false, sub + 1)
+end
+local function Marker(x, y, a, rr, glow)
+  if glow > 0 then Tex(GLOW, TX(x), TY(y), rr * 6.4 * KT, rr * 6.4 * KT, 0, 1, 0.83, 0.42, 0.55 * glow, true, 2) end
+  local d = rr * 64 / 22 * KT
+  if glow > 0 then Tex(MARK, TX(x), TY(y), d, d, 0, 1, 0.83, 0.42, a, false, 3)
+  else Tex(MARK, TX(x), TY(y), d, d, 0, 0.88, 0.72, 0.38, a, false, 3) end
+  Tex(DOT, TX(x - 0.6), TY(y - 0.7), 0.9 * KT, 0.9 * KT, 0, 1, 0.91, 0.63, a, false, 3)
+end
+local RTK = { { 0, 12, -5 }, { 0.18, -4, -8 }, { 0.26, -4, -8 }, { 0.42, 10, -15 }, { 0.6, 13, -9 }, { 1, 12, -5 } } -- the right tip
+local LTK = { { 0, 4, -1 }, { 0.16, 3, -4 }, { 0.42, 3, -3 }, { 0.54, 8, 1 }, { 0.7, 4, -1 }, { 1, 4, -1 } }      -- the left tip
+local function KeyPath(keys, uu)
+  local i = 1
+  while i < #keys - 1 and uu >= keys[i + 1][1] do i = i + 1 end
+  local a, b = keys[i], keys[i + 1]
+  local e = eIO(clamp((uu - a[1]) / (b[1] - a[1])))
+  return lerp(a[2], b[2], e), lerp(a[3], b[3], e)
+end
+local function TGlint(x, y, size)
+  local F = Fx()
+  if F then local sx, sy = Scr(TX(x), TY(y)); F.Glint(sx, sy, size * 4 * KT, 0.25, 0, 1, 1, 1) end
+end
+local function Kick(s, mag) s.kicks[#s.kicks + 1] = { s.now, mag } end
+local function RingFx(s, x, y, size, grow, life, r, g, b) s.rings[#s.rings + 1] = { s.now, x, y, size, grow, life, r, g, b } end
+-- The clacking pair (needlePose 'clack'): uu 0..1 through a stitch, 1 = at rest; fx the knit's front; sets the right
+-- hand (where the yarn strand runs to)
+local function Pose(s, uu, fx, dy, stars)
+  local R = uu >= 1
+  if R then uu = 0 end
+  local rx, ry, lx, ly = 12, -5, 4, -1
+  if not R then
+    rx, ry = KeyPath(RTK, uu)
+    lx, ly = KeyPath(LTK, uu)
+    if uu >= 0.18 and uu < 0.3 then local wr = (uu - 0.18) / 0.12 * math.pi * 2; rx, ry = rx + math.sin(wr) * 2.2, ry - (1 - math.cos(wr)) * 1.4 end
+  end
+  local k1x, k1y = fx - 12 + (lx - 4) * 0.3, -28 + (ly + 1) * 0.3
+  local k2x, k2y = fx + 28 + (rx - 12) * 0.4, -28 + (ry + 5) * 0.4
+  local Lx, Ly, Rx, Ry = fx + lx, ly, fx + rx, ry
+  if not R and uu < 0.3 then -- (the right needle goes in behind the left, and comes back out in front)
+    Needle(k2x, k2y + dy, Rx, Ry + dy, 3); Needle(k1x, k1y + dy, Lx, Ly + dy, 5)
+  else
+    Needle(k1x, k1y + dy, Lx, Ly + dy, 3); Needle(k2x, k2y + dy, Rx, Ry + dy, 5)
+  end
+  s.hx, s.hy = lerp(Rx, k2x, 0.55), lerp(Ry, k2y, 0.55) + dy
+  if not R and uu >= 0.28 and uu < 0.56 then -- the new loop rides out on the right tip
+    Tex(MARK, TX(Rx - 0.5), TY(Ry + 2 + dy), 1.5 * 64 / 22 * KT, 2.4 * 64 / 22 * KT, 0, CREAM[1], CREAM[2], CREAM[3], clamp((0.56 - uu) / 0.06), false, 6)
+  end
+  if stars and not R then
+    local Xx, Xy = (Lx + Rx) / 2, (Ly + Ry) / 2 - 4 + dy
+    if uu >= 0.12 and not s.ck1 then s.ck1 = true; TGlint(Xx, Xy, 3) end
+    if uu >= 0.4 and not s.ck2 then s.ck2 = true; Kick(s, 0.5); TGlint(Xx, Xy, 4) end
+  end
+end
+local function QStrand(ax, ay, qx, qy, ex, ey, size, r, g, b, sub) -- (page px: dots along a quadratic curve)
+  local len = math.sqrt((ex - ax) ^ 2 + (ey - ay) ^ 2) + math.abs(qy - (ay + ey) / 2)
+  local steps = math.max(2, math.floor(len * KT / (size * 0.45)))
+  for i = 0, steps do
+    local e = i / steps
+    local x = (1 - e) ^ 2 * ax + 2 * (1 - e) * e * qx + e * e * ex
+    local y = (1 - e) ^ 2 * ay + 2 * (1 - e) * e * qy + e * e * ey
+    Tex(DOT, TX(x), TY(y), size, size, 0, r, g, b, 1, false, sub)
+  end
+end
+KIND.Tailoring = {
+  payAt = TL_CLOSE + 1.5,
+  lift = 30, -- (the needles and the yarn ball stand above the bar: it sits lower under the title)
+  drop = 6,
+  Start = function(s)
+    s.run = Run("tail")
+    s.kicks, s.rings, s.qr, s.rs = {}, {}, {}, {}
+    s.p0 = math.floor(s.f0 * s.n + 0.5)
+  end,
+  Draw = function(s, t)
+    s.now = t
+    local n, L = math.max(1, s.n), TL_L
+    local ha = t - HIT_AT
+    local u = ha >= 0 and ha / 0.8 or 9
+    local ft = s.reached and t - TL_CLOSE or -1
+    local fS = ft >= 0 and 1 or ha < 0 and s.f0 or lerp(s.f0, s.f1, eIO(clamp((clamp(u) - 0.5) / 0.18)))
+    local fx = L * fS
+    local bu = (ft >= 0 and ft < 1.5) and eIn(ft / 1.5) or 0
+    local sparse = n > 25
+    local function mPos(v) return L * v / n - 1 end
+    local function mShown(v) return not sparse or v % 5 == 0 end
+    if ha >= 0 and not s.hit then s.hit = true; Hit(s, "SkTailUp", s.p0 % 8 + 1) end
+    if ft >= 0 and not s.finS then s.finS = true; ns:PlayGatherFx("SkTailFinale") end
+    if ha >= 0.8 * 0.66 and not s.mpop then -- the marker pops
+      s.mpop = true
+      local v = math.floor(s.f1 * n + 0.5)
+      if mShown(v) then
+        local x = mPos(v)
+        Kick(s, 0.7)
+        RingFx(s, x, 0, 5, 9, 0.32, 1, 0.95, 0.82)
+        Spray(TX(x), TY(-9), 14 * KT, 50 * KT, 160 * KT, 3.2 * KT, 0.45, 0.88, 0.72, 0.38)
+      end
+    end
+    -- the trough: dark, an empty stitch slot pattern, the gold hairline (brighter in the build-up, flashing)
+    local fl = ft >= 1.85 and clamp(1 - (ft - 1.85) / 0.4) or 0
+    Tex(WHITE, TX(L / 2), 0, (L + 8) * KT, 20 * KT, 0, 0.03, 0.024, 0.02, 0.85, false, -8)
+    ScarfSpan(SLOTS, 0, L, 0, 0, 1, 0.035, -7)
+    local ga, gw = 0.45 + 0.4 * bu + 0.55 * fl, (1 + fl) * KT
+    Tex(WHITE, TX(L / 2), TY(-10), (L + 8) * KT, gw, 0, 1, 0.83, 0.42, ga, false, -2)
+    Tex(WHITE, TX(L / 2), TY(10), (L + 8) * KT, gw, 0, 1, 0.83, 0.42, ga, false, -2)
+    Tex(WHITE, TX(-4), 0, gw, 20 * KT, 0, 1, 0.83, 0.42, ga, false, -2)
+    Tex(WHITE, TX(L + 4), 0, gw, 20 * KT, 0, 1, 0.83, 0.42, ga, false, -2)
+    if ft < 0 then
+      -- the scarf, and how it reacts to the stitch: the fresh stitch glows, a pulse runs back, the front tugs
+      ScarfSpan(SCARF, 0, fx, 0, 0, 1, 1, -6)
+      if ha >= 0 and u >= 0.5 and u < 1.2 then
+        local a0 = L * s.f0
+        local al = clamp(1 - (u - 0.55) / 0.6) * clamp((u - 0.5) / 0.05) * 0.6
+        if fx > a0 then Tex(WHITE, TX((a0 + fx) / 2), 0, (fx - a0) * KT, 14 * KT, 0, 1, 0.96, 0.84, al, false, -3) end
+        if u < 1 and fx > 20 then
+          local q = (u - 0.5) / 0.5
+          local px, amp = lerp(fx - 6, 4, eIO(q)), 1.8 * (1 - q * 0.6)
+          Tex(WHITE, TX(px), 0, 14 * KT, 16 * KT, 0, 0.03, 0.024, 0.02, 1, false, -5)
+          ScarfSpan(SCARF, math.max(0, px - 7), math.min(fx, px + 7), 0, -amp, 1, 1, -4)
+        end
+      end
+      if u < 1 and fx > 10 then
+        local tug = u < 0.28 and 0 or u < 0.44 and eOut((u - 0.28) / 0.16) or u < 0.5 and 1
+          or u < 0.56 and lerp(1, -0.3, eIn((u - 0.5) / 0.06)) or u < 0.68 and lerp(-0.3, 0, eOut((u - 0.56) / 0.12)) or 0
+        if tug ~= 0 then
+          Tex(WHITE, TX(fx - 4.25), 0, 9.5 * KT, 16 * KT, 0, 0.03, 0.024, 0.02, 1, false, -5)
+          ScarfSpan(SCARF, fx - 9, fx, 0, -tug * 2.6, 1 + tug * 0.14, 1, -4)
+        end
+      end
+      if fx > 1 then Tex(FADEH, TX(fx - 4), 0, 8 * KT, 14 * KT, 0, 1, 0.94, 0.78, 0.45, true, -2) end
+      -- the markers still ahead, one a point (the next one lit; past 25 points every 5th)
+      local nxt = true
+      for v = 1, n do
+        local x = mPos(v)
+        if x > fx + 0.5 and mShown(v) then
+          Marker(x, -9, nxt and 1 or 0.4, sparse and 2.6 or 1.9, nxt and 0.8 + 0.2 * math.sin(t * 6) or 0)
+          nxt = false
+        end
+      end
+    end
+    -- the yarn ball above the bar's end: each tug it hops, turns and lands with a squash; it rises over the last stretch;
+    -- in the finale it spins up, unspools during the zip, and a fresh one drops in
+    local act = ft < 0 and u < 1
+    local pull = act and (u < 0.14 and 0 or u < 0.26 and eOut((u - 0.14) / 0.12) or u < 0.42 and 1 - eIO((u - 0.26) / 0.16) or 0) or 0
+    local br = 8.5 - 1.5 * (ft >= 0 and 1 or fS)
+    local BX = L + 11 - pull * 1.2
+    local BYb = -16 - br - 20 * eIO(clamp((fx - (L + 6 - 75)) / 50))
+    local spin = (ha >= 0 and 1.4 or 0) - (act and (1 - eIO(clamp((u - 0.14) / 0.28))) * 1.4 or 0)
+    local by, r = BYb - pull * 3, br
+    local sq = (act and u >= 0.42 and u < 0.56) and math.sin((u - 0.42) / 0.14 * math.pi) * 0.16 or 0
+    local U0, U1 = 0.35, 1.55
+    if ft >= 0 and ft < U0 then spin = spin + ft * ft * 40 end
+    if ft >= U0 and ft < U1 then
+      local q = clamp((ft - U0) / 0.3)
+      r, spin = br * (1 - eIn(q)), spin + 20.25 + q * 14
+      if not s.unspool then
+        s.unspool = true
+        RingFx(s, BX, by, 3, 9, 0.3, 1, 0.82, 0.75)
+        for k = 0, 6 do
+          local a, sp = -math.pi / 2 - 0.9 + k * 0.3, 60 + k * 6
+          Bit(TX(BX), TY(by), math.cos(a) * sp * KT, -math.sin(a) * sp * KT, 110 * KT, R(2, 3) * KT, 0.55, 0.78, 0.29, 0.23, 9)
+        end
+      end
+    end
+    if ft >= U1 then
+      local q = clamp((ft - U1) / 0.35)
+      r, spin = 8.5, (1 - q) * 4
+      by = BYb + br - r - (1 - eIn(q)) * 40
+      sq = (ft >= U1 + 0.35 and ft < U1 + 0.5) and math.sin((ft - U1 - 0.35) / 0.15 * math.pi) * 0.18 or 0
+    end
+    if r > 0.3 then
+      Tex(DOT, TX(BX), TY(by + r + 1.5), 1.8 * r * KT, 3.2 * KT, 0, 0, 0, 0, 0.3, false, 0)
+      local cy = by + r - r * (1 - sq)
+      local w2, h2 = 2 * r * (1 + sq) * KT * 64 / 60, 2 * r * (1 - sq) * KT * 64 / 60
+      Tex(MEDIA .. "SkYarn.tga", TX(BX), TY(cy), w2, h2, -spin, 1, 1, 1, 1, false, 1)
+      Tex(MEDIA .. "SkYarnShade.tga", TX(BX), TY(cy), w2, h2, 0, 1, 1, 1, 1, false, 2)
+    end
+    if ft < 0 then
+      -- the needles, then the yarn strand from the ball to the right hand
+      Pose(s, u < 1 and u or 1, fx, 0, ha >= 0)
+      local ax, ay = BX - br * 0.85, BYb + br * 0.2 - pull * 3
+      QStrand(ax, ay, (ax + s.hx) / 2, math.max(ay, s.hy) + lerp(3.5, 0.6, pull), s.hx, s.hy, 2 * KT, 0.54, 0.16, 0.13, 6)
+    else
+      -- the quick finish: a held beat, the zip (a ring at each marker), the scarf slides into the recipe, the gulp
+      local Z0, Z1, D0, D1 = 0.3, 0.65, 0.8, 1.45
+      local ex = L - L * eIn(clamp((ft - Z0) / (Z1 - Z0)))
+      local edge = UX / KT - 12
+      if ft >= Z0 and ft < Z1 + 0.05 then
+        for v = 1, n do
+          if mShown(v) and ex <= mPos(v) and not s.qr[v] then s.qr[v] = true; Kick(s, 0.4); RingFx(s, mPos(v), 0, 4.5, 8, 0.28, 1, 0.95, 0.82) end
+        end
+      end
+      if ft < D0 then
+        ScarfSpan(SCARF, 0, L, 0, 0, 1, 1, -6)
+        Tex(WHITE, TX(L - 0.4), 0, 1.6 * KT, 14 * KT, 0, CREAM[1], CREAM[2], CREAM[3], 1, false, -5)
+        if L > ex then Tex(WHITE, TX((ex + L) / 2), TY(-6.9), (L - ex) * KT, 1.4 * KT, 0, CREAM[1], CREAM[2], CREAM[3], 1, false, -4) end
+      elseif ft < D1 + 0.05 then
+        local sl = eIn(clamp((ft - D0) / (D1 - D0))) * (edge + 2)
+        local xb = math.min(L + sl, edge)
+        ScarfSpan(SCARF, sl, xb, sl, 0, 1, 1, -6)
+        if xb > sl then Tex(WHITE, TX((sl + xb) / 2), TY(-6.9), (xb - sl) * KT, 1.4 * KT, 0, CREAM[1], CREAM[2], CREAM[3], 1, false, -4) end
+        Tex(DOT, UX, 0, 30 * KT, 30 * KT, 0, 1, 0.94, 0.8, 0.4 * clamp((ft - D0) / 0.25), false, 7)
+      end
+      local gq = ft - 1.0 -- the gulp: the icon swells wide, rebounds tall, settles
+      if gq >= 0 and gq < 0.7 then
+        local a = gq < 0.45 and math.sin(gq / 0.45 * math.pi) or 0
+        local b = gq >= 0.45 and math.sin((gq - 0.45) / 0.25 * math.pi) or 0
+        s.iconSx, s.iconSy = 1 + 0.2 * a + 0.04 * b, 1 + 0.05 * a + 0.16 * b
+      end
+      local G = D1 + 0.05
+      if ft >= G and not s.gulp then
+        s.gulp = true
+        Kick(s, 2.2)
+        local ix = UX / KT
+        RingFx(s, ix, 0, 14, 12, 0.32, 1, 0.95, 0.82)
+        RingFx(s, ix, 0, 8, 30, 0.55, 1, 0.83, 0.42)
+        RingFx(s, ix, 0, 4, 48, 0.7, 1, 1, 1)
+        for q = 0, 7 do
+          local a = q / 8 * math.pi * 2 + 0.3
+          Bit(UX, 0, math.cos(a) * 70 * KT, (-math.sin(a) * 70 + 20) * KT, 0, 3 * KT, 0.6, 1, 0.83, 0.42, 3)
+        end
+      end
+      -- the garment pops up big above the icon with a spin and a sparkle, then settles back into it
+      local since = ft - G
+      if since >= 0 and since <= 0.9 and unlockTex then
+        local up = since < 0.25 and eOut(since / 0.25) or since < 0.6 and 1 or 1 - eIO((since - 0.6) / 0.3)
+        local sz = (18 + 18 * up) * KT
+        local sp = since < 0.4 and math.cos(since / 0.4 * math.pi * 2) or 1
+        if since >= 0.25 and not s.grs then s.grs = true; TGlint(UX / KT + 10, -40, 5) end
+        local file = unlockTex:GetTexture()
+        if file then Tex(file, UX, TY(-4 - 32 * up), sz * math.max(0.05, math.abs(sp)), sz, 0, 1, 1, 1, since > 0.75 and clamp(1 - (since - 0.75) / 0.15) or 1, false, 7) end
+      end
+      -- a light runs along the gold hairline after the scarf, then the whole frame flashes
+      if ft >= D0 and ft < D1 + 0.45 then
+        local q = clamp((ft - D0) / (D1 - D0 + 0.05))
+        local x = lerp(-4, L + 4, eIn(q))
+        local f2 = ft > D1 and clamp(1 - (ft - D1) / 0.4) or 0
+        if q < 1 then
+          local xa = math.max(-4, x - 30)
+          for _, y in ipairs({ -10, 10 }) do Tex(FADEH, TX((xa + x) / 2), TY(y), (x - xa) * KT, 2 * KT, 0, 1, 0.94, 0.75, 0.95, true, -1) end
+        end
+        if f2 > 0 then
+          Tex(WHITE, TX(L / 2), TY(-10), (L + 8) * KT, 1.6 * KT, 0, 1, 0.88, 0.55, 0.8 * f2, false, -1)
+          Tex(WHITE, TX(L / 2), TY(10), (L + 8) * KT, 1.6 * KT, 0, 1, 0.88, 0.55, 0.8 * f2, false, -1)
+          Tex(WHITE, TX(-4), 0, 1.6 * KT, 20 * KT, 0, 1, 0.88, 0.55, 0.8 * f2, false, -1)
+          Tex(WHITE, TX(L + 4), 0, 1.6 * KT, 20 * KT, 0, 1, 0.88, 0.55, 0.8 * f2, false, -1)
+        end
+      end
+      -- the next recipe's markers drop back onto the rim one by one
+      if ft >= D1 + 0.25 then
+        local R0, k = D1 + 0.25, 0
+        local cnt = n / (sparse and 5 or 1)
+        for v = 1, n do
+          if mShown(v) then
+            local at = R0 + k * math.min(0.06, 0.5 / math.max(1, cnt))
+            local d = clamp((ft - at) / 0.12)
+            k = k + 1
+            if d > 0 then
+              if d >= 1 and not s.rs[v] then s.rs[v] = true; RingFx(s, mPos(v), -9, 1.5, 4, 0.18, 1, 0.91, 0.63) end
+              Marker(mPos(v), -9 - (1 - eIn(d)) * 10, d * (k == 1 and 1 or 0.4), sparse and 2.6 or 1.9, k == 1 and 0.8 or 0)
+            end
+          end
+        end
+      end
+      -- the needles: pulled back and frozen (a glint), riding the zip, flicked up, coming back at the start
+      if ft < Z0 then
+        local pb = eOut(clamp(ft / 0.2))
+        if ft >= 0.15 and not s.qg then s.qg = true; TGlint(L + 6, -6, 4) end
+        Pose(s, 1, L + pb * 5, -pb * 3)
+      else
+        local back = ft >= 1.6 and eOut(clamp((ft - 1.6) / 0.35)) or -1
+        if back >= 0 then Pose(s, 1, 0, -(1 - back) * 110)
+        elseif ft < Z1 then Pose(s, 1, ex, 0)
+        elseif ft < Z1 + 0.25 then Pose(s, 1, 0, -eIn((ft - Z1) / 0.25) * 110) end
+      end
+      Payoff(s, ft - G, 0.01)
+    end
+    -- the rings and the kicks (each shakes the whole scene a little)
+    for i = #s.rings, 1, -1 do
+      local o = s.rings[i]
+      local age = t - o[1]
+      if age >= o[6] then table.remove(s.rings, i)
+      elseif age >= 0 then
+        local a = 1 - age / o[6]
+        local rr = (o[4] + (1 - a) * o[5]) * KT
+        RingTex(TX(o[2]), TY(o[3]), rr, rr, 2 * a * KT, o[7], o[8], o[9], a, 7)
+      end
+    end
+    local kx, ky = 0, 0
+    for _, kk in ipairs(s.kicks) do
+      local q = (t - kk[1]) / 0.3
+      if q >= 0 and q < 1 then local m = kk[2] * (1 - q); kx, ky = kx + math.sin(q * 40) * m, ky + math.cos(q * 33) * m * 0.6 end
+    end
+    s.dx, s.dy = kx * KT, -ky * KT
+    s.lastT = t
+  end,
+}
+
+---------------------------------------------------------------------------
 local function Create(parent)
   host = CreateFrame("Frame", nil, parent)
   host:SetSize(W, H)
@@ -1711,14 +2048,14 @@ function ns.SkillScene.Update(t, a)
   if not st then return end
   nTex, ncTex, nLine = 0, 0, 0
   if bclip then bclip:Hide() end
-  st.dx, st.dy, st.iconSize, st.iconLit = 0, 0, 20, false
+  st.dx, st.dy, st.iconSize, st.iconLit, st.iconSx, st.iconSy = 0, 0, 20, false, 1, 1
   st.kind.Draw(st, t)
   Finish()
   host:ClearAllPoints()
   host:SetPoint("TOPLEFT", st.track, "TOPLEFT", st.dx, st.dy)
   host:SetAlpha(a)
   if unlockTex then -- (the next unlock waits dimmed until it's reached)
-    unlockTex:SetSize(st.iconSize, st.iconSize)
+    unlockTex:SetSize(st.iconSize * st.iconSx, st.iconSize * st.iconSy)
     unlockTex:SetAlpha(a * (st.iconLit and 1 or 0.5))
     if st.kind.iconY then -- (a scene taller than the bar puts the next unlock beside its middle)
       unlockTex:ClearAllPoints()
@@ -1739,6 +2076,8 @@ end
 function ns.SkillScene.Active() return st ~= nil end
 -- How far below the bar a scene reaches (Skill.lua moves the note and the banner's bottom down by it)
 function ns.SkillScene.Drop(name) return KIND[name] and KIND[name].drop or 0 end
+-- How far above the bar a scene reaches (Skill.lua moves the bar down under the title by it)
+function ns.SkillScene.Lift(name) return KIND[name] and KIND[name].lift or 0 end
 -- When the scene's payoff lights the next unlock (Skill.lua reveals what's new then)
 function ns.SkillScene.PayAt(name)
   local p = KIND[name] and KIND[name].payAt

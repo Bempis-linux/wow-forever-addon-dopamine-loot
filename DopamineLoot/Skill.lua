@@ -217,11 +217,11 @@ end
 
 -- The bar sits under the title, moved left to make room when the next unlock's icon is at its end; the
 -- note stays centered under the title, a little below the bar
-function Layout(withIcon, drop)
+function Layout(withIcon, drop, lift)
   local dx = withIcon and -13 or 0
-  bar:ClearAllPoints(); bar:SetPoint("TOP", title, "BOTTOM", dx, 10)
+  bar:ClearAllPoints(); bar:SetPoint("TOP", title, "BOTTOM", dx, 10 - (lift or 0))
   note:ClearAllPoints(); note:SetPoint("TOP", bar, "BOTTOM", -dx, -3 - (drop or 0))
-  banner:SetHeight(74 + (drop or 0)) -- (a scene taller than the bar: the note and the reveal sit under it)
+  banner:SetHeight(74 + (drop or 0) + (lift or 0)) -- (a scene taller than the bar: the note and the reveal sit under it)
 end
 
 local function Create()
@@ -370,7 +370,8 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
     unlockBorder:SetVertexColor(l[1], l[2], l[3]); unlockBorder:Show()
   else unlock:Hide(); unlockBorder:Hide() end
   local drop = not simple and ns.SkillScene and ns.SkillScene.Drop(name) or 0
-  Layout(icon ~= nil, drop)
+  local lift = not simple and ns.SkillScene and ns.SkillScene.Lift(name) or 0
+  Layout(icon ~= nil, drop, lift)
   if p.craft and not u and not stopBar then from = 0 end -- (a crafting bar reads like the game's own: 78 / 150, not 3 / 75)
   local span = math.max(1, to - from)
   showing = { v0 = math.max(0, (level - 1 - from) / span), v1 = math.min(1, (level - from) / span) }
@@ -384,7 +385,7 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
     icon = rankCap
     unlock:SetTexture(icon); unlock:Show()
     unlockBorder:SetVertexColor(l[1], l[2], l[3]); unlockBorder:Show()
-    Layout(true, drop)
+    Layout(true, drop, lift)
   end
   local finale = u ~= nil or rankCap ~= nil or stopped
   scene = scene and ns.SkillScene.Start(name, banner, bar.track, icon and unlock, showing.v0, showing.v1, to - from, finale) or nil

@@ -347,6 +347,20 @@ SOUNDS.SkAlchFinale = [3.9, () => { const BT = 1.95;
   tone(1500, BT + 1.1, .008, .3, 'triangle'); noise(BT + 1.1, .03, .02, 1800, 2, 'bandpass', true);
   const C = BT + 1.15; tone(784, C, .02, .3, 'triangle'); tone(659, C + .06, .035, .6); tone(988, C + .16, .03, .8); noise(C, .04, .04, 1300, 1, 'bandpass', true); tone(180, C, .035, .25, 'sine', 130); }];
 for (let s = 0; s < 6; s++) SOUNDS['SkAlchPop' + (s + 1)] = [.35, () => { noise(0, .04, .02, 600, 1, 'lowpass', true); noise(0, .03, .03, 1500, 1.2, 'bandpass', true); tone(lerp(900, 1300, hrnd(s + 150)), .01, .006, .2, 'triangle'); }];
+// Tailoring (tailoring.html, the locked knitting: drawK 'frame mark add', the clacking pair, finale G 'quick'): the
+// skill-up upKM = b5 'marimba' (two tuned wood clacks wandering on an 8-point cycle, the yarn-placed thump and bright
+// note, three marimba notes on the two alternating chords; SkTailUp1-8); the finale finG on one track (SkTailFinale)
+const tlChord = i => i % 2 ? [-3, 0, 4] : [0, 4, 7];
+for (let i = 0; i < 8; i++) SOUNDS['SkTailUp' + (i + 1)] = [.9, () => { const W = [0, 2, 0, -3, 2, 0, -5, 0], lo = 330 * semi(W[i % 8]), hi = lo * semi(5), base = hi * semi(7), t0 = .64;
+  tone(lo, .1, .02, .06, 'triangle'); noise(.1, .012, .006, 2600, 1.5, 'bandpass', true); tone(hi, .32, .022, .07, 'triangle'); noise(.32, .012, .007, 2600, 1.5, 'bandpass', true);
+  noise(.53, .05, .028, 420, .8, 'lowpass', true); tone(hi * 2, .53, .005, .14, 'triangle');
+  tlChord(i).map(n => base * semi(n)).forEach((f, q) => { tone(f, t0 + q * .06, .02, .09, 'triangle'); tone(f * 4, t0 + q * .06, .003, .03, 'sine'); }); }];
+SOUNDS.SkTailFinale = [2.4, () => { const mar = (f, t, v) => { tone(f, t, v, .09, 'triangle'); tone(f * 4, t, v * .15, .03, 'sine'); };
+  tone(330, 0, .014, .05, 'triangle'); noise(0, .012, .005, 2600, 1.5, 'bandpass', true);
+  noise(.3, .33, .012, 1400, .7, 'bandpass'); [7, 5, 2, 0, -3].forEach((n, k) => mar(880 * semi(n), .32 + k * .065, .011));
+  noise(.8, .6, .012, 500, .6, 'lowpass');
+  tone(110, 1.5, .03, .22, 'sine'); noise(1.5, .08, .035, 380, .8, 'lowpass', true); [0, 4, 7].forEach(n => mar(659 * semi(n), 1.52, .02)); tone(1318, 1.52, .008, .4, 'sine');
+  [-3, 0, 2, 5, 7].forEach((n, k) => mar(880 * semi(n), 1.72 + k * .065, .011)); }];
 function smGlug(p) { tone(220 * p, 0, .045, .08, 'sine', 140 * p); tone(262 * p, .07, .04, .08, 'sine', 165 * p); noise(.02, .14, .01, 4000, .8, 'highpass'); }
 const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
@@ -477,6 +491,19 @@ PART.SkFlask = [64, 1, () => { const s = 28; ctx.translate(32, 34); ctx.fillStyl
 PART.SkShard = [64, 1, () => { ctx.translate(32, 32); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-28, -11); ctx.lineTo(28, 0); ctx.lineTo(-8, 17); ctx.closePath(); ctx.fill(); }];
 PART.SkSplinter = [64, 1, () => { ctx.fillStyle = '#fff'; ctx.fillRect(2, 26, 60, 12); }];
 PART.SkCrest = [64, 1, () => { ctx.translate(32, 40); ctx.scale(3.5, 3.5); ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.ellipse(0, 0, 8, 5, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#7e4c26'; ctx.beginPath(); ctx.arc(0, -1.5, 2, 0, 7); ctx.fill(); ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(-.6, -2, .7, 0, 7); ctx.fill(); }];
+// Tailoring's knitting: the scarf strip (one period, 6 red + 6 cream stitch columns of 3.2 x 14 page px, drawn into 256 x 64),
+// the empty slots (faint), a horizontal fade, the stitch marker ring, the chunky yarn ball (bands that turn) and its shade
+const tlStrip = slots => () => { ctx.scale(256 / 38.4, 64 / 14); if (!slots) { ctx.fillStyle = '#5a1e18'; ctx.fillRect(0, 0, 38.4, 14); }
+  for (let c = 0; c < 12; c++) { const x = c * 3.2 + 1.6; for (let r = 0; r < 4; r++) { ctx.fillStyle = slots ? '#ffffff' : ['#c84a3a', '#efe6d2'][Math.floor(c / 6)]; ctx.beginPath(); ctx.ellipse(x, 1.75 + r * 3.5, 1.45, 1.9, 0, 0, 7); ctx.fill(); if (!slots) { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x - .2, .2 + r * 3.5, .4, 3); } } } };
+PART.SkScarf = [[256, 64], 1, tlStrip(false)];
+PART.SkSlots = [[256, 64], 1, tlStrip(true)];
+PART.SkFadeH = [64, 1, () => { const g = ctx.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,1)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64); }];
+PART.SkMarker = [64, 1, () => { ctx.strokeStyle = '#fff'; ctx.lineWidth = 13; ctx.beginPath(); ctx.arc(32, 32, 22, 0, 7); ctx.stroke(); }];
+PART.SkYarn = [64, 1, () => { const r = 30, chord = (a, off, col, lw) => { const c = Math.cos(a), s = Math.sin(a), px = -s * off, py = c * off, h = Math.sqrt(Math.max(0, r * r - off * off)); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px - c * h, py - s * h); ctx.lineTo(px + c * h, py + s * h); ctx.stroke(); };
+  ctx.translate(32, 32); ctx.fillStyle = '#c84a3a'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip();
+  for (const [a] of [[.9], [-.6]]) for (let k = -2; k <= 2; k++) { const off = k * r * .5; chord(a, off, k % 2 ? '#efe6d2' : '#b83e30', r * .3); chord(a, off + r * .15, 'rgba(40,8,4,.35)', 1.6); } ctx.restore(); }];
+PART.SkYarnShade = [64, 1, () => { const r = 30; ctx.translate(32, 32); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); const sh = ctx.createRadialGradient(-r * .4, -r * .45, r * .1, 0, 0, r * 1.05); sh.addColorStop(0, 'rgba(255,255,255,.25)'); sh.addColorStop(.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = sh; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
+  ctx.strokeStyle = '#2a0a06'; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.arc(0, 0, r - 1.2, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-r * .4, -r * .45, r * .16, r * .1, -.6, 0, 7); ctx.fill(); }];
 PART.SkIngotHot = [64, 1, ingotPart(0)];
 PART.SkIngotCool = [64, 1, ingotPart(1)];
 async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); [c.width, c.height] = Array.isArray(size) ? size : [size, size]; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
