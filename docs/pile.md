@@ -230,3 +230,7 @@ count is in Friz Quadrata (no chalk font in the game); a jar's forming cork play
 mockup .02); the end starts once the last item is on the counter (1 s after it was made, as in the mockup) rather than
 when the game's batch-end arrives; the Crafted rows now wait for the stall to close (`ns.CRAFT_TRAY_END`).
 - Loudness (the user, 2026-12-01: "pretty quiet"): every Pile sound +9 dB (`PILE_POST` 2.8 in render-media.html); the end peaks at -4 dB, landings about -10 dB.
+
+## Revisit (the user, 2026-12-03, after seeing it in game)
+- The pile-up feels a little too high-key in game. Revisit it later: still fun, but smaller and less distracting
+  (it sits under the profession window while you craft; it should support the crafting, not compete with it).
