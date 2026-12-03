@@ -1,53 +1,74 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-03 (evening): **Loot window increment 3 BUILT, NOT tested in game: the field ledger (chart pin, numbers after 10 min, best per character, finds, inked skyline, End session, Reset your best); the old harvest tally removed from Gather.lua (notes at the end of docs/gathering.md). Next: the user tests it (full restart: new art), then the open pack's polish rounds.** Earlier: **Loot window increment 2 BUILT (d2202ee, pushed), the little pack + strap and its peek TESTED OK in game after fixes (68bc732; the user: "working good and so is the hover"); the motions, sounds, tools and lantern not confirmed yet: the little pack + strap, the motions + sounds, the tools and night lantern (notes at the end of docs/gathering.md). Order now (the user): finish the loot window (increment 3 the ledger next), then the open pack's polish rounds, the calmer Create All pile, release 1.4.0, then Mining (1.4.1).** Earlier 2026-12-03: **All seven crafting skill-up scenes built and TESTED in game OK (the user: "all pretty good right off the bat"; Engineering start made consistent, "Five in a row" test removed, end of docs/skillup.md): Leatherworking, Alchemy, Tailoring, Engineering, Cooking, Enchanting, First Aid (ef2a10a; pushed; build notes at the end of docs/skillup.md); next: reviewer pass fixes, then the in-game test (full restart: new media). Later revisits: the loot window's open look at the Mining revisit (docs/gathering.md); the Create All pile is too high-key in game, make it calmer (docs/pile.md).** 2026-12-02 (later): Leatherworking..Cooking built. Earlier 2026-12-02: **Skill-up scenes: Mining, Herbalism, Fishing, Skinning, Blacksmithing tested OK in game (2026-12-02; lessons at the end of docs/skillup.md); 7 crafting scenes to go, building now (list at the end of docs/skillup.md).** **Skinning tested in game OK (the user, 2026-12-02: every test and a real skin, "looks great").** **The crafting Ring for Alchemy is tested OK in game (the user, 2026-12-02, after two fixes: "looks pretty good"; a Create All of 5 and of 3).** The rings are smooth textures (`CR*.tga`); the filling parts are two half rings (`CR*H.tga`) turned inside two clip frames (the cooldown swipe draws nothing on Forever). **STOP POINT (2026-12-02, weekly budget): rings BUILT, not tested in game: Leatherworking, Tailoring, Engineering, Cooking, Enchanting** (one commit each, pushed; a "Every crafting ring → Show all" test on the Professions page; single ones via "Crafting to test" + Test craft). **All ten rings are built and tested in game OK** (the user, 2026-12-02, Show all: "everything was looking pretty good"; a real disenchant/smelt not yet seen; notes at the end of `docs/skillup.md`). The user tested the five OK (2026-12-02); actions now play at a fixed speed on any cast time (rule in `docs/skillup.md`; the user: "looks good", 2026-12-02). Skill-up scenes started: **Mining built (SkillScene.lua) as the proof of concept, NOT yet tested in game**; the rest follow once it is OK; the Mining cart revisit waits for 1.4.1; **the loot window increment 1 built (LootPack.lua, NOT tested in game)**, increments 2-3 listed at the end of docs/gathering.md (notes at the end of `docs/skillup.md`). Ring: `CraftRing.lua`, notes at the end of `docs/skillup.md`.; 2026-12-01: **1.4.0 step 6 (the build) STARTED.** Build order picked by the user: the Create All pile
-first. **The pile is BUILT** (f2a5c3f, pushed): `CraftTray.lua` is the market stall, sounds `Media/Pile*.ogg` rendered
-with `renderAll('Pile')`, build notes and deliberate differences at the end of `docs/pile.md`. **Tested in game
-and OK** (the user, 2026-12-01: the test and a real Create All of 2; a batch ending after its 1st item was fixed in
-4137b20: Forever says 0 left before the last cast, so Craft.lua waits the full gap while the batch expects more). The
-game is on the DEV files. **Gathering moments: one profession per increment (the user). Herbalism BUILT and
-tested OK in game** (the user: "much better", after the fixes) (`GatherHerb.lua`, sounds `Herb*.ogg` via `renderAll('Herb')` through the page's compressor,
-`Leaf.tga`; build notes at the end of `docs/gathering.md`; climbing notes removed). First test: a hole left on screen (fixed),
-sounds 12 dB louder, the rare 14 dB more (user asks); the pile sounds +9 dB too ("pretty quiet"). **Mining BUILT and tested in game, no errors (the user, 2026-12-01)** (`GatherOre.lua` on the new shared runner `GatherDraw.lua`, sounds `Ore*.ogg` peaking -1.4..-2.7 dB, sprites `Mine*.tga`; notes at the end of `docs/gathering.md`). **Fishing BUILT and tested in game, no errors (the user, 2026-12-02: tests and a real catch, "reads pretty good")** (`GatherFish.lua`, sounds `Fish*.ogg` -1.0..-3.1 dB, `FishColumn.tga`; notes at the end of `docs/gathering.md`). **Skinning BUILT 2026-12-02, NOT yet tested in game** (`GatherSkin.lua`, sounds `Skin*.ogg` -2.2..-3.6 dB, `SkinTarp*.tga`; the old skin burst and its skinRare setting removed, so every profession runs its moment; notes at the end of `docs/gathering.md`). Next: the user tests Skinning (full restart: new file), then the crafting Ring + skill-up gains; every new sound checked with volumedetect (main ~-3 dB).
-Remaining pieces after gathering: the crafting Ring (cast bar) + each profession's skill-up gains (`craft-compare.html`,
-`docs/skillup.md`, `alchemy.html`, `tailoring.html`); the loot window + minimap button (`loot-window.html`, plan.md
-item 5; it brings the herb row catch)._
+_Last checkpoint: 2026-12-03 (late), a planned STOP POINT (the user continues in a new session). Everything is committed
+and pushed (last: 39e1f3e). The game is on the **DEV files**. 1.3.1 is the latest release; **1.4.0 (the professions
+remaster) is fully built except the two items below**, then it ships._
+
+## NEXT SESSION: what is left, in the user's order (2026-12-03: "finish the loot window, then the polish/redesign of the maximized window, then the Create All pile, then release, then the mining animations shortly after")
+
+### 1. Loot window: the open (maximized) pack's polish round — IN PROGRESS (1.4.0)
+- Why (the user, 2026-12-02): "I really really like the minimized look but the maximized look doesn't have the same
+  polish." Scope (the user, 2026-12-03): **the look/textures mostly**, no pile of new effects, **don't overload on
+  information**, it should look nice and polished. Same layout, same info.
+- The round is **pitched and approved ("Build them"), NOT built yet**. Four finishes:
+  - **A** today's pack.
+  - **B Leather finish**: subtle grain, soft top light + bottom shade; the pockets become lighter sewn-on leather
+    panels with stitched edges and a lip at the mouth (not dark holes); the worth/time band a stitched leather label.
+  - **C = B + the little pack's touches** (recommended): the worth beside the little coin purse, the time beside the
+    pocket watch (replaces the clock icon), the pocket totals on small leather tags (the strap's tags).
+  - **D Canvas and leather**: oiled canvas body, leather pockets, trim and corners, small brass rivets.
+- Where in `docs/mockups/loot-window.html`: `BP.draw` (~line 1152; body fill, patch with worth + clock, `pocket()`
+  base fill + total, the flap); the strap's purse, watch and tags to reuse for C are in `strapLine` (~1467-1500). Add a
+  finish switch (`FIN`) with ▶ buttons in **Deciding now** (three tabs only); grain as a tiled pattern (a texture the
+  game can tile). Check stills muted, show with `/view` (pc), log as the next round in `docs/gathering.md` (after 410).
+- Then build the pick in `DopamineLoot/LootPack.lua` (new art via `tools/render-media.html` PARTs, `renderAll('Pack…')`).
+- **Loot window, not yet verified in game:** the night lantern (daytime so far; the "Test night" button exists), the
+  coin icons, the worth following "Worth from" (39e1f3e), gold per hour / pace easing over a 5-minute minimum window,
+  a real (non-test) gathering session with the ledger and New best!.
+
+### 2. The calmer Create All pile (1.4.0)
+- The user, 2026-12-03, after seeing the market stall in game: **"a little too high-key"**. Keep it fun but **smaller
+  and less distracting**: it sits under the profession window while you craft and should support crafting, not compete
+  with it (`docs/pile.md` "Revisit"). A design round first (pitch one-liners, A = today's stall, page
+  `docs/mockups/pile.html`), then rebuild `DopamineLoot/CraftTray.lua`. Remember its rules: under the window, nothing
+  flies across the screen, quiet under the craft animations and skill-ups, no characters.
+
+### 3. Release 1.4.0 (only with the user's OK in chat)
+- `wow-addon-release`: CHANGELOG (professions remaster: crafting rings, skill-up scenes, gathering moments, the loot
+  window + minimap button + ledger, the Create All stall), version bump, `docs/curseforge.md` "Coming next", close the
+  1.4.0 milestone per `docs/issues.md`. Tag/publish only on the user's yes.
+
+### 4. 1.4.1, shortly after: the Mining animations
+- **Revisit the Mining skill-up as a mine cart on rails** (the user, 2026-12-02): Sapper's rail cart (round 128 D),
+  the cart lurching forward, maybe the dynamite bundle; round 127 E's demolition elements (`docs/skillup.md` "Mining
+  revisit note", `docs/plan.md` 1.4.1). Design round first (Mining only).
+- 1.4.1+: Phase 3 Polish for skill-up and gathering.
+
+### Later (not 1.4.x unless the user says)
+- 2b rank-up celebration (Journeyman/Expert/Artisan); profession-themed piles; the "Picked up" rows rework with the loot
+  popups (maybe 1.6.0; round 412 starts in `loot-window.html` `FEEDK`); goals as their own system; a crate-themed First
+  Aid craft ring (ask); 1.5.0 = leveling (XP, rep, level-up), the dungeon recap, player issues #1 pickpocketing, #2 appearances.
+
+### How to work (the user)
+- **Bundle steps**: read all, write all, one preflight + commit for several parts (memory `bundle-steps`).
+- Pitch one-liners before building a round; four options; A = current; three tabs on mockup pages; view mode pc.
 
 ## Build gotchas (2026-12-01)
-- `renderAll(prefix)` in `tools/render-media.html` renders only the sounds starting with prefix (no art); clear
-  `tools/out/` first so `convert-media.sh` converts only those. Lua edits with backslashes: use Write/Edit, never bash.
-Kept short on purpose (the start-up hook loads it into every session): status, the current focus and pointers. Detail
-lives in `docs/skillup.md`, `docs/gathering.md`; history in git log._
-
-## Now: the Create All pile (1.4.0 item 3) design is DONE
-- **FINAL summary in `docs/pile.md`** ("FINAL", rounds 413-427), page `docs/mockups/pile.html` (opens on the final stall;
-  a stand-in of Forever's profession window from the user's screenshots). The market stall under the window: items drop
-  out of the window's edge onto a profession-coloured awning, bounce, tumble onto a two-tier counter; full spots become
-  corked glass jars; a chalk signpost count; the awning unrolls on open, the lantern lights/snuffs; the combined ending
-  (belly, hold, snap → ripple + hop wave, close); wooden-market sound. It replaces `CraftTray.lua`'s H3 Tumble in the build.
-- Rules learned (in `docs/pile.md`): the pile stays **under the window** and feels part of it; **nothing flies across
-  the screen**; fun small interactions; quiet under the craft animations and skill-ups; no characters (memory
-  `no-characters`). Rejected rounds' pages were never committed (scratch copies only); their logs are in `docs/pile.md`.
-- Next (the user, 2026-12-01): **2b pushed off**; the leftovers: the climbing notes DROPPED (remove GatherNote* in the build; the sprout grow-in was covered by the entrances) (the minimap button is the addon's own icon, settled earlier); **no design leftovers**: next then 6 the build, 7 release.
+- `renderAll(prefix)` in `tools/render-media.html` renders only the sounds/parts starting with prefix; clear
+  `tools/out/` of old files first so `convert-media.sh` converts only those. Lua edits with backslashes: use
+  Write/Edit, never bash. Loot window art pipeline and Lua limits (LootPack.lua is near 200 main-chunk locals: put new
+  state in tables like `L`, `tl`) are in the build notes at the end of `docs/gathering.md`.
+- Detail lives in `docs/skillup.md`, `docs/gathering.md`, `docs/pile.md`; history in git log.
 
 ## Where things stand
-- **1.3.1 is the latest release** (2026-11-10). **The game is on the RELEASED copy**: switch to dev before testing new
-  work (`tools/addon-mode.ps1`, command in CLAUDE.local.md; then `/reload`). Everything is committed and pushed at each stop point.
-- **1.4.0 = the professions remaster only** (the user, 2026-11-30: after a break, release something; it's big enough).
-  Design only so far. Order (plan.md "1.4.0 order"): 1 crafting API checks (done), 2 skill-up gains (done; 2b a
-  rank-up celebration open), 3 the Create All pile (design done, 2026-12-01), 4 gathering (done), 5 the loot window (design done,
-  2026-12-01), 6 build the professions, 7 release. **Leveling (XP, rep, level-up) and the dungeon recap moved to 1.5.0.**
-  Crafting redesign: design DONE (`docs/mockups/craft-compare.html`).
-- **Skill-up gains:** every profession is designed. **Alchemy revisit DONE** (2026-11-21, rounds 265-284,
-  `docs/mockups/alchemy.html`, opens on the locked whole): the potion cabinet (open glass doors that react, Ripple hop +
-  Glass glint; finale: the bottles shake violently, the doors slam, a Rolling cascade of shockwaves bursts each potion and
-  blows the doors off; sound skill-up D4, finale A). Its full entry and lessons are at the end of `docs/skillup.md`.
-- **Tailoring revisit DONE** (2026-11-29, rounds 285-314, `docs/mockups/tailoring.html`, opens on the locked design):
-  knitting on a framed track with lit markers, the clacking pair making real stitches, a chunky two-tone yarn ball; skill-up
-  sound B5 + marimba; finale G (a quick cast off, the scarf slides into the recipe) + frame light run, garment reveal,
-  markers reset; finale sound foley + marimba. Full entry and lessons at the end of `docs/skillup.md`.
+- **1.3.1 is the latest release** (2026-11-10). **The game is on the DEV files** (`tools/addon-mode.ps1`, command in
+  CLAUDE.local.md; then `/reload`).
+- **1.4.0 = the professions remaster only.** Built and tested in game: the crafting rings (all ten), the skill-up scenes
+  (all), the gathering moments (all four), the Create All market stall (to be calmed, above), the loot window
+  increments 1-3 (little pack, motions, sounds, tools tested OK; the ledger "looks pretty good and seems to work").
+  Leveling and the dungeon recap moved to 1.5.0.
 
-## Session 1: gathering animations (1.4.0 item 4, Phase 2; the user's pick 2026-11-29)
+## Earlier: gathering animations (history) (1.4.0 item 4, Phase 2; the user's pick 2026-11-29)
 - The user picked gathering over item 3 (the Create All pile) and item 2b (a rank-up celebration); both are still open.
 - Scope (plan.md "1.4.0 order" item 4): the node burst, merging +N, climbing notes, the harvest tally (`Gather.lua`
   today). Read their current design in `docs/plan.md` first; Phase 2 = Finalization (new designs inspired by the picks).
