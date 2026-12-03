@@ -72,27 +72,33 @@ local function Prof(p)
   return s
 end
 
--- What an item is worth: the auction price (Auctionator or TSM) when set and known, else the vendor price
-local function Price(d)
+-- An item's prices: the auction price (Auctionator or TSM; nil when unknown) and the vendor price. Asked again on
+-- the 10-second tick while one is missing (an addon's prices or the item's data may come later).
+local function AucPrice(d)
   local id = d.id
-  if id and S().packWorth ~= "vendor" then
-    local auc, tsm = _G.Auctionator, _G.TSM_API
-    local a = auc and auc.API and auc.API.v1
-    if a and a.GetAuctionPriceByItemID then
-      local ok, v = pcall(a.GetAuctionPriceByItemID, "Dopamine Loot", id)
-      if ok and type(v) == "number" and v > 0 then return v end
-    end
-    if tsm and tsm.GetCustomPriceValue then
-      local ok, v = pcall(tsm.GetCustomPriceValue, "DBMarket", "i:" .. id)
-      if ok and type(v) == "number" and v > 0 then return v end
-    end
+  if not id then return nil end
+  local auc, tsm = _G.Auctionator, _G.TSM_API
+  local a = auc and auc.API and auc.API.v1
+  if a and a.GetAuctionPriceByItemID then
+    local ok, v = pcall(a.GetAuctionPriceByItemID, "Dopamine Loot", id)
+    if ok and type(v) == "number" and v > 0 then return v end
   end
-  return select(11, GetInfo(d.link or id or 0)) or 0
+  if tsm and tsm.GetCustomPriceValue then
+    local ok, v = pcall(tsm.GetCustomPriceValue, "DBMarket", "i:" .. id)
+    if ok and type(v) == "number" and v > 0 then return v end
+  end
 end
+local function VendorPrice(d) return select(11, GetInfo(d.link or d.id or 0)) or 0 end
+local function RefreshPrices(it)
+  if not it.aprice then it.aprice = AucPrice(it.d) end
+  if it.vprice == 0 then it.vprice = VendorPrice(it.d) end
+end
+-- what it counts at: the auction price when "Worth from" says so and it's known, else the vendor price
+local function ItemPrice(it) return (S().packWorth ~= "vendor" and it.aprice) or it.vprice end
 
 local function Worth()
   local v = 0
-  for _, it in ipairs(itemList) do v = v + it.n * it.price end
+  for _, it in ipairs(itemList) do v = v + it.n * ItemPrice(it) end
   return v
 end
 
@@ -100,8 +106,8 @@ local function Item(d, k)
   local key = d.id or d.name
   local it = items[key]
   if it then return it end
-  it = { key = key, d = d, prof = PROF[k] and k or "herb", n = 0, test = 0, price = Price(d), catchT = -9, q = d.quality or 1,
-    vprice = select(11, GetInfo(d.link or d.id or 0)) or 0 }
+  it = { key = key, d = d, prof = PROF[k] and k or "herb", n = 0, test = 0, catchT = -9, q = d.quality or 1,
+    aprice = AucPrice(d), vprice = VendorPrice(d) }
   items[key] = it
   itemList[#itemList + 1] = it
   Prof(it.prof)
@@ -1079,9 +1085,10 @@ local function SndNow(name) if not S().noPackSound then ns:PlayGatherFx("PackSnd
 local function Stats(now)
   local st = L.st or {}; L.st = st
   local mins = ses.start and max(1, floor((now - ses.start) / 60 + 0.5)) or 1
-  local hours = ses.start and max(1 / 60, (now - ses.start) / 3600) or 1 / 60
+  -- (per hour over at least 5 minutes: a session's first minutes would swing wildly; after that it moves slowly)
+  local hours = max(5 / 60, ses.start and (now - ses.start) / 3600 or 0)
   local auc, ven, total = 0, 0, 0
-  for _, it in ipairs(itemList) do auc = auc + it.n * it.price; ven = ven + it.n * it.vprice; total = total + it.n end
+  for _, it in ipairs(itemList) do auc = auc + it.n * ItemPrice(it); ven = ven + it.n * it.vprice; total = total + it.n end
   st.mins, st.auc, st.ven = mins, auc, ven
   st.g, st.pace = floor(auc / hours + 0.5), floor(total / hours + 0.5)
   st.early = not ses.start or now - ses.start < 600
@@ -1174,7 +1181,11 @@ local function LedgerDraw(f, dt)
   Put(L.title, lx, 18, "Harvest · " .. TimeText(st.mins))
   Put(L.gphL, lx, LRY(1), "Gold per hour")
   -- (from the start, the user 2026-12-03; only the best waits for 10 minutes, so a lucky first minute sets no record)
-  Put(L.gph, lx, LRY(2), Money(st.g)); Look(L.gph, 13, false)
+  -- (the shown numbers ease toward the rates, so a gather or a pause never makes them jump)
+  local e = min(1, (dt or 0) * 3)
+  L.gV = L.gV and L.gV + (st.g - L.gV) * e or st.g
+  L.pV = L.pV and L.pV + (st.pace - L.pV) * e or st.pace
+  Put(L.gph, lx, LRY(2), Money(floor(L.gV / 100 + 0.5) * 100)); Look(L.gph, 13, false)
   if ses.bestBeaten then
     Put(L.best, lx, LRY(3), "New best!"); L.best:SetTextColor(RED[1], RED[2], RED[3])
   elseif (ns.db.packBest or 0) > 0 then
@@ -1184,7 +1195,7 @@ local function LedgerDraw(f, dt)
   Put(L.worth, lx, LRY(5), Money(st.auc))
   if st.ah then Put(L.ven, lx, LRY(6), "vendor  " .. Money(st.ven)) else L.ven:Hide() end
   Put(L.paceL, lx, LRY(7), "Pace")
-  Put(L.pace, lx, LRY(8), st.pace .. " gathers / hour"); Look(L.pace, 11, false)
+  Put(L.pace, lx, LRY(8), floor(L.pV + 0.5) .. " gathers / hour"); Look(L.pace, 11, false)
   local eb = L.endB
   eb:ClearAllPoints(); eb:SetPoint("TOPLEFT", f, "TOPLEFT", lx, -(LH - 36))
   eb.fill:SetAlpha(eb:IsMouseOver() and 0.12 or 0)
@@ -1253,6 +1264,7 @@ function L.Toggle()
   local d = 0
   if not ses.min and Shown() and not mot then Minimize(); L.min = true; d = 0.85 end
   L.t0 = GetTime() + d
+  L.gV, L.pV = nil, nil -- (opening shows the rates as they are)
   L.f:SetAlpha(0); L.f:Show()
   local my = L.t0
   C_Timer.After(d + 0.3, function() if L.f:IsShown() and L.t0 == my then SndNow("Ledger") end end)
@@ -1448,6 +1460,7 @@ end
 
 -- the session ends after some minutes without gathering
 local function Tick()
+  for _, it in ipairs(itemList) do RefreshPrices(it) end
   local idle = ses.last > 0 and GetTime() - ses.last or 0
   if ses.valid and idle > (S().packEnd or 15) * 60 then Pack.End()
   elseif not ses.valid and not Shown() and idle > (S().packMins or 10) * 60 then Reset() end -- (a few gathers long ago: not a session)
