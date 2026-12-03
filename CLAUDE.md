@@ -51,6 +51,7 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
                            the payoff when made; batches; crafted items -> Crafted rows (tools/gen_craft_sounds.sh)
   CraftRing.lua            the crafting Ring on the cast bar: a kind per profession (elements = ring textures CR*,
                            parts = half rings turned in clip frames), beats, payoff; professions without one keep Craft.lua's
+  SkillScene.lua           skill-up scenes per profession on the banner's bar (Mining first); Skill.lua runs them
   Skill.lua                skill-up banner (CHAT_MSG_SKILL): bar in the profession's color to the next unlock
   SkillBar.lua             skill bars: crafting ones made of the material with a tool at the tip (ns.MakeSkillBar)
   GatherPage.lua           "Professions" page (native): gathering, crafting, skill-up look, tests

@@ -32,6 +32,7 @@ Craft.lua
 CraftRing.lua
 CraftTray.lua
 SkillBar.lua
+SkillScene.lua
 Skill.lua
 Settings.lua
 Look.lua

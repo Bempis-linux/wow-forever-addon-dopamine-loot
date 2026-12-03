@@ -1275,3 +1275,18 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
 - **Tested OK in game (the user, 2026-12-02, Show all: "everything was looking pretty good").** Not yet seen: a real disenchant (the clicked item's icon and name) and a real smelt.
 - Real disenchant (the user, 2026-12-02, Rough Boomstick): it burned the spell's icon, not the item: the bag-click hooks never fired (bag addons click securely). Now the item comes from ITEM_LOCK_CHANGED (the game locks it for the cast), before or just after the cast starts (`ns.CraftRing.SetItem`). Smelting real: OK. To retest: a real disenchant.
 - Second real try (2026-12-02): still the spell icon (the lock event alone didn't do it). Now three ways at once, the first wins: UNIT_SPELLCAST_SENT's target name -> GetItemInfo's icon; a scan of the bags for the locked item at the start and .05/.2/.5 s after; the lock event. If none works on Forever, the user is fine with the spell icon ("it would be cool if it did").
+- Dropped (the user, 2026-12-02: "still doesn't show... lets drop it"): the item hunt is removed; the Disenchanting
+  ring shows the spell's icon with no label.
+
+## Build: skill-up scenes (step 6, 2026-12-02)
+
+- `SkillScene.lua`: a profession's own skill-up drawn on the banner's bar (Crafted look only; Simple keeps the plain
+  bar). API: `Has(name)`, `Start(name, parent, track, unlock, f0, f1, n, reached)`, `Update(t, a)` (each banner
+  frame), `Stop()`. While a scene plays, Skill.lua hides its own bar and skips `PlaySkillUp`; on an unlock the reveal
+  waits for the finale (at 1.5 s instead of .95).
+- **Mining = the proof of concept** (the user: "do 1 for proof of concept, then all the rest"), from skillup-p2.html
+  `r52('A')`: the dug channel + rock ahead, the hit at .45 s (blast, bits, flash, hot glow 1.2 s), notches; on an
+  unlock the finale (5 blasts at k*.12, the last at the icon; 12 nuggets roll into the icon; at 1.2 s the icon pops
+  and lights, a ring, a white track flash). Sounds `SkMineHit1-3` (a 3rd hit within 8 s plays the Q copy) and
+  `SkMineFinale`, rendered from the page (SET52.A), peaks ~-3 dB.
+- Test: Professions/gathering page, kind Mining (ore): Test skill-up, and the unlock test for the finale.

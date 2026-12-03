@@ -126,6 +126,8 @@ end
 local reveal, revealIcon, revealBorder, revealLine, revealGlints, revealRings
 local revealing -- { t0, color }
 local REVEAL_AT, REVEAL_T = 0.95, 3.6
+local revealAt = REVEAL_AT -- (later when a skill-up scene plays its finale first)
+local scene -- a skill-up scene plays on the bar (SkillScene.lua)
 local STAR = "Interface\\Cooldown\\star4"
 local RING = "Interface\\AddOns\\DopamineLoot\\Media\\Ring.tga"
 
@@ -246,24 +248,29 @@ local function Create()
   local function Animate(self, dt)
     showT = showT + dt
     local t = showT
-    local life = revealing and REVEAL_AT + REVEAL_T or 2.9
+    local life = revealing and revealAt + REVEAL_T or 2.9
     -- (the banner's own fade leaves the reveal, a child, at full strength until its own fade)
     self:SetAlpha(1)
     local own = math.min(1, t / 0.3, (life - t) / 0.4)
-    shade:SetAlpha(own * flair * 0.55); title:SetAlpha(own); titleGlow:SetAlpha(own * flair * 0.8); bar:SetAlpha(own); note:SetAlpha(own); unlock:SetAlpha(own); unlockBorder:SetAlpha(own); recipeLine:SetAlpha(own)
-    if showing then
+    shade:SetAlpha(own * flair * 0.55); title:SetAlpha(own); titleGlow:SetAlpha(own * flair * 0.8); bar:SetAlpha(scene and 0 or own); note:SetAlpha(own); unlock:SetAlpha(own); unlockBorder:SetAlpha(own); recipeLine:SetAlpha(own)
+    if showing and not scene then
       local u = math.min(1, math.max(0, (t - 0.3) / 0.7))
       bar:SetValue(showing.v0 + (showing.v1 - showing.v0) * (1 - (1 - u) ^ 3))
       if u >= 1 and not showing.tooled then showing.tooled = true; bar:PlayTool() end -- (the tool's motion as the fill lands)
     end
-    if revealing then AnimateReveal(t - REVEAL_AT) end
-    if t >= life then self:Hide(); reveal:Hide(); revealing = nil end
+    if scene then ns.SkillScene.Update(t, own) end -- (draws the bar and drives the unlock icon)
+    if revealing then AnimateReveal(t - revealAt) end
+    if t >= life then
+      self:Hide(); reveal:Hide(); revealing = nil
+      if scene then scene = nil; ns.SkillScene.Stop() end
+    end
   end
   banner:SetScript("OnUpdate", Animate)
   ns.Mover.Register({ key = "skill", frame = banner, label = "Skill-ups", point = "TOP", x = 0, y = -150, w = 310, h = 74,
     preview = function(on)
       if on then -- a still sample while it's being placed
         banner:SetScript("OnUpdate", nil); banner:SetAlpha(1); banner:Show(); reveal:Hide(); revealing = nil
+        if scene then scene = nil; ns.SkillScene.Stop() end
         title:SetAlpha(1); bar:SetAlpha(1); note:SetAlpha(1); unlock:SetAlpha(1); unlockBorder:SetAlpha(1)
         titleGlow:SetVertexColor(PROF.Herbalism.color[1], PROF.Herbalism.color[2], PROF.Herbalism.color[3]); titleGlow:SetAlpha(0.8); shade:SetAlpha(0.55); Layout(true)
         local p = PROF.Herbalism
@@ -333,12 +340,19 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
   local span = math.max(1, to - from)
   showing = { v0 = math.max(0, (level - 1 - from) / span), v1 = math.min(1, (level - from) / span) }
   bar:SetValue(showing.v0)
+  -- the profession's own skill-up scene (Crafted look only): it draws the bar, the hit and, on an unlock,
+  -- the finale before the reveal
+  unlock:SetSize(20, 20)
+  if scene then ns.SkillScene.Stop() end
+  scene = not simple and ns.SkillScene and ns.SkillScene.Has(name)
+    and ns.SkillScene.Start(name, banner, bar.track, icon and unlock, showing.v0, showing.v1, to - from, u ~= nil) or nil
+  revealAt = scene and u and 1.5 or REVEAL_AT
   showT = 0
   shown = shown + 1
   banner:SetAlpha(0)
   banner:Show()
-  ns:PlaySkillUp()
-  if revealing then C_Timer.After(REVEAL_AT + 0.55, function() if revealing then ns:PlayGatherFx("Unlock") end end) end
+  if not scene then ns:PlaySkillUp() end -- (a scene plays its own hit)
+  if revealing then C_Timer.After(revealAt + 0.55, function() if revealing then ns:PlayGatherFx("Unlock") end end) end
 end
 
 function ns:CHAT_MSG_SKILL(text)

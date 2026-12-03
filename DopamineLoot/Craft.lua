@@ -366,58 +366,7 @@ local function EndBatch()
   end)
 end
 
--- Disenchanting (no window): the item it burns is the one the game locks for the cast (ITEM_LOCK_CHANGED with its
--- bag and slot; the first try, hooks on the bag clicks, missed it in game: bag addons' buttons click securely).
--- The lock can come just before the cast starts or just after: a ring started without it takes it when it comes
-local DISENCHANT = 13262
-local deItem = {}
-local deWait -- (when a Disenchant ring started without its item)
-local function NoteDE(bag, slot)
-  local icon, link, locked
-  if C_Container and C_Container.GetContainerItemInfo then
-    local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
-    if ok and type(info) == "table" then icon, link, locked = info["iconFile"], info["hyperlink"], info["isLocked"] end
-  elseif _G.GetContainerItemInfo then
-    local ok, ic, _, lk, _, _, _, ln = pcall(_G.GetContainerItemInfo, bag, slot)
-    if ok then icon, link, locked = ic, ln, lk end
-  end
-  if not locked or not icon or ns.Secret(icon) or ns.Secret(link) or ns.Secret(locked) then return end
-  return icon, type(link) == "string" and link:match("%[(.-)%]") or nil
-end
-local function FoundDE(icon, name) -- (any of the three ways below; a ring already playing takes it)
-  deItem.icon, deItem.name, deItem.at = icon, name, GetTime()
-  if deWait and GetTime() - deWait < 1.5 then
-    deWait = nil
-    if ns.CraftRing and ns.CraftRing.SetItem then ns.CraftRing.SetItem(icon, name) end
-  end
-end
-local function ScanLocked() -- 2: the locked item in the bags
-  local num = C_Container and C_Container.GetContainerNumSlots or _G.GetContainerNumSlots
-  if not num then return end
-  for bag = 0, _G.NUM_BAG_SLOTS or 4 do
-    local ok, n = pcall(num, bag)
-    if ok and type(n) == "number" and not ns.Secret(n) then
-      for slot = 1, n do
-        local icon, name = NoteDE(bag, slot)
-        if icon then FoundDE(icon, name); return true end
-      end
-    end
-  end
-end
-local lockEv = CreateFrame("Frame")
-lockEv:RegisterEvent("ITEM_LOCK_CHANGED")
-lockEv:RegisterEvent("UNIT_SPELLCAST_SENT")
-lockEv:SetScript("OnEvent", function(_, event, a, b, _, spellID)
-  if event == "UNIT_SPELLCAST_SENT" then -- 1: the cast's target, for a Disenchant the item's name
-    if a ~= "player" or ns.Secret(b) or ns.Secret(spellID) or spellID ~= DISENCHANT or type(b) ~= "string" or b == "" then return end
-    local ok, _, _, _, _, _, _, _, _, _, tex = pcall(_G.GetItemInfo, b)
-    if ok and tex and not ns.Secret(tex) then FoundDE(tex, b) end
-    return
-  end
-  if a == nil or b == nil or ns.Secret(a) or ns.Secret(b) then return end -- 3: the lock (no slot: an equipped item)
-  local icon, name = NoteDE(a, b)
-  if icon then FoundDE(icon, name) end
-end)
+local DISENCHANT = 13262 -- (Disenchanting: no window, its own ring)
 
 local function Start(guid, T, icon, test, profName)
   local name = profName or Profession()
@@ -443,7 +392,7 @@ local function Start(guid, T, icon, test, profName)
   local loud = (batch.n == 1 and "") or (batch.n <= FULL_ITEMS and "Q") or false
   -- a profession on the crafting Ring (CraftRing.lua) plays there, in the cast bar's place; the rest beside the bar
   craft.ring = ns.CraftRing and ns.CraftRing.Has(name) and ns.CraftRing.Start(name, T, icon, loud, batch.n, batch.total,
-    test and "Test craft" or (name == "Disenchanting" and (deItem.name or "")) or (ns.lastRecipe and ns.lastRecipe.name))
+    test and "Test craft" or (name == "Disenchanting" and "") or (ns.lastRecipe and ns.lastRecipe.name))
   if not craft.ring then p.work(x, y, T, guid, full and 1 or 0.65, loud, icon) end
   -- a safety: if this cast never ends by an event we hear (a loading screen...), close it anyway
   local my = batch
@@ -541,15 +490,7 @@ ev:SetScript("OnEvent", function(_, event, unit, guid)
       if not On() then return end
       local T = math.max(0.4, (endMs - startMs) / 1000)
       if ns.db then ns.db.castT = ns.db.castT or {}; ns.db.castT.Disenchanting = T end
-      local fresh = deItem.at and GetTime() - deItem.at < 1.5
-      if not fresh then
-        deItem.icon, deItem.name = nil, nil
-        if not ScanLocked() then -- (not known yet: look again as the cast gets going)
-          deWait = GetTime()
-          for _, w in ipairs({ 0.05, 0.2, 0.5 }) do C_Timer.After(w, function() if deWait then ScanLocked() end end) end
-        end
-      end
-      Start(guid, T, deItem.icon or ((not ns.Secret(tex)) and tex or nil), nil, "Disenchanting")
+      Start(guid, T, (not ns.Secret(tex)) and tex or nil, nil, "Disenchanting") -- (the spell's icon: the item itself could not be found on Forever)
       return
     end
     if not WindowOpen() or ns.Secret(isTrade) or not isTrade then return end
