@@ -381,19 +381,42 @@ local function NoteDE(bag, slot)
     local ok, ic, _, lk, _, _, _, ln = pcall(_G.GetContainerItemInfo, bag, slot)
     if ok then icon, link, locked = ic, ln, lk end
   end
-  if not locked or ns.Secret(icon) or ns.Secret(link) or ns.Secret(locked) then return end
-  deItem.icon, deItem.at = icon, GetTime()
-  deItem.name = type(link) == "string" and link:match("%[(.-)%]") or nil
-  if deWait and GetTime() - deWait < 1 then
+  if not locked or not icon or ns.Secret(icon) or ns.Secret(link) or ns.Secret(locked) then return end
+  return icon, type(link) == "string" and link:match("%[(.-)%]") or nil
+end
+local function FoundDE(icon, name) -- (any of the three ways below; a ring already playing takes it)
+  deItem.icon, deItem.name, deItem.at = icon, name, GetTime()
+  if deWait and GetTime() - deWait < 1.5 then
     deWait = nil
-    if ns.CraftRing and ns.CraftRing.SetItem then ns.CraftRing.SetItem(deItem.icon, deItem.name) end
+    if ns.CraftRing and ns.CraftRing.SetItem then ns.CraftRing.SetItem(icon, name) end
+  end
+end
+local function ScanLocked() -- 2: the locked item in the bags
+  local num = C_Container and C_Container.GetContainerNumSlots or _G.GetContainerNumSlots
+  if not num then return end
+  for bag = 0, _G.NUM_BAG_SLOTS or 4 do
+    local ok, n = pcall(num, bag)
+    if ok and type(n) == "number" and not ns.Secret(n) then
+      for slot = 1, n do
+        local icon, name = NoteDE(bag, slot)
+        if icon then FoundDE(icon, name); return true end
+      end
+    end
   end
 end
 local lockEv = CreateFrame("Frame")
 lockEv:RegisterEvent("ITEM_LOCK_CHANGED")
-lockEv:SetScript("OnEvent", function(_, _, bag, slot)
-  if bag == nil or slot == nil or ns.Secret(bag) or ns.Secret(slot) then return end -- (no slot: an equipped item)
-  NoteDE(bag, slot)
+lockEv:RegisterEvent("UNIT_SPELLCAST_SENT")
+lockEv:SetScript("OnEvent", function(_, event, a, b, _, spellID)
+  if event == "UNIT_SPELLCAST_SENT" then -- 1: the cast's target, for a Disenchant the item's name
+    if a ~= "player" or ns.Secret(b) or ns.Secret(spellID) or spellID ~= DISENCHANT or type(b) ~= "string" or b == "" then return end
+    local ok, _, _, _, _, _, _, _, _, _, tex = pcall(_G.GetItemInfo, b)
+    if ok and tex and not ns.Secret(tex) then FoundDE(tex, b) end
+    return
+  end
+  if a == nil or b == nil or ns.Secret(a) or ns.Secret(b) then return end -- 3: the lock (no slot: an equipped item)
+  local icon, name = NoteDE(a, b)
+  if icon then FoundDE(icon, name) end
 end)
 
 local function Start(guid, T, icon, test, profName)
@@ -519,7 +542,13 @@ ev:SetScript("OnEvent", function(_, event, unit, guid)
       local T = math.max(0.4, (endMs - startMs) / 1000)
       if ns.db then ns.db.castT = ns.db.castT or {}; ns.db.castT.Disenchanting = T end
       local fresh = deItem.at and GetTime() - deItem.at < 1.5
-      if not fresh then deItem.icon, deItem.name = nil, nil; deWait = GetTime() end
+      if not fresh then
+        deItem.icon, deItem.name = nil, nil
+        if not ScanLocked() then -- (not known yet: look again as the cast gets going)
+          deWait = GetTime()
+          for _, w in ipairs({ 0.05, 0.2, 0.5 }) do C_Timer.After(w, function() if deWait then ScanLocked() end end) end
+        end
+      end
       Start(guid, T, deItem.icon or ((not ns.Secret(tex)) and tex or nil), nil, "Disenchanting")
       return
     end
