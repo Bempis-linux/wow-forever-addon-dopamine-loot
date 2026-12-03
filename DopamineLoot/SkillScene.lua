@@ -1894,7 +1894,7 @@ KIND.Tailoring = {
       Tex(DOT, TX(BX), TY(by + r + 1.5), 1.8 * r * KT, 3.2 * KT, 0, 0, 0, 0, 0.3, false, 0)
       local cy = by + r - r * (1 - sq)
       local w2, h2 = 2 * r * (1 + sq) * KT * 64 / 60, 2 * r * (1 - sq) * KT * 64 / 60
-      Tex(MEDIA .. "SkYarn.tga", TX(BX), TY(cy), w2, h2, -spin, 1, 1, 1, 1, false, 1)
+      Tex(MEDIA .. "SkYarn.tga", TX(BX), TY(cy), 2 * r * KT * 64 / 60, 2 * r * KT * 64 / 60, -spin, 1, 1, 1, 1, false, 1)
       Tex(MEDIA .. "SkYarnShade.tga", TX(BX), TY(cy), w2, h2, 0, 1, 1, 1, 1, false, 2)
     end
     if ft < 0 then
@@ -2187,7 +2187,7 @@ do
       for _, g in ipairs(G) do
         if g.on then
           local a, dy, sx, sy = g.a, jy + g.oy, 1, 1
-          if not g.pre and a >= 0 and a < 0.16 then local q = math.sin(a / 0.16 * math.pi); sx, sy, dy = 1 + 0.14 * q, 1 - 0.16 * q, dy + g.r * 0.16 * q end
+          if not g.pre and a >= 0 and a < 0.16 then local q = math.sin(a / 0.16 * math.pi); sx, sy, dy = 1 + 0.1 * q, 1 + 0.1 * q, dy + g.r * 0.16 * q end
           Cog(g.x + g.ox, dy, g.r, g.rot, g.nt, g.col, 1, sx, sy, -4)
           if not g.pre and a >= 0 then
             if a < 0.3 and g.k > 0 then Glow(g.x - sw / 2, 0, 6 + 6 * (1 - a / 0.3), 1, 0.9, 0.63, 0.8 * (1 - a / 0.3), -2) end
