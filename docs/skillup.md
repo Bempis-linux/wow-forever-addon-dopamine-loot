@@ -1272,3 +1272,4 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   - New sounds rendered with `tools/render-media.html` (added to its SOUNDS + QUIET) at the mockup's levels, like the
     other craft sounds (beats -12..-22 dB, the Smelting/Disenchant finales ~-11 dB; the anvil CLANG stays the loudest).
   - The Professions page's "Crafting to test" lists Smelting and Disenchanting too.
+- **Tested OK in game (the user, 2026-12-02, Show all: "everything was looking pretty good").** Not yet seen: a real disenchant (the clicked item's icon and name) and a real smelt.
