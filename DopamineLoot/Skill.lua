@@ -94,6 +94,21 @@ local function Next(name, level)
   return level - 1, level, nil, "Mastered"
 end
 
+-- The stops on a scene's bar when the profession has no herb or ore list (Fishing, Skinning, the crafts): every 20
+-- points within a rank, and the rank's cap (the user, 2026-12-02: a finale every 75 points was too rare). Returns
+-- the stop at or before this level and the next one.
+local STEP = 20
+local function Stops(level)
+  local prev = 0
+  for _, cap in ipairs(CAPS) do
+    if cap > level then
+      local k = math.floor((level - prev) / STEP)
+      return prev + STEP * k, math.min(prev + STEP * (k + 1), cap)
+    end
+    prev = cap
+  end
+end
+
 -- The unlock this level reaches, if any: a new herb or ore (its icon and name, and the span the bar fills)
 local function Reached(name, level)
   local p = PROF[name]
@@ -248,7 +263,7 @@ local function Create()
   local function Animate(self, dt)
     showT = showT + dt
     local t = showT
-    local life = revealing and revealAt + REVEAL_T or 2.9
+    local life = revealing and revealAt + REVEAL_T or math.max(2.9, revealAt + 1.2) -- (a stop's finale, no reveal)
     -- (the banner's own fade leaves the reveal, a child, at full strength until its own fade)
     self:SetAlpha(1)
     local own = math.min(1, t / 0.3, (life - t) / 0.4)
@@ -313,6 +328,23 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
   -- the bar look (Professions page): Crafted, its material and tool, or Simple, a plain bar in its color with
   -- no glow, shade or next-unlock icon (a new herb or ore reached still gets its reveal)
   local simple = ns.settings.skillBarLook == "simple"
+  -- a scene's bar without a herb or ore list counts to the next stop (every 20 points); reaching one plays the finale
+  -- toward the profession's icon at the bar's end
+  local stopBar, stopped = false, false
+  if not simple and not p.unlocks and ns.SkillScene and ns.SkillScene.Has(name) then
+    local a, b = Stops(level)
+    if a then
+      stopBar = true
+      if a == level and level > 0 then
+        from, to, stopped = Stops(level - 1), level, true
+        if not rankCap then text = ("Reached %d!"):format(level) end
+      else
+        from, to = a, b
+        if not rankCap then text = (b - level) .. " to " .. b end
+      end
+      if not icon then icon = rankCap or (p.icon and GetIcon and GetIcon(p.icon)) or "Interface\\Icons\\INV_Misc_Book_09" end
+    end
+  end
   flair = simple and 0 or 1
   bar:SetProfession(simple and "" or name, c, l)
   if simple and not u then icon = nil end
@@ -337,7 +369,7 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
     unlockBorder:SetVertexColor(l[1], l[2], l[3]); unlockBorder:Show()
   else unlock:Hide(); unlockBorder:Hide() end
   Layout(icon ~= nil)
-  if p.craft and not u then from = 0 end -- (a crafting bar reads like the game's own: 78 / 150, not 3 / 75)
+  if p.craft and not u and not stopBar then from = 0 end -- (a crafting bar reads like the game's own: 78 / 150, not 3 / 75)
   local span = math.max(1, to - from)
   showing = { v0 = math.max(0, (level - 1 - from) / span), v1 = math.min(1, (level - from) / span) }
   bar:SetValue(showing.v0)
@@ -352,7 +384,7 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
     unlockBorder:SetVertexColor(l[1], l[2], l[3]); unlockBorder:Show()
     Layout(true)
   end
-  local finale = u ~= nil or rankCap ~= nil
+  local finale = u ~= nil or rankCap ~= nil or stopped
   scene = scene and ns.SkillScene.Start(name, banner, bar.track, icon and unlock, showing.v0, showing.v1, to - from, finale) or nil
   revealAt = scene and finale and ns.SkillScene.PayAt(name) or REVEAL_AT
   showT = 0
@@ -399,18 +431,26 @@ end)
 -- Test (Professions page, "Skill-up to test"): one profession's skill-ups. "one": a skill-up; "five": five in
 -- a row (the hits step down in volume); "fill": the bar from its last unlock to the next, in up to 10 steps,
 -- the last one reaching it (the finale and the reveal); "unlock": straight to reaching the next unlock
+-- (the tests' next unlock: the next 20-point stop on a scene's bar without a herb or ore list)
+local function TestNext(name, level)
+  if ns.settings.skillBarLook ~= "simple" and not PROF[name].unlocks and ns.SkillScene and ns.SkillScene.Has(name) then
+    local a, b = Stops(level)
+    if a then return a, b end
+  end
+  return Next(name, level)
+end
 ns.AddAction("testskillup", function(arg)
   local name, mode = arg:match("^(.-)%s+(%a+)$")
   if not (name and PROF[name]) then name, mode = "Mining", "one" end
   local level = testLevel[name] or 63
   if mode == "unlock" then
-    local _, to = Next(name, level)
+    local _, to = TestNext(name, level)
     testLevel[name] = to
     ns.ShowSkillUp(name, to, RANKS[to] ~= nil)
   elseif mode == "five" then
     for i = 1, 5 do C_Timer.After((i - 1) * 0.8, function() testLevel[name] = level + i; ns.ShowSkillUp(name, level + i, false) end) end
   elseif mode == "fill" then
-    local from, to = Next(name, level)
+    local from, to = TestNext(name, level)
     from = math.min(from or level, level)
     local steps = math.min(10, math.max(1, to - from))
     for i = 1, steps do
