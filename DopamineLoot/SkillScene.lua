@@ -326,7 +326,10 @@ KIND.Herbalism = {
       local x = math.min(i * step, len)
       local y = wy(x)
       if x <= sx then Ln(px, py, x, y, 2 * K, 0.18, 0.48, 0.16, 1, 0)
-      else Ln(px, py, x, y, 2.2 * K, 0.25, 0.66, 0.23, 1, 0) end
+      else
+        Ln(px, py, x, y, 3.6 * K, 0.25, 0.66, 0.23, 0.3, -1) -- (a soft edge: the game's lines aren't smoothed)
+        Ln(px, py, x, y, 2.2 * K, 0.25, 0.66, 0.23, 1, 0)
+      end
       px, py = x, y
     end
     -- the leaves (sheared as the slash passes: a stub stays, the leaf flies up)
@@ -437,16 +440,16 @@ KIND.Fishing = {
       return (5 - w - (sw and sw(xm) or 0)) * K
     end
     -- the water: columns from the bottom to the surface; deep ahead, bright where filled (a light top strip)
-    local cw = 3 * K
+    local cw = 2 * K -- (columns meet exactly: overlaps showed as lines while the banner fades)
     local x = -2 * K
     while x < W + 2 * K do
       local xc = x + cw / 2
       local sy = surf(xc)
       if xc < tipX then
-        Tex(WHITE, xc, (FBOT + sy - 3.5 * K) / 2, cw + 0.4, sy - 3.5 * K - FBOT, 0, 0.17, 0.45, 0.71, 1, false, -8)
-        Tex(WHITE, xc, sy - 1.75 * K, cw + 0.4, 3.5 * K, 0, 0.42, 0.77, 0.96, 1, false, -8)
+        Tex(WHITE, xc, (FBOT + sy - 3.5 * K) / 2, cw, sy - 3.5 * K - FBOT, 0, 0.17, 0.45, 0.71, 1, false, -8)
+        Tex(WHITE, xc, sy - 1.75 * K, cw, 3.5 * K, 0, 0.42, 0.77, 0.96, 1, false, -8)
       else
-        Tex(WHITE, xc, (FBOT + sy) / 2, cw + 0.4, sy - FBOT, 0, 0.04, 0.12, 0.2, 0.9, false, -8)
+        Tex(WHITE, xc, (FBOT + sy) / 2, cw, sy - FBOT, 0, 0.036, 0.108, 0.18, 1, false, -8)
       end
       x = x + cw
     end
@@ -460,8 +463,8 @@ KIND.Fishing = {
         local xm = xc / K
         local y1 = (0.5 - math.sin(xm * 0.11 + t * 1.1) * 1.2) * K
         local y2 = (-2.5 - math.sin(xm * 0.11 - t * 1.6)) * K
-        Tex(WHITE, x + w / 2, (FBOT + y1) / 2, w + 0.4, y1 - FBOT, 0, 0.16, 0.47, 0.75, 0.45, false, -7)
-        Tex(WHITE, x + w / 2, (FBOT + y2) / 2, w + 0.4, y2 - FBOT, 0, 0.08, 0.27, 0.51, 0.55, false, -6)
+        Tex(WHITE, x + w / 2, (FBOT + y1) / 2, w, y1 - FBOT, 0, 0.16, 0.47, 0.75, 0.45, false, -7)
+        Tex(WHITE, x + w / 2, (FBOT + y2) / 2, w, y2 - FBOT, 0, 0.08, 0.27, 0.51, 0.55, false, -6)
         x = x + bw
       end
     end
@@ -475,7 +478,9 @@ KIND.Fishing = {
       Ln(px, py, xe, y, K, 0.47, 0.67, 0.82, 0.35, -5)
       if px < tipX then
         local xb = math.min(xe, tipX)
-        Ln(px, py, xb, xb == xe and y or surf(xb), 2 * K, 0.91, 0.97, 1, 1, -4)
+        local yb = xb == xe and y or surf(xb)
+        Ln(px, py, xb, yb, 3.6 * K, 0.91, 0.97, 1, 0.3, -5) -- (a soft edge under the crest)
+        Ln(px, py, xb, yb, 2 * K, 0.91, 0.97, 1, 1, -4)
       end
       px, py, x = xe, y, x + step
     end
@@ -648,11 +653,16 @@ KIND.Skinning = {
         end
         i, xs = i + 1, xs + 4 * K
       end
-      -- the cut: light edges closing in on the dark line toward the tip
+      -- the cut: light edges along the dark line, closing in just behind the tip (first test: closing in over the
+      -- whole cut, they slipped under the dark line halfway and looked like an outline that stopped short)
       if g > lo then
-        local e0 = 1.6 * K * (1 - lo / g)
-        Ln(lo, e0, g, 0, K, 0.94, 0.82, 0.67, 0.7, -5)
-        Ln(lo, -e0, g, 0, K, 0.94, 0.82, 0.67, 0.7, -5)
+        local e0, xc = 1.6 * K, math.max(lo, g - 14 * K)
+        if xc > lo then
+          Ln(lo, e0, xc, e0, K, 0.94, 0.82, 0.67, 0.7, -5)
+          Ln(lo, -e0, xc, -e0, K, 0.94, 0.82, 0.67, 0.7, -5)
+        end
+        Ln(xc, e0, g, 0, K, 0.94, 0.82, 0.67, 0.7, -5)
+        Ln(xc, -e0, g, 0, K, 0.94, 0.82, 0.67, 0.7, -5)
         Ln(lo, 0, g, 0, 1.6 * K, 0.12, 0.05, 0.02, 1, -4)
       end
     end
@@ -856,7 +866,7 @@ KIND.Blacksmithing = {
     end
     local BOT = -6 * K
     -- the magma: columns from the bottom to the surface; glowing bands where filled, dark ahead
-    local cw = 3 * K
+    local cw = 2 * K
     local x = -2 * K
     while x < W + 2 * K do
       local xc = x + cw / 2
@@ -865,11 +875,11 @@ KIND.Blacksmithing = {
       if h > 0.2 then
         if xc < tipX then
           nTex = nTex + 1
-          local tx2 = Pool(texs, nTex, top, MAGMA, xc, (sy + BOT) / 2, cw + 0.4, h, 0, 1, 1, 1, 1, false, -8)
+          local tx2 = Pool(texs, nTex, top, MAGMA, xc, (sy + BOT) / 2, cw, h, 0, 1, 1, 1, 1, false, -8)
           tx2:SetTexCoord(0, 1, 0, math.min(1, h / K / 16))
           tx2._tc = true
         else
-          Tex(WHITE, xc, (sy + BOT) / 2, cw + 0.4, h, 0, 0.19, 0.08, 0.04, 1, false, -8)
+          Tex(WHITE, xc, (sy + BOT) / 2, cw, h, 0, 0.19, 0.08, 0.04, 1, false, -8)
         end
       end
       x = x + cw
