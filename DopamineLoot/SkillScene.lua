@@ -2019,6 +2019,388 @@ KIND.Tailoring = {
 }
 
 ---------------------------------------------------------------------------
+-- Engineering (skillup-p2-old-rounds.js r126('A') = E150('E2'): the Revolver drum gear train A142, finale FX145
+-- Overheat and blow-out with WB149's warning beacon and VF149's victory fountain, sound SS150.E2): a blueprint housing,
+-- rounded left with the revolver drum in the curve; blueprint drawings of the cogs in the empty slots; a trolley on the
+-- top rail with a jointed arm. Each point the arm sets the next cog into its drawing (the row turns two teeth), then
+-- fetches the next one from the drum (it turns one chamber); past 16 slots each point inks a wedge of the next drawing
+-- and the arm waits by the drum. Reaching the unlock: the drum overheats, heat creeps along the frame, the row blurs,
+-- steam, the beacon sweeps; BANG: every cog thrown up and the recipe launched; they rain back, the row spins up and
+-- the recipe throws golden sparks.
+---------------------------------------------------------------------------
+do
+  local B145 = 1.5
+  local GOLD, STEEL = { 0.784, 0.627, 0.314 }, { 0.604, 0.643, 0.69 }
+  local function EX(px) return px * K end
+  local function EY(py) return -py * K end
+  local function io(u) return u < 0.5 and 2 * u * u or 1 - 2 * (1 - u) * (1 - u) end
+  local function hash(x) local v = math.sin(x * 12.9898) * 43758.5453; return v - math.floor(v) end
+  local function Glow(px, py, r, cr, cg, cb, a, sub) -- (the page's radial glow of radius r)
+    if a > 0.004 then Tex(GLOW, EX(px), EY(py), 2.6 * r * K, 2.6 * r * K, 0, cr, cg, cb, a, true, sub or 3) end
+  end
+  local function Cog(px, py, r, rot, nt, col, a, sx, sy, sub) -- (gear130: the tinted cog, its highlight bar, the gold pin)
+    local d = (r + 1.2) * 64 / 30 * K
+    Tex(MEDIA .. "SkGear" .. math.max(6, math.min(12, nt)) .. ".tga", EX(px), EY(py), d * (sx or 1), d * (sy or 1), -rot, col[1], col[2], col[3], a, false, sub)
+    local c, s = math.cos(rot) * r * 0.5, math.sin(rot) * r * 0.5
+    Ln(EX(px - c), EY(py - s), EX(px + c), EY(py + s), 1 * K, 1, 1, 1, 0.3 * a, sub + 1)
+    Tex(DOT, EX(px), EY(py), 2.4 * K, 2.4 * K, 0, 0.91, 0.78, 0.44, a, false, sub + 1)
+  end
+  local function HalfRingL(px, py, r, lw, cr, cg, cb, a, sub) -- (the left half of a ring: the housing's rounded end)
+    if a <= 0.004 then return end
+    local want, best = lw / math.max(r, 0.5), 1
+    for i = 2, 4 do if math.abs(math.log(AL_RW[i] / want)) < math.abs(math.log(AL_RW[best] / want)) then best = i end end
+    local full = 2 * r * K * 64 / (60 / (1 + AL_RW[best] / 2))
+    nTex = nTex + 1
+    local tx = Pool(texs, nTex, top, MEDIA .. "SkRingW" .. best .. ".tga", EX(px) - full / 4, EY(py), full / 2, full, 0, cr, cg, cb, a, false, sub)
+    tx:SetTexCoord(0, 0.5, 0, 1)
+    tx._tc = true
+  end
+  local function ERing(s, px, py, size, grow, life, cr, cg, cb, a, vx, vy)
+    s.rings[#s.rings + 1] = { s.now, px, py, size, grow, life, cr, cg, cb, a, vx or 0, vy or 0 }
+  end
+  local function Arm(ax, ay, px, py) -- (arm133: two 9 px links, the elbow out to the side)
+    local dx, dy = px - ax, py - ay
+    local hy = math.sqrt(dx * dx + dy * dy)
+    local d = math.min(hy, 9 * 1.98)
+    local m = math.sqrt(math.max(0, 81 - d * d / 4))
+    local ux, uy = dx / (hy > 0 and hy or 1), dy / (hy > 0 and hy or 1)
+    local ex, ey = ax + ux * d / 2 - uy * m, ay + uy * d / 2 + ux * m
+    Ln(EX(ax), EY(ay), EX(ex), EY(ey), 1.6 * K, 0.541, 0.565, 0.596, 1, 5)
+    Ln(EX(ex), EY(ey), EX(px), EY(py), 1.6 * K, 0.541, 0.565, 0.596, 1, 5)
+    Tex(DOT, EX(ax), EY(ay), 2 * K, 2 * K, 0, 0.91, 0.78, 0.44, 1, false, 6)
+    Tex(DOT, EX(ex), EY(ey), 2 * K, 2 * K, 0, 0.91, 0.78, 0.44, 1, false, 6)
+  end
+  local function Fly(i, tt) -- (fly145: up and out, a hover, back down into the slot one after another)
+    local vx, Hh, out, back = (hash(i * 7 + 1) - 0.45) * 90, 34 + hash(i * 3 + 2) * 30, 0.42, 0.62 + i * 0.045
+    if tt < out then local e = eOut(tt / out); return vx * e, -Hh * math.sin(e * math.pi / 2), tt * 20, false end
+    if tt < back then return vx, -Hh + math.sin((tt - out) * 6) * 1.5, out * 20 + (tt - out) * 6, false end
+    local u = clamp((tt - back) / 0.32)
+    if u >= 1 then return 0, 0, 0, true end
+    return vx * (1 - u), -Hh * (1 - u * u), out * 20 + (back - out) * 6 + u * 8, false
+  end
+  KIND.Engineering = {
+    payAt = CLOSE_AT + 2.45,
+    lift = 12, drop = 10, -- (the housing is taller than the bar; the beacon above it)
+    Start = function(s)
+      s.run = Run("eng")
+      s.rings = {}
+      s.p0, s.p1 = math.floor(s.f0 * s.n + 0.5), math.floor(s.f1 * s.n + 0.5)
+    end,
+    Draw = function(s, t)
+      s.now = t
+      local n = math.max(1, s.n)
+      local M = math.min(n, 16)
+      local per = n / M
+      local x0, x1 = 20, 230
+      local sw = (x1 - x0) / M
+      local rB, rS = math.min(sw * 0.58, 10), math.min(sw * 0.42, 7.3)
+      local nB = math.max(8, math.floor(rB * 1.15 + 0.5))
+      local nS = math.max(6, math.floor(nB * rS / rB + 0.5))
+      local h = rB * 2 + 9
+      local ha = t - HIT_AT
+      local ts = s.reached and t - CLOSE_AT or -1
+      local fA = lerp(s.f0, s.f1, eOut(clamp(ha / 0.45)))
+      local f = fA * n / per
+      local th = eBack(clamp((ha - 0.08) / 0.55))
+      local jy = (ha >= 0 and ha < 0.2) and math.sin(ha / 0.2 * math.pi * 3) * 1.1 * (1 - ha / 0.2) or 0
+      local d0 = s.p0 / per
+      local ink = per > 1.01
+      local heat = ts < 0 and 0 or ts < B145 and clamp(ts / 1.25) or math.max(0, 1 - (ts - B145 - 0.6) / 1.6)
+      local X0, XR = -4, x1 + 5
+      local dxm = X0 + 12 -- the drum
+      -- the sounds: a cog seated (the last one without the drum's turn) or a wedge inked; the finale's build and blast
+      if ha >= 0 and not s.hitS then
+        s.hitS = true
+        local done = math.floor(s.p1 / per + 1e-6) > math.floor((s.p1 - 1) / per + 1e-6)
+        if done then Hit(s, s.reached and "SkEngLast" or "SkEngUp", s.p1 % 5 + 1)
+        else ns:PlayGatherFx("SkEngInk" .. (s.p1 % 5 + 1)) end
+      end
+      if ts >= 0 and not s.buildS then s.buildS = true; ns:PlayGatherFx("SkEngBuild") end
+      -- the cogs (gt132): big and small in turn, done ones turn two teeth with each point
+      local G = {}
+      for k = 0, M - 1 do
+        local big = k % 2 == 0
+        local g = { k = k, big = big, r = big and rB or rS, nt = big and nB or nS, x = x0 + (k + 0.5) * sw, col = big and GOLD or STEEL }
+        g.rot = (big and 1 or -1) * th * 2 * 2 * math.pi / g.nt + (big and 0 or math.pi / g.nt)
+        g.pre = d0 + 1e-6 >= k + 1
+        local hit = math.floor(s.p1 / per + 1e-6) >= k + 1 and not g.pre
+        g.a = hit and ha or -99
+        g.on = g.pre or g.a >= 0
+        g.part = clamp(f - k)
+        g.ox, g.oy = 0, 0
+        G[#G + 1] = g
+      end
+      -- the finale's motion (FX145.prep, VF149.prep2): the row spins up and rattles, every cog thrown and back
+      if ts >= 0 then
+        local sp = ts < 1.25 and 7 * ts * ts or ts < B145 and 11 - (ts - 1.25) * 8 or 0
+        local u = ts - B145 - 0.95
+        local ex = (u >= 0 and u <= 1.6) and 5 * (1 - math.exp(-u * 2.5)) or 0
+        for i, g in ipairs(G) do
+          local sgn = g.big and 1 or -1
+          g.rot = g.rot + sgn * (sp + ex) * 2 * 2 * math.pi / g.nt
+          if ts > 0.5 and ts < B145 then g.oy = (math.random() - 0.5) * 1.6 * heat end
+          if ts >= B145 then
+            local fx, fy, fr, back = Fly(i - 1, ts - B145)
+            g.ox, g.oy, g.rot = fx, fy, g.rot + fr * ((i - 1) % 2 == 1 and -1 or 1)
+            if back and not s["cl" .. i] then s["cl" .. i] = true; ns:PlayGatherFx("SkEngClink" .. math.min(16, i)) end
+          end
+        end
+      end
+      -- the housing: blueprint blue with a faint grid, rounded left around the drum
+      local hh = h / 2
+      Tex(DOT, EX(X0 + hh), 0, h * K, h * K, 0, 0.086, 0.188, 0.353, 1, false, -8)
+      Tex(WHITE, EX((X0 + hh + XR) / 2), 0, (XR - X0 - hh) * K, h * K, 0, 0.086, 0.188, 0.353, 1, false, -8)
+      for gx = X0 + 5, XR - 1, 5 do
+        local half = gx < X0 + hh and math.sqrt(math.max(0, hh * hh - (X0 + hh - gx) ^ 2)) or hh
+        Tex(WHITE, EX(gx), 0, 0.6 * K, 2 * half * K, 0, 0.78, 0.88, 1, 0.06, false, -7)
+      end
+      for gy = -hh + 5, hh - 1, 5 do
+        local xa = X0 + hh - math.sqrt(math.max(0, hh * hh - gy * gy))
+        Tex(WHITE, EX((xa + XR) / 2), EY(gy), (XR - xa) * K, 0.6 * K, 0, 0.78, 0.88, 1, 0.06, false, -7)
+      end
+      -- the drawings still empty (BP136.ghost + INK141's wedge ticks and the inked part)
+      for _, g in ipairs(G) do
+        if not g.on then
+          local d = (g.r + 1.2) * 64 / 30 * K
+          Tex(MEDIA .. "SkGearO" .. math.max(6, math.min(12, g.nt)) .. ".tga", EX(g.x), 0, d, d, -g.rot, 0.81, 0.89, 1, 0.6, false, -6)
+          if ink then
+            for q = 0, math.ceil(per) - 1 do
+              local an = -1.57 + 6.283 * q / per
+              local c, sn = math.cos(an), math.sin(an)
+              Ln(EX(g.x + c * g.r * 0.45), EY(sn * g.r * 0.45), EX(g.x + c * (g.r + 1.2)), EY(sn * (g.r + 1.2)), 0.6 * K, 0.81, 0.89, 1, 0.35, -5)
+            end
+            if g.part > 0 then -- (the page reveals the cog in a growing wedge: here it inks in as a whole, the pen at the wedge's edge)
+              Cog(g.x, 0, g.r, g.rot, g.nt, g.col, 0.25 + 0.6 * g.part, 1, 1, -4)
+              local an = -1.57 + 6.283 * g.part
+              Ln(EX(g.x), 0, EX(g.x + math.cos(an) * (g.r + 2)), EY(math.sin(an) * (g.r + 2)), 1 * K, 0.91, 0.96, 1, 0.8, -3)
+              local st = math.floor(g.part * per + 1e-6)
+              if st > 0 and ha >= 0 and not s["ik" .. g.k .. "_" .. st] then
+                s["ik" .. g.k .. "_" .. st] = true
+                local an2 = -1.57 + 6.283 * st / per
+                for _ = 1, 4 do Spray(EX(g.x + math.cos(an2) * g.r), EY(math.sin(an2) * g.r), R(-20, 20) * K, R(15, 35) * K, 200 * K, 1.6 * K, 0.3, 0.91, 0.96, 1) end
+              end
+            end
+          end
+        end
+      end
+      -- the cogs in place (put132): a squash as one seats, a glow on the seam, sparks and a ring
+      for _, g in ipairs(G) do
+        if g.on then
+          local a, dy, sx, sy = g.a, jy + g.oy, 1, 1
+          if not g.pre and a >= 0 and a < 0.16 then local q = math.sin(a / 0.16 * math.pi); sx, sy, dy = 1 + 0.14 * q, 1 - 0.16 * q, dy + g.r * 0.16 * q end
+          Cog(g.x + g.ox, dy, g.r, g.rot, g.nt, g.col, 1, sx, sy, -4)
+          if not g.pre and a >= 0 then
+            if a < 0.3 and g.k > 0 then Glow(g.x - sw / 2, 0, 6 + 6 * (1 - a / 0.3), 1, 0.9, 0.63, 0.8 * (1 - a / 0.3), -2) end
+            if not s["sk" .. g.k] then
+              s["sk" .. g.k] = true
+              local cx = g.k > 0 and g.x - sw / 2 or g.x
+              for q = 1, 6 do local c = q % 2 == 0 and 1 or 0.88; Spray(EX(cx), EY(-2), R(-35, 35) * K, R(25, 65) * K, 280 * K, 2 * K, 0.35, 1, lerp(1, 0.88, c), lerp(1, 0.63, c)) end
+              ERing(s, g.x, g.r * 0.9, 2, g.r * 1.2, 0.35, 0.78, 0.75, 0.67, 0.6)
+            end
+          end
+        end
+      end
+      -- the frame (A142.frame), the heat creeping along it from the drum, the red lamp (FX145.frame)
+      local gw = 1.5 * K
+      Tex(WHITE, EX((X0 + hh + XR) / 2), EY(-hh), (XR - X0 - hh) * K, gw, 0, GOLD[1], GOLD[2], GOLD[3], 1, false, -1)
+      Tex(WHITE, EX((X0 + hh + XR) / 2), EY(hh), (XR - X0 - hh) * K, gw, 0, GOLD[1], GOLD[2], GOLD[3], 1, false, -1)
+      Tex(WHITE, EX(XR), 0, gw, h * K, 0, GOLD[1], GOLD[2], GOLD[3], 1, false, -1)
+      HalfRingL(X0 + hh, 0, hh, 1.5, GOLD[1], GOLD[2], GOLD[3], 1, -1)
+      Tex(WHITE, EX((X0 + hh + 12 + x1 + 1) / 2), EY(-hh + 3), (x1 + 1 - X0 - hh - 12) * K, 1 * K, 0, GOLD[1], GOLD[2], GOLD[3], 0.55, false, -1)
+      HalfRingL(X0 + hh, 0, hh - 1.2, 1, GOLD[1], GOLD[2], GOLD[3], 0.7, -1)
+      if heat > 0 then
+        local reach = clamp(heat * 1.1)
+        local W2 = XR - X0
+        for j = 0, 9 do
+          local q0, q1 = j / 10 * reach, (j + 1) / 10 * reach
+          local xa, xb = math.max(X0 + hh, X0 + W2 * q0), X0 + W2 * q1
+          if xb > xa then
+            local m = (q0 + q1) / 2 / math.max(reach, 0.01)
+            local cg2, cb2, ca = lerp((120 + 100 * heat) / 255, 90 / 255, m), lerp(60 / 255, 40 / 255, m), lerp(0.9, 0.6, m) * heat
+            Tex(WHITE, EX((xa + xb) / 2), EY(-hh), (xb - xa) * K, 2.2 * K, 0, 1, cg2, cb2, ca, false, 0)
+            Tex(WHITE, EX((xa + xb) / 2), EY(hh), (xb - xa) * K, 2.2 * K, 0, 1, cg2, cb2, ca, false, 0)
+          end
+        end
+        HalfRingL(X0 + hh, 0, hh, 2.2, 1, (120 + 100 * heat) / 255, 60 / 255, 0.9 * heat, 0)
+        if reach >= 0.99 then Tex(WHITE, EX(XR), 0, 2.2 * K, h * K, 0, 1, 90 / 255, 40 / 255, 0.6 * heat, false, 0) end
+      end
+      if ts >= 0 and ts < B145 then
+        local on = math.sin(ts * 26) > 0
+        local lx, ly = x1 - 4, -hh - 2.2
+        if on then Tex(DOT, EX(lx), EY(ly), 3.6 * K, 3.6 * K, 0, 1, 0.23, 0.16, 1, false, 6); Glow(lx, ly, 7, 1, 0.24, 0.16, 0.7, 5)
+        else Tex(DOT, EX(lx), EY(ly), 3.6 * K, 3.6 * K, 0, 0.29, 0.08, 0.06, 1, false, 6) end
+      end
+      -- the revolver drum (RV138.cap): it turns one chamber when a cog leaves it, spins up in the finale
+      local la = 99
+      for _, g in ipairs(G) do if not g.pre and g.a >= 0 and g.a < la then la = g.a end end
+      local rem = 0
+      for _, g in ipairs(G) do if not g.on then rem = rem + 1 end end
+      local shown = math.max(0, math.min(6, rem - ((rem > 0 and la >= 0.5) and 1 or 0)))
+      local e = (la >= 0.62 and la < 0.8) and eBack(clamp((la - 0.62) / 0.16)) or ((la >= 0.5 and la < 0.62) and 0 or 1)
+      local spin = ts < 0 and 0 or ts < B145 and 10 * ts * ts or 22 + (ts - B145) * 4 * math.max(0, 1 - (ts - B145) / 1.5)
+      local drot = math.pi / 3 * (1 - e) + spin
+      Tex(MEDIA .. "SkDrum.tga", EX(dxm), 0, 22.4 * K, 22.4 * K, 0, 1, 1, 1, 1, false, 0)
+      for j = 0, 5 do
+        local an = drot + j * math.pi / 3
+        local cx, cy = dxm + math.cos(an) * 6.2, math.sin(an) * 6.2
+        Tex(DOT, EX(cx), EY(cy), 6.6 * K, 6.6 * K, 0, 0.1, 0.08, 0.05, 1, false, 1)
+        if j < shown and not (j == 0 and la >= 0.5 and la < 0.62) then
+          Tex(MEDIA .. "SkGear6.tga", EX(cx), EY(cy), 3.6 * 64 / 30 * K, 3.6 * 64 / 30 * K, -an, (j % 2 == 1 and STEEL or GOLD)[1], (j % 2 == 1 and STEEL or GOLD)[2], (j % 2 == 1 and STEEL or GOLD)[3], 1, false, 2)
+        end
+      end
+      Tex(DOT, EX(dxm), 0, 3.2 * K, 3.2 * K, 0, 0.91, 0.78, 0.44, 1, false, 2)
+      Tex(WHITE, EX(dxm + 10.75), 0, 2.5 * K, 2 * K, 0, 0.23, 0.16, 0.06, 1, false, 2)
+      if la >= 0.78 and la < 0.82 and not s.drumR then s.drumR = true; ERing(s, dxm + 10, 0, 1.5, 5, 0.25, 1, 0.91, 0.63, 1) end
+      -- the heat on the drum (FX145.cap): it glows to white-hot, embers drip, steam puffs off the frame, the blast
+      if heat > 0 then
+        Tex(DOT, EX(dxm), 0, 21 * K, 21 * K, 0, 1, (90 + 140 * clamp(heat * 1.4 - 0.4)) / 255, (40 + 160 * clamp(heat * 2 - 1)) / 255, 0.55 * heat, false, 3)
+        Glow(dxm, 0, 10 + 22 * heat, 1, (110 + 120 * heat) / 255, 60 / 255, 0.55 * heat, 3)
+        if Chance(s, t, heat * 0.6) then Spray(EX(dxm + R(-7, 7)), EY(8), R(-5, 5) * K, -R(10, 30) * K, 60 * K, 1.8 * K, 0.6, 1, 0.69, 0.25) end
+      end
+      if ts >= 0 and ts < B145 then
+        if ts < 1.25 and Chance(s, t, 0.25 + ts * 0.9) then
+          local up = math.random() < 0.5
+          ERing(s, X0 + 14 + math.random() * (XR - X0 - 20), up and -hh or hh, 1.8, 6, 0.8, 0.92, 0.94, 0.96, 0.6, R(-6, 6), up and -R(16, 32) or 12)
+        end
+        if ts >= 1.25 then Glow(dxm, 0, 14, 1, 1, 0.94, 0.9, 4) end
+        -- the warning beacon (WB149): pops up on the frame, two red beams sweep round, faster and faster
+        local bx, by = x1 - 30, -hh - 4
+        local sc = eBack(clamp(ts / 0.15))
+        local an = ts * (4 + 14 * ts)
+        for q = 0, 1 do Tex(MEDIA .. "SkBeam.tga", EX(bx), EY(by), 260 * K, 260 * K, -(an + q * math.pi), 1, 0.24, 0.16, 0.35, true, 4) end
+        Tex(WHITE, EX(bx), EY(by + 2.25 * sc), 8 * sc * K, 2.5 * sc * K, 0, 0.23, 0.21, 0.2, 1, false, 6)
+        Tex(DOT, EX(bx), EY(by + 1 * sc), 7.2 * sc * K, 7.2 * sc * K, 0, 1, 0.23, 0.16, 1, false, 5)
+        Tex(WHITE, EX(bx), EY(by - 1 * sc), 2 * sc * K, 2 * sc * K, 0, 1, 0.86, 0.78, 0.8, false, 6)
+        Glow(bx, by, 7, 1, 0.24, 0.16, 0.6, 6)
+      elseif ts >= B145 then
+        local u = ts - B145
+        local mx = (X0 + x1) / 2
+        if not s.bang then
+          s.bang = true
+          ns:PlayGatherFx("SkEngBang")
+          ERing(s, mx, 0, 6, 90, 0.55, 1, 0.96, 0.86, 1)
+          s.ring2, s.ring3 = true, true
+          local cols = { { 1, 0.88, 0.63 }, { 1, 1, 1 }, { 1, 0.6, 0.25 }, { 0.72, 0.56, 0.23 } }
+          for q = 0, 25 do
+            local c = cols[q % 4 + 1]
+            local px, py = X0 + math.random() * (XR - X0), (math.random() - 0.5) * h
+            local sz = (1 + math.random()) * 2 * K
+            if q % 3 == 0 then Bit(EX(px), EY(py), R(-80, 80) * K, R(40, 160) * K, 280 * K, sz, R(0.9, 1.4), c[1], c[2], c[3], 12)
+            else Spray(EX(px), EY(py), R(-80, 80) * K, R(40, 160) * K, 280 * K, sz, R(0.9, 1.4), c[1], c[2], c[3]) end
+          end
+        end
+        if u >= 0.08 and s.ring2 then s.ring2 = false; ERing(s, mx, 0, 6, 130, 0.55, 1, 0.86, 0.63, 0.7) end
+        if u >= 0.18 and s.ring3 then s.ring3 = false; ERing(s, mx, 0, 6, 170, 0.55, 1, 0.86, 0.63, 0.7) end
+        if u < 0.35 then
+          local a = 1 - u / 0.35
+          Glow(mx, 0, 190 * (1 - 0.4 * a), 1, 0.98, 0.91, 0.9 * a, 7)
+          Glow(mx, 0, 70, 1, 1, 0.98, a, 7)
+        end
+        -- the victory fountain (VF149): golden sparks out of the recipe as the row spins back up
+        local v = u - 0.95
+        if v >= 0 and v <= 1.2 then
+          local ux = UX / K
+          if v < 0.8 and Chance(s, t, 0.9) then
+            local cols = { { 1, 0.83, 0.42 }, { 1, 0.94, 0.69 }, { 1, 0.69, 0.25 } }
+            for q = 0, 1 do
+              local c = cols[math.random(3)]
+              if q == 1 then Bit(EX(ux + R(-4, 4)), EY(-8), R(-35, 35) * K, R(90, 160) * K, 220 * K, 2.8 * K, R(0.9, 1.3), c[1], c[2], c[3], 6)
+              else Spray(EX(ux + R(-4, 4)), EY(-8), R(-35, 35) * K, R(90, 160) * K, 220 * K, 2.8 * K, R(0.9, 1.3), c[1], c[2], c[3]) end
+            end
+          end
+          Glow(ux, 0, 24 * (1 - v / 1.2) + 6, 1, 0.86, 0.47, 0.6 * (1 - v / 1.2), 6)
+        end
+      end
+      -- the glint running along the row after a point (glint132)
+      if ha >= 0.1 and ha < 0.7 then
+        local last = -1
+        for _, g in ipairs(G) do if g.on then last = g.k end end
+        if last >= 0 then local gl = (ha - 0.1) / 0.6; Glow(lerp(x0, x0 + (last + 1) * sw, gl), -rB * 0.6, 7, 1, 0.98, 0.9, 0.7 * (1 - gl), 3) end
+      end
+      -- the trolley and its arm (fetch136): it seats the cog, goes back to the drum, pulls the next one out, carries it
+      -- over to its drawing (or, inking, waits by the drum with it); gone after the blast
+      if ts < B145 then
+        local yt = -hh
+        local kN
+        for _, g in ipairs(G) do if not g.on then kN = g; break end end
+        local L
+        for i = #G, 1, -1 do local g = G[i]; if g.on and not g.pre and g.a < 0.96 then L = g; break end end
+        local px0, py0 = x0 - 1, -7
+        local tx, hy = nil, -3 + math.sin(t * 3) * 0.7
+        local carry, sc, turn, sway, wob, fx, armTo, sxF, spinC, clipped = kN, 1.15, 0.82, 0, math.sin(t * 1.7) * 0.18, nil, nil, 1, 0, false
+        if L then
+          local a, nx = L.a, G[L.k + 2]
+          carry = (nx and not nx.on) and nx or nil
+          if a < 0.12 then tx, hy, carry = L.x, 0, nil
+          elseif a < 0.22 then tx, hy, carry = L.x, lerp(0, -6, (a - 0.12) / 0.1), nil
+          elseif a < 0.7 then
+            local px = x0 - 3
+            if a < 0.42 then tx = lerp(L.x, px, io(clamp((a - 0.22) / 0.2))); armTo = { tx, -6 }; carry = nil
+            elseif a < 0.5 then tx = px; armTo = { px, -6 + 5 * math.sin((a - 0.42) / 0.08 * math.pi / 2) }; carry = nil
+            else
+              local u = clamp((a - 0.5) / 0.12)
+              tx = lerp(px, x0 + 1, u)
+              if carry then fx, hy, turn, sc, wob = lerp(px, x0 + 1, eOut(u)), lerp(0, -3, u), 1, lerp(0.35, 1.15, eOut(u)), 0 end
+            end
+          else
+            local u = clamp((a - 0.7) / 0.26)
+            local toX, ty = px0, py0
+            if not ink and carry then toX, ty = carry.x, -3 end
+            tx, hy = lerp(px0, toX, io(u)), lerp(py0, ty, u)
+            sway = math.abs(px0 - toX) > 2 and (math.sin(u * math.pi) * 0.45 + (u > 0.8 and math.sin((u - 0.8) / 0.2 * math.pi * 2) * 0.12 or 0)) or 0
+          end
+        elseif ink and carry then tx, hy = px0, py0 + math.sin(t * 3) * 0.5
+        else tx = carry and carry.x or px0 end
+        local lineUp = 0
+        if ink and carry and not (L and L.a < 0.96) then
+          local a = carry.a
+          if a >= -0.6 and a < -0.25 then local u = (a + 0.6) / 0.35; tx, hy, sway = lerp(px0, carry.x, io(u)), lerp(py0, -3, u), math.sin(u * math.pi) * 0.4
+          elseif a >= -0.25 and a < 0 then
+            local u = (a + 0.25) / 0.25
+            local e3 = u * u * u
+            tx, hy, sc, turn, lineUp = carry.x, lerp(-5, 0, e3), lerp(1.15, 1, e3), lerp(0.82, 1, e3), u
+          end
+        elseif carry and carry.a >= -0.52 and carry.a < -0.32 then hy = hy - 2 * math.sin((carry.a + 0.52) / 0.2 * math.pi / 2)
+        elseif carry and carry.a >= -0.32 and carry.a < 0 then
+          local u = (carry.a + 0.32) / 0.32
+          local e3 = u * u * u
+          hy, sc, turn, wob, lineUp = lerp(-5, 0, e3), lerp(1.15, 1, e3), lerp(0.82, 1, e3), wob * (1 - u), u
+        end
+        if lineUp > 0 and carry then Glow(carry.x, 0, carry.r + 4, 0.81, 0.89, 1, 0.7 * lineUp, 2) end
+        local cx, cy = (fx or tx) - math.sin(sway) * 7, hy + (1 - math.cos(sway)) * 7
+        if carry then
+          if turn > 0.7 and not ink then Tex(DOT, EX(cx + (sc - 1) * 20), EY((sc - 1) * 20), 2 * carry.r * sc * K, 2 * carry.r * sc * K, 0, 0, 0, 0, 0.35, false, 2) end
+          Cog(cx, cy, carry.r * sc, carry.rot + wob + sway + spinC, carry.nt, carry.col, 1, sxF, 1, 3)
+        end
+        local tipX, tipY = tx, hy
+        if armTo then tipX, tipY = armTo[1], armTo[2] elseif carry then tipX, tipY = cx, cy end
+        Arm(tx, yt + 3.5, tipX, tipY)
+        Tex(WHITE, EX(tx), EY(yt + 3.1), 7 * K, 3.2 * K, 0, GOLD[1], GOLD[2], GOLD[3], 1, false, 6)
+      end
+      -- the rings (steam puffs drift)
+      for i = #s.rings, 1, -1 do
+        local o = s.rings[i]
+        local age = t - o[1]
+        if age >= o[6] then table.remove(s.rings, i)
+        elseif age >= 0 then
+          local a = 1 - age / o[6]
+          local rr = (o[4] + (1 - a) * o[5]) * K
+          RingTex(EX(o[2] + o[11] * age), EY(o[3] + o[12] * age), rr, rr, 1.6 * a * K, o[7], o[8], o[9], a * o[10], 7)
+        end
+      end
+      -- the recipe thrown up by the blast and landing back (V.unlockY), the shake (V.shake)
+      local u = ts - B145
+      s.iconDy = (ts >= B145 and u < 0.95) and 72 * math.sin(math.pi * u / 0.95) * K or (u >= 0.95 and u < 1.15) and 4 * math.sin((u - 0.95) / 0.2 * math.pi) * K or 0
+      local sh = ts < 0 and 0 or ts < 1.25 and 2.5 * ts / 1.25 or ts < B145 and 0 or math.max(0, 1 - (ts - B145) / 0.6) * 7
+      s.dx, s.dy = (math.random() - 0.5) * sh * K, (math.random() - 0.5) * sh * 0.7 * K
+      if s.reached then Payoff(s, t - (CLOSE_AT + 2.45), H) end
+      if s.reached and t >= CLOSE_AT + 2.45 and not s.payS then s.payS = true; ns:PlayGatherFx("SkEngPay") end
+      s.lastT = t
+    end,
+  }
+end
+
+---------------------------------------------------------------------------
 local function Create(parent)
   host = CreateFrame("Frame", nil, parent)
   host:SetSize(W, H)
@@ -2057,9 +2439,9 @@ function ns.SkillScene.Update(t, a)
   if unlockTex then -- (the next unlock waits dimmed until it's reached)
     unlockTex:SetSize(st.iconSize * st.iconSx, st.iconSize * st.iconSy)
     unlockTex:SetAlpha(a * (st.iconLit and 1 or 0.5))
-    if st.kind.iconY then -- (a scene taller than the bar puts the next unlock beside its middle)
+    if st.kind.iconY or st.movedIcon or (st.iconDy or 0) ~= 0 then -- (a scene taller than the bar puts the next unlock beside its middle; one can throw it)
       unlockTex:ClearAllPoints()
-      unlockTex:SetPoint("CENTER", host, "LEFT", UX, st.kind.iconY)
+      unlockTex:SetPoint("CENTER", host, "LEFT", UX, (st.kind.iconY or 0) + (st.iconDy or 0))
       st.movedIcon = true
     end
   end

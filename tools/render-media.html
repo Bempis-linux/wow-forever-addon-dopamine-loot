@@ -361,6 +361,21 @@ SOUNDS.SkTailFinale = [2.4, () => { const mar = (f, t, v) => { tone(f, t, v, .09
   noise(.8, .6, .012, 500, .6, 'lowpass');
   tone(110, 1.5, .03, .22, 'sine'); noise(1.5, .08, .035, 380, .8, 'lowpass', true); [0, 4, 7].forEach(n => mar(659 * semi(n), 1.52, .02)); tone(1318, 1.52, .008, .4, 'sine');
   [-3, 0, 2, 5, 7].forEach((n, k) => mar(880 * semi(n), 1.72 + k * .065, .011)); }];
+// ---------- Engineering's skill-up scene (skillup-p2-old-rounds.js SS150.E2 'Electric, refined', snd150 with NO164's silent
+// pull/ping/alarm/land/fanfare): SkEngUp1-5 (a cog seats: the beating hum on the scale + two soft blips + the drum's blip),
+// SkEngLast1-5 (the same without the drum: the point that reaches the unlock), SkEngInk1-5 (a wedge inked), SkEngBuild,
+// SkEngBang, SkEngClink1-16 (each cog back), SkEngPay (the unlock chord)
+const hum164 = (t, f, vol, d) => { tone(f, t, vol, d, 'sine', null, .02); tone(f * 1.012, t, vol * .8, d, 'sine', null, .02); }, SC164 = [0, 2, 4, 7, 9];
+const engPress = n => { hum164(0, 110 * semi(SC164[n % 5]), .004, .35); noise(0, .015, .0004, 2300, 2, 'bandpass', true); [[.14, 1], [.32, .75]].forEach(([t, k], q) => hum164(t, 220 * semi(q * 2), .0011 * k, .08)); };
+for (let i = 0; i < 5; i++) {
+  SOUNDS['SkEngUp' + (i + 1)] = [.95, () => { engPress(i); hum164(.72, 330, .0008, .07); noise(.72, .02, .0005, 2300, 2, 'bandpass', true); }];
+  SOUNDS['SkEngLast' + (i + 1)] = [.6, () => engPress(i)];
+  SOUNDS['SkEngInk' + (i + 1)] = [.3, () => hum164(0, 440 * semi(i), .0008, .1)];
+}
+SOUNDS.SkEngBuild = [1.6, () => { [55, 73.4, 98].forEach((f, k) => hum164(k * .42, f, .0045, .5)); hum164(0, 55, .002, 1.4); for (let q = 0; q < 10; q++) noise(q * .12 + R(0, .05), .02, .0005 + q * .00015, 2300, 2, 'bandpass', true); }];
+SOUNDS.SkEngBang = [1.5, () => { tone(220, 0, .008, .35, 'sine', 55, .01); tone(222.6, 0, .006, .35, 'sine', 55.6, .01); tone(55, .12, .016, 1, 'sine', 35, .005); noise(.12, 1.2, .008, 220, .7, 'lowpass'); for (let q = 0; q < 6; q++) noise(.3 + q * .12, .02, .0016 * (1 - q * .12), 2300, 2, 'bandpass', true); }];
+for (let i = 0; i < 16; i++) SOUNDS['SkEngClink' + (i + 1)] = [.25, () => hum164(0, 110 * semi(SC164[i % 5] + 12 * Math.floor(i / 5) * .5), .0011, .12)];
+SOUNDS.SkEngPay = [1.35, () => { hum164(0, 110, .0035, 1.2); hum164(.08, 165, .0026, 1.1); hum164(.16, 220, .002, 1); noise(.9, .015, .0005, 2300, 2, 'bandpass', true); }];
 function smGlug(p) { tone(220 * p, 0, .045, .08, 'sine', 140 * p); tone(262 * p, .07, .04, .08, 'sine', 165 * p); noise(.02, .14, .01, 4000, .8, 'highpass'); }
 const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
@@ -504,6 +519,20 @@ PART.SkYarn = [64, 1, () => { const r = 30, chord = (a, off, col, lw) => { const
   for (const [a] of [[.9], [-.6]]) for (let k = -2; k <= 2; k++) { const off = k * r * .5; chord(a, off, k % 2 ? '#efe6d2' : '#b83e30', r * .3); chord(a, off + r * .15, 'rgba(40,8,4,.35)', 1.6); } ctx.restore(); }];
 PART.SkYarnShade = [64, 1, () => { const r = 30; ctx.translate(32, 32); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.clip(); const sh = ctx.createRadialGradient(-r * .4, -r * .45, r * .1, 0, 0, r * 1.05); sh.addColorStop(0, 'rgba(255,255,255,.25)'); sh.addColorStop(.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = sh; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
   ctx.strokeStyle = '#2a0a06'; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.arc(0, 0, r - 1.2, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-r * .4, -r * .45, r * .16, r * .1, -.6, 0, 7); ctx.fill(); }];
+// ---------- Engineering's skill-up scene (skillup-p2-old-rounds.js gear130, BP136.ghost, RV138's drum, WB149's beam): white,
+// tinted in game. A cog's outer tip (r + 1.2 at r = 7.6) reaches 30 px of the 64
+const ENG_SC = 30 / 8.8, ENG_C = 32 / ENG_SC;
+const engGearPath = (r, n) => { ctx.beginPath(); for (let q = 0; q < n * 4; q++) { const a = q / (n * 4) * 6.283, R = (q % 4 < 2) ? r + 1.2 : r - .4; ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); } ctx.closePath(); };
+for (let n = 6; n <= 12; n++) {
+  PART['SkGear' + n] = [64, ENG_SC, () => { const r = 7.6; ctx.translate(ENG_C, ENG_C); ctx.fillStyle = '#fff'; engGearPath(r, n); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, 7); ctx.fill(); }];
+  PART['SkGearO' + n] = [64, ENG_SC, () => { const r = 7.6; ctx.translate(ENG_C, ENG_C); ctx.strokeStyle = '#fff'; ctx.lineWidth = .8; engGearPath(r, n); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * .43, 0, 7); ctx.stroke(); ctx.setLineDash([1.5, 1.5]); ctx.beginPath(); ctx.arc(0, 0, r * .8, 0, 7); ctx.stroke(); }];
+}
+// the revolver drum's body (colored: r 10.5 of the page reaches 30 px)
+PART.SkDrum = [64, 30 / 11, () => { const c = 32 * 11 / 30; const g = ctx.createRadialGradient(c - 3, c - 3, 1, c, c, 11); g.addColorStop(0, '#f0d080'); g.addColorStop(1, '#7a5a28'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, 10.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#5a4018'; ctx.lineWidth = 1; ctx.stroke(); }];
+// the warning beacon's beam: a wedge of +-.22 rad from the middle to the right edge, fading out
+PART.SkBeam = [128, 1, () => { const g = ctx.createRadialGradient(64, 64, 1, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(64, 64); ctx.arc(64, 64, 64, -.22, .22); ctx.closePath(); ctx.fill(); }];
 PART.SkIngotHot = [64, 1, ingotPart(0)];
 PART.SkIngotCool = [64, 1, ingotPart(1)];
 async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); [c.width, c.height] = Array.isArray(size) ? size : [size, size]; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
