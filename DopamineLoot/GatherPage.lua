@@ -58,7 +58,7 @@ local function Create()
     "A skill-up for each profession in turn (crafting, then gathering), about 3 seconds apart, so you can compare the bars.")
   local SKILLS = {}
   for _, n in ipairs({ "Mining", "Herbalism", "Fishing", "Skinning", "Alchemy", "Blacksmithing", "Cooking", "Enchanting",
-    "Engineering", "First Aid", "Leatherworking", "Tailoring" }) do SKILLS[#SKILLS + 1] = { n, n .. (n == "Mining" and " (has its scene)" or "") } end
+    "Engineering", "First Aid", "Leatherworking", "Tailoring" }) do SKILLS[#SKILLS + 1] = { n, n .. (ns.SkillScene and ns.SkillScene.Has(n) and " (has its scene)" or "") } end
   local function Skill() return ns.settings.testSkill or "Mining" end
   N.Choice(cat, "testSkill", "Skill-up to test", SKILLS, "Mining", "Which profession the skill-up tests below show.")
   N.Button(layout, "One skill-up", "Test skill-up", function() ns.RunAction("testskillup", Skill() .. " one") end,

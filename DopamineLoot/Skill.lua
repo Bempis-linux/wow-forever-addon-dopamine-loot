@@ -294,6 +294,7 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
   revealing = nil
   reveal:Hide()
   local u, prev = Reached(name, level)
+  local rankCap -- (a rank's cap reached: for Fishing, Skinning and the crafts, the scene's finale plays for it)
   if u then -- the bar fills up to the new herb or ore, then it's revealed
     from, to, icon = prev, level, GetIcon and GetIcon(u[2])
     text = "Unlocked!"
@@ -302,8 +303,8 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
     if capped == nil then local max = MaxRank(name); capped = max and max == level and max < 300 end
     if capped and RANKS[level] then
       from, to, text = level - 1, level, "Maxed for now"
-      StartReveal(p.icon and GetIcon and GetIcon(p.icon) or "Interface\\Icons\\INV_Misc_Book_09",
-        ("%s maxed: train |cffffffff%s|r"):format(name, RANKS[level]), l)
+      rankCap = p.icon and GetIcon and GetIcon(p.icon) or "Interface\\Icons\\INV_Misc_Book_09"
+      StartReveal(rankCap, ("%s maxed: train |cffffffff%s|r"):format(name, RANKS[level]), l)
     end
   end
   title:SetText(("%s |cff%02x%02x%02x%d|r"):format(name, l[1] * 255, l[2] * 255, l[3] * 255, level))
@@ -344,9 +345,16 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
   -- the finale before the reveal
   unlock:SetSize(20, 20)
   if scene then ns.SkillScene.Stop() end
-  scene = not simple and ns.SkillScene and ns.SkillScene.Has(name)
-    and ns.SkillScene.Start(name, banner, bar.track, icon and unlock, showing.v0, showing.v1, to - from, u ~= nil) or nil
-  revealAt = scene and u and 1.5 or REVEAL_AT
+  scene = not simple and ns.SkillScene and ns.SkillScene.Has(name) or nil
+  if scene and rankCap and not icon then -- (the scene's finale needs a target: the rank's icon at the bar's end)
+    icon = rankCap
+    unlock:SetTexture(icon); unlock:Show()
+    unlockBorder:SetVertexColor(l[1], l[2], l[3]); unlockBorder:Show()
+    Layout(true)
+  end
+  local finale = u ~= nil or rankCap ~= nil
+  scene = scene and ns.SkillScene.Start(name, banner, bar.track, icon and unlock, showing.v0, showing.v1, to - from, finale) or nil
+  revealAt = scene and finale and ns.SkillScene.PayAt(name) or REVEAL_AT
   showT = 0
   shown = shown + 1
   banner:SetAlpha(0)

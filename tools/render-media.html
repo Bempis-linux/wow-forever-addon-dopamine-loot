@@ -267,6 +267,51 @@ const pebbles48 = (t, v, n, seed) => { for (let q = 0; q < n; q++) tone(520 + sk
 const clink47 = (i, t, v) => tone(1046 * semi(pick45(i, 4, 3.7)), t, .008 * v, .12, 'sine', null, .002);
 [1, 2, 3].forEach(k => { SOUNDS['SkMineHit' + k] = [.6, () => { thump48(0, 1); pebbles48(0, 1, 3, k * 1.37); }]; });
 SOUNDS.SkMineFinale = [1.6, () => { for (let k = 0; k < 5; k++) thump48(k * .12, k === 4 ? 1.3 : .8); for (let j = 0; j < 12; j++) clink47(j, Math.floor(j / 3) * .12 + .36, .5); }];
+// Herbalism (round 45 D, Thumb piano): a warm note + a soft fifth (five variants up the scale); the sickle sweep's
+// run up and a chord with a soft echo (the round's set drops the page's sickle swish)
+const kal = (f, t, v) => { tone(f, t, v, .8, 'triangle', null, .003); tone(f * 3.01, t, v * .12, .15, 'sine', null, .002); };
+[1, 2, 3, 4, 5].forEach(k => { SOUNDS['SkHerbUp' + k] = [1.0, () => { const f = 262 * semi(PENT42[k - 1]); kal(f, 0, .02); kal(f * 1.5, .012, .01); }]; });
+SOUNDS.SkHerbFinale = [1.6, () => { for (let k = 0; k < 6; k++) kal(262 * semi(PENT42[k]), k * .06, .012); [262, 392, 523].forEach(f => { kal(f, .42, .012); kal(f, .62, .005); }); }];
+// Fishing (the Water drops set, SET42.B): two drops per skill-up on varied scale notes climbing with the run, the
+// swell's shower of four tiny drops with them; the finale (FIN44.D, a big fish surfs the swell): the swell's low
+// pluck + a drop run, the small fish's leap drops, the crash's quick run up and the big fish landing in the icon
+const drop = (f, t, v) => tone(f, t, v, .14, 'sine', f * 1.9, .004);
+const dropRun = (n, f0, gap, v) => { for (let k = 0; k < n; k++) drop(f0 * semi(PENT42[k % 10]), k * gap, v); };
+[1, 2, 3, 4, 5].forEach(k => { SOUNDS['SkFishUp' + k] = [1.0, () => { const i = k - 1, a = PENT42[(i + Math.floor(skHash(i + .31) * 3)) % 8], b = PENT42[Math.min(9, (i + 2 + Math.floor(skHash(i * 3 + .31) * 3)) % 10)];
+  drop(523 * semi(a), 0, .024); drop(523 * semi(b), .11, .018);
+  for (let q = 0; q < 4; q++) drop(784 * semi(PENT42[Math.floor(skHash(q + k * 1.7) * 6)]), .08 + q * .09 + skHash(q + 4 + k * 1.7) * .04, .008); }]; });
+SOUNDS.SkFishFinale = [1.5, () => { kal(110, 0, .02); dropRun(4, 392, .13, .01);
+  [1, 2, 3].forEach((k, j) => drop(523 * semi(PENT42[k * 2 % 10]), .1 + j * .17, .016));
+  const c = .65; for (let q = 0; q < 5; q++) drop(784 * semi(PENT42[q]), c + q * .035, .012); drop(392, c, .02); drop(784, c + .08, .016); }];
+// Skinning (its original sounds + the step-down): a quick hide rasp pitched up with each skill-up and the stroke's
+// whoosh; the finale: the reticle's rising slide in, the lock's click, one chop per notch (a click, a thud and a
+// note up the scale: SkSkinChop1..15), the done click
+[1, 2, 3, 4, 5].forEach(k => { SOUNDS['SkSkinUp' + k] = [.5, () => { const p = semi((k - 1) * 2); noise(0, .09, .035, 2600 * p, 1.5); noise(.02, .05, .02, 5200 * p, 3); noise(0, .13, .045, 2200, .7); }]; });
+SOUNDS.SkSkinLock = [.6, () => tone(880, 0, .012, .45, 'sine', 1320)];
+SOUNDS.SkSkinLocked = [.3, () => { click(0, .1, 3800, 4); tone(1760, 0, .03, .12); }];
+const SKSCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
+SKSCALE.forEach((n, j) => { SOUNDS['SkSkinChop' + (j + 1)] = [.3, () => { click(0, .07, 2000 + j * 90, 2); tone(95, 0, .04, .1, 'sine', 50); tone(523 * semi(n), 0, .015, .08); }]; });
+SOUNDS.SkSkinDone = [.2, () => click(0, .12, 3200, 3)];
+// Blacksmithing (r82 A on r80 D on r77 C): each skill-up the anvil's clank (five variants); the finale on one
+// timeline from the bar filling: seven strikes (a gritty crunch + a low knock, stepping down), the crate drop, the
+// ingots landing in it, the lid, the peon's steps in, its grunt on the lift, its quick steps off, the glide, the soft
+// puff when the icon lights (3.25 s)
+const drum46 = (f, t, v) => { tone(f, t, v, .22, 'sine', f * .6, .002); noise(t, .05, v * .5, 300, .8, 'lowpass'); };
+const fat45 = i => i < 2 ? 1 : Math.max(.5, 1 - (i - 1) * .15);
+const anvClank60 = (i, v, t = 0) => { const f = 230 * semi(pick45(i, 2, 1.3) / 2); tone(f, t, .028 * v, .16, 'sine', null, .001); tone(f * 2.4, t, .01 * v, .07, 'triangle', null, .001); tone(f * 4.1, t, .003 * v, .04, 'sine', null, .001); noise(t, .05, .03 * v, 900, 1, 'bandpass', true); drum46(90, t, .022 * v); };
+[1, 2, 3, 4, 5].forEach(k => { SOUNDS['SkSmithUp' + k] = [.5, () => anvClank60(k - 1, 1)]; });
+function grunt82(t, f, v, len = .14) { const o = A.createOscillator(), g = A.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .9, t + len);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + len); [[520, 6, 1], [1150, 8, .5]].forEach(([ff, q, a]) => { const bp = A.createBiquadFilter(), ga = A.createGain(); bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = q; ga.gain.value = a; o.connect(bp).connect(ga).connect(g); }); g.connect(OUT); o.start(t); o.stop(t + len + .05); }
+const thump82 = (t, v, f) => { drum46(f, t, v); noise(t, .05, v * .7, 400, .7, 'lowpass', true); };
+SOUNDS.SkSmithFinale = [3.6, () => { const X = .5; // (the ingots' timeline runs .5 s behind the strikes)
+  for (let k = 0; k < 7; k++) { const t = 1.05 + k * .085, v = fat45(k) * (k === 6 ? 1.25 : 1); noise(t, .07, .035 * v, 1600, .9, 'bandpass', true); tone(140 * semi(pick45(k, 2, 2.1) / 2), t, .025 * v, .1, 'sine', null, .001); drum46(130, t, .018 * v); }
+  drum46(120, X + .95 + .12, .028);
+  for (let k = 0; k < 7; k++) { const t = X + 1.15 + (6 - k) * .13 + .3; noise(t, .05, .02, 1400, .9, 'bandpass', true); drum46(120, t, .014); }
+  drum46(120, X + 2.1 + .02, .03); noise(X + 2.12, .06, .02, 400, .7, 'lowpass', true); noise(X + 2.3, .4, .016, 500, .6, 'lowpass');
+  for (let s = 0; s < 3; s++) thump82(X + 1.85 + s * .1, .016, s % 2 ? 120 : 100);
+  grunt82(X + 2.15, 130, .03); thump82(X + 2.15, .02, 80);
+  for (let s = 0; s * .09 < 2.74 - 2.3; s++) { const t = X + 2.3 + s * .09; thump82(t, .022, s % 2 ? 120 : 100); noise(t + .01, .035, .012, 1500, 2, 'bandpass', true); }
+  noise(X + 2.75, .25, .02, 500, .6, 'lowpass'); }];
 function smGlug(p) { tone(220 * p, 0, .045, .08, 'sine', 140 * p); tone(262 * p, .07, .04, .08, 'sine', 165 * p); noise(.02, .14, .01, 4000, .8, 'highpass'); }
 const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
@@ -348,6 +393,33 @@ function pPin(kind, hov) { ctx.translate(12, 12); const k2 = kind === 'max' ? 'm
   ctx.fillStyle = '#5a564e'; ctx.beginPath(); ctx.arc(0, -6.2, 2.5, 0, 7); ctx.fill(); const gg = ctx.createRadialGradient(-.6, -6.8, .2, 0, -6.2, 2); gg.addColorStop(0, '#ffffff'); gg.addColorStop(.35, EN[2]); gg.addColorStop(1, EN[1]); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, -6.2, 1.8, 0, 7); ctx.fill();
   if (hov) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(-3.5, -6.2); ctx.lineTo(3.5, -6.2); ctx.moveTo(0, -9.7); ctx.lineTo(0, -2.7); ctx.stroke(); } }
 ['recap', 'min', 'max', 'close'].forEach(k => { const n = k[0].toUpperCase() + k.slice(1); PART['PackPin' + n] = [64, 64 / 24, () => pPin(k, false)]; PART['PackPin' + n + 'H'] = [64, 64 / 24, () => pPin(k, true)]; });
+// skill-up scenes (SkillScene.lua): a white ellipse (Herbalism's leaves, tinted), the sickle's slash (skillup-p2 VAR29.Herbalism.B):
+// an arc of r 16 from -1.1 to 1.1 rad, gold 3 px with a white 1 px core, centred 12 left of the canvas middle like the page
+PART.SkEllipse = [64, 1, () => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(32, 32, 30, 13, 0, 0, 7); ctx.fill(); }];
+PART.SkSickle = [128, 2, () => { ctx.translate(32 - 12 + 12, 32); ctx.lineCap = 'round'; ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-12, 0, 16, -1.1, 1.1); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(-12, 0, 16, -.9, .9); ctx.stroke(); }];
+// Fishing's bobber (r 20: red top, white bottom, a gold stick), its fish (fishShape x2.5), the swell's curling crest
+// (an arc of r 6 at x2); Skinning's reticle ring (r 28, 4 px) and the glint (star4, s 30)
+PART.SkBobber = [64, 1, () => { ctx.translate(32, 36); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#ff3a1a'; ctx.beginPath(); ctx.arc(0, 0, 20, Math.PI, 7); ctx.fill(); ctx.fillStyle = '#ffd36a'; ctx.fillRect(-3.2, -33.6, 6.4, 13.6); }];
+PART.SkFish = [64, 1, () => { ctx.translate(32, 32); ctx.scale(2.5, 2.5); const g = ctx.createLinearGradient(0, -3, 0, 3); g.addColorStop(0, '#d8eef8'); g.addColorStop(.5, '#8ab8d0'); g.addColorStop(1, '#4a7890'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 0, 7, 2.8, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-11, -3.4); ctx.lineTo(-11, 3.4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#10202a'; ctx.beginPath(); ctx.arc(4.2, -.6, .8, 0, 7); ctx.fill(); }];
+PART.SkCurl = [64, 2, () => { ctx.translate(16, 16); ctx.strokeStyle = 'rgba(240,252,255,.95)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, 6, Math.PI * 1.05, Math.PI * 1.9); ctx.stroke(); }];
+PART.SkRing = [64, 1, () => { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(32, 32, 28, 0, 7); ctx.stroke(); }];
+PART.SkStar = [64, 1, () => { ctx.translate(32, 32); ctx.fillStyle = '#fff'; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 30 * .22 : 30; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }];
+// Blacksmithing: the anvil (anvil58 at x1.4, centred on its spot, 2 px per unit), the magma's depth gradient (15 units
+// over 60 px: sliced per column in game), a heat bubble's dome (r 20, its base 12 px below the middle), the crate
+// (crate72 without its lid), the ingot hot and cooled (ing72's trapezoid filling the canvas: stretched in game)
+PART.SkAnvil = [64, 2, () => { ctx.translate(16, 16); ctx.scale(1.4, 1.4); const ag = ctx.createLinearGradient(0, -5, 0, 6); ag.addColorStop(0, '#4a4d56'); ag.addColorStop(.3, '#1e1f24'); ag.addColorStop(1, '#0e0e10'); ctx.fillStyle = ag; ctx.beginPath(); ctx.moveTo(-3, -5); ctx.lineTo(9, -5); ctx.lineTo(9, -2); ctx.lineTo(5, 0); ctx.lineTo(5, 3); ctx.lineTo(9, 6); ctx.lineTo(-5, 6); ctx.lineTo(-1, 3); ctx.lineTo(-1, 0); ctx.lineTo(-3, -2); ctx.quadraticCurveTo(-8, -3, -12, -4.6); ctx.quadraticCurveTo(-8, -5.2, -3, -5); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(190,200,215,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-12, -4.6); ctx.quadraticCurveTo(-8, -5.2, -3, -5); ctx.lineTo(9, -5); ctx.stroke(); }];
+PART.SkMagma = [64, 1, () => { const g = ctx.createLinearGradient(0, 0, 0, 60); ['#fff0a8', '#ffc24a', '#ff8424', '#d8460e', '#8a1c06', '#5a1004'].forEach((c, b) => g.addColorStop(b * 2.6 / 15, c)); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64); }];
+PART.SkDome = [64, 1, () => { const x = 32, y = 44, r = 20, h = r, g = ctx.createRadialGradient(x - r * .3, y - h * .55, 0, x, y, r * 1.1); g.addColorStop(0, 'rgba(255,250,225,.9)'); g.addColorStop(.35, 'rgba(255,200,110,.7)'); g.addColorStop(.85, 'rgba(255,170,80,.8)'); g.addColorStop(1, 'rgba(255,236,180,1)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - r, y + .4); ctx.bezierCurveTo(x - r, y - h * 1.1, x + r, y - h * 1.1, x + r, y + .4); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,240,.95)'; ctx.beginPath(); ctx.ellipse(x - r * .38, y - h * .55, r * .2, r * .13, -.6, 0, 7); ctx.fill(); }];
+PART.SkCrate = [64, 2, () => { ctx.translate(16, 15); const x = 0, y = 0, g = ctx.createLinearGradient(0, y - 8, 0, y + 9); g.addColorStop(0, '#b07a42'); g.addColorStop(1, '#6a4220'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x - 14, y - 7, 28, 16, 2); ctx.fill();
+  ctx.fillStyle = 'rgba(60,34,14,.55)'; ctx.fillRect(x - 14, y - 1.5, 28, 1); ctx.fillRect(x - 14, y + 4, 28, 1); ctx.fillStyle = '#4a2e14'; ctx.fillRect(x - 14, y - 7, 2.5, 16); ctx.fillRect(x + 11.5, y - 7, 2.5, 16); }];
+const ingotPart = cool => () => { const mixc = (a, b) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A1 = p(a), B1 = p(b); return `rgb(${A1.map((v, i) => Math.round(v + (B1[i] - v) * cool)).join(',')})`; };
+  const g = ctx.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, mixc('#fff0b0', '#d8dee4')); g.addColorStop(.5, mixc('#ff9a34', '#9aa2ac')); g.addColorStop(1, mixc('#c83a12', '#5a626c')); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(0, 64); ctx.lineTo(64 * .13, 0); ctx.lineTo(64 * .87, 0); ctx.lineTo(64, 64); ctx.closePath(); ctx.fill(); ctx.fillStyle = `rgba(255,255,255,${.3 * cool + .15})`; ctx.fillRect(64 * .16, 5, 64 * .68, 6.4); };
+PART.SkIngotHot = [64, 1, ingotPart(0)];
+PART.SkIngotCool = [64, 1, ingotPart(1)];
 async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); c.width = c.height = size; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
 
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
