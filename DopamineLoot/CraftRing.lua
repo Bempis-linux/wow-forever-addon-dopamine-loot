@@ -1453,6 +1453,13 @@ function ns.CraftRing.Start(name, T, iconFile, loud, i, n, label)
   return true
 end
 -- The item was made: the ring closes (quiet: from the 4th item of a Create All)
+-- Disenchanting: the item became known just after the cast started (its lock came second)
+function ns.CraftRing.SetItem(iconFile, label)
+  if not st or st.name ~= "Disenchanting" or st.madeAt or not iconFile then return end
+  st.iconFile = iconFile
+  icon:SetTexture(iconFile)
+  if label then st.label = label end
+end
 function ns.CraftRing.Done(quiet, done, label)
   if not st or st.madeAt then return end
   -- (a beat due right at the cast's end, e.g. Cooking's last landing: the made event can come a frame before it)

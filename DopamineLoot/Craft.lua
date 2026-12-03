@@ -366,28 +366,35 @@ local function EndBatch()
   end)
 end
 
--- Disenchanting (no window): the item it burns is the one clicked while the spell waits for a target
+-- Disenchanting (no window): the item it burns is the one the game locks for the cast (ITEM_LOCK_CHANGED with its
+-- bag and slot; the first try, hooks on the bag clicks, missed it in game: bag addons' buttons click securely).
+-- The lock can come just before the cast starts or just after: a ring started without it takes it when it comes
 local DISENCHANT = 13262
 local deItem = {}
+local deWait -- (when a Disenchant ring started without its item)
 local function NoteDE(bag, slot)
-  -- (every click, timed: the hook runs after the click has used up the targeting cursor; a Disenchant cast
-  -- starting within 1.5 s of it is on this item)
-  local icon, link
+  local icon, link, locked
   if C_Container and C_Container.GetContainerItemInfo then
     local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
-    if ok and type(info) == "table" then icon, link = info["iconFile"], info["hyperlink"] end
+    if ok and type(info) == "table" then icon, link, locked = info["iconFile"], info["hyperlink"], info["isLocked"] end
   elseif _G.GetContainerItemInfo then
-    local ok, ic, _, _, _, _, _, ln = pcall(_G.GetContainerItemInfo, bag, slot)
-    if ok then icon, link = ic, ln end
+    local ok, ic, _, lk, _, _, _, ln = pcall(_G.GetContainerItemInfo, bag, slot)
+    if ok then icon, link, locked = ic, ln, lk end
   end
-  if ns.Secret(icon) or ns.Secret(link) then return end
+  if not locked or ns.Secret(icon) or ns.Secret(link) or ns.Secret(locked) then return end
   deItem.icon, deItem.at = icon, GetTime()
   deItem.name = type(link) == "string" and link:match("%[(.-)%]") or nil
+  if deWait and GetTime() - deWait < 1 then
+    deWait = nil
+    if ns.CraftRing and ns.CraftRing.SetItem then ns.CraftRing.SetItem(deItem.icon, deItem.name) end
+  end
 end
-for _, fn in ipairs({ "UseContainerItem", "PickupContainerItem" }) do
-  if C_Container and C_Container[fn] then hooksecurefunc(C_Container, fn, NoteDE) end
-  if _G[fn] then hooksecurefunc(fn, NoteDE) end
-end
+local lockEv = CreateFrame("Frame")
+lockEv:RegisterEvent("ITEM_LOCK_CHANGED")
+lockEv:SetScript("OnEvent", function(_, _, bag, slot)
+  if bag == nil or slot == nil or ns.Secret(bag) or ns.Secret(slot) then return end -- (no slot: an equipped item)
+  NoteDE(bag, slot)
+end)
 
 local function Start(guid, T, icon, test, profName)
   local name = profName or Profession()
@@ -512,7 +519,7 @@ ev:SetScript("OnEvent", function(_, event, unit, guid)
       local T = math.max(0.4, (endMs - startMs) / 1000)
       if ns.db then ns.db.castT = ns.db.castT or {}; ns.db.castT.Disenchanting = T end
       local fresh = deItem.at and GetTime() - deItem.at < 1.5
-      if not fresh then deItem.icon, deItem.name = nil, nil end
+      if not fresh then deItem.icon, deItem.name = nil, nil; deWait = GetTime() end
       Start(guid, T, deItem.icon or ((not ns.Secret(tex)) and tex or nil), nil, "Disenchanting")
       return
     end

@@ -1273,3 +1273,4 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
     other craft sounds (beats -12..-22 dB, the Smelting/Disenchant finales ~-11 dB; the anvil CLANG stays the loudest).
   - The Professions page's "Crafting to test" lists Smelting and Disenchanting too.
 - **Tested OK in game (the user, 2026-12-02, Show all: "everything was looking pretty good").** Not yet seen: a real disenchant (the clicked item's icon and name) and a real smelt.
+- Real disenchant (the user, 2026-12-02, Rough Boomstick): it burned the spell's icon, not the item: the bag-click hooks never fired (bag addons click securely). Now the item comes from ITEM_LOCK_CHANGED (the game locks it for the cast), before or just after the cast starts (`ns.CraftRing.SetItem`). Smelting real: OK. To retest: a real disenchant.
