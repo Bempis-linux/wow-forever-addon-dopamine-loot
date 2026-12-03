@@ -389,7 +389,7 @@ what the fill is made of, what happens at its front on a skill-up, and how the s
 the finale with it (the whole story). Fewer options built richer beats eight thin ones. Compare each round against the
 first four and the craft rings, not against the last profession.
 
-**Mining revisit note (user, 2026-11-18):** round 128 D Sapper’s rail cart also reads as Mining and the user likes it: consider a rail line + ore cart lurching forward for Mining later. Round 127 E Demolition front is close to Mining's animation; add its elements to the Mining skill-up later (scorched char fill with embers near the front, a red dynamite bundle that blows with flash/fireball/shockwave/debris, then a fresh bundle drops in). The user may also revisit Leatherworking, Alchemy and Tailoring later (quality bar above).
+**Mining revisit note (user, 2026-11-18):** round 128 D Sapper’s rail cart also reads as Mining and the user likes it: consider a rail line + ore cart lurching forward for Mining later. Round 127 E Demolition front is close to Mining's animation; add its elements to the Mining skill-up later (scorched char fill with embers near the front, a red dynamite bundle that blows with flash/fireball/shockwave/debris, then a fresh bundle drops in). The user may also revisit Leatherworking, Alchemy and Tailoring later (quality bar above). **Decided (the user, 2026-12-02): 1.4.0 ships the locked blasting scene; the cart revisit is a 1.4.1 item** (docs/plan.md roadmap).
 
 Next: First Aid; then revisit Alchemy and Tailoring (one at a time).
 

@@ -555,6 +555,9 @@ Professions (from 1.3.0):
 7. Release 1.4.0: **the professions remaster** (revised 2026-11-30, the user: after a break, release something; 1.4.0
    is big enough as a remaster update). Leveling and the dungeon recap **move to 1.5.0** (below).
 1.4.1+: Phase 3 Polish for skill-up, gathering and the loot window.
+  Also in 1.4.1 (the user, 2026-12-02): revisit the Mining skill-up as a mine cart on rails (Sapper's rail cart, the
+  cart lurching forward; maybe the dynamite bundle), after 1.4.0 ships with every profession's scene as designed
+  (docs/skillup.md "Mining revisit note").
 
 Moved to **1.5.0** (2026-11-30), alongside the player requests:
 - Leveling: XP, Phase 2 (Phase 1 pick: xp-r10, kills Rain, quests Comet + impact); Rep, Phase 2 (Sweep + faction
