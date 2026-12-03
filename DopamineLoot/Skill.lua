@@ -431,8 +431,7 @@ ns.AddAction("testskill", function(arg)
   ns.ShowSkillUp(name, level, false)
 end)
 
--- Test (Professions page, "Skill-up to test"): one profession's skill-ups. "one": a skill-up; "five": five in
--- a row (the hits step down in volume); "fill": the bar from its last unlock to the next, in up to 10 steps,
+-- Test (Professions page, "Skill-up to test"): one profession's skill-ups. "one": a skill-up; "fill": the bar from its last unlock to the next, in up to 10 steps,
 -- the last one reaching it (the finale and the reveal); "unlock": straight to reaching the next unlock
 -- (the tests' next unlock: the next 20-point stop on a scene's bar without a herb or ore list)
 local function TestNext(name, level)
@@ -450,8 +449,6 @@ ns.AddAction("testskillup", function(arg)
     local _, to = TestNext(name, level)
     testLevel[name] = to
     ns.ShowSkillUp(name, to, RANKS[to] ~= nil)
-  elseif mode == "five" then
-    for i = 1, 5 do C_Timer.After((i - 1) * 0.8, function() testLevel[name] = level + i; ns.ShowSkillUp(name, level + i, false) end) end
   elseif mode == "fill" then
     local from, to = TestNext(name, level)
     from = math.min(from or level, level)

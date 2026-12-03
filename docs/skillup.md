@@ -1377,3 +1377,9 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   launch, Alchemy's blast and Enchanting's starfall spawn 100+ at once and were cut off). Left as is: some per-frame
   colour tables in Engineering and Enchanting (small garbage). **The main chunk is near Lua's 200-local limit**
   (~133 file-level locals + the largest do-block): a new scene keeps all its locals inside its own do-block.
+- **In-game test of the seven (the user, 2026-12-03): no errors; "pretty impressed ... all pretty good right off the
+  bat".** Fixes: the "Five in a row" skill-up test removed (a skill-up comes one at a time; it misplayed scenes);
+  Engineering always starts the same way now: the arm rests by the drum with the next cog at the start of every
+  banner, a point that finishes a cog carries it over and seats it by the hit, then the arm fetches the next one and
+  rests by the drum again (before: with 16 or fewer points to the unlock the cog already hovered over its slot, with
+  more the arm was caught mid-trip because its carry started before the banner).

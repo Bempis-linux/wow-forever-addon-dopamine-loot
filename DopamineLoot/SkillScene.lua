@@ -2339,8 +2339,9 @@ do
         for _, g in ipairs(G) do if g.on then last = g.k end end
         if last >= 0 then local gl = (ha - 0.1) / 0.6; Glow(lerp(x0, x0 + (last + 1) * sw, gl), -rB * 0.6, 7, 1, 0.98, 0.9, 0.7 * (1 - gl), 3) end
       end
-      -- the trolley and its arm (fetch136): it seats the cog, goes back to the drum, pulls the next one out, carries it
-      -- over to its drawing (or, inking, waits by the drum with it); gone after the blast
+      -- the trolley and its arm (fetch136): it carries the cog from the drum to its drawing and seats it, goes back to the
+      -- drum, pulls the next one out and rests there with it (the page carried it on to its drawing: in game each banner
+      -- is one point, so it always starts from the drum); gone after the blast
       if ts < B145 then
         local yt = -hh
         local kN
@@ -2364,34 +2365,28 @@ do
               tx = lerp(px, x0 + 1, u)
               if carry then fx, hy, turn, sc, wob = lerp(px, x0 + 1, eOut(u)), lerp(0, -3, u), 1, lerp(0.35, 1.15, eOut(u)), 0 end
             end
-          else
-            local u = clamp((a - 0.7) / 0.26)
-            local toX, ty = px0, py0
-            if not ink and carry then toX, ty = carry.x, -3 end
-            tx, hy = lerp(px0, toX, io(u)), lerp(py0, ty, u)
-            sway = math.abs(px0 - toX) > 2 and (math.sin(u * math.pi) * 0.45 + (u > 0.8 and math.sin((u - 0.8) / 0.2 * math.pi * 2) * 0.12 or 0)) or 0
+          else -- (back to its rest by the drum with the next cog, where every banner starts: the same in both modes)
+            local u = io(clamp((a - 0.7) / 0.26))
+            tx, hy = lerp(x0 + 1, px0, u), lerp(-3, py0, u)
           end
-        elseif ink and carry then tx, hy = px0, py0 + math.sin(t * 3) * 0.5
-        else tx = carry and carry.x or px0 end
+        elseif carry then tx, hy = px0, py0 + math.sin(t * 3) * 0.5
+        else tx = px0 end
         local lineUp = 0
-        if ink and carry and not (L and L.a < 0.96) then
+        -- (every banner starts with the arm resting by the drum: the point that finishes a cog carries it over to its
+        -- drawing and lowers it in by the hit; one that only inks a wedge leaves it resting)
+        if carry and not (L and L.a < 0.96) then
           local a = carry.a
-          if a >= -0.6 and a < -0.25 then local u = (a + 0.6) / 0.35; tx, hy, sway = lerp(px0, carry.x, io(u)), lerp(py0, -3, u), math.sin(u * math.pi) * 0.4
-          elseif a >= -0.25 and a < 0 then
-            local u = (a + 0.25) / 0.25
+          if a >= -0.42 and a < -0.17 then local u = (a + 0.42) / 0.25; tx, hy, sway = lerp(px0, carry.x, io(u)), lerp(py0, -5, u), math.sin(u * math.pi) * 0.4
+          elseif a >= -0.17 and a < 0 then
+            local u = (a + 0.17) / 0.17
             local e3 = u * u * u
-            tx, hy, sc, turn, lineUp = carry.x, lerp(-5, 0, e3), lerp(1.15, 1, e3), lerp(0.82, 1, e3), u
+            tx, hy, sc, turn, wob, lineUp = carry.x, lerp(-5, 0, e3), lerp(1.15, 1, e3), lerp(0.82, 1, e3), wob * (1 - u), u
           end
-        elseif carry and carry.a >= -0.52 and carry.a < -0.32 then hy = hy - 2 * math.sin((carry.a + 0.52) / 0.2 * math.pi / 2)
-        elseif carry and carry.a >= -0.32 and carry.a < 0 then
-          local u = (carry.a + 0.32) / 0.32
-          local e3 = u * u * u
-          hy, sc, turn, wob, lineUp = lerp(-5, 0, e3), lerp(1.15, 1, e3), lerp(0.82, 1, e3), wob * (1 - u), u
         end
         if lineUp > 0 and carry then Glow(carry.x, 0, carry.r + 4, 0.81, 0.89, 1, 0.7 * lineUp, 2) end
         local cx, cy = (fx or tx) - math.sin(sway) * 7, hy + (1 - math.cos(sway)) * 7
         if carry then
-          if turn > 0.7 and not ink then Tex(DOT, EX(cx + (sc - 1) * 20), EY((sc - 1) * 20), 2 * carry.r * sc * K, 2 * carry.r * sc * K, 0, 0, 0, 0, 0.35, false, 2) end
+          if lineUp > 0 then Tex(DOT, EX(cx + (sc - 1) * 20), EY((sc - 1) * 20), 2 * carry.r * sc * K, 2 * carry.r * sc * K, 0, 0, 0, 0, 0.35, false, 2) end
           Cog(cx, cy, carry.r * sc, carry.rot + wob + sway + spinC, carry.nt, carry.col, 1, sxF, 1, 3)
         end
         local tipX, tipY = tx, hy
