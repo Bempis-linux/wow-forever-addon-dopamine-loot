@@ -347,9 +347,12 @@ local function CreateGeneral()
   N.Toggle(cat, "noRain", "Loot rain",
     "When you loot several items at once (or a lot of money), they spray up and bounce down at the bottom of the screen; the best item lands last and becomes a popup. In combat it waits until the fight is over. More settings on the Loot rain page.", true)
   N.Toggle(cat, "noFeed", "Small loot in the side column",
-    "Small finds (gray and white items, an Uncommon that isn't the best of its loot, and everything during a fight) list as rows under \"Picked up\" in the loot column on the right, above the harvest window, instead of one-line popups. Big finds keep their popup.", true)
+    "Small finds (gray and white items, an Uncommon that isn't the best of its loot, and everything during a fight) list as rows under \"Picked up\" in the loot column on the right, above the loot window, instead of one-line popups. Big finds keep their popup.", true)
   N.Toggle(cat, "noGather", "Gathering effects",
-    "Each herb, ore, fish or skin you gather bursts where you clicked, with its own sound, and flies into the harvest window. Gathered items don't start a loot rain. More settings on the Professions page.", true)
+    "Each herb, ore, fish or skin you gather bursts where you clicked, with its own sound, and flies into the loot window. Gathered items don't start a loot rain. More settings on the Professions page.", true)
+  N.Toggle(cat, "noPack", "Loot window",
+    "A leather backpack in the loot column that opens once you're really gathering (5 gathers within 10 minutes): a pocket per profession catches each gather, with what the haul is worth and how long you've been out. Right-click the minimap button to show or hide it. More settings on the Loot window page.", true,
+    function() if ns.settings.noPack and ns.Pack then ns.Pack.End() end end)
   N.Toggle(cat, "noCraft", "Crafting effects",
     "While you craft, a small touch of your profession plays beside your cast bar and lands when the item is made. Crafted items list in the side column instead of popping up. More settings on the Professions page.", true)
   N.Toggle(cat, "noSkillUp", "Skill-up banner",

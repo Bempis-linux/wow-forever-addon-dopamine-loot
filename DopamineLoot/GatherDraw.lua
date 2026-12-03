@@ -164,7 +164,7 @@ local driver
 local HWANDER = { 0, 2, -3, 4, 0, -1, 2, 5 } -- the landing notes (the herb's: HerbLand<note+3><piece>)
 
 function D.Target(m, p) -- the piece's row icon in page coordinates, else the top of the loot column
-  local row = ns.GatherApi and ns.GatherApi.RowFor(p.key)
+  local row = ns.GatherApi and ns.GatherApi.RowFor(p.key, p)
   local k = UIParent:GetEffectiveScale()
   if row and row:IsShown() and row.icon:GetCenter() then
     local x, y = row.icon:GetCenter()

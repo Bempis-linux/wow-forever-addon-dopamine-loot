@@ -315,7 +315,43 @@ async function renderArt(body) { const img = new Image(); img.src = 'data:image/
 document.getElementById('art').innerHTML = Object.entries(ART).map(([k, b]) => `<div><img src="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg(b))))}">${k}</div>`).join('');
 
 async function post(name, buf) { await fetch('/save/' + name, { method: 'POST', body: buf }); }
+// ---------- the loot window's backpack (docs/mockups/loot-window.html, BP.draw and bpBtn 'pw'): the leather pieces drawn
+// with the page's own code at 2 px per UI unit; the addon slices them (fixed corners, stretched middles)
+const PART = {}; // name -> [canvas px, px per unit, draw()]
+function pRR(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function pGrad(y1, y2, c1, c2) { const g = ctx.createLinearGradient(0, y1, 0, y2); g.addColorStop(0, c1); g.addColorStop(1, c2); return g; }
+function pStitch(x, y, w, h, r, col) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([3, 2.5]); pRR(x, y, w, h, r); ctx.stroke(); ctx.restore(); }
+PART.PackBody = [128, 2, () => { pRR(1, 1, 62, 62, 20); ctx.fillStyle = pGrad(1, 63, '#7e6646', '#4c3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); pStitch(6, 6, 52, 52, 16, 'rgba(255,230,180,.28)'); }];
+PART.PackShape = [128, 2, () => { pRR(1, 1, 62, 62, 20); ctx.fillStyle = '#fff'; ctx.fill(); }];
+PART.PackFlap = [128, 2, () => { ctx.fillStyle = 'rgba(0,0,0,.35)'; pRR(1, 4, 62, 32, 14); ctx.fill(); pRR(0, 0, 64, 32, 14); ctx.fillStyle = pGrad(0, 32, '#6a4428', '#4a2c16'); ctx.fill(); pStitch(5, 4, 54, 24, 10, 'rgba(255,230,180,.38)'); }];
+PART.PackRoll = [128, 2, () => { pRR(.5, .5, 63, 18, 9); ctx.fillStyle = pGrad(.5, 18.5, '#6e7e5a', '#3e4a32'); ctx.fill(); ctx.strokeStyle = '#26301e'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(9.5, 9.5, 3.5, 7, 0, 0, 7); ctx.stroke(); }];
+PART.PackPatch = [128, 2, () => { pRR(0, 0, 64, 28, 6); ctx.fillStyle = 'rgba(28,18,8,.5)'; ctx.fill(); pStitch(3, 3, 58, 22, 4, 'rgba(255,230,180,.3)'); }];
+PART.PackPocket = [128, 2, () => { pRR(.5, .5, 63, 63, 7); ctx.fillStyle = pGrad(.5, 63.5, '#6a5034', '#4e3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); pStitch(3.5, 3.5, 57, 57, 5, 'rgba(255,230,180,.3)'); }];
+PART.PackPFlap = [128, 2, () => { ctx.fillStyle = '#fff'; pRR(0, 0, 64, 17, 7); ctx.fill(); ctx.fillRect(0, 9, 64, 8); }];
+PART.PackBuckle = [64, 4, () => { ctx.strokeStyle = '#b0b0b0'; ctx.lineWidth = 1.6; ctx.strokeRect(1, 4.5, 14, 7); ctx.fillStyle = '#b0b0b0'; ctx.fillRect(7.2, 5.5, 1.6, 5); }];
+PART.PackClock = [32, 32 / 12, () => { ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(6, 6, 4.5, 0, 7); ctx.moveTo(6, 6); ctx.lineTo(6, 3); ctx.moveTo(6, 6); ctx.lineTo(8, 7); ctx.stroke(); }];
+// the pewter pins (round 394 'pw'): recap round, min/max a shield, close a diamond; the symbol cast in relief
+function pPin(kind, hov) { ctx.translate(12, 12); const k2 = kind === 'max' ? 'min' : kind;
+  const path = (sc = 1) => { ctx.beginPath(); if (k2 === 'recap') ctx.arc(0, 0, 7.8 * sc, 0, 7); else if (k2 === 'close') { const d = 8.8 * sc; ctx.moveTo(0, -d); ctx.lineTo(d, 0); ctx.lineTo(0, d); ctx.lineTo(-d, 0); ctx.closePath(); } else { const a = 7.2 * sc; ctx.moveTo(-a, -a); ctx.lineTo(a, -a); ctx.lineTo(a, a * .15); ctx.quadraticCurveTo(a, a * .8, 0, a * 1.2); ctx.quadraticCurveTo(-a, a * .8, -a, a * .15); ctx.closePath(); } };
+  // (round 393 'pewter', the locked pins: antique pewter, the symbol cast in relief, a small gem at the top; hover: lighter, the gem glints)
+  const EN = { recap: ['#4a6a44', '#283c24', '#5ac46a'], min: ['#4a5c74', '#28323f', '#6a9ae0'], close: ['#7a3430', '#45191a', '#d84a42'] }[k2];
+  const dg = ctx.createRadialGradient(0, .5, 3, 0, .5, 11.5); dg.addColorStop(0, 'rgba(0,0,0,.45)'); dg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0, .5, 11.5, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(.8, 1.5, 7.8, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(-2.5, -3, 1, 0, 0, 8.5); g.addColorStop(0, hov ? '#c8c4ba' : '#b0aca2'); g.addColorStop(1, '#5a564e'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 7.8, 0, 7); ctx.fill(); ctx.strokeStyle = '#34322c'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = 'rgba(230,226,215,.35)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(0, 0, 6.2, 0, 7); ctx.stroke();
+  const sym = (ox, oy, col, lw = 2.2) => { ctx.save(); ctx.translate(ox, oy + (k2 === 'min' ? .6 : 0)); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (k2 === 'recap') { [[-2.8, .9], [0, -1.1], [2.8, -3.1]].forEach(([bx, by]) => { pRR(bx - 1.2, by, 2.4, 3 - by, .6); ctx.fill(); }); }
+    else if (k2 === 'close') { ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(-2.8, -2.8); ctx.lineTo(2.8, 2.8); ctx.moveTo(2.8, -2.8); ctx.lineTo(-2.8, 2.8); ctx.stroke(); }
+    else { ctx.lineWidth = lw; ctx.beginPath(); if (kind === 'min') { ctx.moveTo(-3, -1.6); ctx.lineTo(0, 1.4); ctx.lineTo(3, -1.6); } else { ctx.moveTo(-3, 1.4); ctx.lineTo(0, -1.6); ctx.lineTo(3, 1.4); } ctx.stroke(); }
+    ctx.restore(); };
+  sym(.55, 1.65, 'rgba(232,228,216,.5)'); sym(0, 1, '#2c2a24'); sym(-.3, .7, 'rgba(0,0,0,.3)', 1.4);
+  ctx.fillStyle = '#5a564e'; ctx.beginPath(); ctx.arc(0, -6.2, 2.5, 0, 7); ctx.fill(); const gg = ctx.createRadialGradient(-.6, -6.8, .2, 0, -6.2, 2); gg.addColorStop(0, '#ffffff'); gg.addColorStop(.35, EN[2]); gg.addColorStop(1, EN[1]); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, -6.2, 1.8, 0, 7); ctx.fill();
+  if (hov) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(-3.5, -6.2); ctx.lineTo(3.5, -6.2); ctx.moveTo(0, -9.7); ctx.lineTo(0, -2.7); ctx.stroke(); } }
+['recap', 'min', 'max', 'close'].forEach(k => { const n = k[0].toUpperCase() + k.slice(1); PART['PackPin' + n] = [64, 64 / 24, () => pPin(k, false)]; PART['PackPin' + n + 'H'] = [64, 64 / 24, () => pPin(k, true)]; });
+async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); c.width = c.height = size; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
+
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
+  for (const [k, p] of Object.entries(PART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderPart(p)); n++; }
   if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
   if (!prefix || prefix.startsWith('Ore')) await levelOres();
   if (!prefix || prefix.startsWith('Fish')) await levelFish();

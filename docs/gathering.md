@@ -1469,3 +1469,25 @@ Locked: the leather tarp (two-tone, stitched) skids in (E .28), Combo cuts (P0 .
 - Deliberate differences: the pelt split uses top/bottom texture halves (the page's cut is near level, .12 rad); the
   camera kicks run on the beats after the entrance (as Fishing); the dim and white flash are full-screen textures on
   the moment's under/over canvases. The rare test is the rare alone.
+
+## Build: the loot window, increment 1 (1.4.0 step 6, 2026-12-02)
+`DopamineLoot/LootPack.lua` (ns.Pack); it replaces the harvest window (Gather.lua's tally is switched off and
+goes once the pack is complete). The leather pieces are the page's own drawing (`BP.draw`, `bpBtn` 'pewter'),
+rendered by `tools/render-media.html` PART (`renderAll('Pack')`) to `Media/Pack*.tga` at 2 px per unit and sliced
+(fixed corners, stretched middles).
+- **In this increment:** the backpack (bedroll + straps, body, flap with "Harvest" and the close pin, the
+  strap and buckle, the patch: worth with coins + the clock and time), up to 3 pockets (2 side by side, a third
+  full width) with their totals and top 4 items; Pocket catch (flap flips, snaps shut, 7 dust, the total rolls
+  up, the pocket swells, the pack bulges) and Held-open flap (2+ pieces in the air: open, number hidden, 12 dust
+  and the roll when the last lands); catches silent. The session rule (5 gathers in 10 min, settings), the
+  session end (minutes without gathering), Picked up rows quiet for gathers (Feed.lua `d.silent`); a combat
+  fade; the minimap button (left settings, right show/hide, shift-right end; drag around the rim) and the
+  addon menu entry; the "Loot window" page (opens by itself, gathers/minutes, ends after, hide in combat,
+  worth from, size, minimap button) and a main switch on the first page. Dragging the pack moves the loot column.
+- **Deliberate for now:** the pack appears and closes with a plain fade (the minimap hop is increment 2); the
+  bulge widens the body only (no non-uniform scale in WoW); the pocket swell scales its leather, not its text.
+- **Still to build:** increment 2: the minimized little pack + strap (tag catch, swing, purse coin) and the min
+  pin; the motions (flap and buckle; the hop out of the minimap button, items waiting in the air); the tools
+  (Classic) and the night lantern; the sounds (leather + wood) with "Window sounds" and "Start minimized" and
+  "Tools on the pack" settings. Increment 3: the field ledger (recap pin, gold/h and best after 10 min, finds,
+  the inked skyline, End session, "Reset your best"). Then remove the old tally code from Gather.lua.

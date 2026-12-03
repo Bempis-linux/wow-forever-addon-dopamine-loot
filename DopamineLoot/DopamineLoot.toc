@@ -28,6 +28,7 @@ GatherOre.lua
 GatherFish.lua
 GatherSkin.lua
 Feed.lua
+LootPack.lua
 Craft.lua
 CraftRing.lua
 CraftTray.lua

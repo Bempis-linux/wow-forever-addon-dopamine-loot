@@ -135,7 +135,7 @@ end
 -- Where each piece goes: its row's icon (in the page's y), else the top of the loot column
 ---------------------------------------------------------------------------
 local function Target(m, p)
-  local row = ns.GatherApi and ns.GatherApi.RowFor(p.key)
+  local row = ns.GatherApi and ns.GatherApi.RowFor(p.key, p)
   local k = UIParent:GetEffectiveScale()
   if row and row:IsShown() and row.icon:GetCenter() then
     local x, y = row.icon:GetCenter()
@@ -456,7 +456,7 @@ local function Credit(m, key, last)
   local add = last and left or math.min(1, left)
   if add > 0 then
     it.counted = it.counted + add
-    ns.GatherApi.CountIn(it.d, add, it.test)
+    ns.GatherApi.CountIn(it.d, add, it.test, "herb")
   end
 end
 
@@ -474,7 +474,7 @@ end
 local function Finish(m)
   m.finished = true
   for key, it in pairs(m.items) do
-    if it.n > it.counted then local add = it.n - it.counted; it.counted = it.n; ns.GatherApi.CountIn(it.d, add, it.test) end
+    if it.n > it.counted then local add = it.n - it.counted; it.counted = it.n; ns.GatherApi.CountIn(it.d, add, it.test, "herb") end
   end
 end
 

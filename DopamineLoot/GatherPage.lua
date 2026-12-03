@@ -20,10 +20,8 @@ local function Create()
   sub = cat
 
   N.Header(layout, "Gathering")
-  N.Toggle(cat, "noGatherTally", "Harvest window",
-    "A list in the side column of what you gathered this session, by profession, with the pace and what it's worth. It fades a while after you stop gathering, hides when a fight starts, and right-click closes it; it comes back on your next gather.", true)
   N.Slider(cat, "gatherCalm", "Calm after", 0, 100, 5, 40,
-    "When you gather a lot (a farming run), the gathering effects get shorter and quieter after this many gathers within 10 minutes. The harvest window and rare finds stay. 0: never calm down.",
+    "When you gather a lot (a farming run), the gathering effects get shorter and quieter after this many gathers within 10 minutes. The loot window and rare finds stay. 0: never calm down.",
     function(v) return math.floor(v + 0.5) .. " gathers" end)
 
   N.Header(layout, "Crafting")
@@ -38,13 +36,11 @@ local function Create()
   N.Header(layout, "Try it")
   N.Choice(cat, "testGather", "Gathering to test", KINDS, "herb", "Which gathering profession the gathering tests show.")
   N.Button(layout, "Gather once", "Test gather", function() ns.RunAction("testgather", Kind()) end,
-    "A gather of the profession picked above, from the middle of the screen into the harvest window.")
+    "A gather of the profession picked above, from the middle of the screen into the loot window (a test opens it at once).")
   N.Button(layout, "Gather five in a row", "Test run", function() ns.RunAction("testgather", Kind() .. " run") end,
     "Five quick gathers: see the +N add up.")
   N.Button(layout, "Find something rare", "Test rare", function() ns.RunAction("testgather", Kind() .. " rare") end,
     "A gather with an Uncommon find: the bigger burst and its popup.")
-  N.Button(layout, "Complete a stack", "Fill a stack", function() ns.RunAction("testgather", Kind() .. " stack") end,
-    "Tops an item up to just under a full stack and gathers into it: the gold stack badge, the shine and the chime.")
   N.Button(layout, "Reach something new", "Test unlock", function() ns.RunAction("testskill", Kind() .. " unlock") end,
     "A skill-up that reaches the next unlock: the new herb or ore to gather (or, for Fishing and Skinning, the rank to train next).")
   N.Choice(cat, "testCraft", "Crafting to test", CRAFTS, "Tailoring", "Which crafting profession the crafting tests show.")

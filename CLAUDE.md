@@ -45,6 +45,7 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   GatherFish.lua           the fish moment (kind on GDraw): Drop + spring rod, Thrash + little rod, Juggle for
                            several, rare Bent double + Pulled under
   GatherSkin.lua           the skin moment (kind on GDraw): the leather tarp skids in, Combo cuts, rare Omnislash
+  LootPack.lua             the loot window: the backpack (pockets catch gathers), session rule, minimap button, its page
   Feed.lua                 "Picked up" list: compact popups become harvest-style rows at the top of the loot column
   CraftTray.lua            Create All tray under ProfessionsFrame: items tumble into a heap, count, shake + sparkle
   Craft.lua                crafting: trade-skill casts (window open) play the profession's work beats over the cast,

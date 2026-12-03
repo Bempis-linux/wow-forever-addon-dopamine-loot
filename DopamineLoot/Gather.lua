@@ -550,7 +550,7 @@ local function ClearTests()
 end
 
 local function ShowTally()
-  if ns.settings.noGatherTally then return false end
+  if ns.Pack or ns.settings.noGatherTally then return false end -- (the loot window, LootPack.lua, replaces the harvest window; this code goes once the pack is done)
   lastShown, dismissedAt = GetTime(), nil
   tally:SetAlpha(1)
   tally:Show()
@@ -595,6 +595,7 @@ function ns.Gathered(d, k, id, x, y)
   local mod = Moment(k) -- (every profession has its moment, Gather*.lua: it draws the gather, flies the pieces)
   if not mod then return end
   local calm = Begin(id, test)
+  if ns.Pack then ns.Pack.Expect(d, k, id, test) end -- (the loot window: the session rule, the pocket for the pieces)
   local shown = d.name and ShowTally()
   if shown and not test then ClearTests() end
   if shown then sessionStart = sessionStart or GetTime(); Row(d, k) end
@@ -644,7 +645,7 @@ local function Create()
   local wantSample, sampleRow
   ns.Mover.Register({ key = "tally", frame = column, label = "Loot column", point = "TOPRIGHT", x = -18, y = -230,
     w = ROW_W, h = 120, preview = function(on)
-      if ns.settings.noGatherTally then return end
+      if ns.Pack or ns.settings.noGatherTally then return end
       if on then -- a sample row while it's being placed (when the window is empty)
         if #rowList == 0 and not wantSample then
           wantSample = true

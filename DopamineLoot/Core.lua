@@ -81,4 +81,7 @@ SLASH_DOPAMINELOOT1 = "/dl"
 SlashCmdList.DOPAMINELOOT = OpenSettings
 
 -- Minimap addon-compartment entry (## AddonCompartmentFunc in the .toc)
-function DopamineLoot_OnCompartmentClick() OpenSettings() end
+-- (left: settings; right: show or hide the loot window; shift-right: end the gathering session, LootPack.lua)
+function DopamineLoot_OnCompartmentClick(_, button)
+  if ns.Pack and button == "RightButton" then ns.Pack.Click(button) else OpenSettings() end
+end

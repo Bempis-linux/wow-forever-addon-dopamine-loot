@@ -115,7 +115,7 @@ function ns.PickedUp(d)
       if i > 0 then row:SetPoint("TOPRIGHT", feed, "TOPRIGHT", 14 * (1 - u) ^ 2, -HEAD_H - (i - 1) * (ROW_H + ROW_GAP)) end
     end)
   end
-  ns:PlayTierSound(d.quality or 1)
+  if not d.silent then ns:PlayTierSound(d.quality or 1) end -- (gathers come quietly: their moment had its sound)
   return true
 end
 
