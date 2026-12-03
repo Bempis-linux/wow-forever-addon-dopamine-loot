@@ -1538,7 +1538,7 @@ S2 / D1, trowel, 'hangR'): `PackT*.tga`, the tool's hang point at the texture's 
   then 0.85 s later the ledger drops out under the strap (.28 s), the cover folds open (.22-.56), the ink fades in
   (.52-.82) and the skyline's columns rise one after another; the ledger sound 0.3 s after it starts. Closing it (its
   ink X or the chart pin) opens the pack again if the ledger minimized it; opening or closing the pack puts it away.
-- Left page: Harvest · time; Gold per hour and best / "New best!" and Pace wait for 10 minutes ("after 10
+- Left page: Harvest · time; Gold per hour and Pace from the session's start (the user, 2026-12-03, overriding round 408); the best counts only after 10 minutes ("after 10
   minutes"); Worth (auction or vendor as set) and "vendor" when an auction addon gives the prices; End session (a red
   ink stamp: the End sound, the session ends and the pack closes). Right page: Finds (Uncommon+, two then "+N more",
   gold frames) and Most gathered (top 7 by count, grouped by profession, a profession-colored cap, the count above,

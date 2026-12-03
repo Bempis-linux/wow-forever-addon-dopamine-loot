@@ -382,9 +382,7 @@ local function Tick(quality)
 end
 
 local function MoneyText(copper)
-  if GetCoinTextureString then return GetCoinTextureString(copper) end
-  local g, s, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
-  return (g > 0 and g .. "g " or "") .. ((g > 0 or s > 0) and s .. "s " or "") .. c .. "c"
+  return ns.MoneyName(copper) -- (LootFeed.lua: the game's coins)
 end
 
 -- The backpack button's middle in the layer's coordinates (bottom right if it's hidden)

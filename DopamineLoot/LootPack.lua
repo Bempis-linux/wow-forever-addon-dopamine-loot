@@ -212,8 +212,7 @@ end
 local function Hex(h) return tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 end
 
 local function Money(c)
-  if GetCoinTextureString then return GetCoinTextureString(c) end
-  return ns.MoneyName and ns.MoneyName(c) or tostring(c)
+  return ns.MoneyName(c) -- (LootFeed.lua: the game's coins)
 end
 local function TimeText(m) return m < 60 and ("%d min"):format(m) or ("%d h %d min"):format(floor(m / 60), m % 60) end
 
@@ -1174,26 +1173,18 @@ local function LedgerDraw(f, dt)
   local lx = 20
   Put(L.title, lx, 18, "Harvest · " .. TimeText(st.mins))
   Put(L.gphL, lx, LRY(1), "Gold per hour")
-  if st.early then
-    Put(L.gph, lx, LRY(2), "after 10 minutes"); Look(L.gph, 10, true)
-    L.best:Hide()
-  else
-    Put(L.gph, lx, LRY(2), Money(st.g)); Look(L.gph, 13, false)
-    if ses.bestBeaten then
-      Put(L.best, lx, LRY(3), "New best!"); L.best:SetTextColor(RED[1], RED[2], RED[3])
-    elseif (ns.db.packBest or 0) > 0 then
-      Put(L.best, lx, LRY(3), "best  " .. Money(ns.db.packBest)); L.best:SetTextColor(INK[1], INK[2], INK[3], 0.6)
-    else L.best:Hide() end
-  end
+  -- (from the start, the user 2026-12-03; only the best waits for 10 minutes, so a lucky first minute sets no record)
+  Put(L.gph, lx, LRY(2), Money(st.g)); Look(L.gph, 13, false)
+  if ses.bestBeaten then
+    Put(L.best, lx, LRY(3), "New best!"); L.best:SetTextColor(RED[1], RED[2], RED[3])
+  elseif (ns.db.packBest or 0) > 0 then
+    Put(L.best, lx, LRY(3), "best  " .. Money(ns.db.packBest)); L.best:SetTextColor(INK[1], INK[2], INK[3], 0.6)
+  else L.best:Hide() end
   Put(L.worthL, lx, LRY(4), "Worth")
   Put(L.worth, lx, LRY(5), Money(st.auc))
   if st.ah then Put(L.ven, lx, LRY(6), "vendor  " .. Money(st.ven)) else L.ven:Hide() end
   Put(L.paceL, lx, LRY(7), "Pace")
-  if st.early then
-    Put(L.pace, lx, LRY(8), "after 10 minutes"); Look(L.pace, 10, true)
-  else
-    Put(L.pace, lx, LRY(8), st.pace .. " gathers / hour"); Look(L.pace, 11, false)
-  end
+  Put(L.pace, lx, LRY(8), st.pace .. " gathers / hour"); Look(L.pace, 11, false)
   local eb = L.endB
   eb:ClearAllPoints(); eb:SetPoint("TOPLEFT", f, "TOPLEFT", lx, -(LH - 36))
   eb.fill:SetAlpha(eb:IsMouseOver() and 0.12 or 0)

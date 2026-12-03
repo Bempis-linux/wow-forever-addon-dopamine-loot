@@ -393,13 +393,22 @@ ns.AddAction("rain", function(arg)
   C_Timer.After(3, Go) -- don't wait forever for an item the client won't load
 end)
 
--- Money amounts: "1g 20s 5c", "35s", or plain copper
+-- Money amounts with the game's coins, as in the bags (the style guide): the game's own GetCoinTextureString
+-- when the client has it (Forever doesn't), else the same built here: "1 [gold] 20 [silver] 5 [copper]",
+-- empty coins left out
+local COIN = {
+  "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t",
+  "|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t",
+  "|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+}
 local function MoneyName(copper)
+  copper = math.floor((copper or 0) + 0.5)
+  if GetCoinTextureString then return GetCoinTextureString(copper) end
   local g, s, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
   local out = {}
-  if g > 0 then out[#out + 1] = g .. "g" end
-  if s > 0 then out[#out + 1] = s .. "s" end
-  if c > 0 or #out == 0 then out[#out + 1] = c .. "c" end
+  if g > 0 then out[#out + 1] = g .. COIN[1] end
+  if s > 0 then out[#out + 1] = s .. COIN[2] end
+  if c > 0 or #out == 0 then out[#out + 1] = c .. COIN[3] end
   return table.concat(out, " ")
 end
 ns.MoneyName = MoneyName
