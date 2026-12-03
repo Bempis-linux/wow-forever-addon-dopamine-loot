@@ -1493,3 +1493,6 @@ rendered by `tools/render-media.html` PART (`renderAll('Pack')`) to `Media/Pack*
   (Classic) and the night lantern; the sounds (leather + wood) with "Window sounds" and "Start minimized" and
   "Tools on the pack" settings. Increment 3: the field ledger (recap pin, gold/h and best after 10 min, finds,
   the inked skyline, End session, "Reset your best"). Then remove the old tally code from Gather.lua.
+- **Polish pass on the maximized look (the user, 2026-12-03):** revisit when we get back to the mining animations (the
+  Mining cart, 1.4.1). The user still likes the idea and "really really" likes the minimized look, but the maximized
+  (open) pack lacks the minimized one's polish: bring the open window up to the same finish (design rounds first).
