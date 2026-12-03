@@ -827,7 +827,8 @@ function DrawMini(_, dt)
   cx = cx + 22
   mTime:ClearAllPoints(); mTime:SetPoint("LEFT", mini, "TOPLEFT", cx, -LY)
   -- the pins at the strap's end: open the pack, close it
-  for i, b in ipairs(mPins) do b:ClearAllPoints(); b:SetPoint("CENTER", mini, "TOPLEFT", xr - 12 - (#mPins - i) * 19, -LY) end
+  local pinA = clamp(((mini.strapK or 1) - 0.85) / 0.15) -- (they come out with the strap's end)
+  for i, b in ipairs(mPins) do b:ClearAllPoints(); b:SetPoint("CENTER", mini, "TOPLEFT", xr - 12 - (#mPins - i) * 19, -LY); b:SetAlpha(pinA) end
   PinsHover(mPins, now)
   MiniFx(now, pcx2)
   -- the little pack (lighter on hover)
@@ -1064,6 +1065,7 @@ function Pack.Expect(d, k, id, test)
     ses.last = now
     if test then
       if not ses.valid then ses.valid, ses.testOnly = true, true end -- (a test shows the pack at once, above the settings window)
+      ses.hidden = false -- (even after you closed it)
       pack:SetFrameStrata("FULLSCREEN_DIALOG"); mini:SetFrameStrata("FULLSCREEN_DIALOG")
     else
       pack:SetFrameStrata("MEDIUM"); mini:SetFrameStrata("MEDIUM")
@@ -1311,7 +1313,7 @@ local function CreateMini()
   mHand = strapClip:CreateLine(nil, "ARTWORK", nil, 1); mHand:SetColorTexture(0.165, 0.118, 0.063)
   mWorth = Font(strapClip, 13, "", 1, 0.957, 0.878)
   mTime = Font(strapClip, 11, "", 1, 0.957, 0.878)
-  mTop = CreateFrame("Frame", nil, strapClip); mTop:SetAllPoints(mini); mTop:SetFrameLevel(strapClip:GetFrameLevel() + 6)
+  mTop = CreateFrame("Frame", nil, mini); mTop:SetAllPoints(mini); mTop:SetFrameLevel(mini:GetFrameLevel() + 7) -- (the pins: not in the clip, so nothing clips their clicks; they show once the strap is out)
   mPins = {}
   Pin(mPins, mTop, "Max", function() Maximize() end)
   Pin(mPins, mTop, "Close", function() Pack.ShowHide() end)
