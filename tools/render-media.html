@@ -394,6 +394,47 @@ SOUNDS.SkCookShhk = [.2, () => noise(0, .12, .008, 1400, .8, 'bandpass')];
 SOUNDS.SkCookThunk = [.6, () => { tone(45, 0, .04, .5, 'sine', null, .003); tone(110, 0, .025, .2, 'triangle', null, .002); noise(0, .25, .022, 380, .8, 'lowpass', true); }];
 SOUNDS.SkCookPour = [.55, () => noise(0, .5, .006, 700, .7, 'lowpass')];
 SOUNDS.SkCookPay = [.9, () => { [0, 4, 7].forEach((n, i) => { const t = i * .11; tone(330 * semi(n * .25), t, .009, .07, 'triangle', null, .003); tone(165 * semi(n * .25), t, .006, .08, 'sine', null, .003); noise(t, .025, .004, 900, .8, 'lowpass', true); }); tone(98, .2, .007, .6, 'sine', null, .1); tone(147, .2, .005, .6, 'sine', null, .1); }];
+// ---------- Enchanting's skill-up scene (enchant.html, the rotating whole, round 238's locked sounds): per element a
+// skill-up (variants 1-5: the scale note) and a finale's build (from the finale's start) + payoff. Fire: FSK234.A
+// Kindle, FFIN236.B Blaze crack (whum236 at 0/.45/.9); Lightning: SKILL232 (LV230 '3' Power-up + three crackles),
+// LFIN232.W Storm with the whums (PUL210 up to 2.47 s); Arcane: ASK237.C Mana swell, AFIN237.G Glass rain (stars at
+// FB*.95*sqrt(j/26)+.32, FB 2). The page's own synth helpers, offline (on() always, ac() the render's context)
+const on = () => true, ac = () => A;
+function nz228(t, dur, vol, type, f0, f1, q = .7, a = .005) { const T = Math.max(0, t), n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, T); fl.frequency.exponentialRampToValueAtTime(Math.max(30, f1), T + dur); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + Math.min(a, dur * .95)); g.gain.exponentialRampToValueAtTime(.0001, T + dur); s.connect(fl).connect(g).connect(OUT); s.start(T); s.stop(T + dur + .02); }
+function osc228(t, f, dur, vol, type = 'sine', a = .005, lp) { const T = Math.max(0, t), o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = f; let node = o;
+  if (lp) { const fl = A.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = lp[2] || .7; fl.frequency.setValueAtTime(lp[0], T); fl.frequency.exponentialRampToValueAtTime(lp[1], T + dur); o.connect(fl); node = fl; }
+  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + Math.min(a, dur * .95)); g.gain.exponentialRampToValueAtTime(.0001, T + dur); node.connect(g).connect(OUT); o.start(T); o.stop(T + dur + .05); }
+function fm228(t, fc, ratio, idx, dur, vol, a = .005) { const T = Math.max(0, t), c = A.createOscillator(), m = A.createOscillator(), mg = A.createGain(), g = A.createGain(); c.frequency.value = fc; m.frequency.value = fc * ratio;
+  mg.gain.setValueAtTime(idx * fc * ratio, T); mg.gain.exponentialRampToValueAtTime(Math.max(1, idx * fc * ratio * .08), T + dur); m.connect(mg).connect(c.frequency); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + Math.min(a, dur * .95)); g.gain.exponentialRampToValueAtTime(.0001, T + dur); c.connect(g).connect(OUT); c.start(T); m.start(T); c.stop(T + dur + .05); m.stop(T + dur + .05); }
+const grains228 = (t, n, span, vol, f, q = 1.4) => { for (let i = 0; i < n; i++) { const d = t + span * Math.pow(Math.random(), 1.5); nz228(d, .012 + Math.random() * .02, vol * (.5 + Math.random() * .5), 'bandpass', f * (.8 + Math.random() * .4), f, q, .001); } };
+function crk229(t, dur, vol, dens, fc, q = .8, shape = 'decay') { const T = Math.max(0, t), sr = A.sampleRate, n = Math.floor(sr * dur), buf = A.createBuffer(1, n, sr), d = buf.getChannelData(0); let i = Math.floor(sr * .002);
+  while (i < n) { const u = i / n, env = shape === 'swell' ? Math.min(1, u * 2.2) * (u > .88 ? (1 - u) / .12 : 1) : shape === 'even' ? 1 - u * .4 : Math.exp(-u * 3.2); const gap = Math.floor(sr / (dens * (.25 + env)) * (.3 + Math.random() * 1.4)); const big = Math.random() < .12, amp = env * (big ? 1 : .2 + Math.random() * .4), len = Math.floor(sr * (big ? .002 + Math.random() * .004 : .0006 + Math.random() * .002));
+    for (let k = 0; k < len && i + k < n; k++) d[i + k] += (Math.random() * 2 - 1) * amp * Math.exp(-k / len * 4); i += Math.max(8, gap); }
+  const s = A.createBufferSource(), fl = A.createBiquadFilter(), lp = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; fl.type = 'bandpass'; fl.frequency.value = fc; fl.Q.value = q; lp.type = 'lowpass'; lp.frequency.value = 3200; g.gain.value = vol; s.connect(fl).connect(lp).connect(g).connect(OUT); s.start(T); }
+function hum229(t, f, dur, vol, a = .03) { osc228(t, f, dur, vol, 'sine', a); osc228(t, f * 1.004, dur, vol * .8, 'sine', a); osc228(t, f * 2, dur * .8, vol * .35, 'sine', a); osc228(t, f * 3, dur * .6, vol * .12, 'triangle', a); }
+function glide234(t, f0, f1, dur, vol, type = 'sine', a = .01, lp, gl = .6) { const T = Math.max(0, t), o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + dur * gl); let node = o;
+  if (lp) { const fl = A.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = lp[2] || .7; fl.frequency.setValueAtTime(lp[0], T); fl.frequency.exponentialRampToValueAtTime(lp[1], T + dur); o.connect(fl); node = fl; }
+  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + Math.min(a, dur * .95)); g.gain.exponentialRampToValueAtTime(.0001, T + dur); node.connect(g).connect(OUT); o.start(T); o.stop(T + dur + .05); }
+const trim234 = (k, fn) => { const o = OUT, g = A.createGain(); g.gain.value = k; g.connect(o); OUT = g; try { fn(); } finally { OUT = o; } };
+const ember234 = (t, dur, vol) => crk229(t, dur, vol, 260, 2300, .7);
+const enSc = n => semi([0, 2, 4, 7, 9][n % 5]);
+// the skill-ups
+const enFire = (n) => trim234(.78, () => { const t = 0, v = 1, f = 147 * enSc(n); glide234(t, f, f * 1.5, .42, .016 * v, 'triangle', .02); glide234(t, f, f * 1.5, .38, .006 * v, 'sawtooth', .02, [500, 1500]); nz228(t, .36, .005 * v, 'bandpass', 500, 1300, .8, .12); ember234(t + .26, .14, .007 * v); });
+const enStorm = (n) => { const t = 0, v = 1, f = 98 * enSc(n); osc228(t, f, .16, .011 * v, 'sawtooth', .012, [700, 500, 1]); osc228(t + .09, f * 1.5, .32, .017 * v, 'sawtooth', .012, [1100, 420, 1.1]); osc228(t + .09, f * .75, .3, .006 * v, 'triangle', .012); crk229(t + .3, .1, .009 * v, 450, 1300, .8);
+  [0, .12, .24].forEach((d, i) => crk229(t + d, .11, .011 * v * (1 - i * .25), 700, 1300, .8)); };
+const enGlint = (t, vol) => { for (let i = 0; i < 3; i++) osc228(t + i * .045 + Math.random() * .02, 2093 * semi([0, 2, 4, 7, 9, 12][Math.floor(Math.random() * 6)]), .14, vol * (1 - i * .25), 'sine', .002); };
+const enArc = (n) => trim234(.93, () => { const t = 0, v = 1, f = 262 * enSc(n); osc228(t, f, .48, .01 * v, 'sine', .22); osc228(t, f * 1.006, .48, .009 * v, 'sine', .22); osc228(t, f * 1.5, .42, .004 * v, 'sine', .26); osc228(t, f * 2, .4, .003 * v, 'triangle', .24, [1200, 2400]); enGlint(t + .3, .0015 * v); });
+for (let i = 0; i < 5; i++) { SOUNDS['SkEnFire' + (i + 1)] = [.75, () => enFire(i)]; SOUNDS['SkEnStorm' + (i + 1)] = [.75, () => enStorm(i)]; SOUNDS['SkEnArc' + (i + 1)] = [.8, () => enArc(i)]; }
+// the finales: the build (t 0 = the finale's start) and the payoff (at FP; Arcane's at FP + .12)
+SOUNDS.SkEnFireBuild = [1.75, () => [0, .45, .9].forEach((at, k) => trim234(1.38, () => { nz228(at, .8, .009 + .004 * k, 'lowpass', 260 + 80 * k, 60, .7, .22); hum229(at, 55 * semi([0, 5, 7][k]), .7, .003 + .0015 * k, .2); }))];
+SOUNDS.SkEnFirePay = [2.1, () => trim234(1.43, () => { const t = 0; [0, .04, .08, .13, .19].forEach((d, i) => nz228(t + d, .16, .03 - .004 * i, 'lowpass', 2600, 900, .7, .004)); nz228(t + .03, 2, .035, 'lowpass', 1200, 90, .7, .06); crk229(t + .1, 1.6, .03, 700, 1600, .7); })];
+const PUL210 = [0, .65, 1.18, 1.56, 1.84, 2.04, 2.18, 2.28, 2.36, 2.42, 2.47];
+const roll232 = (t, dur, vol, f0) => nz228(t, dur, vol * 2.4, 'lowpass', f0, 55, .7, Math.min(.4, dur * .25));
+SOUNDS.SkEnStormBuild = [3.4, () => PUL210.forEach((at, i) => { if (i < 6) roll232(at, .9, (.01 + .004 * i) * .7, 300 + 60 * i); else crk229(at, .18, (.024 + .008 * (i - 6)) * .7, 600, 1300, .8); })];
+SOUNDS.SkEnStormPay = [3.4, () => { const t = 0, big = .68 * 1.6; [0, .04, .08, .13, .19].forEach((d, i) => nz228(t + d, .16, (.022 - i * .003) * big, 'lowpass', 2600, 900, .7, .004)); nz228(t + .03, 3.3, .05 * big, 'lowpass', 900, 50, .7, .08); nz228(t + .5, 2.7, .03 * big, 'lowpass', 420, 45, .7, .4); osc228(t + .05, 42, 2.4, .02 * big, 'sine', .25); }];
+SOUNDS.SkEnArcBuild = [2.6, () => { for (let j = 0; j < 26; j++) { const at = 2 * .95 * Math.sqrt(j / 26) + .32; trim234(2.2, () => grains228(at, 3, .05, .004 + .004 * j / 26, 4200, 6)); } trim234(2.2, () => osc228(2, 784, .4 + .14, .004, 'sine', .4 + .1)); }];
+SOUNDS.SkEnArcPay = [3.1, () => trim234(.53, () => { const t = 0; nz228(t, .05, .025, 'lowpass', 2500, 900, .7, .001); [[1, 1], [2.01, .35], [2.76, .18], [5.4, .06]].forEach(([r, g], i) => osc228(t, 98 * r, 3 * (1 - i * .18), .03 * g, 'sine', .004)); glide234(t, 70, 45, 1, .016, 'sine', .01); enGlint(t + .3, .003); })];
 function smGlug(p) { tone(220 * p, 0, .045, .08, 'sine', 140 * p); tone(262 * p, .07, .04, .08, 'sine', 165 * p); noise(.02, .14, .01, 4000, .8, 'highpass'); }
 const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
@@ -602,6 +643,34 @@ PART.SkShaker = [64, 4, () => { ctx.translate(8, 14); ctx.fillStyle = 'rgba(228,
 // the wooden bowl (fin179: its shadow, the body and the rim; the canvas middle is its local point (0, -4))
 PART.SkBowl = [128, 4, () => { ctx.translate(16, 20); ctx.fillStyle = 'rgba(40,20,8,.35)'; ctx.beginPath(); ctx.ellipse(1, 1, 12, 2.2, 0, 0, 7); ctx.fill();
   const g = ctx.createLinearGradient(0, -9, 0, 0); g.addColorStop(0, '#b07a44'); g.addColorStop(1, '#6a4424'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -8, 13, 8, 0, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#4a2c14'; ctx.beginPath(); ctx.ellipse(0, -8, 13, 2.6, 0, 0, 7); ctx.fill(); }];
+// ---------- Enchanting's skill-up scene (enchant.html swordClean194 at the bar's length, len 235): one frame for the
+// sword's three textures, page x -28..241.5 and y -16.8..16.8 (the blade from 0, the hilt left of it). SkEnSword the
+// dark runeblade (colored: no tint; the gem is drawn in game), SkEnBlade its blade as a white mask (clipped fills are
+// column crops of it), SkEnAura the aura's soft outline (tinted in game)
+const EN_SC = 1.9, EN_L = 235;
+const enBlade = (len, w = 6) => { const top = x => x < len - 14 ? -w + w * .12 * x / (len - 14) : -w * .88 * (len - x) / 14; ctx.beginPath(); ctx.moveTo(0, top(0)); ctx.lineTo(len - 14, top(len - 14)); ctx.lineTo(len, 0); ctx.lineTo(len - 14, -top(len - 14)); ctx.lineTo(0, -top(0)); ctx.closePath(); return top; };
+PART.SkEnSword = [[512, 64], EN_SC, () => { ctx.translate(28, 16.8); const len = EN_L;
+  ctx.save(); const top = enBlade(len); ctx.clip(); const g = ctx.createLinearGradient(0, -6, 0, 6); g.addColorStop(0, '#565c68'); g.addColorStop(.48, '#2c3039'); g.addColorStop(.52, '#1c1f26'); g.addColorStop(1, '#101217'); ctx.fillStyle = g; ctx.fillRect(-1, -7, len + 2, 14);
+  ctx.fillStyle = 'rgba(160,170,185,.45)'; ctx.fillRect(0, -3.2, len - 16, .7); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, -.3, len - 14, .8);
+  ctx.fillStyle = 'rgba(160,170,185,.3)'; ctx.beginPath(); ctx.moveTo(len - 14, top(len - 14) + 1); ctx.lineTo(len - 1, 0); ctx.lineTo(len - 14, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.save(); enBlade(len); ctx.strokeStyle = '#07080b'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+  const t2 = x => x < len - 14 ? -6 + 6 * .12 * x / (len - 14) : -6 * .88 * (len - x) / 14;
+  ctx.save(); ctx.strokeStyle = 'rgba(170,180,195,.35)'; ctx.lineWidth = .7; ctx.lineCap = 'round'; [1, -1].forEach(s => { ctx.beginPath(); ctx.moveTo(0, s * (t2(0) + .8)); ctx.lineTo(len - 14, s * (t2(len - 14) + .8)); ctx.lineTo(len, 0); ctx.stroke(); }); ctx.restore();
+  ctx.save(); ctx.lineJoin = 'round'; const iron = ctx.createLinearGradient(0, -12, 0, 12); iron.addColorStop(0, '#b4bac6'); iron.addColorStop(.5, '#6a707c'); iron.addColorStop(1, '#3a3e48');
+  ctx.fillStyle = '#2a2530'; ctx.beginPath(); ctx.roundRect(-19, -2.6, 15, 5.2, 1.2); ctx.fill(); ctx.fillStyle = '#4a4452'; for (let x = -18; x < -5; x += 3) ctx.fillRect(x, -2.6, 1.4, 5.2); ctx.strokeStyle = '#07080b'; ctx.lineWidth = .9; ctx.beginPath(); ctx.roundRect(-19, -2.6, 15, 5.2, 1.2); ctx.stroke();
+  ctx.fillStyle = iron; ctx.beginPath(); ctx.moveTo(-4.5, -9); ctx.lineTo(-2, -12); ctx.lineTo(.5, -9); ctx.lineTo(.5, 9); ctx.lineTo(-2, 12); ctx.lineTo(-4.5, 9); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(-3.6, -9, .9, 18);
+  ctx.fillStyle = '#2a2d34'; ctx.beginPath(); ctx.arc(-2, 0, 3.1, 0, 7); ctx.fill();
+  ctx.fillStyle = iron; ctx.beginPath(); ctx.arc(-22.5, 0, 3.6, 0, 7); ctx.fill(); ctx.strokeStyle = '#07080b'; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(-24, -2, 1.2, 1.2); ctx.restore(); }];
+PART.SkEnBlade = [[512, 64], EN_SC, () => { ctx.translate(28, 16.8); ctx.fillStyle = '#fff'; enBlade(EN_L); ctx.fill(); }];
+PART.SkEnAura = [[512, 64], EN_SC, () => { ctx.translate(28, 16.8); ctx.shadowColor = '#fff'; ctx.shadowBlur = 12 * EN_SC; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.6; enBlade(EN_L); ctx.stroke(); ctx.stroke(); }];
+// the Fire finale's plume (plume206 at full strength, big): the cone from the point back past the hilt, its own
+// colors (cream, orange, red, gone); page x -126..238, y -27.5..18.2 (the tail flares up)
+PART.SkEnPlume = [[512, 64], 512 / 364, () => { ctx.translate(126, 27.5); const tip = 234, tail = -1 - 110, up = 40 * .55, y = 0;
+  const cg = ctx.createLinearGradient(tip, 0, tail, 0); cg.addColorStop(0, 'rgba(255,250,225,.75)'); cg.addColorStop(.25, 'rgba(255,180,60,.6)'); cg.addColorStop(.6, 'rgba(240,80,20,.4)'); cg.addColorStop(1, 'rgba(160,30,10,0)'); ctx.fillStyle = cg;
+  ctx.beginPath(); ctx.moveTo(tip + 2, y); ctx.quadraticCurveTo(tip + (tail - tip) * .45, y - up * .7, tail, y - up - 4); ctx.quadraticCurveTo(tail - 14, y, tail, y + up * .8); ctx.quadraticCurveTo(tip + (tail - tip) * .45, y + up * .6, tip + 2, y); ctx.fill(); }];
+// a flame tongue (flame197: three layers, red, orange, cream), pointing up, its base at the bottom middle; 20 x 20 units
+PART.SkEnFlame = [64, 3.2, () => { const x = 10, by = 19.5, H = 18, w = 4.2;
+  [[1, 'rgba(255,70,15,.55)'], [.68, 'rgba(255,150,40,.8)'], [.38, 'rgba(255,240,190,.95)']].forEach(([s, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w * s, by); ctx.quadraticCurveTo(x - w * s * 1.1, by - H * s * .55, x, by - H * s); ctx.quadraticCurveTo(x + w * s * 1.1, by - H * s * .55, x + w * s, by); ctx.closePath(); ctx.fill(); }); }];
 PART.SkIngotHot = [64, 1, ingotPart(0)];
 PART.SkIngotCool = [64, 1, ingotPart(1)];
 async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); [c.width, c.height] = Array.isArray(size) ? size : [size, size]; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }

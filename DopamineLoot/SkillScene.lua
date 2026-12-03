@@ -144,7 +144,7 @@ local function Payoff(s, pay, h)
     if F then local sx, sy = Scr(UX, s.kind.iconY or 0); F.Ring(sx, sy, 72, 0.7, 0, 1, 1, 1) end
   end
   local fl = clamp(1 - pay / 0.5)
-  if fl > 0 then Tex(WHITE, W / 2, 0, W, h or H, 0, 1, 1, 1, fl * 0.8, true, 3) end
+  if fl > 0 and h ~= 0 then Tex(WHITE, W / 2, 0, W, h or H, 0, 1, 1, 1, fl * 0.8, true, 3) end -- (h 0: no flash)
   s.iconSize, s.iconLit = 20 + 6 * eBack(clamp(pay / 0.3)), true
 end
 local K = W / 230 -- (the mockup's bars are 230 px long)
@@ -2869,6 +2869,877 @@ do
 end
 
 ---------------------------------------------------------------------------
+-- Enchanting (enchant.html, the rotating whole, round 238; se192 'clean' + LOCK205 + FIN205): the dark runeblade is the
+-- bar (the hilt left of it, the point at the recipe); a rune band charges, snaps forward and burns each point's rune
+-- into the blade. Each finished sword takes an element with its own band, skill-up add-ons, finale and sounds: Fire
+-- (the flame band; heat, a fire wave, a flare; finale the spear thrust with the big plume), Lightning (the crackling
+-- band; charge, an arc burst, a chain back to the gem, crawling arcs; finale Thunderstrike v2), Arcane (the woven
+-- band; a surge, the rune's echo, a stream to the gem, three missiles, a prism split; finale Starfall). The next
+-- sword after a finale takes another element at random, never the same twice in a row (kept for the session only)
+do
+  local EN_HIT = 0.8            -- the hit (the band charges for .75 s before it)
+  local EN_CLOSE = EN_HIT + 0.4 -- the bar fills: the finale starts (the page's closeAt)
+  local GX, LEN = -1, 235       -- the blade: from page x -1 (the bar's start), 235 long (the point at 234)
+  local TIP = GX + LEN
+  local SW = { x0 = -28, w = 269.47, h = 33.68 } -- (the sword textures' frame: page x from the blade's start, its size)
+  local EN = {
+    fire = { fb = 1.3, fp = 1.65, snd = "Fire", ring = { 1, 0.72, 0.41 }, ringB = { 0.94, 0.47, 0.2 }, rune = { 1, 0.42, 0.1 },
+      sh = { 1, 0.6, 0.25 }, auraS = { 1, 0.59, 0.27 }, glow = { 1, 0.51, 0.2 }, sheen = { 1, 0.86, 0.63 },
+      spark = { { 1, 0.94, 0.75 }, { 1, 0.69, 0.25 }, { 1, 0.42, 0.1 } } },
+    storm = { fb = 2.4, fp = 2.75, snd = "Storm", ring = { 0.72, 0.91, 1 }, ringB = { 0.35, 0.67, 0.94 }, rune = { 0.23, 0.66, 1 },
+      sh = { 0.54, 0.83, 1 }, auraS = { 0.59, 0.84, 1 }, glow = { 0.43, 0.75, 1 }, sheen = { 0.82, 0.94, 1 },
+      spark = { { 1, 1, 1 }, { 0.78, 0.93, 1 }, { 0.42, 0.77, 1 } } },
+    arcane = { fb = 2, fp = 2.4, payD = 0.12, snd = "Arc", ring = { 0.78, 0.66, 1 }, ringB = { 0.59, 0.43, 0.94 }, rune = { 0.54, 0.35, 0.91 },
+      sh = { 0.72, 0.56, 1 }, auraS = { 0.75, 0.63, 1 }, glow = { 0.67, 0.51, 1 }, sheen = { 0.88, 0.8, 1 },
+      spark = { { 1, 1, 1 }, { 0.85, 0.75, 1 }, { 0.72, 0.56, 1 } } },
+    order = { "fire", "storm", "arcane" }, i = math.random(1, 3),
+  }
+  local WH = { 1, 1, 1 }
+  local RUNES = { { { 0, -1, 0, 1 }, { 0, -1, 0.7, -0.3 } }, { { 0, -1, 0, 1 }, { 0, -1, 0.7, -0.5 }, { 0, -0.2, 0.7, 0.3 } },
+    { { -0.6, -1, 0.6, 1 }, { 0.6, -1, -0.6, 1 } }, { { 0, 1, 0, -1 }, { -0.6, -0.4, 0, -1 }, { 0, -1, 0.6, -0.4 } },
+    { { 0, -1, 0.6, 0 }, { 0.6, 0, 0, 1 }, { 0, 1, -0.6, 0 }, { -0.6, 0, 0, -1 } }, { { -0.5, -1, -0.5, 1 }, { 0.5, -1, 0.5, 1 }, { -0.5, -0.6, 0.5, 0.2 } } }
+  for _, r in ipairs(RUNES) do
+    r.tot = 0
+    for _, g in ipairs(r) do g.len = math.sqrt((g[3] - g[1]) ^ 2 + (g[4] - g[2]) ^ 2); r.tot = r.tot + g.len end
+  end
+  local O = { x = 0, y = 0 } -- (the thrust and the hit's jolt: the sword, the band and the effects move, not the frame)
+  local function EX(mx) return (mx + O.x) * K end
+  local function EY(my) return -(my + O.y) * K end
+  local function h184(k) local v = math.sin(k * 127.1 + 311.7) * 43758.5453; return v - math.floor(v) end
+  local function L2(x1, y1, x2, y2, th, c, a, sub) Ln(EX(x1), EY(y1), EX(x2), EY(y2), math.max(1, th * K), c[1], c[2], c[3], a, sub or 3) end
+  local function G184(x, y, r, a, c, sub, rh) -- (glow184: a soft light; rh an ellipse's height)
+    if a <= 0.004 then return end
+    Tex(GLOW, EX(x), EY(y), 2 * r * K, 2 * (rh or r) * K, 0, c[1], c[2], c[3], math.min(1, a), true, sub or 2)
+  end
+  local function Veil(x, y, rx, ry, c, a, add, sub) -- (veil209: dark or light over a wide oval)
+    if a <= 0.004 then return end
+    Tex(GLOW, EX(x), EY(y), 2.6 * rx * K, 2.6 * ry * K, 0, c[1], c[2], c[3], math.min(1, a), add, sub or -8)
+  end
+  local function Star(x, y, r, a, rot, c, sub) -- (star4: a four-point star, r its reach)
+    if a <= 0.004 or r <= 0 then return end
+    Tex(MEDIA .. "SkStar.tga", EX(x), EY(y), 2 * r * K * 32 / 30, 2 * r * K * 32 / 30, -(rot or 0), (c or WH)[1], (c or WH)[2], (c or WH)[3], a, true, sub or 5)
+  end
+  local function ERing(x, y, rw, rh, w, c, a, add, sub) -- (an ellipse's stroke: RingTex in page px, additive or not)
+    if a <= 0.004 or rw <= 0 then return end
+    local want, best = w / math.max(rw, 0.5), 1
+    for i = 2, 4 do if math.abs(math.log(AL_RW[i] / want)) < math.abs(math.log(AL_RW[best] / want)) then best = i end end
+    local rt = 60 / (1 + AL_RW[best] / 2)
+    Tex(MEDIA .. "SkRingW" .. best .. ".tga", EX(x), EY(y), 2 * rw * K * 64 / rt, 2 * rh * K * 64 / rt, 0, c[1], c[2], c[3], math.min(1, a), add, sub or 3)
+  end
+  -- the blade's columns xa..xb (page x from the bar's start): fills clipped to the blade (heat, pulses, sheens, flashes)
+  local function BladeSpan(xa, xb, r, g, b, a, add, sub)
+    xa, xb = math.max(xa, GX), math.min(xb, TIP + 0.5)
+    if xb <= xa + 0.05 or a <= 0.004 then return end
+    nTex = nTex + 1
+    local tx = Pool(texs, nTex, top, MEDIA .. "SkEnBlade.tga", EX((xa + xb) / 2), EY(0), (xb - xa) * K, SW.h * K, 0, r, g, b, math.min(1, a), add, sub or -3)
+    tx:SetTexCoord((xa - GX - SW.x0) / SW.w, (xb - GX - SW.x0) / SW.w, 0, 1)
+    tx._tc = true
+  end
+  local function BladeGrad(xa, xb, c0, a0, c1, a1, n, add, sub) -- (a gradient along the blade, n strips)
+    if xb <= xa then return end
+    for i = 0, n - 1 do
+      local u = (i + 0.5) / n
+      BladeSpan(lerp(xa, xb, i / n), lerp(xa, xb, (i + 1) / n), lerp(c0[1], c1[1], u), lerp(c0[2], c1[2], u), lerp(c0[3], c1[3], u), lerp(a0, a1, u), add, sub)
+    end
+  end
+  local function BladeGlow(cx, r, a, c0, c1, sub) -- (a radial light squeezed into the blade: strips fading out from cx)
+    if a <= 0.004 or r <= 0 then return end
+    for i = -4, 3 do
+      local u = math.abs(i + 0.5) / 4
+      BladeSpan(cx + i / 4 * r, cx + (i + 1) / 4 * r, lerp(c0[1], c1[1], u), lerp(c0[2], c1[2], u), lerp(c0[3], c1[3], u), a * (1 - u) ^ 1.2, true, sub or -2)
+    end
+  end
+  local function Rune(r, x, y, s, q, c, a, lw, sub)
+    local rr = RUNES[r % 6 + 1]
+    local left = q * rr.tot
+    for _, g in ipairs(rr) do
+      if left <= 1e-6 or a <= 0.004 then return end
+      local u = math.min(1, left / g.len)
+      left = left - g.len
+      L2(x + g[1] * s, y + g[2] * s, x + (g[1] + (g[3] - g[1]) * u) * s, y + (g[2] + (g[4] - g[2]) * u) * s, lw, c, a, sub or 0)
+    end
+  end
+  local function rk(k) return (k * 5 + 2) % 6 end
+  -- a lightning bolt (bolt202): a jagged line re-rolled rate times a second, grown to grow, three strokes
+  local function Bolt(x0, y0, x1, y1, amp, w, E, seed, grow, rate, t, alpha)
+    grow = grow == nil and 1 or clamp(grow)
+    local dx, dy = x1 - x0, y1 - y0
+    local L = math.sqrt(dx * dx + dy * dy)
+    if L < 1 or grow <= 0 then return end
+    local fr = math.floor(t * (rate or 22))
+    local nx, ny = -dy / L, dx / L
+    local n = math.max(3, math.min(7, math.floor(L / 7 + 0.5)))
+    local fl = (0.65 + 0.35 * (h184(seed + fr * 7) > 0.2 and 1 or 0)) * (alpha or 1)
+    local upto = grow * n
+    local qx, qy = x0, y0
+    for i = 1, math.ceil(upto) do
+      local u = i / n
+      local off = i < n and (h184(seed * 97 + fr * 13 + i) - 0.5) * amp * 2 * math.sin(u * math.pi) or 0
+      local px, py = x0 + dx * u + nx * off, y0 + dy * u + ny * off
+      local f = math.min(1, upto - (i - 1))
+      if f < 1 then px, py = lerp(qx, px, f), lerp(qy, py, f) end
+      L2(qx, qy, px, py, w * 2.4, E.glow, 0.22 * fl, 4)
+      L2(qx, qy, px, py, w * 1.1, E.sh, fl, 5)
+      L2(qx, qy, px, py, w * 0.5, WH, 0.95 * fl, 6)
+      qx, qy = px, py
+    end
+  end
+  local function Spark(x, y, vx, vy, g, size, life, c, file, vr) -- (spawn: page px and px/s, vy up)
+    local F = Fx()
+    if not F then return end
+    local sx, sy = Scr(EX(x), EY(y))
+    F.Fx({ file = file or DOT, x = sx, y = sy, size = 2 * size * K, life = life, r = c[1], gg = c[2], b = c[3], add = true,
+      path = function(u) local tt = u * life; return vx * K * tt, (vy * tt - 0.5 * g * tt * tt) * K, 1, 1 - u, -(vr or 0) * tt end })
+  end
+  local function SRing(x, y, r0, r1, life, c) -- (spawn 'ring': a ring growing out and fading)
+    local F = Fx()
+    if not F then return end
+    local sx, sy = Scr(EX(x), EY(y))
+    F.Fx({ file = MEDIA .. "Ring.tga", x = sx, y = sy, size = 2 * r1 * K, life = life, add = true, r = c[1], gg = c[2], b = c[3],
+      path = function(u) return 0, 0, lerp(r0 / r1, 1, eOut(u)), 1 - u end })
+  end
+  local function HitR(s, key, E, y) -- (hitR205: the recipe's rings and a spray of sparks, once)
+    if s[key] then return end
+    s[key] = true
+    local ux = UX / K
+    SRing(ux, y, 8, 34, 0.6, E.ring)
+    SRing(ux, y, 4, 20, 0.45, WH)
+    for q = 1, 18 do Spark(ux, y, (math.random() - 0.5) * 140, 10 + math.random() * 100, 140, 0.9 + math.random() * 0.7, 0.45 + math.random() * 0.3, E.spark[q % 3 + 1]) end
+  end
+  local function Flame(x, by, h, ang, sub) -- (flame197: a tongue of h page px from its base, pointing at ang; up = -pi/2)
+    if h <= 0.3 then return end
+    local S = h * 20 / 18
+    local d = 9.5 / 20 * S
+    Tex(MEDIA .. "SkEnFlame.tga", EX(x + math.cos(ang) * d), EY(by + math.sin(ang) * d), S * K, S * K, -(ang + math.pi / 2), 1, 1, 1, 1, true, sub or 4)
+  end
+  -- the band (bandFlame199 / bandStorm202 / bandWeave203): the back half behind the sword, the front over it
+  local PX, PY = {}, {}
+  local function Stroke(n, gw, gc, ga, w1, c1, a1, w2, c2, a2, sub)
+    for i = 0, n, 2 do G184(PX[i], PY[i], gw, ga, gc, sub) end
+    for i = 1, n do
+      L2(PX[i - 1], PY[i - 1], PX[i], PY[i], w1, c1, a1, sub)
+      if w2 then L2(PX[i - 1], PY[i - 1], PX[i], PY[i], w2, c2, a2, sub) end
+    end
+  end
+  local function Band(el, rx, y, ry, back, alpha, sq, T)
+    if alpha <= 0.004 then return end
+    local E = EN[el]
+    local rxx = ry * 0.3 * sq
+    local a0 = back and math.pi * 0.5 or -math.pi * 0.5
+    local sub = back and -6 or 1
+    local n = 14
+    if el == "fire" then
+      local amp = 0.7
+      for i = 0, n do
+        local th = a0 + math.pi * i / n
+        local w = 1 + amp * (0.12 * math.sin(3 * th - T * 8) + 0.08 * math.sin(5 * th + T * 13))
+        local tp = math.max(0, -math.sin(th))
+        PX[i] = rx + math.cos(th) * rxx * w
+        PY[i] = y + math.sin(th) * ry * w - tp * tp * amp * (1.6 + 1.2 * math.sin(T * 11 + th * 3))
+      end
+      local al = alpha * (back and 0.5 or 1)
+      Stroke(n, back and 2.6 or 4, { 1, 0.24, 0.04 }, 0.5 * al, back and 1.6 or 2.3, { 1, 0.54, 0.19 }, al, not back and 0.9, { 1, 0.95, 0.78 }, 0.95 * al, sub)
+      if not back and math.random() < 0.06 * amp then Spark(rx + (math.random() - 0.5) * 3, y - ry - 2, (math.random() - 0.5) * 8, 14 + math.random() * 12, 0, 0.8, 0.5, math.random() < 0.5 and E.spark[2] or E.spark[3]) end
+    elseif el == "storm" then
+      local fr = math.floor(T * 20)
+      for i = 0, n do
+        local th = a0 + math.pi * i / n
+        local w = 1 + 0.06 * math.sin(3 * th + T * 37) + 0.04 * math.sin(7 * th - T * 53)
+        PX[i], PY[i] = rx + math.cos(th) * rxx * w, y + math.sin(th) * ry * w
+      end
+      local al = alpha * (back and 0.5 or (0.7 + 0.3 * (h184(fr) > 0.25 and 1 or 0.4)))
+      Stroke(n, back and 2.4 or 3.6, { 0.35, 0.67, 1 }, 0.45 * al, back and 1.3 or 1.8, E.sh, al, not back and 0.7, { 0.94, 0.98, 1 }, 0.95 * al, sub)
+      if back then return end
+      local function at(th) return rx + math.cos(th) * rxx, y + math.sin(th) * ry end
+      for j = 0, 1 do
+        local s0 = h184(fr * 3 + j * 17) * math.pi - math.pi / 2
+        local s1 = s0 + (0.5 + h184(fr + j * 5) * 0.7) * (h184(j + fr * 2) < 0.5 and -1 or 1)
+        local px, py = at(s0)
+        local qx, qy = at(math.max(-math.pi / 2, math.min(math.pi / 2, s1)))
+        Bolt(px, py, qx, qy, 1.6, 0.55, E, fr * 4 + j, 1, 20, T, alpha)
+        local th = h184(fr * 5 + j * 3) * math.pi - math.pi / 2
+        if h184(fr * 9 + j) > 0.4 then local gx2, gy2 = at(th); G184(gx2, gy2, 4, 0.9 * alpha, { 0.86, 0.94, 1 }, 4) end
+      end
+      local nd = math.floor(T * 9)
+      local life = (T * 9) % 1
+      for j = 0, 1 do
+        if h184(nd * 3 + j) <= 0.5 and life <= 0.55 then
+          local th = -math.pi / 2 + (h184(nd + j * 9) - 0.5) * 2.4
+          local px, py = at(th)
+          local d = 6 + h184(nd * 7 + j) * 7
+          Bolt(px, py, px + math.cos(th) * d + 2, math.max(y - 16, py + math.sin(th) * d - 1), 2.4, 0.7, E, nd * 2 + j, life / 0.08, 18, T, alpha)
+        end
+      end
+    else
+      local br = 1 + 0.04 * math.sin(T * 2.6)
+      local R2 = ry * br
+      local al = alpha * (back and 0.5 or 1)
+      for _, ph in ipairs({ 0, math.pi }) do
+        for i = 0, n do
+          local th = a0 + math.pi * i / n
+          local w = 1 + 0.32 * math.sin(th * 2 + T * 3.2 + ph)
+          PX[i] = rx + math.cos(th) * rxx * br * w
+          PY[i] = y + math.sin(th) * R2 * (1 + 0.05 * math.sin(th * 2 + T * 3.2 + ph))
+        end
+        Stroke(n, back and 2.2 or 3.2, { 0.63, 0.43, 1 }, 0.45 * al, back and 1 or 1.3, back and E.ringB or { 0.85, 0.77, 1 }, back and 0.45 * al or al, nil, nil, nil, sub)
+      end
+      if back then return end
+      for j = 0, 2 do
+        local th = -math.pi / 2 + ((T * 0.55 + j / 3) % 1) * math.pi
+        local tw = 0.5 + 0.5 * math.sin(T * 9 + j * 2.1)
+        local px, py = rx + math.cos(th) * rxx * br, y + math.sin(th) * R2
+        G184(px, py, 4, alpha * (0.4 + 0.6 * tw) * 0.5, E.sh, 4)
+        Star(px, py, 1.8 + tw * 1.8, alpha * (0.4 + 0.6 * tw), T * 3 + j, WH, 5)
+      end
+    end
+  end
+  -- the sword (swordClean194): the aura's outline, the runeblade, the enchanted stretch's edges, the gem, sheens
+  local function EdgeY(x) -- (the edge line's offset from the blade's middle, page px; x along the blade)
+    if x < LEN - 14 then return 6 - 0.72 * x / (LEN - 14) - 0.8 end
+    return (6 * 0.88 - 0.8) * (LEN - x) / 14
+  end
+  local function Edge(xa, xb, c, a)
+    if xb <= xa or a <= 0.004 then return end
+    local m = LEN - 14
+    if xa < m and xb > m then
+      Edge(xa, m, c, a); Edge(m, xb, c, a); return
+    end
+    for _, sgn in ipairs({ -1, 1 }) do
+      L2(GX + xa, sgn * EdgeY(xa), GX + xb, sgn * EdgeY(xb), 3, c, 0.2 * a, -2)
+      L2(GX + xa, sgn * EdgeY(xa), GX + xb, sgn * EdgeY(xb), 1.1, c, a, -2)
+    end
+  end
+  local function Sword(E, aura, gem, ench, pulse, powered, pf, t)
+    local cx = GX + SW.x0 + SW.w / 2
+    if aura > 0 then Tex(MEDIA .. "SkEnAura.tga", EX(cx), EY(0), SW.w * K, SW.h * K, 0, E.auraS[1], E.auraS[2], E.auraS[3], math.min(0.9, aura * 0.8) * (0.7 + 0.3 * math.min(1, aura)), true, -5) end
+    Tex(MEDIA .. "SkEnSword.tga", EX(cx), EY(0), SW.w * K, SW.h * K, 0, 1, 1, 1, 1, false, -4)
+    if pulse >= 0 then
+      BladeSpan(GX + pulse - 16, GX + pulse - 6, E.sheen[1], E.sheen[2], E.sheen[3], 0.2, true, -3)
+      BladeSpan(GX + pulse - 6, GX + pulse + 4, E.sheen[1], E.sheen[2], E.sheen[3], 0.42, true, -3)
+    end
+    if powered then
+      local sh = (t * 0.9) % 1.6 - 0.3
+      if sh > -0.3 then
+        local sx = GX + sh * LEN
+        BladeSpan(sx - 24, sx - 8, E.sheen[1], E.sheen[2], E.sheen[3], 0.15, true, -3)
+        BladeSpan(sx - 8, sx + 8, E.sheen[1], E.sheen[2], E.sheen[3], 0.35, true, -3)
+        BladeSpan(sx + 8, sx + 24, E.sheen[1], E.sheen[2], E.sheen[3], 0.15, true, -3)
+      end
+    end
+    if pf > 0 then BladeSpan(GX, TIP, 1, 1, 1, pf * 0.85, false, -1) end
+    local en = math.max(0, math.min(LEN, ench))
+    if en > 1 then
+      local c = { E.rune[1] + (1 - E.rune[1]) * 0.25, E.rune[2] + (1 - E.rune[2]) * 0.25, E.rune[3] + (1 - E.rune[3]) * 0.25 }
+      local fe = math.min(18, en)
+      Edge(0, en - fe, c, 1)
+      for i = 0, 2 do Edge(en - fe + i * fe / 3, en - fe + (i + 1) * fe / 3, c, 0.8 - i * 0.3) end
+    end
+    local gb = clamp(0.15 + gem * 0.5)
+    G184(GX - 2, 0, 3 + gem * 9, 0.7, E.sh, -2)
+    Tex(DOT, EX(GX - 2), EY(0), 4.2 * K, 4.2 * K, 0, E.rune[1] + (1 - E.rune[1]) * gb, E.rune[2] + (1 - E.rune[2]) * gb, E.rune[3] + (1 - E.rune[3]) * gb, 1, false, -1)
+    Tex(DOT, EX(GX - 2.45), EY(-0.75), 0.9 * K, 0.9 * K, 0, 1, 1, 1, 0.75, false, -1)
+  end
+  -- the locked add-ons per element (LOCK205), on the skill-up: ht seconds since the hit, x the band's spot, cx the rune's
+  local function AddFire(s, t, ts, ht, x, cx, rx, y)
+    local fx = ts >= 0 and TIP - 10 or rx
+    BladeGlow(fx - 14, 46, 0.2, { 1, 0.31, 0.08 }, { 1, 0.24, 0.06 })
+    if ht < 0 then return end
+    if ht < 1.6 then -- (heat: the rune's spot glows white-hot, cooling to red)
+      local u = ht / 1.6
+      local m = clamp(u * 2.2)
+      BladeGlow(cx, 7 + eOut(math.min(1, u * 1.6)) * 24, (1 - u) * (1 - u), { 1, lerp(0.96, 0.23, m), lerp(0.75, 0.03, m) }, { 1, 0.35, 0.08 })
+    end
+    if ht < 0.55 then -- (the fire wave: a wobbling ring of flame out from the band)
+      local u = ht / 0.55
+      local a = (1 - u) ^ 1.4
+      local wx, wy = 3 + eOut(u) * 16, 10 + eOut(u) * 9
+      for j = 0, 16 do
+        local th = j / 16 * 2 * math.pi
+        local w = 1 + 0.1 * math.sin(th * 5 + t * 14)
+        PX[j], PY[j] = x + math.cos(th) * wx * w, y + math.sin(th) * wy * w - math.max(0, -math.sin(th)) * 3 * (1 - u)
+      end
+      Stroke(16, 4 * (1 - u) + 1, { 1, 0.24, 0.04 }, 0.6 * a, 1.6 * (1 - u) + 0.5, { 1, 0.69, 0.25 }, a, nil, nil, nil, 3)
+      for j = 0, 4 do
+        local th = -math.pi / 2 + (j - 2) * 0.45
+        Flame(x + math.cos(th) * wx, y + math.sin(th) * wy, 6 * a, -math.pi / 2, 4)
+      end
+    end
+    if ht < 0.45 then -- (the flare: tongues fanned up from the band, a white core)
+      local u = ht / 0.45
+      local g = math.sin(math.min(1, u * 3.5) * math.pi / 2) * (1 - u)
+      G184(x, y, 22, g * 1.1, { 1, 0.59, 0.2 }, 3)
+      for j = 0, 8 do
+        local an = -math.pi / 2 + (j - 4) * 0.36 + (j % 2 == 1 and 0.05 or -0.05)
+        Flame(x, y, (11 + 7 * h184(j)) * g * (1 + 0.12 * math.sin(t * 19 + j * 5)), an, 4)
+      end
+      G184(x, y, 4 * g + 1, g, { 1, 0.97, 0.86 }, 5)
+    end
+  end
+  local function AddStorm(s, t, ts, ht, x, cx, k, N, sx, y, E, rx)
+    local fx = ts >= 0 and TIP - 10 or rx
+    BladeGlow(fx - 12, 40, 0.2, { 0.35, 0.67, 1 }, { 0.35, 0.67, 1 })
+    if ht < 0 then return end
+    if ht < 1.2 then -- (charge: the spot glows, two arcs crackle out of it)
+      local u = ht / 1.2
+      local r = 7 + eOut(math.min(1, u * 2)) * 20
+      BladeGlow(cx, r, (1 - u) * (1 - u), { 0.92, 0.97, 1 }, { 0.35, 0.7, 1 })
+      if u < 0.4 then
+        for j = 0, 1 do
+          local a = h184(math.floor(t * 20) + j * 5) * 2 * math.pi
+          Bolt(cx, y, cx + math.cos(a) * r * 0.8, y + math.sin(a) * 4, 3, 0.6, E, j, 1, 22, t)
+        end
+      end
+    end
+    if ht < 0.45 then -- (the arc burst: four bolts strike out from the band, restriking)
+      local u = ht / 0.45
+      local strike = math.floor(ht / 0.12)
+      local sl = (ht % 0.12) / 0.04
+      local fade = (1 - u) ^ 1.1
+      local tg = { { x + 16, y - 6 }, { x + 22, y + 4 }, { sx(math.max(0, k - 1)), y - 3 }, { sx(math.max(0, k - 2)), y + 3 } }
+      for j, p in ipairs(tg) do
+        if not (strike > 0 and h184(j - 1 + strike * 3) < 0.2) then
+          Bolt(x, y, p[1], p[2], 4.5, 1.05, E, j - 1 + strike * 31, sl, 20, t, fade)
+          if sl >= 1 then G184(p[1], p[2], 5, 0.8 * fade, { 0.82, 0.92, 1 }, 4) end
+        end
+      end
+      G184(x, y, 16, (1 - u) * 0.9, E.glow, 3)
+      if ht < 0.05 then G184(x, y, 9, 1, { 0.94, 0.98, 1 }, 4) end
+    end
+    if ht < 0.55 then -- (the chain: arcs hop back rune by rune to the gem)
+      local u = ht / 0.55
+      PX[0] = x
+      local m = 0
+      for j = k, 0, -1 do m = m + 1; PX[m] = sx(j) end
+      m = m + 1; PX[m] = GX - 3
+      local head = u * 1.25 * m
+      for j = 0, m - 1 do
+        local age = head - j
+        if age >= 0 and age <= 1.6 then Bolt(PX[j], y - 1, PX[j + 1], y - 1, 3, 0.9, E, 31 + j, age / 0.25, 22, t, clamp(1 - age / 1.6)) end
+      end
+      if head >= m and head < m + 1.6 then G184(GX - 3, y, 14, clamp(1 - (head - m) / 1.6), E.glow, 3) end
+    end
+    if ht < 1.1 then -- (crawling arcs along the blade's edges, up to the band)
+      local life = (t * 14) % 1
+      for j = 0, 2 do
+        local sd = math.floor(t * 14) * 5 + j * 3
+        local x0 = lerp(GX + 4, x - 6, h184(sd))
+        local side = h184(sd + 1) < 0.5 and -1 or 1
+        Bolt(x0, y + side * 5, x0 + 7 + h184(sd + 2) * 9, y + side * 5.6, 1.4, 0.55, E, sd, life / 0.15, 22, t, clamp(1 - ht / 1.1) * 0.9)
+      end
+    end
+  end
+  local function AddArc(s, t, ts, ht, x, a, cx, k, rs, y, E, rx)
+    local fx = ts >= 0 and TIP - 10 or rx
+    BladeGlow(fx - 12, 40, 0.2, { 0.63, 0.43, 1 }, { 0.63, 0.43, 1 })
+    for j = 0, 2 do -- (three missiles from the gem to the band's spot as it charges)
+      local L = -0.75 + j * 0.14
+      local u = (ht - L) / 0.24
+      if u >= 0 and u <= 1.25 then
+        if u <= 1 then
+          for q = 3, 0, -1 do
+            local qq = clamp(u - q * 0.06)
+            local px, py = lerp(GX - 3, a, eOut(qq)), y - math.sin(qq * math.pi) * (4 + j * 2) * (j % 2 == 1 and -1 or 1)
+            local c = q > 0 and E.sh or WH
+            G184(px, py, 3, (1 - q / 4) * 0.5, E.sh, 4)
+            Tex(DOT, EX(px), EY(py), 2 * (q > 0 and 1.6 - q * 0.3 or 2) * K, 2 * (q > 0 and 1.6 - q * 0.3 or 2) * K, 0, c[1], c[2], c[3], (1 - q / 4) * 0.8, true, 5)
+          end
+        else G184(a, y, 10, (1.25 - u) * 4 * 0.8, E.glow, 3) end
+      end
+    end
+    if ht < 0 then return end
+    if ht < 1.3 then
+      local u = ht / 1.3
+      BladeGlow(cx, 7 + eOut(math.min(1, u * 2)) * 20, (1 - u) * (1 - u), { 0.94, 0.9, 1 }, { 0.67, 0.47, 1 })
+    end
+    if ht < 0.9 then -- (a glint at the new rune)
+      local u = ht / 0.9
+      local sz = math.sin(math.min(1, u * 2.5) * math.pi / 2) * (1 - u) * 7
+      G184(cx, y - 1, sz * 1.6, 0.6, { 0.78, 0.66, 1 }, 5)
+      Star(cx, y - 1, sz, 1, ht * 4, WH, 6)
+    end
+    if ht < 0.7 then -- (the echo: the rune rises and grows, fading)
+      local u = ht / 0.7
+      Rune(rk(k), cx, y - eOut(u) * 12, rs * (1 + eOut(u) * 0.9), 1, { 0.91, 0.86, 1 }, (1 - u) ^ 1.3, 1.3, 5)
+    end
+    if ht < 0.6 then -- (the stream back to the gem; the prism split)
+      local u = ht / 0.6
+      local head = lerp(cx, GX - 3, eOut(math.min(1, u * 1.6)))
+      local tail = lerp(cx, GX - 3, math.max(0, (u - 0.25) / 0.75) ^ 1.2)
+      if head < tail - 0.5 then
+        local mid = (head + tail) / 2
+        L2(tail, y, mid, y, 1.8, { 0.67, 0.47, 1 }, 0.35, 4)
+        L2(mid, y, head, y, 1.8, { 0.92, 0.88, 1 }, 0.95, 4)
+        G184(head, y, 7, 0.8, E.glow, 4)
+      end
+      if u > 0.6 then G184(GX - 3, y, 13, (1 - u) * 2, E.glow, 3) end
+      local d = math.sin(u * math.pi) * 4.5
+      local pa = 0.85 * (1 - u * 0.5)
+      Rune(rk(k), cx - d, y - d * 0.4, rs, 1, { 1, 0.48, 0.85 }, pa, 1.3, 4)
+      Rune(rk(k), cx + d, y + d * 0.4, rs, 1, { 0.48, 0.85, 1 }, pa, 1.3, 4)
+      Rune(rk(k), cx, y - d * 0.9, rs, 1, { 0.78, 0.66, 1 }, pa, 1.3, 4)
+    end
+  end
+  -- the finales
+  local function FinFire(s, t, ts, FP, E, y) -- (FIN205.spear, big: Molten core's heating, then the spear thrust and plume)
+    local P = ts - FP
+    if P < 0 then
+      local FB = E.fb
+      local xh = ts < FB and lerp(GX, TIP, eOut(math.min(1, ts / 1.2))) or TIP
+      local white = ts >= FB and 1 or 0
+      BladeGrad(GX, GX + (xh - GX) * 0.7, { 0.78, 0.16, 0.04 }, 0.5, { 1, 0.55, 0.16 }, 0.6, 5, true, -2)
+      BladeGrad(GX + (xh - GX) * 0.7, xh, { 1, 0.55, 0.16 }, 0.6, { 1, 0.96, 0.82 }, 0.85, 3, true, -2)
+      if white > 0 then local jx = (math.random() - 0.5) * 1.2; O.x = O.x + jx; BladeSpan(GX, TIP, 1, 0.98, 0.92, 0.6 * white, true, -1); O.x = O.x - jx end
+      local lc = white > 0 and { 1, 0.96, 0.82 } or { 1, 0.69, 0.25 }
+      if xh - 4 > GX + 6 then
+        L2(GX + 6, y, xh - 4, y, (2.4 + white) * 3, { 1, 0.5, 0.19 }, 0.25, 0)
+        L2(GX + 6, y, xh - 4, y, 2.4 + white, lc, 1, 0)
+      end
+      return
+    end
+    -- the plume (plume206): the cone tearing back off the blade past the hilt, flames and smoke streaming back, embers
+    local I0 = P < 0.1 and P / 0.1 or (P < 0.5 and 1 or math.max(0, 1 - (P - 0.5) / 1.1))
+    if I0 > 0 then
+      local tail = GX - 110
+      local v = I0 * (1 + 0.06 * math.sin(t * 13))
+      Tex(MEDIA .. "SkEnPlume.tga", EX(56), EY(-4.65 * v), 364 * K, 45.7 * v * K, 0, 1, 1, 1, I0, true, 2)
+      for j = 0, 79, 2 do
+        local ph = (t * 2.6 + j / 80) % 1
+        local px = lerp(TIP - 6, tail, ph)
+        local w = lerp(5, 40, ph) * (0.6 + 0.4 * I0)
+        local py = y + (h184(j * 3) - 0.5) * w * 1.1 + math.sin(t * 9 + j) * 2 - ph * 4
+        local r = (4 + ph * 24) * (0.55 + 0.45 * I0)
+        local a = math.min(1, (1 - ph) * I0 * 1.3)
+        if ph >= 0.55 then Tex(GLOW, EX(px), EY(py), 2.6 * r * K, 1.6 * r * K, 0, 0.16, 0.07, 0.03, a * 0.3, false, 1) end
+        local c = ph < 0.18 and { 1, 0.96, 0.84 } or (ph < 0.4 and { 1, 0.75, 0.27 } or (ph < 0.7 and { 1, 0.43, 0.12 } or { 0.78, 0.2, 0.06 }))
+        Tex(GLOW, EX(px), EY(py), 3.2 * r * K, 1.5 * r * K, 0, c[1], c[2], c[3], 0.8 * a, true, 3)
+      end
+      for j = 0, 13 do
+        local ph = (t * 3.4 + j / 14) % 1
+        local px = lerp(TIP - 4, tail + 10, ph)
+        local py = y + (h184(j * 5 + 1) - 0.5) * lerp(4, 48, ph)
+        L2(px, py, px - (10 + 18 * (1 - ph)), py - 1, 1.2, ph < 0.3 and { 1, 0.96, 0.82 } or { 1, 0.69, 0.25 }, (1 - ph) * I0, 4)
+      end
+      BladeGrad(GX, TIP, { 1, 0.47, 0.16 }, 0.3 * I0, { 1, 0.94, 0.78 }, 0.6 * I0, 4, true, -1)
+      G184(TIP - 4, y, 24, I0 * 0.9, { 1, 0.86, 0.59 }, 4)
+      if I0 > 0.3 and math.random() < 0.7 then Spark(lerp(GX, TIP, math.random()), y + (math.random() - 0.5) * 8, -140 - math.random() * 140, -((math.random() - 0.5) * 30 - 10), 0, 0.8 + math.random() * 0.6, 0.5 + math.random() * 0.3, math.random() < 0.5 and E.spark[2] or E.spark[1]) end
+    end
+    local cool = clamp(P / 1.4)
+    if cool < 1 then BladeSpan(GX, TIP, 1, (240 - 150 * cool) / 255, (200 - 170 * cool) / 255, 0.32 * (1 - cool), true, -1) end
+    if P >= 0.1 then HitR(s, "enHitR", E, y) end
+    if not s.enTipRing then s.enTipRing = true; SRing(TIP, y, 8, 34, 0.45, WH) end
+  end
+  local PUL = { 0, 0.65, 1.18, 1.56, 1.84, 2.04, 2.18, 2.28, 2.36, 2.42, 2.47, 2.51, 2.54 }
+  local FLK = { { 0, 1 }, { 0.06, 0.3 }, { 0.1, 1 }, { 0.15, 0.4 }, { 0.2, 0.85 }, { 0.27, 0.55 }, { 0.5, 0 } }
+  local CH -- (the strike's channel and its three branches: fixed shapes, made once; chan214)
+  local function Chan(x0, y0, x1, y1, seed, n, amp)
+    local dx, dy = x1 - x0, y1 - y0
+    local L = math.sqrt(dx * dx + dy * dy)
+    local nx, ny = -dy / L, dx / L
+    local pts, off = {}, 0
+    for i = 0, n do
+      local u = i / n
+      off = (i > 0 and i < n) and off * 0.45 + (h184(seed * 31 + i) - 0.5) * amp or 0
+      pts[i + 1] = { x0 + dx * u + nx * off, y0 + dy * u + ny * off }
+    end
+    return pts
+  end
+  local function DrawChan(pts, f, I, w, E) -- (the first f of the channel, three strokes)
+    if I <= 0.004 then return end
+    local n = #pts - 1
+    local upto = f * n
+    for i = 1, math.ceil(upto) do
+      local p, q = pts[i], pts[i + 1]
+      local g = math.min(1, upto - (i - 1))
+      local ex, ey = lerp(p[1], q[1], g), lerp(p[2], q[2], g)
+      L2(p[1], p[2], ex, ey, w * 3.4, E.glow, 0.13 * I, 4)
+      L2(p[1], p[2], ex, ey, w * 1.3, { 0.59, 0.84, 1 }, 0.85 * I, 5)
+      L2(p[1], p[2], ex, ey, w * 0.55, WH, I, 6)
+    end
+  end
+  local function FinStorm(s, t, ts, FP, E, y) -- (FIN205.thunder2)
+    local P = ts - FP
+    local cx = (GX + TIP) / 2
+    local held = ts >= FP - 0.2 and P < 0
+    if not CH then
+      CH = { Chan(TIP + 34, y - 150, TIP, y, 7, 12, 16) }
+      local ang = math.atan2(150, -34)
+      for j, b in ipairs({ { 4, -0.7, 34 }, { 7, 0.8, 28 }, { 9, -0.9, 20 } }) do
+        local p = CH[1][b[1]]
+        CH[j + 1] = Chan(p[1], p[2], p[1] + math.cos(ang + b[2]) * b[3], p[2] + math.sin(ang + b[2]) * b[3], 20 + j - 1, 5, 8)
+      end
+    end
+    local k = -1
+    for i, p0 in ipairs(PUL) do if ts >= p0 and p0 < FP - 0.2 then k = i - 1 end end
+    local c = (k + 1) / #PUL
+    Veil(cx, y - 10, 340, 90, { 0.012, 0.02, 0.055 }, P < 0 and 0.3 + c * 0.55 or math.max(0, 0.85 - P / 1.4 * 0.85))
+    local function strike()
+      if P < -0.1 or P > 0.5 then return end
+      if P < 0 then
+        local f = (P + 0.1) / 0.1
+        DrawChan(CH[1], f, 0.55, 0.7, E)
+        for j, at in ipairs({ 3, 6, 8 }) do local f2 = (f * 12 - at) / 4; if f2 > 0 then DrawChan(CH[j + 1], math.min(1, f2), 0.4, 0.5, E) end end
+        return
+      end
+      local I = 0
+      for i = 1, #FLK - 1 do
+        if P >= FLK[i][1] and P < FLK[i + 1][1] then I = i == #FLK - 1 and lerp(FLK[i][2], 0, (P - FLK[i][1]) / (FLK[i + 1][1] - FLK[i][1])) or FLK[i][2] end
+      end
+      DrawChan(CH[1], 1, I, 2.4, E)
+      for j = 2, 4 do DrawChan(CH[j], 1, I * 0.8, 1.2, E) end
+      if P < 0.1 then G184(TIP, y - 40, 60, (1 - P / 0.1) * 0.5, { 0.86, 0.94, 1 }, 6) end
+    end
+    if P < 0 then
+      local nn = math.floor(ts * 6)
+      if h184(nn) < 0.3 + c * 0.5 then -- (sheet lightning in the storm)
+        local life = (ts * 6) % 1
+        local fl = life < 0.08 and 1 or (life < 0.14 and 0.3 or (life < 0.22 and 0.8 or math.max(0, 1 - (life - 0.22) / 0.3) * 0.5))
+        local sx0, sy0 = cx + (h184(nn * 3) - 0.5) * 460, y - 20 + (h184(nn * 7) - 0.5) * 40
+        Veil(sx0, sy0, 70 + 40 * h184(nn), 34, { 0.51, 0.69, 1 }, fl * (0.18 + c * 0.22), true, -7)
+        Veil(sx0, sy0, 26, 14, { 0.78, 0.88, 1 }, fl * (0.15 + c * 0.2), true, -7)
+      end
+      BladeGrad(GX, TIP, { 0.67, 0.86, 1 }, c * 0.12, { 0.78, 0.92, 1 }, c * 0.3, 4, true, -2)
+      for i, p0 in ipairs(PUL) do -- (each whum: a wave of light down the blade, a ring at the point)
+        local a2 = ts - p0
+        if a2 >= 0 and a2 <= 0.5 and p0 < FP - 0.2 then
+          local d = math.max(0.08, math.min(0.3, ((PUL[i + 1] or p0 + 0.03) - p0) * 0.8))
+          local wa = clamp(1 - a2 / (d + 0.15))
+          BladeGlow(lerp(GX, TIP, clamp(a2 / d)), 30, wa, { 0.96, 0.99, 1 }, { 0.55, 0.78, 1 }, -1)
+          local ra = clamp(1 - a2 / 0.35)
+          ERing(TIP, y, 4 + (1 - ra) * 30, 5 + (1 - ra) * 26, 2, { 0.78, 0.93, 1 }, ra * (0.5 + 0.5 * (i - 1) / #PUL), true, 4)
+        end
+      end
+      G184(TIP, y, 6 + c * 16 + (held and 10 or 0), 0.6 + c * 0.4, { 0.82, 0.94, 1 }, 4)
+      for j = 0, math.floor(4 + c * 9 + 0.5) - 1 do -- (energy spiralling into the point)
+        local ph = (ts * (0.9 + c * 0.7) + h184(j * 7)) % 1
+        local a0 = h184(j * 3) * 2 * math.pi + ph * 1.6
+        local r = (1 - ph) * (44 + 30 * h184(j))
+        local px, py = TIP + math.cos(a0) * r, y + math.sin(a0) * r * 0.6
+        local qx, qy = TIP + math.cos(a0 - 0.25) * (r + 10), y + math.sin(a0 - 0.25) * (r + 10) * 0.6
+        local al = 0.85 * math.min(1, ph * 3)
+        L2(qx, qy, (px + qx) / 2, (py + qy) / 2, 1.2, { 0.59, 0.82, 1 }, al * 0.3, 4)
+        L2((px + qx) / 2, (py + qy) / 2, px, py, 1.2, { 0.92, 0.97, 1 }, al, 4)
+      end
+      strike()
+      if held then -- (tendrils curl into the point)
+        local h = clamp((ts - FP + 0.2) / 0.2)
+        for j = 0, 5 do
+          local a0 = j / 6 * 2 * math.pi + 0.3
+          local R0 = (52 + 10 * h184(j)) * (1 - 0.55 * h)
+          local fl = h184(math.floor(t * 20) + j * 7) > 0.25 and 1 or 0.5
+          local qx, qy
+          for i = 0, 10 do
+            local u = i / 10
+            local r = R0 * (1 - u)
+            local th = a0 + u * 1.5
+            local jit = (i > 0 and i < 10) and (h184(j * 23 + i + math.floor(t * 14) * 5) - 0.5) * 3.5 * (1 - u) or 0
+            local px, py = TIP + math.cos(th) * (r + jit), y + math.sin(th) * (r + jit) * 0.6
+            if qx then
+              L2(qx, qy, px, py, 2.4, { 0.67, 0.86, 1 }, 0.3 * fl * u, 4)
+              L2(qx, qy, px, py, 0.8, { 0.96, 0.99, 1 }, 0.95 * fl * u, 5)
+            end
+            qx, qy = px, py
+          end
+        end
+      end
+      return
+    end
+    -- the strike, spark pops, wisps, the flash, the blast's core and shock rings, streaks, sparks flying out
+    strike()
+    for j = 0, 25 do
+      local u = (P - 0.04 - h184(j * 3) * 1.15) / 0.35
+      if u >= 0 and u < 1 then
+        local an = h184(j * 5) * 2 * math.pi
+        local d = 26 + h184(j * 7) * 170
+        local px, py = TIP + math.cos(an) * d, y + math.sin(an) * d * 0.78
+        local fl = (1 - u) * (1 - u)
+        G184(px, py, 5 + 9 * math.sqrt(u), fl * 0.8, { 0.78, 0.92, 1 }, 4)
+        Tex(DOT, EX(px), EY(py), 2 * (0.8 + 1.4 * (1 - u)) * K, 2 * (0.8 + 1.4 * (1 - u)) * K, 0, 1, 1, 1, fl, true, 6)
+        for q = 0, 3 do
+          local a = h184(j * 11 + q) * 2 * math.pi
+          local r1 = 2 + eOut(u) * (7 + 5 * h184(j + q))
+          local r0 = math.max(1, r1 - 4)
+          L2(px + math.cos(a) * r0, py + math.sin(a) * r0, px + math.cos(a) * r1, py + math.sin(a) * r1, 1, { 0.94, 0.98, 1 }, fl, 5)
+        end
+      end
+    end
+    for j = 0, 13 do
+      local u = (P - 0.12 - h184(j * 13) * 0.45) / 1.1
+      if u >= 0 and u < 1 then
+        local a = h184(j * 3 + 1) * 2 * math.pi
+        local d = 50 + h184(j * 9) * 130 + eOut(u) * 26
+        local hx, hy = TIP + math.cos(a) * d, y + math.sin(a) * d * 0.78 - u * 14
+        local cv = (h184(j) - 0.5) * 1.6
+        local al = math.sin(math.min(1, u * 4) * math.pi / 2) * (1 - u)
+        local back = 14 + 10 * h184(j * 5)
+        local qx, qy = hx, hy
+        for i = 1, 6 do
+          local kk = i / 6
+          local px = hx - math.cos(a) * back * kk - math.sin(a) * cv * kk * kk * 10
+          local py = hy - math.sin(a) * back * kk * 0.78 + math.cos(a) * cv * kk * kk * 10 + kk * 3
+          L2(qx, qy, px, py, 1.3, { 0.92, 0.97, 1 }, al * 0.9 * (1 - (i - 0.5) / 6), 4)
+          qx, qy = px, py
+        end
+        G184(hx, hy, 5, al * 0.7, { 0.78, 0.92, 1 }, 4)
+      end
+    end
+    if P < 0.4 then Veil(TIP, y, 300, 220, { 0.92, 0.96, 1 }, (1 - P / 0.4) * 0.9, true, 6) end
+    local pr = P < 0.16 and 52 * eOut(P / 0.16) or 52 * math.max(0, 1 - (P - 0.16) / 0.5) ^ 0.7
+    if pr > 1 then G184(TIP, y, pr, 0.9, { 0.55, 0.8, 1 }, 5, pr * 0.78); G184(TIP, y, pr * 0.5, 1, WH, 6, pr * 0.39) end
+    for _, b in ipairs({ { 0, 230, 22, 1 }, { 0.12, 170, 12, 0.7 } }) do
+      local v = (P - b[1]) / 0.75
+      if v > 0 and v < 1 then
+        local R2 = eOut(v) * b[2]
+        local a = (1 - v) ^ 1.3 * b[4]
+        ERing(TIP, y, R2, R2 * 0.78, b[3] * 0.6, { 0.59, 0.84, 1 }, a * 0.55, true, 4)
+        ERing(TIP, y, R2, R2 * 0.78, 2, { 0.96, 0.99, 1 }, a, true, 5)
+      end
+    end
+    if P < 0.3 then
+      local u = P / 0.3
+      for j = 0, 13 do
+        local a = (j + h184(j * 3) * 0.6) / 14 * 2 * math.pi
+        local r0 = 20 + u * 60
+        local r1 = r0 + 30 + 60 * h184(j)
+        local rm = (r0 + r1) / 2
+        L2(TIP + math.cos(a) * r0, y + math.sin(a) * r0 * 0.78, TIP + math.cos(a) * rm, y + math.sin(a) * rm * 0.78, 1.6 * (1 - u) + 0.4, { 0.9, 0.96, 1 }, (1 - u) * 0.7, 5)
+        L2(TIP + math.cos(a) * rm, y + math.sin(a) * rm * 0.78, TIP + math.cos(a) * r1, y + math.sin(a) * r1 * 0.78, 1.6 * (1 - u) + 0.4, { 0.59, 0.82, 1 }, (1 - u) * 0.25, 5)
+      end
+    end
+    HitR(s, "enHitR", E, y)
+    if P < 1 then
+      for q = 0, 29 do
+        local a = h184(q * 11) * 2 * math.pi
+        local D = 80 + 160 * h184(q * 5)
+        local u = P / (0.55 + 0.4 * h184(q * 2))
+        if u < 1 then
+          local d = D * (1 - math.exp(-P * 7))
+          local L = math.min(26, D * 7 * math.exp(-P * 7) * 0.045) + 2
+          local px, py = TIP + math.cos(a) * d, y + math.sin(a) * d * 0.78
+          L2(px - math.cos(a) * L, py - math.sin(a) * L * 0.78, px, py, 1.5 * (1 - u) + 0.4, q % 3 == 0 and WH or { 0.82, 0.94, 1 }, 1 - u, 5)
+        end
+      end
+    end
+  end
+  local function FinArc(s, t, ts, FP, E, y, sx, N, rs) -- (FIN205.starfall)
+    local FB = E.fb
+    local P = ts - FP
+    local held = ts >= FB and P < 0
+    local b = ts < FB and ts / FB or 1
+    local bx0, by0 = TIP - 14, y - 70
+    Veil((GX + TIP) / 2, y - 20, 340, 120, { 0.024, 0.016, 0.08 }, P < 0 and 0.25 + b * 0.5 or math.max(0, 0.75 - P / 1.3 * 0.75))
+    local function star(x, yy, r, a, rot) G184(x, yy, r * 3, a * 0.8, { 0.75, 0.59, 1 }, 4); Star(x, yy, r, a, rot, WH, 5) end
+    if P < 0.3 then
+      for j = 0, 25 do -- (falling stars: a few, then a downpour, each lighting its rune)
+        local u = (ts - FB * 0.95 * math.sqrt(j / 26)) / 0.32
+        local k = (j * 7) % N
+        local tx = sx(k)
+        if u >= 0 and u < 1 then
+          local sx0, sy0 = tx + 70 + h184(j) * 50, y - 150
+          local x, yy = lerp(sx0, tx, u * u), lerp(sy0, y, u * u)
+          local dx, dy = tx - sx0, y - sy0
+          local L = math.sqrt(dx * dx + dy * dy)
+          local x2, y2 = x - dx / L * 34, yy - dy / L * 34
+          L2(x2, y2, (x + x2) / 2, (yy + y2) / 2, 2, { 0.59, 0.39, 1 }, 0.3, 4)
+          L2((x + x2) / 2, (yy + y2) / 2, x, yy, 2, { 0.94, 0.88, 1 }, 0.9, 4)
+          star(x, yy, 3.5, 1, u * 4)
+        elseif u >= 1 then
+          local v = (u - 1) * 0.32 / 0.4
+          if v < 1 then
+            G184(tx, y, 8 + 10 * v, (1 - v) * 0.9, { 0.86, 0.75, 1 }, 3)
+            Rune(rk(k), tx, y, rs, 1, WH, 1 - v, 1.5, 5)
+            if not s["enStar" .. j] then
+              s["enStar" .. j] = true
+              for _ = 1, 4 do Spark(tx, y - 3, (math.random() - 0.5) * 50, 20 + math.random() * 40, 120, 1.6, 0.45, { 0.91, 0.86, 1 }, MEDIA .. "SkStar.tga", 6) end
+            end
+          end
+        end
+      end
+    end
+    if held then -- (the big star gathers above the point, pulsing, its rays turning)
+      local h = clamp((ts - FB) / (FP - FB))
+      local r = 5 + 11 * h + math.sin(ts * 28) * 1.2
+      star(bx0, by0, r, 1, ts * 2)
+      for j = 0, 7 do
+        local a = j / 8 * 2 * math.pi + ts
+        L2(bx0, by0, bx0 + math.cos(a) * r * 1.5, by0 + math.sin(a) * r * 1.5, 2, { 0.9, 0.82, 1 }, 0.45, 4)
+        L2(bx0 + math.cos(a) * r * 1.5, by0 + math.sin(a) * r * 1.5, bx0 + math.cos(a) * r * 3, by0 + math.sin(a) * r * 3, 2, { 0.63, 0.43, 1 }, 0.15, 4)
+      end
+    end
+    if P >= 0 and P < 0.12 then -- (it crashes onto the point)
+      local u = P / 0.12
+      local x, yy = lerp(bx0, TIP, u * u), lerp(by0, y, u * u)
+      L2(bx0, by0, x, yy, 8, { 0.9, 0.82, 1 }, 0.7, 4)
+      star(x, yy, 16, 1, 0)
+    end
+    if P >= 0.12 then -- (the nova: a flash, soft bands, a crater ring, a spray of starlight)
+      local Q = P - 0.12
+      if Q < 0.35 then Veil(TIP, y, 320, 230, { 0.96, 0.9, 1 }, (1 - Q / 0.35) * 0.85, true, 6) end
+      for _, bd in ipairs({ { 0, 240, 24, 1 }, { 0.12, 240 * 0.72, 14, 0.7 } }) do
+        local v = (Q - bd[1]) / 0.8
+        if v > 0 and v < 1 then
+          local R2 = eOut(v) * bd[2]
+          local a = (1 - v) ^ 1.3 * bd[4]
+          ERing(TIP, y, R2, R2 * 0.78, bd[3] * 0.6, { 0.71, 0.51, 1 }, a * 0.5, true, 4)
+          ERing(TIP, y, R2, R2 * 0.78, 2, { 1, 0.94, 1 }, a, true, 5)
+        end
+      end
+      local c = clamp(Q / 0.7)
+      if c < 1 then ERing(TIP, y + 8, 20 + eOut(c) * 120, 6 + eOut(c) * 26, 6, { 0.78, 0.63, 1 }, (1 - c) * 0.7, true, 3) end
+      if not s.enBurst then
+        s.enBurst = true
+        for q = 1, 26 do
+          local a = -math.pi * math.random()
+          local sp = 90 + math.random() * 160
+          Spark(TIP, y, math.cos(a) * sp, -math.sin(a) * sp, 200, 1.8 + math.random() * 1.4, 0.9 + math.random() * 0.4, q % 3 == 0 and WH or { 0.88, 0.8, 1 }, MEDIA .. "SkStar.tga", (math.random() - 0.5) * 8)
+        end
+      end
+      for j = 0, 17 do -- (flecks219)
+        local u = (Q - h184(j * 3) * 0.5) / 1
+        if u >= 0 and u < 1 then
+          local a = h184(j * 7) * 2 * math.pi
+          local d = 10 + eOut(u) * 150 * (0.5 + h184(j))
+          local px, py = TIP + math.cos(a) * d, y + math.sin(a) * d * 0.78 - u * 10
+          G184(px, py, 5, (1 - u) * 0.8, { 0.82, 0.67, 1 }, 4)
+          Tex(DOT, EX(px), EY(py), 2.2 * K, 2.2 * K, 0, 1, 0.96, 1, 1 - u, true, 5)
+        end
+      end
+      HitR(s, "enHitR", E, y)
+    end
+  end
+
+  KIND.Enchanting = {
+    payAt = function(s) return EN_CLOSE + EN[s.el].fp + 0.25 end,
+    lift = 12, drop = 8, -- (the band and the flare reach above the bar; finales break far out of it on purpose)
+    Start = function(s)
+      s.run = Run("ench")
+      if EN.nxt then EN.i, EN.nxt = EN.nxt, nil end
+      s.el = EN.order[EN.i]
+      if s.reached then EN.nxt = (EN.i + math.random(0, 1)) % 3 + 1 end -- (the next sword: another element)
+    end,
+    Draw = function(s, t)
+      local el = s.el
+      local E = EN[el]
+      local FB, FP = E.fb, E.fp
+      local n = math.max(1, s.n)
+      local N = math.min(n, 15)
+      local per, sw = n / N, 230 / N
+      local function sx(k) return (k + 0.5) * sw end
+      local rs = math.min(4.2, sw * 0.3)
+      local y = 0
+      local ot = t - EN_HIT
+      local ts = s.reached and t - EN_CLOSE or -1
+      local a, b = s.f0 * 230, s.f1 * 230
+      local kHit = math.max(0, math.min(N - 1, math.floor(s.f0 * n / per + 1e-6)))
+      local held = ts >= FB and ts < FP
+      local powered = ts >= FP
+      local build = (ts >= 0 and ts < FB) and ts / FB or 0
+      local pf = powered and clamp(1 - (ts - FP) / 0.5) or 0
+      O.x, O.y = 0, 0
+      -- the module's shake (shk184), the thrust (Fire's finale), the hit's jolt
+      local sa = (ts >= 0 and ts < FB) and 1.3 * ts / FB or ((ts >= FP and ts < FP + 0.4) and 3 * (1 - (ts - FP) / 0.4) or 0)
+      if sa > 0 then s.dx, s.dy = (math.random() - 0.5) * 2 * sa * K, (math.random() - 0.5) * 2 * sa * K end
+      if el == "fire" and ts >= FP then
+        local P = ts - FP
+        local u = clamp((P - 0.5) / 0.6)
+        O.x = P < 0.1 and 24 * eOut(P / 0.1) or (P < 0.5 and 24 or 24 * (1 - u * u * (3 - 2 * u)))
+      end
+      -- the band's beat: charge, pull back, snap forward with a smear, clamp; on the hit a squash that rings out
+      local rx, ry, sq, glowA, charge, smear, hitT = b, 10, 1, 0.35, 0, 0, -1
+      if ot < 0 then
+        local over = b + math.min(3, (b - a) * 0.25)
+        if ot < -0.35 then charge = clamp((ot + 0.75) / 0.4); rx = a; ry = 10 - 1.6 * charge; glowA = 0.35 + charge * 0.5
+        elseif ot < -0.3 then rx = a - 1.6 * math.sin((ot + 0.35) / 0.05 * math.pi / 2); ry = 8.4; glowA = 0.85
+        elseif ot < -0.1 then local u = eOut((ot + 0.3) / 0.2); rx = lerp(a - 1.6, over, u); smear = 1 - u; ry = 8.4; glowA = 0.9
+        else local u = (ot + 0.1) / 0.1; u = u * u * (3 - 2 * u); rx = lerp(over, b, u); ry = lerp(8.4, 10, u) end
+      elseif ot < 0.6 then
+        hitT = ot
+        local e = math.exp(-ot * 9)
+        sq = ot < 0.05 and 0.62 or 1 - 0.38 * e * math.cos((ot - 0.05) * 26)
+        ry = 10 * (ot < 0.05 and 1.22 or 1 + 0.22 * e * math.cos((ot - 0.05) * 26))
+        glowA = 0.35 + 0.65 * e
+      end
+      local burst = powered and clamp((ts - FP) / 0.35) or 0
+      if ts >= 0 then local u = clamp(ts / FB); u = u * u * (3 - 2 * u); rx = lerp(230, TIP - 4, u); ry = lerp(10, 5, u); sq = 1 end
+      if hitT >= 0 and hitT < 0.12 then local j = (1 - hitT / 0.12) * 1.2; O.x, O.y = O.x + (math.random() - 0.5) * 2 * j, (math.random() - 0.5) * 2 * j end
+      -- sounds: the skill-up on the hit; the finale's build from its start and its payoff
+      if ot >= 0 and not s.hitS then s.hitS = true; Hit(s, "SkEn" .. E.snd, math.floor(s.f1 * n + 0.5) % 5 + 1) end
+      if ts >= 0 and not s.buildS then s.buildS = true; ns:PlayGatherFx("SkEn" .. E.snd .. "Build") end
+      if ts >= FP + (E.payD or 0) and not s.payS then s.payS = true; ns:PlayGatherFx("SkEn" .. E.snd .. "Pay") end
+      -- the band's back, the sword, the runes, the band's front
+      Band(el, rx, y, ry * (1 + burst * 2.5), true, 1 - burst, sq, t)
+      local gemB = (hitT >= 0.3 and hitT < 0.8) and 1 - (hitT - 0.3) / 0.5 or 0
+      Sword(E, powered and 0.5 + pf * 0.6 or build * 0.5 + (held and 0.15 or 0), powered and 0.6 + pf or math.max(build, gemB) + 0.25,
+        (ts >= 0 and TIP or math.min(rx, b)) - GX, (hitT >= 0 and hitT < 0.4) and lerp(b - GX, 0, eOut(hitT / 0.4)) or -1, powered, pf, t)
+      for k = 0, N - 1 do
+        local x = sx(k)
+        local q = clamp((rx - (x - sw * 0.3)) / (sw * 0.6))
+        if q > 0 then
+          local bb = 0.4
+          if hitT >= 0 and kHit == k then bb = 1.4 * clamp(1 - hitT / 0.5) + 0.15 end
+          if build > 0 then local ig = ts - k / N * 1.1; if ig >= 0 then bb = math.max(bb, clamp(1 - ig / 0.3) * 0.6 + 0.55) end end
+          if powered then bb = math.max(bb, pf + 0.45) end
+          local al = held and 0.4 or 1
+          local m = clamp(bb * 0.7)
+          G184(x, y, rs * 1.8, 0.3 * al, E.sh, -1)
+          Rune(rk(k), x, y, rs, q, { E.ring[1] + (1 - E.ring[1]) * m, E.ring[2] + (1 - E.ring[2]) * m, E.ring[3] + (1 - E.ring[3]) * m }, al, 1.3, 0)
+          if bb > 0.9 then G184(x, y, 7, math.min(1, bb) * 0.5, E.glow, 1) end
+        end
+      end
+      if charge > 0 then
+        for j = 0, 4 do
+          local an = j * 1.257 + t * 3
+          local d = 16 * (1 - ((charge * 2 + j * 0.2) % 1))
+          Tex(DOT, EX(rx + math.cos(an) * d * 0.6), EY(y + math.sin(an) * d), 1.8 * K, 1.8 * K, 0, E.spark[2][1], E.spark[2][2], E.spark[2][3], 0.8, false, 3)
+        end
+      end
+      if smear > 0 then for j = 1, 3 do Band(el, rx - j * 4 * smear - 1, y, ry, false, smear * 0.35 / j, 1, t) end end
+      if hitT >= 0 and hitT < 0.35 then
+        local u = hitT / 0.35
+        ERing(b, y, 3 + u * 12, 10 + u * 7, 2 * (1 - u) + 0.5, E.ring, 1 - u, false, 3)
+        G184(b, y, 18, (1 - u) * 0.45, E.glow, 2)
+      end
+      if ot >= 0 and not s.hitSp then
+        s.hitSp = true
+        for q = 0, 8 do
+          local an = -math.pi / 2 + (math.random() - 0.5) * 2.2
+          Spark(b, y, math.cos(an) * (40 + math.random() * 50) + 15, -math.sin(an) * (40 + math.random() * 40), 160, 0.9 + math.random() * 0.5, 0.45 + math.random() * 0.25, E.spark[q % 3 + 1])
+        end
+      end
+      Band(el, rx, y, ry * (1 + burst * 2.5), false, 1 - burst, sq, t)
+      G184(rx, y, 13, (glowA + ((ts >= 0 and ts < FP) and 0.4 or 0)) * 0.45, E.glow, 2)
+      if el == "fire" and (build > 0.2 or powered) and Chance(s, t, 0.2) then
+        Spark(lerp(GX + 8, TIP - 6, math.random()), y - 5, (math.random() - 0.5) * 10, 15 + math.random() * 20, 0, 0.9, 0.7, math.random() < 0.5 and E.spark[2] or E.spark[3])
+      end
+      if el == "storm" and (build > 0 or (powered and math.floor(t * 3) % 2 == 0)) then
+        local nb = build > 0 and 1 + math.floor(build * 3) or 1
+        local f8 = math.floor(t * 8)
+        for j = 0, nb - 1 do
+          local k1 = math.floor(h184(j + f8 * 3) * N)
+          local k2 = math.min(N - 1, k1 + 1 + math.floor(h184(j * 5 + f8) * 3))
+          if k2 > k1 then Bolt(sx(k1), y - 1, sx(k2), y - 1, 6, 0.9, E, j + 1, 1, 30, t) end
+        end
+      end
+      if held then
+        local gl = math.sin(clamp((ts - FB) / (FP - FB)) * math.pi)
+        G184(TIP - 1, y - 2, 6 + gl * 6, gl * 0.6, E.sh, 5)
+        Star(TIP - 1, y - 2, 3 + gl * 4, gl, ts * 2, WH, 6)
+      end
+      -- the element's add-ons, then its finale
+      local cx = sx(kHit)
+      if el == "fire" then AddFire(s, t, ts, ot, b, cx, rx, y)
+      elseif el == "storm" then AddStorm(s, t, ts, ot, b, cx, kHit, N, sx, y, E, rx)
+      else AddArc(s, t, ts, ot, b, a, cx, kHit, rs, y, E, rx) end
+      if ts >= 0 then
+        if el == "fire" then FinFire(s, t, ts, FP, E, y)
+        elseif el == "storm" then FinStorm(s, t, ts, FP, E, y)
+        else FinArc(s, t, ts, FP, E, y, sx, N, rs) end
+        Payoff(s, ts - (FP + 0.25), 0)
+      end
+      s.lastT = t
+    end,
+  }
+end
+
 local function Create(parent)
   host = CreateFrame("Frame", nil, parent)
   host:SetSize(W, H)

@@ -1340,3 +1340,16 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
     don't rotate, the page's one-frame glows last .15 s, the ingredient for the next bar is kept for the session only.
 - Next: Enchanting (`enchant.html`, the rotating whole: Fire SPB, Lightning LX3, Arcane AST with their locked sounds),
   First Aid (`firstaid.html`); then a reviewer pass over all seven and the in-game test.
+- **Enchanting built 2026-12-03, NOT tested in game** (`enchant.html`'s rotating whole: se192 'clean' + LOCK205 add-ons +
+  the three locked finales). The element is picked per sword and changes after each finale (never the same twice, kept
+  for the session only). Hit at .8 s (the band's .75 s charge plays first), the finale .4 s later; payoffs at
+  fp + .25 (Fire 1.65, Lightning 2.75, Arcane 2.4). Sounds `SkEnFire/Storm/Arc1-5` (+Q), `SkEn*Build` (from the
+  finale's start), `SkEn*Pay` (at fp; Arcane +.12), rendered from the page's own synth (one group gain from the loudest
+  skill-up; the pays driven +4 dB). Art: `SkEnSword` (colored), `SkEnBlade` (the blade mask: clipped fills are column
+  crops of it), `SkEnAura`, `SkEnPlume`, `SkEnFlame`.
+  - **Deliberate differences:** the page's shake209 never reached the screen (big209/bigA219 reset it before the base
+    translate), so only shk184 and Fire's thrust move the sword; glows clipped to the blade are column strips of the
+    blade mask (a radial light becomes a horizontal fade); bolts, runes, the band and the curls are straight line
+    segments (no quadratic smoothing), their wide glow strokes soft dots or faint wide lines; the plume's cone is one
+    pre-drawn texture squashed for its flicker, 40 of its 80 flame puffs, embers about one a frame (the page spawns 4);
+    gradients along lines are two segments.
