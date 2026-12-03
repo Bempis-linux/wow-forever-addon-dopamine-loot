@@ -80,12 +80,14 @@ end
 -- A textured line: a picture stretched from one point to another, th thick (a rotated rectangle of any shape;
 -- a rotated texture must be square)
 local tlines, nTLine = {}, 0
-local function TLn(file, x1, y1, x2, y2, th, r, g, b, a, sub, add)
+local function TLn(file, x1, y1, x2, y2, th, r, g, b, a, sub, add, tc) -- (tc: texture coords, to flip it)
   if a <= 0.004 then return end
   nTLine = nTLine + 1
   local l = tlines[nTLine]
   if not l then l = top:CreateLine(nil, "ARTWORK"); tlines[nTLine] = l end
   if l._f ~= file then l:SetTexture(file); l._f = file end
+  if tc then l:SetTexCoord(tc[1], tc[2], tc[3], tc[4]); l._tc = true
+  elseif l._tc then l:SetTexCoord(0, 1, 0, 1); l._tc = nil end
   l:SetDrawLayer("ARTWORK", sub or 0)
   l:SetVertexColor(r, g, b)
   l:SetAlpha(math.min(1, a))
@@ -3772,7 +3774,7 @@ end
 do
   local FA_HIT, FB, FP = 0.6, 1.2, 1.6 -- (the landing: the roll falls .55 s first; FB239 / FP239)
   local FA_CLOSE = FA_HIT + 0.4
-  local G = { x0 = 36, x1 = 220, cx = 128, D = 7, fb = 8, top = 3, bot = 15 } -- (bed251: the bed, its floor, the sideboard)
+  local G = { x0 = 36, x1 = 220, cx = 128, D = 7, fb = 8, top = 3, bot = 15, rb = { 0.55, 0.8, 1.02 } } -- (bed251: the bed, its floor, the sideboard; RB256 the burnout beats)
   local A = {}
   for _, n in ipairs({ "Crate", "Side", "Tri", "Roll", "End", "Flag", "Board", "Back", "Plus", "StampS", "StampF" }) do A[n] = MEDIA .. "SkFa" .. n .. ".tga" end
   A.Fade = MEDIA .. "SkFadeH.tga"
@@ -3839,16 +3841,17 @@ do
       tx._tc = true
       return
     end
-    local sz = (w + h) / 2 -- (turned, only the shut lids and the sides: left-out top left or bottom right, near square)
-    Tex(A.Tri, X * K, -Y * K, sz, sz, -math.atan2(M[2], M[1]) + (miss == "BR" and math.pi or 0), c[1], c[2], c[3], a, false, sub)
+    local an = math.atan2(M[2], M[1]) -- (turned: a textured line along the box's width, flipped by its coords)
+    local dx, dy = math.cos(an) * w / 2, math.sin(an) * w / 2
+    TLn(A.Tri, X * K - dx, -Y * K + dy, X * K + dx, -Y * K - dy, h, c[1], c[2], c[3], a, sub, false, TC[miss])
   end
   -- A picture about its middle, turned by rot more (square ones only)
   local function Img(file, cx, cy, w, h, rot, a, sub)
     a = a * M.ga
     if a <= 0.004 then return end
     local X, Y = P(cx, cy)
-    local sx, sy = math.sqrt(M[1] * M[1] + M[2] * M[2]), math.sqrt(M[3] * M[3] + M[4] * M[4])
-    Tex(file, X * K, -Y * K, w * sx * K, h * sy * K, -(math.atan2(M[2], M[1]) + rot), 1, 1, 1, a, false, sub)
+    local sc = math.sqrt(math.abs(M[1] * M[4] - M[2] * M[3])) -- (one scale: a turned texture must stay square)
+    Tex(file, X * K, -Y * K, w * sc * K, h * sc * K, -(math.atan2(M[2], M[1]) + rot), 1, 1, 1, a, false, sub)
   end
   -- A parallelogram: its top or bottom edge from (bx, by) w long, its slanted side (fx <= 0, fy)
   local function Para(bx, by, w, fx, fy, col, a, sub)
@@ -4152,7 +4155,7 @@ do
       end
     end
     for i = 1, 3 do
-      if ts >= ({ 0.55, 0.8, 1.02 })[i] and ts < FB and not s.rb[i] then
+      if ts >= G.rb[i] and ts < FB and not s.rb[i] then
         s.rb[i] = true
         for j = 1, 2 do
           local x = j == 1 and rear or front

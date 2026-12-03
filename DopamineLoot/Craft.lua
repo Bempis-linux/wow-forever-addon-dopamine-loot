@@ -14,7 +14,7 @@ local _, ns = ...
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local STAR = "Interface\\Cooldown\\star4"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local MAX_FX, FULL_ITEMS = 120, 3
+local MAX_FX, FULL_ITEMS = 300, 3 -- (300: the skill-up finales spawn 100+ at once, on top of a Create All)
 local GAP_END = 1.6 -- seconds after an item with no new cast: the batch is over
 
 local layer

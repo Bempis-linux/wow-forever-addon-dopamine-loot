@@ -1371,3 +1371,9 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
     shine sweep fades at the crate's edges instead of being clipped; a second-row crate pops in over .3 s from .05 s
     (the page starts it 1 s before the landing, before the banner shows); one roll per skill-up (several points at
     once count as made before, the last one drops); particles are capped by the shared 120.
+- **Reviewer pass over the seven (2026-12-03):** no load or runtime errors found. Fixed: First Aid's corner triangles
+  while turned are textured lines with flipped coords (an open lid rocking showed notches), its rolls and plus keep one
+  scale when turned (no skew at the launch); the shared particle cap `MAX_FX` (Craft.lua) 120 -> 300 (the First Aid
+  launch, Alchemy's blast and Enchanting's starfall spawn 100+ at once and were cut off). Left as is: some per-frame
+  colour tables in Engineering and Enchanting (small garbage). **The main chunk is near Lua's 200-local limit**
+  (~133 file-level locals + the largest do-block): a new scene keeps all its locals inside its own do-block.
