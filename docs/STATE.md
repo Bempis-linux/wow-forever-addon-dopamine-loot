@@ -21,6 +21,14 @@ _Last checkpoint: 2026-12-03 (late night), after 1.4.1's two fixes (d55a922). Re
 - **Temporary test page** `XPBarTest.lua` (settings page "XP bar (test)"; remove before 1.5.0 ships): Find it (saves
   `DopamineLootDB.xpProbe`), Sweep, Drops, Ratchet (hides the game's fill, ours steps), Swell, Segment, Comet, Ring, All.
   After the user tests: read `xpProbe` + their verdicts, then pitch Phase 2 (the pitch so far is in plan.md).
+- **Round 1 verdict (the user, 2026-12-04, screenshots):** everything shows but looks janky: the bar on Forever is
+  full-width, **blue**, with 20 notches; Sweep awkward, Drops hard to see, Ratchet/Swell an abrupt "takeover" (our
+  copy didn't match), Segment like Sweep, Comet "boxed corners" (glows spill past the rounded frame), Ring fits.
+  The user asked about rebuilding the bar; picked: **own the fill** (game frame stays, its fill hidden, ours drawn on
+  its StatusBar one sublevel up, effects lit from inside with copies of the fill) + a full-rebuild check button.
+- **Round 2** (the page's top section) is built. First try: "Own fill" hid the game's fill but ours never showed
+  (anchored to the game's fill texture, which has no usable rect); **fixed, untested**: anchored to the StatusBar.
+  **Next: the user re-tests round 2 (all 9 items) and the 1.4.1 checks**, then Phase 2 pitch on what works.
 - xp-p2.html: kills' after-chime removed; Quest sound row (Thump / Rising / Dramatic rise); Dings switch.
 - The game is on the **DEV files** now (switched 2026-12-04). View mode is pc.
 

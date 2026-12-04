@@ -293,9 +293,7 @@ local function Layer(sb, plus)
   return layer, math.min(7, (sub or 0) + plus)
 end
 -- The full width of the game's fill area (its fill's width at 100%), from the fill as it is now
-local function FullW(sb)
-  local t, real = Their(sb), Frac(sb)
-  if real > 0.02 and t:GetWidth() > 1 then return t:GetWidth() / real end
+local function FullW(sb) -- the game positions its fill inside the StatusBar, so the bar frame is the reference
   return sb:GetWidth()
 end
 -- The fill's texture coordinates for the part of the bar from f0 to f1 (fractions of the whole bar): the game's own
@@ -328,8 +326,8 @@ local function LPut(t, sb, f0, f1, grow)
   local w, their = FullW(sb), Their(sb)
   f0, f1 = math.max(0, f0), math.max(f0 + 0.0005, f1)
   t:ClearAllPoints()
-  t:SetPoint("TOPLEFT", their, "TOPLEFT", w * f0, grow or 0)
-  t:SetPoint("BOTTOMRIGHT", their, "BOTTOMLEFT", w * f1, -(grow or 0))
+  t:SetPoint("TOPLEFT", sb, "TOPLEFT", w * f0, grow or 0)
+  t:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", w * f1, -(grow or 0))
   if not t.white then FillTC(t, sb, f0, f1) end
 end
 ns.xpTestCleanup = function()
@@ -363,8 +361,8 @@ local function Drive()
   if shown <= 0.0005 then O.fill:Hide() return end
   local s = O.swell or 0
   O.fill:ClearAllPoints()
-  O.fill:SetPoint("TOPLEFT", their, "TOPLEFT", 0, s)
-  O.fill:SetPoint("BOTTOMRIGHT", their, "BOTTOMLEFT", FullW(sb) * shown, -s)
+  O.fill:SetPoint("TOPLEFT", sb, "TOPLEFT", 0, s)
+  O.fill:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", FullW(sb) * shown, -s)
   FillTC(O.fill, sb, 0, shown)
   O.fill:Show()
 end
