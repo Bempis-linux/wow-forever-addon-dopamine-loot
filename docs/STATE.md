@@ -2,7 +2,8 @@
 
 _Last checkpoint: 2026-12-03 (late night). **1.4.0 is released** (the professions remaster: tag v1.4.0, GitHub release
 `DopamineLoot-v1.4.0-forever.zip`, uploaded to CurseForge by the workflow; zip checked: one `DopamineLoot/` folder,
-829 files). The game is on the **DEV files**. Everything in 1.4.0 was tested OK in game by the user, including the open
+829 files). **The game is on the RELEASED copy** since 2026-12-03 (the user's call; the parked copy was 1.3.1, the user
+updates it to 1.4.0 in the CurseForge app; no dev junction is parked: `addon-mode.ps1 dev` recreates it). Everything in 1.4.0 was tested OK in game by the user, including the open
 pack polish + red wool mini roll, the framed growing workshop pile and Mining "Blast + cart"; the media they replaced
 was removed before the release. The 1.4.0 milestone is closed._
 
@@ -10,7 +11,15 @@ was removed before the release. The 1.4.0 milestone is closed._
 
 ### After the release
 - Done: the CurseForge description is pasted (the user, 2026-12-03).
-- The user switches the game off the dev files themselves later (`tools/addon-mode.ps1 release`); don't do it unasked.
+- Done: switched to the released copy at the user's request (2026-12-03); switch back to dev before testing new code.
+
+### Open error (not reproduced)
+- 2026-12-03 BugGrabber: `Blizzard_Menu/Menu.lua:999` "numeric conversion on a secret number value" (x10) and
+  `Menu.lua:2023` "boolean test on a secret boolean value", both "execution tainted by 'DopamineLoot'", in a menu
+  with a submenu (likely a unit right-click menu). Our only use of the game's Menu system is `ns.UI.Dropdown`
+  (`Settings.lua`, `WowStyle1DropdownTemplate`); the theory is our dropdown opened first and tainted the shared menu
+  frame pool. The user could not reproduce it. If it comes back: replace the dropdown with one on our own frames
+  (same `UI.Dropdown` signature, style-guide panel).
 - The 1.5.0 milestone's description on GitHub should match "Coming next" (not checked yet).
 
 ### Still not verified in game (loot window)
