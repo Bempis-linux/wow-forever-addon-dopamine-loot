@@ -1383,3 +1383,24 @@ on the ring, the rest keep 1.3's beats beside the cast bar until they are built.
   banner, a point that finishes a cog carries it over and seats it by the hit, then the arm fetches the next one and
   rests by the drum again (before: with 16 or fewer points to the unlock the cog already hovered over its slot, with
   more the arm was caught mid-trip because its carry started before the banner).
+
+## Mining revisit: the mine cart (1.4.1; round 436, 2026-12-03)
+- Page `docs/mockups/mining-cart.html` (a compact page: the skill-up banner only; three tabs; phone boost). Pitched
+  three cart ideas next to A; the user picked all three.
+- **A. Today's Blast** (approximated from SkillScene.lua: channel, charge at the front, kick, hot glow; the chain of
+  blasts into the icon). **B. Lurching cart**: the bar is the rail line; a loaded cart at the front lurches forward
+  (a fixed 0.35 s lurch), wheel sparks, the heap grows toward the unlock; unlock = roll to the end and tip into the icon.
+  **C. Blast + cart**: A's channel with rails, a red dynamite bundle at the front (the fuse spark runs, it blows), the cart
+  rolls up behind and catches three nuggets, a fresh bundle drops in; unlock = a chain of blasts while the cart races to
+  the end and dumps. **D. Track then the ride**: calm skill-ups lay the next ties one by one (a wood note each, a
+  scale) and the rails click on, the empty cart waits at the start; unlock = the cart rides the whole line faster and
+  faster (sparks, bumps), leaps into the icon and spills ore.
+- **LOCKED (the user, 2026-12-03): C. Blast + cart** for Mining in 1.4.1: replaces the Blast's skill-up beat with the
+  dynamite bundle + the cart that catches the ore; the unlock = the chain of blasts while the full cart races to the end
+  and dumps into the icon (mining-cart.html `OPTS.C`).
+- **BUILT (2026-12-03, not yet tested in game)**: `SkillScene.lua` KIND.Mining rewritten (the old Blast's sounds
+  `SkMineHit*`/`SkMineFinale` are unused now); art `SkCart` (the cart body, tipped with SetRotation about its pivot),
+  sounds `SkCartHit<1-8><1-3>` (the clink notes by the point's place, three loudness steps) and `SkCartFinale`, levelled
+  to peak near -3 dB (CARTPOST). Times: the fuse is lit at the skill-up (.3 s), the blast .22 s later, the finale .9 s
+  after the skill-up, the icon pops 1.35 s into it. Positions along the bar scale 260/340, sizes 12/14; `lift` 14 for
+  the cart's heap. Kept from the 1.4.0 Blast: its bolder blast (ring, fireball, chunks), the notches and border.

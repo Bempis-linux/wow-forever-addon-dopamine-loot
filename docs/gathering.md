@@ -1337,6 +1337,104 @@ more, pace). The strip and the recap stay placeholders until a look is locked.
   them in a later loot popups (maybe loot rain) revisit after 1.4.0, perhaps 1.6.0. The mockup shows today's rows again.
 - **The loot window design is done** (steps 0-7; settings as notes in plan.md). Next: the rest of 1.4.0.
 
+### Round 411: the open pack's finish (polish, 2026-12-03)
+- Why (the user, 2026-12-02): "I really really like the minimized look but the maximized look doesn't have the same
+  polish." Scope (2026-12-03): the look/textures mostly, no new effects, no more information; same layout, same info.
+- Dock row "Round 411" in Deciding now (`FIN` in `loot-window.html`, helpers `finPat`, `finLayer`, `leatherPiece`,
+  `rivet`, `purseIcon`, `watchIcon`, `totalTag` before `BP`): **A. Today**; **B. Leather finish** (a fine grain tile,
+  light from above and shade below; the pockets lighter sewn-on leather panels with a shadow, stitched edges and a
+  rolled lip on the flap; the worth/time on a stitched leather label); **C. B + the little pack's touches** (the purse
+  beside the worth, the pocket watch on its chain instead of the clock icon, each pocket's total on a small leather tag
+  with a pewter pin) — recommended, shown first; **D. Canvas and leather** (khaki oiled canvas with a fine weave tile,
+  a leather trim band, leather bottom corners and pockets, brass rivets on the corners, label and pockets).
+- Grain and weave are 64 px tiles drawn from a seeded noise (in game: a tiling texture). Checked muted at 2x: all four
+  stills and a node catch on C (the flap opens over the dark mouth, the tag fades with the total, rolls up): no errors.
+- Verdict: the user "was expecting more of a re-design" (finishes on the same layout missed). Keep the little pack as
+  the minimized form, but the open pack need not be tied to it. Round 428 (below). The finishes stay on the page for A.
+
+### Round 428: open pack redesigns (2026-12-03)
+- Pitched four structural redesigns; the user picked all four. Dock row "Round 428" (`RD` in `loot-window.html`, `RDS`
+  before `BP`; `rdTick` ends a held run, `rdTot`/`rdNum` hold and roll the totals, `rdKick` for the catch reactions):
+  **A. Today's backpack** (with round 411's finish); **B. Satchel, flap back** (the flap stands behind as the header;
+  one standing leather divider per profession as columns, items down its face; worth + time on the front lip by the
+  buckle; a gather drops behind its divider, which bounces); **C. Tool roll laid open** (hangs from its rolled-up end,
+  the header; a row per profession: its tool in a loop, then four stitched slots; worth + time on the tongue, tie
+  cords trailing; no tools on the sides, no night lantern yet); **D. Pack frame + containers** (plank header, two poles,
+  a crossbar with worth + time; an herb bundle, an ore sack, a fish creel with a lid, a hide roll, lashed with rope,
+  each with a total tag; the container sags and bounces on a catch); **E. Tackle case, lid up** (the lid's felt lining
+  holds the title and a leather band with worth + time; a tray per profession on cantilever arms stepping left and
+  right, a name plate with the total, items in compartments; the tray slides out and back on a catch).
+- Checked muted at 2x: each still and a node catch on B and E, no errors. Fixed before showing: B's lip covered the
+  last item row; C's tools were too small and dark; D's tags sat on the knot/neck and the burnt-in title was unreadable;
+  E's icons were cut by the tray fronts.
+- Verdict: not what the user meant either. **The textures (411) are out**: the open pack keeps the little pack's flat
+  look; the ask was design improvements to the backpack itself, **the bedroll most of all**. Round 429 (below). The
+  411/428 code stays in the page (`FIN`, `RDS`), off the dock.
+
+### Round 429: the backpack's design polish, flat look (2026-12-03)
+- Pitched three bedrolls and four refinements; the user picked all of them. Dock rows "Round 429: the bedroll" (`BR`:
+  A today's, **wool roll** (red wool wider than the pack, spiral ends, cream + blue stripes near the ends, two straps
+  with buckles), **tent roll** (khaki canvas, cord wraps, two pegs out of the right end, the pole tip out of the left),
+  **fur roll** (tufted edges, darker bands, the pale skin side at the ends, leather ties, the tail down the right side))
+  and "pack polish (on/off)" (`PP`: **shape** = rounded shoulders, wider at the bottom, a darker base panel; **flap** =
+  the flap's edge curves down to a strap with a buckle and pointed tip, the title on a stitched patch; **studs** = pocket
+  flaps curve down to a press stud, darker corner patches; **purse** = the coin purse and pocket watch by the worth and
+  time), plus "Compare: today's pack". Opens on the wool roll with all four on.
+- Gotcha: a second `leatherStrap` already existed further down (the later function wins in JS); mine is `packStrap`.
+- Checked muted at 1.5-2x: the three bedrolls, a node catch with the stud flaps (opens over the mouth): no errors. The
+  fur tail and tent pegs sit partly behind the hanging tools on the right.
+- Verdict (2026-12-03): **wool roll LOCKED**, **curved flap + buckle strap** and **pocket flaps with studs** picked
+  ("better options"); shape and purse off by default (toggles kept). The little pack's roll is now the same red wool
+  (`miniPack`, when `BR === 'wool'`). The user: the open pack is "still not really hitting", asked what I suggest.
+- My read: the little strap works because each piece is its own object with its own silhouette and value (light tags
+  on a dark strap, the purse, the watch). The open pack is one brown panel with brown pockets on it, five nested dashed
+  outlines (body, flap, band, pockets, patch), a dark recessed band for the worth, and dead space in the pockets; the
+  tools on the sides are its most interesting part. Suggested next (one-liners, not built yet): lighter tan pockets on
+  a darker body; fewer stitches; the worth and time moved onto the flap (no band, a shorter pack); pockets that bulge
+  and size to their items; the roll's straps wrapping down over the flap.
+
+### Round 430: the five fixes + the purse and watch hung from the bag (2026-12-03)
+- The user: "Let's try them out"; the purse and watch "can be attached to the backpack or have an attachment coming
+  from the bag itself". New toggles in "Round 430: pack polish" (`PP`), all on by default with 429's picks:
+  **contrast** (body `#5e4a32`-`#33261a`, tan pockets `#9a7a52`-`#6c5034`, pocket flaps `#6e4e30`), **fewer** (no body,
+  band or title-patch stitches), **onflap** (`flapH` 50: the worth and time under the title, no band, the pack shorter),
+  **bulge** (pockets with rounded bulging bottoms, side and bottom shading, each its own height), **wrap** (the roll's
+  straps at `strapXs` run down onto the flap and buckle there; the roll's own buckle drops), **purse** now hung:
+  `worthTime()` hangs the purse on a cord and the watch on its chain from rings (`ringAt`); they sway, the purse
+  jingles on a gather and the worth flashes.
+- Checked muted at 1.5-2.2x: the still, a node catch, the band layout (onflap off): no errors.
+- Verdict (2026-12-03): **keep contrast, fewer stitches, fuller pockets, roll straps over the flap** (with 429's wool
+  roll and pocket studs). The money and time look better **under** the flap, but the **longer flap** (from onflap) is
+  liked: "the last piece to figure out". Not liked: "Harvest" on its own little box. Wanted: a rectangular flap (not
+  the curved edge) and new ideas for where the money and time fit. Round 431.
+
+### Round 431: the long rectangular flap and where the money + time go (2026-12-03)
+- Pitched four, the user picked all. Dock row "Round 431" (`MT`, layout `LG` in `BP.draw`): the flap is 50 tall,
+  rectangular, "Harvest" plain text, the buckle strap down the middle. **band**: the band below; the purse and watch
+  hang from rings on the flap's bottom edge into it. **label**: a lighter stitched leather strip across the flap's lower
+  half with the purse + money and the watch + time (the roll straps end above it). **tags**: two leather tags hang from
+  the flap's edge (purse + money, watch + time), sway, swing on a gather. **hem**: a lighter folded hem along the flap's
+  bottom with the money and time stamped in (carved ink, the coins kept), stamped purse and watch marks.
+- Checked muted at 2.2x: all four stills, a node catch on tags: no errors.
+- Verdict (2026-12-03): **label sewn on the flap LOCKED. The open pack's polish is DONE.**
+
+### The locked open pack (rounds 429-431), to build in LootPack.lua
+Flat look as the little pack (no grain/canvas textures). The mockup's defaults show it (`BR = 'wool'`, `PP` as locked,
+`MT = 'label'`; Final tab "1b. Polish").
+- **Bedroll**: red wool (`#a85a40`/`#8a3e2a`/`#4e2014`), 4 px wider than the pack each side, spiral ends, a cream
+  (`#e8dcc0`) + blue (`#2a3a52`) stripe near each end. Its two straps (`strapXs`: px+88, px+136) run from the roll down
+  onto the flap and buckle there (buckle at top+9, pointed tip with two holes at top+18); no buckle on the roll itself.
+- **Flap**: 50 tall, rectangular (radius 12), stitched edge, "Harvest" plain Georgia 14 at top+13, the pins at the
+  right; the center buckle strap from the flap's bottom through a buckle just under it, a pointed tip.
+- **Label**: at top+23, 20 tall, inset 8, `#8a6a46`-`#664a2e`, stitched; the purse hangs from a ring at its top edge
+  (cord, sways, jingles on a gather and the worth flashes) beside the money; the watch on its chain beside the time.
+- **Body**: darker (`#5e4a32`-`#33261a`), no inner stitch; no band (the pockets start under the flap).
+- **Pockets**: tan (`#9a7a52`-`#6c5034`), stitched, rounded bulging bottoms with side/bottom shading and a drop
+  shadow, each only as tall as its items; the flap (`#6e4e30`) curves down to a press stud, the profession color line
+  follows the curve; darker corner patches with a stitch.
+- **The little pack**: its roll is the same red wool with a cream + blue stripe near each end.
+- Art for the game: the roll's spiral ends and the stud/ring can be small textures; the rest is plain shapes.
+
 ## Climbing notes DROPPED (the user, 2026-12-01)
 Every gather has its own designed sound now; a note climbing across a run would be a second tune on the same moment and
 the "keeps going up" pattern the sound rules rule out. Remove them (GatherNote*) in the build.
@@ -1550,3 +1648,8 @@ S2 / D1, trowel, 'hangR'): `PackT*.tga`, the tool's hang point at the texture's 
   folds instead of squeezing; the ledger appears instantly on close (as the page) with no closing motion.
 - **Still to build:** nothing for the loot window; the old increment-3 note follows for the record: the field ledger (recap pin, ledger sound, New best!, End session sounds rendered already:
   `PackSndLedger/Best/End`). Then remove the old tally code from Gather.lua.
+
+**BUILT (2026-12-03, not yet tested in game)**: `LootPack.lua` uses the new `PackN*` parts (render-media.html; Slice
+takes the texture's size in units), FLAP_H 50, pockets at TOP + 66, the purse (PackMPurse at .85) and watch on rings on
+the label; the little pack's roll (PackMBag/H) is the red wool. The old PackBody/Roll/Flap/Patch/Pocket/PFlap/Buckle/
+Clock art is unused now. Not verified: the minimize motion's cover with the longer flap, the night lantern on it.

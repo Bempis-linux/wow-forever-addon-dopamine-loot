@@ -76,6 +76,9 @@ const pcork = (t, v) => { ptn(160, t, v, .06); pnz(t, .04, v * .8, 300, .8, 'low
 const prollers = (t, n, v, gap = .06) => { for (let k = 0; k < n; k++) pnz(t + k * gap, .02, v, 700, 2); };
 const PSCALE = [262, 294, 330, 392, 440], PSTEP = [1, .6, .38];
 SOUNDS.PileOpen = [.7, () => { prollers(.15, 5, .015, .07); pwood(.55, 330, .012); }];
+// the framed growing workshop (round 435, pile.html growF): the grow knock, the calm end (calmEnd)
+SOUNDS.PileGrow = [.2, () => pwood(0, 196, .016, .1)];
+SOUNDS.PileCalm = [1.6, () => { [294, 262, 330, 294, 247].forEach((f, k) => pwood(.12 + k * .08, f, .013)); ptn(196, .7, .016, .6); prollers(.8, 4, .009, .07); }];
 SOUNDS.PileEnd = [2.4, () => { pwood(.75, 196, .05, .12); pnz(.75, .04, .04, 800, 2); [294, 262, 330, 294, 247, 294].forEach((f, k) => pwood(.82 + k * .09, f, .02)); ptn(196, 1.4, .03, .9); ptn(392, 1.4, .01, .5); prollers(1.6, 4, .012, .07); }];
 PSTEP.forEach((v, s) => {
   SOUNDS['PileAwn' + (s + 1)] = [.12, () => pwood(0, 147, .018 * v, .09)];
@@ -269,7 +272,20 @@ const clink47 = (i, t, v) => tone(1046 * semi(pick45(i, 4, 3.7)), t, .008 * v, .
 SOUNDS.SkMineFinale = [1.6, () => { for (let k = 0; k < 5; k++) thump48(k * .12, k === 4 ? 1.3 : .8); for (let j = 0; j < 12; j++) clink47(j, Math.floor(j / 3) * .12 + .36, .5); }];
 // Herbalism (round 45 D, Thumb piano): a warm note + a soft fifth (five variants up the scale); the sickle sweep's
 // run up and a chord with a soft echo (the round's set drops the page's sickle swish)
-const kal = (f, t, v) => { tone(f, t, v, .8, 'triangle', null, .003); tone(f * 3.01, t, v * .12, .15, 'sine', null, .002); };
+// Mining "Blast + cart" (docs/mockups/mining-cart.html C, round 436), with the page's own tn/nz/wood/thump/patter/clink/mar:
+// SkCartHit<n><step>: the blast (time 0), the three clinks into the cart (notes from the page's scale, starting at the
+// SEQ step n-1), the cart's wooden roll; the steps 1, .6, .4 (the page's stepV). SkCartFinale: six blasts, the wooden
+// rattle of the race, the marimba chord as the icon pops (1.35 s).
+const ctn = (f, t, v, d, type = 'sine', f2) => { const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(OUT); o.start(t); o.stop(t + d + .02); };
+const cThump = (t, v) => { ctn(90, t, v, .22, 'sine', 45); pnz(t, .18, v * .8, 220, .7, 'lowpass'); };
+const cPatter = (t, v, n = 5) => { for (let k = 0; k < n; k++) pnz(t + .06 + k * .045 + R(0, 1) * .02, .03, v * (1 - k / n), 900 + R(0, 1) * 400, 2); };
+const cClink = (t, f, v) => { ctn(f, t, v, .18); ctn(f * 2.76, t, v * .25, .08); };
+const cMar = (f, t, v) => { ctn(f, t, v, .45); ctn(f * 4, t, v * .12, .07); ctn(f * 2, t, v * .06, .15); };
+const CSCALE = [392, 440, 494, 587, 659], CSEQ = [0, 2, 1, 3, 2, 4, 1, 3], cNote = i => CSCALE[CSEQ[i % 8]];
+const CARTPOST = 1.7, CARTFIN = 1.5; // (levelled after a render: the hit peaks near -3 dB, the finale a touch above it)
+[1, .6, .4].forEach((v, s) => { for (let n = 0; n < 8; n++) SOUNDS['SkCartHit' + (n + 1) + (s + 1)] = [.75, () => { cThump(0, .09 * v); cPatter(0, .02 * v); [0, 1, 2].forEach(q => cClink(.4 + q * .05, cNote(n + q) * 1.5, .012 * v)); pwood(.48, 147, .02 * v, .09); }]; });
+SOUNDS.SkCartFinale = [2, () => { for (let k = 0; k < 6; k++) { cThump(k * .12, .09 * .55); cPatter(k * .12, .02 * .55); } [0, 1, 2, 3].forEach(k => pwood(.2 + k * .09, 196 - k * 8, .022)); [0, 2, 4].forEach((j, k) => cMar(CSCALE[j] * 1.5, 1.35 + k * .07, .04)); }];
+const kal =(f, t, v) => { tone(f, t, v, .8, 'triangle', null, .003); tone(f * 3.01, t, v * .12, .15, 'sine', null, .002); };
 [1, 2, 3, 4, 5].forEach(k => { SOUNDS['SkHerbUp' + k] = [1.0, () => { const f = 262 * semi(PENT42[k - 1]); kal(f, 0, .02); kal(f * 1.5, .012, .01); }]; });
 SOUNDS.SkHerbFinale = [1.6, () => { for (let k = 0; k < 6; k++) kal(262 * semi(PENT42[k]), k * .06, .012); [262, 392, 523].forEach(f => { kal(f, .42, .012); kal(f, .62, .005); }); }];
 // Fishing (the Water drops set, SET42.B): two drops per skill-up on varied scale notes climbing with the run, the
@@ -477,7 +493,7 @@ SOUNDS.PackSndClose = [.5, () => lwMotif([['G3', 0], ['E3', .08], ['C3', .16]])]
 SOUNDS.PackSndLedger = [.3, () => lwMotif([['A3', 0]])];
 SOUNDS.PackSndBest = [.7, () => lwMotif([['C4', 0], ['E4', .12], ['G4', .24], ['C5', .38]], .85)];
 SOUNDS.PackSndEnd = [.7, () => lwMotif([['G3', 0], ['E3', .16], ['C3', .34], ['C2', .34]])];
-const PILE_POST = 2.8; // the pile +9 dB (the user, 2026-12-01: "pretty quiet"; its end peaks near -3 dB)
+const PILE_POST = 4.5; // the pile +13 dB (the user, 2026-12-01: "pretty quiet"; 2026-12-03, the workshop corner: "a little low", +4 dB more)
 const GAIN = 5; // one gain for all, so they keep the mockup's levels between each other (the game's sounds are louder than a page's)
 
 function wav(buf) { const d = buf.getChannelData(0), n = d.length, b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
@@ -563,7 +579,9 @@ function pPin(kind, hov) { ctx.translate(12, 12); const k2 = kind === 'max' ? 'm
 const pMiniBag = hov => { const cx = 32, top = 18, bw = 32, bh = 32; ctx.fillStyle = 'rgba(0,0,0,.45)'; pRR(cx - bw / 2 + 3, top + 4, bw, bh, 9); ctx.fill();
   pRR(cx - bw / 2, top, bw, bh, 9); ctx.fillStyle = pGrad(top, top + bh, hov ? '#8e7450' : '#7e6646', '#4c3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.3; ctx.stroke(); pStitch(cx - bw / 2 + 3, top + 3, bw - 6, bh - 6, 6, 'rgba(255,230,180,.28)');
   pRR(cx - bw / 2 + 5, top + bh - 13, bw - 10, 9, 3); ctx.fillStyle = 'rgba(28,18,8,.45)'; ctx.fill();
-  pRR(cx - bw / 2 + 4, top - 8, bw - 8, 9, 4.5); ctx.fillStyle = pGrad(top - 8, top + 1, '#6e7e5a', '#3e4a32'); ctx.fill(); ctx.strokeStyle = '#26301e'; ctx.lineWidth = 1; ctx.stroke();
+  { const rx0 = cx - bw / 2 + 2, rw = bw - 4; pRR(rx0, top - 8, rw, 9, 4.5); ctx.fillStyle = pGrad(top - 8, top + 1, '#a85a40', '#5e2818'); ctx.fill(); // the red wool roll (round 431)
+    ctx.save(); pRR(rx0, top - 8, rw, 9, 4.5); ctx.clip(); [rx0 + 4, rx0 + rw - 7].forEach(sx => { ctx.fillStyle = '#e8dcc0'; ctx.fillRect(sx, top - 7.5, 2, 8); ctx.fillStyle = '#2a3a52'; ctx.fillRect(sx + 2.4, top - 7.5, 1, 8); }); ctx.restore();
+    pRR(rx0, top - 8, rw, 9, 4.5); ctx.strokeStyle = '#2a100a'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(30,8,4,.5)'; ctx.lineWidth = .8; [rx0 + 3, rx0 + rw - 3].forEach(sx => { ctx.beginPath(); ctx.arc(sx, top - 3.5, 1.8, 0, 7); ctx.stroke(); }); }
   pRR(cx - bw / 2 - 1, top - 1, bw + 2, 13, 6); ctx.fillStyle = pGrad(top, top + 13, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = '#3a2414'; ctx.fillRect(cx - 2.5, top + 9, 5, 9); ctx.strokeStyle = '#b8b0a0'; ctx.lineWidth = 1.4; ctx.strokeRect(cx - 4, top + 15, 8, 5); };
 PART.PackMBag = [128, 2, () => pMiniBag(false)];
@@ -594,6 +612,63 @@ PART.PackMCover = [128, 2, () => { ctx.fillStyle = 'rgba(0,0,0,.35)'; pRR(2, 3, 
 PART.PackLCover = [128, 2, () => { pRR(.6, .6, 62.8, 62.8, 8); ctx.fillStyle = pGrad(0, 64, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.2; ctx.stroke(); }];
 PART.PackLPaper = [128, 2, () => { pRR(0, 0, 64, 64, 3); ctx.fillStyle = pGrad(0, 64, '#f1e8d2', '#e2d4b0'); ctx.fill(); }];
 PART.PackLFront = [256, 256 / 226, () => { pRR(.6, .6, 173, 223, 8); ctx.fillStyle = pGrad(0, 224, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.2; ctx.stroke(); pStitch(8, 8, 158, 208, 6, 'rgba(255,230,180,.35)'); }];
+// the locked open pack (loot-window.html BP.draw with BR 'wool', PP as locked, MT 'label'; rounds 428-431, docs/gathering.md
+// "The locked open pack"): the flat look, drawn at its real width so the stitches keep their length (the addon's Slice takes
+// the texture's size in units: tw, th)
+const pStrap = (x, y, h, w) => { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 1.5, y + 1, w, h); pRR(x, y, w, h, 1.5); ctx.fillStyle = pGrad(y, y + h, '#5a3a20', '#3a2414'); ctx.fill(); ctx.strokeStyle = '#1a1008'; ctx.lineWidth = .8; ctx.stroke(); };
+const pDash = (fn, col) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([3, 2.5]); fn(); ctx.stroke(); ctx.restore(); };
+PART.PackNBody = [128, 2, () => { pRR(1, 1, 62, 62, 20); ctx.fillStyle = pGrad(1, 63, '#5e4a32', '#33261a'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); }];
+// the wool roll: 128 x 32 units, its body from x 6.5 to 121.5 (the spiral ends 5.5 out), 20 tall from y 0, its shadow 2 right, 3 down
+PART.PackNRoll = [[256, 64], 2, () => { const x0 = 6.5, x1 = 121.5, ry = 0, rh = 20, cy = 10;
+  const end = ex => { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(ex + 1, cy + 1.5, 5.5, rh / 2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#6e2e1e'; ctx.beginPath(); ctx.ellipse(ex, cy, 5.5, rh / 2, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#1e140a'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#9a4c34'; ctx.beginPath(); ctx.ellipse(ex, cy, 4.3, rh / 2 - 1.6, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(30,8,4,.55)'; ctx.lineWidth = 1; ctx.beginPath(); for (let a = 0; a < Math.PI * 5; a += .2) { const r = 1 - a / (Math.PI * 5.6); const xx = ex + Math.cos(a) * 4 * r * .9, yy = cy + Math.sin(a) * (rh / 2 - 2) * r; a ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); };
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; pRR(x0 + 2, ry + 3, x1 - x0, rh, 3); ctx.fill(); const g = ctx.createLinearGradient(0, ry, 0, ry + rh); g.addColorStop(0, '#a85a40'); g.addColorStop(.38, '#8a3e2a'); g.addColorStop(1, '#4e2014'); ctx.fillStyle = g; ctx.fillRect(x0, ry, x1 - x0, rh);
+  ctx.strokeStyle = '#2a100a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, ry); ctx.lineTo(x1, ry); ctx.moveTo(x0, ry + rh); ctx.lineTo(x1, ry + rh); ctx.stroke();
+  [x0 + 14, x1 - 18].forEach(sx => { ctx.fillStyle = '#e8dcc0'; ctx.fillRect(sx, ry, 4, rh); ctx.fillStyle = '#2a3a52'; ctx.fillRect(sx + 5, ry, 2, rh); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx, ry + rh * .62, 7, rh * .38); });
+  ctx.strokeStyle = 'rgba(255,220,200,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 26, ry + 5); ctx.lineTo(x1 - 28, ry + 5); ctx.stroke(); end(x0); end(x1); }];
+// a roll strap running down onto the flap and buckling there (16 x 64 units, the strap in the top 48; the strap's left edge at x 4, y 0 = 3 above the pack's top)
+PART.PackNWrap = [[32, 128], 2, () => { pStrap(4, 0, 26, 7); pStrap(4, 17, 22, 7); const by = 30, e = 39; ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 1.5; pRR(2.5, by - 3, 10, 7, 1.5); ctx.stroke(); ctx.fillStyle = '#c8c0b0'; ctx.fillRect(6.9, by - 2.5, 1.2, 6);
+  ctx.fillStyle = '#3a2414'; ctx.beginPath(); ctx.moveTo(4, e); ctx.lineTo(11, e); ctx.lineTo(7.5, e + 4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#1a1008'; [e - 6, e - 11].forEach(hy => { ctx.beginPath(); ctx.arc(7.5, hy, .9, 0, 7); ctx.fill(); }); }];
+// the long rectangular flap: 234 x 50 (r 12) at (1, 1) of 256 x 64 units, its shadow 1 right 4 down, the stitched edge
+PART.PackNFlap = [[512, 128], 2, () => { ctx.translate(1, 1); const w = 234, h = 50; ctx.fillStyle = 'rgba(0,0,0,.35)'; pRR(1, 4, w - 2, h, 12); ctx.fill(); pRR(0, 0, w, h, 12); ctx.fillStyle = pGrad(0, h, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.2; ctx.stroke(); pStitch(4, 4, w - 8, h - 8, 9, 'rgba(255,230,180,.38)'); }];
+// the label sewn on the flap: 214 x 20 (r 4) at (1, 1) of 256 x 32 units
+PART.PackNLabel = [[512, 64], 2, () => { ctx.translate(1, 1); const w = 214, h = 20; ctx.fillStyle = 'rgba(0,0,0,.35)'; pRR(1, 1.5, w, h, 4); ctx.fill(); pRR(0, 0, w, h, 4); ctx.fillStyle = pGrad(0, h, '#8a6a46', '#664a2e'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); pStitch(2.5, 2.5, w - 5, h - 5, 2.5, 'rgba(255,236,200,.4)'); }];
+// the strap down the middle from under the flap through its buckle, the pointed tip (16 x 32 units; the strap's middle at x 8, y 0 = 6 above the flap's bottom)
+PART.PackNCStrap = [[32, 64], 2, () => { pStrap(4, 0, 20, 8); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(2, 11, 14, 9); ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 1.8; pRR(1, 9.5, 14, 9, 2); ctx.stroke(); ctx.fillStyle = '#c8c0b0'; ctx.fillRect(7.2, 10, 1.6, 8);
+  ctx.fillStyle = '#4a2e18'; ctx.beginPath(); ctx.moveTo(4, 19); ctx.lineTo(12, 19); ctx.lineTo(8, 23); ctx.closePath(); ctx.fill(); }];
+PART.PackNRing = [32, 4, () => { ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(4, 4, 2.6, 0, 7); ctx.stroke(); ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 1.3; ctx.stroke(); }];
+// the pocket watch hanging from its ring (watchIcon r 7, centred in 32 units; the minute hand is a line in game)
+PART.PackNWatch = [128, 4, () => { const x = 16, y = 16, r = 7; ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(x + 1.5, y + 1.5, r, 0, 7); ctx.fill(); ctx.fillStyle = '#e8dfc6'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.strokeStyle = '#a08a50'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.fillStyle = '#a08a50'; ctx.fillRect(x - 1.5, y - r - 3, 3, 3);
+  ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - r * .55); ctx.stroke(); }];
+// the tan pockets with bulging bottoms, side and bottom shading, a drop shadow, the stitch, the corner patches; drawn 58 tall at
+// their real widths (103 for two side by side, 212 full width) at (.5, .5): 128 x 64 and 256 x 64 units
+const pPocket = W => { const qh = 58, pkp = (i = 0) => { const b = qh - 4 - i; ctx.beginPath(); ctx.moveTo(i, 7); ctx.arcTo(i, i, 7, i, 7 - i * .5); ctx.lineTo(W - 7, i); ctx.arcTo(W - i, i, W - i, 7, 7 - i * .5); ctx.lineTo(W - i, b - 6); ctx.quadraticCurveTo(W - i, b + 1, W - 14, b + 2); ctx.quadraticCurveTo(W / 2, b + 6 - i * .6, 14, b + 2); ctx.quadraticCurveTo(i, b + 1, i, b - 6); ctx.closePath(); };
+  ctx.translate(.5, .5); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.save(); ctx.translate(1, 2.5); pkp(); ctx.fill(); ctx.restore();
+  pkp(); ctx.fillStyle = pGrad(0, qh, '#9a7a52', '#6c5034'); ctx.fill();
+  ctx.save(); pkp(); ctx.clip(); const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(.18, 'rgba(0,0,0,0)'); g.addColorStop(.82, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, qh + 6); ctx.fillStyle = pGrad(qh - 14, qh + 4, 'rgba(0,0,0,0)', 'rgba(0,0,0,.25)'); ctx.fillRect(0, qh - 14, W, 20); ctx.restore();
+  pkp(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); pDash(() => pkp(3), 'rgba(255,240,210,.42)');
+  [[0, 1], [W, -1]].forEach(([cx0, d]) => { const b = qh - 3, s = 13; ctx.save(); pkp(); ctx.clip(); ctx.beginPath(); ctx.moveTo(cx0, b - s); ctx.lineTo(cx0, b); ctx.lineTo(cx0 + d * s, b); ctx.closePath(); ctx.fillStyle = '#3e2a16'; ctx.fill(); ctx.restore();
+    ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0, b - s); ctx.lineTo(cx0 + d * s, b); ctx.stroke(); pDash(() => { ctx.beginPath(); ctx.moveTo(cx0 + d * 2, b - s + 4); ctx.lineTo(cx0 + d * (s - 4), b - 2); }, 'rgba(255,230,180,.32)'); }); };
+// the pocket's flap curving down to the press stud (white, tinted in game; its dark edge stays dark) and the profession line along its curve
+const pPFlap = W => { ctx.translate(.5, .5); ctx.beginPath(); ctx.moveTo(0, 15); ctx.lineTo(0, 7); ctx.arcTo(0, 0, 7, 0, 7); ctx.lineTo(W - 7, 0); ctx.arcTo(W, 0, W, 7, 7); ctx.lineTo(W, 15); ctx.quadraticCurveTo(W / 2, 24, 0, 15); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); };
+const pPLine = W => { ctx.translate(.5, .5); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, 14); ctx.quadraticCurveTo(W / 2, 22.5, W - 1, 14); ctx.stroke(); };
+PART.PackNPocket2 = [[256, 128], 2, () => pPocket(103)]; PART.PackNPocket4 = [[512, 128], 2, () => pPocket(212)];
+PART.PackNPFlap2 = [[256, 64], 2, () => pPFlap(103)]; PART.PackNPFlap4 = [[512, 64], 2, () => pPFlap(212)];
+PART.PackNPLine2 = [[256, 64], 2, () => pPLine(103)]; PART.PackNPLine4 = [[512, 64], 2, () => pPLine(212)];
+PART.PackNStud = [32, 4, () => { ctx.fillStyle = '#2a1e10'; ctx.beginPath(); ctx.arc(4.5, 4.8, 3, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(3, 3, 0, 4, 4, 3); g.addColorStop(0, '#e8d4a0'); g.addColorStop(1, '#8a6a34'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(4, 4, 2.7, 0, 7); ctx.fill(); }];
+// the framed growing workshop (pile.html growF + framed.frame): the frame (9-sliced; 64 units, the corner's box from
+// (6, 3) to (58, 58): the outer stroke 3 out at the sides and below, the warm inner line), the medallion (32 units, the
+// profession's icon on it in game), the lamp's shade (16 units) and a shelf bracket (8 x 16 units)
+// Mining's mine cart (mining-cart.html cart(), no load: the ore is drawn in game): 64 units, the front pivot (8 right
+// of the cart's middle, on the rail) at the middle so it can tip; the wheels without their spokes (lines in game)
+PART.SkCart = [256, 4, () => { ctx.translate(24, 32);
+  ctx.fillStyle = '#5e564c'; ctx.beginPath(); ctx.moveTo(-11, -16); ctx.lineTo(11, -16); ctx.lineTo(8.5, -4); ctx.lineTo(-8.5, -4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#2a2622'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#8a8276'; ctx.fillRect(-11.5, -17, 23, 2.2); ctx.fillStyle = '#3a342e'; ctx.fillRect(-9, -10.5, 18, 1.5); [-6, 6].forEach(rx => { ctx.fillStyle = '#b0a898'; ctx.beginPath(); ctx.arc(rx, -13, .9, 0, 7); ctx.fill(); });
+  [-6, 6].forEach(wx => { ctx.fillStyle = '#22201c'; ctx.beginPath(); ctx.arc(wx, -2.5, 3.2, 0, 7); ctx.fill(); ctx.strokeStyle = '#6a645a'; ctx.lineWidth = 1; ctx.stroke(); }); }];
+PART.PileFrame = [128, 2, () => { pRR(3, 3, 58, 58, 7); ctx.strokeStyle = '#4a4036'; ctx.lineWidth = 5; ctx.stroke(); pRR(8, 5, 48, 51, 4); ctx.strokeStyle = 'rgba(200,170,110,.3)'; ctx.lineWidth = 1; ctx.stroke(); }];
+PART.PileMedal = [128, 4, () => { ctx.fillStyle = '#1a1612'; ctx.beginPath(); ctx.arc(16, 16, 11, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a7a5a'; ctx.lineWidth = 2.5; ctx.stroke(); }];
+PART.PileShade = [64, 4, () => { ctx.fillStyle = '#3a2818'; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(16, 6); ctx.lineTo(12, 0); ctx.lineTo(4, 0); ctx.closePath(); ctx.fill(); }];
+PART.PileBracket = [[32, 64], 4, () => { ctx.fillStyle = '#4a3420'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(8, 0); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill(); }];
 // skill-up scenes (SkillScene.lua): a white ellipse (Herbalism's leaves, tinted), the sickle's slash (skillup-p2 VAR29.Herbalism.B):
 // an arc of r 16 from -1.1 to 1.1 rad, gold 3 px with a white 1 px core, centred 12 left of the canvas middle like the page
 PART.SkEllipse = [64, 1, () => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(32, 32, 30, 13, 0, 0, 7); ctx.fill(); }];
@@ -801,7 +876,7 @@ async function renderAll(prefix) { const log = document.getElementById('log'); l
   if (!prefix || prefix.startsWith('Ore')) await levelOres();
   if (!prefix || prefix.startsWith('Fish')) await levelFish();
   if (!prefix || prefix.startsWith('Skin')) await levelSkin();
-  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("Pile") ? PILE_POST : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
+  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("Pile") ? PILE_POST : k.startsWith("SkCart") ? CARTPOST * (k === "SkCartFinale" ? CARTFIN : 1) : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   for (const [k, fn] of Object.entries(CART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderCanvasArt(fn)); n++; }
   await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; }

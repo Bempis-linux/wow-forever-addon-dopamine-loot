@@ -1,7 +1,7 @@
 -- Dopamine Loot loot window: the backpack (docs/mockups/loot-window.html, the locked design; notes in
 -- docs/gathering.md "The loot window remaster" and plan.md 1.4.0 item 5). It replaces the harvest window.
 --   The pack shows the now: one stitched pocket per profession (at most 3), each with its total and its top
---   items; a patch with what the haul is worth and how long you've been out; a flap with the title and pins.
+--   items; a long flap with the title, the pins and a sewn-on label (the purse + worth, the watch + time).
 --   A gather lands in its pocket: the pocket's flap flips open, catches it and snaps shut with a puff of dust,
 --   the total rolls up (Pocket catch). While two or more of a pocket's items are in the air its flap stays
 --   open, the number hidden; it snaps shut when the last one is in (Held-open flap). Catches make no sound.
@@ -29,9 +29,8 @@ local floor, max, min, sin, cos, pi = math.floor, math.max, math.min, math.sin, 
 
 -- the mockup's numbers (BP.draw): the frame is 290 wide, the pack's body 230 from x 30 (room for the tools)
 local W, PX, PW = 290, 30, 230
-local TOP, FLAP_H = 18, 32
-local PATCH_Y, PATCH_H = TOP + FLAP_H + 8, 28
-local POCKET_Y = PATCH_Y + PATCH_H + 6
+local TOP, FLAP_H = 18, 50 -- (the locked open pack, rounds 428-431: the long flap with the label sewn on; no patch)
+local POCKET_Y = TOP + FLAP_H + 16
 local QW = (PW - 24) / 2
 local MAX_CELLS = 4
 
@@ -157,8 +156,9 @@ end
 ---------------------------------------------------------------------------
 -- Drawing helpers: sliced leather pieces (the art is 64 units on a 128 px canvas, tools/render-media.html PART)
 ---------------------------------------------------------------------------
-local function Slice(parent, file, layer, sub, rw, rh, m, mv)
-  local s = { p = parent, t = {}, rw = rw, rh = rh, m = m, mv = mv }
+-- (tw, th: the texture's size in units, 64 unless given; rw, rh: the drawn part of it from its top left)
+local function Slice(parent, file, layer, sub, rw, rh, m, mv, tw, th)
+  local s = { p = parent, t = {}, rw = rw, rh = rh, m = m, mv = mv, tw = tw or 64, th = th or 64 }
   for i = 1, (mv and 9 or 3) do
     local t = parent:CreateTexture(nil, layer, nil, sub)
     t:SetTexture(file)
@@ -166,14 +166,16 @@ local function Slice(parent, file, layer, sub, rw, rh, m, mv)
   end
   return s
 end
-local function Cell(t, parent, u0, u1, v0, v1, x, y, w, h)
-  t:SetTexCoord(u0 / 64, u1 / 64, v0 / 64, v1 / 64)
+local function Cell(s, t, u0, u1, v0, v1, x, y, w, h)
+  if s.flip then v0, v1 = v1, v0 end
+  t:SetTexCoord(u0 / s.tw, u1 / s.tw, v0 / s.th, v1 / s.th)
   t:ClearAllPoints()
-  t:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
+  t:SetPoint("TOPLEFT", s.p, "TOPLEFT", x, -y)
   t:SetSize(w > 0.01 and w or 0.01, h > 0.01 and h or 0.01)
 end
--- x, y: top-left in the pack's units (y down)
-local function Place(s, x, y, w, h)
+-- x, y: top-left in the pack's units (y down); flip: upside down (a 3-slice only)
+local function Place(s, x, y, w, h, flip)
+  s.flip = flip
   local m, rw, rh, mv = s.m, s.rw, s.rh, s.mv
   local i = 0
   for r = 1, (mv and 3 or 1) do
@@ -188,13 +190,14 @@ local function Place(s, x, y, w, h)
       elseif c == 2 then u0, u1, xx, ww = m, rw - m, x + m, w - 2 * m
       else u0, u1, xx, ww = rw - m, rw, x + w - m, m end
       i = i + 1
-      Cell(s.t[i], s.p, u0, u1, v0, v1, xx, yy, ww, hh)
+      Cell(s, s.t[i], u0, u1, v0, v1, xx, yy, ww, hh)
     end
   end
 end
 local function Tint(s, r, g, b, a)
   for _, t in ipairs(s.t) do t:SetVertexColor(r, g, b); t:SetAlpha(a or 1) end
 end
+local function Vis(s, on) for _, t in ipairs(s.t) do if on then t:Show() else t:Hide() end end end
 local function Box(parent, layer, sub, r, g, b, a)
   local t = parent:CreateTexture(nil, layer, nil, sub)
   t:SetTexture(WHITE)
@@ -225,7 +228,8 @@ local function TimeText(m) return m < 60 and ("%d min"):format(m) or ("%d h %d m
 ---------------------------------------------------------------------------
 -- The pack
 ---------------------------------------------------------------------------
-local body, shadow, roll, patch, flap, strap, buckle, title, worth, clock, timeText, pins, cover, cbk
+local body, shadow, roll, flap, title, worth, timeText, pins, cover, cbk
+local bits = { wrap = {} } -- the roll's straps, the label, the middle strap, the purse and the watch on their rings
 local pockets = {}  -- 3 slots, each bound to a profession each frame
 local dust = {}     -- { p, t, x, vx, vy, tex }
 local bulgeAt = -9
@@ -233,10 +237,15 @@ local hh = 120      -- the drawn height (eases to its target as pockets grow)
 
 local function NewPocket(i)
   local q = { i = i, cells = {} }
-  q.bg = Slice(pack, MEDIA .. "PackPocket.tga", "ARTWORK", 0, 64, 64, 10, 10)
+  -- (each piece drawn at the two widths: two side by side, or full width)
+  q.bg2 = Slice(pack, MEDIA .. "PackNPocket2.tga", "ARTWORK", 0, 105, 64, 16, 22, 128, 64)
+  q.bg4 = Slice(pack, MEDIA .. "PackNPocket4.tga", "ARTWORK", 0, 214, 64, 16, 22, 256, 64)
   q.mouth = Box(pack, "ARTWORK", 1, 0.08, 0.05, 0.02)
-  q.flap = Slice(pack, MEDIA .. "PackPFlap.tga", "ARTWORK", 3, 64, 17, 10)
-  q.line = Box(pack, "ARTWORK", 4, 1, 1, 1)
+  q.fl2 = Slice(pack, MEDIA .. "PackNPFlap2.tga", "ARTWORK", 3, 104, 25, 10, nil, 128, 32)
+  q.fl4 = Slice(pack, MEDIA .. "PackNPFlap4.tga", "ARTWORK", 3, 213, 25, 10, nil, 256, 32)
+  q.ln2 = Slice(pack, MEDIA .. "PackNPLine2.tga", "ARTWORK", 4, 104, 25, 10, nil, 128, 32)
+  q.ln4 = Slice(pack, MEDIA .. "PackNPLine4.tga", "ARTWORK", 4, 213, 25, 10, nil, 256, 32)
+  q.stud = pack:CreateTexture(nil, "ARTWORK", nil, 5); q.stud:SetTexture(MEDIA .. "PackNStud.tga")
   q.label = Font(pack, 9, "", 1, 0.925, 0.784)
   q.total = Font(pack, 11, "", 1, 0.827, 0.416)
   q.more = Font(pack, 9, "", 1, 0.925, 0.784)
@@ -260,9 +269,8 @@ local function NewPocket(i)
 end
 
 local function HidePocket(q)
-  for _, t in ipairs(q.bg.t) do t:Hide() end
-  for _, t in ipairs(q.flap.t) do t:Hide() end
-  q.mouth:Hide(); q.line:Hide(); q.label:Hide(); q.total:Hide(); q.more:Hide(); q.rollClip:Hide(); q.target:Hide()
+  Vis(q.bg2, false); Vis(q.bg4, false); Vis(q.fl2, false); Vis(q.fl4, false); Vis(q.ln2, false); Vis(q.ln4, false)
+  q.mouth:Hide(); q.stud:Hide(); q.label:Hide(); q.total:Hide(); q.more:Hide(); q.rollClip:Hide(); q.target:Hide()
   for _, c in ipairs(q.cells) do c.icon:Hide(); c.count:Hide() end
   q.p = nil
 end
@@ -328,19 +336,23 @@ local function DrawPocket(q, p, now, dt, qx, qy, qw, qh, per)
   local pf = (pt >= 0 and pt < 0.35) and sin(pt / 0.35 * pi) or 0
   local k = 1 + 0.05 * pf
   local bx, by, bw, bh = qx + qw / 2 - qw * k / 2, qy + qh / 2 - qh * k / 2, qw * k, qh * k
-  Place(q.bg, bx, by, bw, bh)
-  for _, t in ipairs(q.bg.t) do t:Show() end
-  -- the flap: flips up (its back side, darker) as items come in, snaps down on them
+  local full = per == 4
+  local bg, fl, ln = full and q.bg4 or q.bg2, full and q.fl4 or q.fl2, full and q.ln4 or q.ln2
+  Vis(full and q.bg2 or q.bg4, false); Vis(full and q.fl2 or q.fl4, false); Vis(full and q.ln2 or q.ln4, false)
+  Place(bg, bx - 0.5, by - 0.5, bw + 2, bh + 6) -- (the art: the bulging bottom and the drop shadow below the pocket's box)
+  Vis(bg, true)
+  -- the flap curving down to its press stud: flips up (its back side, darker) as items come in, snaps down on them
   local fs = 1 - 1.45 * hl
   if hl > 0.02 then At(q.mouth, pack, qx + 4, qy + 1, qw - 8, 7); q.mouth:Show() else q.mouth:Hide() end
-  local fh = 17 * math.abs(fs)
-  if fs >= 0 then Place(q.flap, qx, qy, qw, max(0.5, fh)) else Place(q.flap, qx, qy - fh, qw, max(0.5, fh)) end
-  if fs < 0 then Tint(q.flap, 0.243, 0.157, 0.078) else Tint(q.flap, 0.353, 0.235, 0.133) end
-  for _, t in ipairs(q.flap.t) do t:Show() end
+  local fh = max(0.5, 25 * math.abs(fs))
+  if fs >= 0 then Place(fl, qx - 0.5, qy - 0.5, qw + 1, fh); Place(ln, qx - 0.5, qy - 0.5, qw + 1, fh)
+  else Place(fl, qx - 0.5, qy + 0.5 - fh, qw + 1, fh, true); Place(ln, qx - 0.5, qy + 0.5 - fh, qw + 1, fh, true) end
+  if fs < 0 then Tint(fl, 0.243, 0.157, 0.078) else Tint(fl, 0.431, 0.306, 0.188) end
+  Vis(fl, true)
   local c = PROF[p][2]
-  q.line:SetVertexColor(c[1], c[2], c[3])
-  if fs >= 0 then At(q.line, pack, qx + 1, qy + 15 * fs, qw - 2, 2 * fs) else At(q.line, pack, qx + 1, qy + 17 * fs, qw - 2, -2 * fs) end
-  q.line:Show()
+  Tint(ln, c[1], c[2], c[3])
+  Vis(ln, true)
+  if fs > 0.3 then At(q.stud, pack, qx + qw / 2 - 4, qy + 16 * fs - 4, 8, 8); q.stud:Show() else q.stud:Hide() end
   -- the label and the total (hidden while the flap is up); the total rolls up after a catch
   local ta = clamp(1 - hl * 2.5)
   if q.label._t ~= p then q.label._t = p; q.label:SetText(PROF[p][1]) end
@@ -416,6 +428,36 @@ local function PinsHover(list, now)
     local pr = (now - (b.pressT or -9)) < 0.15 and 0.88 or 1
     b.tex:SetSize(24 * pr, 24 * pr)
   end
+end
+
+-- The label sewn on the flap (loot-window.html worthTime, MT 'label'): the coin purse hanging from its ring on a cord,
+-- swaying (it jigs when a catch bulges the pack, the worth flashes), the worth; the time, and left of it the pocket
+-- watch hanging from its ring, its minute hand going round
+local function DrawLabel(now)
+  local ly = TOP + 23
+  local ringY, my = ly + 1, ly + 10.5
+  local jt = now - bulgeAt
+  local jig = (jt >= 0 and jt < 0.5) and sin(jt * 30) * (1 - jt / 0.5) * 0.22 or 0
+  local a = sin(now * 1.4) * 0.04 + jig
+  local p0, d = PX + 24, my - ringY + 2
+  local sa, ca = sin(a), cos(a)
+  At(bits.ring1, pack, p0 - 4, ringY - 4, 8, 8)
+  local cl = bits.cord
+  cl:SetStartPoint("TOPLEFT", pack, p0, -(ringY + 1.5)); cl:SetEndPoint("TOPLEFT", pack, p0 - (d - 8) * sa, -(ringY + (d - 8) * ca))
+  local ps = 32 * 0.85
+  At(bits.purse, pack, p0 - d * sa - ps / 2, ringY + d * ca - ps / 2, ps, ps); bits.purse:SetRotation(-a)
+  local v = Worth(); if worth._t ~= v then worth._t = v; worth:SetText(Money(v)) end
+  if jt >= 0 and jt < 0.5 then worth:SetTextColor(1, 0.902, 0.502) else worth:SetTextColor(1, 0.957, 0.878) end
+  local mins = ses.start and max(1, floor((now - ses.start) / 60 + 0.5)) or 1
+  if timeText._t ~= mins then timeText._t = mins; timeText:SetText(TimeText(mins)) end
+  local wx = PX + PW - 16 - (timeText:GetStringWidth() or 40) - 12
+  local wa = sin(now * 1.1 + 1) * 0.05
+  local wcx, wcy = wx - 9.5 * sin(wa), ringY + 9.5 * cos(wa)
+  At(bits.ring2, pack, wx - 4, ringY - 4, 8, 8)
+  At(bits.watch, pack, wcx - 16, wcy - 16, 32, 32); bits.watch:SetRotation(-wa)
+  local ma = now * 0.5
+  local hl = bits.hand
+  hl:SetStartPoint("TOPLEFT", pack, wcx, -wcy); hl:SetEndPoint("TOPLEFT", pack, wcx + sin(ma) * 5, -(wcy - cos(ma) * 5))
 end
 
 ---------------------------------------------------------------------------
@@ -580,16 +622,8 @@ function Draw(_, dt)
   local bw, bh = PW * (1 + 0.05 * bul), H * (1 - 0.035 * bul)
   Place(shadow, PX + 4 - (bw - PW) / 2, bottom - bh + 6, bw, bh)
   Place(body, PX - (bw - PW) / 2, bottom - bh, bw, bh)
-  -- the bedroll on top and its two straps
-  Place(roll, PX + 14, 0, PW - 28, 19)
-  At(strap[1], pack, PX + 46, -1, 6, 20); At(strap[2], pack, PX + PW - 52, -1, 6, 20)
-  At(strap[3], pack, PX + 46, 12, 6, 2); At(strap[4], pack, PX + PW - 52, 12, 6, 2)
-  -- the patch: the worth and the time
-  Place(patch, PX + 9, PATCH_Y, PW - 18, PATCH_H)
-  local v = Worth(); if worth._t ~= v then worth._t = v; worth:SetText(Money(v)) end
-  local mins = ses.start and max(1, floor((now - ses.start) / 60 + 0.5)) or 1
-  if timeText._t ~= mins then timeText._t = mins; timeText:SetText(TimeText(mins)) end
-  clock:ClearAllPoints(); clock:SetPoint("RIGHT", timeText, "LEFT", -3, 0)
+  -- the red wool bedroll on top (its straps run down onto the flap and buckle there)
+  Place(roll, PX - 10.5, -1, PW + 21, 24)
   -- the pockets
   local qx2 = PX + 15 + QW
   for i = 1, 3 do
@@ -602,12 +636,13 @@ function Draw(_, dt)
     else DrawPocket(q, p, now, dt or 0, PX + 9, POCKET_Y + rowH0 + 6, PW - 18, h3, 4) end
   end
   DrawDust(now)
-  -- the strap down the middle, from under the flap to the patch, and its buckle
-  local sx = PX + PW / 2
-  At(buckle.strap, pack, sx - 5, TOP + FLAP_H - 6, 10, PATCH_Y + 4 - (TOP + FLAP_H - 6))
-  At(buckle, pack, sx - 8, PATCH_Y - 7.5, 16, 16)
-  -- the flap over the mouth with the title and the pins
-  Place(flap, PX - 2, TOP - 2, PW + 4, 36)
+  -- the strap down the middle, from under the flap through its buckle
+  At(bits.cstrap, pack, PX + PW / 2 - 8, TOP + FLAP_H - 6, 16, 32)
+  -- the long flap over the mouth with the title and the pins, the roll's straps buckled on it, the sewn-on label
+  Place(flap, PX - 3, TOP - 3, PW + 6, 56)
+  At(bits.wrap[1], pack, PX + 88 - 4, -3, 16, 64); At(bits.wrap[2], pack, PX + 136 - 4, -3, 16, 64)
+  Place(bits.label, PX + 7, TOP + 22, PW - 13, 24)
+  DrawLabel(now)
   PinsHover(pins, now)
   -- minimizing: the big flap swings down over the pockets and the buckle fastens (drawMotU 'flap')
   local cv = pack.cover
@@ -1662,26 +1697,27 @@ local function Create()
   pack:SetScale(pack.scaleV)
   shadow = Slice(pack, MEDIA .. "PackShape.tga", "BACKGROUND", 0, 64, 64, 22, 22)
   Tint(shadow, 0, 0, 0, 0.45)
-  body = Slice(pack, MEDIA .. "PackBody.tga", "BACKGROUND", 1, 64, 64, 22, 22)
-  roll = Slice(pack, MEDIA .. "PackRoll.tga", "BORDER", 0, 64, 19, 14)
-  strap = { Box(pack, "BORDER", 1, Hex("3a2414")), Box(pack, "BORDER", 1, Hex("3a2414")), Box(pack, "BORDER", 2, 0.6, 0.6, 0.6), Box(pack, "BORDER", 2, 0.6, 0.6, 0.6) }
-  patch = Slice(pack, MEDIA .. "PackPatch.tga", "BORDER", 3, 64, 28, 10)
-  worth = Font(pack, 14, "", 1, 0.957, 0.878)
-  worth:SetPoint("LEFT", pack, "TOPLEFT", PX + 20, -(PATCH_Y + PATCH_H / 2 + 0.5))
-  timeText = Font(pack, 11, "", 1, 0.925, 0.784)
-  timeText:SetAlpha(0.8)
-  timeText:SetPoint("RIGHT", pack, "TOPLEFT", PX + PW - 20, -(PATCH_Y + PATCH_H / 2 + 0.5))
-  clock = pack:CreateTexture(nil, "ARTWORK")
-  clock:SetTexture(MEDIA .. "PackClock.tga")
-  clock:SetSize(12, 12)
+  body = Slice(pack, MEDIA .. "PackNBody.tga", "BACKGROUND", 1, 64, 64, 22, 22)
+  roll = Slice(pack, MEDIA .. "PackNRoll.tga", "BORDER", 0, 128, 24, 35, nil, 128, 32)
   -- the flap and its parts sit over the pockets (their own frame level: above the pocket flaps)
   local top = CreateFrame("Frame", nil, pack)
   top:SetAllPoints(pack)
   top:SetFrameLevel(pack:GetFrameLevel() + 4)
-  flap = Slice(top, MEDIA .. "PackFlap.tga", "ARTWORK", 0, 64, 36, 18)
-  buckle = top:CreateTexture(nil, "OVERLAY", nil, 1)
-  buckle:SetTexture(MEDIA .. "PackBuckle.tga")
-  buckle.strap = Box(top, "OVERLAY", 0, Hex("3a2414"))
+  bits.cstrap = top:CreateTexture(nil, "BORDER"); bits.cstrap:SetTexture(MEDIA .. "PackNCStrap.tga"); bits.cstrap:SetTexCoord(0, 1, 0, 1)
+  flap = Slice(top, MEDIA .. "PackNFlap.tga", "ARTWORK", 0, 236, 56, 18, nil, 256, 64)
+  bits.label = Slice(top, MEDIA .. "PackNLabel.tga", "ARTWORK", 1, 217, 24, 8, nil, 256, 32)
+  for i = 1, 2 do bits.wrap[i] = top:CreateTexture(nil, "ARTWORK", nil, 2); bits.wrap[i]:SetTexture(MEDIA .. "PackNWrap.tga") end
+  bits.ring1 = top:CreateTexture(nil, "OVERLAY", nil, 0); bits.ring1:SetTexture(MEDIA .. "PackNRing.tga")
+  bits.ring2 = top:CreateTexture(nil, "OVERLAY", nil, 0); bits.ring2:SetTexture(MEDIA .. "PackNRing.tga")
+  bits.cord = top:CreateLine(nil, "OVERLAY", nil, 1); bits.cord:SetColorTexture(0.784, 0.659, 0.471); bits.cord:SetThickness(1.2)
+  bits.purse = top:CreateTexture(nil, "OVERLAY", nil, 2); bits.purse:SetTexture(MEDIA .. "PackMPurse.tga")
+  bits.watch = top:CreateTexture(nil, "OVERLAY", nil, 2); bits.watch:SetTexture(MEDIA .. "PackNWatch.tga")
+  bits.hand = top:CreateLine(nil, "OVERLAY", nil, 3); bits.hand:SetColorTexture(0.165, 0.118, 0.063); bits.hand:SetThickness(1)
+  worth = Font(top, 14, "", 1, 0.957, 0.878)
+  worth:SetPoint("LEFT", pack, "TOPLEFT", PX + 38, -(TOP + 33.5)) -- (on the label's middle line; DrawLabel's my)
+  timeText = Font(top, 11, "", 1, 0.925, 0.784)
+  timeText:SetAlpha(0.8)
+  timeText:SetPoint("RIGHT", pack, "TOPLEFT", PX + PW - 16, -(TOP + 33.5))
   title = Font(top, 14, "", 1, 0.941, 0.847)
   title:SetText("Harvest")
   title:SetPoint("LEFT", pack, "TOPLEFT", PX + 12, -(TOP + 13))

@@ -54,6 +54,9 @@ button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); 
 <div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
 <div id="body">
 <div class="tab on" data-tab="decide">
+  <div class="row"><span>Round 429: the bedroll</span><div class="seg"><button class="play" data-br="A">▶ A. Today's</button><button class="play on" data-br="wool">▶ Wool roll, spiral ends</button><button class="play" data-br="tent">▶ Tent roll + pegs</button><button class="play" data-br="fur">▶ Fur roll</button></div></div>
+  <div class="row"><span>Round 430: pack polish (on/off)</span><div class="seg"><button data-pp="shape">Shaped body + base</button><button class="on" data-pp="flap">Curved flap + buckle strap</button><button class="on" data-pp="studs">Pocket flaps with studs</button><button data-pp="purse">Purse + watch, hung from the bag</button><button data-pp="contrast">Contrast</button><button data-pp="fewer">Fewer stitches</button><button data-pp="onflap">Worth + time on the flap</button><button data-pp="bulge">Fuller pockets</button><button data-pp="wrap">Roll straps over the flap</button><button data-pp="today">Compare: today's pack</button></div></div>
+  <div class="row"><span>Round 431: money + time (long flap)</span><div class="seg"><button class="play" data-mt="band">▶ Band below, hung from the flap</button><button class="play on" data-mt="label">▶ Label sewn on the flap</button><button class="play" data-mt="tags">▶ Two tags off the flap</button><button class="play" data-mt="hem">▶ Stamped into the hem</button></div></div>
   <div class="row"><span>Play it</span><div class="seg"><button class="play" data-go="smallfinds">▶ Small finds</button></div></div>
   <div class="row"><span>Minimap button (stand-in)</span><div class="seg"><button data-mm="toggle">Right-click: show / hide</button><button data-mm="end">Shift-right-click: end session</button></div></div>
   <div class="row"><span>Session rule</span><div class="seg"><button class="play" data-go="leveling">▶ Leveling: a gather every so often</button></div></div>
@@ -65,6 +68,7 @@ button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); 
 <div class="tab" data-tab="final">
   <div class="row"><span>0. Content</span><div>The haul's worth (auction + vendor with Auctionator/TSM, vendor alone without), the time, rows by profession; gold/h, bests, pace and finds in the recap.</div></div>
   <div class="row"><span>1. The look</span><div>The Backpack, Classic tools (curved pick, leaf trowel, upswept skinner, cork rod + reel, cage lantern at night), tools head-down behind the right side, the rod lashed left.</div></div>
+  <div class="row"><span>1b. Polish</span><div>The open pack (locked, rounds 429-431, flat look as the little pack): the red wool roll (spiral ends, cream stripes) whose two straps run down and buckle on the flap; a long rectangular flap, "Harvest" plain, the buckle strap down the middle; a lighter stitched label sewn on the flap with the purse + money and the watch + time; a darker body with tan pockets, fewer stitches, fuller bulging pockets with stud flaps and corner patches. The little pack's roll is the same red wool.</div></div>
   <div class="row"><span>Minimized</span><div class="seg"><button data-mn="pack3">Little pack + strap</button><button data-mn="open" class="on">Open</button></div></div>
   <div class="row"><span>2. Buttons</span><div>Pewter + gem pins, icons carved in, the recap a bar chart.</div></div>
   <div class="row"><span>3. Gains</span><div>Pocket catch (locked, round 396): the pocket flap catches the item and snaps shut, the total rolls up.</div></div>
@@ -1149,10 +1153,231 @@ function stackMark(h, x0, iy, nk) { if (STK === 'none') return; const ft = T - (
     return; }
   if (STK === 'pop') { if (ft >= 0 && ft < .65) return; const t2 = ft - .65, sc = t2 < .2 ? 1.9 - .9 * eOut(t2 / .2) : 1; ctx.save(); ctx.translate(x0, iy - 4); ctx.scale(sc, sc); text(s, 0, 0, '700 8px system-ui', 'rgba(255,209,0,.9)', 'left'); ctx.restore(); return; }
   const sc = ft >= 0 && ft < .3 ? 1 + .7 * (1 - ft / .3) : 1; ctx.save(); ctx.translate(x0, iy - 4); ctx.scale(sc, sc); text(s, 0, 0, '700 8px system-ui', 'rgba(255,209,0,.85)', 'left'); ctx.restore(); }
+// round 411: the open pack's finish (FIN). A = today's pack; B = Leather finish (grain, top light, sewn-on pockets with a
+// lip, a stitched label); C = B + the little pack's touches (the purse by the worth, the pocket watch by the time, the
+// totals on leather tags); D = Canvas and leather (oiled canvas body, leather trim, corners and pockets, brass rivets).
+// Grain and weave are small tiles that repeat (in game: a tiling texture, SetHorizTile/SetVertTile).
+let FIN = 'A'; const FINP = {};
+const FINDESC = {
+  A: '<b>A. Today’s pack</b>: the open pack as it is now (flat leather, dark pocket holes, a dark band for the worth and time).',
+  B: '<b>B. Leather finish</b>: a fine grain over the leather, a soft light from above and shade at the bottom. The pockets are lighter leather panels sewn on (stitched edges, a little shadow, a rolled lip at the mouth) instead of dark holes; the worth and the time sit on a stitched leather label.',
+  C: '<b>C. Leather + the little pack’s touches</b> (recommended): B, plus the details you liked on the little pack: the worth beside the little coin purse, the time beside the pocket watch (instead of the clock icon), and each pocket’s total on a small leather tag like the strap’s.',
+  D: '<b>D. Canvas and leather</b>: an oiled canvas body (a fine weave) with leather trim, leather corners and leather pockets, held with small brass rivets; the worth and time on a riveted leather label.' };
+function finPat(k) { if (FINP[k]) return FINP[k]; const s = 128, c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
+  const dot = (x, y, r, col) => { g.fillStyle = col; for (const ox of [0, -s, s]) for (const oy of [0, -s, s]) { g.beginPath(); g.arc(x + ox, y + oy, r, 0, 7); g.fill(); } };
+  if (k === 'grain') { for (let i = 0; i < 900; i++) dot(rnd(i) * s, rnd(i + 5000) * s, .6 + rnd(i + 9000) * 1.1, rnd(i + 13000) < .55 ? 'rgba(0,0,0,.15)' : 'rgba(255,236,200,.07)');
+    g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1; for (let i = 0; i < 60; i++) { const x = rnd(i + 20000) * s, y = rnd(i + 21000) * s, a = rnd(i + 22000) * 6, l = 3 + rnd(i + 23000) * 6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + 1, y + Math.sin(a) * l * .5 + 1, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } }
+  else { for (let y = 0; y < s; y += 3) { g.fillStyle = `rgba(255,245,215,${.05 + rnd(y) * .06})`; g.fillRect(0, y, s, 1.2); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, y + 1.5, s, .8); }
+    for (let x = 0; x < s; x += 3) { g.fillStyle = `rgba(0,0,0,${.06 + rnd(x + 300) * .07})`; g.fillRect(x, 0, 1, s); }
+    for (let i = 0; i < 400; i++) dot(rnd(i + 700) * s, rnd(i + 1700) * s, .5 + rnd(i + 2700) * .7, 'rgba(0,0,0,.10)'); }
+  const p = ctx.createPattern(c, 'repeat'); p.setTransform(new DOMMatrix().scale(.5)); return FINP[k] = p; }
+// the finish over a shape that's already filled: the tile, then light from above and shade at the bottom
+function finLayer(x, y, w, h, r, k, a = 1, light = .1, shade = .28) { ctx.save(); rr(x, y, w, h, r); ctx.clip(); ctx.globalAlpha *= a; ctx.fillStyle = finPat(k); ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
+  ctx.fillStyle = vgrad(y, y + h, `rgba(255,236,200,${light})`, 'rgba(255,236,200,0)'); ctx.fillRect(x, y, w, h * .4); ctx.fillStyle = vgrad(y + h * .55, y + h, 'rgba(0,0,0,0)', `rgba(0,0,0,${shade})`); ctx.fillRect(x, y + h * .55, w, h * .45); ctx.restore(); }
+function rivet(x, y, r = 2) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(x + .6, y + .8, r, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(x - r * .4, y - r * .4, 0, x, y, r); g.addColorStop(0, '#fff0b0'); g.addColorStop(.5, '#c89a3a'); g.addColorStop(1, '#6a4a14'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// a sewn-on piece: a soft shadow, the leather, its grain and light, the stitches
+function leatherPiece(x, y, w, h, r, c1, c2, st = 'rgba(255,236,200,.42)') { ctx.fillStyle = 'rgba(0,0,0,.38)'; rr(x + 1, y + 2, w, h, r); ctx.fill(); rr(x, y, w, h, r); ctx.fillStyle = vgrad(y, y + h, c1, c2); ctx.fill(); finLayer(x, y, w, h, r, 'grain', 1, .14, .22);
+  rr(x, y, w, h, r); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(255,236,200,.16)'; ctx.beginPath(); ctx.moveTo(x + r, y + 1); ctx.lineTo(x + w - r, y + 1); ctx.stroke(); stitch(x + 3, y + 3, w - 6, h - 6, Math.max(1, r - 2), st); }
+function purseIcon(x, y, s = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(1.5, 2, 8.5, 7.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = vgrad(-8, 8, '#8a6a3e', '#5a3c22'); ctx.beginPath(); ctx.ellipse(0, 0, 8.5, 7.5, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#ffd100'; ctx.beginPath(); ctx.arc(2, -7.5, 2.6, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#6a4a2a'; rr(-4.5, -10.5, 9, 4.5, 2); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.stroke(); ctx.strokeStyle = '#c8a050'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-4.5, -7); ctx.lineTo(4.5, -7); ctx.stroke(); ctx.restore(); }
+function watchIcon(x, y, r = 7) { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(x + 1.5, y + 1.5, r, 0, 7); ctx.fill(); ctx.fillStyle = '#e8dfc6'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.strokeStyle = '#a08a50'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.fillStyle = '#a08a50'; ctx.fillRect(x - 1.5, y - r - 3, 3, 3);
+  const ma = T * .5; ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - r * .55); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(ma) * r * .7, y - Math.cos(ma) * r * .7); ctx.stroke(); }
+// a pocket's total on a small leather tag, nailed to the pocket's flap with a pewter pin (the strap's tags)
+function totalTag(xr, y, w) { const x = xr - w; ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x + 1, y - 6, w, 14, 3); ctx.fill(); rr(x, y - 7.5, w, 14, 3); ctx.fillStyle = vgrad(y - 7.5, y + 6.5, '#9a7c56', '#5e4630'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke();
+  finLayer(x, y - 7.5, w, 14, 3, 'grain', .8, .12, .2); ctx.fillStyle = '#b8b0a0'; ctx.beginPath(); ctx.arc(x + 4, y - .5, 1.3, 0, 7); ctx.fill(); }
+// round 428: four whole redesigns of the open pack (RD); the little pack stays the minimized form. A = today's pack
+// (with round 411's finish). B Satchel, flap back; C Tool roll laid open; D Pack frame + containers; E Tackle case, lid up.
+let RD = 'A';
+const RDDESC = {
+  A: '<b>A. Today’s backpack</b> (with the finish picked below).',
+  B: '<b>B. Satchel, flap back</b>: a wide messenger satchel opened from the top. The flap folds back and stands behind as the header (title and pins). Inside, one standing leather divider per profession, side by side as columns, its items listed down its face. The worth and time are on the front lip, either side of the buckle. A gather drops in behind its divider, which bounces.',
+  C: '<b>C. Tool roll laid open</b>: a leather tool roll unrolled downward from its rolled-up end (the header). One row per profession: its tool lies in its own loop at the start of the row (no tools hanging off the sides), then stitched slots hold the items. The worth and time are on the tongue at the bottom, the tie cords trailing. A gather slips into its slot and the tool rocks in its loop.',
+  D: '<b>D. Pack frame + containers</b>: a wooden backpack frame (a plank header, two poles, a crossbar with the worth and time). One real container per profession lashed to it with rope: an herb bundle in cloth, an ore sack, a fish creel, a hide roll for leather. Each has a hanging tag with its total and its items on its face. A gather drops into its container, which sags and bounces.',
+  E: '<b>E. Tackle case, lid up</b>: a hard field case opened like a tackle box. The lid stands up behind, its felt lining holding the title and a leather band with the worth and time. Below, a tray per profession on cantilever arms, stepping left and right; each tray has a name plate with the total and compartments with the items. A gather lands in its compartment and the tray slides out a little, then back.' };
+function rdTick(p) { const r = BP.run[p]; if (!r || r.ended) return; if (!flyers.some(f => ITEMS[f.key].prof === p) && T - r.last >= .12) { r.ended = true; r.endT = T; if (r.hold) { BP.puff[p] = T; BP.rollFrom[p] = r.from; BP.roll[p] = T; for (let i = 0; i < 10; i++) BP.dust.push({ p, t: T, x: .1 + Math.random() * .8, vx: Math.random() * 2 - 1, vy: -Math.random() * .9 - .2 }); } } }
+function rdTot(p) { const r = BP.run[p]; return r && r.hold && !r.ended ? r.from : profTotal(p); }
+function rdNum(p, x, y, font, col, align = 'right') { const tot = String(rdTot(p)), rt = T - (BP.roll[p] ?? -9);
+  if (rt >= 0 && rt < .35) { const u = eOut(rt / .35), w = tw(tot, font) + 14, x0 = align === 'right' ? x - w + 5 : align === 'center' ? x - w / 2 : x - 5; ctx.save(); ctx.beginPath(); ctx.rect(x0, y - 7.5, w, 15); ctx.clip(); text(String(BP.rollFrom[p]), x, y - 12 * u, font, '#ffd36a', align); text(tot, x, y + 12 * (1 - u), font, '#ffe6a0', align); ctx.restore(); }
+  else text(tot, x, y, font, col, align); }
+function rdKick(p) { const st = T - (BP.sw[p] ?? -9); return st >= 0 && st < 1.2 ? Math.sin(st * 14) * Math.exp(-st * 4.5) : 0; }
+function rdItem(h, x, y, col = '#fff4e0') { icon(x, y + catchDip(h), 15, h.key); text(String(h.n), x + 12, y, '600 11px system-ui', flash(h, col, '#ffe6a0')); }
+function rdAim(p, xy, T_) { rowsOf(p).forEach(h => { T_[h.key] = xy; }); }
+function rdDust() { BP.dust = BP.dust.filter(d => T - d.t < .5); BP.dust.forEach(d => { const u = (T - d.t) / .5, q = BP.pk[d.p]; if (!q || u < 0) return; ctx.fillStyle = `rgba(210,190,150,${.45 * (1 - u)})`; ctx.beginPath(); ctx.arc(q[0] + q[2] * d.x + d.vx * u * 14, q[1] + 2 + d.vy * u * 10, 1.5 + u * 3, 0, 7); ctx.fill(); }); }
+function rdClock(x, y, col = 'rgba(255,236,200,.7)') { ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.moveTo(x, y); ctx.lineTo(x, y - 3); ctx.moveTo(x, y); ctx.lineTo(x + 2, y + 1); ctx.stroke(); }
+function rdWorthTime(xl, xr, y, col = '#fff4e0') { drawCoins(xl, y, aucValue(), 'left', '700 14px system-ui', col, 1, 6); const tt = timeText(minsNow()), f = '600 11px system-ui'; text(tt, xr, y, f, 'rgba(255,236,200,.85)', 'right'); rdClock(xr - tw(tt, f) - 9, y); }
+function rdIn(p, dt) { return sm('RDi' + p, incoming(k => ITEMS[k].prof === p) ? 1 : 0, 14, dt); }
+function wood(x, y, w, h, r, c1 = '#8a6a44', c2 = '#5a4228') { rr(x, y, w, h, r); ctx.fillStyle = vgrad(y, y + h, c1, c2); ctx.fill(); ctx.save(); rr(x, y, w, h, r); ctx.clip(); ctx.strokeStyle = 'rgba(30,18,6,.22)'; ctx.lineWidth = 1; for (let i = 0; i < 7; i++) { const gy = y + 3 + rnd(i + x * .01) * (h - 6); ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy + (rnd(i + 40) - .5) * 2); ctx.stroke(); } ctx.restore(); rr(x, y, w, h, r); ctx.strokeStyle = '#24180c'; ctx.lineWidth = 1; ctx.stroke(); }
+const RDS = {
+  // B. Satchel, flap back
+  B(x, y, w, dt, T_) { const ps = profs().slice(0, 3), n = Math.max(1, ps.length), px = x + 24, pw = w - 48, flapH = 34;
+    const cols = ps.map(p => ({ p, c: BP.cells(p, 4) })), cw = (pw - 20 - (n - 1) * 6) / n, divTop = y + flapH + 6, divH = 40 + Math.max(1, ...cols.map(q => q.c.show.length)) * 19, lipY = divTop + divH - 6, lipH = 32, bottom = lipY + lipH;
+    const TL = bpTools(px, pw, y, y, bottom, bottom - y, flapH, dt); TL.back(); BP.box = [px, y, pw, bottom - y, flapH];
+    // the flap, thrown back: it stands behind the bag, its suede inside facing us
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(px + 11, y + 3, pw - 16, flapH + 16, 14); ctx.fill(); rr(px + 8, y, pw - 16, flapH + 16, 14); ctx.fillStyle = vgrad(y, y + flapH + 16, '#8e7052', '#634a32'); ctx.fill(); finLayer(px + 8, y, pw - 16, flapH + 16, 14, 'grain', .8, .1, .2); rr(px + 8, y, pw - 16, flapH + 16, 14); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.2; ctx.stroke(); stitch(px + 12, y + 4, pw - 24, flapH + 6, 10, 'rgba(255,230,180,.36)');
+    text('Harvest', px + 22, y + 16, '600 14px Georgia, serif', '#fff0d8'); buttons(px + pw - 12, y + 16, true, 'rgba(255,236,200,.75)', '#ffffff');
+    // the bag: its back wall and the dark inside
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(px + 4, y + flapH + 4, pw, bottom - y - flapH, 14); ctx.fill(); rr(px, y + flapH, pw, bottom - y - flapH, 14); ctx.fillStyle = vgrad(y + flapH, bottom, '#6e5236', '#3e2c18'); ctx.fill(); finLayer(px, y + flapH, pw, bottom - y - flapH, 14, 'grain', 1, .12, .2); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.4; rr(px, y + flapH, pw, bottom - y - flapH, 14); ctx.stroke();
+    rr(px + 6, y + flapH + 5, pw - 12, lipY - y - flapH + 4, 8); ctx.fillStyle = vgrad(y + flapH, lipY, '#120c06', '#24180c'); ctx.fill();
+    // the dividers, one per profession, standing side by side
+    cols.forEach((q, i) => { rdTick(q.p); const dx = px + 10 + i * (cw + 6), pf = bump(BP.puff[q.p] ?? -9, .35), k = rdKick(q.p), up = rdIn(q.p, dt), dy = -4 * up + 5 * pf + k * 1.2, ty = divTop + dy;
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(dx + 2, ty + 2, cw, divH, 6); ctx.fill(); rr(dx, ty, cw, divH, 6); ctx.fillStyle = vgrad(ty, ty + divH, '#8e7050', '#5e462c'); ctx.fill(); finLayer(dx, ty, cw, divH, 6, 'grain', .9, .14, .1); rr(dx, ty, cw, divH, 6); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = PROF[q.p][1]; rr(dx + 4, ty + 2, cw - 8, 2.5, 1); ctx.fill(); stitch(dx + 3, ty + 7, cw - 6, divH - 10, 4, 'rgba(255,230,180,.3)');
+      text(PROF[q.p][0].toUpperCase(), dx + 8, ty + 15, '700 9px system-ui', 'rgba(255,236,200,.9)'); rdNum(q.p, dx + cw - 8, ty + 15, '700 11px system-ui', '#ffd36a');
+      if (q.c.more) text(`+${q.c.more}`, dx + cw - 12 - tw(String(rdTot(q.p)), '700 11px system-ui'), ty + 15, 'italic 9px system-ui', 'rgba(255,236,200,.55)', 'right');
+      ctx.fillStyle = 'rgba(20,12,4,.35)'; ctx.fillRect(dx + 6, ty + 23, cw - 12, 1);
+      q.c.show.forEach((h, j) => rdItem(h, dx + 16, ty + 36 + j * 19));
+      BP.pk[q.p] = [dx, divTop - 6, cw, 8]; rdAim(q.p, [dx + cw / 2, divTop - 2], T_); });
+    // the front lip over the dividers' feet: the worth, the buckle, the time
+    leatherPiece(px - 3, lipY, pw + 6, lipH, 10, '#7e6040', '#4e3a22'); const my = lipY + lipH / 2 + .5; rdWorthTime(px + 12, px + pw - 10, my);
+    const sx = px + pw / 2 + 4; ctx.fillStyle = '#3a2414'; ctx.fillRect(sx - 5, lipY - 6, 10, 12); ctx.strokeStyle = '#b0b0b0'; ctx.lineWidth = 1.6; ctx.strokeRect(sx - 7, lipY - 1, 14, 8); ctx.fillStyle = '#b0b0b0'; ctx.fillRect(sx - .8, lipY, 1.6, 6);
+    rdDust(); TL.front(y); },
+  // C. Tool roll laid open
+  C(x, y, w, dt, T_) { const ps = profs().slice(0, 3), px = x + 26, pw = w - 52, barH = 26, rowH = 42, rowsY = y + barH + 8, tongueY = rowsY + ps.length * (rowH + 6), tongueH = 34, bottom = tongueY + tongueH;
+    BP.box = [px, y, pw, bottom - y, barH];
+    // the unrolled leather, hanging from the roll
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.moveTo(px + 8, y + barH / 2); ctx.lineTo(px + pw, y + barH / 2); ctx.lineTo(px + pw, tongueY + 14); ctx.quadraticCurveTo(px + pw / 2 + 4, bottom + 10, px + 8, tongueY + 14); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(px + 4, y + barH / 2); ctx.lineTo(px + pw - 4, y + barH / 2); ctx.lineTo(px + pw - 4, tongueY + 10); ctx.quadraticCurveTo(px + pw / 2, bottom + 6, px + 4, tongueY + 10); ctx.closePath(); ctx.fillStyle = vgrad(y, bottom, '#80623f', '#4e3922'); ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = finPat('grain'); ctx.fillRect(px, y, pw, bottom - y + 10); ctx.restore(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.save(); ctx.strokeStyle = 'rgba(255,230,180,.32)'; ctx.setLineDash([3, 2.5]); ctx.beginPath(); ctx.moveTo(px + 9, y + barH); ctx.lineTo(px + 9, tongueY + 8); ctx.quadraticCurveTo(px + pw / 2, bottom, px + pw - 9, tongueY + 8); ctx.lineTo(px + pw - 9, y + barH); ctx.stroke(); ctx.restore();
+    // the rows: a tool in its loop, then the slots
+    ps.forEach((p, i) => { rdTick(p); const ry = rowsY + i * (rowH + 6), k = rdKick(p), pf = bump(BP.puff[p] ?? -9, .35), c = BP.cells(p, 4), sx0 = px + 76, sw = (px + pw - 14 - sx0) / 4;
+      ctx.fillStyle = 'rgba(20,12,4,.28)'; rr(px + 12, ry, pw - 24, rowH, 6); ctx.fill(); ctx.fillStyle = PROF[p][1]; ctx.fillRect(px + 14, ry + rowH - 2, pw - 28, 1.5);
+      ctx.save(); ctx.translate(px + 17 + k * 1.5, ry + rowH / 2); ctx.rotate(-Math.PI / 2 + k * .12); ctx.scale(.8, .8); tool(p, { len: 64 }); ctx.restore();
+      rr(px + 27, ry + 5, 9, rowH - 10, 2); ctx.fillStyle = vgrad(ry, ry + rowH, '#5a3c22', '#3a2414'); ctx.fill(); ctx.strokeStyle = '#1a1008'; ctx.lineWidth = .8; ctx.stroke(); ctx.save(); ctx.strokeStyle = 'rgba(255,225,180,.35)'; ctx.setLineDash([2, 1.6]); ctx.beginPath(); ctx.moveTo(px + 31.5, ry + 8); ctx.lineTo(px + 31.5, ry + rowH - 8); ctx.stroke(); ctx.restore();
+      text(PROF[p][0].toUpperCase(), sx0 + 2, ry + 9, '700 9px system-ui', 'rgba(255,236,200,.9)'); rdNum(p, px + pw - 16, ry + 9, '700 11px system-ui', '#ffd36a');
+      if (c.more) text(`+${c.more}`, px + pw - 20 - tw(String(rdTot(p)), '700 11px system-ui'), ry + 9, 'italic 9px system-ui', 'rgba(255,236,200,.55)', 'right');
+      for (let j = 0; j < 4; j++) { const sx = sx0 + j * sw, h = c.show[j], sq = h ? bump(h.catchT, .3) : 0; ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(sx + 1, ry + 19, sw - 4, 20, 3); ctx.fill(); rr(sx, ry + 18, sw - 4, 20, 3); ctx.fillStyle = vgrad(ry + 18, ry + 38, h ? '#94764e' : '#6e5638', h ? '#6a5034' : '#523e28'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = .8; ctx.stroke(); stitch(sx + 2, ry + 21, sw - 8, 15, 2, 'rgba(255,230,180,.3)');
+        if (h) { icon(sx + 10, ry + 21 + catchDip(h) - 2 * sq, 15, h.key); text(String(h.n), sx + 20, ry + 30, '600 11px system-ui', flash(h, '#fff4e0', '#ffe6a0')); } }
+      BP.pk[p] = [sx0, ry + 16, sw * 4 - 4, 6]; rdAim(p, [sx0 + sw / 2, ry + 18], T_); });
+    // the rolled-up end: the header
+    const g = ctx.createLinearGradient(0, y, 0, y + barH); g.addColorStop(0, '#4a3018'); g.addColorStop(.35, '#8a6a46'); g.addColorStop(1, '#3a2412'); ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(px - 4, y + 3, pw + 12, barH, barH / 2); ctx.fill(); rr(px - 6, y, pw + 12, barH, barH / 2); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#1e140a'; ctx.lineWidth = 1.2; ctx.stroke();
+    [px - 6 + barH / 2, px + pw + 6 - barH / 2].forEach((ex, e) => { ctx.strokeStyle = 'rgba(20,12,4,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(ex, y + barH / 2, 5, barH / 2 - 2, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.ellipse(ex + (e ? -1 : 1), y + barH / 2, 2.5, barH / 2 - 6, 0, 0, 7); ctx.stroke(); });
+    text('Harvest', px + 18, y + barH / 2 + .5, '600 14px Georgia, serif', '#fff0d8'); buttons(px + pw - 14, y + barH / 2, true, 'rgba(255,236,200,.75)', '#ffffff');
+    // the tongue: the worth and the time; the tie cords trail off it
+    const my = tongueY + 13; rdWorthTime(px + 16, px + pw - 14, my);
+    ctx.strokeStyle = '#c8a878'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; const tx = px + pw / 2, ty = bottom - 4, sw2 = Math.sin(T * 1.3) * 2; [[-1, 26], [1, 34]].forEach(([d, l]) => { ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + d * 10 + sw2, ty + l * .6, tx + d * 6 + sw2 * 1.5, ty + l); ctx.stroke(); ctx.fillStyle = '#c8a878'; ctx.beginPath(); ctx.arc(tx + d * 6 + sw2 * 1.5, ty + l, 1.8, 0, 7); ctx.fill(); }); ctx.fillStyle = '#a8885a'; ctx.beginPath(); ctx.arc(tx, ty, 3, 0, 7); ctx.fill();
+    rdDust(); },
+  // D. Pack frame + containers
+  D(x, y, w, dt, T_) { const ps = profs().slice(0, 3), px = x + 32, pw = w - 64, plankH = 26, cy0 = y + plankH + 10;
+    const cs = ps.map((p, i) => { const full = ps.length === 3 && i === 2 || ps.length === 1, per = full ? 4 : 2, c = BP.cells(p, 4); return { p, c, full, per, h: 40 + Math.ceil(Math.max(1, c.show.length) / per) * 19 }; });
+    const qw = (pw - 26) / 2, rowH0 = cs.length >= 2 ? Math.max(cs[0].h, cs[1].h) : cs[0] ? cs[0].h : 0, barY = cy0 + rowH0 + (cs[2] ? cs[2].h + 10 : 0) + 8, barH = 28, bottom = barY + barH;
+    const TL = bpTools(px, pw, y, y, bottom, bottom - y, plankH, dt); TL.back(); BP.box = [px, y, pw, bottom - y, plankH];
+    // the frame: two poles
+    [px + 2, px + pw - 2].forEach(pX => { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(pX - 1, y - 4, 8, bottom - y + 16); const g = ctx.createLinearGradient(pX - 4, 0, pX + 4, 0); g.addColorStop(0, '#4a3420'); g.addColorStop(.4, '#8a6a46'); g.addColorStop(1, '#3a2814'); ctx.fillStyle = g; rr(pX - 4, y - 6, 8, bottom - y + 16, 3); ctx.fill(); ctx.strokeStyle = '#24180c'; ctx.lineWidth = 1; ctx.stroke(); });
+    // the containers, each its own thing, lashed to the poles
+    const draw = (q, cx, cy, cw, ch) => { rdTick(q.p); const pf = bump(BP.puff[q.p] ?? -9, .4), k = rdKick(q.p), up = rdIn(q.p, dt), sq = .07 * pf, top = cy + 10;
+      ctx.strokeStyle = '#c8b48a'; ctx.lineWidth = 2; const ly = cy + ch * .55; [[px + 2, cx], [px + pw - 2, cx + cw]].forEach(([a, b]) => { if (Math.abs(a - b) > 30) return; ctx.beginPath(); ctx.moveTo(a, ly - 4); ctx.lineTo(b, ly); ctx.moveTo(a, ly + 4); ctx.lineTo(b, ly + 2); ctx.stroke(); });
+      ctx.save(); ctx.translate(cx + cw / 2, cy + ch); ctx.rotate(k * .03); ctx.scale(1 + sq * .6, 1 - sq + .02 * up); ctx.translate(-(cx + cw / 2), -(cy + ch));
+      const K = { herb: ['#6f7650', '#4b5034'], ore: ['#7d6a4c', '#54452e'], fish: ['#8a6a3a', '#5e4422'], skin: ['#8a5a34', '#5e3a1e'] }[q.p];
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(cx + 2, top + 3, cw, ch - 10, 12); ctx.fill(); rr(cx, top, cw, ch - 10, q.p === 'fish' ? 6 : 12); ctx.fillStyle = vgrad(top, cy + ch, K[0], K[1]); ctx.fill();
+      ctx.save(); rr(cx, top, cw, ch - 10, 12); ctx.clip();
+      if (q.p === 'fish') { ctx.strokeStyle = 'rgba(30,18,6,.35)'; ctx.lineWidth = 1; for (let wy = top + 4; wy < cy + ch; wy += 5) { ctx.beginPath(); ctx.moveTo(cx, wy); ctx.lineTo(cx + cw, wy); ctx.stroke(); } ctx.strokeStyle = 'rgba(255,230,180,.12)'; for (let wx = cx + 6; wx < cx + cw; wx += 9) { ctx.beginPath(); ctx.moveTo(wx, top); ctx.lineTo(wx, cy + ch); ctx.stroke(); } }
+      else { ctx.globalAlpha = .9; ctx.fillStyle = finPat(q.p === 'ore' || q.p === 'herb' ? 'canvas' : 'grain'); ctx.fillRect(cx, top, cw, ch); ctx.globalAlpha = 1; }
+      ctx.fillStyle = vgrad(top, top + 20, 'rgba(255,236,200,.12)', 'rgba(255,236,200,0)'); ctx.fillRect(cx, top, cw, 20); ctx.restore(); rr(cx, top, cw, ch - 10, q.p === 'fish' ? 6 : 12); ctx.strokeStyle = '#24180c'; ctx.lineWidth = 1.2; ctx.stroke();
+      // each container's top: the bundle's knot, the sack's tied neck, the creel's lid, the hide roll's straps
+      const mx = cx + cw / 2;
+      if (q.p === 'herb') { ctx.fillStyle = K[0]; ctx.strokeStyle = '#24180c'; ctx.lineWidth = 1; [[-9, -.5], [9, .5]].forEach(([d, r]) => { ctx.beginPath(); ctx.ellipse(mx + d, top - 1, 9, 5, r, 0, 7); ctx.fill(); ctx.stroke(); }); ctx.beginPath(); ctx.arc(mx, top + 2, 4.5, 0, 7); ctx.fill(); ctx.stroke(); }
+      else if (q.p === 'ore') { ctx.fillStyle = K[0]; ctx.beginPath(); ctx.moveTo(mx - 16, top + 4); ctx.lineTo(mx - 10, top - 8); ctx.lineTo(mx + 10, top - 8); ctx.lineTo(mx + 16, top + 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#24180c'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = '#c8b48a'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(mx - 12, top - 1); ctx.lineTo(mx + 12, top - 1); ctx.stroke(); }
+      else if (q.p === 'fish') { const lo = 3 * up + 4 * pf; ctx.save(); ctx.translate(mx, top); ctx.rotate(-.12 * up - .1 * pf); rr(-cw / 2 - 2, -5 - lo, cw + 4, 8, 3); ctx.fillStyle = vgrad(-5, 3, '#9a7a48', '#6a4e28'); ctx.fill(); ctx.strokeStyle = '#24180c'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); ctx.strokeStyle = '#3e2814'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, top - 4, 12, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+      else { [cx + cw * .25, cx + cw * .75].forEach(sx => { ctx.fillStyle = '#3a2414'; ctx.fillRect(sx - 3, top - 2, 6, ch - 6); }); }
+      text(PROF[q.p][0].toUpperCase(), cx + 9, top + 13, '700 9px system-ui', 'rgba(255,240,215,.92)');
+      if (q.c.more) text(`+${q.c.more}`, cx + 14 + tw(PROF[q.p][0].toUpperCase(), '700 9px system-ui'), top + 13, 'italic 9px system-ui', 'rgba(255,236,200,.6)', 'left');
+      const colW = (cw - 8) / q.per; q.c.show.forEach((h, j) => rdItem(h, cx + 15 + (j % q.per) * colW, top + 30 + Math.floor(j / q.per) * 19)); ctx.restore();
+      // the tag on a cord from the frame: the total
+      const tw2 = tw(String(rdTot(q.p)), '700 11px system-ui') + 14, tgX = cx + cw - 7 - tw2 / 2, tgY = top - 1, rot = k * .25; ctx.save(); ctx.translate(tgX, tgY); ctx.rotate(rot + Math.sin(T * 1.2 + cx) * .03); ctx.strokeStyle = '#c8b48a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(-tw2 / 2 + 1, 3, tw2, 15, 3); ctx.fill(); rr(-tw2 / 2, 2, tw2, 15, 3); ctx.fillStyle = vgrad(2, 17, '#6a4e32', '#46321e'); ctx.fill(); ctx.strokeStyle = '#1e140a'; ctx.stroke(); ctx.fillStyle = '#c8b48a'; ctx.beginPath(); ctx.arc(0, 4.5, 1.2, 0, 7); ctx.fill(); rdNum(q.p, 0, 11, '700 11px system-ui', '#ffd36a', 'center'); ctx.restore();
+      BP.pk[q.p] = [cx + 8, top - 6, cw - 16, 8]; rdAim(q.p, [mx, top - 4], T_); };
+    if (cs.length === 1) draw(cs[0], px + 13, cy0, pw - 26, cs[0].h); else { draw(cs[0], px + 13, cy0, qw - 3, rowH0); draw(cs[1], px + 16 + qw, cy0, qw - 3, rowH0); if (cs[2]) draw(cs[2], px + 13, cy0 + rowH0 + 10, pw - 26, cs[2].h); }
+    // the header plank and the crossbar with the worth and the time
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(px - 8, y + 3, pw + 18, plankH, 4); ctx.fill(); wood(px - 10, y, pw + 20, plankH, 4); carved('Harvest', px + 6, y + plankH / 2 + .5, '700 14px Georgia, serif', '#fff0d8', 'rgba(0,0,0,.6)'); buttons(px + pw - 4, y + plankH / 2, true, 'rgba(255,236,200,.8)', '#ffffff');
+    [px + 2, px + pw - 2].forEach(nx => { ctx.fillStyle = '#9a9488'; ctx.beginPath(); ctx.arc(nx, y + plankH / 2, 2, 0, 7); ctx.fill(); });
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(px - 8, barY + 3, pw + 18, barH, 4); ctx.fill(); wood(px - 10, barY, pw + 20, barH, 4, '#6e5236', '#46321e'); rdWorthTime(px + 6, px + pw - 2, barY + barH / 2 + .5);
+    rdDust(); TL.front(y); },
+  // E. Tackle case, lid up
+  E(x, y, w, dt, T_) { const ps = profs().slice(0, 3), px = x + 32, pw = w - 64, lidH = 62, trH = 52, tr0 = y + lidH + 12, baseY = tr0 + ps.length * (trH + 6), bottom = baseY + 26;
+    const TL = bpTools(px, pw, y, y, bottom, bottom - y, lidH, dt); TL.back(); BP.box = [px, y, pw, bottom - y, lidH];
+    // the lid: leather outside, green felt lining with the title and a band holding the worth and time
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(px + 4, y + 4, pw, lidH + 8, 10); ctx.fill(); rr(px, y, pw, lidH + 8, 10); ctx.fillStyle = vgrad(y, y + lidH, '#5a3c24', '#3a2614'); ctx.fill(); ctx.strokeStyle = '#1e140a'; ctx.lineWidth = 1.4; ctx.stroke();
+    rr(px + 7, y + 7, pw - 14, lidH - 4, 6); ctx.fillStyle = vgrad(y, y + lidH, '#34503c', '#22362a'); ctx.fill(); finLayer(px + 7, y + 7, pw - 14, lidH - 4, 6, 'canvas', .5, .08, .25); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 1; rr(px + 7, y + 7, pw - 14, lidH - 4, 6); ctx.stroke();
+    text('Harvest', px + 18, y + 20, '600 14px Georgia, serif', '#f0e6cc'); buttons(px + pw - 12, y + 20, true, 'rgba(240,230,204,.75)', '#ffffff');
+    leatherPiece(px + 7, y + 33, pw - 14, 24, 3, '#6e5236', '#4a3420'); rdWorthTime(px + 18, px + pw - 18, y + 45.5);
+    // the hinge
+    ctx.fillStyle = '#24180c'; ctx.fillRect(px + 4, y + lidH + 6, pw - 8, 3); [px + 30, px + pw - 30].forEach(hx => { rr(hx - 9, y + lidH + 4, 18, 7, 2); ctx.fillStyle = '#8a8680'; ctx.fill(); ctx.strokeStyle = '#3a3630'; ctx.lineWidth = .8; ctx.stroke(); });
+    // the trays on cantilever arms, stepping left and right
+    const trays = ps.map((p, i) => { rdTick(p); const k = rdKick(p), pf = bump(BP.puff[p] ?? -9, .4), d = i % 2 ? 1 : -1; return { p, i, ox: d * 7 + d * (6 * pf + 2 * k), ty: tr0 + i * (trH + 6) }; });
+    // the case body behind the trays
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(px + 4, tr0 + 4, pw, bottom - tr0, 8); ctx.fill(); rr(px, tr0 - 2, pw, bottom - tr0 + 2, 8); ctx.fillStyle = vgrad(tr0, bottom, '#2a1c10', '#1a1008'); ctx.fill();
+    trays.forEach((t, i) => { if (!i) return; const a = trays[i - 1]; [[px + 4, px + 4], [px + pw - 4, px + pw - 4]].forEach(([ex]) => { ctx.strokeStyle = '#8a8680'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ex + a.ox, a.ty + trH - 8); ctx.lineTo(ex + t.ox, t.ty + 14); ctx.stroke(); rivet(ex + a.ox, a.ty + trH - 8, 1.8); rivet(ex + t.ox, t.ty + 14, 1.8); }); });
+    trays.forEach(t => { const tx = px + t.ox, ty = t.ty, c = BP.cells(t.p, 4), plW = 48, cw = (pw - plW - 8) / 4;
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(tx + 2, ty + 3, pw, trH, 4); ctx.fill();
+      rr(tx, ty, pw, 20, 3); ctx.fillStyle = '#140c06'; ctx.fill(); ctx.strokeStyle = 'rgba(255,230,190,.12)'; ctx.lineWidth = 1; for (let j = 1; j < 4; j++) { const dx = tx + plW + 4 + j * cw; ctx.beginPath(); ctx.moveTo(dx, ty + 2); ctx.lineTo(dx, ty + 19); ctx.stroke(); }
+      c.show.forEach((h, j) => icon(tx + plW + 4 + j * cw + cw / 2, ty + 10 + catchDip(h), 15, h.key));
+      wood(tx, ty + 19, pw, trH - 19, 3, '#6e4e30', '#46301c'); ctx.fillStyle = PROF[t.p][1]; ctx.fillRect(tx + 2, ty + 19, pw - 4, 2);
+      c.show.forEach((h, j) => text(String(h.n), tx + plW + 4 + j * cw + cw / 2, ty + 36, '600 11px system-ui', flash(h, '#fff4e0', '#ffe6a0'), 'center'));
+      rr(tx + 5, ty + 24, plW - 4, trH - 29, 3); ctx.fillStyle = vgrad(ty + 24, ty + trH - 5, '#3e2a18', '#2a1c10'); ctx.fill(); ctx.strokeStyle = 'rgba(255,230,190,.25)'; ctx.lineWidth = 1; ctx.stroke();
+      text(PROF[t.p][0].toUpperCase(), tx + 5 + (plW - 4) / 2, ty + 30, '700 8px system-ui', 'rgba(255,236,200,.85)', 'center'); rdNum(t.p, tx + 5 + (plW - 4) / 2, ty + 42, '700 12px system-ui', '#ffd36a', 'center');
+      if (c.more) text(`+${c.more}`, tx + pw - 5, ty + trH - 6, 'italic 9px system-ui', 'rgba(255,236,200,.55)', 'right');
+      BP.pk[t.p] = [tx + plW + 4, ty, cw * 4, 8]; rdAim(t.p, [tx + plW + 4 + cw / 2, ty + 6], T_); });
+    // the base with its latch
+    leatherPiece(px - 2, baseY, pw + 4, 26, 6, '#5a3c24', '#3a2614', 'rgba(255,230,180,.3)'); rr(px + pw / 2 - 9, baseY - 3, 18, 12, 2); ctx.fillStyle = '#8a8680'; ctx.fill(); ctx.strokeStyle = '#3a3630'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#3a3630'; ctx.fillRect(px + pw / 2 - 2, baseY + 1, 4, 4);
+    rdDust(); TL.front(y); } };
+// round 429: the backpack's design polish in the little pack's flat look (the user, 2026-12-03: no new textures).
+// BR = the bedroll (A today's, wool roll, tent roll, fur roll); PP = the refinements, each on or off.
+let BR = 'wool'; const PP = { shape: false, flap: true, studs: true, purse: true, contrast: true, fewer: true, onflap: false, bulge: true, wrap: true }; // locked 2026-12-03 (rounds 429-431) // the user's picks (2026-12-03): wool roll, curved flap + buckle, pocket studs
+let MT = 'label'; // round 431: the long rectangular flap and where the money and time go: band, label, tags, hem
+const MTDESC = { band: '<b>Band below, hung from the flap</b>: the long flap, then the band under it; the purse and the watch hang from rings on the flap’s bottom edge down into the band beside the money and the time.', label: '<b>Label sewn on the flap</b>: a lighter leather strip across the lower half of the flap, like a luggage label, with the purse + money on the left and the watch + time on the right.', tags: '<b>Two tags off the flap’s edge</b>: two small leather tags hang on short cords from the flap’s bottom edge, one with the purse + money, one with the watch + time; they swing a little on a gather.', hem: '<b>Stamped into the flap’s hem</b>: the flap’s bottom edge is a folded hem with the money and time stamped into it, beside stamped purse and watch marks.' };
+const BRDESC = { A: '<b>Bedroll A, today’s</b>: a plain green pill with two straps.',
+  wool: '<b>Wool roll, spiral ends</b>: a rolled blanket wider than the pack, its ends showing the rolled layers, two cream stripes near the ends, two leather straps with buckles.',
+  tent: '<b>Tent roll + pegs</b>: a canvas tent roll lashed on with cord wraps, two wooden pegs out of one end and the pole’s tip out of the other.',
+  fur: '<b>Fur roll</b>: a rolled pelt with soft tufted edges and darker bands, the pale skin side showing at the ends, leather ties, the tail hanging down the right side.' };
+const PPDESC = { shape: '<b>Shaped body + base</b>: rounded shoulders, a little wider at the bottom, a darker base panel.', flap: '<b>Curved flap + buckle strap</b>: the flap’s edge curves down to the strap, the title on a stitched patch, a strap with a buckle and a pointed tip.', studs: '<b>Pocket flaps with studs</b>: each pocket flap curves down to a press stud; darker corner patches on the pockets.', purse: '<b>Purse + watch, hung from the bag</b>: the coin purse hangs on a cord from a ring on the bag beside the worth; the pocket watch hangs on its chain beside the time. They sway a little; the purse jingles on a gather.', contrast: '<b>Contrast</b>: a darker body with lighter tan pockets (like the strap’s tags), so the pockets read as sewn-on pieces.', fewer: '<b>Fewer stitches</b>: stitches only on the pockets and the flap edge.', onflap: '<b>Worth + time on the flap</b>: under the title on the flap itself; the dark band is gone and the pack is shorter.', bulge: '<b>Fuller pockets</b>: rounded bulging bottoms with shading at the sides, each pocket only as tall as its items.', wrap: '<b>Roll straps over the flap</b>: the wool roll’s two straps run down onto the flap and buckle there, tying the roll to the pack.' };
+function strapXs(px, pw) { return PP.wrap ? [px + 88, px + 136] : [px + 46, px + pw - 52]; }
+function ringAt(x, y) { ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.stroke(); ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 1.3; ctx.stroke(); }
+// the worth and the time; with PP.purse the purse hangs on a cord and the watch on its chain from rings on the bag (ringY)
+function worthTime(xl, xr, my, ringY) { const f = '600 11px system-ui', tt = timeText(minsNow()), tx0 = xr - tw(tt, f);
+  if (!PP.purse) { drawCoins(xl, my, aucValue(), 'left', '700 14px system-ui', '#fff4e0', 1, 6); text(tt, xr, my, f, 'rgba(255,236,200,.85)', 'right'); ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(tx0 - 9, my, 4.5, 0, 7); ctx.moveTo(tx0 - 9, my); ctx.lineTo(tx0 - 9, my - 3); ctx.moveTo(tx0 - 9, my); ctx.lineTo(tx0 - 7, my + 1); ctx.stroke(); return; }
+  const jt = T - BP.b, jig = jt >= 0 && jt < .5 ? Math.sin(jt * 30) * (1 - jt / .5) * .22 : 0, p0 = xl + 8, d = my - ringY + 2;
+  ctx.save(); ctx.translate(p0, ringY); ctx.rotate(Math.sin(T * 1.4) * .04 + jig); ctx.strokeStyle = '#c8a878'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, d - 8); ctx.stroke(); purseIcon(0, d, .85); ctx.restore(); ringAt(p0, ringY);
+  drawCoins(xl + 22, my, aucValue(), 'left', '700 14px system-ui', jig ? '#ffe680' : '#fff4e0', 1, 6); text(tt, xr, my, f, 'rgba(255,236,200,.85)', 'right');
+  const wx = tx0 - 12; ctx.save(); ctx.translate(wx, ringY); ctx.rotate(Math.sin(T * 1.1 + 1) * .05); ctx.fillStyle = '#c8b890'; for (let cy = 2.5; cy < my - ringY - 9; cy += 2.2) { ctx.beginPath(); ctx.arc(0, cy, .9, 0, 7); ctx.fill(); } watchIcon(0, my - ringY, 7); ctx.restore(); ringAt(wx, ringY); }
+// the pack's outline: rounded shoulders, a little wider at the bottom (inset i for the stitches)
+function packPath(x, t, w, h, i = 0) { const tp = 6, l0 = x + tp + i, r0 = x + w - tp - i, l1 = x + i, r1 = x + w - i, t0 = t + i, b0 = t + h - i, rT = Math.max(4, 26 - i), rB = Math.max(3, 13 - i);
+  ctx.beginPath(); ctx.moveTo(x + w / 2, t0); ctx.arcTo(r0, t0, r1, b0, rT); ctx.arcTo(r1, b0, l1, b0, rB); ctx.arcTo(l1, b0, l0, t0, rB); ctx.arcTo(l0, t0, r0, t0, rT); ctx.closePath(); }
+function stitchPath(fn, col) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([3, 2.5]); fn(); ctx.stroke(); ctx.restore(); }
+function packStrap(x, y, h, w = 7, buckle = true) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 1.5, y + 1, w, h); rr(x, y, w, h, 1.5); ctx.fillStyle = vgrad(y, y + h, '#5a3a20', '#3a2414'); ctx.fill(); ctx.strokeStyle = '#1a1008'; ctx.lineWidth = .8; ctx.stroke();
+  if (buckle) { const by = y + h * .55; ctx.strokeStyle = '#b8b0a0'; ctx.lineWidth = 1.4; ctx.strokeRect(x - 1, by - 3, w + 2, 6); ctx.fillStyle = '#b8b0a0'; ctx.fillRect(x + w / 2 - .6, by - 2.5, 1.2, 5); } }
+function bedroll(px, pw, y) { const ry = y - 1, rh = 20, cy = ry + rh / 2;
+  if (BR === 'A') { rr(px + 14, y, pw - 28, 18, 9); ctx.fillStyle = vgrad(y, y + 18, '#6e7e5a', '#3e4a32'); ctx.fill(); ctx.strokeStyle = '#26301e'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(px + 23, y + 9, 3.5, 7, 0, 0, 7); ctx.stroke();
+    [px + 46, px + pw - 52].forEach(bx => { ctx.fillStyle = '#3a2414'; ctx.fillRect(bx, y - 1, 6, 20); ctx.fillStyle = '#9a9a9a'; ctx.fillRect(bx, y + 12, 6, 2); }); return; }
+  const x0 = px - 4, x1 = px + pw + 4, end = (ex, d, inner, ring, line) => { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(ex + 1, cy + 1.5, 5.5, rh / 2, 0, 0, 7); ctx.fill(); ctx.fillStyle = ring; ctx.beginPath(); ctx.ellipse(ex, cy, 5.5, rh / 2, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#1e140a'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = inner; ctx.beginPath(); ctx.ellipse(ex, cy, 4.3, rh / 2 - 1.6, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); for (let a = 0; a < Math.PI * 5; a += .2) { const r = 1 - a / (Math.PI * 5.6); const xx = ex + Math.cos(a) * 4 * r * .9, yy = cy + Math.sin(a) * (rh / 2 - 2) * r; a ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); };
+  const body = (c1, c2, c3, edge) => { ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(x0 + 2, ry + 3, x1 - x0, rh, 3); ctx.fill(); const g = ctx.createLinearGradient(0, ry, 0, ry + rh); g.addColorStop(0, c1); g.addColorStop(.38, c2); g.addColorStop(1, c3); ctx.fillStyle = g; ctx.fillRect(x0, ry, x1 - x0, rh); ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, ry); ctx.lineTo(x1, ry); ctx.moveTo(x0, ry + rh); ctx.lineTo(x1, ry + rh); ctx.stroke(); };
+  if (BR === 'wool') { body('#a85a40', '#8a3e2a', '#4e2014', '#2a100a');
+    [x0 + 14, x1 - 18].forEach(sx => { ctx.fillStyle = '#e8dcc0'; ctx.fillRect(sx, ry, 4, rh); ctx.fillStyle = '#2a3a52'; ctx.fillRect(sx + 5, ry, 2, rh); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx, ry + rh * .62, 7, rh * .38); });
+    ctx.strokeStyle = 'rgba(255,220,200,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 26, ry + 5); ctx.lineTo(x1 - 28, ry + 5); ctx.stroke();
+    end(x0, -1, '#9a4c34', '#6e2e1e', 'rgba(30,8,4,.55)'); end(x1, 1, '#9a4c34', '#6e2e1e', 'rgba(30,8,4,.55)');
+    strapXs(px, pw).forEach(bx => packStrap(bx, y - 3, rh + 6, 7, !PP.wrap)); }
+  else if (BR === 'tent') { body('#c4b484', '#a89868', '#6e6040', '#3e3420');
+    ctx.strokeStyle = 'rgba(60,50,30,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 8, ry + rh * .7); ctx.lineTo(x1 - 8, ry + rh * .72); ctx.stroke();
+    // the pole's tip out of the left end, two pegs out of the right
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0 + 6, cy - 2); ctx.lineTo(x0 - 12, cy - 5); ctx.stroke(); ctx.fillStyle = '#9a9488'; ctx.beginPath(); ctx.arc(x0 - 12, cy - 5, 2.6, 0, 7); ctx.fill();
+    [[-.35, 15, 0], [.3, 13, 4]].forEach(([a, l, o]) => { ctx.save(); ctx.translate(x1 - 2, cy - 3 + o); ctx.rotate(a); ctx.fillStyle = '#b08a56'; ctx.beginPath(); ctx.moveTo(0, -2.2); ctx.lineTo(l, -2.2); ctx.lineTo(l + 5, 0); ctx.lineTo(l, 2.2); ctx.lineTo(0, 2.2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#3a2814'; ctx.lineWidth = .8; ctx.stroke(); ctx.fillStyle = '#7a5a34'; ctx.fillRect(l - 5, -2.2, 2, 4.4); ctx.restore(); });
+    end(x0, -1, '#b8a878', '#8a7a52', 'rgba(60,50,30,.5)'); end(x1, 1, '#b8a878', '#8a7a52', 'rgba(60,50,30,.5)');
+    [px + 46, px + pw - 52].forEach(bx => { [0, 4].forEach(o => { ctx.strokeStyle = '#2a2010'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(bx + o, ry - 2); ctx.lineTo(bx + o + 1, ry + rh + 2); ctx.stroke(); ctx.strokeStyle = '#e0d2a8'; ctx.lineWidth = 1.6; ctx.stroke(); }); }); }
+  else { // fur
+    ctx.fillStyle = '#4a3a2a'; ctx.beginPath(); ctx.moveTo(x1 - 2, cy + 2); ctx.quadraticCurveTo(x1 + 14, cy + 20, x1 + 8, cy + 44); ctx.quadraticCurveTo(x1 + 4, cy + 50, x1 + 1, cy + 44); ctx.quadraticCurveTo(x1 + 6, cy + 22, x1 - 6, cy + 8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#e8dcc4'; ctx.beginPath(); ctx.ellipse(x1 + 5, cy + 44, 3, 5, .1, 0, 7); ctx.fill();
+    body('#9a8266', '#7a644a', '#46382a', '#241a10');
+    [.28, .5, .72].forEach(f => { const bx = x0 + (x1 - x0) * f; ctx.fillStyle = 'rgba(40,28,16,.3)'; ctx.beginPath(); ctx.ellipse(bx, cy, 9, rh / 2, 0, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#9a8266'; for (let tx = x0 + 4; tx < x1 - 2; tx += 7) { ctx.beginPath(); ctx.arc(tx, ry + .5, 2.4 + rnd(tx) * 1.2, Math.PI, 0); ctx.fill(); } ctx.fillStyle = '#46382a'; for (let tx = x0 + 7; tx < x1 - 2; tx += 7) { ctx.beginPath(); ctx.arc(tx, ry + rh - .5, 2.2 + rnd(tx + 3) * 1.2, 0, Math.PI); ctx.fill(); }
+    end(x0, -1, '#d8bc96', '#7a644a', 'rgba(120,80,50,.6)'); end(x1, 1, '#d8bc96', '#7a644a', 'rgba(120,80,50,.6)');
+    [x0 + 22, x1 - 26].forEach(bx => { ctx.fillStyle = '#3a2414'; ctx.fillRect(bx, ry - 1, 5, rh + 2); ctx.strokeStyle = '#1a1008'; ctx.lineWidth = .8; ctx.strokeRect(bx, ry - 1, 5, rh + 2); ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(bx + 2.5, ry + rh); ctx.quadraticCurveTo(bx + 6, ry + rh + 6, bx + 3, ry + rh + 9); ctx.stroke(); });
+    strapXs(px, pw).forEach(bx => packStrap(bx, y - 3, rh + 6, 7, !PP.wrap)); } }
 const BP = { w: 290, b: -9, sw: {}, puff: {}, pk: {}, run: {}, tags: [], lastIn: {}, roll: {}, rollFrom: {}, land: {}, gulp: [], dust: [], desc: '<b>Backpack</b> (locked). The pack shows only the now: your items, what the haul is worth and how long you’ve been out. One stitched pocket per profession (at most 3: two gathering + fishing), each with its total and top items. Gold per hour, your best, the vendor price, the pace and the finds go to the <b>recap</b> (the chart button). <b>Round 396</b> tries three ways a gather lands: <b>Pocket catch</b> (the pocket’s flap catches it, the total rolls up), <b>Gulp</b> (the big flap swallows it, a bulge runs down to its pocket), <b>Peeking pile</b> (items stick out of each pocket; a full stack stamps ×N).',
   cells(p, n) { const rs = rowsOf(p).filter(h => !h.pending && h.n > 0).sort((a, b) => (ITEMS[b.key].q - ITEMS[a.key].q) || ((GOALS[b.key] ? 1 : 0) - (GOALS[a.key] ? 1 : 0)) || (b.n - a.n)); return { show: rs.slice(0, n), more: Math.max(0, rs.length - n) }; },
-  draw(x, y, w, dt, T_) { const px = x + 30, pw = w - 60, ps = profs().slice(0, 3);
-    const top = y + 18, flapH = 32, patchY = top + flapH + 8, patchH = 28, pkY = patchY + patchH + 6 + (GAIN === 'pile' ? 10 : 0), qw = (pw - 24) / 2, rg = GAIN === 'pile' ? 16 : 6, LF = GAIN === 'gulp' ? .55 : .28;
+  draw(x, y, w, dt, T_) { if (RD !== 'A') { RDS[RD](x, y, w, dt, T_); Object.values(haul).forEach(h => { if (!T_[h.key]) T_[h.key] = [x + w / 2, y + 30]; }); return; } const px = x + 30, pw = w - 60, ps = profs().slice(0, 3);
+    const A_ = FIN === 'A', ON = A_ && PP.onflap, CT = A_ && PP.contrast, FW = A_ && PP.fewer, BG = A_ && PP.bulge;
+    const LG = A_ && !ON && !!MT; // round 431: the long rectangular flap
+    const top = y + 18, flapH = ON || LG ? 50 : 32, patchY = top + flapH + 8, patchH = LG ? (MT === 'band' ? 28 : MT === 'tags' ? 26 : 0) : ON ? 0 : 28, pkY = patchY + patchH + (patchH ? 6 : 8) + (GAIN === 'pile' ? 10 : 0), qw = (pw - 24) / 2, rg = GAIN === 'pile' ? 16 : 6, LF = GAIN === 'gulp' ? .55 : .28;
     // pockets: two side by side, a third full width (4 across)
     const pk = ps.map((p, i) => { const full = ps.length === 3 && i === 2 || ps.length === 1, per = full ? 4 : 2, c = BP.cells(p, 4); return { p, c, full, per, h: 24 + Math.ceil(Math.max(1, c.show.length) / per) * 19 + 5 }; });
     const rowH0 = pk.length >= 2 ? Math.max(pk[0].h, pk[1].h) : pk[0] ? pk[0].h : 0, rowsH = pk.length >= 2 ? rowH0 + rg + (pk[2] ? pk[2].h + 6 : 0) : rowH0 + 6;
@@ -1161,15 +1386,32 @@ const BP = { w: 290, b: -9, sw: {}, puff: {}, pk: {}, run: {}, tags: [], lastIn:
     const TL = bpTools(px, pw, y, top, bottom, H, flapH, dt); TL.back(); BP.box = [px, top, pw, H, flapH];
     const cx = x + w / 2; ctx.save(); ctx.translate(cx, bottom); ctx.scale(1 + .05 * bul, 1 - .035 * bul); ctx.translate(-cx, -bottom);
     ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(px + 4, top + 6, pw, H, 20); ctx.fill();
-    rr(px, top, pw, H, 20); ctx.fillStyle = vgrad(top, bottom, '#7e6646', '#4c3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); stitch(px + 5, top + 5, pw - 10, H - 10, 16, 'rgba(255,230,180,.28)');
-    rr(px + 14, y, pw - 28, 18, 9); ctx.fillStyle = vgrad(y, y + 18, '#6e7e5a', '#3e4a32'); ctx.fill(); ctx.strokeStyle = '#26301e'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(px + 23, y + 9, 3.5, 7, 0, 0, 7); ctx.stroke();
-    [px + 46, px + pw - 52].forEach(bx => { ctx.fillStyle = '#3a2414'; ctx.fillRect(bx, y - 1, 6, 20); ctx.fillStyle = '#9a9a9a'; ctx.fillRect(bx, y + 12, 6, 2); });
+    if (FIN === 'A' && PP.shape) { // round 429: shoulders, a little wider at the bottom, a darker base
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.save(); ctx.translate(4, 6); packPath(px, top, pw, H); ctx.fill(); ctx.restore();
+      packPath(px, top, pw, H); ctx.fillStyle = CT ? vgrad(top, bottom, '#5e4a32', '#33261a') : vgrad(top, bottom, '#7e6646', '#4c3a24'); ctx.fill();
+      ctx.save(); packPath(px, top, pw, H); ctx.clip(); ctx.fillStyle = vgrad(bottom - 16, bottom, '#4a3420', '#2e2012'); ctx.fillRect(px, bottom - 15, pw, 15); ctx.fillStyle = 'rgba(255,230,180,.12)'; ctx.fillRect(px, bottom - 15, pw, 1); ctx.restore();
+      stitchPath(() => { ctx.beginPath(); ctx.moveTo(px + 8, bottom - 12); ctx.lineTo(px + pw - 8, bottom - 12); }, 'rgba(255,230,180,.26)');
+      packPath(px, top, pw, H); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); if (!FW) stitchPath(() => packPath(px, top, pw, H, 5), 'rgba(255,230,180,.28)'); }
+    else if (FIN === 'A') { rr(px, top, pw, H, 20); ctx.fillStyle = CT ? vgrad(top, bottom, '#5e4a32', '#33261a') : vgrad(top, bottom, '#7e6646', '#4c3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); if (!FW) stitch(px + 5, top + 5, pw - 10, H - 10, 16, 'rgba(255,230,180,.28)'); }
+    else if (FIN === 'D') { // oiled canvas, leather trim and corners, brass rivets
+      rr(px, top, pw, H, 20); ctx.fillStyle = vgrad(top, bottom, '#a29a72', '#6a6448'); ctx.fill(); finLayer(px, top, pw, H, 20, 'canvas', 1, .1, .3);
+      ctx.save(); rr(px, top, pw, H, 20); ctx.clip(); ctx.strokeStyle = vgrad(top, bottom, '#6a4a2c', '#3e2814'); ctx.lineWidth = 10; rr(px, top, pw, H, 20); ctx.stroke();
+      [[px, bottom, 1, -1], [px + pw, bottom, -1, -1]].forEach(([cx0, cy0, dx, dy]) => { ctx.beginPath(); ctx.moveTo(cx0, cy0 + dy * 34); ctx.lineTo(cx0, cy0); ctx.lineTo(cx0 + dx * 34, cy0); ctx.quadraticCurveTo(cx0 + dx * 30, cy0 + dy * 30, cx0, cy0 + dy * 34); ctx.closePath(); ctx.fillStyle = vgrad(cy0 - 34, cy0, '#5e4026', '#3a2412'); ctx.fill(); ctx.strokeStyle = 'rgba(255,230,180,.32)'; ctx.lineWidth = 1; ctx.setLineDash([3, 2.5]); ctx.beginPath(); ctx.moveTo(cx0 + dx * 6, cy0 + dy * 28); ctx.quadraticCurveTo(cx0 + dx * 24, cy0 + dy * 24, cx0 + dx * 28, cy0 + dy * 6); ctx.stroke(); ctx.setLineDash([]); });
+      ctx.restore();
+      rr(px, top, pw, H, 20); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); stitch(px + 4, top + 4, pw - 8, H - 8, 16, 'rgba(255,230,180,.35)');
+      [[px + 13, bottom - 13], [px + pw - 13, bottom - 13]].forEach(([rx, ry]) => rivet(rx, ry, 2.2)); }
+    else { // leather: grain, light from above, shade below
+      rr(px, top, pw, H, 20); ctx.fillStyle = vgrad(top, bottom, '#82694a', '#4a3822'); ctx.fill(); finLayer(px, top, pw, H, 20, 'grain', 1, .12, .3);
+      rr(px, top, pw, H, 20); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.save(); rr(px + 1.5, top + 1.5, pw - 3, H - 3, 19); ctx.strokeStyle = 'rgba(255,236,200,.1)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); stitch(px + 5, top + 5, pw - 10, H - 10, 16, 'rgba(255,230,180,.34)'); }
+    bedroll(px, pw, y);
     TL.roll();
     // the patch: the worth and the time, nothing else
-    rr(px + 9, patchY, pw - 18, patchH, 6); ctx.fillStyle = 'rgba(28,18,8,.5)'; ctx.fill(); stitch(px + 12, patchY + 3, pw - 24, patchH - 6, 4, 'rgba(255,230,180,.3)');
-    const my = patchY + patchH / 2 + .5; drawCoins(px + 20, my, aucValue(), 'left', '700 14px system-ui', '#fff4e0', 1, 6);
-    const tt = timeText(minsNow()), tx0 = px + pw - 20 - tw(tt, '600 11px system-ui'); text(tt, px + pw - 20, my, '600 11px system-ui', 'rgba(255,236,200,.8)', 'right');
-    ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(tx0 - 9, my, 4.5, 0, 7); ctx.moveTo(tx0 - 9, my); ctx.lineTo(tx0 - 9, my - 3); ctx.moveTo(tx0 - 9, my); ctx.lineTo(tx0 - 7, my + 1); ctx.stroke();
+    if (A_) { if (LG) { if (MT === 'band') { rr(px + 9, patchY, pw - 18, patchH, 6); ctx.fillStyle = 'rgba(28,18,8,.5)'; ctx.fill(); } } else if (!ON) { rr(px + 9, patchY, pw - 18, patchH, 6); ctx.fillStyle = 'rgba(28,18,8,.5)'; ctx.fill(); if (!FW) stitch(px + 12, patchY + 3, pw - 24, patchH - 6, 4, 'rgba(255,230,180,.3)'); worthTime(px + 20, px + pw - 20, patchY + patchH / 2 + .5, patchY + 2); } }
+    else { leatherPiece(px + 9, patchY, pw - 18, patchH, 6, '#6e5236', '#4a3420', 'rgba(255,230,180,.38)'); if (FIN === 'D') [[px + 15, patchY + patchH / 2], [px + pw - 15, patchY + patchH / 2]].forEach(([rx, ry]) => rivet(rx, ry, 1.8)); }
+    if (!A_) { const PW = FIN === 'C', my = patchY + patchH / 2 + .5, cx0 = PW ? px + 38 : FIN === 'D' ? px + 24 : px + 20; if (PW) purseIcon(px + 24, my + 1, .85); drawCoins(cx0, my, aucValue(), 'left', '700 14px system-ui', '#fff4e0', 1, 6);
+    const tt = timeText(minsNow()), tr = FIN === 'D' ? px + pw - 24 : px + pw - 20, tx0 = tr - tw(tt, '600 11px system-ui'); text(tt, tr, my, '600 11px system-ui', 'rgba(255,236,200,.85)', 'right');
+    if (PW) { ctx.strokeStyle = '#c8b890'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx0 - 20, my - 5); ctx.quadraticCurveTo(tx0 - 18, my - 11, tx0 - 11, my - 9); ctx.stroke(); watchIcon(tx0 - 11, my, 7); }
+    else { ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(tx0 - 9, my, 4.5, 0, 7); ctx.moveTo(tx0 - 9, my); ctx.lineTo(tx0 - 9, my - 3); ctx.moveTo(tx0 - 9, my); ctx.lineTo(tx0 - 7, my + 1); ctx.stroke(); } }
     // the pockets
     BP.tags = [];
     const pocket = (q, qx, qy, qw2, qh) => { const pt = T - (BP.puff[q.p] ?? -9), pf = pt >= 0 && pt < .35 ? Math.sin(pt / .35 * Math.PI) : 0;
@@ -1192,7 +1434,15 @@ const BP = { w: 290, b: -9, sw: {}, puff: {}, pk: {}, run: {}, tags: [], lastIn:
         for (let i = 0; i < nP && its.length; i++) { const h = its[i % its.length], r = (rnd(i * 3 + q.p.length) - .5) * .8 + (lt < .6 ? Math.sin(lt * 22 + i) * Math.exp(-lt * 6) * .35 : 0), pop = i === nP - 1 && lt >= 0 && lt < .3 ? -Math.sin(lt / .3 * Math.PI) * 6 : 0;
           ctx.save(); ctx.translate(slot(i), qy - 1 + push + pop + rnd(i + 9) * 3); ctx.rotate(r); icon(0, 0, 15, h.key); ctx.restore(); }
         its.forEach(h => { T_[h.key] = [slot(nP - 1), qy - 2]; }); }
-      rr(qx, qy, qw2, qh, 7); ctx.fillStyle = vgrad(qy, qy + qh, '#6a5034', '#4e3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); stitch(qx + 3, qy + 3, qw2 - 6, qh - 6, 5, 'rgba(255,230,180,.3)');
+      if (FIN === 'A') { const pkp = (i = 0) => { if (!BG) { rr(qx + i, qy + i, qw2 - 2 * i, qh - 2 * i, 7 - i * .5); return; } const b = qy + qh - 4 - i; ctx.beginPath(); ctx.moveTo(qx + i, qy + 7); ctx.arcTo(qx + i, qy + i, qx + 7, qy + i, 7 - i * .5); ctx.lineTo(qx + qw2 - 7, qy + i); ctx.arcTo(qx + qw2 - i, qy + i, qx + qw2 - i, qy + 7, 7 - i * .5); ctx.lineTo(qx + qw2 - i, b - 6); ctx.quadraticCurveTo(qx + qw2 - i, b + 1, qx + qw2 - 14, b + 2); ctx.quadraticCurveTo(qx + qw2 / 2, b + 6 - i * .6, qx + 14, b + 2); ctx.quadraticCurveTo(qx + i, b + 1, qx + i, b - 6); ctx.closePath(); };
+        if (BG) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.save(); ctx.translate(1, 2.5); pkp(); ctx.fill(); ctx.restore(); }
+        pkp(); ctx.fillStyle = CT ? vgrad(qy, qy + qh, '#9a7a52', '#6c5034') : vgrad(qy, qy + qh, '#6a5034', '#4e3a24'); ctx.fill();
+        if (BG) { ctx.save(); pkp(); ctx.clip(); const g = ctx.createLinearGradient(qx, 0, qx + qw2, 0); g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(.18, 'rgba(0,0,0,0)'); g.addColorStop(.82, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = g; ctx.fillRect(qx, qy, qw2, qh + 6); ctx.fillStyle = vgrad(qy + qh - 14, qy + qh + 4, 'rgba(0,0,0,0)', 'rgba(0,0,0,.25)'); ctx.fillRect(qx, qy + qh - 14, qw2, 20); ctx.restore(); }
+        pkp(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); stitchPath(() => pkp(3), CT ? 'rgba(255,240,210,.42)' : 'rgba(255,230,180,.3)');
+        if (PP.studs) [[qx, 1], [qx + qw2, -1]].forEach(([cx0, d]) => { const b = qy + qh - (BG ? 3 : 0), s = 13; ctx.save(); pkp(); ctx.clip(); ctx.beginPath(); ctx.moveTo(cx0, b - s); ctx.lineTo(cx0, b); ctx.lineTo(cx0 + d * s, b); ctx.closePath(); ctx.fillStyle = '#3e2a16'; ctx.fill(); ctx.restore();
+          ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0, b - s); ctx.lineTo(cx0 + d * s, b); ctx.stroke(); stitchPath(() => { ctx.beginPath(); ctx.moveTo(cx0 + d * 2, b - s + 4); ctx.lineTo(cx0 + d * (s - 4), b - 2); }, 'rgba(255,230,180,.32)'); }); }
+      else if (FIN === 'D') leatherPiece(qx, qy, qw2, qh, 7, '#7e5a38', '#553a22');
+      else leatherPiece(qx, qy, qw2, qh, 7, '#8a6c48', '#61482c');
       // round 397, Straining pocket: the stitches pull tight and creases fan in from the side seams
       if (sv > .05) { const a = Math.min(1, sv); stitch(qx + 3, qy + 3, qw2 - 6, qh - 6, 5, `rgba(255,240,205,${.45 * a})`); ctx.strokeStyle = `rgba(30,18,8,${.5 * a})`; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
         [[qx + 3, 1], [qx + qw2 - 3, -1]].forEach(([ex, d]) => { for (let i = 0; i < 3; i++) { const cy = qy + qh * (.35 + i * .2); ctx.beginPath(); ctx.moveTo(ex, cy); ctx.quadraticCurveTo(ex + d * 8 * a, cy - 3, ex + d * 16 * a, cy - 4 + i * 2); ctx.stroke(); } }); }
@@ -1201,11 +1451,27 @@ const BP = { w: 290, b: -9, sw: {}, puff: {}, pk: {}, run: {}, tags: [], lastIn:
       const hl = GAIN === 'catch' ? sm('BPc' + q.p, (incoming(k => ITEMS[k].prof === q.p) || holdOpen) && (holdOpen || T - (BP.lastIn[q.p] ?? -9) >= .14) ? 1 : 0, 16, dt) * (1 - .18 * nip) : 0, fs = 1 - 1.45 * hl;
       if (hl > .02) { rr(qx + 4, qy + 1, qw2 - 8, 7, 3); ctx.fillStyle = '#140c06'; ctx.fill(); }
       ctx.save(); ctx.translate(0, qy); ctx.scale(1, Math.abs(fs) < .05 ? .05 : fs); ctx.translate(0, -qy);
-      rr(qx, qy, qw2, 17, 7); ctx.fillStyle = fs < 0 ? '#3e2814' : '#5a3c22'; ctx.fill(); ctx.fillRect(qx, qy + 9, qw2, 8); ctx.fillStyle = PROF[q.p][1]; ctx.fillRect(qx + 1, qy + 15, qw2 - 2, 2); ctx.restore();
-      const ta = clamp(1 - hl * 2.5), tot = String(profTotal(q.p) - holdN), rt = T - (BP.roll[q.p] ?? -9); text(PROF[q.p][0].toUpperCase(), qx + 9, qy + 8.5, '700 9px system-ui', 'rgba(255,236,200,.9)', 'left', ta);
+      if (FIN === 'A' && PP.studs) { // round 429: the flap curves down to a press stud
+        const fl = () => { ctx.beginPath(); ctx.moveTo(qx, qy + 15); ctx.lineTo(qx, qy + 7); ctx.arcTo(qx, qy, qx + 7, qy, 7); ctx.lineTo(qx + qw2 - 7, qy); ctx.arcTo(qx + qw2, qy, qx + qw2, qy + 7, 7); ctx.lineTo(qx + qw2, qy + 15); ctx.quadraticCurveTo(qx + qw2 / 2, qy + 24, qx, qy + 15); ctx.closePath(); };
+        if (fs > 0) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.save(); ctx.translate(0, 1.5); fl(); ctx.fill(); ctx.restore(); }
+        fl(); ctx.fillStyle = fs < 0 ? '#3e2814' : CT ? '#6e4e30' : '#5a3c22'; ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = PROF[q.p][1]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(qx + 1, qy + 14); ctx.quadraticCurveTo(qx + qw2 / 2, qy + 22.5, qx + qw2 - 1, qy + 14); ctx.stroke();
+        if (fs > 0) { const sx = qx + qw2 / 2, sy = qy + 16; ctx.fillStyle = '#2a1e10'; ctx.beginPath(); ctx.arc(sx + .5, sy + .8, 3, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(sx - 1, sy - 1, 0, sx, sy, 3); g.addColorStop(0, '#e8d4a0'); g.addColorStop(1, '#8a6a34'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, 2.7, 0, 7); ctx.fill(); } }
+      else if (FIN === 'A') { rr(qx, qy, qw2, 17, 7); ctx.fillStyle = fs < 0 ? '#3e2814' : '#5a3c22'; ctx.fill(); ctx.fillRect(qx, qy + 9, qw2, 8); ctx.fillStyle = PROF[q.p][1]; ctx.fillRect(qx + 1, qy + 15, qw2 - 2, 2); }
+      else { // the flap: its shadow on the pocket, grain, a rolled lip along the mouth
+        if (fs > 0) { ctx.fillStyle = vgrad(qy + 17, qy + 22, 'rgba(0,0,0,.32)', 'rgba(0,0,0,0)'); ctx.fillRect(qx + 1, qy + 17, qw2 - 2, 5); }
+        ctx.beginPath(); ctx.moveTo(qx, qy + 17); ctx.lineTo(qx, qy + 7); ctx.arcTo(qx, qy, qx + 7, qy, 7); ctx.lineTo(qx + qw2 - 7, qy); ctx.arcTo(qx + qw2, qy, qx + qw2, qy + 7, 7); ctx.lineTo(qx + qw2, qy + 17); ctx.closePath();
+        ctx.fillStyle = fs < 0 ? '#3e2814' : vgrad(qy, qy + 17, FIN === 'D' ? '#6e4a2a' : '#74522e', FIN === 'D' ? '#4a2e18' : '#52361e'); ctx.fill(); if (fs > 0) finLayer(qx, qy, qw2, 17, 7, 'grain', .9, .08, .1);
+        ctx.strokeStyle = 'rgba(255,236,200,.28)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(qx + 5, qy + 1.6); ctx.lineTo(qx + qw2 - 5, qy + 1.6); ctx.stroke(); ctx.strokeStyle = 'rgba(20,12,4,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(qx + 3, qy + 3.4); ctx.lineTo(qx + qw2 - 3, qy + 3.4); ctx.stroke();
+        ctx.fillStyle = PROF[q.p][1]; ctx.fillRect(qx + 1, qy + 15, qw2 - 2, 2); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(qx + .5, qy + 17); ctx.lineTo(qx + .5, qy + 7); ctx.arcTo(qx + .5, qy + .5, qx + 7, qy + .5, 6.5); ctx.lineTo(qx + qw2 - 7, qy + .5); ctx.arcTo(qx + qw2 - .5, qy + .5, qx + qw2 - .5, qy + 7, 6.5); ctx.lineTo(qx + qw2 - .5, qy + 17); ctx.stroke(); }
+      ctx.restore();
+      if (FIN === 'D' && hl < .3) [[qx + 5, qy + 21], [qx + qw2 - 5, qy + 21]].forEach(([rx, ry]) => rivet(rx, ry, 1.6));
+      const ta = clamp(1 - hl * 2.5), tot = String(profTotal(q.p) - holdN), rt = T - (BP.roll[q.p] ?? -9);
+      if (FIN === 'C' && ta > 0) { ctx.save(); ctx.globalAlpha *= ta; totalTag(qx + qw2 - 3, qy + 8.5, tw(tot, '700 11px system-ui') + 17); ctx.restore(); }
+      text(PROF[q.p][0].toUpperCase(), qx + 9, qy + 8.5, '700 9px system-ui', 'rgba(255,236,200,.9)', 'left', ta);
       if (GAIN === 'catch' && rt >= 0 && rt < .35) { const u = eOut(rt / .35); ctx.save(); ctx.beginPath(); ctx.rect(qx + qw2 - 46, qy + 1, 40, 14); ctx.clip(); text(String(BP.rollFrom[q.p]), qx + qw2 - 9, qy + 8.5 - 12 * u, '700 11px system-ui', '#ffd36a', 'right'); text(tot, qx + qw2 - 9, qy + 8.5 + 12 * (1 - u), '700 11px system-ui', '#ffe6a0', 'right'); ctx.restore(); }
       else text(tot, qx + qw2 - 9, qy + 8.5, '700 11px system-ui', '#ffd36a', 'right', ta);
-      if (GAIN === 'catch') rowsOf(q.p).forEach(h => { T_[h.key] = [qx + qw2 / 2, qy + 3]; }); if (q.c.more) text(`+${q.c.more}`, qx + qw2 - 15 - tw(tot, '700 11px system-ui'), qy + 8.5, 'italic 9px system-ui', 'rgba(255,236,200,.55)', 'right');
+      if (GAIN === 'catch') rowsOf(q.p).forEach(h => { T_[h.key] = [qx + qw2 / 2, qy + 3]; }); if (q.c.more) text(`+${q.c.more}`, qx + qw2 - (FIN === 'C' ? 24 : 15) - tw(tot, '700 11px system-ui'), qy + 8.5, 'italic 9px system-ui', 'rgba(255,236,200,.55)', 'right');
       const colW = (qw2 - 8) / q.per; q.c.show.forEach((h, k) => { const ix = qx + 15 + (k % q.per) * colW, iy = qy + 29 + Math.floor(k / q.per) * 19; (GOALS[h.key] ? icon(ix, iy + catchDip(h), 15, h.key) : stackIcon(h, ix, iy)); const g = GOALS[h.key], f = '600 11px system-ui';
         if (g) { const done = h.n >= g, s1 = String(h.n), gt = T - h.goalT; text(s1, ix + 12, iy, f, done ? '#ffd100' : flash(h, '#fff4e0', '#ffe6a0')); text(done ? ' ✓' : '/' + g, ix + 12 + tw(s1, f), iy, done ? '700 10px system-ui' : '10px system-ui', done ? '#ffd100' : 'rgba(255,236,200,.55)'); if (gt >= 0 && gt < 1.4) { const s = gt < .2 ? 1 + .6 * (1 - gt / .2) : 1; ctx.save(); ctx.translate(ix + 20, iy - 14); ctx.scale(s, s); text('Goal!', 0, 0, '700 11px system-ui', '#ffd100', 'center', gt < 1 ? 1 : 1 - (gt - 1) / .4); ctx.restore(); } }
         else { text(String(h.n), ix + 12, iy, f, flash(h, '#fff4e0', '#ffe6a0')); const nk = Math.floor(h.n / ITEMS[h.key].stack); if (nk) stackMark(h, ix + 14 + tw(String(h.n), f), iy, nk); } });
@@ -1214,7 +1480,7 @@ const BP = { w: 290, b: -9, sw: {}, puff: {}, pk: {}, run: {}, tags: [], lastIn:
         const a = u < .6 ? 1 : 1 - (u - .6) / .4; rr(-20, -11, 40, 22, 4); ctx.strokeStyle = `rgba(255,209,0,${.8 * a})`; ctx.lineWidth = 2; ctx.stroke(); text('×' + nk, 0, 1, '800 15px system-ui', '#ffd100', 'center', a); ctx.restore(); }
       ctx.restore(); };
     if (pk.length === 1) pocket(pk[0], px + 9, pkY, pw - 18, pk[0].h);
-    else { pocket(pk[0], px + 9, pkY, qw, rowH0); pocket(pk[1], px + 15 + qw, pkY, qw, rowH0); if (pk[2]) pocket(pk[2], px + 9, pkY + rowH0 + rg, pw - 18, pk[2].h); }
+    else { pocket(pk[0], px + 9, pkY, qw, BG ? pk[0].h : rowH0); pocket(pk[1], px + 15 + qw, pkY, qw, BG ? pk[1].h : rowH0); if (pk[2]) pocket(pk[2], px + 9, pkY + rowH0 + rg, pw - 18, pk[2].h); }
     // round 397, Hanging tag: a leather tag on a cord under the pocket counts the run; it flips up when the run ends
     BP.tags.forEach(g => { ctx.save(); ctx.translate(g.x, g.y); ctx.fillStyle = '#9a9488'; ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a3630'; ctx.lineWidth = .8; ctx.stroke();
       ctx.rotate(g.rot); ctx.scale(1, Math.max(.02, g.s)); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 7); ctx.stroke();
@@ -1229,9 +1495,43 @@ const BP = { w: 290, b: -9, sw: {}, puff: {}, pk: {}, run: {}, tags: [], lastIn:
     // the flap over the mouth: it lifts as an item comes in
     if (lift > .02) { ctx.fillStyle = '#140c06'; rr(px + 16, top + flapH * (1 - (LF + .02) * lift) - 2, pw - 32, flapH * (LF + .02) * lift + 4, 4); ctx.fill(); }
     ctx.save(); ctx.translate(0, top); ctx.scale(1, 1 - LF * lift); ctx.translate(0, -top);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(px - 1, top + 2, pw + 2, flapH, 14); ctx.fill(); rr(px - 2, top - 2, pw + 4, flapH, 14); ctx.fillStyle = vgrad(top, top + flapH, '#6a4428', '#4a2c16'); ctx.fill(); stitch(px + 3, top + 2, pw - 6, flapH - 8, 10, 'rgba(255,230,180,.38)');
-    text('Harvest', px + 12, top + 13, '600 14px Georgia, serif', '#fff0d8'); buttons(px + pw - 4, top + 13, true, 'rgba(255,236,200,.75)', '#ffffff'); ctx.restore();
-    const sx = px + pw / 2, s0 = top + flapH * (1 - LF * lift) - 6; ctx.fillStyle = '#3a2414'; ctx.fillRect(sx - 5, s0, 10, patchY + 4 - s0); ctx.strokeStyle = '#b0b0b0'; ctx.lineWidth = 1.6; ctx.strokeRect(sx - 7, patchY - 3, 14, 7); ctx.fillStyle = '#b0b0b0'; ctx.fillRect(sx - .8, patchY - 2, 1.6, 5);
+    if (LG) { // round 431: the long rectangular flap, the title as plain text
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(px - 1, top + 2, pw + 2, flapH, 12); ctx.fill(); rr(px - 2, top - 2, pw + 4, flapH, 12); ctx.fillStyle = vgrad(top, top + flapH, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.2; ctx.stroke(); stitch(px + 2, top + 2, pw - 4, flapH - 8, 9, 'rgba(255,230,180,.38)');
+      text('Harvest', px + 12, top + 13, '600 14px Georgia, serif', '#fff0d8');
+      if (MT === 'label') { const ly = top + 23, lh = 20; ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(px + 9, ly + 1.5, pw - 16, lh, 4); ctx.fill(); rr(px + 8, ly, pw - 16, lh, 4); ctx.fillStyle = vgrad(ly, ly + lh, '#8a6a46', '#664a2e'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); stitch(px + 10.5, ly + 2.5, pw - 21, lh - 5, 2.5, 'rgba(255,236,200,.4)');
+        worthTime(px + 16, px + pw - 16, ly + lh / 2 + .5, ly + 1); }
+      else if (MT === 'hem') { const hy = top + 28, hh2 = flapH - 32; ctx.save(); rr(px - 2, top - 2, pw + 4, flapH, 12); ctx.clip(); ctx.fillStyle = vgrad(hy, hy + hh2, '#7a5434', '#5e3e22'); ctx.fillRect(px - 2, hy, pw + 4, hh2 + 2); ctx.fillStyle = 'rgba(255,236,200,.22)'; ctx.fillRect(px - 2, hy, pw + 4, 1); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(px - 2, hy - 1.5, pw + 4, 1.5); ctx.restore();
+        const my = hy + hh2 / 2 + 1, ink = '#24140a', hi = 'rgba(255,230,190,.3)', f = '700 13px system-ui', tt = timeText(minsNow()), tf = '700 11px system-ui';
+        const stampP = (x0, y0) => { [[hi, 1], [ink, 0]].forEach(([c, o]) => { ctx.strokeStyle = c; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(x0, y0 + 1 + o, 6, 5, 0, 0, 7); ctx.moveTo(x0 - 3.5, y0 - 4 + o); ctx.lineTo(x0 + 3.5, y0 - 4 + o); ctx.stroke(); }); };
+        const stampW = (x0, y0) => { [[hi, 1], [ink, 0]].forEach(([c, o]) => { ctx.strokeStyle = c; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x0, y0 + o, 5.5, 0, 7); ctx.moveTo(x0, y0 + o); ctx.lineTo(x0, y0 - 3 + o); ctx.moveTo(x0, y0 + o); ctx.lineTo(x0 + 2.5, y0 + 1 + o); ctx.stroke(); }); };
+        stampP(px + 18, my); let cx = px + 30; coinParts(aucValue()).forEach(([n, k]) => { const s = String(n); carved(s, cx, my, f, ink, hi); cx += tw(s, f) + 2; coin(cx + 5, my, 5, k, .85); cx += 15; });
+        const tx0 = px + pw - 16 - tw(tt, tf); carved(tt, px + pw - 16, my, tf, ink, hi, 'right'); stampW(tx0 - 10, my); } }
+    else if (FIN === 'A' && PP.flap) { // round 429: the flap's edge curves down to the strap; the title on a stitched patch
+      const fx = px - 2, fw = pw + 4, ft = top - 2, fb = top + flapH - 4, dip = 7, fp = (o = 0) => { ctx.beginPath(); ctx.moveTo(fx + o, fb - 2); ctx.lineTo(fx + o, ft + 14); ctx.arcTo(fx + o, ft + o, fx + 14, ft + o, 14 - o); ctx.lineTo(fx + fw - 14, ft + o); ctx.arcTo(fx + fw - o, ft + o, fx + fw - o, ft + 14, 14 - o); ctx.lineTo(fx + fw - o, fb - 2); ctx.quadraticCurveTo(fx + fw - o - 6, fb + o * .3, fx + fw * .62, fb + dip * .55 - o); ctx.quadraticCurveTo(fx + fw / 2, fb + dip - o, fx + fw * .38, fb + dip * .55 - o); ctx.quadraticCurveTo(fx + o + 6, fb + o * .3, fx + o, fb - 2); ctx.closePath(); };
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.save(); ctx.translate(1, 4); fp(); ctx.fill(); ctx.restore(); fp(); ctx.fillStyle = vgrad(top, top + flapH, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.2; ctx.stroke(); stitchPath(() => fp(4), 'rgba(255,230,180,.38)');
+      const tw0 = tw('Harvest', '600 14px Georgia, serif') + 16; rr(px + 6, top + 3, tw0, 20, 4); ctx.fillStyle = vgrad(top + 3, top + 23, '#7a5434', '#5a3a20'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); if (!FW) stitch(px + 8.5, top + 5.5, tw0 - 5, 15, 2.5, 'rgba(255,230,180,.4)');
+      text('Harvest', px + 14, top + 13.5, '600 14px Georgia, serif', '#fff0d8'); if (ON) worthTime(px + 12, px + pw - 12, top + 37, top + 26); }
+    else { ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(px - 1, top + 2, pw + 2, flapH, 14); ctx.fill(); rr(px - 2, top - 2, pw + 4, flapH, 14); ctx.fillStyle = vgrad(top, top + flapH, '#6a4428', '#4a2c16'); ctx.fill(); stitch(px + 3, top + 2, pw - 6, flapH - 8, 10, 'rgba(255,230,180,.38)');
+      text('Harvest', px + 12, top + 13, '600 14px Georgia, serif', '#fff0d8'); }
+    buttons(px + pw - 4, top + 13, true, 'rgba(255,236,200,.75)', '#ffffff'); ctx.restore();
+    if (A_ && PP.wrap && BR !== 'A') strapXs(px, pw).forEach(bx => { const e = top + (LG && MT === 'label' ? 18 : 23) - 6 * LF * lift; packStrap(bx, y + 14, e - y - 14, 7, false); const by = top + 9;
+      ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 1.5; rr(bx - 1.5, by - 3, 10, 7, 1.5); ctx.stroke(); ctx.fillStyle = '#c8c0b0'; ctx.fillRect(bx + 2.9, by - 2.5, 1.2, 6);
+      ctx.fillStyle = '#3a2414'; ctx.beginPath(); ctx.moveTo(bx, e); ctx.lineTo(bx + 7, e); ctx.lineTo(bx + 3.5, e + 4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#1a1008'; [e - 6, e - 11].forEach(hy => { ctx.beginPath(); ctx.arc(bx + 3.5, hy, .9, 0, 7); ctx.fill(); }); });
+    const sx = px + pw / 2, s0 = top + flapH * (1 - LF * lift) - 6;
+    if (FIN === 'A' && PP.flap) { // the strap from the flap's point through a buckle, its pointed tip showing below
+      const by = patchY - 1; packStrap(sx - 4, s0, by + 7 - s0, 8, false); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(sx - 6, by - 2, 14, 9);
+      ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 1.8; rr(sx - 7, by - 3.5, 14, 9, 2); ctx.stroke(); ctx.fillStyle = '#c8c0b0'; ctx.fillRect(sx - .8, by - 3, 1.6, 8);
+      ctx.fillStyle = '#4a2e18'; ctx.beginPath(); ctx.moveTo(sx - 4, by + 6); ctx.lineTo(sx + 4, by + 6); ctx.lineTo(sx, by + 10); ctx.closePath(); ctx.fill(); }
+    else { ctx.fillStyle = '#3a2414'; ctx.fillRect(sx - 5, s0, 10, patchY + 4 - s0); ctx.strokeStyle = '#b0b0b0'; ctx.lineWidth = 1.6; ctx.strokeRect(sx - 7, patchY - 3, 14, 7); ctx.fillStyle = '#b0b0b0'; ctx.fillRect(sx - .8, patchY - 2, 1.6, 5); }
+    // round 431: the band's money and time, the purse and watch hung from the flap's bottom edge; or two tags off that edge
+    const fEdge = top + flapH * (1 - LF * lift) - 7;
+    if (LG && MT === 'band') worthTime(px + 20, px + pw - 20, patchY + patchH / 2 + .5, fEdge);
+    if (LG && MT === 'tags') { const f = '700 13px system-ui', cw = coinsW(aucValue(), f, 6), tt = timeText(minsNow()), tf = '600 11px system-ui', jt = T - BP.b, jig = jt >= 0 && jt < .6 ? Math.sin(jt * 18) * Math.exp(-jt * 6) * .25 : 0;
+      const tag = (x0, wT, ph, draw) => { const rx = x0 + wT / 2; ctx.save(); ctx.translate(rx, fEdge); ctx.rotate(Math.sin(T * 1.3 + ph) * .025 + jig * (ph ? -1 : 1)); ctx.strokeStyle = '#c8a878'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 7); ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,.4)'; rr(-wT / 2 + 1.5, 8.5, wT, 22, 4); ctx.fill(); rr(-wT / 2, 7, wT, 22, 4); ctx.fillStyle = vgrad(7, 29, '#8a7050', '#54402a'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#b8b0a0'; ctx.beginPath(); ctx.arc(0, 10, 1.3, 0, 7); ctx.fill(); draw(-wT / 2, 19.5); ctx.restore(); ringAt(rx, fEdge); };
+      const wL = cw + 34, wR = tw(tt, tf) + 32;
+      tag(px + 14, wL, 0, (x0, my) => { purseIcon(x0 + 13, my + 1, .7); drawCoins(x0 + 25, my, aucValue(), 'left', f, jig ? '#ffe680' : '#fff4e0', 1, 6); });
+      tag(px + pw - 14 - wR, wR, 1, (x0, my) => { watchIcon(x0 + 12, my, 6.5); text(tt, x0 + wR - 8, my, tf, 'rgba(255,236,200,.9)', 'right'); }); }
     ctx.restore();
     TL.front(top);
     Object.values(haul).forEach(h => { if (!T_[h.key]) T_[h.key] = mouth; }); },
@@ -1441,7 +1741,11 @@ function miniPack(y, dt, T_) { const xr = W - 24, CF = '700 13px system-ui', val
   ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(pcx - bw / 2 + 3, top + 4, bw, bh, 9); ctx.fill();
   rr(pcx - bw / 2, top, bw, bh, 9); ctx.fillStyle = vgrad(top, top + bh, hov ? '#8e7450' : '#7e6646', '#4c3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.3; ctx.stroke(); stitch(pcx - bw / 2 + 3, top + 3, bw - 6, bh - 6, 6, 'rgba(255,230,180,.28)');
   rr(pcx - bw / 2 + 5, top + bh - 13, bw - 10, 9, 3); ctx.fillStyle = 'rgba(28,18,8,.45)'; ctx.fill();
-  rr(pcx - bw / 2 + 4, top - 8, bw - 8, 9, 4.5); ctx.fillStyle = vgrad(top - 8, top + 1, '#6e7e5a', '#3e4a32'); ctx.fill(); ctx.strokeStyle = '#26301e'; ctx.lineWidth = 1; ctx.stroke();
+  if (BR === 'wool') { // round 429: the wool roll, as on the open pack (red wool, a cream stripe near each end, spiral ends)
+    const rx0 = pcx - bw / 2 + 2, rw = bw - 4; rr(rx0, top - 8, rw, 9, 4.5); ctx.fillStyle = vgrad(top - 8, top + 1, '#a85a40', '#5e2818'); ctx.fill();
+    [rx0 + 4, rx0 + rw - 7].forEach(sx => { ctx.fillStyle = '#e8dcc0'; ctx.fillRect(sx, top - 7.5, 2, 8); ctx.fillStyle = '#2a3a52'; ctx.fillRect(sx + 2.4, top - 7.5, 1, 8); });
+    rr(rx0, top - 8, rw, 9, 4.5); ctx.strokeStyle = '#2a100a'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(30,8,4,.5)'; ctx.lineWidth = .8; [rx0 + 3, rx0 + rw - 3].forEach(ex => { ctx.beginPath(); ctx.arc(ex, top - 3.5, 1.8, 0, 6); ctx.stroke(); }); }
+  else { rr(pcx - bw / 2 + 4, top - 8, bw - 8, 9, 4.5); ctx.fillStyle = vgrad(top - 8, top + 1, '#6e7e5a', '#3e4a32'); ctx.fill(); ctx.strokeStyle = '#26301e'; ctx.lineWidth = 1; ctx.stroke(); }
   if (lift > .02) { ctx.fillStyle = '#140c06'; rr(pcx - bw / 2 + 4, top + 11 - 4 * lift, bw - 8, 4 * lift + 2, 2); ctx.fill(); }
   ctx.save(); ctx.translate(0, top); ctx.scale(1, 1 - .35 * lift); ctx.translate(0, -top); rr(pcx - bw / 2 - 1, top - 1, bw + 2, 13, 6); ctx.fillStyle = vgrad(top, top + 13, '#6a4428', '#4a2c16'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
   ctx.fillStyle = '#3a2414'; ctx.fillRect(pcx - 2.5, top + 9 - 4 * lift, 5, 9 + 4 * lift); ctx.strokeStyle = '#b8b0a0'; ctx.lineWidth = 1.4; ctx.strokeRect(pcx - 4, top + 15, 8, 5);
@@ -1960,8 +2264,15 @@ document.querySelectorAll('[data-hb]').forEach(b => b.onclick = () => { HERBT = 
 function prBtns() { document.querySelectorAll('[data-pr]').forEach(q => q.classList.toggle('on', !!PON[q.dataset.pr])); }
 document.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { const p = b.dataset.pr; if (p === 'fish') PON.fish = !PON.fish; else if (PON[p]) { PON[p] = false; PORD = PORD.filter(q => q !== p); } else { PON[p] = true; PORD.push(p); if (PORD.length > 2) PON[PORD.shift()] = false; } if (!PORDER.some(q => PON[q])) PON[p] = true; prBtns(); seed(); BJ.cur = null; MP.marks = null; UI.closed = false; });
 document.querySelectorAll('[data-night]').forEach(b => b.onclick = () => { NIGHT = b.dataset.night === '1'; document.querySelectorAll('[data-night]').forEach(q => q.classList.toggle('on', q === b)); });
+function finDesc() { document.getElementById('fdesc').innerHTML = '<p><b>Rounds 429-431</b>: the backpack polished in the little pack’s flat look (same layout, same info).</p>' + (MT && !PP.onflap ? '<p>' + MTDESC[MT] + '</p>' : '') + '<p>' + BRDESC[BR] + '</p>' + Object.keys(PPDESC).filter(k => PP[k]).map(k => '<p>' + PPDESC[k] + '</p>').join('') + COMMON; }
+function ppBtns() { document.querySelectorAll('[data-pp]').forEach(q => q.classList.toggle('on', q.dataset.pp === 'today' ? BR === 'A' && !Object.values(PP).some(v => v) : !!PP[q.dataset.pp])); document.querySelectorAll('[data-br]').forEach(q => q.classList.toggle('on', q.dataset.br === BR)); finDesc(); }
+document.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { MT = b.dataset.mt; PP.onflap = false; if (UI.min && !MOT && !MOTREQ) MOTREQ = 'open'; UI.closed = false; document.querySelectorAll('[data-mt]').forEach(q => q.classList.toggle('on', q === b)); ppBtns(); });
+document.querySelectorAll('[data-br]').forEach(b => b.onclick = () => { BR = b.dataset.br; if (UI.min && !MOT && !MOTREQ) MOTREQ = 'open'; UI.closed = false; ppBtns(); });
+document.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { const k = b.dataset.pp; if (k === 'today') { BR = 'A'; Object.keys(PP).forEach(q => PP[q] = false); } else PP[k] = !PP[k]; if (UI.min && !MOT && !MOTREQ) MOTREQ = 'open'; UI.closed = false; ppBtns(); });
+document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { RD = b.dataset.rd; BP.pk = {}; if (UI.min && !MOT && !MOTREQ) MOTREQ = 'open'; UI.closed = false; document.querySelectorAll('[data-rd]').forEach(q => q.classList.toggle('on', q === b)); finDesc(); });
+document.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => { FIN = b.dataset.fin; if (UI.min && !MOT && !MOTREQ) MOTREQ = 'open'; UI.closed = false; document.querySelectorAll('[data-fin]').forEach(q => q.classList.toggle('on', q === b)); finDesc(); });
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-seed(); setOpt("BP"); requestAnimationFrame(frame);
+seed(); setOpt("BP"); ppBtns(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

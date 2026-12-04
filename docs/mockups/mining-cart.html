@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mining skill-up: the mine cart</title>
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 262px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+canvas { position: absolute; inset: 0; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); background: none; }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); } #side p { margin: 0 0 8px; }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; } button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+@media (max-width: 760px) {
+  :root { --dock: 40%; }
+  #infoBtn { display: inline-block; order: 3; margin-left: auto; }
+  body.info #infoBtn { background: #4a3c1c; border-color: #b08a3a; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.94); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 9px 12px; font-size: 14px; }
+  #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Mining skill-up: the mine cart</h1><button id="infoBtn">ⓘ About</button><small>Round 436: A = today’s Blast; B-D the mine cart. Play a skill-up, three in a row, and the unlock for each.</small></div>
+<div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="decide">
+  <div class="row"><span>Round 436: Mining</span><div class="seg" id="opts"><button data-o="A" class="on">A. Today’s Blast</button><button data-o="B">B. Lurching cart</button><button data-o="C">C. Blast + cart</button><button data-o="D">D. Track then the ride</button></div></div>
+  <div class="row"><span>Play it</span><div class="seg"><button class="play" data-p="one">▶ Skill-up</button><button class="play" data-p="three">▶ Three in a row</button><button class="play" data-p="unlock">▶ Reaching the next unlock</button><button data-p="reset">↺ Reset</button></div></div>
+</div>
+<div class="tab" data-tab="final">
+  <div class="row"><span>Today (1.4.0)</span><div>Mining’s locked scene is <b>the Blast</b> (A). The mine cart is the 1.4.1 revisit (the user, 2026-11-18 / 12-02: the rail cart from Engineering round 128 D reads as Mining; maybe the dynamite bundle of round 127 E).</div></div>
+</div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="seg"><button id="sndBtn" class="on">Sound on</button><button id="boostBtn" class="on">Phone boost</button></div></div>
+  <div class="row"><span>Zoom</span><div class="seg" id="zooms"><button data-z="1" class="on">Fit</button><button data-z="1.5">1.5x</button><button data-z="2.2">2.2x</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">Slow ¼</button></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let W = 0, H = 0; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+window.addEventListener('resize', resize); resize();
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t, sstep = t => t * t * (3 - 2 * t);
+const R = (a, b) => a + Math.random() * (b - a);
+function rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function rr(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function vgrad(y1, y2, stops) { const g = ctx.createLinearGradient(0, y1, 0, y2); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; }
+const FRIZ = '"Friz Quadrata TT", "Trebuchet MS", sans-serif';
+function text(s, x, y, font, col, align = 'left', a = 1) { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.9)'; ctx.fillText(s, x + 1, y + 1); ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.restore(); }
+function icon(x, y, s, g, a = 1, sc = 1) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(sc * s / 26, sc * s / 26); ctx.fillStyle = vgrad(-13, 13, ['#3a3226', '#14100a']); ctx.fillRect(-13, -13, 26, 26);
+  ctx.font = '17px "Segoe UI Emoji", "Apple Color Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g, 0, 1.5); ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 1; ctx.strokeRect(-13, -13, 26, 26); ctx.strokeStyle = 'rgba(235,235,235,.85)'; ctx.lineWidth = 1.4; ctx.strokeRect(-12, -12, 24, 24); ctx.restore(); }
+
+// ---------- sound (gentle, varied from a scale, stepping down after two in a row; phone boost) ----------
+let AC = null, MST = null, NB = null, SNDON = true, MUTE = false, BOOST = true;
+function ac() { if (AC) return AC; const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 2.5; MST = AC.createGain(); MST.gain.value = BOOST ? 1.8 : .9; MST.connect(comp); comp.connect(AC.destination); return AC; }
+function tn(f, t, v, d, type = 'sine', f2) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(MST); o.start(t); o.stop(t + d + .02); }
+function nbuf() { if (NB) return NB; NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const a = NB.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; return NB; }
+function nz(t, d, v, fc, q = 1, type = 'bandpass') { const s = AC.createBufferSource(); s.buffer = nbuf(); const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = fc; f.Q.value = q; const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(MST); s.start(t, Math.random() * .5); s.stop(t + d + .02); }
+function mar(f, t, v) { tn(f, t, v, .45); tn(f * 4, t, v * .12, .07); tn(f * 2, t, v * .06, .15); }
+const wood = (t, f, v, d = .07) => { tn(f, t, v, d, 'triangle'); nz(t, .025, v * .7, f * 2.2, 3); };
+const thump = (t, v) => { tn(90, t, v, .22, 'sine', 45); nz(t, .18, v * .8, 220, .7, 'lowpass'); };
+const patter = (t, v, n = 5) => { for (let k = 0; k < n; k++) nz(t + .06 + k * .045 + Math.random() * .02, .03, v * (1 - k / n), 900 + Math.random() * 400, 2); };
+const clink = (t, f, v) => { tn(f, t, v, .18); tn(f * 2.76, t, v * .25, .08); };
+function snd(fn) { if (!SNDON || MUTE || !ac()) return; if (AC.state === 'suspended') AC.resume(); fn(AC.currentTime + .02); }
+const SCALE = [392, 440, 494, 587, 659], SEQ = [0, 2, 1, 3, 2, 4, 1, 3];
+const note = i => SCALE[SEQ[i % SEQ.length]];
+
+// ---------- the scene: the skill-up banner (1.3-style header and bar) ----------
+const VW = 560, VH = 240, BX0 = 90, BX1 = 430, BY = 130, BH = 14;
+let T = 0, SPEED = 1, Z = 1, OPTK = 'A', ev = [], parts = [];
+const S = { lo: 100, hi: 125, v: 118, hits: [], fin: null, run: 0, lastHit: -9, pop: -9 };
+function After(d, fn) { ev.push({ t: T + d, fn }); }
+const X = v => BX0 + (v - S.lo) / (S.hi - S.lo) * (BX1 - BX0);
+const ORECOL = ['#c87a3a', '#d88e4a', '#b8682e', '#e0a060'];
+const IX = BX1 + 20, IY = BY;
+const O = () => OPTS[OPTK];
+function lastHit() { return S.hits[S.hits.length - 1]; }
+function stepV() { return S.run < 3 ? 1 : S.run < 6 ? .6 : .4; }
+function tipX() { const h = lastHit(), o = O(); if (!h) return X(S.v); const u = clamp((T - h.t0 - (o.tipDelay || 0)) / (o.tipD || .3)); return lerp(h.from, h.to, o.tipEase ? o.tipEase(u) : eOut(u)); }
+function skillUp() { if (S.v >= S.hi || S.fin !== null) return; S.run = T - S.lastHit < 8 ? S.run + 1 : 1; S.lastHit = T; const h = { t0: T, from: X(S.v), to: X(S.v + 1), i: S.v - S.lo }; S.v++; S.hits.push(h); O().onHit(h);
+  if (S.v >= S.hi) After(O().finAfter || .9, () => { S.fin = T; O().onFin(); After(O().finD || 2.4, reset); }); }
+function reset() { S.v = 118; S.hits = []; S.fin = null; parts = []; ev = []; if (O().reset) O().reset(); }
+
+// particles: bits (gravity), puffs, rings, flights to the icon, sparks
+function bit(x, y, vx, vy, col, size = 3, life = .7, g = 380) { parts.push({ k: 'bit', x, y, vx, vy, g, col, size, life, t0: T, rot: R(0, 6), vr: R(-10, 10) }); }
+function puff(x, y, n = 4, sz = 9) { for (let i = 0; i < n; i++) parts.push({ k: 'puff', x: x + R(-4, 4), y: y + R(-3, 2), vx: R(-14, 14), vy: R(-22, -6), size: sz * R(.7, 1.2), life: R(.5, .8), t0: T }); }
+function ring(x, y, r, life = .32, col = '255,217,160') { parts.push({ k: 'ring', x, y, r, life, t0: T, col }); }
+function flash(x, y, s) { parts.push({ k: 'flash', x, y, s, life: .15, t0: T }); }
+function fly(x0, y0, delay, d = .5, h = 30, col) { parts.push({ k: 'fly', x0, y0, x1: IX + R(-4, 4), y1: IY + R(-4, 4), h, d, t0: T + delay, life: delay + d, col: col || ORECOL[Math.floor(R(0, 4))] }); }
+function spark(x, y, vx, vy) { parts.push({ k: 'spark', x, y, vx, vy, life: R(.15, .3), t0: T }); }
+function nug(x, y, s, col, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-s, -s * .3); ctx.lineTo(-s * .3, -s); ctx.lineTo(s * .8, -s * .6); ctx.lineTo(s, s * .4); ctx.lineTo(0, s * .9); ctx.lineTo(-s * .8, s * .6); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,235,190,.45)'; ctx.fillRect(-s * .4, -s * .6, s * .6, s * .3); ctx.restore(); }
+function drawParts(dt) { parts = parts.filter(p => T - p.t0 < p.life); parts.forEach(p => { const a = T - p.t0;
+  if (p.k === 'bit') { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; ctx.save(); ctx.globalAlpha = 1 - clamp((a - p.life * .6) / (p.life * .4)); nug(p.x, p.y, p.size / 2, p.col, p.rot); ctx.restore(); }
+  else if (p.k === 'puff') { p.x += p.vx * dt; p.y += p.vy * dt; ctx.fillStyle = `rgba(200,190,175,${.35 * (1 - a / p.life)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (.6 + a / p.life), 0, 7); ctx.fill(); }
+  else if (p.k === 'ring') { const u = a / p.life; ctx.strokeStyle = `rgba(${p.col},${.8 * (1 - u)})`; ctx.lineWidth = 2.5 * (1 - u) + .5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * eOut(u), 0, 7); ctx.stroke(); }
+  else if (p.k === 'flash') { const u = a / p.life, g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * (1 + u * 3)); g.addColorStop(0, `rgba(255,250,220,${1 - u})`); g.addColorStop(.4, `rgba(255,200,110,${.7 * (1 - u)})`); g.addColorStop(1, 'rgba(255,160,60,0)'); ctx.fillStyle = g; ctx.fillRect(p.x - 60, p.y - 60, 120, 120); }
+  else if (p.k === 'fly') { if (a < 0) return; const u = clamp(a / p.d), x = lerp(p.x0, p.x1, u), y = lerp(p.y0, p.y1, u) - Math.sin(Math.PI * u) * p.h; nug(x, y, 2.4 * (1 - u * .4), p.col, u * 8); }
+  else if (p.k === 'spark') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; ctx.fillStyle = `rgba(255,${200 + Math.floor(55 * (1 - a / p.life))},120,${1 - a / p.life})`; ctx.fillRect(p.x - 1, p.y - 1, 2, 2); } }); }
+
+// the mine cart (simple shapes): rail at y; load 0..1 heaps ore over the rim; tilt turns it about the front wheel
+function cart(x, y, load, tilt = 0, wa = 0, bob = 0) { ctx.save(); ctx.translate(x + 8, y); ctx.rotate(tilt); ctx.translate(-8, bob);
+  const n = Math.round(load * 8); for (let j = 0; j < n; j++) nug(-7 + (j % 4) * 4.5 + (j > 3 ? 2 : 0), -17 - (j > 3 ? 3 : 0) + (j % 2), 2.6, ORECOL[j % 4], j);
+  ctx.fillStyle = '#5e564c'; ctx.beginPath(); ctx.moveTo(-11, -16); ctx.lineTo(11, -16); ctx.lineTo(8.5, -4); ctx.lineTo(-8.5, -4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#2a2622'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#8a8276'; ctx.fillRect(-11.5, -17, 23, 2.2); ctx.fillStyle = '#3a342e'; ctx.fillRect(-9, -10.5, 18, 1.5); [-6, 6].forEach(rx => { ctx.fillStyle = '#b0a898'; ctx.beginPath(); ctx.arc(rx, -13, .9, 0, 7); ctx.fill(); });
+  [-6, 6].forEach(wx => { ctx.fillStyle = '#22201c'; ctx.beginPath(); ctx.arc(wx, -2.5, 3.2, 0, 7); ctx.fill(); ctx.strokeStyle = '#6a645a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(wx, -2.5, 3.2, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(wx + Math.cos(wa) * 2.6, -2.5 + Math.sin(wa) * 2.6); ctx.lineTo(wx - Math.cos(wa) * 2.6, -2.5 - Math.sin(wa) * 2.6); ctx.stroke(); });
+  ctx.restore(); }
+function rails(x0, x1, tip, lay) { // ties + two rails: lit up to tip, faint ahead (lay: false = nothing ahead)
+  for (let x = x0 + 3; x < x1; x += 7) { const on = x < tip; if (!on && !lay) continue; ctx.fillStyle = on ? '#6a4a2e' : 'rgba(106,74,46,.25)'; ctx.fillRect(x, BY - 5, 3, 10); }
+  if (lay) { ctx.fillStyle = 'rgba(200,192,184,.22)'; ctx.fillRect(x0, BY - 3, x1 - x0, 1); ctx.fillRect(x0, BY + 2, x1 - x0, 1); }
+  if (tip > x0) { ctx.fillStyle = '#d8d0c8'; ctx.fillRect(x0, BY - 3, tip - x0, 1.3); ctx.fillRect(x0, BY + 2, tip - x0, 1.3); } }
+function rock(x0, x1) { ctx.fillStyle = '#4a4440'; ctx.fillRect(x0, BY - BH / 2, x1 - x0, BH); for (let i = 0; i < 90; i++) { const x = BX0 + rnd(i) * (BX1 - BX0); if (x < x0 || x > x1) continue; ctx.fillStyle = i % 3 ? 'rgba(0,0,0,.25)' : 'rgba(255,240,220,.12)'; ctx.fillRect(x, BY - 6 + rnd(i + 50) * 11, 2, 1.5); } }
+function channel(x0, x1) { if (x1 <= x0) return; ctx.fillStyle = vgrad(BY - BH / 2, BY + BH / 2, ['#120c08', '#2a1c12', '#1a120c']); ctx.fillRect(x0, BY - BH / 2, x1 - x0, BH); ctx.fillStyle = '#6a5a4a'; ctx.fillRect(x0, BY - BH / 2, x1 - x0, 1); ctx.fillRect(x0, BY + BH / 2 - 1, x1 - x0, 1); }
+function heat(tip) { const h = lastHit(); if (!h) return; const a = T - h.t0; if (a > 1.4) return; const k = 1 - a / 1.4, g = ctx.createLinearGradient(tip - 40, 0, tip, 0); g.addColorStop(0, 'rgba(255,120,40,0)'); g.addColorStop(1, `rgba(255,150,60,${.55 * k})`); ctx.fillStyle = g; ctx.fillRect(tip - 40, BY - BH / 2 + 1, 40, BH - 2); }
+function blast(x, big, v = 1) { flash(x, BY, big ? 16 : 12); ring(x, BY, big ? 30 : 22); for (let q = 0; q < (big ? 12 : 9); q++) { const an = R(0, Math.PI * 2), sp = (big ? 120 : 95) * R(.5, 1.2); bit(x, BY, Math.cos(an) * sp, -(Math.sin(an) * sp) - 40, q % 3 ? '#7a726a' : '#a89c8c', R(2.4, 4)); } puff(x, BY, 4, 9); snd(t => { thump(t, .09 * v); patter(t, .02 * v); }); }
+function kick() { const h = lastHit(); if (!h) return 0; const a = T - h.t0; return a < .3 ? 2.2 * Math.exp(-a * 14) * Math.cos(a * 60) : 0; }
+
+// ---------- the options ----------
+const OPTS = {
+A: { name: 'A. Today’s Blast', tipD: .12,
+  desc: '<b>A. Today’s Blast</b> (locked for 1.4.0, in game): the mined part of the bar is a dug-out channel, the rock ahead solid. Each skill-up a charge goes off at the front: a flash, a muffled thump, rock chunks blown out in a puff of dust, the bar kicks, the blasted part glows hot and cools. <b>Unlock</b>: a chain of blasts runs down the bar, each throwing ore into the icon, which the last blast bursts open.',
+  onHit(h) { blast(h.to, false, stepV()); },
+  onFin() { for (let k = 0; k < 8; k++) After(k * .12, () => { const x = lerp(BX0 + 15, BX1 - 5, k / 7); blast(x, k === 7, .6); for (let q = 0; q < 2; q++) fly(x, BY - 4, .05 + q * .05, .55, 30 + R(0, 20)); }); After(1.45, () => { S.pop = T; ring(IX, IY, 26); snd(t => [0, 2, 4].forEach((j, k) => mar(SCALE[j] * 1.5, t + k * .07, .04))); }); },
+  draw(tip) { rock(tip, BX1); channel(BX0, tip); heat(tip); } },
+B: { name: 'B. Lurching cart', tipD: .35,
+  desc: '<b>B. Lurching cart</b>: the bar is the rail line (wooden ties, two iron rails), laid as far as you’ve mined, faint ahead. A loaded mine cart sits at the front; each skill-up it lurches forward onto the fresh track (always the same short, quick lurch), the wheels throw a few sparks, the ore heap bounces and it rocks to a stop. The heap grows as you near the next ore. Sound: a soft clack-clack and one ore clink from a scale. <b>Unlock</b>: the cart rolls to the end of the line and tips its load into the icon.',
+  onHit(h) { const v = stepV(); for (let q = 0; q < 5; q++) After(.05 + q * .04, () => spark(h.from - 8, BY - 1, -R(30, 80), -R(20, 60))); snd(t => { wood(t, 196, .03 * v); wood(t + .11, 175, .025 * v); clink(t + .2, note(h.i) * 1.5, .016 * v); }); },
+  onFin() { this.fT = T; snd(t => { [0, 1, 2, 3].forEach(k => wood(t + k * .1, 196 - k * 8, .025)); nz(t + .55, .3, .04, 900, .8); }); for (let q = 0; q < 8; q++) fly(BX1 + 6, BY - 18, .55 + q * .03, .35, 14); After(.95, () => { S.pop = T; ring(IX, IY, 26); snd(t => [0, 2, 4].forEach((j, k) => mar(SCALE[j] * 1.5, t + k * .07, .04))); }); },
+  draw(tip) { ctx.fillStyle = '#1a1612'; ctx.fillRect(BX0, BY - BH / 2, BX1 - BX0, BH); rails(BX0, BX1, tip, true); },
+  over(tip) { const h = lastHit(), f = (S.v - S.lo) / (S.hi - S.lo); let x = tip - 4, tilt = 0, bob = 0, load = .25 + .75 * f;
+    if (h && S.fin === null) { const a = T - h.t0; if (a < .35) { tilt = -.18 * Math.sin(Math.PI * a / .35); bob = -2 * Math.sin(Math.PI * a / .35); } else if (a < 1) tilt = .06 * Math.exp(-(a - .35) * 8) * Math.sin((a - .35) * 30); }
+    if (S.fin !== null) { const a = T - this.fT; x = lerp(tip - 4, BX1 - 4, eOut(clamp(a / .45))); tilt = a > .45 ? .9 * eOut(clamp((a - .45) / .2)) * (1 - clamp((a - 1.2) / .3)) : 0; if (a > .6) load = 0; }
+    cart(x, BY - 1, load, tilt, x / 3, bob); } },
+C: { name: 'C. Blast + cart', tipD: .15, tipDelay: .22,
+  desc: '<b>C. Blast + cart</b>: today’s Blast with a cart: the dug channel has rails along its floor, a little bundle of red dynamite stands at the front with its fuse fizzing, and the cart waits a few steps behind. Each skill-up the spark runs down the fuse and the bundle blows (A’s flash, thump, chunks and hot glow); the cart rolls up behind and catches the ore the blast throws back (a clink per nugget), then a fresh bundle drops in at the front. <b>Unlock</b>: a chain of blasts runs down the bar while the full cart races to the end and dumps into the icon.',
+  onHit(h) { const v = stepV(); After(.22, () => { blast(h.to - 4, false, v); for (let q = 0; q < 3; q++) parts.push({ k: 'fly', x0: h.to, y0: BY - 4, x1: h.to - 24 + q * 3, y1: BY - 18, h: 22, d: .32, t0: T + .05 + q * .05, life: .4 + q * .05, col: ORECOL[q] }); snd(t => [0, 1, 2].forEach(q => clink(t + .4 + q * .05, note(h.i + q) * 1.5, .012 * v))); });
+    After(.7, () => snd(t => wood(t, 147, .02 * v, .09))); },
+  onFin() { this.fT = T; for (let k = 0; k < 6; k++) After(k * .12, () => blast(lerp(BX0 + 40, BX1 - 5, k / 5), k === 5, .55)); snd(t => [0, 1, 2, 3].forEach(k => wood(t + .2 + k * .09, 196 - k * 8, .022))); for (let q = 0; q < 8; q++) fly(BX1 + 6, BY - 18, .95 + q * .03, .35, 14); After(1.35, () => { S.pop = T; ring(IX, IY, 26); snd(t => [0, 2, 4].forEach((j, k) => mar(SCALE[j] * 1.5, t + k * .07, .04))); }); },
+  draw(tip) { rock(tip, BX1); channel(BX0, tip); ctx.fillStyle = 'rgba(216,208,200,.8)'; ctx.fillRect(BX0, BY + 3, tip - BX0, 1); heat(tip); },
+  over(tip) { const h = lastHit(), f = (S.v - S.lo) / (S.hi - S.lo); let a = h ? T - h.t0 : 9;
+    const prev = h ? h.from : tip; let cx = h && S.fin === null ? lerp(prev - 24, h.to - 24, eOut(clamp((a - .3) / .3))) : tip - 24, load = .2 + .8 * f, tilt = 0;
+    if (S.fin !== null) { const b = T - this.fT; cx = lerp(tip - 24, BX1 - 4, eIn(clamp((b - .3) / .6))); tilt = b > .9 ? .9 * eOut(clamp((b - .9) / .2)) * (1 - clamp((b - 1.7) / .3)) : 0; if (b > 1.05) load = 0; }
+    cart(cx, BY - 1, load, tilt, cx / 3);
+    // the dynamite bundle at the front: gone from the blast until a fresh one drops in
+    if (S.fin === null) { let by = 0, show = true; if (h && a >= .22 && a < .6) show = false; else if (h && a >= .6 && a < .8) by = -30 * (1 - eOut((a - .6) / .2)); if (show) { const x = tip + 3, y = BY - 1 + by;
+      ['#b8282a', '#c83a30', '#a82224'].forEach((c, j) => { ctx.fillStyle = c; ctx.fillRect(x - 4.5 + j * 3, y - 11, 3, 10); }); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(x - 4.5, y - 7, 9, 1.5);
+      const fu = h && a < .22 ? a / .22 : 0, ex = x + 1 + 5 * (1 - fu), ey = y - 11 - 6 * (1 - fu); ctx.strokeStyle = '#3a3028'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - 11); ctx.quadraticCurveTo(x + 1, y - 17, x + 6, y - 17); ctx.stroke();
+      const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, 4); g.addColorStop(0, `rgba(255,230,150,${.7 + .3 * Math.sin(T * 50)})`); g.addColorStop(1, 'rgba(255,160,60,0)'); ctx.fillStyle = g; ctx.fillRect(ex - 4, ey - 4, 8, 8); } } } },
+D: { name: 'D. Track then the ride', tipD: .45, tipEase: u => u,
+  desc: '<b>D. Track then the ride</b>: the skill-ups are calm and the payoff is the ride. The line is bare ground ahead; the empty cart waits at the start. Each skill-up lays the next stretch of track: its ties drop in one by one (a soft wooden knock each, notes from a scale) and the rails click on. <b>Unlock</b>: the cart rides the whole line, faster and faster, bumping over the ties with sparks off the wheels, leaps off the end into the icon and spills a burst of ore.',
+  onHit(h) { const v = stepV(), n = Math.max(1, Math.round((h.to - h.from) / 7)); for (let j = 0; j < n; j++) snd(t => wood(t + j * .12, note(h.i + j) * .75, .022 * v)); snd(t => clink(t + n * .12 + .05, 880, .01 * v)); },
+  onFin() { this.fT = T; for (let k = 0; k < 14; k++) { const u = Math.sqrt((k + 1) / 15); After(u * .9, () => snd(t => wood(t, 220 + k * 6, .012))); }
+    After(.9, () => snd(t => nz(t, .25, .02, 700, .8)));
+    After(1.25, () => { S.pop = T; ring(IX, IY, 30); for (let q = 0; q < 12; q++) bit(IX, IY, R(-90, 90), -R(60, 150), ORECOL[q % 4], R(3, 4.5), .9); snd(t => { thump(t, .05); [0, 2, 4, 3].forEach((j, k) => mar(SCALE[j] * 1.5, t + .05 + k * .07, .04)); }); }); },
+  draw(tip) { ctx.fillStyle = '#16110c'; ctx.fillRect(BX0, BY - BH / 2, BX1 - BX0, BH); ctx.fillStyle = 'rgba(120,100,80,.18)'; for (let x = BX0 + 3; x < BX1; x += 7) ctx.fillRect(x, BY + 4, 3, 1.5);
+    const h = lastHit(); let laid = tip, ties = tip; if (h && S.fin === null) { const a = T - h.t0, n = Math.max(1, Math.round((h.to - h.from) / 7)); ties = h.from + Math.min(n, Math.floor(a / .12) + 1) * 7; laid = a < n * .12 + .05 ? h.from : lerp(h.from, h.to, eOut(clamp((a - n * .12 - .05) / .12))); }
+    for (let x = BX0 + 3; x < BX1; x += 7) { if (x >= Math.max(ties, laid)) continue; let dy = 0; if (h && S.fin === null && x >= h.from - 1) { const j = Math.floor((x - h.from) / 7), a = T - h.t0 - j * .12; dy = a < .1 ? -14 * (1 - eOut(clamp(a / .1))) : a < .18 ? -1.5 * Math.sin(Math.PI * (a - .1) / .08) : 0; if (a < 0) continue; } ctx.fillStyle = '#6a4a2e'; ctx.fillRect(x, BY - 5 + dy, 3, 10); }
+    if (laid > BX0) { ctx.fillStyle = '#d8d0c8'; ctx.fillRect(BX0, BY - 3, laid - BX0, 1.3); ctx.fillRect(BX0, BY + 2, laid - BX0, 1.3); } },
+  over(tip) { let x = BX0 + 10, y = BY - 1, tilt = 0, bob = 0, load = 0, sc = 1, al = 1;
+    if (S.fin !== null) { const a = T - this.fT; if (a < .9) { x = lerp(BX0 + 10, BX1 - 6, eIn(a / .9)); bob = -Math.abs(Math.sin(x / 7 * Math.PI)) * 1.4; if (Math.random() < .5) spark(x - 3, BY - 1, -R(40, 120), -R(10, 50)); }
+      else { const u = clamp((a - .9) / .35); x = lerp(BX1 - 6, IX - 8, u); y = BY - 1 - Math.sin(Math.PI * u) * 22 + u * 4; tilt = u * .9; sc = 1 - u * .5; al = 1 - clamp((u - .8) / .2); load = 0; } }
+    ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.scale(sc, sc); cart(0, 0, load, tilt, x / 3, bob); ctx.restore(); } },
+};
+
+// ---------- the banner ----------
+function drawBanner(dt) { const tip = tipX(), o = O(), ky = kick(), f = (S.v - S.lo) / (S.hi - S.lo);
+  text('⛏️', BX0 - 2, BY - 30, '16px "Segoe UI Emoji", sans-serif', '#fff'); text('Mining', BX0 + 20, BY - 30, `15px ${FRIZ}`, '#ffd100'); text(String(S.v), BX0 + 82, BY - 30, `15px ${FRIZ}`, '#ffffff');
+  ctx.save(); ctx.translate(0, ky); rr(BX0 - 3, BY - BH / 2 - 3, BX1 - BX0 + 6, BH + 6, 4); ctx.fillStyle = '#0a0806'; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(BX0, BY - BH / 2, BX1 - BX0, BH); ctx.clip(); o.draw(tip); ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let v = S.lo + 1; v < S.hi; v++) ctx.fillRect(X(v), BY + BH / 2 - 3, 1, 3);
+  rr(BX0 - 3, BY - BH / 2 - 3, BX1 - BX0 + 6, BH + 6, 4); ctx.strokeStyle = '#b08a3a'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+  if (o.over) o.over(tip);
+  const pa = T - S.pop, ps = pa < .4 ? 1 + .35 * Math.sin(Math.PI * pa / .4) : 1; icon(IX, IY, 26, '', 1, ps); ctx.save(); ctx.translate(IX, IY); ctx.scale(ps, ps); nug(-3, 2, 5, '#a8a8a0', .3); nug(4, -2, 4.5, '#c8c8c0', -.4); nug(1, 5, 3.5, '#8a8a84', 1); ctx.restore();
+  if (pa < .6) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(IX, IY, 0, IX, IY, 30); g.addColorStop(0, `rgba(255,210,120,${.6 * (1 - pa / .6)})`); g.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = g; ctx.fillRect(IX - 30, IY - 30, 60, 60); ctx.restore(); }
+  const left = S.hi - S.v; text(left > 0 ? `${left} to Tin Ore` : 'Tin Ore unlocked', BX1 + 6, BY + 24, `11px ${FRIZ}`, left > 0 ? 'rgba(232,226,208,.8)' : '#ffd36a', 'right');
+  drawParts(dt); }
+
+let last = performance.now();
+function frame(now) { const dt = clamp((now - last) / 1000, 0, .05) * SPEED; last = now; T += dt;
+  const due = ev.filter(e => e.t <= T); ev = ev.filter(e => e.t > T); due.forEach(e => e.fn());
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const bg = ctx.createRadialGradient(W * .5, H * .6, 0, W * .5, H * .6, Math.max(W, H)); bg.addColorStop(0, '#2e3a2a'); bg.addColorStop(1, '#0e130b'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const sc = Math.min(W / VW, H / VH) * Z, ox = W / 2 - (BX0 + BX1 + 30) / 2 * sc, oy = H / 2 - (BY - 8) * sc; ctx.setTransform(DPR * sc, 0, 0, DPR * sc, DPR * ox, DPR * oy);
+  rr(BX0 - 20, BY - 52, BX1 - BX0 + 72, 92, 8); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fill();
+  drawBanner(dt); requestAnimationFrame(frame); }
+
+// ---------- the dock ----------
+const COMMON = '<p><b>Shared</b>: the skill-up banner as in game (header, the bar with a notch per point, the next ore’s icon at the end, “N to Tin Ore” under it). Every action runs at a fixed speed whatever the gap between skill-ups; sounds step down after two in a row.</p>';
+function setOpt(k) { OPTK = k; document.querySelectorAll('[data-o]').forEach(b => b.classList.toggle('on', b.dataset.o === k)); document.getElementById('fdesc').innerHTML = '<p>' + O().desc + '</p>' + COMMON; reset(); }
+document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => setOpt(b.dataset.o));
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = b.dataset.p; if (p === 'reset') return reset(); if (S.fin !== null || S.v >= S.hi) reset();
+  if (p === 'one') skillUp(); else if (p === 'three') { skillUp(); After(1.1, skillUp); After(2.2, skillUp); } else { S.v = S.hi - 2; skillUp(); After(1.1, skillUp); } });
+function seg(sel, fn) { document.querySelectorAll(sel).forEach(b => b.onclick = () => { b.parentElement.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); fn(b); }); }
+seg('#zooms button', b => Z = +b.dataset.z); seg('#speeds button', b => SPEED = +b.dataset.s);
+document.getElementById('sndBtn').onclick = e => { SNDON = !SNDON; e.target.classList.toggle('on', SNDON); e.target.textContent = SNDON ? 'Sound on' : 'Sound off'; };
+document.getElementById('boostBtn').onclick = e => { BOOST = !BOOST; e.target.classList.toggle('on', BOOST); if (MST) MST.gain.value = BOOST ? 1.8 : .9; };
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+setOpt('A'); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

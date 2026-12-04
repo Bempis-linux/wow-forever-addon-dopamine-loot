@@ -49,24 +49,24 @@ button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); 
 </head>
 <body>
 <div id="panel">
-<div id="head"><h1>Create All pile</h1><button id="infoBtn" title="Show the description">ⓘ About</button><small>Round 427: sound. Pick a set, hear each moment, then play a batch (the design is locked; sounds are the last step).</small></div>
+<div id="head"><h1>Create All pile</h1><button id="infoBtn" title="Show the description">ⓘ About</button><small>Round 435: the framed growing workshop, LOCKED. Try ×5, ×20 and the stocked ×80 to see it stop growing at two shelves.</small></div>
 <div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
 <div id="body">
 <div class="tab on" data-tab="decide">
-  <div class="row"><span>Add-ons (1, 6 locked)</span><div class="seg" id="adds"><button data-ad="unroll" class="on">1. Awning unrolls</button><button data-ad="banner">2. Shop sign</button><button data-ad="closed">3. Open / Closed</button><button data-ad="bell">4. Shop bell</button><button data-ad="pennant">5. Pennants</button><button data-ad="lantern" class="on">6. Lantern on / off</button><button data-ad="all">All on</button></div></div>
-  <div class="row"><span>The end</span><div class="seg" id="ends"><button data-end="combo" class="on">Combined (locked)</button><button data-end="A">A. Today</button><button data-end="wave">1. Goods wave</button><button data-end="snap">2. Awning snap</button></div></div>
-  <div class="row"><span>Round 427: sound</span><div class="seg" id="ssets"><button data-ss="A">A. Today’s placeholders</button><button data-ss="B">B. Quiet foley</button><button data-ss="C">C. Foley + one note</button><button data-ss="D" class="on">D. Wooden market</button></div></div>
-  <div class="row"><span>Hear each</span><div class="seg"><button data-hs="open">Opening</button><button data-hs="awn">Awning bounce</button><button data-hs="counter">Counter landing</button><button data-hs="jarForm">Jar forms</button><button data-hs="jar">Into a jar</button><button data-hs="end">The end</button><button data-hs="seq">Five in a row</button></div></div>
+  <div class="row"><span>Round 435: the mix</span><div class="seg"><button data-o="growF" class="on">Framed growing workshop</button></div></div>
+  <div class="row"><span>Round 433: the workbench</span><div class="seg"><button data-o="bench">A. As is</button><button data-o="framed">B. Framed</button><button data-o="grow">C. Growing workshop</button><button data-o="cubby">D. Cubby wall</button></div></div>
+  <div class="row"><span>Round 434: new scenes</span><div class="seg"><button data-o="ledger">Ledger book</button><button data-o="hearth">Hearth mantel</button><button data-o="peg">Pegboard</button><button data-o="lookF">Today’s stall</button></div></div>
   <div class="row"><span>Play it</span><div class="seg"><button class="play" data-n="5">▶ Create All ×5</button><button class="play" data-n="20">▶ ×20</button><button class="play" data-n="100">▶ ×100</button><button class="play" data-stock="1">▶ Stocked counter (×80, fast)</button><button data-stop="1">■ Stop (cancel)</button></div></div>
   <div class="row"><span>Cast time</span><div class="seg" id="casts"><button data-c="1.6" class="on">1.6 s (game-like)</button><button data-c=".6">0.6 s (quick)</button><button data-c=".25">0.25 s (for ×100)</button></div></div>
   <div class="row"><span>Profession</span><div class="seg" id="profs"><button data-p="bs" class="on">Blacksmithing</button><button data-p="lw">Leatherworking</button><button data-p="tl">Tailoring</button><button data-p="al">Alchemy</button><button data-p="ck">Cooking</button></div></div>
 </div>
 <div class="tab" data-tab="final">
+  <div class="row"><span>Locked (round 435)</span><div class="seg"><button data-o="growF">Framed growing workshop</button></div></div>
   <div class="row"><span>Today (1.3)</span><div class="seg"><button data-o="tumble">A. H3 Tumble</button></div></div>
   <div class="row"><span>Locked</span><div><b>Market stall</b> (base, round 418), <b>two-tier counter</b> (round 419), <b>glass jar</b> for full spots (round 421); look <b>F. profession colour + cream</b> (round 424), add-ons <b>awning unrolls, lantern on / off</b> (round 425), the count on a signpost, the <b>combined ending</b> (round 426), sound <b>D. Wooden market</b> (round 427). <b>The pile design is DONE.</b> Rules: the pile stays under the window and feels like part of it; nothing flies across the screen; fun, with a little interaction; quiet enough to sit under the craft animations and skill-ups. One general pile in 1.4.0.</div></div>
 </div>
 <div class="tab" data-tab="view">
-  <div class="row"><span>Sound</span><div class="seg"><button id="sndBtn" class="on">Sound on</button><button data-hear="land">Hear an item arrive</button><button data-hear="fin">Hear the end</button></div></div>
+  <div class="row"><span>Sound</span><div class="seg"><button id="sndBtn" class="on">Sound on</button><button id="boostBtn" class="on">Phone boost</button><button data-hear="land">Hear an item arrive</button><button data-hear="fin">Hear the end</button></div></div>
   <div class="row"><span>Zoom</span><div class="seg" id="zooms"><button data-z="1" class="on">Real size</button><button data-z="1.6">1.6x</button><button data-z="2.2">2.2x</button></div></div>
   <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">Slow ¼</button><button data-s=".1">Very slow</button></div></div>
   <div class="row"><span>Loop</span><div class="seg"><button id="loopBtn">Loop the batch</button></div></div>
@@ -129,8 +129,8 @@ function glints(list) { for (let i = list.length - 1; i >= 0; i--) { const g = l
 function tag(x, y, n) { if (n < 2) return; const s = '×' + n; ctx.save(); ctx.font = `11px ${FRIZ}`; const w = ctx.measureText(s).width + 8; ctx.restore(); rr(x - w / 2, y - 7, w, 14, 3); ctx.fillStyle = 'rgba(10,8,6,.85)'; ctx.fill(); text(s, x, y + .5, `11px ${FRIZ}`, '#ffffff', 'center'); }
 
 // ---------- sound (gentle; repeats step down; one quiet sound per item) ----------
-let AC = null, MST = null, NB = null;
-function ac() { if (AC) return AC; const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 2.5; MST = AC.createGain(); MST.gain.value = .9; MST.connect(comp); comp.connect(AC.destination); return AC; }
+let AC = null, MST = null, NB = null, BOOST = true;
+function ac() { if (AC) return AC; const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 2.5; MST = AC.createGain(); MST.gain.value = BOOST ? 1.8 : .9; MST.connect(comp); comp.connect(AC.destination); return AC; }
 function tn(f, t, v, d, type = 'sine') { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(MST); o.start(t); o.stop(t + d + .02); }
 function nbuf() { if (NB) return NB; NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const a = NB.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; return NB; }
 function nz(t, d, v, fc, q = 1, type = 'bandpass') { const s = AC.createBufferSource(); s.buffer = nbuf(); const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = fc; f.Q.value = q; const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(MST); s.start(t, Math.random() * .5); s.stop(t + d + .02); }
@@ -468,6 +468,199 @@ lookF.sLand = function () {};
 lookF.onStack = function (it, s) { if (s.n === 2) s.jarT = T; };
 lookF.onLand = function (it) { STACKS.onLand.call(this, it); const S = SNDS[SNDSET]; if (it.n === 1) S.counter(it.i); else if (it.n === 2) S.jarForm(it.i); else S.jar(it.i); };
 lookF.sOpen = () => SNDS[SNDSET].open();
+
+// ---------- round 432: calmer piles (the user, 2026-12-03: "a little too high-key"; smaller, less distracting, supports
+// the crafting). Shared: items drop straight out of the window's bottom edge onto a spot (no awning bounce), a repeat
+// grows a jar (round 421), sounds = D. Wooden market minus the awning thump, a short end (hop wave, roll up, ~1.4 s). ----------
+function calmEnd() { snd(t => { [294, 262, 330, 294, 247].forEach((f, k) => wood(t + .12 + k * .08, f, .013)); tn(196, t + .7, .016, .6); rollerTicks(t + .8, 4, .009, .07); }); }
+function countTag(x, y, w = 40) { ctx.fillStyle = '#5a4028'; ctx.fillRect(x - 1.5, y + 14, 3, 12); rr(x - w / 2, y, w, 15, 2); ctx.fillStyle = '#1c2420'; ctx.fill(); ctx.strokeStyle = '#6a4a2c'; ctx.lineWidth = 2; ctx.stroke();
+  if (B) text(`${B.landed}/${B.total}`, x, y + 8, '10px "Comic Sans MS", system-ui', 'rgba(240,240,230,.85)', 'center'); }
+function lampLv(f) { if (!B) return 0; if (f >= .75) return Math.max(0, 1 - (f - .75) / .15); const u = clamp((T - B.openT - .2) / .3); return u < 1 ? u * (.55 + .45 * Math.abs(Math.sin(T * 47))) : 1; }
+function rollK(f) { const o = B ? 1 - eOut(clamp((T - B.openT - .1) / .4)) : 0; return Math.max(o, f >= .75 ? sstep(clamp((f - .75) / .4)) : 0); }
+function glow(x, y, r, lv) { if (lv <= 0) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,190,90,${.2 * lv})`); g.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+function awningBand(x0, x1, y, h, sw, roll) { const AC2 = lookF.awnCols(), hh = h * (1 - roll); // stripes in the profession colour + cream, scallops, the gold edge; rolls up into a tube
+  for (let x = x0, s = 0; x < x1; x += sw, s++) { const w = Math.min(sw, x1 - x); ctx.fillStyle = s % 2 ? AC2[1] : AC2[0]; ctx.fillRect(x, y, w, hh); if (roll < 1) { ctx.beginPath(); ctx.ellipse(x + w / 2, y + hh, w / 2, 4.5 * (1 - roll), 0, 0, Math.PI); ctx.fill(); } }
+  ctx.fillStyle = vgrad(y, y + hh + 4, ['rgba(0,0,0,.4)', 'rgba(0,0,0,0)', 'rgba(0,0,0,.12)']); ctx.fillRect(x0, y, x1 - x0, hh + 4);
+  if (roll < 1) { ctx.globalAlpha = 1 - roll; ctx.fillStyle = '#b08a3a'; ctx.fillRect(x0, y + hh - 1, x1 - x0, 1.2); ctx.globalAlpha = 1; }
+  if (roll > 0) { rr(x0 - 2, y, x1 - x0 + 4, 4 + 5 * roll, 3); ctx.fillStyle = hgrad(x0, x1, [AC2[0], AC2[1], AC2[0]]); ctx.fill(); } }
+const CALM = { FD: 1.4,
+  reset() { this.items = []; this.cnt = {}; this.sp = {}; this.gl = []; },
+  sOpen() { SNDS[SNDSET].open(); }, sLand(i) { SNDS[SNDSET].counter(i); }, sFin() { calmEnd(); },
+  finale() { calmEnd(); }, endFD() { return this.FD; },
+  make(i) { const k = i % this.N, [x, y] = this.spot(k); this.cnt[k] = (this.cnt[k] || 0) + 1; this.items.push({ t0: T, i, k, n: this.cnt[k], x, y, g: P().ig, q: P().q, land: false }); },
+  path(it) { const a = T - it.t0, D = .32, y0 = this.y0 !== undefined ? this.y0 : this.box[1] - 14;
+    if (a < D) { const sp = this.spot(it.k); return [sp[0], lerp(y0, sp[1] + (this.landDY ? this.landDY(it) : 0), eIn(a / D))]; }
+    if (!it.land) { it.land = true; this.landed(it); } return null; },
+  landed(it) { const S = SNDS[SNDSET]; if (it.n === 1 || this.noJar) S.counter(it.i); else if (it.n === 2) S.jarForm(it.i); else S.jar(it.i);
+    const s = this.sp[it.k] || (this.sp[it.k] = { n: 0, list: [] }); s.n = it.n; s.t = T; if (it.n === 2 && !this.noJar) s.jarT = T; s.list.push(Object.assign({}, it, { t0: -99 })); },
+  wave(f, x) { if (f < 0) return 0; const a = f - .1 - (x - this.box[0]) / 500; return a > 0 && a < .26 ? -6 * Math.sin(Math.PI * a / .26) : 0; },
+  goods(f, rows) { Object.keys(this.sp).forEach(k => { const [x, y, row] = this.spot(+k); if (rows !== undefined && row !== rows) return; const s = this.sp[k], a = T - s.t, settle = s.n === 1 && a < .2 ? -3 * Math.sin(Math.PI * a / .2) : 0;
+      ctx.save(); ctx.translate(x, y + settle + this.wave(f, x)); if (s.n < 2) icon(0, 0, 24, s.list[0].g, s.list[0].q); else stJar.drawSpot(+k, s, 0, 0, 0); ctx.restore(); }); },
+  flying() { this.items.forEach(it => { if (it.land) return; const p = this.path(it); if (p) icon(p[0], p[1], 24, it.g, it.q); }); },
+  fT() { return B && B.finT !== null ? T - B.finT : -1; } };
+
+// B. Little stall: the stall at about half height, full width: a short valance, one counter row
+const LSH = 84;
+const little = Object.assign(Object.create(CALM), { name: 'B. Little stall', N: 13, box: [DX, DY, DW, LSH],
+  desc: '<b>B. Little stall</b>: today’s stall at about half the height (84 px instead of 150). The awning is a short valance (it unrolls as the strip opens, no trampoline bounce); one counter row of 13 spots, from the middle out; a repeat grows a jar as today; the count on a little signpost at the right end; a small lantern. Items drop straight out of the window’s edge onto their spot with a small settle. <b>End</b> (1.4 s instead of 2.7): one gentle hop wave along the goods, the lantern goes out, the valance rolls up.',
+  spot(k) { const c = (k % 2 ? -1 : 1) * Math.ceil(k / 2); return [CX + c * 32, DY + LSH - 30, 0]; },
+  draw() { const f = this.fT(), bot = DY + LSH, CTB = bot - 18, LV = lampLv(f), roll = rollK(f);
+    ctx.fillStyle = vgrad(DY, bot, ['#1c150e', '#120d08']); ctx.fillRect(DX, DY, DW, LSH);
+    ctx.fillStyle = '#4a3420'; ctx.fillRect(DX + 12, DY, 6, LSH); ctx.fillRect(DX + DW - 18, DY, 6, LSH);
+    glow(DX + 36, DY + 30, 34, LV); ctx.strokeStyle = '#2a1c10'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(DX + 36, DY + 12); ctx.lineTo(DX + 36, DY + 22); ctx.stroke();
+    rr(DX + 31, DY + 22, 10, 14, 3); ctx.fillStyle = LV > .5 ? '#ffc860' : (LV > 0 ? '#c89a50' : '#4a3a28'); ctx.fill(); ctx.strokeStyle = '#3a2818'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = vgrad(CTB, bot, ['#8a6a44', '#5a4028']); ctx.fillRect(DX + 22, CTB, DW - 44, bot - CTB); ctx.fillStyle = 'rgba(255,235,190,.35)'; ctx.fillRect(DX + 22, CTB, DW - 44, 1);
+    countTag(DX + DW - 52, CTB - 26);
+    this.goods(f); this.flying();
+    awningBand(DX + 8, DX + DW - 8, DY, 12, 32, roll); } });
+
+// C. Corner stall: a little stall scene on one side, under the Create All button
+const SB = [WX0 + WW - 236, DY, 224, 112], SCX = SB[0] + SB[2] / 2 - 12;
+const corner = Object.assign(Object.create(CALM), { name: 'C. Corner stall', N: 10, box: SB, y0: DY + 6,
+  desc: '<b>C. Corner stall</b>: a little stall scene on one side (224 × 112 px, under the Create All button) instead of a strip across the whole window. A small striped awning (profession colour + cream) over a two-tier counter of 5 spots a row (the front row first); a repeat grows a jar; the count on a signpost at the right; a lantern on the left post. Items drop out from under the awning onto their spot. <b>End</b> (1.4 s): a hop wave, the lantern out, the awning rolls up.',
+  spot(k) { const row = k < 5 ? 0 : 1, j = k % 5, c = (j % 2 ? -1 : 1) * Math.ceil(j / 2); return [SCX + c * 28, row ? DY + 52 : DY + 82, row]; },
+  draw() { const f = this.fT(), [x, y, w, h] = SB, bot = y + h, LV = lampLv(f), roll = rollK(f);
+    ctx.fillStyle = vgrad(y, bot, ['#1c150e', '#120d08']); ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#4a3420'; ctx.fillRect(x + 8, y, 6, h); ctx.fillRect(x + w - 14, y, 6, h);
+    glow(x + 28, y + 40, 32, LV); ctx.strokeStyle = '#2a1c10'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 14, y + 26); ctx.lineTo(x + 22, y + 26); ctx.lineTo(x + 22, y + 30); ctx.stroke();
+    rr(x + 17, y + 30, 10, 14, 3); ctx.fillStyle = LV > .5 ? '#ffc860' : (LV > 0 ? '#c89a50' : '#4a3a28'); ctx.fill(); ctx.strokeStyle = '#3a2818'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = vgrad(y + 64, y + 94, ['#6a4a2c', '#4a3220']); ctx.fillRect(SCX - 76, y + 64, 152, 30); ctx.fillStyle = 'rgba(255,235,190,.25)'; ctx.fillRect(SCX - 76, y + 64, 152, 1);
+    this.goods(f, 1);
+    ctx.fillStyle = vgrad(y + 94, bot, ['#8a6a44', '#5a4028']); ctx.fillRect(x + 16, y + 94, w - 32, h - 94); ctx.fillStyle = 'rgba(255,235,190,.35)'; ctx.fillRect(x + 16, y + 94, w - 32, 1);
+    countTag(x + w - 34, y + 54, 36);
+    this.goods(f, 0); this.flying();
+    awningBand(x + 4, x + w - 4, y, 18, 27, roll); } });
+
+// D. Workbench corner: a small work corner on one side: a wall shelf over a bench, a hanging lamp, a paper note
+const bench = Object.assign(Object.create(CALM), { name: 'D. Workbench corner', N: 12, box: SB,
+  desc: '<b>A. Workbench, as is</b> (round 432 D): not a market: a small work corner on one side (224 × 112 px, under the Create All button), like an extension of your own workspace. Dark plank wall, a wall shelf on two brackets over a workbench whose front is a cloth in the profession’s colour, a lamp hanging in the corner, the count on a paper note pinned to the wall. Items drop out of the window onto the bench (6 spots, the middle out), then onto the shelf (6 more); a repeat grows a jar. <b>End</b> (1.4 s): a hop wave, then the lamp goes out.',
+  spot(k) { const row = k < 6 ? 0 : 1, j = k % 6, c = [-.5, .5, -1.5, 1.5, -2.5, 2.5][j]; return [SB[0] + 94 + c * 30, row ? DY + 30 : DY + 76, row]; },
+  draw() { const f = this.fT(), [x, y, w, h] = SB, bot = y + h, LV = lampLv(f);
+    ctx.fillStyle = vgrad(y, bot, ['#231a12', '#16100a']); ctx.fillRect(x, y, w, h); ctx.fillStyle = 'rgba(0,0,0,.28)'; for (let px = x + 22; px < x + w; px += 24) ctx.fillRect(px, y, 1.5, h);
+    glow(x + 190, y + 40, 70, LV); ctx.strokeStyle = '#2a1c10'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 205, y); ctx.lineTo(x + 205, y + 16); ctx.stroke();
+    ctx.fillStyle = '#3a2818'; ctx.beginPath(); ctx.moveTo(x + 197, y + 22); ctx.lineTo(x + 213, y + 22); ctx.lineTo(x + 209, y + 16); ctx.lineTo(x + 201, y + 16); ctx.closePath(); ctx.fill(); ctx.fillStyle = LV > .5 ? '#ffc860' : (LV > 0 ? '#c89a50' : '#4a3a28'); ctx.beginPath(); ctx.arc(x + 205, y + 24, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#7a5a38'; ctx.fillRect(x + 6, y + 42, 186, 5); ctx.fillStyle = 'rgba(255,235,190,.3)'; ctx.fillRect(x + 6, y + 42, 186, 1); ctx.fillStyle = '#4a3420'; [x + 22, x + 172].forEach(bx => { ctx.beginPath(); ctx.moveTo(bx, y + 47); ctx.lineTo(bx + 8, y + 47); ctx.lineTo(bx, y + 57); ctx.closePath(); ctx.fill(); });
+    const nx = x + w - 15, ny = y + 60; ctx.save(); ctx.translate(nx, ny); ctx.rotate(.06); rr(-17, 0, 34, 18, 1.5); ctx.fillStyle = '#e8dcc0'; ctx.fill(); ctx.fillStyle = '#8a3a2a'; ctx.beginPath(); ctx.arc(0, 2.5, 1.8, 0, 7); ctx.fill(); if (B) text(`${B.landed}/${B.total}`, 0, 11, '10px "Comic Sans MS", system-ui', '#3a2408', 'center'); ctx.restore();
+    this.goods(f, 1);
+    ctx.fillStyle = vgrad(y + 88, y + 94, ['#9a7a50', '#6a4a2c']); ctx.fillRect(x + 4, y + 88, 190, 6); ctx.fillStyle = 'rgba(255,235,190,.35)'; ctx.fillRect(x + 4, y + 88, 190, 1);
+    ctx.fillStyle = mute(P().bar[0], .3); ctx.fillRect(x + 10, y + 94, 178, 10); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(x + 10, y + 103, 178, 1.5);
+    ctx.fillStyle = '#4a3420'; ctx.fillRect(x + 14, y + 104, 6, h - 104); ctx.fillRect(x + 178, y + 104, 6, h - 104);
+    this.goods(f, 0); this.flying(); } });
+Object.assign(OPTS, { little, corner, bench });
+
+// ---------- round 433: the workbench corner (the user's pick of 432), developed; round 434: new small scenes ----------
+bench.name = 'A. Workbench (as is)';
+function plankWall(x, y, w, h) { ctx.fillStyle = vgrad(y, y + h, ['#231a12', '#16100a']); ctx.fillRect(x, y, w, h); ctx.fillStyle = 'rgba(0,0,0,.28)'; for (let px = x + 22; px < x + w; px += 24) ctx.fillRect(px, y, 1.5, h); }
+function cornerLamp(x, y, LV) { glow(x - 15, y + 40, 70, LV); ctx.strokeStyle = '#2a1c10'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 16); ctx.stroke();
+  ctx.fillStyle = '#3a2818'; ctx.beginPath(); ctx.moveTo(x - 8, y + 22); ctx.lineTo(x + 8, y + 22); ctx.lineTo(x + 4, y + 16); ctx.lineTo(x - 4, y + 16); ctx.closePath(); ctx.fill(); ctx.fillStyle = LV > .5 ? '#ffc860' : (LV > 0 ? '#c89a50' : '#4a3a28'); ctx.beginPath(); ctx.arc(x, y + 24, 3, 0, 7); ctx.fill(); }
+function noteCount(nx, ny) { ctx.save(); ctx.translate(nx, ny); ctx.rotate(.06); rr(-17, 0, 34, 18, 1.5); ctx.fillStyle = '#e8dcc0'; ctx.fill(); ctx.fillStyle = '#8a3a2a'; ctx.beginPath(); ctx.arc(0, 2.5, 1.8, 0, 7); ctx.fill(); if (B) text(`${B.landed}/${B.total}`, 0, 11, '10px "Comic Sans MS", system-ui', '#3a2408', 'center'); ctx.restore(); }
+function benchFront(x, bt, bot) { ctx.fillStyle = vgrad(bt, bt + 6, ['#9a7a50', '#6a4a2c']); ctx.fillRect(x + 4, bt, 190, 6); ctx.fillStyle = 'rgba(255,235,190,.35)'; ctx.fillRect(x + 4, bt, 190, 1);
+  ctx.fillStyle = mute(P().bar[0], .3); ctx.fillRect(x + 10, bt + 6, 178, 10); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(x + 10, bt + 15, 178, 1.5);
+  ctx.fillStyle = '#4a3420'; ctx.fillRect(x + 14, bt + 16, 6, bot - bt - 16); ctx.fillRect(x + 178, bt + 16, 6, bot - bt - 16); }
+function shelfBoard(x, sy) { ctx.fillStyle = '#7a5a38'; ctx.fillRect(x + 6, sy, 186, 5); ctx.fillStyle = 'rgba(255,235,190,.3)'; ctx.fillRect(x + 6, sy, 186, 1); ctx.fillStyle = '#4a3420'; [x + 22, x + 172].forEach(bx => { ctx.beginPath(); ctx.moveTo(bx, sy + 5); ctx.lineTo(bx + 8, sy + 5); ctx.lineTo(bx, sy + 15); ctx.closePath(); ctx.fill(); }); }
+const BENCHNOTE = '<p>Same as A unless it says: items drop out of the window onto their spot, the count on a pinned note, a lamp in the corner, the short end (1.4 s).</p>';
+
+// B. Framed bench: A in a frame like the profession window's own, the profession's medallion at the bottom
+const framed = Object.assign(Object.create(bench), { name: 'B. Framed bench',
+  desc: '<b>B. Framed bench</b>: A unchanged inside, set in a proper frame like the profession window’s own (the same dark edge, a little heavier, with the thin warm inner line) and a small round medallion with the profession’s icon at the bottom, like the window’s portrait. It reads as a little piece of the window.' + BENCHNOTE,
+  frame(x, y, w, h) { rr(x - 3, y, w + 6, h + 3, 7); ctx.strokeStyle = '#4a4036'; ctx.lineWidth = 5; ctx.stroke(); rr(x + 2, y + 2, w - 4, h - 4, 4); ctx.strokeStyle = 'rgba(200,170,110,.3)'; ctx.lineWidth = 1; ctx.stroke();
+    if (h > 30) { const cx = x + w / 2 - 12, cy = y + h + 3; ctx.fillStyle = '#1a1612'; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a7a5a'; ctx.lineWidth = 2.5; ctx.stroke(); text(P().g, cx, cy + 1, '12px "Segoe UI Emoji", sans-serif', '#fff', 'center'); } } });
+
+// C. Growing workshop: just the bench at first; a shelf slides down into view when the bench is full, a second at 13+
+const grow = Object.assign(Object.create(bench), { name: 'C. Growing workshop', N: 18, hh: 58,
+  desc: '<b>C. Growing workshop</b>: it starts as just the bench (58 px tall, so a ×3 stays tiny). When the bench’s 6 spots are full, the corner grows taller and a shelf comes down into view on the wall; at 13 items a second shelf (18 spots in all, then jars). Small batches stay small; big ones build the corner up (up to 142 px). A soft wooden knock when it grows.' + BENCHNOTE,
+
+  reset() { CALM.reset.call(this); this.hh = 58; this.made = 0; this.lvP = 0; },
+  make(i) { this.made = i + 1; CALM.make.call(this, i); },
+  lv() { return this.made > 12 ? 2 : this.made > 6 ? 1 : 0; },
+  spot(k) { const row = Math.floor(k / 6), j = k % 6, c = [-.5, .5, -1.5, 1.5, -2.5, 2.5][j], bt = DY + this.hh - 20; return [SB[0] + 94 + c * 30, bt - 12 - row * 42, row]; },
+  draw(dt) { const L = this.lv(); if (L !== this.lvP) { this.lvP = L; snd(t => wood(t, 196, .016, .1)); } this.hh += (58 + L * 42 - this.hh) * Math.min(1, dt * 7);
+    const f = this.fT(), [x, y, w, h] = this.box, bot = y + h, bt = bot - 20; plankWall(x, y, w, h); cornerLamp(x + 205, y, lampLv(f));
+    for (let r = 2; r >= 1; r--) { shelfBoard(x, bt - r * 42); this.goods(f, r); }
+    noteCount(x + w - 15, bt - 30); benchFront(x, bt, bot); this.goods(f, 0); this.flying(); } });
+
+// D. Cubby wall: pigeonholes instead of a shelf; the items go round the cubbies, then stack up inside them
+const cubby = Object.assign(Object.create(CALM), { name: 'D. Cubby wall', N: 6, box: SB, noJar: true,
+  desc: '<b>D. Cubby wall</b>: the shelf becomes a wall of six pigeonholes over the bench. Items go round the cubbies (the top row first), then stack up inside them, four high, each landing with a small settle; past that the count is chalked in the cubby’s corner. No jars.' + BENCHNOTE,
+  spot(k) { const c = k % 3, r = Math.floor(k / 3); return [SB[0] + 40 + c * 60, DY + 30 + r * 40, r]; },
+  landDY(it) { return -(Math.min(4, it.n) - 1) * 5; },
+  goods(f) { Object.keys(this.sp).forEach(k => { const s = this.sp[k], [x, y] = this.spot(+k), a = T - s.t, n = Math.min(4, s.n), w = this.wave(f, x);
+      for (let m = 0; m < n; m++) { const st = m === n - 1 && a < .2 ? -3 * Math.sin(Math.PI * a / .2) : 0; icon(x + (m % 2 ? 2 : -2), y - m * 5 + st + w, 22, s.list[0].g, s.list[0].q, (rnd(m + +k * 7) - .5) * .12); }
+      if (s.n > 4) text('×' + s.n, x + 20, y + 7, '9px "Comic Sans MS", system-ui', 'rgba(240,240,230,.85)', 'right'); }); },
+  draw() { const f = this.fT(), [x, y, w, h] = SB, bot = y + h; plankWall(x, y, w, h); cornerLamp(x + 205, y, lampLv(f));
+    ctx.fillStyle = '#100a06'; for (let c = 0; c < 3; c++) for (let r = 0; r < 2; r++) ctx.fillRect(x + 12 + c * 60, y + 4 + r * 40, 56, 38);
+    this.goods(f); this.flying();
+    ctx.strokeStyle = '#6a4a2c'; ctx.lineWidth = 4; ctx.strokeRect(x + 10, y + 2, 182, 82); ctx.beginPath(); [70, 130].forEach(d => { ctx.moveTo(x + 10 + d, y + 2); ctx.lineTo(x + 10 + d, y + 84); }); ctx.moveTo(x + 10, y + 43); ctx.lineTo(x + 192, y + 43); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,235,190,.25)'; ctx.fillRect(x + 10, y + 42, 182, 1); ctx.fillRect(x + 10, y + 82, 182, 1);
+    noteCount(x + w - 15, y + 60); benchFront(x, y + 90, bot); } });
+
+// Ledger book: an open ledger; the first item is the page's picture, every item a tally mark; the book claps shut
+const ledger = Object.assign(Object.create(CALM), { name: 'Ledger book', N: 1e9, box: SB, noJar: true,
+  desc: '<b>Ledger book</b>: an open ledger lying under the window, on a dark desk. The first item drops onto the left page as its picture, and its name is written under it. Every item (the first too) drops onto the right page and turns into a tally mark, inked in groups of five. The total is written at the page’s foot. <b>End</b>: the book claps shut (a soft thump). Calm and informational.',
+  reset() { CALM.reset.call(this); this.lt = []; },
+  mark(m) { const g = Math.floor(m / 5), j = m % 5, row = Math.floor(g / 4), gi = g % 4; return [SB[0] + 126 + gi * 20, DY + 28 + row * 15, j, row]; },
+  spot(k) { const [mx, my] = this.mark(k); return [mx + 6, my, 0]; },
+  landed(it) { CALM.landed.call(this, it); this.lt[it.k] = T; },
+  finale() { snd(t => { wood(t + .72, 131, .03, .12); nz(t + .72, .08, .03, 260, .8, 'lowpass'); }); }, sFin() { this.finale(); },
+  draw() { const f = this.fT(), [x, y, w, h] = SB, u = f >= .5 ? eIn(clamp((f - .5) / .25)) : 0, sx = Math.cos(Math.PI * u), INK = '#3a2408';
+    ctx.fillStyle = vgrad(y, y + h, ['#2a1c12', '#1a120a']); ctx.fillRect(x, y, w, h);
+    rr(x + 7, y + 7, 210, 100, 5); ctx.fillStyle = '#4a2216'; ctx.fill();
+    const page = (px) => { rr(px, y + 10, 98, 93, 2); ctx.fillStyle = vgrad(y + 10, y + 103, ['#eadfc4', '#d8c8a4']); ctx.fill(); ctx.fillStyle = 'rgba(90,60,30,.13)'; for (let ly = y + 35; ly < y + 100; ly += 15) ctx.fillRect(px + 6, ly, 86, 1); };
+    const lt0 = this.lt[0];
+    page(x + 13); text('Crafted', x + 62, y + 20, `italic 10px ${FRIZ}`, '#6a4a2a', 'center');
+    if (lt0 !== undefined) { const a = T - lt0; icon(x + 62, y + 50 - (a < .2 ? 3 * Math.sin(Math.PI * a / .2) : 0), 24, P().ig, P().q);
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 14, y + 66, 96 * clamp(a / .5), 20); ctx.clip(); text(P().item, x + 62, y + 76, `italic 9px ${FRIZ}`, INK, 'center'); ctx.restore(); }
+    ctx.save(); ctx.translate(x + 112, 0); ctx.scale(sx, 1); ctx.translate(-(x + 112), 0);
+    if (sx >= 0) { page(x + 113); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+      this.lt.forEach((t0, m) => { const [mx, my, j, row] = this.mark(m); if (row > 4) return; const p = clamp((T - t0) / .15), jx = (rnd(m) - .5) * 1.2; ctx.beginPath();
+        if (j < 4) { ctx.moveTo(mx + j * 4 + jx, my - 6); ctx.lineTo(mx + j * 4 - jx, my - 6 + 12 * p); } else { ctx.moveTo(mx - 2, my + 5); ctx.lineTo(mx - 2 + 18 * p, my + 5 - 10 * p); } ctx.stroke();
+        const a = T - t0; if (a < .18) icon(mx + 6, my, 24 * (1 - a / .18), P().ig, P().q, 0, 1 - a / .18); });
+      if (B && this.lt.length) text(`${this.lt.length} made`, x + 204, y + 95, `italic 10px ${FRIZ}`, INK, 'right'); }
+    else { rr(x + 112, y + 7, 105, 100, 5); ctx.fillStyle = vgrad(y, y + 107, ['#5a2a1a', '#3a180e']); ctx.fill(); ctx.strokeStyle = 'rgba(255,220,170,.15)'; ctx.lineWidth = 1; rr(x + 118, y + 13, 93, 88, 3); ctx.stroke(); }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 110, y + 10, 4, 93); this.flying(); } });
+
+// Hearth mantel: goods on the mantelpiece; the fire below grows warmer with each one; embers at the end
+const hearth = Object.assign(Object.create(CALM), { name: 'Hearth mantel', N: 6, box: SB, ht: .35,
+  desc: '<b>Hearth mantel</b>: a small fireplace corner: a stone wall, a wooden mantelpiece, a fire in the hearth below. Items drop onto the mantel (6 spots, the middle out; a repeat grows a jar), and the fire grows a little bigger and warmer with each one (full at 10), its glow lighting the goods. The count on a small slate at the mantel’s end. <b>End</b>: a hop wave, then the fire settles to embers.',
+  reset() { CALM.reset.call(this); this.nl = 0; this.ht = .35; },
+  landed(it) { CALM.landed.call(this, it); this.nl++; },
+  spot(k) { const c = (k % 2 ? -1 : 1) * Math.ceil(k / 2); return [SB[0] + 100 + c * 26, DY + 30, 0]; },
+  draw(dt) { const f = this.fT(), [x, y, w, h] = SB, bot = y + h; let tgt = .35 + .65 * Math.min(1, this.nl / 10); if (f >= .5) tgt = .1; this.ht += (tgt - this.ht) * Math.min(1, dt * (f >= .5 ? 2.5 : 4)); const H = this.ht;
+    ctx.fillStyle = '#2a2420'; ctx.fillRect(x, y, w, h); ctx.fillStyle = 'rgba(0,0,0,.28)'; for (let r = 0, ry = y + 13; ry < bot; ry += 14, r++) { ctx.fillRect(x, ry, w, 1.5); for (let bx = x + (r % 2 ? 12 : 26); bx < x + w; bx += 28) ctx.fillRect(bx, ry - 13, 1.5, 13); }
+    ctx.fillStyle = '#4a423a'; ctx.fillRect(x + 46, y + 50, 108, h - 50); ctx.fillStyle = '#0a0604'; rr(x + 62, y + 64, 76, h - 60, 8); ctx.fill();
+    const fx = x + 100, fb = bot - 7; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(fx, fb - 10, 0, fx, fb - 10, 40 + 60 * H); g.addColorStop(0, `rgba(255,140,50,${.3 * H})`); g.addColorStop(1, 'rgba(255,140,50,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
+    const tear = (cx, w2, hh, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(cx - w2, fb); ctx.quadraticCurveTo(cx - w2, fb - hh * .6, cx, fb - hh); ctx.quadraticCurveTo(cx + w2, fb - hh * .6, cx + w2, fb); ctx.closePath(); ctx.fill(); };
+    const fl = k => 1 + .12 * Math.sin(T * 9 + k * 2.1) + .06 * Math.sin(T * 23 + k);
+    [[-12, .7], [10, .8], [0, 1]].forEach(([dx, s], k) => { tear(fx + dx, 9 * s * (.5 + H * .6), 34 * s * H * fl(k), '#c8501a'); tear(fx + dx, 6 * s * (.5 + H * .6), 24 * s * H * fl(k + 3), '#f09030'); tear(fx + dx, 3 * s * (.5 + H * .6), 13 * s * H * fl(k + 5), '#ffd070'); });
+    ctx.fillStyle = '#3a2214'; rr(fx - 22, fb - 2, 44, 6, 3); ctx.fill(); ctx.fillStyle = `rgba(255,90,30,${.5 * (1 - H) + .2})`; ctx.beginPath(); ctx.ellipse(fx, fb, 18, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = vgrad(y + 42, y + 50, ['#8a6a44', '#5a4028']); ctx.fillRect(x + 20, y + 42, 164, 8); ctx.fillStyle = 'rgba(255,235,190,.35)'; ctx.fillRect(x + 20, y + 42, 164, 1);
+    rr(x + 190, y + 26, 26, 16, 2); ctx.fillStyle = '#1c2420'; ctx.fill(); ctx.strokeStyle = '#6a4a2c'; ctx.lineWidth = 1.5; ctx.stroke(); if (B) text(`${B.landed}/${B.total}`, x + 203, y + 34.5, '9px "Comic Sans MS", system-ui', 'rgba(240,240,230,.85)', 'center');
+    this.goods(f); this.flying();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,150,60,${.06 * H})`; ctx.fillRect(x + 20, y + 14, 164, 30); ctx.restore(); } });
+
+// Pegboard: every item hangs on its own hook and swings to rest; repeats hang in front with ×N
+const peg = Object.assign(Object.create(CALM), { name: 'Pegboard', N: 10, box: SB, noJar: true,
+  desc: '<b>Pegboard</b>: a pegboard on the wall with two rows of hooks. Each item drops onto its own hook and swings to rest; once all ten hooks are used, a repeat hangs in front of the one already there and a small ×N tag shows under it. The count on a pinned note. <b>End</b>: all the hooks sway once together, softly.',
+  spot(k) { const c = k % 5, r = Math.floor(k / 5); return [SB[0] + 28 + c * 34, DY + 33 + r * 48, r]; },
+  goods(f) { const es = f >= .1 && f < .9 ? .12 * Math.sin((f - .1) * 10) * (1 - (f - .1) / .8) : 0;
+    Object.keys(this.sp).forEach(k => { const s = this.sp[k], [hx, iy] = this.spot(+k), hy = iy - 21, a = T - s.t, ang = .45 * Math.exp(-a * 3.5) * Math.sin(a * 11) + es;
+      ctx.save(); ctx.translate(hx, hy + 2); ctx.rotate(ang); ctx.strokeStyle = '#8a8478'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 8); ctx.stroke();
+      if (s.n > 1) icon(3, 17, 22, s.list[0].g, s.list[0].q, .08, .75); icon(0, 19, 24, s.list[0].g, s.list[0].q); ctx.restore();
+      if (s.n > 1) tag(hx + 11, iy + 14, s.n); }); },
+  draw() { const f = this.fT(), [x, y, w, h] = SB; ctx.fillStyle = '#1a120a'; ctx.fillRect(x, y, w, h);
+    rr(x + 6, y + 4, 188, h - 8, 3); ctx.fillStyle = vgrad(y, y + h, ['#8a6a44', '#6a4a2c']); ctx.fill(); ctx.strokeStyle = '#4a3420'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = 'rgba(30,18,8,.55)'; for (let hy = y + 10; hy < y + h - 8; hy += 11) for (let hx = x + 12; hx < x + 190; hx += 11) { ctx.beginPath(); ctx.arc(hx, hy, 1.2, 0, 7); ctx.fill(); }
+    for (let k = 0; k < 10; k++) { const [hx, iy] = this.spot(k), hy = iy - 21; ctx.strokeStyle = '#b0aa9a'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx, hy - 4); ctx.lineTo(hx, hy + 1); ctx.quadraticCurveTo(hx, hy + 4, hx + 3, hy + 2); ctx.stroke(); }
+    noteCount(x + w - 15, y + 46); this.goods(f); this.flying(); } });
+Object.defineProperty(grow, 'box', { get() { return [SB[0], DY, SB[2], this.hh]; } });
+Object.assign(OPTS, { framed, grow, cubby, ledger, hearth, peg });
+// round 435: the user's mix (2026-12-03): C. Growing workshop inside B's frame. It grows exactly as C: 58 px (bench),
+// 100 px (one shelf, from the 7th item), 142 px (two shelves, from the 13th) and never more; past 18 items the spots grow jars.
+const growF = Object.assign(Object.create(grow), { name: 'Framed growing workshop', frame: framed.frame,
+  desc: '<b>Framed growing workshop</b> (your mix of B and C): the growing workshop inside the window-style frame with the profession medallion at the bottom; the frame grows with it. <b>Height cap</b>: 58 px with just the bench, 100 px with one shelf (from the 7th item), 142 px with two (from the 13th) and never taller; after 18 items, repeats grow jars on the spots instead (try “▶ Stocked counter (×80)”).' + BENCHNOTE });
+OPTS.growF = growF;
+lookF.desc = '<b>A. Today’s market stall</b> (built in 1.4.0): the 150 px strip across the whole window, items bounce on the awning before hopping onto the two-tier counter, jars for repeats, the combined ending (2.7 s: the awning bellies and snaps, sparkles fall, a hop wave, the lantern out, the awning furls).';
 const O = () => OPTS[OPT];
 
 // ---------- the batch ----------
@@ -478,8 +671,8 @@ function stop() { if (!B || B.finT !== null || B.stopped) return; B.stopped = tr
 function finale() { if (!B || B.finT !== null) return; B.finT = T; O().finale(); const id = B.id; After(O().endFD ? O().endFD() : O().FD, () => { if (B && B.id === id) closeStrip(); }); }
 function closeStrip() { if (!B) return; B.closeT = T; const id = B.id; After(.35, () => { if (B && B.id === id) { B = null; if (LOOP) After(.8, () => { if (!B) startBatch(lastN); }); } }); }
 function openK() { if (!B) return 0; if (B.closeT !== null) { const u = clamp((T - B.closeT) / .3); return 1 - u * u; } const u = clamp((T - B.openT) / .3); return (1 - (1 - u) ** 3) * (u < 1 ? 1 + .05 * Math.sin(Math.PI * u) : 1); }
-function drawOpt(dt) { const k = openK(); if (k <= 0) return; const o = O(); ctx.save(); rr(DX, DY, DW, DH * k, 6); ctx.clip(); ctx.translate(0, -(1 - k) * DH); o.draw(dt); ctx.restore();
-  rr(DX, DY, DW, DH * k, 6); ctx.strokeStyle = o === tumble ? 'rgba(255,211,106,.45)' : '#4a4036'; ctx.lineWidth = o === tumble ? 1 : 3; ctx.stroke(); }
+function drawOpt(dt) { const k = openK(); if (k <= 0) return; const o = O(), [bx, by, bw, bh] = o.box || [DX, DY, DW, DH]; ctx.save(); rr(bx, by, bw, bh * k, 6); ctx.clip(); ctx.translate(0, -(1 - k) * bh); o.draw(dt); ctx.restore();
+  if (o.frame) { o.frame(bx, by, bw, bh * k); return; } rr(bx, by, bw, bh * k, 6); ctx.strokeStyle = o === tumble ? 'rgba(255,211,106,.45)' : '#4a4036'; ctx.lineWidth = o === tumble ? 1 : 3; ctx.stroke(); }
 
 // ---------- the stand-ins: Forever's profession window (from the user's screenshots), the cast Ring ----------
 function framePanel(x, y, w, h) { rr(x, y, w, h, 6); ctx.fillStyle = '#16120e'; ctx.fill(); ctx.strokeStyle = '#4a4036'; ctx.lineWidth = 3; ctx.stroke(); rr(x + 3, y + 3, w - 6, h - 6, 4); ctx.strokeStyle = 'rgba(200,170,110,.22)'; ctx.lineWidth = 1; ctx.stroke(); }
@@ -543,7 +736,8 @@ document.getElementById('sndBtn').onclick = e => { SNDON = !SNDON; e.target.clas
 document.querySelectorAll('[data-hear]').forEach(b => b.onclick = () => { if (b.dataset.hear === 'land') { const o = O(); (o.sLand || o.sTock).call(o, 0, 0); } else O().sFin(); });
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-setOpt("lookF"); document.getElementById("fdesc").innerHTML = ADDDESC + COMMON; requestAnimationFrame(frame);
+document.getElementById("boostBtn").onclick = e => { BOOST = !BOOST; e.target.classList.toggle("on", BOOST); if (MST) MST.gain.value = BOOST ? 1.8 : .9; };
+setOpt("growF"); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

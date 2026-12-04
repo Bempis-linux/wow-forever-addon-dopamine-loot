@@ -234,3 +234,53 @@ when the game's batch-end arrives; the Crafted rows now wait for the stall to cl
 ## Revisit (the user, 2026-12-03, after seeing it in game)
 - The pile-up feels a little too high-key in game. Revisit it later: still fun, but smaller and less distracting
   (it sits under the profession window while you craft; it should support the crafting, not compete with it).
+
+### Round 432 (2026-12-03): a calmer pile
+- Pitched B. Little stall, C. Hanging basket, D. Rug runner. The user picked **B** and asked for "a little stall on one
+  side": a small scene that doesn't take much space, like the workbench / workspace shelf ideas, and the scene need not
+  be a market stall any more. (Round numbers: the loot window used 411-412 and 428-431 on 2026-12-03.)
+- Built in `pile.html` (dock row "Round 432: calmer pile", `CALM` base + `little`, `corner`, `bench`). Shared by B-D:
+  items drop straight out of the window's bottom edge onto their spot (0.32 s, a small settle; no awning bounce), a
+  repeat grows the round-421 jar, sounds = D. Wooden market without the awning thump, a short end (`calmEnd`: a hop
+  wave, the lamp out, the awning rolls up; 1.4 s instead of 2.7). Phone boost added (x2 into the compressor).
+  **A** today's stall (150 px strip). **B. Little stall**: full width, 84 px: a 12 px valance, one counter row of 13,
+  signpost count, small lantern. **C. Corner stall**: 224 x 112 px at the window's bottom right (under Create All): a
+  small awning, a two-tier counter of 5 + 5, signpost, lantern. **D. Workbench corner**: same box, not a market: plank
+  wall, a shelf on two brackets over a bench with a profession-coloured cloth front, a lamp in the corner, the count on
+  a pinned paper note; the bench fills first (6), then the shelf (6).
+- Verdict: **the workbench corner (D)**: "keep it small and give it a nice border or build in the idea a little bit. I
+  like the look now but curious about new ideas". Pitched framed / growing / cubby (all picked), then the user asked for
+  four new ideas not related to the bench: Window sill, Ledger book, Hearth mantel, Pegboard; picked **Ledger, Hearth,
+  Pegboard**.
+
+### Rounds 433-434 (2026-12-03): the workbench developed + new small scenes
+- Same 224 x 112 box at the window's bottom right, the shared calm rules of 432 (`CALM`). Dock rows "Round 433" and
+  "Round 434" (today's stall stays as the last button of 434).
+- 433: **A** the bench as is (`bench`). **B. Framed** (`framed`): the window's own frame around it, a little heavier,
+  with a round profession medallion at the bottom (`o.frame` in `drawOpt`). **C. Growing workshop** (`grow`): just the
+  bench (58 px) until 6 are made, then the corner grows and a shelf comes into view; a second at 13 (18 spots, up to
+  142 px; a wood knock on growing). **D. Cubby wall** (`cubby`): six pigeonholes over the bench, items go round them,
+  then stack four high; ×N chalked past that; no jars.
+- 434: **Ledger book** (`ledger`): the first item is the left page's picture with its name written in; every item drops
+  onto the right page and becomes a tally mark (groups of five); "N made"; the book claps shut at the end. **Hearth
+  mantel** (`hearth`): goods on a mantelpiece, the fire below grows with each item (full at 10) and settles to embers.
+  **Pegboard** (`peg`): ten hooks, each item swings to rest on its own; repeats hang in front with ×N; one shared sway.
+- Verdict: **mix C. Growing workshop with B. Framed**, and "ensure the growing doesn't grow more than it does in the
+  mockup".
+
+### Round 435 (2026-12-03): the framed growing workshop (the user's mix)
+- `growF` in `pile.html` (dock row "Round 435: the mix", the page opens on it): C's growing corner inside B's frame
+  (the window's dark edge, a little heavier, the thin warm inner line, the profession medallion at the bottom; the frame
+  grows with it). The bench legs are 4 px shorter than C (bench top at bottom - 20) so the top shelf's jars clear the frame.
+- **Height cap (build it exactly)**: 224 px wide; 58 px tall with just the bench, 100 px with one shelf (from the 7th
+  item), 142 px with two (from the 13th); never taller. 18 spots (6 a row: the bench first, middle out; then shelf 1,
+  shelf 2); past 18 the spots grow jars. Growth eases (rate 7/s) with a wood knock. Checked: the stocked ×80 batch peaks
+  at 142.0 px.
+- **LOCKED (the user, 2026-12-03: "Yeah lock it")**: the framed growing workshop replaces the market stall for 1.4.0.
+  Build it in `DopamineLoot/CraftTray.lua` from `growF` (round 435 above: sizes, heights, spot order, the shared calm
+  rules of round 432: drop out of the window's bottom edge in 0.32 s with a small settle, jars past 18, sounds = D.
+  Wooden market without the awning thump plus a wood knock on growing, the 1.4 s end: hop wave, lamp out).
+- **BUILT (2026-12-03, not yet tested in game)**: `CraftTray.lua` rewritten from `growF`; art `PileFrame` (9-sliced),
+  `PileMedal`, `PileShade`, `PileBracket`; sounds `PileGrow`, `PileCalm` (the old `PileAwn*`/`PileEnd` are unused now).
+  Deliberate differences: the pinned note is not tilted (.06 rad in the page); the medallion shows the profession's
+  icon (a 13 px square inside the circle) instead of the page's emoji; anchored 12 px in from the window's right edge.

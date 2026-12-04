@@ -191,87 +191,135 @@ local function FlyLeaf(x, y, vx, vy, g, size, life, c, vr)
 end
 
 ---------------------------------------------------------------------------
--- Mining: "the Blast" (rounds 48-52; MIN48.A + MIX51.A + SET52.A): the mined part of the bar is a dug-out channel,
--- the rock ahead solid. Each skill-up a charge goes off at the front: a flash, a muffled thump, rock chunks blown out
--- in a puff of dust, the bar kicks, the blasted part glows hot and cools. Reaching the next ore: a chain of blasts
--- runs down the bar, every blast throwing ore nuggets that land, bounce and roll into the icon, which the last blast
--- bursts open. Sound: a thump + a pebble patter (stepping down after two in a row); the finale's blasts and clinks
+-- Mining: "Blast + cart" (docs/mockups/mining-cart.html C, round 436, locked 2026-12-03; it replaces 1.4.0's Blast):
+-- the mined part of the bar is a dug-out channel with a rail along its floor, the rock ahead solid; a little bundle of
+-- red dynamite stands at the front with its fuse fizzing, and a mine cart waits a few steps behind. Each skill-up the
+-- spark runs down the fuse (.22 s) and the bundle blows (the Blast's flash, thump, chunks and hot glow); the cart rolls
+-- up behind and catches the three nuggets the blast throws back (a clink each, notes from a scale), then a fresh
+-- bundle drops in at the front. The heap in the cart grows as you near the next ore. Reaching it: a chain of six
+-- blasts runs down the bar while the full cart races to the end, tips and dumps its ore into the icon, which pops.
+-- Sound: the thump + a pebble patter, the clinks and the cart's wooden roll (stepping down after two in a row); the
+-- finale's blasts, wooden rattle and a marimba chord as the icon pops. The mockup's bar is 340 x 14: positions along
+-- it scale by SX, sizes by KC.
 ---------------------------------------------------------------------------
-local ORECOL = { { 0.78, 0.48, 0.23 }, { 0.85, 0.56, 0.29 }, { 0.72, 0.41, 0.18 }, { 0.88, 0.63, 0.38 } }
-local function Jolt(t, a) return (t >= 0 and t < 0.3) and a * math.exp(-t * 14) * math.cos(t * 60) or 0 end
+local ORECOL = { { 0.78, 0.48, 0.23 }, { 0.85, 0.56, 0.29 }, { 0.72, 0.41, 0.18 }, { 0.88, 0.63, 0.38 } } -- (#c87a3a #d88e4a #b8682e #e0a060)
+local SX, KC = W / 340, H / 14
+local SKU = 0.3                 -- the skill-up (Skill.lua): the fuse is lit
+local FIN = SKU + 0.9           -- reaching the next ore: the finale (the mockup's finAfter)
 local function Flash(x, t, s) -- (the white-hot flash of a blast)
   if t < 0 or t > 0.15 then return end
   local r = s * (1 + t * 4)
   Tex(GLOW, x, 0, 2.6 * r, 2.6 * r, 0, 1, 0.85, 0.6, 1 - t / 0.15, true, 5)
 end
-local function Blast(x, big) -- (MIN48's blast: a ring, chunks in every direction, dust)
+local function Blast(x, big) -- (the Blast's blast: a ring, a quick fireball, chunks in every direction, dust)
   local F = Fx()
   -- (bolder than the mockup after the first test, 2026-12-02: the blast was hard to tell from the hot glow)
   if F then
     local sx, sy = Scr(x, 0)
     F.Ring(sx, sy, big and 72 or 50, 0.32, 0, 1, 0.85, 0.63)
-    for i = 1, 3 do -- a quick fireball: white-yellow puffs swelling out and gone in a third of a second
+    for i = 1, 3 do
       F.Dot({ file = GLOW, x = sx + R(-3, 3), y = sy + R(-2, 4), vx = R(-14, 14), vy = R(8, 26), size = (big and 30 or 22) - i * 3, grow = 2.2, life = 0.34, a = 0.95, add = true,
         r = 1, gg = i == 1 and 0.95 or 0.72, b = i == 1 and 0.75 or 0.32 })
     end
   end
-  for q = 1, big and 14 or 11 do -- (chunks50: up 40)
+  for q = 1, big and 14 or 11 do
     local an, sp = R(0, math.pi * 2), (big and 130 or 105) * R(0.5, 1.2)
     local c = q % 3 ~= 0 and 0.54 or 0.78
     Bit(x, 0, math.cos(an) * sp, -(math.sin(an) * sp - 45), 380, R(2.4, 4.2), 0.95, c, c * 0.91, c * 0.83, 10)
   end
   Puff(x, 0, 4, 11)
 end
-local function Nugget(x, y, rot, j)
+local function Nugget(x, y, rot, j, k, sub)
   local c = ORECOL[j % 4 + 1]
-  Tex(WHITE, x, y, 4.6, 3.8, rot, c[1], c[2], c[3], 1, false, 6)
-  Tex(WHITE, x - 0.6, y + 0.8, 2, 1, rot, 1, 0.9, 0.7, 0.6, false, 7)
+  k, sub = k or 1, sub or 6
+  Tex(WHITE, x, y, 4.6 * k, 3.8 * k, rot, c[1], c[2], c[3], 1, false, sub)
+  Tex(WHITE, x - 0.6 * k, y + 0.8 * k, 2 * k, 1 * k, rot, 1, 0.9, 0.7, 0.6, false, sub + 1)
+end
+-- a flight in an arc (the mockup's 'fly'): from (x0, y0) to (x1, y1) over d, h high; game units, y up
+local function Fly(x0, y0, x1, y1, h, d, a, j)
+  if a < 0 or a > d then return end
+  local u = a / d
+  Nugget(lerp(x0, x1, u), lerp(y0, y1, u) + math.sin(math.pi * u) * h, u * 8, j, 2.4 * (1 - u * 0.4) / 2.3)
+end
+-- the mine cart (the mockup's cart(); its body one picture, Media/SkCart: 64 units about the front pivot): x = its
+-- left reference on the bar, the rail at y 1 (mockup px), load 0..1 heaps ore over the rim, tilt turns it about the
+-- pivot 8 px right of x
+local function Cart(x, load, tilt)
+  local px, py = x + 8 * KC, KC
+  local cs, sn = math.cos(tilt), math.sin(tilt)
+  local function P(lx, ly) local u, v = lx - 8, ly; return px + (u * cs - v * sn) * KC, py - (u * sn + v * cs) * KC end
+  Tex(MEDIA .. "SkCart.tga", px, py, 64 * KC, 64 * KC, -tilt, 1, 1, 1, 1, false, 4)
+  local wa = x / (3 * KC) -- (the wheels turn as it rolls: the mockup's x / 3)
+  for _, wx in ipairs({ -6, 6 }) do
+    local ax, ay = P(wx + math.cos(wa) * 2.6, -2.5 + math.sin(wa) * 2.6)
+    local bx, by = P(wx - math.cos(wa) * 2.6, -2.5 - math.sin(wa) * 2.6)
+    Ln(ax, ay, bx, by, 1, 0.42, 0.39, 0.35, 1, 5)
+  end
+  local n = math.floor(load * 8 + 0.5)
+  for j = 0, n - 1 do
+    local nx, ny = P(-7 + (j % 4) * 4.5 + (j > 3 and 2 or 0), -17 - (j > 3 and 3 or 0) + (j % 2))
+    Nugget(nx, ny, j, j, 2.6 / 2.3 * KC, 2) -- (behind the cart's body, as the page draws it)
+  end
+end
+-- the dynamite bundle at x (its base on the rail, by: mockup px above it as it drops in), the fuse, its spark (fu:
+-- how far down the fuse it has burnt)
+local function Dynamite(x, by, fu, now)
+  local y = KC * (1 + by) -- (the mockup's y = BY - 1 + by, turned to y up)
+  local cols = { { 0.72, 0.16, 0.16 }, { 0.78, 0.23, 0.19 }, { 0.66, 0.13, 0.14 } } -- (#b8282a #c83a30 #a82224)
+  for j = 0, 2 do local c = cols[j + 1]; Tex(WHITE, x + (-3 + j * 3) * KC, y + 6 * KC, 3 * KC, 10 * KC, 0, c[1], c[2], c[3], 1, false, 4) end
+  Tex(WHITE, x, y + 6.25 * KC, 9 * KC, 1.5 * KC, 0, 0.85, 0.78, 0.63, 1, false, 5)
+  -- the fuse: a curve from the top over to the right (two segments)
+  local function F(fx, fy) return x + fx * KC, y + fy * KC end
+  local ax, ay = F(0, 11); local mx, my = F(1.6, 15.8); local bx, by2 = F(6, 17)
+  Ln(ax, ay, mx, my, 1, 0.23, 0.19, 0.16, 1, 5); Ln(mx, my, bx, by2, 1, 0.23, 0.19, 0.16, 1, 5)
+  local ex, ey = F(1 + 5 * (1 - fu), 11 + 6 * (1 - fu))
+  Tex(GLOW, ex, ey, 9 * KC, 9 * KC, 0, 1, 0.9, 0.59, 0.7 + 0.3 * math.sin(now * 50), true, 6)
 end
 local mineRun, mineLast = 0, 0 -- (sounds step down after two in a row)
 KIND.Mining = {
+  lift = 22, -- (the cart's heap, the bundle's fuse and the nuggets thrown back into the cart rise above the bar)
+  payAt = FIN + 1.35,
   Start = function(s)
-    s.blasted, s.boomed = false, {}
+    s.blasted, s.boomed, s.fin = false, {}, nil
     local now = GetTime()
     mineRun = now - mineLast < 8 and mineRun + 1 or 1
     mineLast = now
+    s.i = math.floor(s.f0 * math.max(1, s.n) + 0.5) -- (the point's place in the span: the clinks' notes)
   end,
   Draw = function(s, t)
-    local f = lerp(s.f0, s.f1, eOut(clamp((t - HIT_AT) / 0.45)))
-    local tipX = f * W
-    local ha = t - HIT_AT
-    local done = s.reached and t >= CLOSE_AT
-    local ts = t - CLOSE_AT
-    -- the bar kicks (the finale: a long rumble)
-    local dx, dy = 0, 0
-    if done then dy = math.sin(ts * 55) * 1.4 * math.max(0, 1 - ts / 1.2)
-    else dx, dy = Jolt(ha, 1.2) * 0.5, Jolt(ha, 2) end
-    s.dx, s.dy = dx, -dy
-    -- inside the bar: the dug channel behind the tip, the rock ahead, specks in both
+    local now = GetTime()
+    local a = t - SKU
+    local from, to = s.f0 * W, s.f1 * W
+    local tipX = lerp(from, to, eOut(clamp((a - 0.22) / 0.15)))
+    local fin = s.reached and t >= FIN
+    local b = t - FIN
+    -- the bar kicks as the fuse is lit (the mockup's kick)
+    s.dx, s.dy = 0, -((a >= 0 and a < 0.3) and 2.2 * math.exp(-a * 14) * math.cos(a * 60) or 0) * KC
+    -- inside the bar: the rock ahead, the dug channel behind the tip with its rail, the hot glow
     CTex(WHITE, W / 2, 0, W, H, 0.03, 0.03, 0.05, 0.82, -8)
-    if tipX > 0.5 then
-      CTex(WHITE, tipX / 2, 3, tipX, 6, 0.27, 0.19, 0.12, 1, -7) -- (#2a1e16 -> #5a402a -> #3a2a1c, in two bands)
-      CTex(WHITE, tipX / 2, -3, tipX, 6, 0.29, 0.21, 0.14, 1, -7)
-      CTex(WHITE, tipX / 2, 0, tipX, 2, 0.35, 0.25, 0.16, 1, -6)
-      for k = 0, math.floor(tipX / 6) do
-        local x = k * 6 + Hash(k + 2) * 5
-        if x < tipX then CTex(WHITE, x, -(2 + Hash(k) * 3), 1.2, 1, 0.78, 0.63, 0.43, 0.35, -5) end
-      end
-    end
     if tipX < W then
-      CTex(WHITE, (tipX + W) / 2, 2, W - tipX, 8, 0.6, 0.56, 0.51, 1, -7) -- (#9a8e82 -> #5a5048)
-      CTex(WHITE, (tipX + W) / 2, -4, W - tipX, 4, 0.42, 0.38, 0.34, 1, -7)
-      for k = math.floor(tipX / 5), math.floor(W / 5) do
-        local x = k * 5 + Hash(k + 9) * 4
-        if x > tipX and x < W then CTex(WHITE, x, 4 - Hash(k + 5) * 8, 1.4, 1.2, 0.12, 0.09, 0.08, 0.5, -5) end
+      CTex(WHITE, (tipX + W) / 2, 0, W - tipX, H, 0.29, 0.27, 0.25, 1, -7) -- (#4a4440)
+      for i = 0, 89 do
+        local x = Hash(i + 0.37) * W
+        if x > tipX then
+          local y = (6 - Hash(i + 50.37) * 11) * KC
+          if i % 3 ~= 0 then CTex(WHITE, x, y, 2 * KC, 1.5 * KC, 0, 0, 0, 0.25, -6) else CTex(WHITE, x, y, 2 * KC, 1.5 * KC, 1, 0.94, 0.86, 0.12, -6) end
+        end
       end
     end
-    if not done and ha >= 0 and ha < 1.2 then -- the blasted part glows hot, then cools
-      local xa = s.f0 * W
-      local a = 1 - ha / 1.2
-      local seg = 6
-      for q = 0, seg - 1 do
-        local u0, u1 = q / seg, (q + 1) / seg
-        CTex(WHITE, lerp(xa, tipX, (u0 + u1) / 2), 0, (tipX - xa) / seg + 0.5, H, 1, lerp(0.47, 0.67, u1), lerp(0.16, 0.27, u1), 0.8 * a * u1, -4)
+    if tipX > 0.5 then
+      CTex(WHITE, tipX / 2, H / 2 - 2, tipX, 4, 0.09, 0.06, 0.04, 1, -7) -- (#120c08 -> #2a1c12 -> #1a120c)
+      CTex(WHITE, tipX / 2, 0, tipX, 4, 0.16, 0.11, 0.07, 1, -7)
+      CTex(WHITE, tipX / 2, -H / 2 + 2, tipX, 4, 0.12, 0.08, 0.05, 1, -7)
+      CTex(WHITE, tipX / 2, H / 2 - 0.5, tipX, 1, 0.42, 0.35, 0.29, 1, -6) -- (the rim, #6a5a4a)
+      CTex(WHITE, tipX / 2, -H / 2 + 0.5, tipX, 1, 0.42, 0.35, 0.29, 1, -6)
+      CTex(WHITE, tipX / 2, -3.5 * KC, tipX, 1, 0.85, 0.82, 0.78, 0.8, -5) -- (the rail)
+    end
+    if a >= 0 and a < 1.4 then
+      local k = 1 - a / 1.4
+      for q = 0, 7 do
+        local x = tipX - 40 * SX + (q + 0.5) * 5 * SX
+        if x > 0 then CTex(WHITE, x, 0, 5 * SX + 0.3, H - 2 * KC, 1, 0.59, 0.24, 0.55 * k * (q + 0.5) / 8, -4) end
       end
     end
     local N = math.min(math.max(1, s.n), 15) -- the notches
@@ -281,53 +329,50 @@ KIND.Mining = {
     Tex(WHITE, W / 2, -H / 2, W + 2, 1, 0, 1, 0.83, 0.42, 0.55, false, 0)
     Tex(WHITE, 0, 0, 1, H, 0, 1, 0.83, 0.42, 0.55, false, 0)
     Tex(WHITE, W, 0, 1, H, 0, 1, 0.83, 0.42, 0.55, false, 0)
-    -- the skill-up's blast at the front
-    if ha >= 0 and not s.blasted then
+    -- the skill-up: the bundle blows at the new front (.22 s after the fuse is lit), three nuggets fly back into the cart
+    local ba = a - 0.22
+    if ba >= 0 and not s.blasted then
       s.blasted = true
-      ns:PlayGatherFx("SkMineHit" .. (mineRun % 3 + 1) .. (mineRun > 2 and "Q" or ""))
-      Blast(tipX, false)
-      for i = 1, 8 do -- (the profession's hit: stone bits and orange flecks)
-        local c = i % 3 ~= 0 and { 0.54, 0.49, 0.45 } or { 1, 0.69, 0.44 }
-        Bit(tipX, 0, R(-70, 70), R(50, 130), 420, 1.5, 0.6, c[1], c[2], c[3], 9)
-      end
+      local step = mineRun < 3 and 1 or (mineRun < 6 and 2 or 3)
+      ns:PlayGatherFx("SkCartHit" .. (s.i % 8 + 1) .. step)
+      Blast(to - 4 * SX, false)
     end
-    if not done then Flash(tipX, ha, 13) end
-    -- the finale: the chain of blasts down the bar, each throwing ore into the icon
-    if done then
-      if not s.finaled then s.finaled = true; ns:PlayGatherFx("SkMineFinale") end
-      for k = 0, 4 do
-        local x = k == 4 and UX or lerp(20, W - 10, k / 3)
+    if not fin then
+      Flash(to - 4 * SX, ba, 12 * KC)
+      for q = 0, 2 do Fly(to, 4 * KC, to - 24 * SX + q * 3 * SX, 18 * KC, 22 * KC, 0.32, ba - 0.05 - q * 0.05, q) end
+    end
+    -- the cart: rolls up behind the new front; at the finale it races to the end, tips and dumps its load
+    local load = 0.2 + 0.8 * s.f1
+    if fin then
+      local cx = lerp(math.max(12 * KC, tipX - 24 * SX), W - 4 * SX, clamp((b - 0.3) / 0.6) ^ 2)
+      local tilt = b > 0.9 and 0.9 * eOut(clamp((b - 0.9) / 0.2)) * (1 - clamp((b - 1.7) / 0.3)) or 0
+      Cart(cx, b > 1.05 and 0 or load, tilt)
+    else
+      Cart(math.max(12 * KC, lerp(from - 24 * SX, to - 24 * SX, eOut(clamp((a - 0.3) / 0.3)))), load, 0) -- (kept on the bar at a span's start)
+      -- the bundle at the front: gone from the blast until a fresh one drops in (.6-.8 s)
+      local by = 0
+      if a >= 0.6 and a < 0.8 then by = 30 * (1 - eOut((a - 0.6) / 0.2)) end
+      if not (a >= 0.22 and a < 0.6) then Dynamite(tipX + 3 * KC, by, (a >= 0 and a < 0.22) and a / 0.22 or 0, now) end
+    end
+    -- the finale: six blasts down the bar, the load flies into the icon, which pops
+    if fin then
+      if not s.fin then s.fin = true; ns:PlayGatherFx("SkCartFinale") end
+      for k = 0, 5 do
+        local x = lerp(40 * SX, W - 5 * SX, k / 5)
         local tk = k * 0.12
-        Flash(x, ts - tk, k == 4 and 16 or 10)
-        if ts >= tk and not s.boomed[k] then s.boomed[k] = true; Blast(x, k == 4) end
-        if k < 4 then
-          for q = 0, 2 do
-            local j = k * 3 + q
-            local tt = ts - tk
-            if tt >= 0 then
-              local xa, xb, d, h = x, math.min(UX - 8, x + 14 + q * 9), 0.36, 20 + q * 6
-              local nx, ny
-              if tt < d then local u = tt / d; nx, ny = lerp(xa, xb, u), lerp(0, 8.5, u) + math.sin(math.pi * u) * h
-              elseif tt < d + 0.16 then local u = (tt - d) / 0.16; nx, ny = lerp(xb, xb + 4, u), 8.5 + math.sin(math.pi * u) * 4
-              else
-                local w = clamp((tt - d - 0.16) / 0.35)
-                if w < 1 then nx, ny = lerp(xb + 4, UX - 3, w * w), 8.5 end
-              end
-              if nx then Nugget(nx, ny, -tt * 8, j) end
-            end
-          end
-        end
+        Flash(x, b - tk, (k == 5 and 16 or 12) * KC)
+        if b >= tk and not s.boomed[k] then s.boomed[k] = true; Blast(x, k == 5) end
       end
-      local pay = ts - 1.2 -- (the payoff: the icon bursts open, lit; a white flash over the bar)
-      if pay >= 0 then
+      for q = 0, 7 do Fly(W + 6 * SX, 18 * KC, UX + (Hash(q + 3.1) - 0.5) * 8, (Hash(q + 7.7) - 0.5) * 8, 14 * KC, 0.35, b - 0.95 - q * 0.03, q) end
+      local pa = b - 1.35
+      if pa >= 0 then
         if not s.paid then
           s.paid = true
           local F = Fx()
-          if F then local sx, sy = Scr(UX, 0); F.Ring(sx, sy, 72, 0.7, 0, 1, 1, 1) end
+          if F then local sx, sy = Scr(UX, 0); F.Ring(sx, sy, 52, 0.32, 0, 1, 0.85, 0.63) end
         end
-        local fl = clamp(1 - pay / 0.5)
-        if fl > 0 then Tex(WHITE, W / 2, 0, W, H, 0, 1, 1, 1, fl * 0.8, true, 3) end
-        s.iconSize, s.iconLit = 20 + 6 * eBack(clamp(pay / 0.3)), true
+        if pa < 0.6 then Tex(GLOW, UX, 0, 60, 60, 0, 1, 0.82, 0.47, 0.6 * (1 - pa / 0.6), true, 3) end
+        s.iconSize, s.iconLit = 20 * (pa < 0.4 and 1 + 0.35 * math.sin(math.pi * pa / 0.4) or 1), true
       end
     end
   end,

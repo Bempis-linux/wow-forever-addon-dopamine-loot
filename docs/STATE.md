@@ -1,27 +1,27 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-03 (late), a planned STOP POINT (the user continues in a new session). Everything is committed
-and pushed (last: 39e1f3e). The game is on the **DEV files**. 1.3.1 is the latest release; **1.4.0 (the professions
-remaster) is fully built except the two items below**, then it ships._
+_Last checkpoint: 2026-12-03 (late night). The game is on the **DEV files**. 1.3.1 is the latest release. **Built and
+TESTED OK in game (the user, 2026-12-03), committed**: the open pack polish + red wool mini roll (LootPack.lua), the framed growing
+workshop pile (CraftTray.lua), Mining "Blast + cart" (SkillScene.lua), their new media (PackN*, Pile*, SkCart*), plus the
+mockups/docs of rounds 411, 428-436 (pile sound +4 dB after the test). Next: remove unused media, then
+commit and release 1.4.0. **The Mining cart ships in 1.4.0** (the user, 2026-12-03; it was planned for 1.4.1)._
 
 ## NEXT SESSION: what is left, in the user's order (2026-12-03: "finish the loot window, then the polish/redesign of the maximized window, then the Create All pile, then release, then the mining animations shortly after")
 
-### 1. Loot window: the open (maximized) pack's polish round — IN PROGRESS (1.4.0)
-- Why (the user, 2026-12-02): "I really really like the minimized look but the maximized look doesn't have the same
-  polish." Scope (the user, 2026-12-03): **the look/textures mostly**, no pile of new effects, **don't overload on
-  information**, it should look nice and polished. Same layout, same info.
-- The round is **pitched and approved ("Build them"), NOT built yet**. Four finishes:
-  - **A** today's pack.
-  - **B Leather finish**: subtle grain, soft top light + bottom shade; the pockets become lighter sewn-on leather
-    panels with stitched edges and a lip at the mouth (not dark holes); the worth/time band a stitched leather label.
-  - **C = B + the little pack's touches** (recommended): the worth beside the little coin purse, the time beside the
-    pocket watch (replaces the clock icon), the pocket totals on small leather tags (the strap's tags).
-  - **D Canvas and leather**: oiled canvas body, leather pockets, trim and corners, small brass rivets.
-- Where in `docs/mockups/loot-window.html`: `BP.draw` (~line 1152; body fill, patch with worth + clock, `pocket()`
-  base fill + total, the flap); the strap's purse, watch and tags to reuse for C are in `strapLine` (~1467-1500). Add a
-  finish switch (`FIN`) with ▶ buttons in **Deciding now** (three tabs only); grain as a tiled pattern (a texture the
-  game can tile). Check stills muted, show with `/view` (pc), log as the next round in `docs/gathering.md` (after 410).
-- Then build the pick in `DopamineLoot/LootPack.lua` (new art via `tools/render-media.html` PARTs, `renderAll('Pack…')`).
+### 1. Loot window: the open (maximized) pack's polish — BUILT 2026-12-03, TEST IN GAME NEXT (1.4.0)
+- Designed 2026-12-03 in rounds 411 and 428-431 (`docs/gathering.md`; the build list is "The locked open pack (rounds
+  429-431)"). The user's lessons: **no new textures** (grain/canvas rejected; keep the little pack's flat look) and
+  **"polish" meant design changes**, not finishes; the structural redesigns (satchel, tool roll, pack frame, tackle
+  case, round 428) were not it either.
+- Locked: red **wool roll** (spiral ends, stripes) whose straps buckle on the flap; a **long rectangular flap**,
+  "Harvest" plain; a **sewn-on label** on the flap with the hanging purse + money and the watch + time (no band);
+  **contrast** (darker body, tan pockets), **fewer stitches**, **fuller pockets** with **stud flaps** and corner
+  patches. The **little pack's roll** is the same red wool.
+- The mockup (`docs/mockups/loot-window.html`) opens on the locked pack; Final tab row "1b. Polish". The 411/428 code
+  (`FIN`, `RDS`) stays in the page, off the dock.
+- **Next: build it** in `DopamineLoot/LootPack.lua` (wow-mockup-to-addon; new art via `tools/render-media.html` PARTs,
+  `renderAll('Pack…')`; LootPack.lua is near 200 main-chunk locals: put new state in tables). Not committed yet: the
+  mockup and docs changes of 2026-12-03 (late).
 - **Loot window, not yet verified in game:** the night lantern (daytime so far; the "Test night" button exists), the
   coin icons, the worth following "Worth from" (39e1f3e), gold per hour / pace easing over a 5-minute minimum window,
   a real (non-test) gathering session with the ledger and New best!.
@@ -32,6 +32,10 @@ remaster) is fully built except the two items below**, then it ships._
   with it (`docs/pile.md` "Revisit"). A design round first (pitch one-liners, A = today's stall, page
   `docs/mockups/pile.html`), then rebuild `DopamineLoot/CraftTray.lua`. Remember its rules: under the window, nothing
   flies across the screen, quiet under the craft animations and skill-ups, no characters.
+- **Rounds 432-434** (2026-12-03, `docs/pile.md`): the user picked the **workbench corner** (432 D, 224 x 112 at the
+  window's bottom right); 433 develops it (framed, growing, cubby wall), 434 tries ledger book, hearth mantel, pegboard.
+  **LOCKED (round 435): the framed growing workshop** (`growF`; heights 58 / 100 / 142 px, never taller). Built 2026-12-03 (not yet tested in game). Was next:
+  rebuild `CraftTray.lua` from it (build list at the end of `docs/pile.md`).
 
 ### 3. Release 1.4.0 (only with the user's OK in chat)
 - `wow-addon-release`: CHANGELOG (professions remaster: crafting rings, skill-up scenes, gathering moments, the loot
@@ -42,6 +46,8 @@ remaster) is fully built except the two items below**, then it ships._
 - **Revisit the Mining skill-up as a mine cart on rails** (the user, 2026-12-02): Sapper's rail cart (round 128 D),
   the cart lurching forward, maybe the dynamite bundle; round 127 E's demolition elements (`docs/skillup.md` "Mining
   revisit note", `docs/plan.md` 1.4.1). Design round first (Mining only).
+- **Round 436 is out** (2026-12-03, `docs/mockups/mining-cart.html`, logged at the end of `docs/skillup.md`): A Blast,
+  B Lurching cart, C Blast + cart, D Track then the ride. **LOCKED: C. Blast + cart.** Built 2026-12-03 (not yet tested in game; new media: full client restart).
 - 1.4.1+: Phase 3 Polish for skill-up and gathering.
 
 ### Later (not 1.4.x unless the user says)
