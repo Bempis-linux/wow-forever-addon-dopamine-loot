@@ -355,7 +355,9 @@ local function Drive()
   their:SetAlpha(0)
   local a = their:GetAtlas()
   if a and a ~= O.atlas then O.atlas = a; O.fill:SetAtlas(a) elseif not a then O.fill:SetTexture(their:GetTexture()) end
-  O.fill:SetVertexColor(their:GetVertexColor())
+  local r, g, b = their:GetVertexColor() -- the color only: its alpha is the 0 we hide it with
+  O.fill:SetVertexColor(r, g, b, 1)
+  O.fill:SetAlpha(1)
   local real = Frac(sb)
   local shown = O.held and math.min(O.held, real) or real
   if shown <= 0.0005 then O.fill:Hide() return end
@@ -403,6 +405,31 @@ local function Release(delay) After(delay, 0.05, function() end, function() O.he
 
 local T2 = {}
 function T2.own() OwnFill(not O.on) end
+
+-- What our fill and the game's are doing, on screen (and saved for a /reload)
+function T2.diag()
+  local _, sb = FindBar()
+  if not sb then return Note("No XP bar found.", 10) end
+  local their = Their(sb)
+  local function info(t)
+    if not t then return "none" end
+    local l, b, w, h = Rect(t)
+    local layer, sub = t:GetDrawLayer()
+    local vr, vg, vb, va = t:GetVertexColor()
+    local tc = { t:GetTexCoord() }
+    return string.format("shown %s, alpha %.2f, vertex %.2f %.2f %.2f %.2f, %s %s, layer %s %s, atlas %s, tc %.3f-%.3f",
+      tostring(t:IsShown()), t:GetAlpha(), vr or -1, vg or -1, vb or -1, va or -1,
+      l and string.format("%.0f,%.0f", l, b) or "no rect", w and string.format("%.0fx%.0f", w, h) or "",
+      tostring(layer), tostring(sub), tostring(t:GetAtlas()), tc[1] or -1, tc[5] or -1)
+  end
+  local lines = {
+    "Own fill: " .. (O.on and "on" or "off") .. string.format(", bar %.0f%% full, StatusBar %s", Frac(sb) * 100, R(sb)),
+    "Game's fill: " .. info(their),
+    "Our fill: " .. info(O.fill),
+  }
+  DopamineLootDB.xpDiag = lines
+  Note(table.concat(lines, "\n"), 20)
+end
 
 -- Drops: brighter, bigger, with a streak; each lands at the fill's end, pushes it on a little and lights that bit
 function T2.drops()
@@ -582,6 +609,7 @@ local function Create()
   N.Header(layout, "Round 2: our own fill inside the game's bar")
   local rows2 = {
     { "Our fill instead of the game's (on/off)", "Own fill", "2own", "Hides the game's fill and draws ours in the same spot. You should see no change at all. The tests below turn it on." },
+    { "What is our fill doing?", "Diagnose", "2diag", "Shows above the bar, for 20 seconds, what the game's fill and ours are doing (take a screenshot for Claude)." },
     { "A light sweeps the new part", "Sweep", "2sweep", "A band of the bar's own light runs over the last bit of your XP, inside the bar." },
     { "Drops fall onto the bar", "Drops", "2drops", "Six drops land at the end of your XP; each pushes it on a little and lights that bit." },
     { "The fill steps forward", "Ratchet", "2ratchet", "Your last bit of XP is held back, then comes in three firm steps." },
