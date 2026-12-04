@@ -557,7 +557,8 @@ Professions (from 1.3.0):
 1.4.0 finish order (the user, 2026-12-03): the loot window increments 2 and 3, then the polish/redesign of the open
   (maximized) pack, then the calmer Create All pile, then release 1.4.0; the Mining animations follow shortly after (1.4.1).
 1.4.0 released 2026-12-03 (the Mining mine cart, "Blast + cart", shipped in it instead of 1.4.1).
-1.4.1+: Phase 3 Polish for skill-up and gathering (wow-design-rounds Polish pass; one profession at a time).
+~~1.4.1+: Phase 3 Polish for skill-up and gathering~~ dropped (the user, 2026-12-03: crafting is good as it is; new
+skill-up finales on top would be too much for the time).
 
 Moved to **1.5.0** (2026-11-30), alongside the player requests:
 - Leveling: XP, Phase 2 (Phase 1 pick: xp-r10, kills Rain, quests Comet + impact); Rep, Phase 2 (Sweep + faction

@@ -27,9 +27,10 @@ was removed before the release. The 1.4.0 milestone is closed._
   prices, gold per hour / pace easing over the 5-minute window, a real (non-test) session with the ledger and New best!.
 
 ### Next work
-- **Next session: start 1.4.1** (the user, 2026-12-03) = Phase 3 Polish for skill-up and gathering (`docs/plan.md` 1.4.1;
-  wow-design-rounds Polish pass, wow-design-ideas before pitching, one profession at a time, four options per round).
-  Confirm the scope with the user first.
+- **No Phase 3 Polish pass** (the user, 2026-12-03): happy with crafting as it is, and new finales on top of the
+  skill-up scenes would be "too extra and a waste of time". The Herbalism grow-in is already done (Push up + Boing).
+  What comes next instead is being decided with the user (2026-12-03): candidates are issue #4 (chest loot filed
+  under herbs in the loot window), #3 (continuous loot rain), then 1.5.0.
 - 1.5.0 = leveling (XP, rep, level-up), the dungeon recap, player issues #1 pickpocketing, #2 appearances (close them
   when 1.5.0 ships, per `docs/issues.md`).
 
