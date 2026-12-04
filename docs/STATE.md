@@ -33,7 +33,10 @@ was removed before the release. The 1.4.0 milestone is closed._
   - **#3 chained rains**: **B Top up LOCKED** (the user: "Just B"; no streak, no waiting) and **BUILT** in Rain.lua
     (`TopUp`, spec + notes in `docs/rain-chain.md`; page `docs/mockups/rain-chain.html`), reviewed and fixed.
     Version 1.4.1 (unreleased). **Not tested in game yet**: needs the dev files (`addon-mode.ps1 dev`, then /reload).
-  - **#4** (chest loot filed under herbs in the loot window): not started.
+  - **#4** (chest loot filed under herbs in the loot window): **FIXED** 2026-12-03 in `Gather.lua` `Detect()`: a game
+    object counts as an herb node only when every item is an herb, as an ore node only when it has ore/stone and
+    everything is trade goods or gems (a chest is a game object too). Not tested in game yet (open a chest that
+    holds an herb: no herb moment, no pocket; herb and ore nodes still gather). Close #4 when 1.4.1 ships.
 - 1.5.0 = leveling (XP, rep, level-up), the dungeon recap, player issues #1 pickpocketing, #2 appearances (close them
   when 1.5.0 ships, per `docs/issues.md`).
 

@@ -21,7 +21,7 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
 local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
-local TRADE_GOODS = 7
+local TRADE_GOODS, GEM = 7, 3
 local SUB_HERB, SUB_METAL_STONE, SUB_LEATHER = 9, 7, 6
 local CALM_WINDOW, GRACE = 600, 1
 local ROW_W, ROW_H = 230, 26
@@ -59,14 +59,19 @@ local function Detect()
   if IsFishingLoot and IsFishingLoot() then return "fish" end
   local n = GetNumLootItems and GetNumLootItems() or 0
   local fromObject, fromCreature, herb, ore, any, allLeather = false, false, false, false, false, true
+  -- a node holds only what it is a node of: a chest is a game object too, and one with an herb or ore
+  -- among gear and potions is not a gather (GitHub #4: chest loot went to the herbs pocket)
+  local allHerb, allOre = true, true
   for i = 1, n do
     local link = GetLootSlotLink and GetLootSlotLink(i)
     if link and not ns.Secret(link) and GetInfoInstant then
       any = true
       local _, _, _, _, _, classID, subID = GetInfoInstant(link)
-      if classID == TRADE_GOODS and subID == SUB_HERB then herb = true end
-      -- (a gem alone doesn't make it mining: chests drop gems too; a node always gives ore or stone)
+      if classID == TRADE_GOODS and subID == SUB_HERB then herb = true else allHerb = false end
+      -- (a gem alone doesn't make it mining: chests drop gems too; a node always gives ore or stone,
+      -- and may add gems and other trade goods)
       if classID == TRADE_GOODS and subID == SUB_METAL_STONE then ore = true end
+      if classID ~= TRADE_GOODS and classID ~= GEM then allOre = false end
       if not (classID == TRADE_GOODS and subID == SUB_LEATHER) then allLeather = false end
     end
     if GetLootSourceInfo then
@@ -76,8 +81,8 @@ local function Detect()
       end
     end
   end
-  if fromObject and herb then return "herb" end
-  if fromObject and ore then return "ore" end
+  if fromObject and herb and allHerb then return "herb" end
+  if fromObject and ore and allOre then return "ore" end
   if fromCreature and any and allLeather then return "skin" end
 end
 

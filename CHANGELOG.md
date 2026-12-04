@@ -5,6 +5,8 @@
 - **Loot rains that follow each other join up**: turn in several quests at once or loot a few corpses in a
   row, and the new loot now joins the rain that's still going instead of restarting it or cutting it off.
   What already landed stays, the coins finish merging, and the money keeps counting up to one total.
+- **Fixed: chest loot in the herbs pocket**: opening a chest that held an herb (or ore) among its other loot
+  counted as gathering, so everything in it went into the loot window's herbs pocket. Only real nodes count now.
 
 ## 1.4.0 (2026-12-03)
 
