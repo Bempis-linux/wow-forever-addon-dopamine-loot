@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP, Phase 2 round 3: kills and quests on the game's bar</title>
+<title>XP, Phase 2 round 4: orbs that fly into the bar</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
@@ -216,6 +216,12 @@ const X = (b, f) => b.x + b.w * Math.min(1, f);
 const mob = () => ({ x: you().x + 80, y: you().y + 30 }), giver = () => ({ x: you().x - 95, y: you().y + 4 });
 function gem(x, y, s, stretch) { ctx.save(); ctx.translate(x, y); ctx.scale(s * (1 - stretch * .35), s * (1 + stretch * .8)); ctx.shadowColor = XP; ctx.shadowBlur = 12; ctx.fillStyle = '#7fa6ff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 0); ctx.lineTo(0, 7); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#eef3ff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill(); ctx.restore(); }
 function crest(b, x, a, w = 12) { if (a <= 0) return; ctx.save(); const g = ctx.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(.5, `rgba(240,246,255,${a})`); g.addColorStop(1, 'rgba(169,194,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - w, b.y, w * 2, b.h); ctx.restore(); }
+// round 3b: XP orbs that fly from the world into the bar (a bright core in a soft blue halo; stretched by sx/sy)
+function orb(x, y, r, a = 1, sx = 1, sy = 1) { r *= 1.3; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(sx, sy); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.2);
+  g.addColorStop(0, 'rgba(245,248,255,1)'); g.addColorStop(.32, 'rgba(160,188,255,.95)'); g.addColorStop(.5, 'rgba(61,108,242,.55)'); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.2, 0, 7); ctx.fill(); ctx.restore(); }
+function trail(o, x, y, w) { (o.tr || (o.tr = [])).push([x, y]); if (o.tr.length > 7) o.tr.shift(); ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = XPL;
+  for (let i = 1; i < o.tr.length; i++) { ctx.globalAlpha = i / o.tr.length * .55; ctx.lineWidth = w * i / o.tr.length; ctx.beginPath(); ctx.moveTo(...o.tr[i - 1]); ctx.lineTo(...o.tr[i]); ctx.stroke(); } ctx.restore(); }
+function shard(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.fillStyle = '#b9cdff'; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(3, 1); ctx.lineTo(-1, 3); ctx.lineTo(-3, -1); ctx.closePath(); ctx.fill(); ctx.restore(); }
 
 // ---------- kill options: how a kill's XP arrives ----------
 const KA = {
@@ -225,25 +231,37 @@ A: { name: 'A. Rain', desc: 'The lock: drops of XP rain onto the new part, each 
       ctx.save(); ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8; const ds = st.dsz || 1; ctx.beginPath(); ctx.ellipse(x, y, 2 * ds, 3.5 * ds, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(169,194,255,.35)'; ctx.fillRect(x - .5, y - 14 * ds, 1, 12 * ds); ctx.restore();
       if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL });
         if (ADD.rip) { S.rips.push({ x, at: S.age }); for (let j = 0; j < 2; j++) spawn({ x: x + rnd(-1, 1), y: b.y, vx: rnd(-40, 40), vy: rnd(-90, -50), g: 500, land: b.y, life: .6, size: 1.2, col: XPL }); } } } } },
-B: { name: 'B. XP gems', desc: 'Each kill pops a small glowing gem up from where the mob died; a beat later it’s sucked down into the bar, stretching as it speeds up, and the fill gulps it in at its end (taps as it goes in).',
-  start(st) { const m = mob(); st.g = { x: m.x + rnd(-10, 10), y: m.y, vy: -190 }; S.showMob = S.age; },
-  arrive(st, dt, b, ty) { const g = st.g;
-    if (st.t < .38) { g.vy += 560 * dt; g.y += g.vy * dt; if (g.y > mob().y) { g.y = mob().y; g.vy *= -.35; } g.x0 = g.x; g.y0 = g.y; gem(g.x, g.y, 1, 0); return; }
-    if (!st.hit) { const u = clamp((st.t - .38) / .3), v = eIn(u), tx = headX(b); gem(lerp(g.x0, tx, v), lerp(g.y0, ty, v) - Math.sin(v * Math.PI) * 34, 1 - u * .3, u);
-      if (u >= 1) { st.hit = st.t; tak(st); tak(st, .05); tak(st, .1); spawn({ x: tx, y: ty, size: 2, shape: 'ring', grow: 10, life: .3, col: '#fff' }); for (let j = 0; j < 4; j++) spawn({ x: tx, y: b.y, vx: rnd(-50, 50), vy: rnd(-110, -60), g: 500, land: b.y, life: .6, size: 1.3, col: XPL }); if (ADD.rip) S.rips.push({ x: tx, at: S.age }); }
+E: { name: 'E. Orb spill + magnet', desc: 'The kill spills 3–6 orbs that bounce on the ground and hang for a beat; then the bar pulls them in one after another, faster and faster. Each orb hits the fill’s front with a tap and pushes it on.',
+  start(st) { const m = mob(), n = 3 + Math.floor(Math.random() * 4); S.showMob = S.age; st.orbs = [];
+    for (let i = 0; i < n; i++) st.orbs.push({ x: m.x + rnd(-6, 6), y: m.y, vx: rnd(-110, 110), vy: rnd(-280, -170), ground: m.y + rnd(4, 14), go: .62 + i * (.1 - i * .008), share: (i + 1) / n }); },
+  arrive(st, dt, b, ty) { for (const o of st.orbs) { if (o.done) continue;
+      if (st.t < o.go) { if (st.t < .5) { o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= .985; if (o.y > o.ground) { o.y = o.ground; o.vy *= -.38; o.vx *= .6; } }
+        o.x0 = o.x; o.y0 = o.y; orb(o.x, o.y + (st.t > .5 ? Math.sin((st.t - .5) * 18 + o.share * 9) * 1.2 : 0), 3.2); continue; }
+      const u = clamp((st.t - o.go) / .3), v = eIn(u), tx = headX(b) + 1, x = lerp(o.x0, tx, v), y = lerp(o.y0, ty, v) - Math.sin(v * Math.PI) * 40;
+      trail(o, x, y, 3); orb(x, y, 3.2 - u * .6, 1, 1 + u * .5, 1 - u * .25);
+      if (u >= 1) { o.done = true; landTo(st, o.share); tak(st); spawn({ x: tx, y: ty, size: 2, shape: 'ring', grow: 9, life: .28, col: '#fff' }); if (ADD.rip) S.rips.push({ x: tx, at: S.age }); } } } },
+F: { name: 'F. Volley', desc: 'The mob throws its orbs in high arcs that land along the new part of the bar; each bounces once, then sinks in with a tap and fills where it landed.',
+  start(st) { const m = mob(), n = 4; S.showMob = S.age; st.orbs = []; st.sunk = 0;
+    for (let i = 0; i < n; i++) st.orbs.push({ x0: m.x + rnd(-5, 5), y0: m.y, at: i * .07, h: rnd(110, 160), k: (i + .5) / n }); },
+  arrive(st, dt, b, ty) { const x0 = X(b, st.from), x1 = Math.max(x0 + 14, X(b, st.from + st.f)) + 6;
+    for (const o of st.orbs) { if (o.done) continue; const t = st.t - o.at; if (t < 0) continue; const tx = lerp(x0 + 2, x1, o.k);
+      if (t < .5) { const u = t / .5, x = lerp(o.x0, tx, u), y = lerp(o.y0, b.y - 3, u) - o.h * 4 * u * (1 - u); trail(o, x, y, 2.4); orb(x, y, 3); continue; }
+      if (!o.land) { o.land = true; spawn({ x: tx, y: b.y, size: 1.5, shape: 'ring', grow: 6, life: .22, col: XPL }); tone(900 + o.k * 300, 0, .006 * st.vol, .04); }
+      const s = t - .5;
+      if (s < .16) { const hop = Math.sin(s / .16 * Math.PI) * 7; orb(tx, b.y - 3 - hop, 3, 1, 1 + (s < .03 ? .3 : 0), 1 - (s < .03 ? .25 : 0)); continue; }
+      const u = clamp((s - .16) / .1); orb(tx, b.y - 3 + u * 6, 3 * (1 - u * .6), 1 - u, 1.2, .8);
+      if (u >= 1) { o.done = true; st.sunk++; landTo(st, st.sunk / st.orbs.length); tak(st); spawn({ x: tx, y: ty, size: 2, shape: 'ring', grow: 8, life: .3, col: '#fff' }); if (ADD.rip) S.rips.push({ x: tx, at: S.age }); } } } },
+G: { name: 'G. Tracer shot', desc: 'One orb winds up at the mob (it brightens), then shoots in a straight line and punches into the fill’s front: a tiny freeze, a soft thump, and the fill jolts forward and settles.',
+  start(st) { const m = mob(); S.showMob = S.age; st.o = { x0: m.x, y0: m.y - 6 }; st.tail = .7; },
+  arrive(st, dt, b, ty) { const o = st.o, wind = .16, fly = .15;
+    if (st.t < wind) { const u = st.t / wind; orb(o.x0, o.y0 - u * 6, 2 + u * 2.5, .5 + u * .5); if (u > .6) spawn({ x: o.x0 + rnd(-12, 12), y: o.y0 + rnd(-12, 6), vx: 0, vy: 0, life: .12, size: 1, col: XPL }); return; }
+    if (!st.hit) { const u = clamp((st.t - wind) / fly), v = eIn(u) * .6 + u * .4, tx = headX(b), x = lerp(o.x0, tx, v), y = lerp(o.y0 - 6, ty, v);
+      ctx.save(); ctx.lineCap = 'round'; const g = ctx.createLinearGradient(lerp(o.x0, x, .4), lerp(o.y0, y, .4), x, y); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, 'rgba(240,246,255,.9)'); ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lerp(o.x0, x, .4), lerp(o.y0 - 6, y, .4)); ctx.lineTo(x, y); ctx.stroke(); ctx.restore();
+      orb(x, y, 4, 1, 1.5, .75);
+      if (u >= 1) { st.hit = st.t; st.hx = tx; S.hitUntil = S.age + .045; S.shake = .05; tak(st); tone(150, 0, .05 * st.vol, .14); tone(300, 0, .012 * st.vol, .08, 'triangle');
+        spawn({ x: tx, y: ty, size: 3, shape: 'ring', grow: 16, life: .32, col: '#fff' }); for (let j = 0; j < 5; j++) spawn({ x: tx, y: ty, vx: rnd(20, 140), vy: rnd(-140, -40), g: 500, land: b.y, life: .5, size: 1.3, col: j % 2 ? '#fff' : XPL }); if (ADD.rip) S.rips.push({ x: tx, at: S.age }); }
       return; }
-    landTo(st, eOut(clamp((st.t - st.hit) / .18))); if (st.landed < 1) glowDot(headX(b), ty, 4, XPL); } },
-C: { name: 'C. Liquid pour', desc: 'The new XP pours in from the fill’s end: its bright front surges forward, overshoots a touch and sloshes back, flicking droplets (three taps as it pours).',
-  start(st) { st.taps = 0; },
-  arrive(st, dt, b, ty) { const u = clamp(st.t / .6); landTo(st, eOut(u)); while (st.taps < 3 && u >= (st.taps + 1) * .25) { st.taps++; tak(st); }
-    if (st.t < 1) { const x = headX(b), slosh = Math.sin(st.t * 18) * Math.exp(-st.t * 5) * 5, a = 1 - st.t; crest(b, x - 8, .8 * a, 14); ctx.save(); ctx.fillStyle = `rgba(240,246,255,${.9 * a})`; ctx.beginPath(); ctx.ellipse(x + slosh * .4, ty, 2.5 + Math.abs(slosh) * .3, b.h / 2 + 1.5, 0, 0, 7); ctx.fill(); ctx.restore(); }
-    if (!st.flick && u > .5) { st.flick = true; for (let j = 0; j < 4; j++) spawn({ x: headX(b), y: b.y, vx: rnd(10, 70), vy: rnd(-120, -60), g: 500, land: b.y, life: .6, size: 1.4, col: XPL }); } } },
-D: { name: 'D. Pulse along the bar', desc: 'A bright pulse enters at the bar’s left end and races along everything you’ve earned this level; at the fill’s end it shoves the fill forward with a splash (a tap as it hits). Kills in a row send pulses chasing each other.',
-  start(st) {},
-  arrive(st, dt, b, ty) { const run = .36, x1 = X(b, st.from);
-    if (st.t < run) { const u = st.t / run; crest(b, lerp(b.x, x1, eIn(u) * .6 + u * .4), .95, 18); return; }
-    if (!st.hit) { st.hit = st.t; tak(st); tak(st, .06); for (let j = 0; j < 4; j++) spawn({ x: x1, y: b.y, vx: rnd(-30, 70), vy: rnd(-120, -60), g: 500, land: b.y, life: .6, size: 1.3, col: XPL }); if (ADD.rip) S.rips.push({ x: x1, at: S.age }); }
-    landTo(st, eOut(clamp((st.t - st.hit) / .16))); crest(b, headX(b), 1 - (st.t - st.hit) / .4, 8); } },
+    const k = clamp((st.t - st.hit) / .14); landTo(st, eOut(k)); crest(b, headX(b), .9 * (1 - clamp((st.t - st.hit) / .35)), 9); } },
 };
 
 // ---------- quest options: how a turn-in arrives (all end in A's impact: freeze, shockwave, sparks, the quest sound) ----------
@@ -251,61 +269,41 @@ const QA = {
 A: { name: 'A. Comet + impact', desc: 'The lock: a comet flies from you and slams into the fill’s end (a freeze, a shockwave along the bar, the quest sound); the new part floods in.',
   start(st) { st.o = { t: 0, fly: .42, trail: [] }; st.run = clamp(.15 + st.f * 2, .15, .4); if (QS === 'epic') { S.epicKey = [0, 2, -3][Math.floor(Math.random() * 3)]; questEpicFly(); } },
   arrive(st, dt, b, ty) { const tx = b.x + b.w * st.from; if (!st.hit) { if (cometFly(st.o, you().x, you().y, tx, ty, 6)) { st.hit = st.t; impact(tx, ty, 1); } st.o.t += dt; } else { landTo(st, eOut(clamp((st.t - st.hit) / st.run))); if (st.landed < 1) glowDot(headX(b), ty, 4.5, XPL); } } },
-B: { name: 'B. Fuse comet', desc: 'The comet lands at the fill’s end and skims along the top of the bar like a lit fuse, laying the new XP behind it, then slams at the new end.',
-  start(st) { st.o = { t: 0, fly: .42, trail: [] }; },
-  arrive(st, dt, b, ty) { const tx = X(b, st.from);
-    if (!st.land) { if (cometFly(st.o, you().x, you().y, tx, ty - 3, 6)) { st.land = st.t; S.shake = .06; spawn({ x: tx, y: ty, size: 3, shape: 'ring', grow: 14, life: .35, col: '#fff' }); } st.o.t += dt; return; }
-    const u = clamp((st.t - st.land) / .6); landTo(st, eInOut(u));
-    if (u < 1) { const x = headX(b); glowDot(x, ty - 2, 4, XPL); spawn({ x, y: b.y, vx: rnd(-70, 0), vy: rnd(-120, -40), g: 420, life: rnd(.3, .5), size: rnd(1, 1.7), col: Math.random() < .5 ? '#fff' : '#ffe2a0' }); }
-    else if (!st.hit) { st.hit = st.t; impact(X(b, st.from + st.f), ty, 1); } } },
-C: { name: 'C. Slam + geyser', desc: 'The comet slams in at the fill’s end, and a column of light and sparks erupts upward from the new part; the fill pours in underneath it.',
-  start(st) { st.o = { t: 0, fly: .42, trail: [] }; st.tail = 1.2; },
-  arrive(st, dt, b, ty) { const tx = X(b, st.from);
-    if (!st.hit) { if (cometFly(st.o, you().x, you().y, tx, ty, 6)) { st.hit = st.t; impact(tx, ty, 1); } st.o.t += dt; return; }
-    const u = (st.t - st.hit) / 1.1; landTo(st, eOut(clamp(u / .5)));
-    const x0 = tx, x1 = Math.max(x0 + 10, X(b, st.from + st.f)), hgt = 150 * eOut(clamp(u / .25)), a = clamp(1 - (u - .3) / .7);
-    if (a > 0) { ctx.save(); const g = ctx.createLinearGradient(0, b.y, 0, b.y - hgt); g.addColorStop(0, `rgba(190,210,255,${.6 * a})`); g.addColorStop(1, 'rgba(120,150,255,0)'); ctx.fillStyle = g; ctx.fillRect(x0, b.y - hgt, x1 - x0, hgt); ctx.restore(); }
-    if (u < .6) for (let j = 0; j < 2; j++) spawn({ x: rnd(x0, x1), y: b.y, vx: rnd(-15, 15), vy: rnd(-330, -170), g: 150, life: rnd(.5, .9), size: rnd(1.2, 2.2), col: j ? '#fff' : XPL }); } },
-D: { name: 'D. Charge and slam', desc: 'The comet stops above the fill’s end and swells as it gathers (motes drawn in), then slams down; the fill bursts forward.',
-  start(st) { st.o = { t: 0, fly: .38, trail: [] }; },
-  arrive(st, dt, b, ty) { const hx = X(b, st.from), hy = b.y - 70;
-    if (!st.arr) { if (cometFly(st.o, you().x, you().y, hx, hy, 6)) { st.arr = st.t; tone(110, 0, .04, .5, 'triangle'); } st.o.t += dt; return; }
-    const c = (st.t - st.arr) / .5;
-    if (c < 1) { const r = 4 + 7 * eIn(c); glowDot(hx, hy, r, XPL); if (Math.random() < .8) { const an = rnd(0, 7), d = rnd(30, 55); spawn({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * d * 2.6, vy: -Math.sin(an) * d * 2.6, life: .38, size: 1.4, col: XPL }); } return; }
-    const s = (st.t - st.arr - .5) / .08;
-    if (s < 1) { glowDot(hx, lerp(hy, ty, eIn(s)), 9, XPL); return; }
-    if (!st.hit) { st.hit = st.t; impact(hx, ty, 1.2); }
-    landTo(st, eOut(clamp((st.t - st.hit) / .2))); } },
-E: { name: 'E. Quest mark stamp', desc: 'The golden “?” over the quest giver lifts off, flies down and stamps onto the bar like a seal; the new part fills out from under it, and the “?” sinks into the fill.',
-  start(st) { S.showGiver = S.age; st.tail = .7; },
-  arrive(st, dt, b, ty) { const g = giver(), mid = (X(b, st.from) + Math.max(X(b, st.from) + 6, X(b, st.from + st.f))) / 2, t = st.t; let x, y, s, a = 1;
-    if (t < .25) { x = g.x; y = g.y - 58 - 14 * eOut(t / .25); s = 1 + .2 * eOut(t / .25); }
-    else if (t < .7) { const u = eInOut((t - .25) / .45); x = lerp(g.x, mid, u); y = lerp(g.y - 72, ty - 60, u) - Math.sin(u * Math.PI) * 50; s = 1.2 + .5 * u; }
-    else if (t < .8) { const u = eIn((t - .7) / .1); x = mid; y = lerp(ty - 60, ty - 6, u); s = 1.7 - .5 * u; }
-    else { const u = (t - .8) / .6; x = mid; y = ty - 6 + 4 * u; s = 1.2 * (1 - .6 * u); a = 1 - u;
-      if (!st.hit) { st.hit = t; impact(mid, ty, 1); for (let j = 0; j < 12; j++) { const an = rnd(Math.PI, 2 * Math.PI); spawn({ x: mid, y: b.y, vx: Math.cos(an) * rnd(60, 160), vy: Math.sin(an) * rnd(60, 160), g: 220, life: rnd(.35, .6), size: rnd(1.2, 2), col: j % 2 ? '#ffd36a' : '#fff' }); } }
-      landTo(st, eOut(clamp(u / .45))); }
-    if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(s, s * (st.hit && t < .9 ? .8 : 1)); ctx.shadowColor = '#ffd36a'; ctx.shadowBlur = 14; ctx.font = 'bold 26px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = '#3a2a08'; ctx.strokeText('?', 0, 0); ctx.shadowBlur = 0; ctx.fillStyle = '#ffd100'; ctx.fillText('?', 0, 0); ctx.restore(); } } },
-F: { name: 'F. Lightning strike', desc: 'A bolt strikes the fill’s end from above with a flash; electricity races along the new part, filling it as it goes, and dies off at the new end with a few crackles.',
-  start(st) { st.tail = .6; },
-  arrive(st, dt, b, ty) { const hx = X(b, st.from);
-    if (!st.path) { st.path = []; let x = hx + rnd(-30, 30); for (let i = 0; i <= 7; i++) { st.path.push([i === 7 ? hx : x, lerp(0, ty, i / 7)]); x += rnd(-16, 16); } }
-    if (!st.hit) { st.hit = st.t; impact(hx, ty, 1); noise(0, .04, .06, 2400, .002); }
-    const u = st.t - st.hit;
-    if (u < .22) { const a = 1 - u / .22; ctx.save(); ctx.fillStyle = `rgba(180,200,255,${.12 * a})`; ctx.fillRect(0, 0, W, H); ctx.lineJoin = 'round';
-      for (const [lw, col] of [[7, `rgba(120,150,255,${.4 * a})`], [2.2, `rgba(240,246,255,${a})`]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); st.path.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } ctx.restore(); }
-    const r = clamp((u - .05) / .5); landTo(st, r);
-    if (r > 0 && r < 1) { const x = headX(b); crest(b, x, 1, 7); if (Math.random() < .5) arcs(x, b.y, 1); }
-    if (r >= 1 && !st.end) { st.end = true; arcs(headX(b), b.y, 3); noise(0, .02, .05, 2000, .002); } } },
-G: { name: 'G. Sky beam', desc: 'A column of golden light comes down onto the bar over the new part, like a quest-complete glow; the new part fills inside the light, then the beam lifts away and leaves a shimmer.',
-  start(st) { st.tail = 1; },
-  arrive(st, dt, b, ty) { const x0 = X(b, st.from) - 10, x1 = Math.max(X(b, st.from) + 10, X(b, st.from + st.f)) + 10;
-    const down = eOut(clamp(st.t / .25)), lift = clamp((st.t - .95) / .4), top = lerp(0, b.y, lift), bot = lerp(-10, b.y + b.h, down);
-    if (!st.hit && st.t > .25) { st.hit = st.t; impact(X(b, st.from), ty, .5); }
-    if (st.t > .25) landTo(st, eInOut(clamp((st.t - .25) / .6)));
-    if (lift < 1 && bot > top) { ctx.save(); const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(255,220,140,0)'); g.addColorStop(.5, `rgba(255,230,160,${.45 * (1 - lift)})`); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(x0, top, x1 - x0, bot - top); ctx.restore();
-      if (Math.random() < .6) spawn({ x: rnd(x0 + 6, x1 - 6), y: rnd(top, b.y - 20), vy: rnd(40, 90), life: .5, size: 1.3, col: '#fff3c8' }); }
-    if (st.t > .9 && st.t < 1.9 && Math.random() < .5) spawn({ x: rnd(x0 + 10, x1 - 10), y: b.y + rnd(2, b.h - 2), life: .35, size: 1, col: '#fff3c8' }); } },
+H: { name: 'H. Orb fountain', desc: 'The quest giver sprays a burst of orbs up that hang for a beat; then they all rush into the bar together, the fill racing forward with a quickening run of taps, and the last one lands with the slam.',
+  start(st) { const g = giver(), n = 16; S.showGiver = S.age; st.orbs = []; st.in = 0; st.tail = .9;
+    for (let i = 0; i < n; i++) st.orbs.push({ x: g.x + rnd(-6, 6), y: g.y - 20, vx: rnd(-130, 130), vy: rnd(-420, -300), go: .72 + i * Math.max(.016, .05 - i * .0025), share: (i + 1) / n });
+    tone(330, 0, .025, .25, 'triangle'); },
+  arrive(st, dt, b, ty) { const n = st.orbs.length;
+    for (const [i, o] of st.orbs.entries()) { if (o.done) continue;
+      if (st.t < o.go) { if (st.t < .55) { o.vy += 640 * dt; o.vx *= .97; o.x += o.vx * dt; o.y += o.vy * dt; } else { o.y += Math.sin(st.t * 7 + i) * .15; }
+        o.x0 = o.x; o.y0 = o.y; orb(o.x, o.y, 3); continue; }
+      const u = clamp((st.t - o.go) / .28), v = eIn(u), tx = headX(b) + 1, x = lerp(o.x0, tx, v), y = lerp(o.y0, ty, v) - Math.sin(v * Math.PI) * 30;
+      trail(o, x, y, 2.6); orb(x, y, 3, 1, 1 + u * .5, 1 - u * .25);
+      if (u >= 1) { o.done = true; st.in++; landTo(st, o.share);
+        if (st.in < n) { const sc = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33]; tone(523 * semi(sc[Math.min(st.in - 1, sc.length - 1)]), 0, .012, .09); spawn({ x: tx, y: ty, size: 1.5, shape: 'ring', grow: 7, life: .22, col: XPL }); }
+        else { st.hit = st.t; impact(tx, ty, 1); } } } } },
+I: { name: 'I. Shatter', desc: 'One big orb flies from the quest giver and crashes into the fill’s end; it shatters, and the pieces skid along the bar, each filling the stretch it lands on.',
+  start(st) { S.showGiver = S.age; st.o = { t: 0, fly: .45, trail: [] }; st.tail = .8; },
+  arrive(st, dt, b, ty) { const tx = X(b, st.from), g = giver();
+    if (!st.hit) { st.o.t += dt; const done = cometFly(st.o, g.x, g.y - 20, tx, ty, 7); if (!done) orb(st.o.x, st.o.y, 6.5); else { st.hit = st.t; impact(tx, ty, 1);
+        const n = 7; st.sh = []; for (let j = 0; j < n; j++) st.sh.push({ k: (j + 1) / n, dur: .22 + j * .07, rot: rnd(0, 6), hop: rnd(14, 30) }); st.got = 0; } return; }
+    const s = st.t - st.hit, x1 = Math.max(tx + 14, X(b, st.from + st.f));
+    for (const p of st.sh) { if (p.done) continue; const u = clamp(s / p.dur), v = eOut(u), x = lerp(tx, lerp(tx, x1, p.k), v), y = b.y - 4 - Math.sin(Math.min(1, u * 1.6) * Math.PI) * p.hop * (1 - u);
+      shard(x, y, 1, p.rot + u * 8);
+      if (u >= 1) { p.done = true; st.got++; landTo(st, st.got / st.sh.length); tone(1400 + p.k * 500, 0, .008, .05); spawn({ x, y: b.y + 1, size: 1.5, shape: 'ring', grow: 7, life: .25, col: XPL }); for (let j = 0; j < 2; j++) spawn({ x, y: b.y, vx: rnd(-60, 20), vy: rnd(-70, -30), g: 400, land: b.y, life: .4, size: 1, col: '#fff' }); } } } },
+J: { name: 'J. Gulp', desc: 'A big orb flies over and hovers above the fill’s end, wobbling; then the bar swallows it like a drain: it stretches down into the fill, which bulges and surges forward with a heavy gulp.',
+  start(st) { S.showGiver = S.age; st.o = { t: 0, fly: .4, trail: [] }; st.tail = .9; },
+  arrive(st, dt, b, ty) { const hx = X(b, st.from), hy = b.y - 46, g = giver();
+    if (!st.arr) { st.o.t += dt; if (cometFly(st.o, g.x, g.y - 20, hx, hy, 6)) { st.arr = st.t; tone(196, 0, .03, .3, 'triangle'); } else orb(st.o.x, st.o.y, 6); return; }
+    const w = st.t - st.arr;
+    if (w < .32) { const wob = Math.sin(w * 30) * Math.exp(-w * 6); orb(hx, hy, 7, 1, 1 + wob * .15, 1 - wob * .15); return; }
+    const s = (w - .32) / .2;
+    if (s < 1) { if (!st.sw) { st.sw = true; rtone(260, 0, .05, .22, 'sine', 110, .18); }
+      const v = eIn(s), cy = lerp(hy, ty, v); ctx.save(); const gr = ctx.createLinearGradient(0, hy, 0, cy); gr.addColorStop(0, 'rgba(169,194,255,.15)'); gr.addColorStop(1, 'rgba(200,215,255,.9)'); ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.moveTo(hx - 6 * (1 - v), hy); ctx.quadraticCurveTo(hx - 3, (hy + cy) / 2, hx - 2.5, cy); ctx.lineTo(hx + 2.5, cy); ctx.quadraticCurveTo(hx + 3, (hy + cy) / 2, hx + 6 * (1 - v), hy); ctx.closePath(); ctx.fill(); ctx.restore();
+      orb(hx, cy, 6 - 2 * v, 1, 1 - v * .4, 1 + v * .8); return; }
+    if (!st.hit) { st.hit = st.t; impact(hx, ty, 1.1); }
+    landTo(st, eOut(clamp((st.t - st.hit) / .32))); if (st.landed < 1) glowDot(headX(b), ty, 4.5, XPL); } },
 };
 function arcs(x, y, n) { ctx.save(); ctx.strokeStyle = 'rgba(220,232,255,.9)'; ctx.lineWidth = 1.2; for (let k = 0; k < n; k++) { let px = x, py = y; ctx.beginPath(); ctx.moveTo(px, py); for (let i = 0; i < 3; i++) { px += rnd(-7, 7); py -= rnd(3, 7); ctx.lineTo(px, py); } ctx.stroke(); } ctx.restore(); }
 

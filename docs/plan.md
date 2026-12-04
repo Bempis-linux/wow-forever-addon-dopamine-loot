@@ -636,6 +636,20 @@ Kill sounds: one soft note per kill from a scale, stepping down over 30 s; no ch
   time keeps running); kill options B-D and quest options B-G plug into the same base and call the same impact/sound.
   Rows: Kills (plays Grinding), Quests (plays Quest; "3 quests in a row" steps the sound down: Rising, a short Rising,
   a soft slam). Not on v2 yet: level rollover and rested (come after the kill/quest picks).
+- **v2 verdict:** the user didn't like any new option over A and A: they "didn't feel satisfying or impactful". The
+  feeling wanted: **collectables flying into a UI bar** (XP orbs pulled into the bar), landing with a hit; nothing on the
+  character (an addon can't act on the player model). Pitched and refined in chat (the number option dropped: the game
+  already shows the XP number).
+
+**XP Phase 2 round 4** (same page, xp-p3.html; the B-D kill and B-G quest options removed, they're in git): orbs (a
+bright core in a blue halo) fly from the world into the bar. **Kills:** A Rain (lock), **E Orb spill + magnet** (3-6 orbs
+bounce on the ground, hang, then the bar pulls them in one by one, faster; each taps and pushes the fill), **F Volley**
+(4 orbs thrown in high arcs land along the new part, bounce once, sink in with a tap), **G Tracer shot** (a wind-up glow
+at the mob, a straight fast shot into the fill's front, a 0.045 s hit-stop, a soft thump, the fill jolts on).
+**Quests:** A Comet + impact (lock), **H Orb fountain** (16 orbs sprayed up from the giver hang, then rush in with a
+quickening run of rising taps; the last one is the slam with the quest sound), **I Shatter** (a big orb crashes into the
+fill's end and shatters; 7 shards skid along the bar, each filling its stretch), **J Gulp** (a big orb hovers and wobbles
+over the fill's end, then is swallowed down into the bar with a gulp; the fill surges).
 
 **1.5.0 pre-release tests (the user, before release):**
 - XP effects with **Bartender** and with **Dominos** (they move, hide or replace the default XP bar): does our
