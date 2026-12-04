@@ -1,59 +1,32 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-03 (late night). The game is on the **DEV files**. 1.3.1 is the latest release. **Built and
-TESTED OK in game (the user, 2026-12-03), committed**: the open pack polish + red wool mini roll (LootPack.lua), the framed growing
-workshop pile (CraftTray.lua), Mining "Blast + cart" (SkillScene.lua), their new media (PackN*, Pile*, SkCart*), plus the
-mockups/docs of rounds 411, 428-436 (pile sound +4 dB after the test); the replaced media removed. Next:
-commit and release 1.4.0. **The Mining cart ships in 1.4.0** (the user, 2026-12-03; it was planned for 1.4.1)._
+_Last checkpoint: 2026-12-03 (late night). **1.4.0 is released** (the professions remaster: tag v1.4.0, GitHub release
+`DopamineLoot-v1.4.0-forever.zip`, uploaded to CurseForge by the workflow; zip checked: one `DopamineLoot/` folder,
+829 files). The game is on the **DEV files**. Everything in 1.4.0 was tested OK in game by the user, including the open
+pack polish + red wool mini roll, the framed growing workshop pile and Mining "Blast + cart"; the media they replaced
+was removed before the release. The 1.4.0 milestone is closed._
 
-## NEXT SESSION: what is left, in the user's order (2026-12-03: "finish the loot window, then the polish/redesign of the maximized window, then the Create All pile, then release, then the mining animations shortly after")
+## NEXT SESSION
 
-### 1. Loot window: the open (maximized) pack's polish — BUILT 2026-12-03, TEST IN GAME NEXT (1.4.0)
-- Designed 2026-12-03 in rounds 411 and 428-431 (`docs/gathering.md`; the build list is "The locked open pack (rounds
-  429-431)"). The user's lessons: **no new textures** (grain/canvas rejected; keep the little pack's flat look) and
-  **"polish" meant design changes**, not finishes; the structural redesigns (satchel, tool roll, pack frame, tackle
-  case, round 428) were not it either.
-- Locked: red **wool roll** (spiral ends, stripes) whose straps buckle on the flap; a **long rectangular flap**,
-  "Harvest" plain; a **sewn-on label** on the flap with the hanging purse + money and the watch + time (no band);
-  **contrast** (darker body, tan pockets), **fewer stitches**, **fuller pockets** with **stud flaps** and corner
-  patches. The **little pack's roll** is the same red wool.
-- The mockup (`docs/mockups/loot-window.html`) opens on the locked pack; Final tab row "1b. Polish". The 411/428 code
-  (`FIN`, `RDS`) stays in the page, off the dock.
-- **Next: build it** in `DopamineLoot/LootPack.lua` (wow-mockup-to-addon; new art via `tools/render-media.html` PARTs,
-  `renderAll('Pack…')`; LootPack.lua is near 200 main-chunk locals: put new state in tables). Not committed yet: the
-  mockup and docs changes of 2026-12-03 (late).
-- **Loot window, not yet verified in game:** the night lantern (daytime so far; the "Test night" button exists), the
-  coin icons, the worth following "Worth from" (39e1f3e), gold per hour / pace easing over a 5-minute minimum window,
-  a real (non-test) gathering session with the ledger and New best!.
+### After the release (the user's to-dos)
+- **Paste `docs/curseforge.md`** into the CurseForge description (the user does this; "What's new in 1.4.0", "Coming
+  next: 1.5.0", the new gathering/crafting/Loot window sections).
+- If the user wants: switch to the release copy (`tools/addon-mode.ps1 release`) after the CurseForge app has 1.4.0.
+- The 1.5.0 milestone's description on GitHub should match "Coming next" (not checked this session).
 
-### 2. The calmer Create All pile (1.4.0)
-- The user, 2026-12-03, after seeing the market stall in game: **"a little too high-key"**. Keep it fun but **smaller
-  and less distracting**: it sits under the profession window while you craft and should support crafting, not compete
-  with it (`docs/pile.md` "Revisit"). A design round first (pitch one-liners, A = today's stall, page
-  `docs/mockups/pile.html`), then rebuild `DopamineLoot/CraftTray.lua`. Remember its rules: under the window, nothing
-  flies across the screen, quiet under the craft animations and skill-ups, no characters.
-- **Rounds 432-434** (2026-12-03, `docs/pile.md`): the user picked the **workbench corner** (432 D, 224 x 112 at the
-  window's bottom right); 433 develops it (framed, growing, cubby wall), 434 tries ledger book, hearth mantel, pegboard.
-  **LOCKED (round 435): the framed growing workshop** (`growF`; heights 58 / 100 / 142 px, never taller). Built 2026-12-03 (not yet tested in game). Was next:
-  rebuild `CraftTray.lua` from it (build list at the end of `docs/pile.md`).
+### Still not verified in game (loot window)
+- The night lantern at real night (the "Test night" button was used), the worth following "Worth from" with auction
+  prices, gold per hour / pace easing over the 5-minute window, a real (non-test) session with the ledger and New best!.
 
-### 3. Release 1.4.0 (only with the user's OK in chat)
-- `wow-addon-release`: CHANGELOG (professions remaster: crafting rings, skill-up scenes, gathering moments, the loot
-  window + minimap button + ledger, the Create All stall), version bump, `docs/curseforge.md` "Coming next", close the
-  1.4.0 milestone per `docs/issues.md`. Tag/publish only on the user's yes.
-
-### 4. 1.4.1, shortly after: the Mining animations
-- **Revisit the Mining skill-up as a mine cart on rails** (the user, 2026-12-02): Sapper's rail cart (round 128 D),
-  the cart lurching forward, maybe the dynamite bundle; round 127 E's demolition elements (`docs/skillup.md` "Mining
-  revisit note", `docs/plan.md` 1.4.1). Design round first (Mining only).
-- **Round 436 is out** (2026-12-03, `docs/mockups/mining-cart.html`, logged at the end of `docs/skillup.md`): A Blast,
-  B Lurching cart, C Blast + cart, D Track then the ride. **LOCKED: C. Blast + cart.** Built 2026-12-03 (not yet tested in game; new media: full client restart).
-- 1.4.1+: Phase 3 Polish for skill-up and gathering.
+### Next work
+- 1.4.x: Phase 3 Polish for skill-up and gathering (if the user wants it).
+- 1.5.0 = leveling (XP, rep, level-up), the dungeon recap, player issues #1 pickpocketing, #2 appearances (close them
+  when 1.5.0 ships, per `docs/issues.md`).
 
 ### Later (not 1.4.x unless the user says)
 - 2b rank-up celebration (Journeyman/Expert/Artisan); profession-themed piles; the "Picked up" rows rework with the loot
   popups (maybe 1.6.0; round 412 starts in `loot-window.html` `FEEDK`); goals as their own system; a crate-themed First
-  Aid craft ring (ask); 1.5.0 = leveling (XP, rep, level-up), the dungeon recap, player issues #1 pickpocketing, #2 appearances.
+  Aid craft ring (ask).
 
 ### How to work (the user)
 - **Bundle steps**: read all, write all, one preflight + commit for several parts (memory `bundle-steps`).
@@ -67,10 +40,10 @@ commit and release 1.4.0. **The Mining cart ships in 1.4.0** (the user, 2026-12-
 - Detail lives in `docs/skillup.md`, `docs/gathering.md`, `docs/pile.md`; history in git log.
 
 ## Where things stand
-- **1.3.1 is the latest release** (2026-11-10). **The game is on the DEV files** (`tools/addon-mode.ps1`, command in
+- **1.4.0 is the latest release** (2026-12-03). **The game is on the DEV files** (`tools/addon-mode.ps1`, command in
   CLAUDE.local.md; then `/reload`).
 - **1.4.0 = the professions remaster only.** Built and tested in game: the crafting rings (all ten), the skill-up scenes
-  (all), the gathering moments (all four), the Create All market stall (to be calmed, above), the loot window
+  (all), the gathering moments (all four), the Create All workshop pile (it replaced the market stall), the loot window
   increments 1-3 (little pack, motions, sounds, tools tested OK; the ledger "looks pretty good and seems to work").
   Leveling and the dungeon recap moved to 1.5.0.
 
