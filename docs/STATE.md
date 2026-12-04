@@ -8,18 +8,19 @@ was removed before the release. The 1.4.0 milestone is closed._
 
 ## NEXT SESSION
 
-### After the release (the user's to-dos)
-- **Paste `docs/curseforge.md`** into the CurseForge description (the user does this; "What's new in 1.4.0", "Coming
-  next: 1.5.0", the new gathering/crafting/Loot window sections).
-- If the user wants: switch to the release copy (`tools/addon-mode.ps1 release`) after the CurseForge app has 1.4.0.
-- The 1.5.0 milestone's description on GitHub should match "Coming next" (not checked this session).
+### After the release
+- Done: the CurseForge description is pasted (the user, 2026-12-03).
+- The user switches the game off the dev files themselves later (`tools/addon-mode.ps1 release`); don't do it unasked.
+- The 1.5.0 milestone's description on GitHub should match "Coming next" (not checked yet).
 
 ### Still not verified in game (loot window)
 - The night lantern at real night (the "Test night" button was used), the worth following "Worth from" with auction
   prices, gold per hour / pace easing over the 5-minute window, a real (non-test) session with the ledger and New best!.
 
 ### Next work
-- 1.4.x: Phase 3 Polish for skill-up and gathering (if the user wants it).
+- **Next session: start 1.4.1** (the user, 2026-12-03) = Phase 3 Polish for skill-up and gathering (`docs/plan.md` 1.4.1;
+  wow-design-rounds Polish pass, wow-design-ideas before pitching, one profession at a time, four options per round).
+  Confirm the scope with the user first.
 - 1.5.0 = leveling (XP, rep, level-up), the dungeon recap, player issues #1 pickpocketing, #2 appearances (close them
   when 1.5.0 ships, per `docs/issues.md`).
 
