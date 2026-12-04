@@ -7,11 +7,22 @@ _Last checkpoint: 2026-12-03 (late night), after 1.4.1's two fixes (d55a922). Re
 - **1.5.0 = leveling (XP, rep, level-up) + the dungeon recap + player requests** #1 pickpocketing gains and #2
   collected appearances (its own module, not another popup). Read `docs/plan.md`: "Moved to **1.5.0**" (under the
   1.4.0 order) and "1.4.0 scope, revised 2026-11-12: Leveling + the dungeon recap" (line ~568), plus roadmap row "1.5".
-  Phase 1 picks already exist: XP xp-r10 (kills Rain, quests Comet + impact), Rep (Sweep + faction rings), Level-up
+  Phase 1 picks already exist: XP xp-r10 (kills Rain, quests Comet + impact; its sound has 2 newer options to pick from, plan.md "Revisit for 1.5.0: the quest turn-in sound"), Rep (Sweep + faction rings), Level-up
   levelup-r4 (Ascension, Cinematic every tenth level), dungeon recap (Slim strip + Final medallion). Next is Phase 2
   (Finalization) for each, one sub-system at a time. **Confirm the order and scope with the user first.**
 - Issues follow `docs/issues.md` (close on release, never "Closes #N" in commits). Keep CurseForge's "Coming next"
   (`docs/curseforge.md`) and the 1.5.0 milestone blurb in step (milestone blurb not checked yet).
+
+## IN PROGRESS (2026-12-04): XP Phase 2, step 0 = what the default XP bar allows
+- The user wants XP effects as an **extension of the WoW UI** (on Blizzard's default XP bar, no own bar, no other
+  addons needed). Research (plan.md "Direction"): Forever runs the modern `StatusTrackingBarManager`; the XP bar is
+  `container:GetShownBar()` with `isExpBar`, its `StatusBar` child the real bar; nothing protected; never
+  SetPoint/SetSize Blizzard's frames (Edit Mode owns them, and can move them); draw on our own frames over it.
+- **Temporary test page** `XPBarTest.lua` (settings page "XP bar (test)"; remove before 1.5.0 ships): Find it (saves
+  `DopamineLootDB.xpProbe`), Sweep, Drops, Ratchet (hides the game's fill, ours steps), Swell, Segment, Comet, Ring, All.
+  After the user tests: read `xpProbe` + their verdicts, then pitch Phase 2 (the pitch so far is in plan.md).
+- xp-p2.html: kills' after-chime removed; Quest sound row (Thump / Rising / Dramatic rise); Dings switch.
+- The game is on the **DEV files** now (switched 2026-12-04). View mode is pc.
 
 ## REMIND THE USER: 1.4.1 is built but not tested or released
 - **Version 1.4.1** in the .toc (unreleased), pushed. Two fixes, both **not tested in game**:

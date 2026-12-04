@@ -564,6 +564,55 @@ Moved to **1.5.0** (2026-11-30), alongside the player requests:
 - Leveling: XP, Phase 2 (Phase 1 pick: xp-r10, kills Rain, quests Comet + impact); Rep, Phase 2 (Sweep + faction
   rings); Level-up, Phase 2 (levelup-r4: Ascension, Cinematic every tenth level); build leveling, test in game.
 - Dungeon recap, Phase 2 (Slim strip + Final medallion), then build.
+- **Settings remaster** (the user, 2026-12-04): heavily clean up the settings. Our own settings window (as EasyFishing
+  does, our own frame; not its design) instead of pages in the game's Settings panel, **draggable** (the game's panel is locked
+  mid-screen, which gets in the way when testing). Design it through mockup rounds like the rest; keep the "settings
+  pages only" rule (every setting and test a control, live previews).
+
+1.5.0 started 2026-12-03 (the user OK'd the order: XP, Rep, Level-up, build leveling, dungeon recap, then #1 and #2).
+**XP Phase 2, round 1** (`docs/mockups/xp-p2.html`, a fresh page): A = the Phase 1 lock (xp-r10), **B. Constellation**
+(the session draws stars on the bar; a kill = a new star shoots out of the last one along the bar drawing its line; a
+finished segment's stars flare; a quest = a shooting star from you skims the new part planting a cluster; the end ring is
+the next-level star), **C. Power cells** (the 20 segments are cells; a kill = a pulse from the bar's left end runs through
+the charged cells into the charging one; a full cell locks with a flash + clunk; a quest = a beam from you plugs in and the
+cells charge and lock in a row), **D. Gathering orb** (kills send wisps into an orb above the bar that swells, the new
+part pale meanwhile; 1.4 s after the last kill or at once for a quest it slams down and the fill floods forward).
+Moments: Kill, Grinding, Quest, Kills then a quest.
+Round 1 → **A (the Phase 1 lock) stays the base** (the user, 2026-12-04: "still the best, we can improve on it"); B, C, D
+dropped. **Round 2** (same page, add-ons on A, each a switch, all on by default): **1. Ripples** (each drop sends a
+ripple both ways along the liquid + a tiny splash), **2. Heavier chains** (denser, bigger rain as a chain grows, the
+bar stays swollen over the chain's part; when the chain ends, 4 s after the last kill, the counter flies into the ring
+and the session's part glimmers once, a soft low + triad), **3. Splash-back** (a quest impact throws droplets that arc
+and fall back into the bar; segments hop as the shockwave passes), **4. 10% spout** (a little fountain at the mark and
+one drop arcs into the ring, which shows the new percent; replaces the "+10%" text). New moment: Crossing 70%.
+**Revisit for 1.5.0: the quest turn-in sound** (done 2026-11-15, in `docs/mockups/leveling-all.html`, XP section, Quest
+turn-in arrival; carried into xp-p2.html 2026-12-04 as a "Quest sound" row: Thump + chime / Rising / Dramatic rise).
+The user, 2026-12-04, on round 2: the ding is "really annoying". xp-p2.html got a **Dings** switch (off by default):
+off mutes the lock's +10% ding (1046 + 1568 Hz), the ring-arrival ding (784) and the chain release's triad.
+Then: the chime after a kill's drops land (`xpChime`, the "ding" after the taps) is **removed for kills**, no switch
+("too annoying for grinding"); kills keep only the soft drop taps. Quests keep their own sound.
+**XP Phase 2, properly (2026-12-04):** the user wants new designs for kill XP and quest turn-ins. Keep in mind: the
+**Rising** quest sound; Dramatic rise is liked but too loud/dramatic for 10+ turn-ins in a short time; **the comet +
+slam** for quests. Pitched (not built): kills A Rain / B Ratchet + kill marks / C Spark weld / D Rising from below;
+quests A Comet + impact / B Fuse comet / C Ring slam / D Crater surge; quest sound Rising by default, Dramatic only for
+the first in a while or a 10% crossing, back-to-back turn-ins step down (Rising, short Rising, slam only).
+**Direction (the user, 2026-12-04): an extension of the WoW UI, not our own assets.** Effects go on Blizzard's
+default XP bar; the user plays with the default bar and the addon must work without other addons. Before any
+design round: find out what we can do to the default XP bar (research + an in-game test build), then design within it.
+
+**1.5.0 pre-release tests (the user, before release):**
+- XP effects with **Bartender** and with **Dominos** (they move, hide or replace the default XP bar): does our
+  overlay follow the bar, fall back gracefully, or need a setting? Also with the default bar moved/resized, if the
+  client allows it. The user asked for the Comet + impact sound to start low, rise
+"satisfyingly" and have reverb, keeping the original as an option: **3. Comet + impact** (the original: a low thump +
+the quest chime), **4. Comet + impact, rising sound** (`ARR.cometRise`, `questRise()`: a deep tone at the impact sliding
+up an octave, a major arpeggio C3 to C6 that speeds up as the bar sweeps, a ringing chord + a soft top note, 2.4 s
+reverb; replaces the thump and the chime; one of three keys at random), **5. Comet + impact, dramatic rise**
+(`ARR.cometEpic`, `questEpicFly()` + `questEpic()`: a low swell while the comet flies, a sub boom at the impact, a
+four-octave climb with a harmony on its top half, a big chord ringing ~3 s with a deep note under it and a bell roll,
+a 3.8 s hall reverb). The user: 4 "pretty good", then asked for more drama (5). **No pick yet**: choose 4 or 5 (or keep
+3) when the quest arrival is finalized; check it against the sound-fatigue rule (a quest turn-in is a milestone, so
+full is fine, but not every few seconds).
 
 ### 1.4.0 scope, revised 2026-11-12: Leveling + the dungeon recap
 
