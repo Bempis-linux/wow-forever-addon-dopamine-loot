@@ -34,14 +34,13 @@ Every drop gets its moment. Items pop up beside you **turning in 3D**, big hauls
 
 ---
 
-## 🆕 What's new in 1.3.0: the professions update
+## 🆕 What's new in 1.4.0: the professions remaster
 
-- ⛏️ **Gathering:** every herb, ore, fish and skin bursts where you gathered it, with its own sound, into a new **harvest window**.
-- 🔨 **Crafting:** a small touch of your profession plays by your cast bar, and **Create All** piles everything up under the profession window.
-- 📈 **Skill-ups:** a bar made of your profession's material, with a little tool that moves on each point.
-- 🎒 **Bulging bag:** your backpack swells as your bags fill and locks up when they're full.
-- 📋 **Side column:** small loot lists quietly as rows instead of popping up.
-- ✋ **Move frames:** drag the popups, the side column and the skill-up banner wherever you like.
+- 🔨 **Crafting rings:** while you craft, the cast bar becomes a ring in your profession's color with its own animation for all ten professions.
+- 📈 **Skill-up scenes:** every profession's skill-up bar is a little scene, with a big finale when you reach a new recipe (a mine blast and an ore cart for Mining).
+- 🌿 **Gathering moments:** pluck the herb, crack the ore out of its stone, pull the fish out of the water, cut the leather, each with a rare version.
+- 🎒 **The loot window:** a leather backpack with a pocket per profession, your tools, a lantern at night, a ledger with gold per hour, and a minimap button.
+- 🧺 **Create All:** a small workshop corner under the profession window that grows with the batch.
 
 Full notes in the changelog.
 
@@ -49,14 +48,7 @@ Full notes in the changelog.
 
 ## 🔭 Coming next
 
-**Working on now: 1.4.0**
-
-- 🔨 **New crafting animations:** while you craft, the cast bar becomes a ring in your profession's color with a new animation for each profession on it, and a count for Create All.
-- 📈 **Bigger skill-ups:** the skill-up bar you have now gets a full redesign for each profession, with more going on at every point and a big finale when you reach a new recipe.
-- 🌿 **New gathering animations:** pluck the herb, crack the ore out of its stone, yank the fish out of the water, cut the leather, each with a rare version that's a real moment.
-- 🧺 **A new harvest window and Create All pile** to go with them.
-
-**Planned for 1.5.0**
+**Working on now: 1.5.0**
 
 - ⭐ **Leveling:** XP gains light up your XP bar, and leveling up gets a proper moment.
 - 🏰 **Dungeon recap:** a summary of your run.
@@ -85,16 +77,16 @@ The old designs stay available as options. Got an idea? [Open an issue on GitHub
 
 ## ⛏️ Gathering
 
-- 🌿 **A burst for each profession:** a leaf pop for herbs, rock strikes for ore, a splash for fish, a knife glint for skins.
-- ✨ **Rare finds** get their own moment: a golden seed that bursts open, a gem flare, a leaping fish, a double slash or a flurry.
-- 📊 **Harvest window:** your session by profession, how fast you're gathering, what it's worth, and a gold badge when a stack fills up. It fades when you stop and hides in combat.
-- 🎵 Soft notes climb with each gather, and it all **calms down by itself** on long farming runs.
+- 🌿 **A moment for each profession:** pluck the herb out of the ground, crack the ore out of its stone, pull the fish out of the water on a springing rod, cut the leather.
+- ✨ **Rare finds** get a bigger version: the ground heaves before the herb pops, the stone bursts, the rod bends double.
+- 🎒 **The loot window:** once you're really gathering, a leather backpack catches each gather in a pocket per profession, with what the haul is worth and how long you've been out. Your tools hang on it, a lantern lights it at night, and the ledger shows your gold per hour and your best. Minimize it into a little pack; the **minimap button** shows or hides it.
+- 🎵 It all **calms down by itself** on long farming runs.
 
 ## 🔨 Crafting and skill-ups
 
-- 🧵 **Every craft gets a touch of its profession** by your cast bar: punches in a leather strip, a potion boiling over, stitches and a snip, gears, a sizzle and a flip, hammer taps, runes, a green plus.
-- 📦 **Create All** drops each item into a growing pile in a tray under the profession window, with a count, and a shake and sparkle at the end. Long batches stay calm: the sounds step down after the first item.
-- 📈 **Skill-up banner:** your new skill and a bar toward what's next, made of your profession's material (stitched cloth, punched leather, a glass tube, glowing runes, stone, water...) with a little tool that moves on each point. Prefer it plain? Pick the **simple bar**.
+- 🧵 **Crafting rings:** while you craft, the cast bar becomes a ring in your profession's color with its own animation for all ten professions, landing when the item is made.
+- 📦 **Create All** drops each item onto the shelves of a small workshop corner under the profession window, which grows with the batch. Long batches stay calm: the sounds step down after the first item.
+- 📈 **Skill-up scenes:** your new skill on a bar that's a little scene for your profession, with something happening on every point and a big finale when you reach a new recipe. Prefer it plain? Pick the **simple bar**.
 - 🌱 Reach a new herb or ore and it **shows you what you can gather now**; after a crafting skill-up it tells you when a recipe changed color.
 
 ## 🎒 Bags and the side column
@@ -117,6 +109,7 @@ Type **`/dl`** (or Options › AddOns › Dopamine Loot). Every feature has its 
 | **Arrivals** | how each rarity arrives |
 | **Loot rain** | when it rains, the animation, where it flies from, every effect |
 | **Sounds** | the sound for each rarity |
+| **Loot window** | when the backpack opens, its size and sounds, the tools, worth from vendor or auction prices, the minimap button |
 | **Professions** | gathering, the Create All pile, the skill-up bar look |
 
 ---

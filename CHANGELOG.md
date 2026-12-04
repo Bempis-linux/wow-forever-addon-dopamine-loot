@@ -1,5 +1,34 @@
 # Dopamine Loot
 
+## 1.4.0 (2026-12-03)
+
+The professions remaster: every gathering, crafting and skill-up effect from 1.3.0 is redone as a little
+scene of its own, and the harvest window becomes a backpack.
+
+- **Crafting rings**: while you craft, the cast bar becomes a ring in your profession's color with its own
+  animation for each of the ten: Alchemy, Leatherworking (punches and a stitched thread), Tailoring (a spool
+  paying out thread), Engineering (a wrench turning the ring), Cooking (the pan tossing the food), Enchanting
+  (motes drawing a rune), Blacksmithing, First Aid, Smelting, and Disenchanting, which burns the real item. The actions keep the same speed on any
+  recipe; only the pauses stretch with longer casts.
+- **Skill-up scenes**: the skill-up bar is a scene for each profession, with something happening on every
+  point and a big finale when you reach a new recipe or unlock: a mine blast and an ore cart racing down the
+  bar for Mining, a vine for Herbalism, water for Fishing, a hide being cut for Skinning, magma for
+  Blacksmithing, a pegged hide for Leatherworking, a potion cabinet for Alchemy, a knitted scarf for
+  Tailoring, a gear train for Engineering, a cleaver board for Cooking, a runeblade for Enchanting and a
+  supply wagon for First Aid.
+- **Gathering moments**: you pluck the herb out of the ground, crack the ore out of its stone, pull the fish
+  out of the water on a springing rod, and cut the leather. Each has a rare version that's a real moment.
+- **The loot window**: a leather backpack replaces the harvest window. It appears once you're really
+  gathering (5 gathers within 10 minutes) and has a pocket per profession that catches each gather, with
+  what the haul is worth and how long you've been out.
+  - Minimize it into a little pack with a shoulder strap; hover it for your whole haul.
+  - Your profession's tools hang on the pack, and at night a lantern lights it.
+  - The ledger (the chart pin) shows gold per hour, your pace, and your best ("New best!").
+  - A **minimap button**: left click opens the settings, right click shows or hides the pack, shift-right
+    click ends the session.
+- **Create All**: the tray under the profession window is now a small workshop corner. Each item drops onto
+  its shelf, the corner grows a little as the batch gets bigger, and it ends with a quiet finish.
+
 ## 1.3.1 (2026-11-10)
 
 - Leatherworking: the craft effect is now easy to see on any ground. Each punch leaves a big glowing cream
