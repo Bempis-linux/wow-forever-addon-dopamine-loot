@@ -32,7 +32,8 @@ _Last checkpoint: 2026-12-03 (late night), after 1.4.1's two fixes (d55a922). Re
   test results"). Full rebuild: no. **Next: Phase 2 pitch for kills + quests within those rules**; 1.4.1 checks still
   untested.
 - xp-p2.html: kills' after-chime removed; Quest sound row (Thump / Rising / Dramatic rise); Dings switch.
-- The game is on the **DEV files** now (switched 2026-12-04). View mode is pc.
+- The game is on the **DEV files** now (switched 2026-12-04). View mode is **phone** (memory view-mode.md).
+- **xp-p3.html v2** (rebuilt on the xp-p2 lock after the user rejected v1): kills A-D, quests A-G; waiting for keep/drop per option. Then rested + level rollover + level-up at the bar end.
 
 ## REMIND THE USER: 1.4.1 is built but not tested or released
 - **Version 1.4.1** in the .toc (unreleased), pushed. Two fixes, both **not tested in game**:

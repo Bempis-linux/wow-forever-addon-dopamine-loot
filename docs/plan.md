@@ -628,6 +628,14 @@ comet, C Slam + geyser, D Charge and slam, **E Quest mark stamp** (the giver's g
 **F Lightning strike**, **G Sky beam**. Quest sound: Rising, back-to-back steps down (Rising, short Rising, soft slam).
 Kill sounds: one soft note per kill from a scale, stepping down over 30 s; no chime. Moments: Kill, Grinding, Quest,
 3 quests in a row, Kills then a quest, Quest that levels you, Grinding past rested.
+- **v1 rejected (the user, 2026-12-04):** "Why are the animations so different from before? They look worse and the
+  previous sound we had is gone. Also the slowmotion is awkward in quest turn in." Causes: v1 was rewritten from
+  scratch (lost the lock's liquid swell, segment pops, ring, session glow, chain counter and the rain taps), and its
+  freeze slowed the whole clock. **v2:** the page is xp-p2 (the lock) recoloured to Forever's blue with the gold frame
+  and action bars; option A is the lock exactly (taps, swell, sounds; the freeze is xp-p2's ~0.07 s draw-only hit-stop,
+  time keeps running); kill options B-D and quest options B-G plug into the same base and call the same impact/sound.
+  Rows: Kills (plays Grinding), Quests (plays Quest; "3 quests in a row" steps the sound down: Rising, a short Rising,
+  a soft slam). Not on v2 yet: level rollover and rested (come after the kill/quest picks).
 
 **1.5.0 pre-release tests (the user, before release):**
 - XP effects with **Bartender** and with **Dominos** (they move, hide or replace the default XP bar): does our
