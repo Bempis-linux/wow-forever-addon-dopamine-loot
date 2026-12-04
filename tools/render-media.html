@@ -79,9 +79,7 @@ SOUNDS.PileOpen = [.7, () => { prollers(.15, 5, .015, .07); pwood(.55, 330, .012
 // the framed growing workshop (round 435, pile.html growF): the grow knock, the calm end (calmEnd)
 SOUNDS.PileGrow = [.2, () => pwood(0, 196, .016, .1)];
 SOUNDS.PileCalm = [1.6, () => { [294, 262, 330, 294, 247].forEach((f, k) => pwood(.12 + k * .08, f, .013)); ptn(196, .7, .016, .6); prollers(.8, 4, .009, .07); }];
-SOUNDS.PileEnd = [2.4, () => { pwood(.75, 196, .05, .12); pnz(.75, .04, .04, 800, 2); [294, 262, 330, 294, 247, 294].forEach((f, k) => pwood(.82 + k * .09, f, .02)); ptn(196, 1.4, .03, .9); ptn(392, 1.4, .01, .5); prollers(1.6, 4, .012, .07); }];
 PSTEP.forEach((v, s) => {
-  SOUNDS['PileAwn' + (s + 1)] = [.12, () => pwood(0, 147, .018 * v, .09)];
   SOUNDS['PileCork' + (s + 1)] = [.1, () => pcork(0, .018 * v)];
   PSCALE.forEach((f, n) => { SOUNDS['PileLand' + n + (s + 1)] = [.1, () => pwood(0, f * .75, .022 * v)]; });
 });
@@ -268,8 +266,6 @@ const pick45 = (i, span, seed) => PENT42[(i + Math.floor(skHash(i * 7 + seed) * 
 const thump48 = (t, v) => { tone(70, t, .06 * v, .25, 'sine', 42, .003); noise(t, .25, .04 * v, 220, .7, 'lowpass'); };
 const pebbles48 = (t, v, n, seed) => { for (let q = 0; q < n; q++) tone(520 + skHash(q + seed) * 380, t + .08 + q * .05 + skHash(q + 3 + seed) * .03, .005 * v, .06, 'sine', null, .002); };
 const clink47 = (i, t, v) => tone(1046 * semi(pick45(i, 4, 3.7)), t, .008 * v, .12, 'sine', null, .002);
-[1, 2, 3].forEach(k => { SOUNDS['SkMineHit' + k] = [.6, () => { thump48(0, 1); pebbles48(0, 1, 3, k * 1.37); }]; });
-SOUNDS.SkMineFinale = [1.6, () => { for (let k = 0; k < 5; k++) thump48(k * .12, k === 4 ? 1.3 : .8); for (let j = 0; j < 12; j++) clink47(j, Math.floor(j / 3) * .12 + .36, .5); }];
 // Herbalism (round 45 D, Thumb piano): a warm note + a soft fifth (five variants up the scale); the sickle sweep's
 // run up and a chord with a soft echo (the round's set drops the page's sickle swish)
 // Mining "Blast + cart" (docs/mockups/mining-cart.html C, round 436), with the page's own tn/nz/wood/thump/patter/clink/mar:
@@ -546,15 +542,7 @@ const PART = {}; // name -> [canvas px, px per unit, draw()]
 function pRR(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function pGrad(y1, y2, c1, c2) { const g = ctx.createLinearGradient(0, y1, 0, y2); g.addColorStop(0, c1); g.addColorStop(1, c2); return g; }
 function pStitch(x, y, w, h, r, col) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([3, 2.5]); pRR(x, y, w, h, r); ctx.stroke(); ctx.restore(); }
-PART.PackBody = [128, 2, () => { pRR(1, 1, 62, 62, 20); ctx.fillStyle = pGrad(1, 63, '#7e6646', '#4c3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1.5; ctx.stroke(); pStitch(6, 6, 52, 52, 16, 'rgba(255,230,180,.28)'); }];
 PART.PackShape = [128, 2, () => { pRR(1, 1, 62, 62, 20); ctx.fillStyle = '#fff'; ctx.fill(); }];
-PART.PackFlap = [128, 2, () => { ctx.fillStyle = 'rgba(0,0,0,.35)'; pRR(1, 4, 62, 32, 14); ctx.fill(); pRR(0, 0, 64, 32, 14); ctx.fillStyle = pGrad(0, 32, '#6a4428', '#4a2c16'); ctx.fill(); pStitch(5, 4, 54, 24, 10, 'rgba(255,230,180,.38)'); }];
-PART.PackRoll = [128, 2, () => { pRR(.5, .5, 63, 18, 9); ctx.fillStyle = pGrad(.5, 18.5, '#6e7e5a', '#3e4a32'); ctx.fill(); ctx.strokeStyle = '#26301e'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(9.5, 9.5, 3.5, 7, 0, 0, 7); ctx.stroke(); }];
-PART.PackPatch = [128, 2, () => { pRR(0, 0, 64, 28, 6); ctx.fillStyle = 'rgba(28,18,8,.5)'; ctx.fill(); pStitch(3, 3, 58, 22, 4, 'rgba(255,230,180,.3)'); }];
-PART.PackPocket = [128, 2, () => { pRR(.5, .5, 63, 63, 7); ctx.fillStyle = pGrad(.5, 63.5, '#6a5034', '#4e3a24'); ctx.fill(); ctx.strokeStyle = '#2a1e10'; ctx.lineWidth = 1; ctx.stroke(); pStitch(3.5, 3.5, 57, 57, 5, 'rgba(255,230,180,.3)'); }];
-PART.PackPFlap = [128, 2, () => { ctx.fillStyle = '#fff'; pRR(0, 0, 64, 17, 7); ctx.fill(); ctx.fillRect(0, 9, 64, 8); }];
-PART.PackBuckle = [64, 4, () => { ctx.strokeStyle = '#b0b0b0'; ctx.lineWidth = 1.6; ctx.strokeRect(1, 4.5, 14, 7); ctx.fillStyle = '#b0b0b0'; ctx.fillRect(7.2, 5.5, 1.6, 5); }];
-PART.PackClock = [32, 32 / 12, () => { ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(6, 6, 4.5, 0, 7); ctx.moveTo(6, 6); ctx.lineTo(6, 3); ctx.moveTo(6, 6); ctx.lineTo(8, 7); ctx.stroke(); }];
 // the pewter pins (round 394 'pw'): recap round, min/max a shield, close a diamond; the symbol cast in relief
 function pPin(kind, hov) { ctx.translate(12, 12); const k2 = kind === 'max' ? 'min' : kind;
   const path = (sc = 1) => { ctx.beginPath(); if (k2 === 'recap') ctx.arc(0, 0, 7.8 * sc, 0, 7); else if (k2 === 'close') { const d = 8.8 * sc; ctx.moveTo(0, -d); ctx.lineTo(d, 0); ctx.lineTo(0, d); ctx.lineTo(-d, 0); ctx.closePath(); } else { const a = 7.2 * sc; ctx.moveTo(-a, -a); ctx.lineTo(a, -a); ctx.lineTo(a, a * .15); ctx.quadraticCurveTo(a, a * .8, 0, a * 1.2); ctx.quadraticCurveTo(-a, a * .8, -a, a * .15); ctx.closePath(); } };

@@ -3,7 +3,7 @@
 _Last checkpoint: 2026-12-03 (late night). The game is on the **DEV files**. 1.3.1 is the latest release. **Built and
 TESTED OK in game (the user, 2026-12-03), committed**: the open pack polish + red wool mini roll (LootPack.lua), the framed growing
 workshop pile (CraftTray.lua), Mining "Blast + cart" (SkillScene.lua), their new media (PackN*, Pile*, SkCart*), plus the
-mockups/docs of rounds 411, 428-436 (pile sound +4 dB after the test). Next: remove unused media, then
+mockups/docs of rounds 411, 428-436 (pile sound +4 dB after the test); the replaced media removed. Next:
 commit and release 1.4.0. **The Mining cart ships in 1.4.0** (the user, 2026-12-03; it was planned for 1.4.1)._
 
 ## NEXT SESSION: what is left, in the user's order (2026-12-03: "finish the loot window, then the polish/redesign of the maximized window, then the Create All pile, then release, then the mining animations shortly after")
