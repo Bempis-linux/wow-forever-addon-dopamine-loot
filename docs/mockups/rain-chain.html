@@ -51,17 +51,21 @@ button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); 
 </head>
 <body>
 <div id="panel">
-<div id="head"><h1>Loot rain: chained rains (#3), round 1</h1><button id="infoBtn">ⓘ About</button><small>Quest turn-ins one after another. What happens when a second rain arrives while the first is still going?</small></div>
-<div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="head"><h1>Loot rain: chained rains (#3), locked: B Top up</h1><button id="infoBtn">ⓘ About</button><small>Quest turn-ins one after another. What happens when a second rain arrives while the first is still going?</small></div>
+<div id="tabs"><button data-tab="decide">Deciding now</button><button data-tab="final" class="on">Final</button><button data-tab="view">Sound &amp; view</button></div>
 <div id="body">
-<div class="tab on" data-tab="decide">
+<div class="tab" data-tab="decide">
+  <div class="row"><span>Nothing open</span><div>B Top up is locked (the user, 2026-12-03: "Just B"). Round 1’s A and D stay in the code.</div></div>
+</div>
+<div class="tab" data-tab="round1" style="display:none">
   <div class="row"><span>A. Today (the game)</span><div class="seg"><button class="play" data-p="A:quick">▶ 3 quests quickly</button><button class="play" data-p="A:merge">▶ 2nd during the merge</button><button class="play" data-p="A:pull">▶ 2nd during the pull</button></div></div>
   <div class="row"><span>B. Top up</span><div class="seg"><button class="play" data-p="B:quick">▶ 3 quests quickly</button><button class="play" data-p="B:merge">▶ 2nd during the merge</button><button class="play" data-p="B:pull">▶ 2nd during the pull</button></div></div>
   <div class="row"><span>D. Top up + streak</span><div class="seg"><button class="play" data-p="D:quick">▶ 3 quests quickly</button><button class="play" data-p="D:merge">▶ 2nd during the merge</button><button class="play" data-p="D:pull">▶ 2nd during the pull</button></div></div>
   <div class="row"><span>One rain alone</span><div class="seg"><button data-p="B:one">▶ 1 quest (same in every option)</button></div></div>
 </div>
-<div class="tab" data-tab="final">
-  <div class="row"><span>Nothing locked yet</span><div>B (Top up) is in for sure; D’s streak is what this round decides. The pick moves here.</div></div>
+<div class="tab on" data-tab="final">
+  <div class="row"><span>B. Top up (locked)</span><div class="seg"><button class="play" data-p="B:quick">▶ 3 quests quickly</button><button class="play" data-p="B:merge">▶ 2nd during the merge</button><button class="play" data-p="B:pull">▶ 2nd during the pull</button><button data-p="B:one">▶ 1 quest</button></div></div>
+  <div class="row"><span>The game before</span><div class="seg"><button data-p="A:quick">▶ 3 quests quickly (today)</button></div></div>
 </div>
 <div class="tab" data-tab="view">
   <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label></div></div>

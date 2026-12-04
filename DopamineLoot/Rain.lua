@@ -699,6 +699,7 @@ local function OnLand(st, s)
   if s.coin then
     if s.item.merged then return end -- its chime already rang
     st.coinsLanded = st.coinsLanded + 1
+    if s.item.batch then s.item.batch.coinsLanded = s.item.batch.coinsLanded + 1 end
     ns:PlayClink(st.coinsLanded) -- a clink a step higher per coin down
     return
   end
@@ -754,23 +755,27 @@ end
 -- Everything down, coins that merge up first: each pile gathers on its middle, one after another
 local function StartMerge(st)
   st.mergeStarted, st.hold = true, 0
-  for i, m in ipairs(st.merges) do
-    m.members = {}
-    local sum = 0
-    for _, s in ipairs(sprites) do
-      if s.coin and s.item.group == m.group and not s.leaving then
-        m.members[#m.members + 1] = s
-        sum = sum + s.x
+  local i = 0
+  for _, m in ipairs(st.merges) do
+    if not m.at and not m.done then -- (a topped-up rain: only the new piles; the earlier ones are done)
+      i = i + 1
+      m.members = {}
+      local sum = 0
+      for _, s in ipairs(sprites) do
+        if s.coin and s.item.group == m.group and not s.leaving then
+          m.members[#m.members + 1] = s
+          sum = sum + s.x
+        end
       end
-    end
-    if m.members[1] then
-      m.x = sum / #m.members
-      m.at = st.age + (i - 1) * 0.28
-      for j, s in ipairs(m.members) do
-        s.joining, s.mx, s.my, s.delay, s.tx = m, s.x, s.y, (j - 1) * 0.02, nil
+      if m.members[1] then
+        m.x = sum / #m.members
+        m.at = st.age + (i - 1) * 0.28
+        for j, s in ipairs(m.members) do
+          s.joining, s.mx, s.my, s.delay, s.tx = m, s.x, s.y, (j - 1) * 0.02, nil
+        end
+      else
+        m.done = true
       end
-    else
-      m.done = true
     end
   end
 end
@@ -779,10 +784,10 @@ end
 local function Settle(st)
   st.settleAt = st.age
   local order = {}
-  for _, s in ipairs(sprites) do order[#order + 1] = s end
+  for _, s in ipairs(sprites) do if not s.leaving then order[#order + 1] = s end end -- (topped up: what is already leaving carries on)
   table.sort(order, function(a, b) return a.x < b.x end)
   local pd, gd = 0, 0
-  st.toGather = 0
+  local before = st.toGather
   st.vacuum = ns.settings.rainGather == "vacuum"
   local W = layer:GetWidth()
   local bx = BagPoint()
@@ -802,20 +807,33 @@ local function Settle(st)
         s.leaving, s.leaveAt, gd = "gather", st.age + 0.35 + gd, gd + math.min(0.11, 2.8 / #order) * (1 - 0.2 * st.calm) -- one after another (big hauls closer)
         s.gatherT = GATHER_T
       end
-      s.sx, s.sy = s.x, s.y
+      s.sx, s.sy, s.vac = s.x, s.y, st.vacuum -- (its own: a later settle may gather the other way)
       st.toGather = st.toGather + 1
-      if s.coin then st.coinsToBag = st.coinsToBag + 1 end
+      if s.coin then
+        st.coinsToBag = st.coinsToBag + 1
+        if s.item.batch then s.item.batch.coinsToBag = s.item.batch.coinsToBag + 1 end
+      end
     else
       s.leaving, s.leaveAt = "fade", st.age + 0.35
       -- (Gather switched off during a rain that counts at the bag: it counts as it fades)
       if st.countBag then
-        if s.coin then st.coinsToBag, st.coinsIn = st.coinsToBag + 1, st.coinsIn + 1 else st.itemsIn = st.itemsIn + 1 end
+        if s.coin then
+          st.coinsToBag, st.coinsIn = st.coinsToBag + 1, st.coinsIn + 1
+          local b = s.item.batch
+          if b then b.coinsToBag, b.coinsIn = b.coinsToBag + 1, b.coinsIn + 1 end
+        else
+          st.itemsIn = st.itemsIn + 1
+        end
       end
     end
   end
-  if st.vacuum and st.toGather > 0 and st.calm < 2 then ns:PlayGatherSound() end -- (the inhale; quiet on calm repeats)
+  if st.vacuum and st.toGather > before and st.calm < 2 then ns:PlayGatherSound() end -- (the inhale; quiet on calm repeats)
   -- nothing gathers into the bag: the rain resolves on its chord now
   if st.toGather == 0 and st.landed >= 3 and st.calm < 2 and On("Escalate") then ns:PlayRainChord() end
+  -- topped up, and this last settle gathers nothing new while the earlier gather is already in: the chord now
+  if st.toGather > 0 and st.toGather == before and st.gathered == st.toGather and st.toGather >= 3 and st.calm < 2 then
+    ns:PlayRainChord()
+  end
 end
 
 local function Update(_, dt)
@@ -894,7 +912,8 @@ local function Update(_, dt)
   if st.best and not st.queue[1] then
     st.bestAt = st.bestAt or st.age + BEST_PAUSE * STYLE[st.style].bestPause
     if st.age >= st.bestAt then
-      Launch(st, st.best, true, W, H, k)
+      -- (the newest best owns the middle; an earlier one, topped up past, rests like the rest)
+      st.bestSprite = Launch(st, st.best, true, W, H, k)
       st.best, st.lastLaunch = nil, st.age
     end
   end
@@ -922,7 +941,7 @@ local function Update(_, dt)
         for i = #sprites, 1, -1 do
           if sprites[i].joining == m then Release(table.remove(sprites, i)) end
         end
-        local c = Launch(st, { coin = m.into, merged = true }, false, W, H, k)
+        local c = Launch(st, { coin = m.into, merged = true, batch = m.batch }, false, W, H, k)
         c.x, c.y, c.vx, c.vy, c.e, c.spin = m.x, bounds.floor, 0, 430 * k, 0.35, 0
         st.mergesDone = st.mergesDone + 1
         ns:PlayMergeSound(m.into, st.mergesDone)
@@ -963,7 +982,7 @@ local function Update(_, dt)
         s.rot = s.rot * (1 - math.min(1, dt * 10)) -- settle upright
         s.restAge = s.restAge + dt
         if not s.tx then
-          if s.best then
+          if s == st.bestSprite then
             s.tx = W / 2 -- the best owns the middle: whatever rests there makes room
             if On("Spacing") then
               for _, o in ipairs(sprites) do if o ~= s and o.tx and math.abs(o.tx - s.tx) < 150 then o.tx = nil end end
@@ -1014,13 +1033,17 @@ local function Update(_, dt)
     end
   end
 
+  -- what is leaving (popups, the gather, fading) moves on even while a top-up rains (settleAt cleared);
+  -- the rain ends only once it has settled and nothing is left
   local bx, by
-  if st.settleAt then
-    local busy = false
+  do
+    local busy = not st.settleAt
     for _, s in ipairs(sprites) do
-      if st.age < s.leaveAt then
+      if not s.leaving then
         busy = true
-        if s.leaving == "gather" and st.vacuum then -- the inhale: it lifts a little and trembles; air rushes to the bag
+      elseif st.age < s.leaveAt then
+        busy = true
+        if s.leaving == "gather" and s.vac then -- the inhale: it lifts a little and trembles; air rushes to the bag
           local u = 1 - (s.leaveAt - st.age) / s.inhaleT
           s.x, s.y = s.sx + (math.random() - 0.5) * 2 * s.vacShake * u * k, s.sy + s.vacLift * k * u * u
           if math.random() < dt * 14 then
@@ -1046,7 +1069,7 @@ local function Update(_, dt)
         elseif s.leaving == "gather" then
           if not bx then bx, by = BagPoint() end
           local u = math.min(1, t / s.gatherT)
-          local vac = st.vacuum
+          local vac = s.vac
           local e = vac and u * u * u or u * u -- (the vacuum: slow off the ground, then a rush)
           local y0 = vac and s.sy + s.vacLift * k or s.sy
           local cx, cy = (s.sx + bx) / 2 + (vac and s.vacBend * k or 0), math.max(y0, by) + (vac and s.vacArc or 220) * k
@@ -1057,7 +1080,7 @@ local function Update(_, dt)
           if u >= 1 and not s.inBag then
             s.inBag = true
             st.gathered = st.gathered + 1
-            if not st.vacuum then
+            if not s.vac then
               -- the bag takes it in: a small ring and a few sparks in its color
               st.bagBump = 1
               local r, g, b = Light(s.r, s.g, s.b)
@@ -1074,14 +1097,16 @@ local function Update(_, dt)
             -- the tally counts it; a coin's glint zips up from the bag into the money
             if s.coin then
               st.coinsIn = st.coinsIn + 1
+              if s.item.batch then s.item.batch.coinsIn = s.item.batch.coinsIn + 1 end
               Zip(bx, by + 6, bx - 40, by + 36, 1, 0.85, 0.4)
             else
               st.itemsIn = st.itemsIn + 1
             end
-            if st.vacuum then -- (one gulp, not a note each)
+            if s.vac then -- (one gulp, not a note each)
             elseif On("Escalate") then ns:PlayBagNote(st.gathered) elseif st.gathered % 3 == 1 then Tick(0) end
             -- the last one in: the rain resolves on a chord (not for calmer repeats)
-            if st.gathered == st.toGather and st.calm < 2 and st.toGather >= 3 then ns:PlayRainChord() end
+            -- (topped up while gathering: the chord waits for the last of the new loot)
+            if st.gathered == st.toGather and st.settleAt and st.calm < 2 and st.toGather >= 3 then ns:PlayRainChord() end
           end
           if not s.inBag then busy = true end
         else
@@ -1092,7 +1117,8 @@ local function Update(_, dt)
     end
     if not busy then
       -- everything is in: the tally's final flourish, held a moment before the rain fades
-      local total = st.baseCopper + st.copper
+      local total = st.baseCopper
+      for _, b in ipairs(st.batches) do total = total + b.copper end
       if not st.flourishAt and (total > 0 or st.itemsIn + st.landed > 0) then
         st.flourishAt, st.richTally = st.age, total >= 10000
         if total >= 100000 then -- 10 gold and up: a burst of sparks from the counter
@@ -1105,6 +1131,17 @@ local function Update(_, dt)
         st.fadeOut = st.fadeOut + dt
         if st.fadeOut >= FADE_T then return Finish() end
       end
+    end
+  end
+
+  -- what has finished leaving (in the bag, faded, risen into its popup) goes back to the pool, so a long
+  -- topped-up chain doesn't keep it all around
+  for i = #sprites, 1, -1 do
+    local s = sprites[i]
+    local t = s.leaving and st.age - s.leaveAt
+    if t and (s.inBag or (s.leaving == "popup" and t >= 0.5) or (s.leaving == "fade" and t >= FADE_T)) then
+      if s == st.bestSprite then st.bestSprite = nil end
+      Release(table.remove(sprites, i))
     end
   end
 
@@ -1304,15 +1341,21 @@ local function Update(_, dt)
   -- once everything is in (the flourish) it shows the full amount
   local textAlpha = st.fadeOut > 0 and math.max(0, 1 - st.fadeOut / FADE_T) or 1
   if not bx then bx, by = BagPoint() end
-  local items, coinFrac
-  if st.countBag then
-    items = st.itemsIn
-    coinFrac = st.coinsToBag > 0 and st.coinsIn / st.coinsToBag or (st.flourishAt and 1 or 0)
-  else
-    items = st.landed
-    coinFrac = st.flourishAt and 1 or (st.coins > 0 and st.coinsLanded / st.coins or 0)
+  -- (each burst's money by its own coins: a topped-up rain keeps counting up)
+  local items = st.countBag and st.itemsIn or st.landed
+  local shown = 0
+  for _, b in ipairs(st.batches) do
+    local coinFrac
+    if b.full then
+      coinFrac = 1
+    elseif st.countBag then
+      coinFrac = b.coinsToBag > 0 and b.coinsIn / b.coinsToBag or (st.flourishAt and 1 or 0)
+    else
+      coinFrac = st.flourishAt and 1 or (b.coins > 0 and b.coinsLanded / b.coins or 0)
+    end
+    shown = shown + math.floor(b.copper * math.min(1, coinFrac) + 0.5)
   end
-  st.shownCopper = math.floor(st.copper * math.min(1, coinFrac) + 0.5) -- (a rain joining this one carries it on)
+  st.shownCopper = shown
   local copperShown = st.baseCopper + st.shownCopper
   local itemsShown = items > 0 and items + st.extra or 0
   -- the text changes only when a number goes up, and then it pops
@@ -1364,38 +1407,108 @@ local function Update(_, dt)
   end
 end
 
+-- One burst's money: its coins and piles carry it, so the tally counts each burst's coins toward its
+-- own amount (a rain topped up mid-way keeps counting up instead of jumping)
+local function NewBatch(plan, merges, copper)
+  local b = { copper = copper, coins = #plan, coinsLanded = 0, coinsIn = 0, coinsToBag = 0 }
+  for i, c in ipairs(plan) do
+    if type(c) ~= "table" then c = { coin = c }; plan[i] = c end
+    c.batch = b
+  end
+  for _, m in ipairs(merges) do m.batch = b end
+  return b
+end
+
+-- Top up (GitHub #3, docs/rain-chain.md): a new burst while a rain is going joins it. Its loot goes
+-- into the launch line and comes out at once (no wind-up); what is down stays, running merges finish,
+-- what is leaving carries on; once the new loot is down it merges and settles; the tally keeps counting
+-- and its ending plays once, after the last
+local function TopUp(st, items, copper)
+  local list = Core.LaunchOrder(items)
+  -- room: items on screen still to come down or settle (coins and what is leaving don't count)
+  local busy = st.best and 1 or 0
+  for _, s in ipairs(sprites) do if not s.coin and not s.leaving then busy = busy + 1 end end
+  for _, it in ipairs(st.queue) do if not it.coin then busy = busy + 1 end end
+  local room = math.max(0, MAX_SPRITES - busy)
+  if #list > room then -- keep the best; the rest only count (good ones still get their popup)
+    local cut, pops = #list - room, 0
+    for i = 1, cut do
+      local it = list[i]
+      if Core.Stays(it, st.stayQuality) then
+        st.handedOff[it], it.burstBest, pops = true, st.bestQ, pops + 1
+        C_Timer.After((pops - 1) * 0.15, function() ns:ShowLoot(it) end)
+      else
+        st.extra = st.extra + 1
+      end
+    end
+    local trimmed = {}
+    for i = cut + 1, #list do trimmed[#trimmed + 1] = list[i] end
+    list = trimmed
+  end
+  for _, it in ipairs(items) do
+    st.all[#st.all + 1] = it
+    st.bestQ = math.max(st.bestQ, it.quality or 0)
+  end
+  local plan, merges = {}, {}
+  if On("Coins") then
+    if On("Merge") then plan, merges = Core.MergePlan(copper) else plan = Core.CoinPlan(copper) end
+  end
+  if not list[1] and not plan[1] then return end -- (nothing to show: the rain carries on as it was)
+  local b = NewBatch(plan, merges, #plan > 0 and copper or 0)
+  st.batches[#st.batches + 1] = b
+  -- its piles join the rain's (numbered on from them)
+  for _, c in ipairs(plan) do if c.group then c.group = c.group + st.groups end end
+  for _, m in ipairs(merges) do
+    m.group = m.group + st.groups
+    st.merges[#st.merges + 1] = m
+  end
+  st.groups = st.groups + #merges
+  if merges[1] then st.mergeStarted = false end
+  -- its best gets the show unless a better one is still waiting to fly (then it flies with the rest),
+  -- or the Big bang's core still holds one (one core at a time)
+  local held = st.bangHold and st.bangHold.ctl
+  if On("Best") and not held and (#list > 1 or (#list == 1 and (#plan > 0 or (list[1].quality or 0) >= 2))) then
+    local top = list[#list]
+    if not st.best then
+      st.best = table.remove(list)
+    elseif (top.quality or 0) > (st.best.quality or 0) then
+      list[#list] = st.best
+      st.best = top
+    end
+    st.bestAt = nil
+    if st.style == "bang" then st.t0 = nil end -- (the new core's quiet moment counts from its own loot)
+  end
+  for _, it in ipairs(Core.Mix(list, plan)) do st.queue[#st.queue + 1] = it end
+  -- Quick burst and Big bang launch without a whoosh per item (their burst has the sound): one for this
+  if st.style ~= "fountain" and st.calm < 2 then ns:PlayChestPop() end
+  st.total = st.total + #list + #plan
+  if st.nextLaunch < st.age then st.nextLaunch = st.age end
+  -- back to raining: the settle and the tally's ending wait for the new loot (money already counted in
+  -- full stays in full)
+  if st.flourishAt then
+    for _, ob in ipairs(st.batches) do if ob ~= b then ob.full = true end end
+  end
+  st.settleAt, st.lastLaunch, st.hold = nil, nil, 0
+  st.flourishAt, st.fadeOut, st.richTally = nil, 0, nil
+  layer.tallyGlow:Hide()
+  layer.tallyShine:Hide()
+end
+
 -- items: list of item data (ns.ItemData); copper: money looted with them (optional).
 -- Plays the rain; Rare+ (setting) end as popups.
 function ns:Rain(items, copper, test)
   copper = copper or 0
   RefreshFx()
-  local carried, baseCopper = 0, 0
+  local baseCopper = 0
   -- a test (the settings' Test buttons) replaces a rain that's still running instead of joining it,
   -- so each test shows only its own items
   if state and test then Finish() end
-  -- a new burst while one is still in the air joins it: same calm, no second wind-up
-  local merging, mergedCalm = state and not state.settleAt, state and state.calm or 0
-  if state then
-    if not state.settleAt then
-      -- a new burst while one is still in the air: everything not yet handed off joins the new one,
-      -- and the money total carries on from what it already shows
-      local merged = {}
-      for _, s in ipairs(sprites) do if not s.coin then merged[#merged + 1] = s.item end end
-      for _, it in ipairs(state.queue) do if not it.coin then merged[#merged + 1] = it end end
-      if state.best then merged[#merged + 1] = state.best end
-      for _, it in ipairs(items) do merged[#merged + 1] = it end
-      items, carried = merged, state.extra or 0
-      local shown = math.floor(state.shownCopper)
-      baseCopper = state.baseCopper + shown
-      copper = copper + math.max(0, state.copper - shown)
-      Finish()
-    else
-      Skip() -- already settling: the good items still waiting in line pop up now
-    end
-  end
+  -- a new burst while one is going (GitHub #3, docs/rain-chain.md: Top up): it joins it, whatever the
+  -- rain is doing; nothing restarts, vanishes or waits
+  if state then return TopUp(state, items, copper) end
   Layer()
   local list = Core.LaunchOrder(items)
-  local extra = carried
+  local extra = 0
   if #list > MAX_SPRITES then -- keep the best MAX_SPRITES; the rest only count
     local cut = #list - MAX_SPRITES
     extra = extra + cut
@@ -1411,6 +1524,7 @@ function ns:Rain(items, copper, test)
     if On("Merge") then plan, merges = Core.MergePlan(copper) else plan = Core.CoinPlan(copper) end
   end
   local coins = #plan
+  local batch = NewBatch(plan, merges, coins > 0 and copper or 0)
   -- the best flies last; a lone item (a quest reward) does too when coins rain with it
   -- (a lone green or better also does: it rains alone through Always rain for, and gets its show)
   if On("Best") and (#list > 1 or (#list == 1 and (coins > 0 or (list[1].quality or 0) >= 2))) then best = table.remove(list) end
@@ -1419,10 +1533,10 @@ function ns:Rain(items, copper, test)
   local bestQ = 0
   for _, it in ipairs(all) do bestQ = math.max(bestQ, it.quality or 0) end
   -- test rains (the settings' Test buttons) neither count toward the calm nor get calmed
-  local calm = merging and mergedCalm or test and 0 or CalmLevel(bestQ, copper)
+  local calm = test and 0 or CalmLevel(bestQ, copper)
   local style = ns.RainStyle()
-  local wind = On("Windup") and calm == 0 and not merging and STYLE[style].wind
-  local bang = style == "bang" and not merging -- (a burst joining one in the air comes straight out)
+  local wind = On("Windup") and calm == 0 and STYLE[style].wind
+  local bang = style == "bang"
   local bangT = (calm == 0 and On("Windup")) and BANG_T or 0 -- (its wind-up: not for calmer repeats, or with Wind-up off)
   state = {
     style = style,
@@ -1434,6 +1548,7 @@ function ns:Rain(items, copper, test)
     merges = merges, mergesDone = 0, flashes = {}, coinsOut = 0, itemsOut = 0, bestQ = bestQ,
     calm = calm, wind = wind, burst = false,
     coinsIn = 0, itemsIn = 0, coinsToBag = 0, tallyPop = 0, countBag = On("Gather"),
+    batches = { batch }, groups = #merges, toGather = 0,
   }
   if wind then state.nextLaunch = WIND_T end -- the loot comes out with the burst
   if bang then state.nextLaunch, state.bangT = bangT, bangT elseif style == "bang" then state.burst = true end

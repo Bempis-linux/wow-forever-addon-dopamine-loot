@@ -1,5 +1,11 @@
 # Dopamine Loot
 
+## 1.4.1 (not released yet)
+
+- **Loot rains that follow each other join up**: turn in several quests at once or loot a few corpses in a
+  row, and the new loot now joins the rain that's still going instead of restarting it or cutting it off.
+  What already landed stays, the coins finish merging, and the money keeps counting up to one total.
+
 ## 1.4.0 (2026-12-03)
 
 The professions remaster: every gathering, crafting and skill-up effect from 1.3.0 is redone as a little
