@@ -600,6 +600,18 @@ the first in a while or a 10% crossing, back-to-back turn-ins step down (Rising,
 default XP bar; the user plays with the default bar and the addon must work without other addons. Before any
 design round: find out what we can do to the default XP bar (research + an in-game test build), then design within it.
 
+**XP bar test results (in game, 2026-12-04, `XPBarTest.lua`):** Forever's XP bar = full width, blue fill, 20 notches,
+gold frame. Round 1 (our layer on top): janky, glows spill past the rounded frame ("boxed corners"), our pasted copy of
+the fill an abrupt "takeover". Round 2 (**own the fill**: the game's fill hidden, ours drawn on its StatusBar one
+sublevel up, the game's frame and notches over it): looks identical to the game's; lights from inside (copies of the
+fill's own art, ADD) stay under the frame and read native; segment pops line up with the 20 notches. Limits: the bar is
+~11 px tall, so inside effects are subtle (sweep/ratchet/swell look alike); small sparks/drops above it get lost; a
+comet trail of separate glows reads as beads. **Full rebuild: no** (our copy lost the notches, frame slightly off).
+**Phase 2 design rules from this:** inside the bar we own the fill (hold back, step, flood) and light it in its own
+colors, per segment; the frame never moves, shakes or grows; the big, visible part of a moment happens just above or
+around the bar (flight, sparks, splash), the inside shows the result; kills mostly inside, quests big above.
+Gotcha: copying the hidden fill's vertex color copies its alpha 0 (copy rgb only).
+
 **1.5.0 pre-release tests (the user, before release):**
 - XP effects with **Bartender** and with **Dominos** (they move, hide or replace the default XP bar): does our
   overlay follow the bar, fall back gracefully, or need a setting? Also with the default bar moved/resized, if the

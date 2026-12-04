@@ -28,7 +28,9 @@ _Last checkpoint: 2026-12-03 (late night), after 1.4.1's two fixes (d55a922). Re
   its StatusBar one sublevel up, effects lit from inside with copies of the fill) + a full-rebuild check button.
 - **Round 2** (the page's top section) is built. First try: "Own fill" hid the game's fill but ours never showed
   (anchored to the game's fill texture, which has no usable rect); **fixed, untested**: anchored to the StatusBar.
-  **Next: the user re-tests round 2 (all 9 items) and the 1.4.1 checks**, then Phase 2 pitch on what works.
+  Then "copied alpha 0" fixed: **round 2 tested 2026-12-04, works** (results + Phase 2 design rules in plan.md "XP bar
+  test results"). Full rebuild: no. **Next: Phase 2 pitch for kills + quests within those rules**; 1.4.1 checks still
+  untested.
 - xp-p2.html: kills' after-chime removed; Quest sound row (Thump / Rising / Dramatic rise); Dings switch.
 - The game is on the **DEV files** now (switched 2026-12-04). View mode is pc.
 
