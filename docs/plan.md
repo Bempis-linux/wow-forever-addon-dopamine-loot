@@ -611,6 +611,23 @@ comet trail of separate glows reads as beads. **Full rebuild: no** (our copy los
 colors, per segment; the frame never moves, shakes or grows; the big, visible part of a moment happens just above or
 around the bar (flight, sparks, splash), the inside shows the result; kills mostly inside, quests big above.
 Gotcha: copying the hidden fill's vertex color copies its alpha 0 (copy rgb only).
+**DECIDED (the user, 2026-12-04): replace the content of the bar, not the bar.** The game keeps its bar (frame, notches,
+text, Edit Mode); we hide its fill (and likely its rested part and gain flare) and own the fill: the game snaps the fill
+to the new value, ours animates into that space. A full own bar was weighed and turned down. To account for: several
+gains in a row, level-ups (fill to the end, roll over, fill the next level), rested XP (its own look, maybe effects on
+the rested part; a "wind down / power down" when the rested part runs out), a level-up moment at the bar's end, the
+fill's texture matched exactly (rested and normal).
+**XP Phase 2 round 3** (`docs/mockups/xp-p3.html`, a new page: Forever's bar copied: full width, blue rested / purple
+normal fill, 20 notches, rested part + marker; our fill engine: shown trails real, a new gain joins the running one,
+never >1.5 s behind, a level crossed holds full ~0.7 s then rolls over (level-up = placeholder), rested ends mid-gain).
+Pitch changes: Ratchet and Ghost replaced ("more satisfying ideas"); the user also wanted new quest ideas beyond comet
+variants. **Kills:** A Rain, **B XP gems** (a gem pops from the kill and is vacuumed into the fill's end: gulp, bulge,
+splash; Vampire-Survivors feel), C Liquid pour (bright front surges, overshoots, sloshes), **D Pulse along the bar**
+(a pulse runs from the left end along this level's XP and shoves the fill on). **Quests:** A Comet + impact, B Fuse
+comet, C Slam + geyser, D Charge and slam, **E Quest mark stamp** (the giver's golden "?" stamps onto the bar),
+**F Lightning strike**, **G Sky beam**. Quest sound: Rising, back-to-back steps down (Rising, short Rising, soft slam).
+Kill sounds: one soft note per kill from a scale, stepping down over 30 s; no chime. Moments: Kill, Grinding, Quest,
+3 quests in a row, Kills then a quest, Quest that levels you, Grinding past rested.
 
 **1.5.0 pre-release tests (the user, before release):**
 - XP effects with **Bartender** and with **Dominos** (they move, hide or replace the default XP bar): does our
