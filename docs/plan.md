@@ -650,6 +650,15 @@ at the mob, a straight fast shot into the fill's front, a 0.045 s hit-stop, a so
 quickening run of rising taps; the last one is the slam with the quest sound), **I Shatter** (a big orb crashes into the
 fill's end and shatters; 7 shards skid along the bar, each filling its stretch), **J Gulp** (a big orb hovers and wobbles
 over the fill's end, then is swallowed down into the bar with a gulp; the fill surges).
+- **Round 4 verdict (the user, 2026-12-04):** kills: **E Orb spill is the idea** ("I like the idea", not how it's built
+  here): explore it next. Quests (parked for now, notes kept): **A still hits the best**; **I Shatter "pretty cool"**;
+  **H Orb fountain has a satisfying "trrring" at the end** (the quickening rising taps); **J Gulp the weakest** ("basically
+  comet but all the momentum is lost because of the sudden stop"). Other calls: **no ring** at the bar's right end ("2
+  progress bars next to each other that show the same exact info"); the **10% markers** want something (the user's
+  sentence was cut off: ask); **Ripples dropped** (awkward, overlaps the bar); **no add-ons** until a design idea is
+  locked; **one thing at a time: kills only** now; the page opens with **Loop off**.
+- Page after round 4: Kills A + E only, quest rows/moments hidden, add-ons off and hidden, ring off (`RING`), the bar
+  uses the freed width.
 
 **1.5.0 pre-release tests (the user, before release):**
 - XP effects with **Bartender** and with **Dominos** (they move, hide or replace the default XP bar): does our

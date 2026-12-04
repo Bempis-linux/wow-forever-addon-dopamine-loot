@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XP, Phase 2 round 4: orbs that fly into the bar</title>
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
   body { display: flex; flex-direction: column; }
   #screen { position: relative; flex: 1; min-height: 260px; overflow: hidden; }
@@ -35,12 +35,12 @@
   <div class="pane on" id="p-now">
     <div class="row" hidden><b>XP design</b><span id="opts"></span></div>
     <div class="row"><b>Kills</b><span id="kopts"></span></div>
-    <div class="row"><b>Quests</b><span id="qopts"></span></div>
-    <div class="row"><b>Add-ons</b><button data-a="rip">1. Ripples</button><button data-a="chain">2. Heavier chains</button><button data-a="splash">3. Splash-back</button><button data-a="spout">4. 10% spout</button><button id="allOn">All</button><button id="allOff">None</button></div>
+    <div class="row" hidden><b>Quests</b><span id="qopts"></span></div>
+    <div class="row" hidden><b>Add-ons</b><button data-a="rip">1. Ripples</button><button data-a="chain">2. Heavier chains</button><button data-a="splash">3. Splash-back</button><button data-a="spout">4. 10% spout</button><button id="allOn">All</button><button id="allOff">None</button></div>
     <div class="row"><b>Moment</b>
-      <button data-m="kill">Kill</button><button data-m="grind" class="on">Grinding</button><button data-m="tick">Crossing 70%</button><button data-m="quest">Quest</button><button data-m="quests">3 quests in a row</button><button data-m="mix">Kills, then a quest</button>
+      <button data-m="kill">Kill</button><button data-m="grind" class="on">Grinding</button><button data-m="tick">Crossing 70%</button><button data-m="quest" hidden>Quest</button><button data-m="quests" hidden>3 quests in a row</button><button data-m="mix" hidden>Kills, then a quest</button>
       <button id="replay">▶ Replay</button></div>
-    <div class="row"><b>Quest sound</b><button data-q="thump">Thump + chime (the lock)</button><button data-q="rise" class="on">Rising</button><button data-q="epic">Dramatic rise</button></div>
+    <div class="row" hidden><b>Quest sound</b><button data-q="thump">Thump + chime (the lock)</button><button data-q="rise" class="on">Rising</button><button data-q="epic">Dramatic rise</button></div>
     <div class="row"><b>Dings</b><button data-d="0" class="on">Off</button><button data-d="1">On (10% ding, ring ding)</button></div>
     <p class="desc" id="desc"></p>
   </div>
@@ -49,7 +49,7 @@
       <b>XP</b> (on this page, as option A), then <b>Rep</b> (Sweep + faction rings), <b>Level-up</b> (Ascension, Cinematic every tenth level), the <b>dungeon recap</b>.</p>
   </div>
   <div class="pane" id="p-sv">
-    <div class="row"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost" checked> Phone boost</label><label><input type="checkbox" id="loop" checked> Loop</label></div>
+    <div class="row"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost" checked> Phone boost</label><label><input type="checkbox" id="loop"> Loop</label></div>
     <div class="row"><b>Speed</b><button data-sp="1" class="on">Normal</button><button data-sp=".5">Half</button><button data-sp=".25">Quarter</button></div>
     <div class="row"><b>Ground</b><button data-g="dark" class="on">Dark</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div>
   </div>
@@ -108,7 +108,7 @@ function killVol(big) { if (big) return 1; S.kv = S.kv.filter(t => S.age - t < 3
 // ---------- the game's UI: action bars, rep bar, XP bar, you ----------
 // Forever's XP bar: full width at the bottom, 12 px, gold frame (drawn over our fill by frameBar), action bars above.
 // The ring at its right end is the lock's (an outside piece; there's room in the user's layout, tested 2026-12-04).
-function bar() { return { x: 12, y: H - 32, w: W - 68, h: 12 }; }
+function bar() { return { x: 12, y: H - 32, w: W - (RING ? 68 : 24), h: 12 }; }
 function frameBar(b) { ctx.save(); ctx.strokeStyle = '#6a5426'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(b.x - 1.5, b.y - 1.5, b.w + 3, b.h + 3, 5); ctx.stroke(); ctx.strokeStyle = '#d4ad55'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(b.x - .5, b.y - .5, b.w + 1, b.h + 1, 4); ctx.stroke(); ctx.restore(); }
 const headX = b => b.x + b.w * Math.min(1, S.shown), ringPos = b => ({ x: b.x + b.w + 28, y: b.y + b.h / 2 });
 function gameUI(b) { ctx.save(); const s = Math.min(32, (b.w - 30) / 25);
@@ -161,7 +161,7 @@ const MOMENTS = {
   mix: { f0: .55, ev: [K(.3, .011, 245), K(1.3, .012, 262), K(2.3, .011, 245), K(3.9, .09, 1980, true)], dur: 8.6, note: 'Three kills, then a quest turn-in right after.' },
 };
 let S = null, opt = 'A', kopt = 'A', qopt = 'A', moment = 'grind', SPEED = 1;
-const ADD = { rip: true, chain: true, splash: true, spout: true };
+const ADD = { rip: false, chain: false, splash: false, spout: false }, RING = false; // round 5: no add-ons while the base is decided; no ring (it repeats the bar)
 const ADESC = { rip: 'Ripples: every drop that lands sends a ripple along the liquid both ways, with a tiny splash.',
   chain: 'Heavier chains: the rain gets denser and the drops bigger as a chain grows, and the bar stays swollen while it lasts. When the chain ends (4 s after the last kill) the counter flies into the ring and your session’s part of the bar glimmers once.',
   splash: 'Splash-back: a quest comet’s impact throws droplets up that arc and fall back into the bar, and each segment hops as the shockwave passes under it.',
@@ -204,7 +204,7 @@ OPTS.A = { name: 'A. The lock', desc: 'Phase 1’s pick, untouched. Kills: drops
     if (sw > .01) { const x1 = headX(b), x0 = b.x + b.w * st.from, up = 6 * sw, dn = 3 * sw; ctx.save(); const g = ctx.createLinearGradient(0, b.y - up, 0, b.y + b.h + dn); g.addColorStop(0, '#a9c2ff'); g.addColorStop(.5, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h + dn); ctx.lineTo(b.x, b.y - up * .6); for (let x = b.x; x <= x1; x += 3) { const w = x > x0 ? Math.sin((x - x0) * .12 - st.t * 16) * 2.2 * sw : 0; ctx.lineTo(x, b.y - up * (x > x0 ? 1 : .6) + w); } ctx.lineTo(x1, b.y + b.h + dn); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const sx = b.x + b.w * i / 20; if (sx < x1) ctx.fillRect(sx - .5, b.y - up + 1, 1, b.h + up + dn - 1); } ctx.restore(); }
-    if (st.big) { S.ringAt = S.age; if (st.le !== undefined) { const run = clamp((st.t - st.le) / .3), r = ringPos(b); if (run < 1) glowDot(lerp(headX(b), r.x - 14, eInOut(run)), r.y, 3, XPL); else once('eg' + st.from, () => { S.glint = S.age; spawn({ x: r.x, y: r.y, size: 13, shape: 'ring', grow: 12, life: .4, col: '#fff' }); }); } }
+    if (st.big && RING) { S.ringAt = S.age; if (st.le !== undefined) { const run = clamp((st.t - st.le) / .3), r = ringPos(b); if (run < 1) glowDot(lerp(headX(b), r.x - 14, eInOut(run)), r.y, 3, XPL); else once('eg' + st.from, () => { S.glint = S.age; spawn({ x: r.x, y: r.y, size: 13, shape: 'ring', grow: 12, life: .4, col: '#fff' }); }); } }
     st.done = st.le !== undefined && st.t > st.le + (st.ko.tail || .9); },
   onSeg(k, st) { if (st?.big) tone(988, 0, .02, .2); },
   bar(b) { liquid(b, S.shown); chainHold(b); sessionGlow(b); addonsBar(b); dividers(b); for (const k in S.segs) { const t = (S.age - S.segs[k]) / .45; if (t > 1 || !(S.evs.find(e => e.big))) continue; const s = Math.sin(Math.PI * t), x = b.x + b.w * k / 20, w = b.w / 20;
@@ -240,28 +240,6 @@ E: { name: 'E. Orb spill + magnet', desc: 'The kill spills 3–6 orbs that bounc
       const u = clamp((st.t - o.go) / .3), v = eIn(u), tx = headX(b) + 1, x = lerp(o.x0, tx, v), y = lerp(o.y0, ty, v) - Math.sin(v * Math.PI) * 40;
       trail(o, x, y, 3); orb(x, y, 3.2 - u * .6, 1, 1 + u * .5, 1 - u * .25);
       if (u >= 1) { o.done = true; landTo(st, o.share); tak(st); spawn({ x: tx, y: ty, size: 2, shape: 'ring', grow: 9, life: .28, col: '#fff' }); if (ADD.rip) S.rips.push({ x: tx, at: S.age }); } } } },
-F: { name: 'F. Volley', desc: 'The mob throws its orbs in high arcs that land along the new part of the bar; each bounces once, then sinks in with a tap and fills where it landed.',
-  start(st) { const m = mob(), n = 4; S.showMob = S.age; st.orbs = []; st.sunk = 0;
-    for (let i = 0; i < n; i++) st.orbs.push({ x0: m.x + rnd(-5, 5), y0: m.y, at: i * .07, h: rnd(110, 160), k: (i + .5) / n }); },
-  arrive(st, dt, b, ty) { const x0 = X(b, st.from), x1 = Math.max(x0 + 14, X(b, st.from + st.f)) + 6;
-    for (const o of st.orbs) { if (o.done) continue; const t = st.t - o.at; if (t < 0) continue; const tx = lerp(x0 + 2, x1, o.k);
-      if (t < .5) { const u = t / .5, x = lerp(o.x0, tx, u), y = lerp(o.y0, b.y - 3, u) - o.h * 4 * u * (1 - u); trail(o, x, y, 2.4); orb(x, y, 3); continue; }
-      if (!o.land) { o.land = true; spawn({ x: tx, y: b.y, size: 1.5, shape: 'ring', grow: 6, life: .22, col: XPL }); tone(900 + o.k * 300, 0, .006 * st.vol, .04); }
-      const s = t - .5;
-      if (s < .16) { const hop = Math.sin(s / .16 * Math.PI) * 7; orb(tx, b.y - 3 - hop, 3, 1, 1 + (s < .03 ? .3 : 0), 1 - (s < .03 ? .25 : 0)); continue; }
-      const u = clamp((s - .16) / .1); orb(tx, b.y - 3 + u * 6, 3 * (1 - u * .6), 1 - u, 1.2, .8);
-      if (u >= 1) { o.done = true; st.sunk++; landTo(st, st.sunk / st.orbs.length); tak(st); spawn({ x: tx, y: ty, size: 2, shape: 'ring', grow: 8, life: .3, col: '#fff' }); if (ADD.rip) S.rips.push({ x: tx, at: S.age }); } } } },
-G: { name: 'G. Tracer shot', desc: 'One orb winds up at the mob (it brightens), then shoots in a straight line and punches into the fill’s front: a tiny freeze, a soft thump, and the fill jolts forward and settles.',
-  start(st) { const m = mob(); S.showMob = S.age; st.o = { x0: m.x, y0: m.y - 6 }; st.tail = .7; },
-  arrive(st, dt, b, ty) { const o = st.o, wind = .16, fly = .15;
-    if (st.t < wind) { const u = st.t / wind; orb(o.x0, o.y0 - u * 6, 2 + u * 2.5, .5 + u * .5); if (u > .6) spawn({ x: o.x0 + rnd(-12, 12), y: o.y0 + rnd(-12, 6), vx: 0, vy: 0, life: .12, size: 1, col: XPL }); return; }
-    if (!st.hit) { const u = clamp((st.t - wind) / fly), v = eIn(u) * .6 + u * .4, tx = headX(b), x = lerp(o.x0, tx, v), y = lerp(o.y0 - 6, ty, v);
-      ctx.save(); ctx.lineCap = 'round'; const g = ctx.createLinearGradient(lerp(o.x0, x, .4), lerp(o.y0, y, .4), x, y); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, 'rgba(240,246,255,.9)'); ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lerp(o.x0, x, .4), lerp(o.y0 - 6, y, .4)); ctx.lineTo(x, y); ctx.stroke(); ctx.restore();
-      orb(x, y, 4, 1, 1.5, .75);
-      if (u >= 1) { st.hit = st.t; st.hx = tx; S.hitUntil = S.age + .045; S.shake = .05; tak(st); tone(150, 0, .05 * st.vol, .14); tone(300, 0, .012 * st.vol, .08, 'triangle');
-        spawn({ x: tx, y: ty, size: 3, shape: 'ring', grow: 16, life: .32, col: '#fff' }); for (let j = 0; j < 5; j++) spawn({ x: tx, y: ty, vx: rnd(20, 140), vy: rnd(-140, -40), g: 500, land: b.y, life: .5, size: 1.3, col: j % 2 ? '#fff' : XPL }); if (ADD.rip) S.rips.push({ x: tx, at: S.age }); }
-      return; }
-    const k = clamp((st.t - st.hit) / .14); landTo(st, eOut(k)); crest(b, headX(b), .9 * (1 - clamp((st.t - st.hit) / .35)), 9); } },
 };
 
 // ---------- quest options: how a turn-in arrives (all end in A's impact: freeze, shockwave, sparks, the quest sound) ----------
@@ -334,7 +312,7 @@ function flights(b) { const r = ringPos(b);
   const L = S.ringLbl; if (L) { const a = clamp((1.4 - (S.age - L.at)) / .3); if (a > 0) text(L.txt, r.x, r.y - 24, '700 12px system-ui', '#fff', 'center', a); } }
 function sessionGlow(b) { const x0 = b.x + b.w * Math.max(0, S.m.f0 - .07), x1 = headX(b); if (x1 <= x0) return; ctx.save(); ctx.fillStyle = 'rgba(255,240,255,.16)'; ctx.fillRect(x0, b.y, x1 - x0, b.h); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x0, b.y, x1 - x0, 1);
   for (let i = 0; i < Math.floor((x1 - x0) / 9); i++) { const x = x0 + ((i * 9 + S.age * 14) % (x1 - x0)), a = .3 + .3 * Math.sin(S.age * 4 + i * 1.7); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(x, b.y + 2 + (i % 3) * 2.5, 1.5, 1.5); } ctx.restore(); }
-function ringA(b) { if (S.ringAt === undefined) return; const a = clamp((2.6 - (S.age - S.ringAt)) / .5); if (a <= 0) return; const { x, y } = ringPos(b), r = 13, gl = S.glint !== undefined ? clamp(1 - (S.age - S.glint) / .5) : 0;
+function ringA(b) { if (!RING || S.ringAt === undefined) return; const a = clamp((2.6 - (S.age - S.ringAt)) / .5); if (a <= 0) return; const { x, y } = ringPos(b), r = 13, gl = S.glint !== undefined ? clamp(1 - (S.age - S.glint) / .5) : 0;
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(6,8,12,.92)'; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.fill(); ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
   ctx.strokeStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8 + 10 * gl; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * S.shown); ctx.stroke(); ctx.shadowBlur = 0;
   if (gl > 0) { const an = -Math.PI / 2 + Math.PI * 2 * S.shown; ctx.fillStyle = '#fff'; ctx.globalAlpha = a * gl; star4(x + Math.cos(an) * r, y + Math.sin(an) * r, 6, S.age * 3); ctx.globalAlpha = a; }
