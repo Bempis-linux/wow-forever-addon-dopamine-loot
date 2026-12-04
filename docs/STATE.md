@@ -29,8 +29,10 @@ was removed before the release. The 1.4.0 milestone is closed._
 ### Next work
 - **No Phase 3 Polish pass** (the user, 2026-12-03): happy with crafting as it is, and new finales on top of the
   skill-up scenes would be "too extra and a waste of time". The Herbalism grow-in is already done (Push up + Boing).
-  What comes next instead is being decided with the user (2026-12-03): candidates are issue #4 (chest loot filed
-  under herbs in the loot window), #3 (continuous loot rain), then 1.5.0.
+- **1.4.1 = issues #4 and #3** (the user, 2026-12-03), then 1.5.0.
+  - **#3 chained rains**: design in progress, `docs/rain-chain.md` (page `docs/mockups/rain-chain.html`). **B Top up
+    is in** (the user: "B for sure"); round 1 shows D (B + a ×2/×3 streak) to decide on. No waiting/queueing.
+  - **#4** (chest loot filed under herbs in the loot window): not started.
 - 1.5.0 = leveling (XP, rep, level-up), the dungeon recap, player issues #1 pickpocketing, #2 appearances (close them
   when 1.5.0 ships, per `docs/issues.md`).
 

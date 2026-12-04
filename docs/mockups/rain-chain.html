@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot rain: chained rains (#3)</title>
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 236px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 90%, #3d4a36, #1b2219 60%, #0f130e); }
+canvas { position: absolute; inset: 0; }
+.note { position: absolute; left: 12px; bottom: 8px; right: 120px; color: rgba(255,255,255,.5); font-size: 12px; text-shadow: 0 1px 2px #000; pointer-events: none; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button:hover { color: var(--text); background: none; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); background: none; }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  body.info #infoBtn { background: #4a3c1c; border-color: #b08a3a; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 9px 12px; font-size: 14px; }
+  .note, #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Loot rain: chained rains (#3), round 1</h1><button id="infoBtn">ⓘ About</button><small>Quest turn-ins one after another. What happens when a second rain arrives while the first is still going?</small></div>
+<div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="decide">
+  <div class="row"><span>A. Today (the game)</span><div class="seg"><button class="play" data-p="A:quick">▶ 3 quests quickly</button><button class="play" data-p="A:merge">▶ 2nd during the merge</button><button class="play" data-p="A:pull">▶ 2nd during the pull</button></div></div>
+  <div class="row"><span>B. Top up</span><div class="seg"><button class="play" data-p="B:quick">▶ 3 quests quickly</button><button class="play" data-p="B:merge">▶ 2nd during the merge</button><button class="play" data-p="B:pull">▶ 2nd during the pull</button></div></div>
+  <div class="row"><span>D. Top up + streak</span><div class="seg"><button class="play" data-p="D:quick">▶ 3 quests quickly</button><button class="play" data-p="D:merge">▶ 2nd during the merge</button><button class="play" data-p="D:pull">▶ 2nd during the pull</button></div></div>
+  <div class="row"><span>One rain alone</span><div class="seg"><button data-p="B:one">▶ 1 quest (same in every option)</button></div></div>
+</div>
+<div class="tab" data-tab="final">
+  <div class="row"><span>Nothing locked yet</span><div>B (Top up) is in for sure; D’s streak is what this round decides. The pick moves here.</div></div>
+</div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".5">Slow ½</button><button data-s=".25">Slow ¼</button></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><div class="note">The game’s Fountain rain with Coins merge up and the one-by-one gather (the defaults). The bag stands in for your backpack button; the money and +N above it are the tally.</div></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let W = 0, H = 0; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); resize();
+
+// ---------- the addon's numbers (Rain.lua) ----------
+const WIND_T = 0.38, BEST_PAUSE = 0.55, SETTLE_HOLD = 0.7, JOIN_T = 0.32, GATHER_T = 0.65, TALLY_HOLD = 1.6, FADE_T = 0.6, LAUNCH_GAP = 0.07;
+const HANG = { 2: 0.25, 3: 0.4, 4: 0.45 };
+const QC = ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee', '#ff8000'];
+const COIN = { gold: ['#ffd84a', '#a8781a'], silver: ['#e8eef4', '#8a96a2'], copper: ['#e8945a', '#8a4a22'] };
+const SIZE = 34;
+const R = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const K = () => H / 520;                 // physics tuned for a 520-tall scene
+const FLOOR = () => H - 54;
+const BAG = () => [W - 52, H - 30];
+
+// three quest turn-ins (money + a reward; the third's reward is Rare: it becomes a popup)
+const QUESTS = [
+  { name: 'Wanted: Gath’Ilzogg', money: 23540, item: { q: 2, glyph: '🛡️', name: 'Bracers' } },
+  { name: 'The Defias Brotherhood', money: 18000, item: { q: 2, glyph: '👢', name: 'Boots' } },
+  { name: 'Red Silk Bandanas', money: 31000, item: { q: 3, glyph: '💍', name: 'Ring' } },
+];
+
+// ---------- sound (WebAudio; gentle, notes from a scale, as the addon's) ----------
+let AC = null; const sndOn = () => document.getElementById('snd').checked;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1) {
+  if (!sndOn()) return; const a = ac(), t0 = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0); if (bend !== 1) o.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+const note = (base, i) => base * Math.pow(2, PENT[Math.min(i, PENT.length - 1)] / 12);
+const SND = {
+  burst() { tone(240, 0.18, 0.12, 'sine', 0, 0.5); },
+  clink(n) { tone(note(1568, n % 8), 0.09, 0.035, 'triangle'); },
+  thud(n) { tone(note(392, n % 6), 0.12, 0.06, 'sine'); },
+  slam() { tone(110, 0.3, 0.16, 'sine', 0, 0.6); },
+  merge(n) { tone(note(1046, n * 2), 0.45, 0.06); tone(note(1046, n * 2) * 1.5, 0.45, 0.04, 'sine', 0.05); },
+  bag(n) { tone(note(523, n % 10), 0.16, 0.06, 'sine'); tone(note(523, n % 10) * 4, 0.05, 0.012, 'sine'); },
+  chord() { [523, 659, 784].forEach((f, i) => tone(f, 0.9, 0.04, 'sine', i * 0.03)); },
+  pop() { tone(330, 0.12, 0.08, 'sine', 0, 1.5); },
+  streak(level) { const f = note(784, [0, 0, 2, 4, 5, 6][Math.min(level, 5)]); tone(f, 0.5, 0.07); tone(f * 2.76, 0.25, 0.015); tone(f * 1.5, 0.5, 0.045, 'sine', 0.07); },
+};
+
+// ---------- the scene ----------
+let S, OPT = 'B', CLOCK = 0, SPEED = 1, timers = [];
+function after(dt, fn) { timers.push({ at: CLOCK + dt, fn }); }
+function fresh() {
+  return { sprites: [], parts: [], waves: [], merges: [], log: [], active: false, settled: false, hold: 0, wind: null,
+    tally: { shown: 0, disp: 0, items: 0, punch: 0, alpha: 0 }, flourishAt: null, fade: 0, bagBump: 0, gathered: 0, landed: 0, clinks: 0,
+    mergesDone: 0, chain: 0, badge: 0, popups: [], onMerge: null, onPull: null, groupId: 0 };
+}
+S = fresh();
+
+// money -> coins: each gold first rains as a pile of four silver coins that merges up into it (Coins merge up)
+function coinsFor(copper) {
+  const out = [], gold = Math.floor(copper / 10000), silver = Math.floor(copper % 10000 / 100), cop = copper % 100;
+  for (let i = 0; i < Math.min(gold, 3); i++) {
+    const group = ++S.groupId;
+    S.merges.push({ group, value: 10000, done: false });
+    for (let j = 0; j < 3; j++) out.push({ coin: 'silver', value: 0, group });
+  }
+  if (silver) { const n = Math.min(2, Math.ceil(silver / 30)); for (let i = 0; i < n; i++) out.push({ coin: 'silver', value: Math.round(silver * 100 / n) }); }
+  if (cop) { const n = 1; for (let i = 0; i < n; i++) out.push({ coin: 'copper', value: Math.round(cop / n) }); }
+  return out;
+}
+function money(c) { const g = Math.floor(c / 10000), s = Math.floor(c % 10000 / 100), p = Math.round(c % 100); return [[g, 'gold'], [s, 'silver'], [p, 'copper']].filter(([v], i) => v > 0 || (i === 2 && c === 0)); }
+
+function launchRain(items, copper, wind) {
+  const coins = coinsFor(copper);
+  const sorted = [...items].sort((a, b) => a.q - b.q), best = sorted.pop();
+  const list = [...sorted, ...coins].sort(() => Math.random() - 0.5);
+  let at = CLOCK + (wind ? WIND_T : 0.05);
+  if (wind) { S.wind = { at: CLOCK, q: best ? best.q : 1 }; after(WIND_T, () => { SND.burst(); burstFx(W / 2, FLOOR(), best ? best.q : 1); }); }
+  for (const it of list) { S.sprites.push(mk(it, at)); at += LAUNCH_GAP; }
+  if (best) S.sprites.push(mk({ ...best, best: true }, at + BEST_PAUSE));
+  S.active = true; S.flourishAt = null; S.fade = 0; S.hold = 0;
+}
+function mk(it, at) { return { it, at, state: 'wait', x: W / 2, y: FLOOR() - 10, vx: 0, vy: 0, rot: 0, vr: 0, alpha: 1, shrink: 1, glow: 0, trail: [] }; }
+
+// a quest turned in: the rain starts, or meets the one still going (this is what the options change)
+function turnIn(qi) {
+  const q = QUESTS[qi];
+  S.log.push({ text: 'Quest turned in: ' + q.name, money: q.money, age: 0 });
+  const going = S.active;
+  if (!going) { S.chain = 1; S.tally.shown = S.tally.disp = 0; S.tally.items = 0; S.settled = false; launchRain([q.item], q.money, true); return; }
+  if (OPT === 'A') {
+    if (!S.settled) { // today, still in the air (or merging): everything not handed off starts over with the new loot
+      const items = S.sprites.filter(s => !s.it.coin && s.state !== 'gone' && s.state !== 'popup').map(s => ({ q: s.it.q, glyph: s.it.glyph, name: s.it.name }));
+      const unshown = S.sprites.filter(s => s.it.coin && s.state !== 'gone').reduce((a, s) => a + s.it.value, 0) + S.merges.filter(m => !m.done).reduce((a, m) => a + m.value, 0);
+      S.sprites = []; S.merges = [];
+      launchRain([...items, q.item], q.money + unshown, false); // (no second wind-up)
+    } else { // today, already settling: the old rain is cut off; Rare+ still on the ground become popups
+      for (const s of S.sprites) if (!s.it.coin && s.it.q >= 3 && (s.state === 'rest' || s.state === 'fly')) popup(s.it);
+      S.sprites = []; S.merges = []; S.parts = []; S.waves = [];
+      S.tally = { shown: 0, disp: 0, items: 0, punch: 0, alpha: 0 }; S.settled = false;
+      launchRain([q.item], q.money, true);
+    }
+    return;
+  }
+  // B / D: top up. Everything already there carries on; the new loot comes straight out and joins it
+  if (OPT === 'D') { S.chain++; S.badge = 1; SND.streak(S.chain); S.waves.push({ x: tallyX() - 30, y: tallyY() - 6, age: 0, life: 0.45, r: 46, color: '#ffd36a' }); }
+  launchRain([q.item], q.money, false);
+  S.feet = 0.25; // (a short glow at your feet instead of the wind-up)
+}
+
+function burstFx(x, y, q) {
+  S.waves.push({ x, y, age: 0, life: 0.5, r: 120 * K(), color: QC[q], dome: true });
+  for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + R(-1.1, 1.1), sp = R(200, 420) * K(); S.parts.push({ x, y: y - 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: R(0.4, 0.7), age: 0, size: R(2, 3), color: QC[q], g: 700 }); }
+}
+function dust(x, n) { for (let i = 0; i < n; i++) S.parts.push({ x: x + R(-8, 8), y: FLOOR(), vx: R(-110, 110), vy: R(-90, -20), life: R(0.4, 0.7), age: 0, size: R(4, 8), color: '#b8a888', g: 120, soft: true }); }
+function popup(it) { S.popups.push({ it, age: 0 }); SND.pop(); }
+
+function launch(s) {
+  const k = K();
+  s.state = 'fly'; s.x = W / 2 + R(-15, 15); s.y = FLOOR() - 10;
+  if (s.it.best) { s.vx = 0; s.vy = -Math.sqrt(2 * 1500 * k * (FLOOR() - H * 0.16)); s.phase = 'rise'; return; }
+  s.vx = R(-330, 330) * k; s.vy = -R(800, 1150) * k; s.vr = R(-6, 6);
+}
+function land(s) {
+  if (s.it.coin) { if (!s.it.merged) SND.clink(S.clinks++); return; }
+  S.landed++;
+  if (s.phase === 'slam') { const c = QC[s.it.q];
+    S.waves.push({ x: s.x, y: FLOOR(), age: 0, life: 0.55, r: 150 * K(), color: c, dome: true }); S.waves.push({ x: s.x, y: FLOOR(), age: -0.06, life: 0.4, r: 90 * K(), color: '#fff', dome: true });
+    for (let i = 0; i < (s.it.q >= 3 ? 22 : 10); i++) { const a = -Math.PI / 2 + R(-1.1, 1.1), sp = R(200, 480) * K(); S.parts.push({ x: s.x, y: FLOOR() - 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: R(0.5, 0.8), age: 0, size: R(2, 3.5), color: c, g: 900 }); }
+    dust(s.x, 10); S.shake = s.it.q >= 3 ? 0.3 : 0.18; if (s.it.q >= 3) SND.slam(); else SND.thud(S.landed); s.phase = null; return; }
+  SND.thud(S.landed); dust(s.x, 3);
+}
+function slotFor(s) {
+  const step = SIZE + 6, taken = S.sprites.filter(o => o !== s && o.tx !== undefined && (o.state === 'rest' || o.state === 'fly')).map(o => o.tx);
+  if (s.it.best) { let x = W / 2, d = 0; while (taken.some(t => Math.abs(t - x) < step - 1)) { d++; x = W / 2 + Math.ceil(d / 2) * step * (d % 2 ? 1 : -1); } return x; }
+  let bestX = s.x, bd = 1e9;
+  for (let x = 30; x < W - 120; x += step) { if (Math.abs(x - W / 2) < step * 0.6) continue; if (taken.some(t => Math.abs(t - x) < step - 1)) continue; const d = Math.abs(x - s.x); if (d < bd) { bd = d; bestX = x; } }
+  return bestX;
+}
+function physics(s, dt) {
+  const k = K(), g = 1500 * k;
+  if (s.phase === 'rise') { s.vy += g * dt; s.y += s.vy * dt; if (s.vy >= 0) { s.phase = 'hang'; s.hang = HANG[s.it.q] || 0.25; s.vy = 0; } return; }
+  if (s.phase === 'hang') { s.hang -= dt; s.glow = Math.min(1, s.glow + dt * 4); if (s.hang <= 0) { s.phase = 'slam'; s.vy = 220 * k; } return; }
+  if (s.phase === 'slam') { s.vy += g * 2.2 * dt; s.y += s.vy * dt; s.trail.push([s.x, s.y]); if (s.trail.length > 7) s.trail.shift();
+    if (s.y >= FLOOR() - SIZE * 0.6) { s.y = FLOOR() - SIZE * 0.6; s.trail = []; land(s); s.vy = -120 * k; s.landed = true; } return; }
+  s.vy += g * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt;
+  const half = SIZE * (s.it.best ? 0.6 : 0.5);
+  if (s.x < half || s.x > W - half) { s.x = clamp(s.x, half, W - half); s.vx *= -0.5; }
+  if (s.y > FLOOR() - half) { s.y = FLOOR() - half;
+    if (s.vy > 160 * k) { if (!s.landed) { s.landed = true; land(s); } s.vy = -s.vy * 0.32; s.vx *= 0.8; s.vr *= 0.6; }
+    else { s.state = 'rest'; s.vx = s.vy = 0; s.tx = slotFor(s); s.glow *= 0.5; } }
+}
+
+// all down: merges first (one pile after another), then the good stuff becomes popups and the rest flies to the bag
+function startMerges(groups) {
+  groups.forEach((m, i) => {
+    m.members = S.sprites.filter(s => s.state === 'rest' && s.it.group === m.group);
+    m.x = m.members.reduce((a, s) => a + s.x, 0) / m.members.length; m.at = CLOCK + i * 0.28; m.running = true;
+    m.members.forEach((s, j) => { s.state = 'join'; s.mx = s.x; s.my = s.y; s.delay = j * 0.02; });
+  });
+  if (S.onMerge) { const f = S.onMerge; S.onMerge = null; f(); }
+}
+function settle() {
+  S.settled = true;
+  const order = S.sprites.filter(s => s.state === 'rest').sort((a, b) => a.x - b.x);
+  let pd = 0, gd = 0; const n = order.length;
+  for (const s of order) {
+    s.sx = s.x; s.sy = s.y;
+    if (!s.it.coin && s.it.q >= 3) { s.state = 'popout'; s.leaveAt = CLOCK + pd; pd += 0.15; continue; }
+    s.state = 'gather'; s.leaveAt = CLOCK + 0.35 + gd; gd += Math.min(0.11, 2.8 / n);
+  }
+  if (S.onPull) { const f = S.onPull; S.onPull = null; f(); }
+}
+
+function update(dt) {
+  CLOCK += dt;
+  for (const tm of timers.filter(tm => CLOCK >= tm.at)) { timers.splice(timers.indexOf(tm), 1); tm.fn(); }
+  const k = K(), [bx, by] = BAG();
+  for (const s of S.sprites) {
+    if (s.state === 'wait' && CLOCK >= s.at) launch(s);
+    if (s.state === 'fly') physics(s, dt);
+    else if (s.state === 'rest') { s.x += (s.tx - s.x) * Math.min(1, dt * 8); s.y = FLOOR() - SIZE * (s.it.best ? 0.6 : 0.5); s.rot *= 1 - Math.min(1, dt * 10); s.glow = Math.max(0, s.glow - dt); }
+    else if (s.state === 'gather' && CLOCK >= s.leaveAt) {
+      const u = clamp((CLOCK - s.leaveAt) / GATHER_T), e = u * u, cx = (s.sx + bx) / 2, cy = Math.min(s.sy, by) - 220 * k;
+      s.x = (1 - e) ** 2 * s.sx + 2 * (1 - e) * e * cx + e * e * bx; s.y = (1 - e) ** 2 * s.sy + 2 * (1 - e) * e * cy + e * e * by; s.shrink = 1 - 0.6 * e;
+      if (u >= 1) { s.state = 'gone'; S.bagBump = 1; S.gathered++; SND.bag(S.gathered);
+        const c = s.it.coin ? COIN[s.it.coin][0] : QC[s.it.q];
+        S.waves.push({ x: bx, y: by, age: 0, life: 0.3, r: 30, color: c });
+        if (s.it.coin) S.tally.shown += s.it.value; else S.tally.items++;
+        S.tally.punch = Math.max(S.tally.punch, 0.4); }
+    } else if (s.state === 'popout' && CLOCK >= s.leaveAt) {
+      if (!s.handed) { s.handed = true; popup(s.it); S.tally.items++; }
+      s.y -= dt * 500; s.alpha = Math.max(0, s.alpha - dt * 2); if (s.alpha <= 0) s.state = 'gone';
+    }
+  }
+  // merges: each pile hops together, then the gold coin pops out with its chime
+  for (const m of S.merges) if (m.running && !m.done && CLOCK >= m.at) {
+    let arrived = true;
+    for (const s of m.members) { const u = clamp((CLOCK - m.at - s.delay) / JOIN_T), e = u * u; s.x = s.mx + (m.x - s.mx) * e; s.y = s.my - Math.sin(Math.PI * u) * 46 * k; s.shrink = 1 - 0.35 * e; if (u < 1) arrived = false; }
+    if (arrived) { m.done = true; m.members.forEach(s => s.state = 'gone');
+      const c = mk({ coin: 'gold', value: m.value, merged: true }, 0); c.state = 'fly'; c.x = m.x; c.y = FLOOR() - 20; c.vy = 300 * k; c.landed = true; S.sprites.push(c);
+      SND.merge(S.mergesDone++); S.waves.push({ x: m.x, y: FLOOR() - 12, age: 0, life: 0.35, r: 40, color: '#ffe8a0' }); }
+  }
+  S.sprites = S.sprites.filter(s => s.state !== 'gone');
+  // the rhythm: once nothing is in the air, a moment to look, then merge, then settle (B/D: only what's resting)
+  if (S.active) {
+    const moving = S.sprites.some(s => s.state === 'wait' || s.state === 'fly' || s.state === 'join');
+    const resting = S.sprites.filter(s => s.state === 'rest');
+    if (!moving && resting.length) {
+      S.hold += dt;
+      if (S.hold >= SETTLE_HOLD) { S.hold = 0; const open = S.merges.filter(m => !m.running && resting.some(s => s.it.group === m.group)); if (open.length) startMerges(open); else settle(); }
+    } else S.hold = 0;
+    if (!S.sprites.length && !S.flourishAt) { S.flourishAt = CLOCK; S.tally.punch = 1; if (S.gathered >= 3) SND.chord(); if (S.chain >= 2) S.badge = 1; }
+    if (S.flourishAt && CLOCK - S.flourishAt >= TALLY_HOLD) { S.fade += dt; if (S.fade >= FADE_T) { S.active = false; S.settled = false; } }
+  }
+  const t = S.tally; t.disp += (t.shown - t.disp) * Math.min(1, dt * 9); if (Math.abs(t.shown - t.disp) < 1) t.disp = t.shown;
+  t.punch = Math.max(0, t.punch - dt * 2.5); S.badge = Math.max(0, S.badge - dt * 2.2); S.bagBump = Math.max(0, S.bagBump - dt * 4);
+  S.shake = Math.max(0, (S.shake || 0) - dt); S.feet = Math.max(0, (S.feet || 0) - dt);
+  for (const p of S.parts) { p.age += dt; p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  S.parts = S.parts.filter(p => p.age < p.life);
+  for (const w of S.waves) w.age += dt; S.waves = S.waves.filter(w => w.age < w.life);
+  for (const l of S.log) l.age += dt; S.log = S.log.filter(l => l.age < 5);
+  for (const p of S.popups) p.age += dt; S.popups = S.popups.filter(p => p.age < 3);
+}
+
+// ---------- drawing ----------
+const tallyX = () => BAG()[0] - 34, tallyY = () => BAG()[1] - 40;
+function drawCoin(x, y, r, kind) { const [c1, c2] = COIN[kind], g = ctx.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.35, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+function drawSprite(s) {
+  if (s.state === 'wait') return;
+  const sz = SIZE * (s.it.best ? 1.2 : 1) * s.shrink;
+  if (s.trail.length > 1) for (let i = 1; i < s.trail.length; i++) { const [x0, y0] = s.trail[i - 1], [x1, y1] = s.trail[i]; ctx.strokeStyle = QC[s.it.q]; ctx.globalAlpha = i / s.trail.length * .7; ctx.lineWidth = 8 * i / s.trail.length; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  if (s.glow > 0) { const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, sz * 1.6); g.addColorStop(0, QC[s.it.q]); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = .7 * s.glow; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, sz * 1.6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.save(); ctx.globalAlpha = s.alpha; ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+  if (s.it.coin) drawCoin(0, 0, sz * .36 * (s.it.coin === 'gold' ? 1.15 : s.it.coin === 'copper' ? .9 : 1), s.it.coin);
+  else { ctx.fillStyle = '#16120c'; ctx.strokeStyle = QC[s.it.q]; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-sz / 2, -sz / 2, sz, sz, 5); ctx.fill(); ctx.stroke();
+    ctx.font = `${Math.round(sz * .58)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.it.glyph, 0, 2); }
+  ctx.restore();
+}
+function drawTally() {
+  const t = S.tally; if (!t.shown && !t.items && !(OPT === 'D' && S.chain >= 2 && S.active)) return;
+  const a = 1 - clamp(S.fade / FADE_T), x = tallyX(), y = tallyY(), sc = 1 + .18 * t.punch;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(sc, sc);
+  if (S.flourishAt && t.disp >= 10000) { const g = ctx.createRadialGradient(-50, -6, 0, -50, -6, 90); g.addColorStop(0, 'rgba(255,204,77,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(-160, -60, 220, 110); }
+  ctx.font = '600 17px "Friz Quadrata TT", Georgia, serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+  let cx = 0;
+  if (t.items) { ctx.fillStyle = '#fff'; ctx.fillText('+' + t.items, cx, 0); cx -= ctx.measureText('+' + t.items).width + 12; }
+  for (const [v, kind] of money(Math.round(t.disp)).reverse()) { drawCoin(cx - 6, 0, 6, kind); cx -= 15; ctx.fillStyle = '#ffeeb8'; ctx.fillText(String(v), cx, 0); cx -= ctx.measureText(String(v)).width + 6; }
+  if (OPT === 'D' && S.chain >= 2) { // the streak: ×N left of the money, popping on each joined rain
+    const b = 1 + .8 * S.badge, txt = '×' + S.chain; ctx.save(); ctx.translate(cx - 8, 0); ctx.scale(b, b);
+    ctx.font = '700 18px "Friz Quadrata TT", Georgia, serif'; ctx.fillStyle = '#ffd36a'; ctx.shadowColor = 'rgba(255,190,60,.8)'; ctx.shadowBlur = 8 + 10 * S.badge; ctx.fillText(txt, 0, 0); ctx.restore(); }
+  ctx.restore();
+}
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.save(); if (S.shake > 0) { const a = 14 * S.shake; ctx.translate(R(-a, a), R(-a, a)); }
+  ctx.strokeStyle = 'rgba(255,230,170,.15)'; ctx.beginPath(); ctx.moveTo(20, FLOOR() + .5); ctx.lineTo(W - 20, FLOOR() + .5); ctx.stroke();
+  ctx.font = '40px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText('🧙', W / 2, FLOOR() + 2);
+  // the wind-up glow at your feet (B/D: a short one when a rain joins)
+  let u = S.wind && CLOCK - S.wind.at < WIND_T ? (CLOCK - S.wind.at) / WIND_T : 0; if (S.feet > 0) u = Math.max(u, S.feet / 0.25 * .6);
+  if (u > 0) { const q = S.wind ? S.wind.q : 2, g = ctx.createRadialGradient(W / 2, FLOOR(), 0, W / 2, FLOOR(), 30 + 90 * u); g.addColorStop(0, QC[q]); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = .8 * u; ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(W / 2, FLOOR(), 30 + 90 * u, 12 + 30 * u, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+  for (const w of S.waves) { if (w.age < 0) continue; const v = w.age / w.life; ctx.strokeStyle = w.color; ctx.globalAlpha = (1 - v) * .8; ctx.lineWidth = 5 * (1 - v) + 1; ctx.beginPath(); if (w.dome) ctx.arc(w.x, w.y, w.r * (.15 + v), Math.PI, 2 * Math.PI); else ctx.arc(w.x, w.y, w.r * (.15 + v), 0, Math.PI * 2); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  for (const s of S.sprites) drawSprite(s);
+  for (const p of S.parts) { const v = p.age / p.life; ctx.globalAlpha = (1 - v) * (p.soft ? .5 : 1); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (p.soft ? 1 + v : 1 - v * .5), 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.restore();
+  const [bx, by] = BAG(), sc = 1 + .12 * S.bagBump; ctx.save(); ctx.translate(bx, by); ctx.scale(sc, 1 / (1 + .04 * S.bagBump)); ctx.font = '30px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎒', 0, 0); ctx.restore();
+  drawTally();
+  // stand-ins: the quest log lines (top left) and the item popups (right of the character)
+  ctx.font = '13px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  S.log.forEach((l, i) => { ctx.globalAlpha = clamp((5 - l.age) / 1); ctx.fillStyle = '#ffd100'; ctx.fillText(l.text, 14, 12 + i * 18); }); ctx.globalAlpha = 1;
+  S.popups.forEach((p, i) => { const a = clamp(p.age / .2) * clamp((3 - p.age) / .5), x = W / 2 + 90, y = H * .34 + i * 48;
+    ctx.globalAlpha = a; ctx.fillStyle = 'rgba(14,12,9,.92)'; ctx.strokeStyle = QC[p.it.q]; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x, y, 170, 40, 6); ctx.fill(); ctx.stroke();
+    ctx.font = '22px system-ui'; ctx.textBaseline = 'middle'; ctx.fillText(p.it.glyph, x + 8, y + 21); ctx.font = '600 14px Georgia, serif'; ctx.fillStyle = QC[p.it.q]; ctx.fillText(p.it.name + ' (popup)', x + 40, y + 21); });
+  ctx.globalAlpha = 1;
+  // which option is playing
+  ctx.font = '600 13px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,211,106,.8)'; ctx.fillText({ A: 'A. Today', B: 'B. Top up', D: 'D. Top up + streak' }[OPT], W - 14, 12);
+}
+
+let last = performance.now();
+function frame(now) { const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; update(dt); draw(); requestAnimationFrame(frame); }
+
+// ---------- the dock ----------
+const DESC = {
+  A: '<b>A. Today (the game).</b> A second rain <b>while the first is in the air or its coins are merging</b> restarts it: everything vanishes and rains again together with the new loot (no second wind-up). <b>Once the first is settling</b> (the pull into the bag, or the tally’s last moment), it is cut off at once: it disappears, Rare+ items still on the ground become popups, the tally starts again from zero, and the new rain starts with its wind-up.',
+  B: '<b>B. Top up.</b> Nothing restarts and nothing waits. The new loot comes straight out of a short glow at your feet and joins what is there: what already landed stays put, merges that are running finish, things flying into the bag keep going. The tally never resets; it keeps counting up. Once the new loot is down it merges and goes into the bag the same way, and the tally’s ending plays once, for everything.',
+  D: '<b>D. Top up + streak.</b> B, plus a small <b>×2, ×3</b> by the money each time a rain joins one still going, popping with a soft bell a step higher each time (two notes, no fanfare). At the end the tally’s punch includes the streak. A single rain never shows it.',
+};
+const SCEN = { quick: 'Three quests turned in 0.7 s apart: the 2nd and 3rd arrive while the first is still in the air.', merge: 'The 2nd quest arrives just as the first rain’s coins start merging up.', pull: 'The 2nd quest arrives while the first rain is going into the bag.', one: 'One quest, nothing joins: every option looks the same.' };
+const fdesc = document.getElementById('fdesc');
+function play(key) {
+  const [opt, sc] = key.split(':'); OPT = opt; timers = []; S = fresh();
+  fdesc.innerHTML = DESC[opt] + '<br><br>' + SCEN[sc];
+  turnIn(0);
+  if (sc === 'quick') { after(0.7, () => turnIn(1)); after(1.4, () => turnIn(2)); }
+  if (sc === 'merge') S.onMerge = () => after(0.15, () => turnIn(1));
+  if (sc === 'pull') S.onPull = () => after(0.45, () => turnIn(2));
+}
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => play(b.dataset.p));
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); SPEED = +b.dataset.s; });
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+fdesc.innerHTML = '<b>Pick a row and press ▶.</b> Each plays quest turn-ins one after another.<br><br>' + DESC.A + '<br><br>' + DESC.B + '<br><br>' + DESC.D;
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
