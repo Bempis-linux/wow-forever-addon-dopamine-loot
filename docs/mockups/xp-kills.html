@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on kills, round 5: one question per option</title>
+<title>XP on kills, round 6: variations of A’s rain</title>
 <style>
   * { box-sizing: border-box; } [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
@@ -184,7 +184,7 @@ function ticks(b) { for (const tk of S.ticks) { const age = S.age - tk.at, a = c
   if (!tk.sp) { tk.sp = 1; spawn({ x, y: b.y + b.h / 2, size: 4, shape: 'ring', grow: 26, life: .6, col: '#fff' }); }
   text('+10%', x, b.y - 22 - eOut(clamp(age / .4)) * 8, '700 12px system-ui', '#fff', 'center', a); } }
 function chainCounter(b, dt) { const c = S.chain; if (!c) return; c.disp += (c.amt - c.disp) * Math.min(1, dt * 7); const hold = opt === 'A' && ADD.chain && c.kills >= 2;
-  const a = hold ? (c.released ? 0 : 1) : clamp((2.6 - (S.age - c.last)) / .5); if (a <= 0 || S.shown <= S.m.f0) return;
+  const a = hold ? (c.released ? 0 : 1) : clamp((2.6 - (S.age - c.last)) / .5); if (a <= 0 || (S.shown <= S.m.f0 && !KA[kopt].melt)) return;
   const pop = clamp(1 - (S.age - c.pop) / .25), x = Math.min(headX(b) + 10, b.x + b.w - 70); ctx.save(); ctx.translate(x, b.y - 20); const ps = c.big ? .8 : .25; ctx.scale(1 + pop * ps, 1 + pop * ps);
   const w = text('+' + fmt(c.disp) + ' XP', 0, 0, '700 13px system-ui', pop > .5 ? '#fff' : XPL, 'left', a); if (c.kills > 1) text('×' + c.kills, w + 6, 0, '700 11px system-ui', '#cfc6b0', 'left', a); ctx.restore(); }
 function xpChime(vol, big) { const r = 523; [0, 4, 7].forEach((n, i) => tone(r * 2 * semi(n), i * .04, .035 * vol, .9)); tone(r * 4, .12, .012 * vol, .7); if (big) tone(r * 2 * semi(12), .16, .03, 1.1); }
@@ -232,86 +232,68 @@ A: { name: 'A. Rain', desc: 'The lock: drops of XP rain onto the new part, each 
       ctx.save(); ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8; const ds = st.dsz || 1; ctx.beginPath(); ctx.ellipse(x, y, 2 * ds, 3.5 * ds, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(169,194,255,.35)'; ctx.fillRect(x - .5, y - 14 * ds, 1, 12 * ds); ctx.restore();
       if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL });
         if (ADD.rip) { S.rips.push({ x, at: S.age }); for (let j = 0; j < 2; j++) spawn({ x: x + rnd(-1, 1), y: b.y, vx: rnd(-40, 40), vy: rnd(-90, -50), g: 500, land: b.y, life: .6, size: 1.2, col: XPL }); } } } } },
-// ---------- Phase 2 kills, round 5 (2026-12-05): one question per option (still sized for every kill) ----------
-B: { name: 'B. Rim trace', noSwell: true, desc: 'The fill just steps forward; the reward runs around the bar’s frame: a line of light leaves the front along the top edge, races once round the whole frame and comes back to the front with a small flare. Tests: the frame as the reward. Several kills at once: two lights, both ways round.',
-  start(st) { pk(st); st.tail = .2; },
-  arrive(st, dt, b, ty) { const t = st.t, T = st.n > 1 ? .55 : .5, R = { x: b.x - 1.5, y: b.y - 1.5, w: b.w + 3, h: b.h + 3 }, fx = X(b, st.from), P = 2 * (R.w + R.h), L = Math.max(60, P * .2);
-    if (!st.hit) { st.hit = 1; light(st); rimSnd(st, T); }
-    landTo(st, eOut(clamp(t / .1))); inBar(b, () => frontEdge(headX(b), b, clamp(1 - t / .25)));
-    const u = clamp(t / T), head = eInOut(u) * P, dirs = st.n > 1 ? [1, -1] : [1];
-    if (u < 1) for (const dir of dirs) { ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = XPL; ctx.shadowBlur = 8;
-      const n = 16; for (let i = 0; i < n; i++) { const d0 = head - L * (i + 1) / n, d1 = head - L * i / n; if (d1 < 0) continue; const p0 = rimPt(R, fx, dir * Math.max(0, d0)), p1 = rimPt(R, fx, dir * d1), a = (1 - i / n);
-        ctx.strokeStyle = `rgba(240,246,255,${a})`; ctx.lineWidth = 1 + 1.6 * a; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); }
-      ctx.restore(); const hp = rimPt(R, fx, dir * head); glowDot(hp[0], hp[1], 2.2 * st.ks, '#fff'); }
-    else if (!st.back) { st.back = st.t; spawn({ x: fx, y: R.y, size: 3, shape: 'ring', grow: 10 * st.ks, life: .3, col: '#fff' }); }
-    if (st.back) { const a = 1 - (t - st.back) / .25; if (a > 0) glowHalo(fx, R.y, 10 * st.ks, .7 * a); } } },
-C: { name: 'C. Dissolve in', noSwell: true, desc: 'The new XP doesn’t slide in from anywhere: specks of light wink on in random order over the front of the bar, the ones on the new part stay lit and join into solid fill, the rest wink out. No direction, nothing travels. Tests: appearing in place. Several kills at once: a wider, denser scatter.',
-  start(st) { pk(st); st.tail = .3; const n = st.n > 1 ? 30 : 16; st.sk = Array.from({ length: n }, () => ({ fx: rnd(-1, 1), y: rnd(-.5, 1), d: rnd(0, .22), s: rnd(1.6, 2.8), r: rnd(0, 1) })); },
-  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), x1 = X(b, st.from + st.f), Z = 18 * st.ks * BIG, cx = (fx + x1) / 2, hw = (x1 - fx) / 2 + Z, life = .26;
-    if (!st.snd) { st.snd = true; dissolveSnd(st); }
-    let lit = 0; for (const k of st.sk) { const s = t - k.d; if (s < 0) continue; const x = cx + k.fx * hw, inGain = x >= fx - 1 && x <= x1 + 1, y = b.y + 1 + k.y * (b.h - 2), u = clamp(s / life);
-      if (inGain && u >= .5) lit++; const a = inGain ? (u < .3 ? u / .3 : 1 - clamp((t - .42) / .2)) : Math.sin(Math.PI * u), sz = k.s * (u < .3 ? u / .3 : 1);
-      if (a <= 0) continue; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.shadowColor = XPL; ctx.shadowBlur = 6; if (k.r > .7) star4(x, y, sz * 1.6, k.r * 3); else { ctx.beginPath(); ctx.arc(x, y, sz * .6, 0, 7); ctx.fill(); } ctx.restore(); }
-    const g = st.sk.filter(k => { const x = cx + k.fx * hw; return x >= fx - 1 && x <= x1 + 1; }).length || 1, fr = Math.min(1, lit / g);
-    if (t < .42) inBar(b, () => { ctx.save(); ctx.globalAlpha = fr * .85; liquidSpan(b, fx, x1); ctx.restore(); });
-    else { landTo(st, 1); inBar(b, () => crest(b, headX(b), .8 * (1 - clamp((t - .42) / .25)), 7)); } } },
-D: { name: 'D. Seed', noSwell: true, desc: 'A seed of light appears in the empty part just ahead of the front, then grows both ways at once: its back reaches the front and joins it, its tip springs back to where the new XP ends. Growing from inside the gap, not pushing from the front. Tests: where the gain starts. Several kills at once: the seed lands further ahead and grows bigger.',
-  start(st) { pk(st); st.tail = .35; },
-  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), x1 = X(b, st.from + st.f), ahead = (st.n > 1 ? 16 : 11) * BIG, c = Math.min(b.x + b.w - 2, x1 + ahead), over = 8 * st.ks, sd = .12, gr = .2, bk = .14;
-    if (!st.snd) { st.snd = true; seedSnd(st); }
-    if (t < sd) { const u = eOut(t / sd); glowHalo(c, ty, 9 * st.ks * u, .8 * u); glowDot(c, ty, 2.2 * st.ks * u, '#fff'); return; }
-    if (t < sd + gr) { const u = eInOut((t - sd) / gr), l = lerp(c, fx, u), r = lerp(c, Math.min(b.x + b.w, c + over), u);
-      inBar(b, () => { liquidSpan(b, l, r); const g = ctx.createLinearGradient(l, 0, r, 0); g.addColorStop(0, 'rgba(235,242,255,.2)'); g.addColorStop((c - l) / Math.max(1, r - l), 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(235,242,255,.3)'); ctx.fillStyle = g; ctx.fillRect(l, b.y, r - l, b.h); });
-      glowHalo(c, ty, 9 * st.ks, .6); return; }
-    if (!st.hit) { st.hit = st.t; light(st); landTo(st, 1); }
-    const s = clamp((t - st.hit) / bk), r = lerp(Math.min(b.x + b.w, c + over), x1, eOut(s));
-    inBar(b, () => { if (r > x1) { ctx.save(); ctx.globalAlpha = 1 - s; liquidSpan(b, x1, r); ctx.restore(); } crest(b, x1, .9 * (1 - clamp((t - st.hit) / .3)), 8); }); } },
-E: { name: 'E. Surface', noSwell: true, desc: 'The new XP rises out of the depth of the bar: a dim, blurred glow deep under the front comes up to the glass, tightening and brightening into the fill, and a glint crosses the glass where it surfaces. Depth and focus instead of movement along the bar. Tests: coming up from inside. Several kills at once: a bigger, brighter glow.',
-  start(st) { pk(st); st.tail = .35; },
-  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), x1 = X(b, st.from + st.f), rise = .28, Wd = 40 * st.ks * BIG;
-    if (!st.snd) { st.snd = true; surfaceSnd(st, rise); }
-    if (t < rise) { const e = eIn(t / rise), cx = lerp(x1 - 4, (fx + x1) / 2, e), hw = lerp(Wd / 2, (x1 - fx) / 2 + 1.5, e), soft = lerp(16, 1.5, e), hh = lerp(.4, 1, e) * b.h, a = lerp(.3, 1, e);
-      inBar(b, () => { const y0 = b.y + (b.h - hh) / 2, g = ctx.createLinearGradient(cx - hw - soft, 0, cx + hw + soft, 0), q = soft / (2 * (hw + soft)), col = `rgba(${Math.round(lerp(70, 210, e))},${Math.round(lerp(100, 225, e))},255,`;
-        g.addColorStop(0, col + '0)'); g.addColorStop(Math.min(.49, q * 2), col + a + ')'); g.addColorStop(Math.max(.51, 1 - q * 2), col + a + ')'); g.addColorStop(1, col + '0)'); ctx.fillStyle = g; ctx.fillRect(cx - hw - soft, y0, 2 * (hw + soft), hh); });
-      glowHalo(cx, ty, hw + soft, .25 * (1 - e)); return; }
-    if (!st.hit) { st.hit = st.t; light(st); landTo(st, 1); }
-    const s = clamp((t - st.hit) / .18), gx = lerp(x1 - 34 * st.ks, x1 + 6, eOut(s));
-    if (s < 1) { inBar(b, () => { const g = ctx.createLinearGradient(gx - 18, 0, gx, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${.95 * (1 - s * .5)})`); ctx.fillStyle = g; ctx.fillRect(gx - 18, b.y + 1, 18, 2.2); });
-      ctx.save(); ctx.globalAlpha = 1 - s; ctx.fillStyle = '#fff'; ctx.shadowColor = XPL; ctx.shadowBlur = 8; star4(x1, b.y + 1.5, 5 * st.ks, s * 2); ctx.restore(); }
-    inBar(b, () => crest(b, x1, .8 * (1 - clamp((t - st.hit) / .3)), 7)); } },
-F: { name: 'F. Overcharge', noSwell: true, desc: 'The new XP comes in with more energy than the bar can hold: the front glows out past the bar’s top and bottom with a little crackle, holds a beat, then the extra light drains back inside. Tests: energy too big for the bar. Several kills at once: a taller overflow and more crackle.',
-  start(st) { pk(st); st.tail = .35; },
-  arrive(st, dt, b, ty) { const t = st.t, x1 = X(b, st.from + st.f), up = .09, hold = .1, dr = .3;
-    if (!st.hit) { st.hit = 1; light(st); overSnd(st); }
-    landTo(st, eOut(clamp(t / up))); const o = t < up ? eOut(t / up) : t < up + hold ? 1 : 1 - eIn(clamp((t - up - hold) / dr)); if (o <= 0) return;
-    const rx = 10 * st.ks * BIG, ry = b.h / 2 + 9 * st.ks * BIG * o, cx = x1 - 3;
-    ctx.save(); ctx.translate(cx, ty); ctx.scale(1, ry / rx); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(255,255,255,${.95 * o})`); g.addColorStop(.45, `rgba(169,194,255,${.7 * o})`); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore();
-    inBar(b, () => { crest(b, x1, o, 9); frontEdge(x1, b, o); });
-    if (o > .45) { const seed = Math.floor(t / .05); if (st.cs !== seed) { st.cs = seed; st.cr = Array.from({ length: st.n > 1 ? 6 : 3 }, () => { const a = rnd(0, Math.PI * 2); return [a, rnd(4, 8) * BIG]; }); }
-      ctx.save(); ctx.strokeStyle = `rgba(240,246,255,${o})`; ctx.shadowColor = XPL; ctx.shadowBlur = 6; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
-      for (const [a, l] of st.cr) { const ex = cx + Math.cos(a) * rx * .8, ey = ty + Math.sin(a) * ry * .8; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(a) * l, ey + Math.sin(a) * l); ctx.stroke(); } ctx.restore(); } } },
-G: { name: 'G. Prism', noSwell: true, desc: 'A white flash at the front splits into a small fan of colors above the bar, like light through a prism; the colors melt back into the XP blue and sink into the fill as it lands. Tests: color as the reward instead of only bright blue. Several kills at once: a wider, longer fan.',
-  start(st) { pk(st); st.tail = .3; },
-  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), fl = .06, life = .42;
-    if (!st.hit) { st.hit = 1; light(st); prismSnd(st); }
-    if (t < fl) { glowHalo(fx, b.y, 12 * st.ks, 1 - t / fl * .3); return; }
-    const u = clamp((t - fl) / life); landTo(st, eOut(clamp((t - fl) / .25))); if (u >= 1) return;
-    const cols = [[255, 107, 107], [255, 192, 77], [125, 255, 138], [95, 216, 255], [180, 140, 255]], blue = [169, 194, 255], x1 = headX(b), L = 30 * st.ks * BIG * (u < .35 ? eOut(u / .35) : 1 - eIn((u - .35) / .65) * .85), mix = clamp((u - .25) / .55), a = 1 - clamp((u - .7) / .3), spread = st.n > 1 ? 1.25 : .9;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    cols.forEach((c, i) => { const ang = -Math.PI / 2 + (i - 2) * spread * .32, w = .09, r = c.map((v, j) => Math.round(lerp(v, blue[j], mix))), g = ctx.createLinearGradient(x1, b.y, x1 + Math.cos(ang) * L, b.y + Math.sin(ang) * L);
-      g.addColorStop(0, `rgba(${r},${.95 * a})`); g.addColorStop(1, `rgba(${r},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x1, b.y); ctx.lineTo(x1 + Math.cos(ang - w) * L, b.y + Math.sin(ang - w) * L); ctx.lineTo(x1 + Math.cos(ang + w) * L, b.y + Math.sin(ang + w) * L); ctx.closePath(); ctx.fill(); });
-    ctx.restore(); glowDot(x1, b.y, 2 * a, '#fff'); inBar(b, () => crest(b, x1, .8 * a, 8)); } },
-H: { name: 'H. Dash', noSwell: true, desc: 'The front dashes forward like a character’s quick dash: a bright head shoots in from a little way back, leaving three fading copies of itself along the way, and stops with a small squish. Tests: fast movement shown with echoes. Several kills at once: a longer dash, more echoes.',
-  start(st) { pk(st); st.tail = .4; st.ech = []; },
-  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), x1 = X(b, st.from + st.f), D = (st.n > 1 ? 44 : 28) * BIG, x0 = Math.max(b.x + 4, fx - D), run = .09, ne = st.n > 1 ? 4 : 3, hw = 3 * BIG;
-    if (!st.hit) { st.hit = 1; light(st); dashSnd(st); }
-    const u = clamp(t / run), hx = lerp(x0, x1, eOut(u));
-    for (let i = 0; i < ne; i++) { const ex = lerp(x0, x1, i / ne); if (st.ech[i] === undefined && hx >= ex) st.ech[i] = t; }
-    landTo(st, eOut(clamp((t - run * .6) / .08)));
-    inBar(b, () => { st.ech.forEach((at, i) => { const a = .75 * (1 - (t - at) / .3); if (a <= 0) return; const ex = lerp(x0, x1, i / ne); ctx.fillStyle = `rgba(200,215,255,${a * (i + 1) / ne})`; ctx.fillRect(ex - hw, b.y, hw * 2, b.h); });
-      if (u < 1) smear(b, x0, hx, .6); const sq = u >= 1 ? Math.exp(-(t - run) * 18) * Math.cos((t - run) * 40) : 0, a = 1 - clamp((t - run) / .3);
-      if (a > 0) { ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(hx - hw * (1 + sq * .5), b.y, hw * 2 * (1 + sq * .5), b.h); } });
-    if (u < 1) glowHalo(hx, ty, 8 * BIG, .6); } },
+// ---------- Phase 2 kills, round 6 (2026-12-05): variations of A's rain (A is the base); each keeps A's liquid swell and taps ----------
+B: { name: 'B. Cloudburst', desc: 'A small haze of light gathers just above the front, then bursts into a short shower on the new part and thins away. The rain has a source you can see. Several kills at once: a bigger cloud, a heavier shower.',
+  start(st) { pk(st); const n = 6 + Math.min(st.n - 1, 4) * 2; st.cw = 24 * st.ks * BIG; st.tail = .9; st.drops = Array.from({ length: n }, (_, i) => ({ t: -.2 - i * .04, share: (i + 1) / n, dx: i === n - 1 ? 1 : rnd(0, 1) })); },
+  arrive(st, dt, b) { const t = st.t, x1 = X(b, st.from + st.f), cx = x1 - st.cw * .55, cy = b.y - 46 * BIG, gather = eOut(clamp(t / .2)), thin = clamp((t - .5) / .35), a = gather * (1 - thin);
+    if (a > 0) { ctx.save(); for (let i = 0; i < 5; i++) { const ox = (i - 2) * st.cw * .32 * (1 + thin * .6), oy = Math.sin(i * 1.7) * 3 * BIG - thin * 8, r = (9 + (i % 2) * 4) * Math.sqrt(st.ks) * BIG * (.5 + .5 * gather), px = cx + ox * (.4 + .6 * gather);
+      const g = ctx.createRadialGradient(px, cy + oy, 0, px, cy + oy, r); g.addColorStop(0, `rgba(215,226,255,${.8 * a})`); g.addColorStop(.6, `rgba(120,160,255,${.4 * a})`); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, cy + oy, r, 0, 7); ctx.fill(); } ctx.restore(); }
+    for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const u = clamp(d.t / .22), x = x1 - (1 - d.dx) * st.cw * 1.1, y = lerp(cy + 6, b.y, eIn(u)); dropShape(x, y, 1.8 * BIG, 3 * BIG, 1, 10 * u);
+      if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL }); } } } },
+C: { name: 'C. One heavy drop', desc: 'Light gathers above the front into one fat drop that swells, wobbles, then falls and lands with a single solid splash: a little crown of droplets and the fill surges. One heavy contact instead of a sprinkle. Several kills at once: a bigger, heavier drop.',
+  start(st) { pk(st); st.R = (3.4 + (st.ks - 1) * 2.4) * BIG; st.tail = .9; },
+  arrive(st, dt, b, ty) { const t = st.t, x1 = X(b, st.from + st.f) - 1, hy = b.y - 40 * BIG, grow = .22, wob = .1, fall = .16, R = st.R;
+    if (t < grow + wob) { if (!st.s0) { st.s0 = 1; gatherSnd(st); } const g = eOut(clamp(t / grow)), w = t > grow ? Math.sin((t - grow) * 60) * Math.exp(-(t - grow) * 18) : 0;
+      glowHalo(x1, hy, R * 3 * (1 - g * .5), .35 * (1 - g * .4)); if (t < grow) for (let i = 0; i < 4; i++) { const an = i * 1.57 + t * 6, d = R * 4 * (1 - g); glowDot(x1 + Math.cos(an) * d, hy + Math.sin(an) * d, 1, XPL); }
+      dropShape(x1, hy, R * g * (1 + w * .18), R * g * (1.12 - w * .18), 1, 0); return; }
+    const u = clamp((t - grow - wob) / fall);
+    if (u < 1) { dropShape(x1, lerp(hy, b.y - R * .6, eIn(u)), R * (1 - u * .25), R * (1.15 + u * .55), 1, 20 * u); return; }
+    if (!st.hit) { st.hit = st.t; light(st); plunkSnd(st); spawn({ x: x1, y: b.y + 1, size: 3, shape: 'ring', grow: 12 * st.ks, life: .35, col: '#fff' });
+      const nc = st.n > 1 ? 9 : 6; for (let i = 0; i < nc; i++) { const s = (i / (nc - 1) - .5) * 2; spawn({ x: x1 + s * 2, y: b.y, vx: s * rnd(60, 110), vy: -rnd(130, 200) * BIG, g: 900, land: b.y + 1, life: .6, size: rnd(1.3, 2) * BIG, col: i % 2 ? XPL : '#fff' }); } }
+    landTo(st, eOut(clamp((t - st.hit) / .14))); inBar(b, () => crest(b, headX(b), .9 * (1 - clamp((t - st.hit) / .35)), 9)); } },
+D: { name: 'D. Driving rain', desc: 'The drops slant in fast with streaks, like rain in wind, and land in a row that runs up to the front, each throwing a fleck forward. Direction and momentum instead of straight down. Several kills at once: a longer, denser row.',
+  start(st) { pk(st); const n = 6 + Math.min(st.n - 1, 4) * 2; st.span = (24 + (st.ks - 1) * 30) * BIG; st.tail = .9; st.drops = Array.from({ length: n }, (_, i) => ({ t: -i * .035, share: (i + 1) / n, k: i / (n - 1) })); },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), H0 = 62 * BIG, sl = .55, L = 15 * BIG;
+    for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const u = clamp(d.t / .15), lx = x1 - st.span * (1 - d.k), x = lerp(lx - H0 * sl, lx, u), y = lerp(b.y - H0, b.y, u), n = Math.hypot(sl, 1);
+      ctx.save(); ctx.lineCap = 'round'; const g = ctx.createLinearGradient(x - L * sl / n, y - L / n, x, y); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, 'rgba(240,246,255,1)'); ctx.strokeStyle = g; ctx.lineWidth = 1.8 * BIG * .8; ctx.shadowColor = XP; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.moveTo(x - L * sl / n, y - L / n); ctx.lineTo(x, y); ctx.stroke(); ctx.restore();
+      if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); for (let j = 0; j < 2; j++) spawn({ x, y: b.y, vx: rnd(50, 120), vy: -rnd(50, 100), g: 700, land: b.y + 1, life: .35, size: 1.2, col: j ? XPL : '#fff' }); } } } },
+E: { name: 'E. Light needles', desc: 'The drops are thin needles of light that fall fast and stab into the fill, stick there for a beat, then melt down into it with a glow. A sharper material and contact. Several kills at once: more needles over a wider stretch.',
+  start(st) { pk(st); const n = 5 + Math.min(st.n - 1, 4) * 2; st.span = (22 + (st.ks - 1) * 28) * BIG; st.tail = .9; st.nd = Array.from({ length: n }, (_, i) => ({ t: -i * .05, share: (i + 1) / n, k: i === n - 1 ? 0 : rnd(.1, 1) })); },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), L = 17 * BIG, fall = .13, stick = .16, melt = .2, yIn = b.y + b.h * .55;
+    for (const d of st.nd) { d.t += dt; if (d.t < 0) continue; const x = x1 - 1 - d.k * st.span; let top, bot, a = 1;
+      if (d.t < fall) { bot = lerp(b.y - 72 * BIG, yIn, eIn(d.t / fall)); top = bot - L; }
+      else { if (!d.hit) { d.hit = 1; landTo(st, d.share); tak(st); needleSnd(st); spawn({ x, y: b.y, size: 1.5, shape: 'ring', grow: 6, life: .25, col: '#fff' }); }
+        const m = clamp((d.t - fall - stick) / melt); if (m >= 1) continue; bot = yIn; top = lerp(yIn - L, yIn, eIn(m)); a = 1 - m * .4; if (m > 0) inBar(b, () => glowHalo(x, yIn, 6 * BIG, .6 * m * (1 - m) * 4)); }
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(150,180,255,${.5 * a})`; ctx.lineWidth = 3.2; ctx.shadowColor = XPL; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 1.2; ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke(); ctx.restore(); } } },
+F: { name: 'F. Quicksilver beads', desc: 'The drops land as heavy, shiny beads on top of the bar: each bounces once, then they roll together into the front and merge into the fill like mercury. How they land, not how they fall. Several kills at once: more beads.',
+  start(st) { pk(st); const n = 4 + Math.min(st.n - 1, 4); st.r = 2.6 * BIG * Math.sqrt(st.ks); st.tail = .9; st.bd = Array.from({ length: n }, (_, i) => ({ t: -i * .06, share: (i + 1) / n, back: (10 + i * 8 + rnd(0, 4)) * BIG * Math.sqrt(st.ks) })); },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), r = st.r, fall = .2, hop = .18, roll = .17, sy0 = b.y - r;
+    for (const d of st.bd) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const lx = Math.max(b.x + r, x1 - d.back); let x = lx, y, sx = 1, sy = 1;
+      if (d.t < fall) y = lerp(b.y - 64 * BIG, sy0, eIn(d.t / fall));
+      else if (d.t < fall + hop) { if (!d.l) { d.l = 1; tone(1500, 0, .006 * st.vol, .04); } const h = (d.t - fall) / hop; y = sy0 - 9 * BIG * 4 * h * (1 - h); if (h < .2) { sx = 1.3 - h; sy = .7 + h * 1.5; } }
+      else { const v = clamp((d.t - fall - hop) / roll); x = lerp(lx, x1 - 1, eInOut(v)); y = sy0; if (v >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x: x1, y: b.y + 1, size: 2, shape: 'ring', grow: 7, life: .25, col: XPL }); continue; } }
+      bead(x, y, r, sx, sy); } } },
+G: { name: 'G. Runoff', desc: 'The drops land on the fill a little behind the front, flatten, and run along its top into the front one after another, leaving a wet shine, like rain running off a windowsill. Where they land and what happens after. Several kills at once: more drops from further back.',
+  start(st) { pk(st); const n = 4 + Math.min(st.n - 1, 4); st.tail = .9; st.dr = Array.from({ length: n }, (_, i) => ({ t: -i * .07, share: (i + 1) / n, back: (14 + rnd(0, 26) + (st.ks - 1) * 20) * BIG })); },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), fall = .2, splat = .06, run = .26, ty = b.y - 1.2;
+    for (const d of st.dr) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const lx = Math.max(b.x + 2, x1 - d.back);
+      if (d.t < fall) { dropShape(lx, lerp(b.y - 62 * BIG, ty - 2, eIn(d.t / fall)), 1.8 * BIG, 3 * BIG, 1, 10); continue; }
+      if (!d.l) { d.l = 1; tone(1700, 0, .005 * st.vol, .04); }
+      const s = d.t - fall, v = clamp((s - splat) / run), x = lerp(lx, x1, eIn(v)), fl = s < splat ? s / splat : 1;
+      ctx.save(); ctx.strokeStyle = "rgba(235,242,255,.8)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(lx, ty + .6); ctx.lineTo(x, ty + .6); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.fillStyle = '#e4ecff'; ctx.shadowColor = XPL; ctx.shadowBlur = 6; ctx.beginPath(); ctx.ellipse(x, ty, (2.2 + fl * 1.8 + v * 1.6) * BIG, (2.6 - fl * 1) * BIG, 0, 0, 7); ctx.fill(); ctx.restore();
+      if (v >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x: x1, y: b.y + 1, size: 2, shape: 'ring', grow: 7, life: .25, col: XPL }); } }
+  } },
+H: { name: 'H. Melting number', melt: true, desc: 'The “+XP” counter above the bar melts: drops form under its letters, stretch, let go and fall into the front. The rain comes from the reward you already read. Several kills at once: more drips.',
+  start(st) { pk(st); const n = st.n > 1 ? 6 : 4; st.tail = .9; st.dp = Array.from({ length: n }, (_, i) => ({ t: -.12 - i * .08, share: (i + 1) / n, fx: rnd(.1, .9) })); },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), c = S.chain; ctx.save(); ctx.font = '700 13px system-ui'; const w = ctx.measureText('+' + fmt(c ? c.amt : 0) + ' XP').width; ctx.restore();
+    const cx = Math.min(headX(b) + 10, b.x + b.w - 70), ty0 = b.y - 18, form = .18, fall = .2;
+    for (const d of st.dp) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const hx = cx + d.fx * w * .8;
+      if (d.t < form) { const g = eOut(d.t / form), r = 2.8 * BIG * g, y = ty0 + 1 + 7 * g; ctx.save(); ctx.fillStyle = XPL; ctx.beginPath(); ctx.moveTo(hx - 1.5, ty0); ctx.quadraticCurveTo(hx - .5, y - r, hx - r * .8, y); ctx.lineTo(hx + r * .8, y); ctx.quadraticCurveTo(hx + .5, y - r, hx + 1.5, ty0); ctx.fill(); ctx.restore(); dropShape(hx, y, r * .9, r, 1, 0); continue; }
+      const u = clamp((d.t - form) / fall), x = lerp(hx, x1 - 1, eInOut(u)), y = lerp(ty0 + 6, b.y, eIn(u)); dropShape(x, y, 2.3 * BIG, 3.2 * BIG, 1, 10 * u);
+      if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x: x1, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL }); } } } },
 };
 // ---------- Phase 2 kills: shared helpers ----------
 const BIG = 1.35, KS = k => 1 + (k - 1) * .5; // sizes the user sees them at (phone); a pull grows them by half at most
@@ -358,6 +340,14 @@ function surfaceSnd(st, d) { const v = sv(st), f = 262 * semi(SC[kn()]); swell(f
 function overSnd(st) { const v = sv(st); tone(98, 0, .025 * v, .25, 'triangle'); noise(.02, .006 * v, .12, 1800); tone(392 * semi(SC[kn()]), .08, .008 * v, .3); }
 function prismSnd(st) { const v = sv(st), f = 523 * semi(SC[kn()]); [0, 4, 7].forEach((n, i) => tone(f * semi(n), .05 + i * .03, .005 * v, .35)); }
 function dashSnd(st) { const v = sv(st); gtone(300, 620, 0, .012 * v, .09); tone(150, .09, .025 * v, .1); tone(523 * semi(SC[kn()]), .09, .006 * v, .2); }
+// round 6 helpers: an XP drop (a glowing bead with a highlight and an optional streak above), a quicksilver bead, the sounds
+function dropShape(x, y, rx, ry, a = 1, tr = 12) { if (rx <= .2) return; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x - rx * .3, y - ry * .3, Math.max(.6, rx * .3), 0, 7); ctx.fill(); if (tr > 0) { ctx.fillStyle = 'rgba(169,194,255,.35)'; ctx.fillRect(x - .5, y - ry - tr, 1, tr); } ctx.restore(); }
+function bead(x, y, r, sx = 1, sy = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy); const g = ctx.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, '#c9d8ff'); g.addColorStop(.8, '#5b7fd8'); g.addColorStop(1, '#22397a');
+  ctx.fillStyle = g; ctx.shadowColor = XP; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore(); }
+function gatherSnd(st) { const v = sv(st); swell(262 * semi(SC[kn()]), 0, .008 * v, .32); }
+function plunkSnd(st) { const v = sv(st); gtone(620, 240, 0, .02 * v, .12); tone(120, 0, .04 * v, .16); tone(523 * semi(SC[kn()]), .02, .006 * v, .25); }
+function needleSnd(st) { tone(1250, 0, .003 * sv(st), .05, 'triangle'); }
 // round 5: compact kills that travel in from the fight; several kills at once merge into one arrival
 function mobs(n) { if (n <= 1) return [mob()]; const c = you(); return Array.from({ length: n }, (_, i) => ({ x: c.x + 40 + i * 130 / (n - 1), y: c.y + 20 + (i % 2) * 16 })); }
 const mid = ms => ({ x: ms.reduce((s, m) => s + m.x, 0) / ms.length, y: ms.reduce((s, m) => s + m.y, 0) / ms.length }), pullK = n => Math.min(2, 1 + (n - 1) * .25);

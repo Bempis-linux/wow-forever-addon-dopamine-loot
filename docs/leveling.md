@@ -144,5 +144,18 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   white flash splits into a fan of five colors above the front that melt into blue as the fill lands), **H Dash** (a
   bright head dashes in from ~28 px back leaving three fading copies, stops with a squish). A
   single kill's gain is ~4 px at phone width, so each acts on a wider area around it. Stills checked at 375 px; silent
-  check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real value. Sounds are placeholders. Verdict:
-  (pending)
+  check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real value. Sounds are placeholders. **Verdict
+  (2026-12-05):** quality went down after round 3 (Orbit merge, Notch run, Implode-burst, Light pillar: "going in the
+  right direction mockup-wise"); no kill idea liked since. Cause: rounds 4-5 shrank every option to a few pixels and
+  half a second and dropped round 3's craft (a build, contact, weight, a payoff), so they became thin light tricks.
+- **Base picked (2026-12-05): A Rain** ("not in a rush"). Next: **variations of A's idea** (XP raining into the new
+  part), not add-ons to A: each a whole rain design (what falls, how, from where, how it lands).
+- Pitch 6 (rain variations): 1 Cloudburst, 2 One heavy drop, 3 Driving rain, 4 Light needles, 5 Quicksilver beads,
+  6 Runoff, 7 Melting number. **The user took all seven.**
+- **Kills round 6** (same page, round 5 in git at 7e20173): A Rain + B Cloudburst (a haze gathers above the front and
+  showers the new part), C One heavy drop (one fat drop gathers, wobbles, falls; crown splash), D Driving rain (slanted
+  streaks land in a row up to the front), E Light needles (needles stab in, stick, melt), F Quicksilver beads (beads land
+  on top, bounce, roll into the front), G Runoff (drops land behind the front and run along the top into it), H Melting
+  number (the +XP counter drips into the front). All keep A's liquid swell and tap. Stills checked at 375 px (cloud,
+  runoff and drips made bigger/brighter); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the
+  real value, no errors. Sounds are placeholders. Verdict: (pending)
