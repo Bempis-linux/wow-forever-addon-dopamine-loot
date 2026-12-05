@@ -1,19 +1,23 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-03 (late night), after 1.4.1's two fixes (d55a922). Read this first in a new session
+_Last checkpoint: 2026-12-04 (stop point), XP Phase 2 restart. Read this first in a new session
 (`session-resume`), then CLAUDE.md and the plan doc section named below._
 
-## NEXT SESSION: start 1.5.0 (the user, 2026-12-03)
-- **1.5.0 = leveling (XP, rep, level-up) + the dungeon recap + player requests** #1 pickpocketing gains and #2
-  collected appearances (its own module, not another popup). Read `docs/plan.md`: "Moved to **1.5.0**" (under the
-  1.4.0 order) and "1.4.0 scope, revised 2026-11-12: Leveling + the dungeon recap" (line ~568), plus roadmap row "1.5".
-  Phase 1 picks already exist: XP xp-r10 (kills Rain, quests Comet + impact; its sound has 2 newer options to pick from, plan.md "Revisit for 1.5.0: the quest turn-in sound"), Rep (Sweep + faction rings), Level-up
-  levelup-r4 (Ascension, Cinematic every tenth level), dungeon recap (Slim strip + Final medallion). Next is Phase 2
-  (Finalization) for each, one sub-system at a time. **Confirm the order and scope with the user first.**
+## NEXT SESSION: restart XP Phase 2 the 1.4.0 way (the user, 2026-12-04)
+- The user was unhappy with every XP Phase 2 mockup (rounds 1-5, xp-p2/xp-p3.html): quality far below 1.4.0's Phase 2.
+  **Read plan.md "Why XP Phase 2 stalled, and how 1.4.0's good rounds ran"** (end of the XP Phase 2 entries) and its
+  restart plan before anything else; skim `docs/skillup-rounds.md` Tailoring (118-123) and Cooking (167-183) for the feel.
+- In short: A = the Phase 1 locks untouched (kills **Rain**, quests **Comet + impact**). Kills first. Run
+  `wow-design-ideas` (the brief), **ask the user the brief's questions** (fantasy, reference games, what A gets right /
+  misses, may XP become a concrete WoW theme/object, space above the bar, sound, and the cut-off note on the 10%
+  markers), then pitch **7-8 whole-scene one-liners; the user picks 4-6**; build big and readable, stills checked at phone
+  size; base → look → add-ons → payoff → sound, one lock at a time. Likes/dislikes steer new ideas, not variants
+  (memory likes-steer-not-variants.md).
+- After XP: Rep, Level-up, build leveling, the dungeon recap, then player requests #1 and #2 (plan.md "Moved to **1.5.0**").
 - Issues follow `docs/issues.md` (close on release, never "Closes #N" in commits). Keep CurseForge's "Coming next"
   (`docs/curseforge.md`) and the 1.5.0 milestone blurb in step (milestone blurb not checked yet).
 
-## IN PROGRESS (2026-12-04): XP Phase 2, step 0 = what the default XP bar allows
+## XP Phase 2 so far (2026-12-04): the default XP bar, rounds 1-5 (stopped; see NEXT SESSION)
 - The user wants XP effects as an **extension of the WoW UI** (on Blizzard's default XP bar, no own bar, no other
   addons needed). Research (plan.md "Direction"): Forever runs the modern `StatusTrackingBarManager`; the XP bar is
   `container:GetShownBar()` with `isExpBar`, its `StatusBar` child the real bar; nothing protected; never
@@ -33,7 +37,7 @@ _Last checkpoint: 2026-12-03 (late night), after 1.4.1's two fixes (d55a922). Re
   untested.
 - xp-p2.html: kills' after-chime removed; Quest sound row (Thump / Rising / Dramatic rise); Dings switch.
 - The game is on the **DEV files** now (switched 2026-12-04). View mode is **phone** (memory view-mode.md).
-- **xp-p3.html round 4** (orbs that fly into the bar; the user wants collectables flying into a UI bar, with impact): round 4 verdict in plan.md: kills only now, round 5 built (A Rain, B Streak, C Crystal toss, D Tether reel; a pull merges into one arrival; moments "5 at once", "3 pulls"), waiting for the verdict; quests parked (A best, Shatter cool, Fountain's trrring liked, Gulp weakest); no ring, no add-ons, Loop off by default. Then rested + level rollover + level-up at the bar end.
+- **xp-p3.html round 4** (orbs that fly into the bar; the user wants collectables flying into a UI bar, with impact): round 4 verdict in plan.md: kills only now, round 5 built (A Rain, B Streak, C Crystal toss, D Tether reel; moments "5 at once", "3 pulls"): no verdict, the user stopped the approach; quests parked (A best, Shatter cool, Fountain's trrring liked, Gulp weakest); no ring, no add-ons, Loop off by default. Then rested + level rollover + level-up at the bar end.
 
 ## REMIND THE USER: 1.4.1 is built but not tested or released
 - **Version 1.4.1** in the .toc (unreleased), pushed. Two fixes, both **not tested in game**:
@@ -91,6 +95,7 @@ _Last checkpoint: 2026-12-03 (late night), after 1.4.1's two fixes (d55a922). Re
 - XP: how to handle XP that comes with loot; calm-when-busy (maybe one addon-wide sound budget).
 
 ## Recent history (newest first)
+- 2026-12-04 XP Phase 2 rounds 1-5 (xp-p2, xp-p3): no pick; stop point with the 1.4.0 comparison and a restart plan (plan.md).
 - 2026-12-03 1.4.1 (unreleased): #3 Top up built + reviewed (8 fixes); #4 chest detection fixed; polish pass dropped.
 - 2026-12-03 1.4.0 released: the professions remaster. Game switched to the released copy.
 - 2026-11-29/30: gathering Phase 2 done (all four + entrances + several items); loot window remaster started.

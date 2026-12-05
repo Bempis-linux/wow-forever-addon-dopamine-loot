@@ -680,6 +680,54 @@ over the fill's end, then is swallowed down into the bar with a gulp; the fill s
     reels in (.24 s); the knot slams in. Pull: short threads from each mob tie into one knot; one thicker thread.
 - New moments: "5 at once" (one pull) and "3 pulls" (2 s apart, the step-down). Silent check: every option × kill,
   grinding, 70%, pull, 3 pulls fills to the real value, no errors.
+- Verdict: none. The user (2026-12-04): unhappy with every XP mockup so far, the quality far below 1.4.0's Phase 2; "i
+  dont think i request for variants i was still exploring options". **Stop point; restart XP Phase 2 in a new session**
+  the way 1.4.0 ran it (below).
+
+**Why XP Phase 2 stalled, and how 1.4.0's good rounds ran (stop point, 2026-12-04)**
+Read from `docs/skillup-rounds.md`: Alchemy (rounds 98-117), Tailoring (118-123: done in six rounds), Cooking (167-183).
+
+How 1.4.0's rounds worked:
+1. **Brainstorm wide in chat, the user picks what gets built.** 7-8 whole-scene one-liners per pitch; the user picked
+   4-6 (Alchemy 98: pitched 7, picked 5; 103: 7 → 5; 104: 6 → all; Tailoring 118: 8 → 5; Cooking 167/168: picks and
+   swaps, plus a second pitch when the first missed). Building only started after the picks.
+2. **Every option is a concrete, themed scene or object** that is the bar or acts on it: a clothesline, a cloth bolt, a
+   loom, a pincushion; a mortar, a bottle bench, a slime tank; a cleaver on a board, a spit roast. A stranger names the
+   theme from a still. Fun stories were welcome (slime pet, homunculus nursery). Round 111's lesson: "you keep not
+   doing anything with the bar" → the bar IS the object.
+3. **The user's likes and dislikes steer the next round to new ideas**; narrowing to variants only after "use X as a
+   base" or a lock (Alchemy 105 → 106; Cooking 169 → 171).
+4. **One step locked at a time, one profession at a time:** base (structure) → look/motion refinement → add-ons →
+   finale → sound. The user's own ideas built faithfully (the fizz-pop "trrrink" chain, sweep and mince, a knife through
+   something long).
+5. **Readable at a glance:** big objects (an 18-24 px herb, 1.4x scale), slowed skill-ups (1.5 s apart) and a gap
+   switch while deciding; "easier to see" was a reason to pick.
+6. **Clean restarts:** when rounds drifted, "start clean" with a brief (Alchemy 109, Cooking 167), and a fresh session
+   per profession from the handoff.
+
+What XP Phase 2 (rounds 1-5) did instead:
+1. **No theme, no object:** every option was an abstract effect (constellation, power cells, gems, pour, pulse, comet
+   variants, orbs, streaks, crystals, a thread of light). They fail "theme at a glance" and read as interchangeable.
+2. **I chose the four options myself** each round (one-liner pitches of four, not a wide brainstorm the user picks from).
+3. **The element shrank to "an arrival into an 11 px bar"**: nothing like the 1.4.0 bar-as-object; effects tiny (3 px
+   orbs, a 10 px crystal) on a full-width bar, viewed on the phone.
+4. **Too much at once, then too narrow:** round 3 put kills and quests on one page (11 options); later the rules piled
+   up (no ring, no add-ons, compact, no swarm, into the bar, not from the bar) and options became variants of one idea.
+5. **Likes read as variant requests** (orb spill variants, round 5's streak/crystal/thread).
+6. **Built fast:** stills not checked at real or phone size before sending.
+7. **One very long session** with compactions; the 1.4.0 lessons weren't re-read.
+
+**Restart plan (XP Phase 2, as in 1.4.0):**
+- A = the Phase 1 locks, untouched: kills **Rain**, quests **Comet + impact** (xp-p2.html's lock, Forever's blue bar).
+- Kills first (the every-time beat, like a skill-up); quests afterwards (ask whether a quest is designed as the same
+  idea's bigger payoff, like a finale, or on its own).
+- Before pitching: write the `wow-design-ideas` brief and ask the user for the answers it needs: the fantasy of a kill
+  and of a turn-in; reference games and what exactly feels good; what A gets right and what's missing; **whether XP may
+  become a concrete WoW thing/theme** (and how that sits with "extend the WoW UI": the game's bar stays, we own its fill
+  and the space above it); how far above the bar things may go; sound in one line each.
+- Then pitch 7-8 whole-scene ideas as one-liners; the user picks 4-6; build those big and readable (a slow-motion /
+  spaced-out moment, phone-size stills checked), then base → look → add-ons → payoff → sound, one lock at a time.
+- Still open from round 4: the user's note on the **10% markers** ("i want something", cut off).
 
 **1.5.0 pre-release tests (the user, before release):**
 - XP effects with **Bartender** and with **Dominos** (they move, hide or replace the default XP bar): does our
