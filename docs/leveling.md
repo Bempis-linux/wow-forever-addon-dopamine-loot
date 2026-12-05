@@ -74,4 +74,15 @@ The bar's "own the fill" technique already works in game (`XPBarTest.lua`, round
 Rounds are logged here per part (newest last); move old detail to a rounds file when this grows.
 
 ### 1a XP on kills
-- 2026-12-04: plan agreed; brief questions asked (below in the chat, answers go here).
+- 2026-12-04: plan agreed; brief questions asked. **Answers:** a kill should feel like a **reward, not a collection**
+  (the loot window already does collecting; an XP collection moment would clash); XP is **energy, light, magic** (other
+  ideas welcome); **no space limits** for now; sound later; the settings remaster **stays in 1.5.0** for now. Not
+  answered: reference games, what A gets right/misses, the 10% markers note (ask again at 1e).
+- Pitch 1 (one-liners, the user picks 4-6): 1 Sigil slam, 2 Arcane flame front, 3 Portal pour, 4 Runestone rise,
+  5 Focusing lens, 6 Bell of light, 7 Wings of light, 8 Firework bloom.
+- **Kills round 1** (`docs/mockups/xp-kills.html`, a fresh page: xp-p3's engine and A copied; the user picked 1, 3, 4, 6, 7, 8):
+  A Rain (the lock), B Sigil slam, C Portal pour, D Runestone rise, E Bell of light, F Wings of light, G Firework bloom.
+  Each acts at the fill's front and ends in a contact (hit-stop + thump) and the lock's swell; a pull = one bigger arrival
+  (size `KS`: +50% at most); objects 1.35x (`BIG`) for the phone. Sounds are placeholders. Stills checked at 375 px;
+  every option fills to the real value (pull, grinding), no errors. `__still(k, moment, t)` renders a muted still.
+  Verdict: (pending)

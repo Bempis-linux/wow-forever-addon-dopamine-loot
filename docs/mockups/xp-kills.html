@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XP on kills, round 1: a reward given at the bar</title>
+<style>
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #screen { position: relative; flex: 1; min-height: 260px; overflow: hidden; }
+  #screen.dark { background: radial-gradient(ellipse at 50% 40%, #2a2620 0%, #121110 70%); }
+  #screen.grass { background: radial-gradient(ellipse at 50% 40%, #4f6a34 0%, #26361a 75%); }
+  #screen.bright { background: radial-gradient(ellipse at 50% 40%, #d9c9a0 0%, #9c8a62 80%); }
+  canvas { position: absolute; inset: 0; }
+  #note { position: absolute; left: 10px; top: 8px; right: 10px; font-size: 12px; color: #cfc6b0; text-shadow: 0 1px 2px #000; pointer-events: none; }
+  #dock { background: #15130f; border-top: 1px solid #5a4a2a; padding: 6px 10px 10px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+  .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: #9a927e; padding: 4px 8px; font: 600 12px system-ui; }
+  .tabs button.on { color: #ffd36a; border-color: #ffd36a; }
+  .pane { display: none; } .pane.on { display: block; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 4px 0; }
+  .row > b { color: #ffd36a; font-size: 12px; min-width: 64px; }
+  .row button { background: #221e17; color: #e8e2d0; border: 1px solid #4a4234; border-radius: 6px; padding: 6px 10px; font: 600 12px system-ui; }
+  .row button.on { background: #ffd36a; color: #1a1408; border-color: #ffd36a; }
+  .desc { color: #b9b09a; font-size: 12px; line-height: 1.35; margin: 4px 0 0; }
+  label { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; }
+  @media (max-width: 760px) { #dock { max-height: 46vh; overflow-y: auto; } .row button { padding: 8px 11px; } }
+</style>
+</head>
+<body>
+<div id="screen" class="dark"><canvas id="cv"></canvas><div id="note"></div></div>
+<div id="dock">
+  <div class="tabs"><button data-tab="now" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="sv">Sound &amp; view</button></div>
+  <div class="pane on" id="p-now">
+    <div class="row" hidden><b>XP design</b><span id="opts"></span></div>
+    <div class="row"><b>Kills</b><span id="kopts"></span></div>
+    <div class="row" hidden><b>Quests</b><span id="qopts"></span></div>
+    <div class="row" hidden><b>Add-ons</b><button data-a="rip">1. Ripples</button><button data-a="chain">2. Heavier chains</button><button data-a="splash">3. Splash-back</button><button data-a="spout">4. 10% spout</button><button id="allOn">All</button><button id="allOff">None</button></div>
+    <div class="row"><b>Moment</b>
+      <button data-m="kill" class="on">Kill</button><button data-m="grind">Grinding</button><button data-m="pull">5 at once</button><button data-m="pulls">3 pulls</button><button data-m="tick">Crossing 70%</button><button data-m="quest" hidden>Quest</button><button data-m="quests" hidden>3 quests in a row</button><button data-m="mix" hidden>Kills, then a quest</button>
+      <button id="replay">▶ Replay</button></div>
+    <div class="row" hidden><b>Quest sound</b><button data-q="thump">Thump + chime (the lock)</button><button data-q="rise" class="on">Rising</button><button data-q="epic">Dramatic rise</button></div>
+    <div class="row"><b>Dings</b><button data-d="0" class="on">Off</button><button data-d="1">On (10% ding, ring ding)</button></div>
+    <p class="desc" id="desc"></p>
+  </div>
+  <div class="pane" id="p-final">
+    <p class="desc">1.5.0, part 1a: XP on kills. Nothing locked yet. Brief: a kill feels like a <b>reward given to you</b>, not a collection (the loot window collects); XP is energy, light, magic. A = the Phase 1 lock (Rain). Sound comes last, once the look is locked.</p>
+  </div>
+  <div class="pane" id="p-sv">
+    <div class="row"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost" checked> Phone boost</label><label><input type="checkbox" id="loop"> Loop</label></div>
+    <div class="row"><b>Speed</b><button data-sp="1" class="on">Normal</button><button data-sp=".5">Half</button><button data-sp=".25">Quarter</button></div>
+    <div class="row"><b>Ground</b><button data-g="dark" class="on">Dark</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div>
+  </div>
+</div>
+<script>
+// ---------- basics ----------
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), scr = document.getElementById('screen'), DPR = devicePixelRatio || 1;
+let W = 0, H = 0;
+function resize() { const r = scr.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); new ResizeObserver(resize).observe(scr); resize();
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
+const eOut = t => 1 - (1 - t) ** 3, eIn = t => t * t * t, eInOut = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const fmt = n => Math.round(n).toLocaleString('en-US'), semi = n => Math.pow(2, n / 12);
+const XP = '#3d6cf2', XPL = '#a9c2ff';
+function star4(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? s * .22 : s; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+function text(str, x, y, font, col, align = 'left', alpha = 1) { ctx.save(); ctx.font = font; ctx.textAlign = align; ctx.globalAlpha *= alpha; ctx.fillStyle = '#000'; ctx.fillText(str, x + 1, y + 1); ctx.fillStyle = col; ctx.fillText(str, x, y); const w = ctx.measureText(str).width; ctx.restore(); return w; }
+function glowDot(x, y, r, col) { ctx.save(); ctx.fillStyle = '#fff'; ctx.shadowColor = col; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
+
+// ---------- sound (soft; kills step down 100/70/50/35% within 30 s; quests always full) ----------
+let AC = null, OUT = null, NOISE = null;
+function ac() { if (!AC) { AC = new AudioContext(); OUT = AC.createGain(); route(); const len = AC.sampleRate; NOISE = AC.createBuffer(1, len, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; } return AC; }
+let COMP = null;
+function route() { if (!AC) return; OUT.disconnect(); if (COMP) COMP.disconnect();
+  if (document.getElementById('boost').checked) { COMP = AC.createDynamicsCompressor(); COMP.threshold.value = -18; COMP.ratio.value = 3; COMP.knee.value = 12; OUT.gain.value = 3.2; OUT.connect(COMP).connect(AC.destination); }
+  else { OUT.gain.value = 1.6; OUT.connect(AC.destination); } }
+const sOn = () => document.getElementById('snd').checked && !(S && S.mute);
+// quest turn-in sounds from leveling-all.html (2026-11-15): Rising and Dramatic rise, through a reverb; QS picks, DINGS gates the high dings
+let QS = 'rise', DINGS = false, REV = null, REV2 = null; const RT = { atk: 0, big: false };
+function mkRev(sec, pw, wet, lpf) { const A = ac(), len = Math.floor(A.sampleRate * sec), ir = A.createBuffer(2, len, A.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, pw); }
+  const cv = A.createConvolver(); cv.buffer = ir; const g = A.createGain(); g.gain.value = wet; g.connect(cv); const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = lpf; cv.connect(lp).connect(OUT); return g; }
+const rev = () => REV || (REV = mkRev(2.4, 3.2, .55, 3200)), rev2 = () => REV2 || (REV2 = mkRev(3.8, 2.6, .85, 2600));
+function rtone(f, t, vol, dec, type, f2, glide) { if (!sOn()) return; const A = ac(), T = A.currentTime + t / SPEED, o = A.createOscillator(), g = A.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + glide);
+  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + (RT.atk || .006)); g.gain.exponentialRampToValueAtTime(.0001, T + Math.max(dec, (RT.atk || 0) + .05)); o.connect(g); g.connect(OUT); g.connect(RT.big ? rev2() : rev()); o.start(T); o.stop(T + dec + .05); }
+function questRise() { const sh = Math.pow(2, [0, 2, -3][Math.floor(Math.random() * 3)] / 12), C2 = 65.41 * sh;
+  rtone(C2 * .84, 0, .17, .7, 'sine', C2 * 2, .55); rtone(C2 * 2, 0, .04, .25, 'triangle');
+  const ns = [12, 19, 24, 28, 31, 36, 40, 43, 48], n = ns.length;
+  ns.forEach((s, i) => { const u = i / (n - 1), t = .06 + .5 * (1 - Math.pow(1 - u, 1.7)); rtone(C2 * semi(s), t, .028 + .022 * u, .35 + .3 * u, s < 30 ? 'triangle' : 'sine'); });
+  [36, 40, 43, 48].forEach((s, i) => rtone(C2 * semi(s), .64 + i * .012, .026, 1.8)); rtone(C2 * semi(60), .7, .008, 1.4); }
+function questRiseShort() { const C2 = 65.41 * Math.pow(2, [0, 2, -3][Math.floor(Math.random() * 3)] / 12);
+  rtone(C2 * .84, 0, .12, .5, 'sine', C2 * 2, .4); const ns = [12, 19, 24, 31, 36], n = ns.length;
+  ns.forEach((s, i) => { const u = i / (n - 1); rtone(C2 * semi(s), .05 + .3 * (1 - Math.pow(1 - u, 1.7)), (.026 + .02 * u) * .7, .3 + .25 * u, s < 30 ? 'triangle' : 'sine'); });
+  [36, 43].forEach((s, i) => rtone(C2 * semi(s), .38 + i * .012, .018, 1.2)); }
+function questEpicFly() { const C1 = 32.7 * semi(S.epicKey || 0); RT.big = true; RT.atk = .38;
+  rtone(C1 * 1.5, 0, .09, .5, 'sine', C1 * 3, .42); rtone(C1 * 3, 0, .025, .5, 'triangle', C1 * 6, .42); RT.atk = 0; RT.big = false; }
+function questEpic() { const C2 = 65.41 * semi(S.epicKey || 0); RT.big = true;
+  rtone(C2 * .63, 0, .22, 1.2, 'sine', C2 * 1.26, .9); rtone(C2, 0, .06, .9, 'triangle'); rtone(C2 * 1.5, .01, .045, .9, 'triangle');
+  const ns = [12, 16, 19, 24, 28, 31, 36, 40, 43, 48, 52, 55], n = ns.length;
+  ns.forEach((s, i) => { const u = i / (n - 1), t = .08 + .82 * (1 - Math.pow(1 - u, 1.8)); rtone(C2 * semi(s), t, .026 + .02 * u, .4 + .35 * u, s < 30 ? 'triangle' : 'sine'); if (u > .45) rtone(C2 * semi(s + 7), t + .015, .012 + .01 * u, .4 + .3 * u); });
+  [12, 19, 24, 28, 31, 36, 40, 43, 48].forEach((s, i) => rtone(C2 * semi(s), .96 + i * .014, s < 30 ? .03 : .022, 2.8, s < 30 ? 'triangle' : 'sine'));
+  rtone(C2 * .5, .96, .12, 1.8, 'sine'); [60, 64, 67, 72].forEach((s, i) => rtone(C2 * semi(s), 1.04 + i * .07, .009, 1.6)); RT.big = false; }
+function tone(f, t = 0, vol = .05, dec = .4, type = 'sine') { if (!sOn()) return; const A = ac(), T = A.currentTime + t / SPEED, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + .004); g.gain.exponentialRampToValueAtTime(.0001, T + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + dec + .05); }
+function noise(t = 0, vol = .05, dec = .1, lp = 800, attack = .004) { if (!sOn()) return; const A = ac(), T = A.currentTime + t / SPEED, s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = NOISE; f.type = 'lowpass'; f.frequency.value = lp; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + attack); g.gain.exponentialRampToValueAtTime(.0001, T + attack + dec); s.connect(f).connect(g).connect(OUT); s.start(T, Math.random() * .5); s.stop(T + attack + dec + .05); }
+function killVol(big) { if (big) return 1; S.kv = S.kv.filter(t => S.age - t < 30); const n = S.kv.length; S.kv.push(S.age); return [1, .7, .5, .35][Math.min(n, 3)]; }
+
+// ---------- the game's UI: action bars, rep bar, XP bar, you ----------
+// Forever's XP bar: full width at the bottom, 12 px, gold frame (drawn over our fill by frameBar), action bars above.
+// The ring at its right end is the lock's (an outside piece; there's room in the user's layout, tested 2026-12-04).
+function bar() { return { x: 12, y: H - 32, w: W - (RING ? 68 : 24), h: 12 }; }
+function frameBar(b) { ctx.save(); ctx.strokeStyle = '#6a5426'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(b.x - 1.5, b.y - 1.5, b.w + 3, b.h + 3, 5); ctx.stroke(); ctx.strokeStyle = '#d4ad55'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(b.x - .5, b.y - .5, b.w + 1, b.h + 1, 4); ctx.stroke(); ctx.restore(); }
+const headX = b => b.x + b.w * Math.min(1, S.shown), ringPos = b => ({ x: b.x + b.w + 28, y: b.y + b.h / 2 });
+function gameUI(b) { ctx.save(); const s = Math.min(32, (b.w - 30) / 25);
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 24; i++) { const x = b.x + 4 + i * (s + 2) + (i >= 12 ? 12 : 0), y = b.y - 8 - s - r * (s + 4); if (x + s > b.x + b.w) break;
+    ctx.fillStyle = 'rgba(20,18,14,.88)'; ctx.fillRect(x, y, s, s); ctx.fillStyle = `hsla(${(i * 47 + r * 90) % 360},40%,38%,.5)`; ctx.fillRect(x + 3, y + 3, s - 6, s - 6); ctx.strokeStyle = 'rgba(160,130,60,.6)'; ctx.strokeRect(x + .5, y + .5, s - 1, s - 1); }
+  ctx.fillStyle = '#070a18'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.restore(); }
+function drawMarks() { ctx.save();
+  if (S.showMob !== undefined && S.age - S.showMob < 3) { ctx.globalAlpha = clamp(3 - (S.age - S.showMob)) * .8; ctx.fillStyle = "#5a2e22"; for (const m of (S.mobs || [mob()])) { ctx.beginPath(); ctx.ellipse(m.x + 6, m.y + 4, 16, 6, 0, 0, 7); ctx.fill(); } }
+  if (S.showGiver !== undefined) { const g = giver(); ctx.globalAlpha = 1; ctx.fillStyle = '#4a3f2e'; ctx.strokeStyle = '#7a6a4a'; ctx.beginPath(); ctx.roundRect(g.x - 9, g.y - 6, 18, 38, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(g.x, g.y - 15, 7, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.restore(); }
+function dividers(b, y0 = b.y, h = b.h) { ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, y0, 1, h); }
+function liquid(b, upto, top = '#5b86ff', bot = '#1a338c') { const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, top); g.addColorStop(1, bot); ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w * Math.min(1, upto), b.h); }
+const you = () => ({ x: W / 2, y: H * .40 });
+function drawYou() { const c = you(); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 46, 26, 7, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3b342a'; ctx.strokeStyle = '#6a5c44'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(c.x - 13, c.y - 8, 26, 52, 10); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(c.x, c.y - 20, 10, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+
+// ---------- particles, impact ----------
+let P = [];
+function spawn(o) { P.push(Object.assign({ vx: 0, vy: 0, g: 0, age: 0, life: 1, size: 2, shape: 'dot' }, o)); }
+function stepP(dt) { const landed = [];
+  for (const p of P) { p.age += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.age = p.life; landed.push(p); } }
+  P = P.filter(p => p.age < p.life); for (const p of landed) spawn({ x: p.x, y: p.land, size: 1.5, shape: 'ring', grow: 5, life: .25, col: XPL });
+  for (const p of P) { const a = 1 - p.age / p.life; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = p.col; ctx.strokeStyle = p.col;
+    if (p.shape === 'dot') { ctx.shadowColor = p.col; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 7); ctx.fill(); }
+    else if (p.shape === 'ring') { ctx.lineWidth = 2 * a; ctx.beginPath(); ctx.arc(p.x, p.y, p.size + (1 - a) * p.grow, 0, 7); ctx.stroke(); }
+    else if (p.shape === 'star') { ctx.shadowColor = XPL; ctx.shadowBlur = 8; star4(p.x, p.y, p.size * (.5 + a * .5), p.age * 4); }
+    ctx.restore(); } }
+function impact(x, y, big = 1) { S.hitUntil = S.age + .07 * big; S.shake = .18 * big; S.waves.push({ x, at: S.age, big });
+  spawn({ x, y, size: 4, shape: 'ring', grow: 30 * big, life: .45, col: '#fff' }); for (let i = 0; i < 10 * big; i++) spawn({ x, y, vx: rnd(-160, 160), vy: rnd(-150, -30), life: .5, size: 1.6, col: i % 2 ? '#fff' : XPL });
+  // the quest sound, stepping down for back-to-back turn-ins (20 s): the full sound, a short Rising, then the soft thump only
+  S.qs = (S.qs || []).filter(t => S.age - t < 20); const recent = S.qs.length; S.qs.push(S.age);
+  if (QS !== 'thump' && recent === 0) { if (QS === 'rise') questRise(); else questEpic(); }
+  else if (QS !== 'thump' && recent === 1) questRiseShort();
+  else { tone(70, 0, .16 * big * (recent > 1 ? .6 : 1), .28); tone(140, 0, .05 * big, .12, 'triangle'); } if (S.chain) { S.chain.pop = S.age; S.chain.big = true; }
+  if (opt === 'A' && ADD.splash) { S.hops.push({ x, at: S.age }); const b = bar(); for (let i = 0; i < 18 * big; i++) spawn({ x: x + rnd(-6, 6), y, vx: rnd(-150, 150), vy: rnd(-300, -140), g: 800, land: b.y + 2, life: 1.5, size: rnd(1.4, 2.4), col: i % 3 ? XPL : '#fff' }); } }
+function waves(b) { for (const w of S.waves) { const t = (S.age - w.at) / .45; if (t > 1) continue; const a = 1 - t, d = 30 + 260 * eOut(t) * w.big;
+  ctx.save(); ctx.fillStyle = `rgba(255,255,255,${.5 * a})`; ctx.fillRect(w.x - d, b.y - 1, 3, b.h + 2); ctx.fillRect(w.x + d - 3, b.y - 1, 3, b.h + 2); ctx.fillStyle = `rgba(169,194,255,${.25 * a})`; ctx.fillRect(Math.max(b.x, w.x - d), b.y, Math.min(b.w, d * 2), b.h); ctx.restore(); } }
+function cometFly(o, x0, y0, tx, ty, size) { const u = clamp(o.t / o.fly), cx = lerp(x0, tx, .4), cy = y0 - 140, v = eIn(u) * .7 + u * .3, x = (1 - v) ** 2 * x0 + 2 * (1 - v) * v * cx + v * v * tx, y = (1 - v) ** 2 * y0 + 2 * (1 - v) * v * cy + v * v * ty;
+  o.trail.push([x, y]); if (o.trail.length > 16) o.trail.shift(); ctx.save(); ctx.lineCap = 'round'; for (let i = 1; i < o.trail.length; i++) { ctx.strokeStyle = XPL; ctx.globalAlpha = i / o.trail.length * .75; ctx.lineWidth = size * i / o.trail.length; ctx.beginPath(); ctx.moveTo(...o.trail[i - 1]); ctx.lineTo(...o.trail[i]); ctx.stroke(); }
+  ctx.restore(); if (u < 1) glowDot(x, y, size * 1.15, XPL); o.x = x; o.y = y; return u >= 1; }
+
+// ---------- moments ----------
+const K = (at, f, xp, big = false, n = 1) => ({ at, f, xp, big, n });
+const MOMENTS = {
+  kill: { f0: .62, ev: [K(.3, .011, 245)], dur: 2.8, note: 'One kill.' },
+  grind: { f0: .565, ev: [.3, 1.5, 2.7, 3.9, 5.1, 6.3, 7.5, 8.7].map((t, i) => K(t, .011 + (i % 3) * .001, 245 + (i % 3) * 17)), dur: 13.4, note: 'Grinding: 8 kills, one every 1.2 s (crosses a segment and the 60% mark); the chain ends 4 s after the last.' },
+  pull: { f0: .565, ev: [K(.3, .055, 1225, false, 5)], dur: 3.2, note: 'A pull: 5 mobs die at once; their XP arrives as one.' },
+  pulls: { f0: .5, ev: [K(.3, .05, 1225, false, 5), K(2.3, .05, 1225, false, 5), K(4.3, .05, 1225, false, 5)], dur: 7.6, note: '3 pulls of 5, 2 s apart: the sound steps down.' },
+  tick: { f0: .691, ev: [K(.3, .011, 245)], dur: 3.2, note: 'A kill that crosses 70% (the +10% mark).' },
+  quest: { f0: .52, ev: [K(.3, .111, 2450, true)], dur: 3.6, note: 'A quest turn-in: a big chunk (two segments and the 60% mark).' },
+  quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .1, 2200, true)], dur: 7.4, note: 'Three quests turned in back to back: the sound steps down (Rising, a short Rising, a soft thump).' },
+  mix: { f0: .55, ev: [K(.3, .011, 245), K(1.3, .012, 262), K(2.3, .011, 245), K(3.9, .09, 1980, true)], dur: 8.6, note: 'Three kills, then a quest turn-in right after.' },
+};
+let S = null, opt = 'A', kopt = 'B', qopt = 'A', moment = 'kill', SPEED = 1;
+const ADD = { rip: false, chain: false, splash: false, spout: false }, RING = false; // round 5: no add-ons while the base is decided; no ring (it repeats the bar)
+const ADESC = { rip: 'Ripples: every drop that lands sends a ripple along the liquid both ways, with a tiny splash.',
+  chain: 'Heavier chains: the rain gets denser and the drops bigger as a chain grows, and the bar stays swollen while it lasts. When the chain ends (4 s after the last kill) the counter flies into the ring and your session’s part of the bar glimmers once.',
+  splash: 'Splash-back: a quest comet’s impact throws droplets up that arc and fall back into the bar, and each segment hops as the shockwave passes under it.',
+  spout: '10% spout: crossing a 10% mark spouts a little fountain there, and one drop arcs into the ring, which shows the new percent (instead of the “+10%” text).' };
+function play() { const m = MOMENTS[moment]; S = { m, age: 0, fired: {}, shown: m.f0, real: m.f0, evs: [], segs: {}, ticks: [], waves: [], kv: [], chain: null, shake: 0, rips: [], hops: [], flights: [] }; P = []; OPTS[opt].init?.();
+  document.getElementById('note').textContent = KA[kopt].name + ' · ' + m.note; }
+const once = (k, fn) => { if (!S.fired[k]) { S.fired[k] = true; fn(); } };
+// the shown fill moves only through here: segments and +10% marks are found as it passes them
+function setShown(v, st) { const prev = S.shown; S.shown = Math.min(S.real, v); if (S.shown <= prev) return;
+  for (let k = 0; k < 20; k++) { const e = (k + 1) / 20; if (prev < e - 1e-6 && S.shown >= e - 1e-6 && S.segs[k] === undefined) { S.segs[k] = S.age; OPTS[opt].onSeg?.(k, st); } }
+  for (let i = 1; i < 10; i++) { const m = i / 10; if (prev < m && S.shown >= m) { S.ticks.push({ m, at: S.age }); if (DINGS) { tone(1046, 0, .04, .25); tone(1568, .06, .03, .3); } } } }
+function landTo(st, frac) { const add = frac - st.landed; if (add <= 0) return; st.landed = frac; setShown(S.shown + add * st.f, st); }
+function startEv(k) { const st = { k, t: 0, from: S.real, f: k.f, landed: 0, big: k.big, n: k.n || 1 }; S.real += k.f;
+  const c = S.chain; if (c && S.age - c.last < 4) { c.amt += k.xp; c.kills += k.n || 1; c.last = S.age; c.pop = S.age; } else S.chain = { amt: k.xp, kills: k.n || 1, disp: 0, last: S.age, pop: S.age, from: st.from };
+  st.vol = killVol(k.big); OPTS[opt].start(st); S.evs.push(st); }
+function ticks(b) { for (const tk of S.ticks) { const age = S.age - tk.at, a = clamp(1.6 - age); if (a <= 0) continue; const x = b.x + b.w * tk.m;
+  if (opt === 'A' && ADD.spout) { if (!tk.sp) { tk.sp = 1; for (let i = 0; i < 12; i++) spawn({ x: x + rnd(-2, 2), y: b.y, vx: rnd(-45, 45), vy: rnd(-260, -160), g: 750, land: b.y + 1, life: 1.2, size: rnd(1.3, 2.2), col: i % 3 ? XPL : '#fff' });
+      spawn({ x, y: b.y + b.h / 2, size: 3, shape: 'ring', grow: 12, life: .4, col: '#fff' }); S.flights.push({ kind: 'drop', x0: x, y0: b.y - 4, at: S.age + .12, lbl: Math.round(tk.m * 100) + '%' }); } continue; }
+  if (!tk.sp) { tk.sp = 1; spawn({ x, y: b.y + b.h / 2, size: 4, shape: 'ring', grow: 26, life: .6, col: '#fff' }); }
+  text('+10%', x, b.y - 22 - eOut(clamp(age / .4)) * 8, '700 12px system-ui', '#fff', 'center', a); } }
+function chainCounter(b, dt) { const c = S.chain; if (!c) return; c.disp += (c.amt - c.disp) * Math.min(1, dt * 7); const hold = opt === 'A' && ADD.chain && c.kills >= 2;
+  const a = hold ? (c.released ? 0 : 1) : clamp((2.6 - (S.age - c.last)) / .5); if (a <= 0 || S.shown <= S.m.f0) return;
+  const pop = clamp(1 - (S.age - c.pop) / .25), x = Math.min(headX(b) + 10, b.x + b.w - 70); ctx.save(); ctx.translate(x, b.y - 20); const ps = c.big ? .8 : .25; ctx.scale(1 + pop * ps, 1 + pop * ps);
+  const w = text('+' + fmt(c.disp) + ' XP', 0, 0, '700 13px system-ui', pop > .5 ? '#fff' : XPL, 'left', a); if (c.kills > 1) text('×' + c.kills, w + 6, 0, '700 11px system-ui', '#cfc6b0', 'left', a); ctx.restore(); }
+function xpChime(vol, big) { const r = 523; [0, 4, 7].forEach((n, i) => tone(r * 2 * semi(n), i * .04, .035 * vol, .9)); tone(r * 4, .12, .012 * vol, .7); if (big) tone(r * 2 * semi(12), .16, .03, 1.1); }
+
+// =====================================================================================
+// A. The Phase 1 lock (xp-r10): liquid swell, segment pops, ring at the end, chain counter, session glow;
+//    kills = Rain from above, quests = Comet + impact
+// =====================================================================================
+const OPTS = {};
+OPTS.A = { name: 'A. The lock', desc: 'Phase 1’s pick, untouched. Kills: drops of XP rain onto the new part. Quests: a comet flies from you and slams in (a freeze, a little shake, a shockwave along the bar, a thump). The fill swells like liquid as XP lands, finished segments pop, and a spark runs to the next-level ring.',
+  // the arrival comes from the picked kill or quest option (KA/QA below); the swell, segment pops, ring and sounds are A's
+  start(st) { st.ko = st.big ? QA[qopt] : KA[kopt]; st.ko.start(st); },
+  draw(st, dt, b) { st.t += dt; const ty = b.y + b.h / 2;
+    st.ko.arrive(st, dt, b, ty);
+    // the swell: the bar bulges and the new part ripples like liquid while XP lands
+    if (st.landed > 0 && st.ls === undefined) st.ls = st.t; if (st.landed >= 1 && st.le === undefined) { st.le = st.t; if (st.big && QS === 'thump') xpChime(st.vol, true); }
+    const boost = (st.big ? 1 : .55) * (1 + Math.min(S.chain.kills - 1, 4) * .15), sw = st.ls === undefined ? 0 : (st.le === undefined ? Math.min(1, (st.t - st.ls) / .15) : Math.max(0, 1 - (st.t - st.le) / .35)) * clamp(.5 + st.f * 8, .5, 1) * boost;
+    if (sw > .01) { const x1 = headX(b), x0 = b.x + b.w * st.from, up = 6 * sw, dn = 3 * sw; ctx.save(); const g = ctx.createLinearGradient(0, b.y - up, 0, b.y + b.h + dn); g.addColorStop(0, '#a9c2ff'); g.addColorStop(.5, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h + dn); ctx.lineTo(b.x, b.y - up * .6); for (let x = b.x; x <= x1; x += 3) { const w = x > x0 ? Math.sin((x - x0) * .12 - st.t * 16) * 2.2 * sw : 0; ctx.lineTo(x, b.y - up * (x > x0 ? 1 : .6) + w); } ctx.lineTo(x1, b.y + b.h + dn); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const sx = b.x + b.w * i / 20; if (sx < x1) ctx.fillRect(sx - .5, b.y - up + 1, 1, b.h + up + dn - 1); } ctx.restore(); }
+    if (st.big && RING) { S.ringAt = S.age; if (st.le !== undefined) { const run = clamp((st.t - st.le) / .3), r = ringPos(b); if (run < 1) glowDot(lerp(headX(b), r.x - 14, eInOut(run)), r.y, 3, XPL); else once('eg' + st.from, () => { S.glint = S.age; spawn({ x: r.x, y: r.y, size: 13, shape: 'ring', grow: 12, life: .4, col: '#fff' }); }); } }
+    st.done = st.le !== undefined && st.t > st.le + (st.ko.tail || .9); },
+  onSeg(k, st) { if (st?.big) tone(988, 0, .02, .2); },
+  bar(b) { liquid(b, S.shown); chainHold(b); sessionGlow(b); addonsBar(b); dividers(b); for (const k in S.segs) { const t = (S.age - S.segs[k]) / .45; if (t > 1 || !(S.evs.find(e => e.big))) continue; const s = Math.sin(Math.PI * t), x = b.x + b.w * k / 20, w = b.w / 20;
+      ctx.save(); ctx.fillStyle = `rgba(120,160,255,${.8 * s})`; ctx.fillRect(x - 1, b.y - 4 * s, w + 2, b.h + 8 * s); ctx.fillStyle = `rgba(255,255,255,${(1 - t) * .9})`; ctx.fillRect(x, b.y - 4 * s, w, b.h + 8 * s); ctx.restore(); } },
+  over(b, dt) { waves(b); flights(b); ringA(b); chainCounter(b, dt); } };
+// ---------- the tak: A's soft drop tap, used by every kill option ----------
+const tak = (st, t = 0) => tone(1800 + Math.random() * 300, t, .008 * st.vol, .05);
+const X = (b, f) => b.x + b.w * Math.min(1, f);
+const mob = () => ({ x: you().x + 80, y: you().y + 30 }), giver = () => ({ x: you().x - 95, y: you().y + 4 });
+function gem(x, y, s, stretch) { ctx.save(); ctx.translate(x, y); ctx.scale(s * (1 - stretch * .35), s * (1 + stretch * .8)); ctx.shadowColor = XP; ctx.shadowBlur = 12; ctx.fillStyle = '#7fa6ff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 0); ctx.lineTo(0, 7); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#eef3ff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function crest(b, x, a, w = 12) { if (a <= 0) return; ctx.save(); const g = ctx.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(.5, `rgba(240,246,255,${a})`); g.addColorStop(1, 'rgba(169,194,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - w, b.y, w * 2, b.h); ctx.restore(); }
+// round 3b: XP orbs that fly from the world into the bar (a bright core in a soft blue halo; stretched by sx/sy)
+function orb(x, y, r, a = 1, sx = 1, sy = 1) { r *= 1.3; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(sx, sy); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.2);
+  g.addColorStop(0, 'rgba(245,248,255,1)'); g.addColorStop(.32, 'rgba(160,188,255,.95)'); g.addColorStop(.5, 'rgba(61,108,242,.55)'); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.2, 0, 7); ctx.fill(); ctx.restore(); }
+function trail(o, x, y, w) { (o.tr || (o.tr = [])).push([x, y]); if (o.tr.length > 7) o.tr.shift(); ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = XPL;
+  for (let i = 1; i < o.tr.length; i++) { ctx.globalAlpha = i / o.tr.length * .55; ctx.lineWidth = w * i / o.tr.length; ctx.beginPath(); ctx.moveTo(...o.tr[i - 1]); ctx.lineTo(...o.tr[i]); ctx.stroke(); } ctx.restore(); }
+function shard(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.fillStyle = '#b9cdff'; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(3, 1); ctx.lineTo(-1, 3); ctx.lineTo(-3, -1); ctx.closePath(); ctx.fill(); ctx.restore(); }
+
+// ---------- kill options: how a kill's XP arrives ----------
+const KA = {
+A: { name: 'A. Rain', desc: 'The lock: drops of XP rain onto the new part, each with a soft tap; the fill swells like liquid as they land.',
+  start(st) { S.mobs = mobs(st.n); S.showMob = S.age; const extra = ADD.chain ? Math.min(S.chain.kills - 1, 4) : 0, pn = Math.min(st.n - 1, 4), n = 5 + extra * 2 + pn * 2; st.dsz = 1 + extra * .12 + pn * .08; st.drops = []; for (let i = 0; i < n; i++) st.drops.push({ t: -i * (.045 - extra * .004), share: (i + 1) / n, y0: rnd(70, 120) }); },
+  arrive(st, dt, b) { for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const u = clamp(d.t / .3), x = b.x + b.w * Math.min(1, st.from + st.f * (d.share - .5 / st.drops.length)), y = lerp(b.y - d.y0, b.y, eIn(u));
+      ctx.save(); ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8; const ds = st.dsz || 1; ctx.beginPath(); ctx.ellipse(x, y, 2 * ds, 3.5 * ds, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(169,194,255,.35)'; ctx.fillRect(x - .5, y - 14 * ds, 1, 12 * ds); ctx.restore();
+      if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL });
+        if (ADD.rip) { S.rips.push({ x, at: S.age }); for (let j = 0; j < 2; j++) spawn({ x: x + rnd(-1, 1), y: b.y, vx: rnd(-40, 40), vy: rnd(-90, -50), g: 500, land: b.y, life: .6, size: 1.2, col: XPL }); } } } } },
+// ---------- kills round 1 (2026-12-04): XP as a reward given at the bar: energy, light, magic ----------
+// Each kill = one arrival at the fill's front; several kills at once = one bigger arrival (pullK). Sounds are placeholders.
+B: { name: 'B. Sigil slam', desc: 'A glowing arcane circle draws itself above the fill’s front (outer ring, rune ticks, inner ring, a star), spins faster and faster while a faint beam links it to the bar, then slams down flat onto the bar: a freeze, a thump, and it spreads out along the bar as the fill jolts forward. Several kills at once: a bigger sigil with an extra outer ring and a heavier slam.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .6; },
+  arrive(st, dt, b, ty) { const k = st.k, fx = X(b, st.from), R = 26 * BIG * KS(k), hy = b.y - 96 - 14 * (k - 1), draw = .3, charge = .42, drop = .11, t = st.t;
+    if (st.hit) { const u = clamp((t - st.hit) / .38); jolt(st, b, ty, .16); if (u < 1) sigil(fx, ty, R * (1 + eOut(u) * 2.6), .16, 1, 1 - u, st.rot, 1 - u, k > 1.2); return; }
+    const ch = clamp((t - draw) / charge); st.rot = (st.rot || 0) + dt * (1.2 + 15 * ch * ch);
+    let y = hy, sq = .36;
+    if (t > draw + charge) { const u = clamp((t - draw - charge) / drop); y = lerp(hy, ty, eIn(u)); sq = lerp(.36, .2, u); if (u >= 1) { st.hit = st.t; hitIn(st, fx, ty, k * 1.15); return; } }
+    if (ch > 0) { ctx.save(); const g = ctx.createLinearGradient(0, y, 0, b.y); g.addColorStop(0, `rgba(169,194,255,${.04 + .16 * ch})`); g.addColorStop(1, `rgba(169,194,255,${.3 * ch})`); ctx.fillStyle = g; ctx.fillRect(fx - R * .3, y, R * .6, b.y - y); ctx.restore(); crest(b, fx, .5 * ch, R * .5); }
+    sigil(fx, y, R * (1 + ch * .06), sq, clamp(t / draw), 1, st.rot, ch, k > 1.2); } },
+C: { name: 'C. Portal pour', desc: 'A small swirling portal opens in the air above the fill’s front; a column of liquid light pours out of it and splashes onto the bar, and the fill grows while it pours. Then the portal snaps shut and the last of the light falls in. Several kills at once: a bigger portal, a thicker and longer pour.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .45; st.pourDur = st.n > 1 ? .45 : .3; st.sp = 0; },
+  arrive(st, dt, b, ty) { const k = st.k, fx = X(b, st.from), py = b.y - 100 - 10 * (k - 1), rx = 22 * BIG * KS(k), t = st.t, open = .24, pour0 = .28, fall = .2, hitT = pour0 + fall, close = hitT + st.pourDur, w = 6 * BIG * KS(k);
+    st.rot = (st.rot || 0) + dt * 9;
+    let o; if (t < open) o = backOut(t / open); else if (t < close) o = 1; else o = 1 - eIn(clamp((t - close) / .12));
+    if (t > pour0) { const head = lerp(py, ty, eIn(clamp((t - pour0) / fall))), tl = t < close ? py : lerp(py, ty, eIn(clamp((t - close) / .16)));
+      if (head > tl + 1) { const ww = w * (t < close ? 1 : 1 - .5 * clamp((t - close) / .16)); ctx.save(); const g = ctx.createLinearGradient(fx - ww, 0, fx + ww, 0); g.addColorStop(0, 'rgba(61,108,242,0)'); g.addColorStop(.25, 'rgba(120,160,255,.85)'); g.addColorStop(.5, '#f2f6ff'); g.addColorStop(.75, 'rgba(120,160,255,.85)'); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.shadowColor = XP; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.moveTo(fx - ww, tl); ctx.lineTo(fx + ww, tl); ctx.lineTo(fx + ww * .8, head - 3); ctx.quadraticCurveTo(fx, head + 4, fx - ww * .8, head - 3); ctx.closePath(); ctx.fill(); ctx.restore(); } }
+    portal(fx, py, rx, o, st.rot, t > close ? 1 - clamp((t - close) / .12) : 0);
+    if (t >= hitT && !st.hit) { st.hit = st.t; hitIn(st, fx, ty, k); }
+    if (st.hit) { landTo(st, eOut(clamp((t - st.hit) / (st.pourDur + .1)))); if (t < close + .12) { crest(b, fx, .8, w * 2.5); st.sp += dt; while (st.sp > .03) { st.sp -= .03; spawn({ x: fx + rnd(-w, w), y: b.y, vx: rnd(-90, 90), vy: rnd(-170, -60), g: 700, land: b.y, life: .5, size: rnd(1.2, 2), col: Math.random() < .5 ? '#fff' : XPL }); } } }
+    if (t > close && !st.shut) { st.shut = true; tone(880, 0, .006 * st.vol, .08, 'triangle'); } } },
+D: { name: 'D. Runestone rise', desc: 'A carved runestone rises from behind the bar at the fill’s front and settles with a thunk; its runes light up one by one, top to bottom; it pulses, and the light drains down through the stone into the bar (the hit), then the stone sinks back. Several kills at once: a taller stone with more runes.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .75; const nR = 3 + Math.min(st.n - 1, 2); st.runes = Array.from({ length: nR }, (_, i) => (i * 2 + Math.floor(st.from * 97)) % glyphs.length); st.lit = st.runes.map(() => 0); },
+  arrive(st, dt, b, ty) { const k = st.k, fx = X(b, st.from), w = 30 * BIG * Math.sqrt(k), h = 60 * BIG * KS(k), t = st.t, rise = .3, nR = st.runes.length, r0 = rise + .08, step = .09, pulse = r0 + nR * step + .06, drain = .15, sink0 = pulse + drain + .28;
+    let bot; if (t < rise) bot = b.y + h * (1 - backOut(t / rise)); else if (t < sink0) bot = b.y; else bot = b.y + h * eIn(clamp((t - sink0) / .28));
+    if (t >= rise && !st.set) { st.set = true; tone(120, 0, .03 * st.vol, .12); for (let j = 0; j < 7; j++) spawn({ x: fx + rnd(-w * .6, w * .6), y: b.y - 1, vx: rnd(-60, 60), vy: rnd(-45, -10), life: .4, size: 1.5, col: '#8a95ad' }); }
+    st.runes.forEach((_, i) => { const at = r0 + i * step; if (t >= at && !st.hit) { if (!st.lit[i]) tone(660 * semi([0, 3, 7, 10, 12][i]), 0, .008 * st.vol, .12, 'triangle'); st.lit[i] = Math.max(st.lit[i], clamp((t - at) / .08)); } });
+    let flash = 0, band; if (t >= pulse) { flash = clamp(1 - (t - pulse) / .2); if (!st.pu) { st.pu = true; spawn({ x: fx, y: bot - h / 2, size: w * .6, shape: 'ring', grow: 26 * k, life: .35, col: '#fff' }); } }
+    if (t >= pulse && t < pulse + drain) { const u = eIn((t - pulse) / drain); band = u; st.lit = st.lit.map((v, i) => (i + .5) / nR < u ? .12 : v); }
+    if (t >= pulse + drain && !st.hit) { st.hit = st.t; hitIn(st, fx, ty, k * 1.1); st.lit = st.lit.map(() => .12); }
+    if (st.hit) jolt(st, b, ty, .16);
+    if (bot < b.y + h) runestone(fx, bot, w, h, st.runes, st.lit, flash, band, b.y); } },
+E: { name: 'E. Bell of light', desc: 'A see-through bell of light fades in, hanging above the fill’s front; it rocks back, swings and rings (a flash, a soft bell): a ring of light drops from its mouth onto the bar (the hit) and the fill jolts forward; the bell sways out and fades. Several kills at once: a bigger bell, struck harder, two rings.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .6; st.rings = []; },
+  arrive(st, dt, b, ty) { const k = st.k, fx = X(b, st.from), hb = 38 * BIG * KS(k), t = st.t, inT = .16, back = .32, strike = .4, fall = .2;
+    const py = b.y - 96 - hb - 14 * (k - 1) - (t < inT ? 10 * (1 - eOut(t / inT)) : 0);
+    let ang; if (t < inT) ang = 0; else if (t < back) ang = -.38 * eOut((t - inT) / (back - inT)); else if (t < strike) ang = lerp(-.38, .16, eIn((t - back) / (strike - back))); else { const s = t - strike; ang = .16 * Math.cos(s * 9) * Math.exp(-s * 3); }
+    const a = t < inT ? t / inT : 1 - clamp((t - strike - .65) / .35);
+    if (t >= strike && !st.str) { st.str = true; st.rings.push({ at: t }); if (k > 1.2) st.rings.push({ at: t + .09 }); tone(392, 0, .035 * st.vol, 1.2); tone(392 * 2.4, 0, .008 * st.vol, .6); tone(196, 0, .02 * st.vol, .8); }
+    const flash = st.str ? clamp(1 - (t - strike) / .3) : 0;
+    if (a > 0) { ctx.save(); const g = ctx.createLinearGradient(0, py - 46, 0, py); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, `rgba(169,194,255,${.6 * a})`); ctx.fillStyle = g; ctx.fillRect(fx - .75, py - 46, 1.5, 46); ctx.restore();
+      bell(fx, py, hb, ang, flash, a, st.str ? Math.sin((t - strike) * 20) * .12 * Math.exp(-(t - strike) * 5) : 0); }
+    // the rings of light fall from the bell's mouth to the bar, widening
+    for (const r of st.rings) { const u = clamp((t - r.at) / fall); if (u <= 0) continue; const my = py + hb, y = lerp(my, ty, eIn(u)), rx = lerp(17 * hb / 38, 50 * k, eOut(u)), ra = u < 1 ? 1 : clamp(1 - (t - r.at - fall) / .25);
+      if (ra > 0) { ctx.save(); ctx.globalAlpha = ra; ctx.strokeStyle = '#eef3ff'; ctx.shadowColor = XP; ctx.shadowBlur = 12; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(fx, y, rx * (u < 1 ? 1 : 1 + (t - r.at - fall) * 3), rx * .26, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+      if (u >= 1 && !r.hit) { r.hit = true; if (!st.hit) { st.hit = st.t; hitIn(st, fx, ty, k * 1.1); } else crest(b, fx, 1, 20); } }
+    if (st.hit) jolt(st, b, ty, .18); } },
+F: { name: 'F. Wings of light', desc: 'Two wings of light unfold from the fill’s front, rise for a beat, then beat down hard: a freeze, a thump, and the front lurches forward leaving a wake of light streaks behind it; feathers of light drift down and settle into the bar as the wings fade. Several kills at once: bigger wings, a stronger beat, more feathers.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .9; st.fe = []; st.wk = []; },
+  arrive(st, dt, b, ty) { const k = st.k, t = st.t, sx = st.hit ? headX(b) : X(b, st.from), sy = b.y - 8, L = 56 * BIG * KS(k), unf = .26, lift = .38, beat = .48;
+    let sp, len = 1, base, a = 1;
+    // base = the wing arm's angle from straight up: raised (.3-.55), beaten down (1.9), recovering (1.1)
+    if (t < unf) { const u = eOut(t / unf); len = lerp(.3, 1, u); base = lerp(.05, .55, u); sp = u; }
+    else if (t < lift) { const u = eOut((t - unf) / (lift - unf)); base = .55 - .25 * u; sp = 1; }
+    else if (t < beat) { const u = eIn((t - lift) / (beat - lift)); base = .3 + 1.6 * u; sp = 1; }
+    else { const s = t - beat; base = 1.9 - .8 * eOut(clamp(s / .3)); sp = 1; a = 1 - clamp((s - .18) / .3); }
+    if (t >= beat && !st.hit) { st.hit = st.t; hitIn(st, sx, ty, k * 1.1);
+      for (let j = 0; j < 8 + (k > 1.2 ? 5 : 0); j++) st.fe.push({ x: sx + rnd(-L, L), y: sy - rnd(8, L * .8), vx: rnd(-15, 15), ph: rnd(0, 6), r: rnd(-1, 1), at: st.t });
+      for (let j = 0; j < 6; j++) st.wk.push({ y: ty + rnd(-16, 4), len: rnd(22, 48), sp: rnd(150, 260), at: st.t, x: sx + rnd(-4, 4) }); }
+    if (st.hit) jolt(st, b, ty, .2);
+    for (const wk of st.wk) { const s = st.t - wk.at, wa = 1 - s / .42; if (wa <= 0) continue; const x = wk.x - s * wk.sp - wk.len; ctx.save(); const g = ctx.createLinearGradient(x, 0, x + wk.len, 0); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, `rgba(240,246,255,${.85 * wa})`); ctx.fillStyle = g; ctx.fillRect(x, wk.y, wk.len, 1.6); ctx.restore(); }
+    if (a > 0) for (const side of [-1, 1]) wing(sx + side * 3, sy, side, base, L * len, sp, a, 6.5 * Math.sqrt(k));
+    for (const f of st.fe) { const s = st.t - f.at; if (f.y < b.y) { f.y += (26 + 40 * s) * dt; f.x += (Math.sin(st.t * 5 + f.ph) * 22 + f.vx) * dt; } const fa = f.y >= b.y ? 0 : clamp(1.3 - s); if (fa > 0) feather(f.x, f.y, f.r + Math.sin(st.t * 4 + f.ph) * .5, 10, 2.4, fa); } } },
+G: { name: 'G. Firework bloom', desc: 'A spark shoots up from the fill’s front, hangs for a beat, and bursts into a bloom of light rays; the bloom pulls back into one bright drop, which falls and splashes into the fill’s front (the hit), throwing a crown of droplets. Several kills at once: a bigger bloom with more rays.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .5; st.tr = []; st.tr2 = []; const n = st.n > 1 ? 20 : 14; st.rays = Array.from({ length: n }, (_, i) => ({ an: i * Math.PI * 2 / n + rnd(-.08, .08), l: rnd(.85, 1.1) })); },
+  arrive(st, dt, b, ty) { const k = st.k, t = st.t, fx = X(b, st.from), ay = Math.max(40, b.y - 122 - 16 * (k - 1)), up = .36, hang = .44, R = 46 * BIG * KS(k), bloom = .3, coll = .8, cd = .14, fall0 = coll + cd, fall = .2;
+    if (t < up) { const u = eOut(t / up), y = lerp(b.y - 4, ay, u); st.tr.push([fx, y]); if (st.tr.length > 10) st.tr.shift(); streak(st.tr, 2.4); glowDot(fx, y, 2.6, '#fff'); if (!st.l) { st.l = true; tone(220, 0, .01 * st.vol, .1, 'triangle'); } return; }
+    if (t < hang) { glowDot(fx, ay, 2.6 + 2.4 * (t - up) / (hang - up), '#fff'); return; }
+    if (!st.bu) { st.bu = true; tone(196, 0, .035 * st.vol, .25); noise(0, .02 * st.vol, .12, 900); spawn({ x: fx, y: ay, size: 6, shape: 'ring', grow: R * 1.1, life: .35, col: '#fff' }); }
+    if (t < fall0) { const s = t - hang, rr = t < coll ? R * eOut(clamp(s / bloom)) : R * (1 - eIn(clamp((t - coll) / cd))), dr = t < coll ? 14 * s * s : 0;
+      ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = XP; ctx.shadowBlur = 8;
+      for (const r of st.rays) { const c = Math.cos(r.an), sn = Math.sin(r.an), x1 = fx + c * rr * r.l, y1 = ay + sn * rr * r.l + dr * 10, x0 = fx + c * rr * r.l * .45, y0 = ay + sn * rr * r.l * .45 + dr * 4;
+        ctx.strokeStyle = 'rgba(169,194,255,.85)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x1, y1, 2, 0, 7); ctx.fill(); }
+      ctx.restore(); if (s < .12) glowDot(fx, ay, 7 * (1 - s / .12) + 2, '#fff'); if (t > coll) glowDot(fx, ay, 2 + 3 * k * eIn(clamp((t - coll) / cd)), '#fff'); return; }
+    if (!st.hit) { const u = clamp((t - fall0) / fall), y = lerp(ay, ty, eIn(u)); st.tr2.push([fx, y]); if (st.tr2.length > 8) st.tr2.shift(); streak(st.tr2, 3 * k); glowDot(fx, y, 3 + 1.5 * k, '#fff');
+      if (u >= 1) { st.hit = st.t; hitIn(st, fx, ty, k * 1.2); for (let j = 0; j < 10 + (k > 1.2 ? 6 : 0); j++) spawn({ x: fx, y: b.y, vx: rnd(-120, 120), vy: rnd(-230, -90), g: 800, land: b.y, life: .7, size: rnd(1.3, 2.2), col: j % 2 ? '#fff' : XPL }); } return; }
+    jolt(st, b, ty, .16); } },
+};
+// ---------- kills round 1: drawing helpers ----------
+const BIG = 1.35, KS = k => 1 + (k - 1) * .5; // objects at the size the user sees them (phone)
+const backOut = u => 1 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2;
+// rune glyphs: line segments in a box of x -.6..6, y -1..1 (simple strokes, carved)
+const glyphs = [[[0, -1, 0, 1], [0, -.4, .6, -.9], [0, .1, .6, -.4]], [[-.6, 1, 0, -1], [0, -1, .6, 1], [-.35, .2, .35, .2]], [[0, -1, 0, 1], [-.6, -.3, .6, .3]], [[-.6, -1, .6, -1], [.6, -1, -.6, 1], [-.6, 1, .6, 1]], [[0, -1, 0, 1], [-.6, -.6, 0, -.1], [.6, -.6, 0, -.1]]];
+// B. the sigil: a flat arcane circle seen at an angle (sq = how flat), drawn in as prog goes 0..1, ch = charge
+function sigil(x, y, R, sq, prog, a, rot, ch = 0, extra = false) { ctx.save(); ctx.globalAlpha *= a; ctx.lineCap = 'round';
+  const E = (r, a0, a1, lw, col) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(x, y, r, r * sq, 0, a0, a1); ctx.stroke(); };
+  const p = (an, r) => [x + Math.cos(an) * r, y + Math.sin(an) * r * sq], s0 = -Math.PI / 2, col = ch > .5 ? '#eef3ff' : XPL;
+  if (ch > 0) { const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(238,243,255,${.5 * ch})`); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, R, R * sq, 0, 0, 7); ctx.fill(); }
+  ctx.shadowColor = XP; ctx.shadowBlur = 10 + 10 * ch;
+  E(R, s0, s0 + Math.PI * 2 * prog, 2.6, col);
+  if (prog > .3) E(R * .72, s0, s0 + Math.PI * 2 * clamp((prog - .3) / .7), 1.5, XPL);
+  if (extra) E(R * 1.28, s0, s0 + Math.PI * 2 * prog, 1.6, XPL);
+  ctx.strokeStyle = col; ctx.lineWidth = 1.7; const nT = 12;
+  for (let i = 0; i < Math.floor(nT * prog); i++) { const an = rot + i * Math.PI * 2 / nT, [x1, y1] = p(an, R * .8), [x2, y2] = p(an, R * .94); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  const sa = clamp((prog - .55) / .45); if (sa > 0) { ctx.globalAlpha *= sa; ctx.lineWidth = 1.5; for (let tr = 0; tr < 2; tr++) { ctx.beginPath(); for (let i = 0; i < 3; i++) { const [px, py] = p(-rot * .7 + tr * Math.PI / 3 + i * Math.PI * 2 / 3 - Math.PI / 2, R * .68); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.stroke(); } }
+  ctx.restore(); }
+// C. the portal: an oval rim with a swirl inside; o = how open (0..1+), flash on shutting
+function portal(x, y, rx, o, rot, flash = 0) { if (o <= 0) return; const rr = rx * Math.min(1.15, .25 + o * .75), ry = rr * .32; ctx.save();
+  const g = ctx.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, '#dfe8ff'); g.addColorStop(.35, '#5b7fe8'); g.addColorStop(1, '#101a48'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rr, ry, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(230,238,255,.75)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const s = .35 + i * .22, a0 = rot * (1 + i * .3) + i * 2; ctx.beginPath(); ctx.ellipse(x, y, rr * s, ry * s, 0, a0, a0 + 1.8); ctx.stroke(); }
+  ctx.shadowColor = XP; ctx.shadowBlur = 12 + 14 * flash; ctx.strokeStyle = flash > 0 ? '#fff' : XPL; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.ellipse(x, y, rr, ry, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+// D. the runestone: a standing stone, drawn only above clipY (it comes up from behind the bar)
+function runestone(x, bot, w, h, runes, lit, flash, band, clipY) { ctx.save(); ctx.beginPath(); ctx.rect(x - w * 2, 0, w * 4, clipY); ctx.clip();
+  const top = bot - h, g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, '#5d677e'); g.addColorStop(.5, '#485269'); g.addColorStop(1, '#2c3344');
+  ctx.fillStyle = g; ctx.strokeStyle = '#8a95ad'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h, [w * .45, w * .45, 2, 2]); ctx.fill(); ctx.stroke();
+  if (flash > 0) { ctx.fillStyle = `rgba(200,215,255,${.55 * flash})`; ctx.fill(); }
+  const n = runes.length, gap = h * .78 / n, rs = Math.min(w * .3, gap * .38);
+  runes.forEach((gi, i) => { const cy = top + h * .16 + gap * (i + .5), on = lit[i]; ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 2;
+    if (on > .2) { ctx.shadowColor = XP; ctx.shadowBlur = 10; ctx.strokeStyle = `rgba(225,235,255,${.35 + .65 * on})`; } else ctx.strokeStyle = '#1b202c';
+    for (const s of glyphs[gi]) { ctx.beginPath(); ctx.moveTo(x + s[0] * rs, cy + s[1] * rs); ctx.lineTo(x + s[2] * rs, cy + s[3] * rs); ctx.stroke(); } ctx.restore(); });
+  if (band !== undefined) { const by = lerp(top, bot, band), gg = ctx.createLinearGradient(0, by - 16, 0, by + 3); gg.addColorStop(0, 'rgba(169,194,255,0)'); gg.addColorStop(1, 'rgba(240,246,255,.95)'); ctx.fillStyle = gg; ctx.fillRect(x - w / 2 + 1.5, by - 16, w - 3, 19); }
+  ctx.restore(); }
+// E. the bell: see-through light, hung at (px, py), swung by ang; the clapper lags the swing
+function bell(px, py, hgt, ang, flash, a, clap) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(px, py); ctx.rotate(ang); const s = hgt / 34; ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(-3, 2); ctx.bezierCurveTo(-11, 3, -11, 14, -12, 24); ctx.quadraticCurveTo(-13, 30, -17, 33); ctx.lineTo(17, 33); ctx.quadraticCurveTo(13, 30, 12, 24); ctx.bezierCurveTo(11, 14, 11, 3, 3, 2); ctx.closePath();
+  const g = ctx.createLinearGradient(-16, 0, 16, 0); g.addColorStop(0, `rgba(120,160,255,${.3 + .5 * flash})`); g.addColorStop(.35, `rgba(235,242,255,${.45 + .5 * flash})`); g.addColorStop(1, `rgba(61,108,242,${.25 + .5 * flash})`); ctx.fillStyle = g; ctx.shadowColor = XP; ctx.shadowBlur = 14 + 18 * flash; ctx.fill();
+  ctx.shadowBlur = 0; ctx.strokeStyle = flash > .2 ? '#fff' : XPL; ctx.lineWidth = 1.6 / s; ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 33, 17, 3, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -1, 3, Math.PI, 0); ctx.stroke();
+  ctx.rotate(-ang * .6 + clap); ctx.strokeStyle = XPL; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 27); ctx.stroke(); ctx.fillStyle = '#eef3ff'; ctx.beginPath(); ctx.arc(0, 29, 3.2, 0, 7); ctx.fill(); ctx.restore(); }
+// F. a wing: an arm from the shoulder at armAng (from straight up), feathers rooted along it; the tip ones longest and in line
+//    with the arm, the inner ones hanging outward; sp = how spread (0 folded)
+function wing(x, y, side, armAng, L, sp, a, w) { const dx = Math.sin(armAng) * side, dy = -Math.cos(armAng), arm = L * .58;
+  for (let i = 0; i < 7; i++) { const f = i / 6, rx = x + dx * arm * f, ry = y + dy * arm * f; feather(rx, ry, side * (armAng + (1 - f) * 1.3 * sp), L * (.38 + .5 * f), w * (.8 + .3 * f), a * (.75 + .25 * f)); }
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = '#f2f6ff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx * arm, y + dy * arm); ctx.stroke(); ctx.restore(); }
+// F. one feather of light, pointing up from (x, y), turned by ang
+function feather(x, y, ang, len, w, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha *= a; const g = ctx.createLinearGradient(0, 0, 0, -len); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.6, 'rgba(169,194,255,.85)'); g.addColorStop(1, 'rgba(61,108,242,.1)');
+  ctx.fillStyle = g; ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(w, -len * .45, 0, -len); ctx.quadraticCurveTo(-w, -len * .45, 0, 0); ctx.fill(); ctx.restore(); }
+// round 5: compact kills that travel in from the fight; several kills at once merge into one arrival
+function mobs(n) { if (n <= 1) return [mob()]; const c = you(); return Array.from({ length: n }, (_, i) => ({ x: c.x + 40 + i * 130 / (n - 1), y: c.y + 20 + (i % 2) * 16 })); }
+const mid = ms => ({ x: ms.reduce((s, m) => s + m.x, 0) / ms.length, y: ms.reduce((s, m) => s + m.y, 0) / ms.length }), pullK = n => Math.min(2, 1 + (n - 1) * .25);
+const qpt = (a, c, e, v) => [(1 - v) ** 2 * a[0] + 2 * (1 - v) * v * c[0] + v * v * e[0], (1 - v) ** 2 * a[1] + 2 * (1 - v) * v * c[1] + v * v * e[1]];
+// the contact: a tiny freeze, the world jolts, one soft sound (a low thump, or a clack for the crystal), louder for a pull, stepping down on repeats
+function hitIn(st, x, y, k = 1, snd) { S.hitUntil = S.age + .04 + .02 * (k - 1); S.shake = .04 * k; const v = st.vol * (k > 1 ? 1.3 : 1);
+  if (snd === 'clack') { tone(1050, 0, .012 * v, .05, 'triangle'); tone(200 - (k - 1) * 30, 0, .045 * v, .12); } else { tone(150 - (k - 1) * 20, 0, .05 * v, .14); tone(300, 0, .012 * v, .08, 'triangle'); tak(st); }
+  spawn({ x, y, size: 3, shape: 'ring', grow: 12 + 6 * k, life: .3, col: '#fff' }); for (let j = 0; j < 3 + 2 * k; j++) spawn({ x, y, vx: rnd(10, 130), vy: rnd(-130, -40), g: 500, land: bar().y, life: .45, size: 1.2, col: j % 2 ? '#fff' : XPL }); }
+// after the contact the fill jolts forward and settles, a bright crest at its front
+function jolt(st, b, ty, dur = .14) { landTo(st, eOut(clamp((st.t - st.hit) / dur))); crest(b, headX(b), .9 * (1 - clamp((st.t - st.hit) / .35)), 9); }
+function streak(pts, w, a = 1) { if (pts.length < 2) return; ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#eef3ff'; ctx.shadowColor = XP; ctx.shadowBlur = 6;
+  for (let i = 1; i < pts.length; i++) { ctx.globalAlpha = a * (i / pts.length) ** 1.5; ctx.lineWidth = w * i / pts.length; ctx.beginPath(); ctx.moveTo(...pts[i - 1]); ctx.lineTo(...pts[i]); ctx.stroke(); } ctx.restore(); }
+function crystal(x, y, s, rot, sq = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * (1 + sq * .3), s * (1 - sq * .3)); ctx.shadowColor = XP; ctx.shadowBlur = 10;
+  ctx.fillStyle = '#5f88f5'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(3.6, -1.5); ctx.lineTo(2.4, 5); ctx.lineTo(-2.4, 5); ctx.lineTo(-3.6, -1.5); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = '#e6eeff'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(3.6, -1.5); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#a9c2ff'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 0); ctx.lineTo(-3.6, -1.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+
+// ---------- quest options: how a turn-in arrives (all end in A's impact: freeze, shockwave, sparks, the quest sound) ----------
+const QA = {
+A: { name: 'A. Comet + impact', desc: 'The lock: a comet flies from you and slams into the fill’s end (a freeze, a shockwave along the bar, the quest sound); the new part floods in.',
+  start(st) { st.o = { t: 0, fly: .42, trail: [] }; st.run = clamp(.15 + st.f * 2, .15, .4); if (QS === 'epic') { S.epicKey = [0, 2, -3][Math.floor(Math.random() * 3)]; questEpicFly(); } },
+  arrive(st, dt, b, ty) { const tx = b.x + b.w * st.from; if (!st.hit) { if (cometFly(st.o, you().x, you().y, tx, ty, 6)) { st.hit = st.t; impact(tx, ty, 1); } st.o.t += dt; } else { landTo(st, eOut(clamp((st.t - st.hit) / st.run))); if (st.landed < 1) glowDot(headX(b), ty, 4.5, XPL); } } },
+H: { name: 'H. Orb fountain', desc: 'The quest giver sprays a burst of orbs up that hang for a beat; then they all rush into the bar together, the fill racing forward with a quickening run of taps, and the last one lands with the slam.',
+  start(st) { const g = giver(), n = 16; S.showGiver = S.age; st.orbs = []; st.in = 0; st.tail = .9;
+    for (let i = 0; i < n; i++) st.orbs.push({ x: g.x + rnd(-6, 6), y: g.y - 20, vx: rnd(-130, 130), vy: rnd(-420, -300), go: .72 + i * Math.max(.016, .05 - i * .0025), share: (i + 1) / n });
+    tone(330, 0, .025, .25, 'triangle'); },
+  arrive(st, dt, b, ty) { const n = st.orbs.length;
+    for (const [i, o] of st.orbs.entries()) { if (o.done) continue;
+      if (st.t < o.go) { if (st.t < .55) { o.vy += 640 * dt; o.vx *= .97; o.x += o.vx * dt; o.y += o.vy * dt; } else { o.y += Math.sin(st.t * 7 + i) * .15; }
+        o.x0 = o.x; o.y0 = o.y; orb(o.x, o.y, 3); continue; }
+      const u = clamp((st.t - o.go) / .28), v = eIn(u), tx = headX(b) + 1, x = lerp(o.x0, tx, v), y = lerp(o.y0, ty, v) - Math.sin(v * Math.PI) * 30;
+      trail(o, x, y, 2.6); orb(x, y, 3, 1, 1 + u * .5, 1 - u * .25);
+      if (u >= 1) { o.done = true; st.in++; landTo(st, o.share);
+        if (st.in < n) { const sc = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33]; tone(523 * semi(sc[Math.min(st.in - 1, sc.length - 1)]), 0, .012, .09); spawn({ x: tx, y: ty, size: 1.5, shape: 'ring', grow: 7, life: .22, col: XPL }); }
+        else { st.hit = st.t; impact(tx, ty, 1); } } } } },
+I: { name: 'I. Shatter', desc: 'One big orb flies from the quest giver and crashes into the fill’s end; it shatters, and the pieces skid along the bar, each filling the stretch it lands on.',
+  start(st) { S.showGiver = S.age; st.o = { t: 0, fly: .45, trail: [] }; st.tail = .8; },
+  arrive(st, dt, b, ty) { const tx = X(b, st.from), g = giver();
+    if (!st.hit) { st.o.t += dt; const done = cometFly(st.o, g.x, g.y - 20, tx, ty, 7); if (!done) orb(st.o.x, st.o.y, 6.5); else { st.hit = st.t; impact(tx, ty, 1);
+        const n = 7; st.sh = []; for (let j = 0; j < n; j++) st.sh.push({ k: (j + 1) / n, dur: .22 + j * .07, rot: rnd(0, 6), hop: rnd(14, 30) }); st.got = 0; } return; }
+    const s = st.t - st.hit, x1 = Math.max(tx + 14, X(b, st.from + st.f));
+    for (const p of st.sh) { if (p.done) continue; const u = clamp(s / p.dur), v = eOut(u), x = lerp(tx, lerp(tx, x1, p.k), v), y = b.y - 4 - Math.sin(Math.min(1, u * 1.6) * Math.PI) * p.hop * (1 - u);
+      shard(x, y, 1, p.rot + u * 8);
+      if (u >= 1) { p.done = true; st.got++; landTo(st, st.got / st.sh.length); tone(1400 + p.k * 500, 0, .008, .05); spawn({ x, y: b.y + 1, size: 1.5, shape: 'ring', grow: 7, life: .25, col: XPL }); for (let j = 0; j < 2; j++) spawn({ x, y: b.y, vx: rnd(-60, 20), vy: rnd(-70, -30), g: 400, land: b.y, life: .4, size: 1, col: '#fff' }); } } } },
+J: { name: 'J. Gulp', desc: 'A big orb flies over and hovers above the fill’s end, wobbling; then the bar swallows it like a drain: it stretches down into the fill, which bulges and surges forward with a heavy gulp.',
+  start(st) { S.showGiver = S.age; st.o = { t: 0, fly: .4, trail: [] }; st.tail = .9; },
+  arrive(st, dt, b, ty) { const hx = X(b, st.from), hy = b.y - 46, g = giver();
+    if (!st.arr) { st.o.t += dt; if (cometFly(st.o, g.x, g.y - 20, hx, hy, 6)) { st.arr = st.t; tone(196, 0, .03, .3, 'triangle'); } else orb(st.o.x, st.o.y, 6); return; }
+    const w = st.t - st.arr;
+    if (w < .32) { const wob = Math.sin(w * 30) * Math.exp(-w * 6); orb(hx, hy, 7, 1, 1 + wob * .15, 1 - wob * .15); return; }
+    const s = (w - .32) / .2;
+    if (s < 1) { if (!st.sw) { st.sw = true; rtone(260, 0, .05, .22, 'sine', 110, .18); }
+      const v = eIn(s), cy = lerp(hy, ty, v); ctx.save(); const gr = ctx.createLinearGradient(0, hy, 0, cy); gr.addColorStop(0, 'rgba(169,194,255,.15)'); gr.addColorStop(1, 'rgba(200,215,255,.9)'); ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.moveTo(hx - 6 * (1 - v), hy); ctx.quadraticCurveTo(hx - 3, (hy + cy) / 2, hx - 2.5, cy); ctx.lineTo(hx + 2.5, cy); ctx.quadraticCurveTo(hx + 3, (hy + cy) / 2, hx + 6 * (1 - v), hy); ctx.closePath(); ctx.fill(); ctx.restore();
+      orb(hx, cy, 6 - 2 * v, 1, 1 - v * .4, 1 + v * .8); return; }
+    if (!st.hit) { st.hit = st.t; impact(hx, ty, 1.1); }
+    landTo(st, eOut(clamp((st.t - st.hit) / .32))); if (st.landed < 1) glowDot(headX(b), ty, 4.5, XPL); } },
+};
+function arcs(x, y, n) { ctx.save(); ctx.strokeStyle = 'rgba(220,232,255,.9)'; ctx.lineWidth = 1.2; for (let k = 0; k < n; k++) { let px = x, py = y; ctx.beginPath(); ctx.moveTo(px, py); for (let i = 0; i < 3; i++) { px += rnd(-7, 7); py -= rnd(3, 7); ctx.lineTo(px, py); } ctx.stroke(); } ctx.restore(); }
+
+// ---------- add-ons on A (round 2) ----------
+// 2. Heavier chains: the bar stays swollen over the chain's part while it lasts; when it ends, the counter flies to the ring
+function chainHold(b) { const c = S.chain; if (!ADD.chain || !c || c.kills < 2 || c.released) return; const since = S.age - c.last;
+  if (since >= 4) { c.released = true; S.flights.push({ kind: 'count', x0: Math.min(headX(b) + 10, b.x + b.w - 70), y0: b.y - 20, at: S.age, txt: '+' + fmt(c.amt) + ' XP' }); S.glim = S.age;
+    tone(196, 0, .03, .6); if (DINGS) { tone(523, .02, .022, .8); tone(659, .07, .02, .8); tone(784, .12, .018, 1); } return; }
+  const lvl = Math.min(c.kills, 6) / 6 * (since < 3.4 ? 1 : clamp((4 - since) / .6)), x0 = b.x + b.w * c.from, x1 = headX(b), up = 1.5 + 3.5 * lvl; if (x1 <= x0 || lvl <= 0) return;
+  ctx.save(); const g = ctx.createLinearGradient(0, b.y - up, 0, b.y + b.h); g.addColorStop(0, `rgba(169,194,255,${.9 * Math.min(1, lvl * 2)})`); g.addColorStop(1, 'rgba(26,51,140,.9)'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(x0, b.y + b.h); for (let x = x0; x <= x1; x += 3) ctx.lineTo(x, b.y - up * Math.min(1, (x - x0) / 12, (x1 - x) / 6 + .3) + Math.sin(x * .08 - S.age * 5) * lvl); ctx.lineTo(x1, b.y + b.h); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function addonsBar(b) { const hx = headX(b);
+  // 1. Ripples: two bright bands run out both ways from each landing
+  if (ADD.rip) for (const r of S.rips) { const t = (S.age - r.at) / .6; if (t > 1) continue; const d = 6 + 46 * eOut(t), a = (1 - t) * .7;
+    for (const s of [-1, 1]) { const x = r.x + s * d; if (x < b.x || x > hx) continue; ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(x - 1, b.y, 2, b.h); ctx.fillStyle = `rgba(255,255,255,${a * .6})`; ctx.fillRect(x - 2, b.y - 1.5, 4, 1.5); } }
+  // 3. Splash-back: each segment hops as the shockwave passes under it
+  if (ADD.splash) for (const w of S.hops) { const t = (S.age - w.at) / .45; if (t > 1) continue; const d = 30 + 260 * eOut(t);
+    for (let k = 0; k < 20; k++) { const sx = b.x + b.w * (k + .5) / 20; if (sx > hx) break; const h = Math.max(0, 1 - Math.abs(Math.abs(sx - w.x) - d) / 22) * 5 * (1 - t * .5); if (h < .3) continue;
+      const x = b.x + b.w * k / 20, w2 = b.w / 20; ctx.fillStyle = '#070a18'; ctx.fillRect(x, b.y, w2, b.h); const g = ctx.createLinearGradient(0, b.y - h, 0, b.y + b.h - h); g.addColorStop(0, '#a9c2ff'); g.addColorStop(1, '#1a338c'); ctx.fillStyle = g; ctx.fillRect(x, b.y - h, w2, b.h); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x, b.y - h, w2, 1); } }
+  // 2. the session glimmer when a chain ends: a bright band sweeps the session's part once
+  if (S.glim !== undefined) { const t = (S.age - S.glim) / .6; if (t < 1) { const x0 = b.x + b.w * Math.max(0, S.m.f0 - .07), x = lerp(x0, hx, eInOut(t)), g = ctx.createLinearGradient(x - 30, 0, x + 6, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.85)'); ctx.fillStyle = g; ctx.fillRect(Math.max(x0, x - 30), b.y, Math.min(36, x + 6 - x0), b.h); } } }
+// flights into the ring: the 10% spout's drop, and the chain counter when a chain ends
+function flights(b) { const r = ringPos(b);
+  for (const f of S.flights) { const u = clamp((S.age - f.at) / .55); if (u <= 0) { S.ringAt = S.age; continue; } if (f.done) continue; S.ringAt = S.age; const v = eInOut(u), cx = lerp(f.x0, r.x, .5), cy = Math.min(f.y0, r.y) - 80,
+      x = (1 - v) ** 2 * f.x0 + 2 * (1 - v) * v * cx + v * v * r.x, y = (1 - v) ** 2 * f.y0 + 2 * (1 - v) * v * cy + v * v * r.y;
+    if (f.kind === 'count') text(f.txt, x, y, `700 ${Math.round(lerp(13, 8, v))}px system-ui`, XPL, 'center', 1 - v * .4); else { glowDot(x, y, 3, XPL); spawn({ x, y, life: .25, size: 1.2, col: XPL }); }
+    if (u >= 1) { f.done = true; S.glint = S.age; spawn({ x: r.x, y: r.y, size: 13, shape: 'ring', grow: 12, life: .4, col: '#fff' }); if (DINGS) tone(784, 0, .02, .4); if (f.lbl) S.ringLbl = { txt: f.lbl, at: S.age }; } }
+  const L = S.ringLbl; if (L) { const a = clamp((1.4 - (S.age - L.at)) / .3); if (a > 0) text(L.txt, r.x, r.y - 24, '700 12px system-ui', '#fff', 'center', a); } }
+function sessionGlow(b) { const x0 = b.x + b.w * Math.max(0, S.m.f0 - .07), x1 = headX(b); if (x1 <= x0) return; ctx.save(); ctx.fillStyle = 'rgba(255,240,255,.16)'; ctx.fillRect(x0, b.y, x1 - x0, b.h); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x0, b.y, x1 - x0, 1);
+  for (let i = 0; i < Math.floor((x1 - x0) / 9); i++) { const x = x0 + ((i * 9 + S.age * 14) % (x1 - x0)), a = .3 + .3 * Math.sin(S.age * 4 + i * 1.7); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(x, b.y + 2 + (i % 3) * 2.5, 1.5, 1.5); } ctx.restore(); }
+function ringA(b) { if (!RING || S.ringAt === undefined) return; const a = clamp((2.6 - (S.age - S.ringAt)) / .5); if (a <= 0) return; const { x, y } = ringPos(b), r = 13, gl = S.glint !== undefined ? clamp(1 - (S.age - S.glint) / .5) : 0;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(6,8,12,.92)'; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.fill(); ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  ctx.strokeStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8 + 10 * gl; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * S.shown); ctx.stroke(); ctx.shadowBlur = 0;
+  if (gl > 0) { const an = -Math.PI / 2 + Math.PI * 2 * S.shown; ctx.fillStyle = '#fff'; ctx.globalAlpha = a * gl; star4(x + Math.cos(an) * r, y + Math.sin(an) * r, 6, S.age * 3); ctx.globalAlpha = a; }
+  ctx.restore(); text('24', x, y + 4.5, '700 12px system-ui', '#fff', 'center', a); }
+
+let last = performance.now();
+let PAUSE = false;
+function frame(now) { const rdt = Math.min(.05, (now - last) / 1000); last = now; if (!PAUSE) tick(rdt * SPEED); requestAnimationFrame(frame); }
+// stills for checking: one muted kill stepped to time t, then held (__go() resumes)
+window.__still = (k, m, t) => { kopt = k; moment = m; sync(); play(); S.mute = true; PAUSE = true; for (let a = 0; a < t; a += 1 / 60) tick(1 / 60); return S.shown; };
+window.__go = () => { PAUSE = false; };
+function tick(dt) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (S) { S.age += dt; const b = bar(), edt = S.hitUntil && S.age < S.hitUntil ? dt * .06 : dt;
+    S.m.ev.forEach((k, i) => { if (S.age >= k.at) once('e' + i, () => startEv(k)); });
+    // the game's frame can't shake: only the world (you, the mob) jolts on an impact
+    ctx.save(); if (S.shake > 0) { S.shake -= dt; ctx.translate(rnd(-1, 1) * S.shake * 22, rnd(-1, 1) * S.shake * 14); } drawYou(); drawMarks(); ctx.restore();
+    gameUI(b); const O = OPTS[opt]; O.bar(b); frameBar(b); ticks(b);
+    S.evs.forEach(st => { if (!st.done) O.draw(st, edt, b); }); O.over(b, dt); stepP(dt);
+    if (S.age > S.m.dur + .4 && document.getElementById('loop').checked) play(); } }
+
+// ---------- dock ----------
+const oEl = document.getElementById('opts');
+Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt.textContent = OPTS[k].name; bt.dataset.o = k; bt.onclick = () => { opt = k; sync(); play(); }; oEl.appendChild(bt); });
+const kEl = document.getElementById('kopts'), qEl = document.getElementById('qopts');Object.keys(KA).forEach(k => { const bt = document.createElement('button'); bt.textContent = KA[k].name; bt.dataset.k = k; bt.onclick = () => { kopt = k; if (moment === 'quest' || moment === 'quests') moment = 'grind'; sync(); play(); }; kEl.appendChild(bt); });Object.keys(QA).forEach(k => { const bt = document.createElement('button'); bt.textContent = QA[k].name; bt.dataset.qo = k; bt.onclick = () => { qopt = k; if (moment !== 'quest' && moment !== 'quests' && moment !== 'mix') moment = 'quest'; sync(); play(); }; qEl.appendChild(bt); });
+function sync() { document.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === kopt)); document.querySelectorAll('[data-qo]').forEach(x => x.classList.toggle('on', x.dataset.qo === qopt)); document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
+  document.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', ADD[x.dataset.a]));
+  const on = Object.keys(ADD).filter(k => ADD[k]); document.getElementById('desc').innerHTML = '<b>' + KA[kopt].name + ':</b> ' + KA[kopt].desc + '<br>Every option ends in the lock’s liquid swell on the bar. Sounds are placeholders (sound comes last). Keys 1-7 pick A-G, space replays; Speed is under Sound &amp; view.'; }
+document.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { ADD[x.dataset.a] = !ADD[x.dataset.a]; sync(); play(); });
+document.getElementById('allOn').onclick = () => { for (const k in ADD) ADD[k] = true; sync(); play(); };
+document.getElementById('allOff').onclick = () => { for (const k in ADD) ADD[k] = false; sync(); play(); };
+document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { moment = x.dataset.m; sync(); play(); });
+document.getElementById('replay').onclick = () => play();
+document.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { QS = x.dataset.q; document.querySelectorAll('[data-q]').forEach(y => y.classList.toggle('on', y === x)); if (moment !== 'quest' && moment !== 'mix') { moment = 'quest'; sync(); } play(); });
+document.querySelectorAll('[data-d]').forEach(x => x.onclick = () => { DINGS = x.dataset.d === '1'; document.querySelectorAll('[data-d]').forEach(y => y.classList.toggle('on', y === x)); play(); });
+document.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-tab]').forEach(y => y.classList.toggle('on', y === x)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + x.dataset.tab)); resize(); });
+document.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { SPEED = +x.dataset.sp; document.querySelectorAll('[data-sp]').forEach(y => y.classList.toggle('on', y === x)); });
+document.querySelectorAll('[data-g]').forEach(x => x.onclick = () => { scr.className = x.dataset.g; document.querySelectorAll('[data-g]').forEach(y => y.classList.toggle('on', y === x)); });
+document.getElementById('boost').onchange = route;
+addEventListener('pointerdown', () => { ac(); if (AC.state === 'suspended') AC.resume(); }, { once: true });
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '1234567'.indexOf(e.key); if (i >= 0 && Object.keys(KA)[i]) { kopt = Object.keys(KA)[i]; sync(); play(); } });
+sync(); play(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
