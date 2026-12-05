@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on kills, round 1: a reward given at the bar</title>
+<title>XP on kills, round 2: light acting on the bar</title>
 <style>
   * { box-sizing: border-box; } [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
@@ -202,7 +202,7 @@ OPTS.A = { name: 'A. The lock', desc: 'Phase 1’s pick, untouched. Kills: drops
     // the swell: the bar bulges and the new part ripples like liquid while XP lands
     if (st.landed > 0 && st.ls === undefined) st.ls = st.t; if (st.landed >= 1 && st.le === undefined) { st.le = st.t; if (st.big && QS === 'thump') xpChime(st.vol, true); }
     const boost = (st.big ? 1 : .55) * (1 + Math.min(S.chain.kills - 1, 4) * .15), sw = st.ls === undefined ? 0 : (st.le === undefined ? Math.min(1, (st.t - st.ls) / .15) : Math.max(0, 1 - (st.t - st.le) / .35)) * clamp(.5 + st.f * 8, .5, 1) * boost;
-    if (sw > .01) { const x1 = headX(b), x0 = b.x + b.w * st.from, up = 6 * sw, dn = 3 * sw; ctx.save(); const g = ctx.createLinearGradient(0, b.y - up, 0, b.y + b.h + dn); g.addColorStop(0, '#a9c2ff'); g.addColorStop(.5, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
+    if (sw > .01 && !st.ko.noSwell) { const x1 = headX(b), x0 = b.x + b.w * st.from, up = 6 * sw, dn = 3 * sw; ctx.save(); const g = ctx.createLinearGradient(0, b.y - up, 0, b.y + b.h + dn); g.addColorStop(0, '#a9c2ff'); g.addColorStop(.5, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h + dn); ctx.lineTo(b.x, b.y - up * .6); for (let x = b.x; x <= x1; x += 3) { const w = x > x0 ? Math.sin((x - x0) * .12 - st.t * 16) * 2.2 * sw : 0; ctx.lineTo(x, b.y - up * (x > x0 ? 1 : .6) + w); } ctx.lineTo(x1, b.y + b.h + dn); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const sx = b.x + b.w * i / 20; if (sx < x1) ctx.fillRect(sx - .5, b.y - up + 1, 1, b.h + up + dn - 1); } ctx.restore(); }
     if (st.big && RING) { S.ringAt = S.age; if (st.le !== undefined) { const run = clamp((st.t - st.le) / .3), r = ringPos(b); if (run < 1) glowDot(lerp(headX(b), r.x - 14, eInOut(run)), r.y, 3, XPL); else once('eg' + st.from, () => { S.glint = S.age; spawn({ x: r.x, y: r.y, size: 13, shape: 'ring', grow: 12, life: .4, col: '#fff' }); }); } }
@@ -232,134 +232,166 @@ A: { name: 'A. Rain', desc: 'The lock: drops of XP rain onto the new part, each 
       ctx.save(); ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8; const ds = st.dsz || 1; ctx.beginPath(); ctx.ellipse(x, y, 2 * ds, 3.5 * ds, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(169,194,255,.35)'; ctx.fillRect(x - .5, y - 14 * ds, 1, 12 * ds); ctx.restore();
       if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL });
         if (ADD.rip) { S.rips.push({ x, at: S.age }); for (let j = 0; j < 2; j++) spawn({ x: x + rnd(-1, 1), y: b.y, vx: rnd(-40, 40), vy: rnd(-90, -50), g: 500, land: b.y, life: .6, size: 1.2, col: XPL }); } } } } },
-// ---------- kills round 1 (2026-12-04): XP as a reward given at the bar: energy, light, magic ----------
-// Each kill = one arrival at the fill's front; several kills at once = one bigger arrival (pullK). Sounds are placeholders.
-B: { name: 'B. Sigil slam', desc: 'A glowing arcane circle draws itself above the fill’s front (outer ring, rune ticks, inner ring, a star), spins faster and faster while a faint beam links it to the bar, then slams down flat onto the bar: a freeze, a thump, and it spreads out along the bar as the fill jolts forward. Several kills at once: a bigger sigil with an extra outer ring and a heavier slam.',
-  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .6; },
-  arrive(st, dt, b, ty) { const k = st.k, fx = X(b, st.from), R = 26 * BIG * KS(k), hy = b.y - 96 - 14 * (k - 1), draw = .3, charge = .42, drop = .11, t = st.t;
-    if (st.hit) { const u = clamp((t - st.hit) / .38); jolt(st, b, ty, .16); if (u < 1) sigil(fx, ty, R * (1 + eOut(u) * 2.6), .16, 1, 1 - u, st.rot, 1 - u, k > 1.2); return; }
-    const ch = clamp((t - draw) / charge); st.rot = (st.rot || 0) + dt * (1.2 + 15 * ch * ch);
-    let y = hy, sq = .36;
-    if (t > draw + charge) { const u = clamp((t - draw - charge) / drop); y = lerp(hy, ty, eIn(u)); sq = lerp(.36, .2, u); if (u >= 1) { st.hit = st.t; hitIn(st, fx, ty, k * 1.15); return; } }
-    if (ch > 0) { ctx.save(); const g = ctx.createLinearGradient(0, y, 0, b.y); g.addColorStop(0, `rgba(169,194,255,${.04 + .16 * ch})`); g.addColorStop(1, `rgba(169,194,255,${.3 * ch})`); ctx.fillStyle = g; ctx.fillRect(fx - R * .3, y, R * .6, b.y - y); ctx.restore(); crest(b, fx, .5 * ch, R * .5); }
-    sigil(fx, y, R * (1 + ch * .06), sq, clamp(t / draw), 1, st.rot, ch, k > 1.2); } },
-C: { name: 'C. Portal pour', desc: 'A small swirling portal opens in the air above the fill’s front; a column of liquid light pours out of it and splashes onto the bar, and the fill grows while it pours. Then the portal snaps shut and the last of the light falls in. Several kills at once: a bigger portal, a thicker and longer pour.',
-  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .45; st.pourDur = st.n > 1 ? .45 : .3; st.sp = 0; },
-  arrive(st, dt, b, ty) { const k = st.k, fx = X(b, st.from), py = b.y - 100 - 10 * (k - 1), rx = 22 * BIG * KS(k), t = st.t, open = .24, pour0 = .28, fall = .2, hitT = pour0 + fall, close = hitT + st.pourDur, w = 6 * BIG * KS(k);
-    st.rot = (st.rot || 0) + dt * 9;
-    let o; if (t < open) o = backOut(t / open); else if (t < close) o = 1; else o = 1 - eIn(clamp((t - close) / .12));
-    if (t > pour0) { const head = lerp(py, ty, eIn(clamp((t - pour0) / fall))), tl = t < close ? py : lerp(py, ty, eIn(clamp((t - close) / .16)));
-      if (head > tl + 1) { const ww = w * (t < close ? 1 : 1 - .5 * clamp((t - close) / .16)); ctx.save(); const g = ctx.createLinearGradient(fx - ww, 0, fx + ww, 0); g.addColorStop(0, 'rgba(61,108,242,0)'); g.addColorStop(.25, 'rgba(120,160,255,.85)'); g.addColorStop(.5, '#f2f6ff'); g.addColorStop(.75, 'rgba(120,160,255,.85)'); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.shadowColor = XP; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.moveTo(fx - ww, tl); ctx.lineTo(fx + ww, tl); ctx.lineTo(fx + ww * .8, head - 3); ctx.quadraticCurveTo(fx, head + 4, fx - ww * .8, head - 3); ctx.closePath(); ctx.fill(); ctx.restore(); } }
-    portal(fx, py, rx, o, st.rot, t > close ? 1 - clamp((t - close) / .12) : 0);
-    if (t >= hitT && !st.hit) { st.hit = st.t; hitIn(st, fx, ty, k); }
-    if (st.hit) { landTo(st, eOut(clamp((t - st.hit) / (st.pourDur + .1)))); if (t < close + .12) { crest(b, fx, .8, w * 2.5); st.sp += dt; while (st.sp > .03) { st.sp -= .03; spawn({ x: fx + rnd(-w, w), y: b.y, vx: rnd(-90, 90), vy: rnd(-170, -60), g: 700, land: b.y, life: .5, size: rnd(1.2, 2), col: Math.random() < .5 ? '#fff' : XPL }); } } }
-    if (t > close && !st.shut) { st.shut = true; tone(880, 0, .006 * st.vol, .08, 'triangle'); } } },
-D: { name: 'D. Runestone rise', desc: 'A carved runestone rises from behind the bar at the fill’s front and settles with a thunk; its runes light up one by one, top to bottom; it pulses, and the light drains down through the stone into the bar (the hit), then the stone sinks back. Several kills at once: a taller stone with more runes.',
-  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .75; const nR = 3 + Math.min(st.n - 1, 2); st.runes = Array.from({ length: nR }, (_, i) => (i * 2 + Math.floor(st.from * 97)) % glyphs.length); st.lit = st.runes.map(() => 0); },
-  arrive(st, dt, b, ty) { const k = st.k, fx = X(b, st.from), w = 30 * BIG * Math.sqrt(k), h = 60 * BIG * KS(k), t = st.t, rise = .3, nR = st.runes.length, r0 = rise + .08, step = .09, pulse = r0 + nR * step + .06, drain = .15, sink0 = pulse + drain + .28;
-    let bot; if (t < rise) bot = b.y + h * (1 - backOut(t / rise)); else if (t < sink0) bot = b.y; else bot = b.y + h * eIn(clamp((t - sink0) / .28));
-    if (t >= rise && !st.set) { st.set = true; tone(120, 0, .03 * st.vol, .12); for (let j = 0; j < 7; j++) spawn({ x: fx + rnd(-w * .6, w * .6), y: b.y - 1, vx: rnd(-60, 60), vy: rnd(-45, -10), life: .4, size: 1.5, col: '#8a95ad' }); }
-    st.runes.forEach((_, i) => { const at = r0 + i * step; if (t >= at && !st.hit) { if (!st.lit[i]) tone(660 * semi([0, 3, 7, 10, 12][i]), 0, .008 * st.vol, .12, 'triangle'); st.lit[i] = Math.max(st.lit[i], clamp((t - at) / .08)); } });
-    let flash = 0, band; if (t >= pulse) { flash = clamp(1 - (t - pulse) / .2); if (!st.pu) { st.pu = true; spawn({ x: fx, y: bot - h / 2, size: w * .6, shape: 'ring', grow: 26 * k, life: .35, col: '#fff' }); } }
-    if (t >= pulse && t < pulse + drain) { const u = eIn((t - pulse) / drain); band = u; st.lit = st.lit.map((v, i) => (i + .5) / nR < u ? .12 : v); }
-    if (t >= pulse + drain && !st.hit) { st.hit = st.t; hitIn(st, fx, ty, k * 1.1); st.lit = st.lit.map(() => .12); }
-    if (st.hit) jolt(st, b, ty, .16);
-    if (bot < b.y + h) runestone(fx, bot, w, h, st.runes, st.lit, flash, band, b.y); } },
-E: { name: 'E. Bell of light', desc: 'A see-through bell of light fades in, hanging above the fill’s front; it rocks back, swings and rings (a flash, a soft bell): a ring of light drops from its mouth onto the bar (the hit) and the fill jolts forward; the bell sways out and fades. Several kills at once: a bigger bell, struck harder, two rings.',
-  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .6; st.rings = []; },
-  arrive(st, dt, b, ty) { const k = st.k, fx = X(b, st.from), hb = 38 * BIG * KS(k), t = st.t, inT = .16, back = .32, strike = .4, fall = .2;
-    const py = b.y - 96 - hb - 14 * (k - 1) - (t < inT ? 10 * (1 - eOut(t / inT)) : 0);
-    let ang; if (t < inT) ang = 0; else if (t < back) ang = -.38 * eOut((t - inT) / (back - inT)); else if (t < strike) ang = lerp(-.38, .16, eIn((t - back) / (strike - back))); else { const s = t - strike; ang = .16 * Math.cos(s * 9) * Math.exp(-s * 3); }
-    const a = t < inT ? t / inT : 1 - clamp((t - strike - .65) / .35);
-    if (t >= strike && !st.str) { st.str = true; st.rings.push({ at: t }); if (k > 1.2) st.rings.push({ at: t + .09 }); tone(392, 0, .035 * st.vol, 1.2); tone(392 * 2.4, 0, .008 * st.vol, .6); tone(196, 0, .02 * st.vol, .8); }
-    const flash = st.str ? clamp(1 - (t - strike) / .3) : 0;
-    if (a > 0) { ctx.save(); const g = ctx.createLinearGradient(0, py - 46, 0, py); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, `rgba(169,194,255,${.6 * a})`); ctx.fillStyle = g; ctx.fillRect(fx - .75, py - 46, 1.5, 46); ctx.restore();
-      bell(fx, py, hb, ang, flash, a, st.str ? Math.sin((t - strike) * 20) * .12 * Math.exp(-(t - strike) * 5) : 0); }
-    // the rings of light fall from the bell's mouth to the bar, widening
-    for (const r of st.rings) { const u = clamp((t - r.at) / fall); if (u <= 0) continue; const my = py + hb, y = lerp(my, ty, eIn(u)), rx = lerp(17 * hb / 38, 50 * k, eOut(u)), ra = u < 1 ? 1 : clamp(1 - (t - r.at - fall) / .25);
-      if (ra > 0) { ctx.save(); ctx.globalAlpha = ra; ctx.strokeStyle = '#eef3ff'; ctx.shadowColor = XP; ctx.shadowBlur = 12; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(fx, y, rx * (u < 1 ? 1 : 1 + (t - r.at - fall) * 3), rx * .26, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-      if (u >= 1 && !r.hit) { r.hit = true; if (!st.hit) { st.hit = st.t; hitIn(st, fx, ty, k * 1.1); } else crest(b, fx, 1, 20); } }
-    if (st.hit) jolt(st, b, ty, .18); } },
-F: { name: 'F. Wings of light', desc: 'Two wings of light unfold from the fill’s front, rise for a beat, then beat down hard: a freeze, a thump, and the front lurches forward leaving a wake of light streaks behind it; feathers of light drift down and settle into the bar as the wings fade. Several kills at once: bigger wings, a stronger beat, more feathers.',
-  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .9; st.fe = []; st.wk = []; },
-  arrive(st, dt, b, ty) { const k = st.k, t = st.t, sx = st.hit ? headX(b) : X(b, st.from), sy = b.y - 8, L = 56 * BIG * KS(k), unf = .26, lift = .38, beat = .48;
-    let sp, len = 1, base, a = 1;
-    // base = the wing arm's angle from straight up: raised (.3-.55), beaten down (1.9), recovering (1.1)
-    if (t < unf) { const u = eOut(t / unf); len = lerp(.3, 1, u); base = lerp(.05, .55, u); sp = u; }
-    else if (t < lift) { const u = eOut((t - unf) / (lift - unf)); base = .55 - .25 * u; sp = 1; }
-    else if (t < beat) { const u = eIn((t - lift) / (beat - lift)); base = .3 + 1.6 * u; sp = 1; }
-    else { const s = t - beat; base = 1.9 - .8 * eOut(clamp(s / .3)); sp = 1; a = 1 - clamp((s - .18) / .3); }
-    if (t >= beat && !st.hit) { st.hit = st.t; hitIn(st, sx, ty, k * 1.1);
-      for (let j = 0; j < 8 + (k > 1.2 ? 5 : 0); j++) st.fe.push({ x: sx + rnd(-L, L), y: sy - rnd(8, L * .8), vx: rnd(-15, 15), ph: rnd(0, 6), r: rnd(-1, 1), at: st.t });
-      for (let j = 0; j < 6; j++) st.wk.push({ y: ty + rnd(-16, 4), len: rnd(22, 48), sp: rnd(150, 260), at: st.t, x: sx + rnd(-4, 4) }); }
-    if (st.hit) jolt(st, b, ty, .2);
-    for (const wk of st.wk) { const s = st.t - wk.at, wa = 1 - s / .42; if (wa <= 0) continue; const x = wk.x - s * wk.sp - wk.len; ctx.save(); const g = ctx.createLinearGradient(x, 0, x + wk.len, 0); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, `rgba(240,246,255,${.85 * wa})`); ctx.fillStyle = g; ctx.fillRect(x, wk.y, wk.len, 1.6); ctx.restore(); }
-    if (a > 0) for (const side of [-1, 1]) wing(sx + side * 3, sy, side, base, L * len, sp, a, 6.5 * Math.sqrt(k));
-    for (const f of st.fe) { const s = st.t - f.at; if (f.y < b.y) { f.y += (26 + 40 * s) * dt; f.x += (Math.sin(st.t * 5 + f.ph) * 22 + f.vx) * dt; } const fa = f.y >= b.y ? 0 : clamp(1.3 - s); if (fa > 0) feather(f.x, f.y, f.r + Math.sin(st.t * 4 + f.ph) * .5, 10, 2.4, fa); } } },
-G: { name: 'G. Firework bloom', desc: 'A spark shoots up from the fill’s front, hangs for a beat, and bursts into a bloom of light rays; the bloom pulls back into one bright drop, which falls and splashes into the fill’s front (the hit), throwing a crown of droplets. Several kills at once: a bigger bloom with more rays.',
-  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.tail = .5; st.tr = []; st.tr2 = []; const n = st.n > 1 ? 20 : 14; st.rays = Array.from({ length: n }, (_, i) => ({ an: i * Math.PI * 2 / n + rnd(-.08, .08), l: rnd(.85, 1.1) })); },
-  arrive(st, dt, b, ty) { const k = st.k, t = st.t, fx = X(b, st.from), ay = Math.max(40, b.y - 122 - 16 * (k - 1)), up = .36, hang = .44, R = 46 * BIG * KS(k), bloom = .3, coll = .8, cd = .14, fall0 = coll + cd, fall = .2;
-    if (t < up) { const u = eOut(t / up), y = lerp(b.y - 4, ay, u); st.tr.push([fx, y]); if (st.tr.length > 10) st.tr.shift(); streak(st.tr, 2.4); glowDot(fx, y, 2.6, '#fff'); if (!st.l) { st.l = true; tone(220, 0, .01 * st.vol, .1, 'triangle'); } return; }
-    if (t < hang) { glowDot(fx, ay, 2.6 + 2.4 * (t - up) / (hang - up), '#fff'); return; }
-    if (!st.bu) { st.bu = true; tone(196, 0, .035 * st.vol, .25); noise(0, .02 * st.vol, .12, 900); spawn({ x: fx, y: ay, size: 6, shape: 'ring', grow: R * 1.1, life: .35, col: '#fff' }); }
-    if (t < fall0) { const s = t - hang, rr = t < coll ? R * eOut(clamp(s / bloom)) : R * (1 - eIn(clamp((t - coll) / cd))), dr = t < coll ? 14 * s * s : 0;
-      ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = XP; ctx.shadowBlur = 8;
-      for (const r of st.rays) { const c = Math.cos(r.an), sn = Math.sin(r.an), x1 = fx + c * rr * r.l, y1 = ay + sn * rr * r.l + dr * 10, x0 = fx + c * rr * r.l * .45, y0 = ay + sn * rr * r.l * .45 + dr * 4;
-        ctx.strokeStyle = 'rgba(169,194,255,.85)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x1, y1, 2, 0, 7); ctx.fill(); }
-      ctx.restore(); if (s < .12) glowDot(fx, ay, 7 * (1 - s / .12) + 2, '#fff'); if (t > coll) glowDot(fx, ay, 2 + 3 * k * eIn(clamp((t - coll) / cd)), '#fff'); return; }
-    if (!st.hit) { const u = clamp((t - fall0) / fall), y = lerp(ay, ty, eIn(u)); st.tr2.push([fx, y]); if (st.tr2.length > 8) st.tr2.shift(); streak(st.tr2, 3 * k); glowDot(fx, y, 3 + 1.5 * k, '#fff');
-      if (u >= 1) { st.hit = st.t; hitIn(st, fx, ty, k * 1.2); for (let j = 0; j < 10 + (k > 1.2 ? 6 : 0); j++) spawn({ x: fx, y: b.y, vx: rnd(-120, 120), vy: rnd(-230, -90), g: 800, land: b.y, life: .7, size: rnd(1.3, 2.2), col: j % 2 ? '#fff' : XPL }); } return; }
-    jolt(st, b, ty, .16); } },
+// ---------- Phase 2 kills, pitch 2 (2026-12-04): light and energy acting on the bar itself (no objects, nothing from the fight) ----------
+B: { name: 'B. Bubble pop', desc: 'A bubble of light swells up out of the fill’s front on a neck, wobbles, lets go and hangs a beat, then pops with a fizz: droplets spray out and rain back onto the bar, and the fill jumps forward (with the lock’s liquid swell). Several kills at once: a bigger bubble, a bigger spray.',
+  start(st) { pk(st); st.tail = .75; st.dr = []; },
+  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), R = 13 * BIG * st.ks, grow = .1, rise = .42, pop = .54, top = b.y - R * 1.3;
+    if (t < pop) { let cy, r, neck;
+      if (t < grow) { const u = eOut(t / grow); r = R * .4 * u; cy = b.y - r * .2; neck = 1; }
+      else { const u = clamp((t - grow) / (rise - grow)), v = eOut(u); r = lerp(R * .4, R, v); cy = lerp(b.y - R * .08, top, v); neck = 1 - clamp((u - .55) / .45); }
+      const w = t > grow ? Math.sin((t - grow) * 30) * Math.exp(-(t - grow) * 4.5) * .1 : 0, hang = clamp((t - rise) / (pop - rise));
+      inBar(b, () => frontEdge(fx, b, .4 + .5 * clamp(t / rise)));
+      bubble(fx, cy - hang * 2.5, r, 1 + w - hang * .05, 1 - w + hang * .08, neck, b.y);
+      if (t > rise) { const k = (t - rise) / (pop - rise); glowHalo(fx, cy, r * (1.1 + .3 * k), .15 * k); } return; }
+    if (!st.hit) { st.hit = st.t; hit2(st, st.k); popSnd(st); const n = st.n > 1 ? 16 : 10;
+      spawn({ x: fx, y: top - 2.5, size: R * .95, shape: 'ring', grow: R * 1.3, life: .2, col: '#fff' });
+      for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - .5) * Math.PI * 1.2 + rnd(-.1, .1), sp = rnd(70, 140) * Math.sqrt(st.ks); st.dr.push({ x: fx + Math.cos(a) * R, y: top - 2.5 + Math.sin(a) * R, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, s: rnd(1.8, 2.8) * Math.sqrt(st.ks) }); } }
+    jolt(st, b, ty, .14); const s = t - st.hit;
+    if (s < .1) glowHalo(fx, top - 2.5, R * (1.2 + s * 6), .5 * (1 - s / .1));
+    for (const d of st.dr) { if (d.done) continue; d.vy += 640 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+      if (d.vy > 0 && d.y >= b.y) { d.done = true; spawn({ x: d.x, y: b.y + 1, size: 1.4, shape: 'ring', grow: 5, life: .25, col: XPL }); continue; }
+      ctx.save(); ctx.fillStyle = '#eef3ff'; ctx.shadowColor = XP; ctx.shadowBlur = 6; ctx.beginPath(); ctx.ellipse(d.x, d.y, d.s * .85, d.s * 1.3, Math.atan2(d.vy, d.vx) + Math.PI / 2, 0, 7); ctx.fill(); ctx.restore(); } } },
+C: { name: 'C. White-hot', noSwell: true, desc: 'A bright point gathers at the fill’s front, then the new XP slams in white-hot (a freeze, a thump, a short flash running both ways inside the bar). It cools to the bar’s blue over about a second while sparks lift off it like embers. Grinding leaves a trail of gains at different heats. Several kills at once: a longer, hotter stretch, more embers.',
+  start(st) { pk(st); st.tail = 1.15; st.em = []; st.ec = 0; },
+  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), gat = .16;
+    if (t < gat) { const u = t / gat; glowHalo(fx, ty, 8 + 16 * eIn(u), .75 * u); glowDot(fx, ty, 1.2 + 2.8 * eIn(u), '#fff'); return; }
+    if (!st.hit) { st.hit = st.t; hit2(st, st.k, .06); hotSnd(st); landTo(st, 1); st.x0 = fx; st.x1 = Math.max(fx + 3, X(b, st.from + st.f)); }
+    const s = t - st.hit, h = Math.exp(-s * 2.6), x0 = st.x0, x1 = st.x1, bleed = 12 * h * st.ks;
+    inBar(b, () => {
+      // the hot stretch: white, then pale blue, then gone into the bar's own blue; its heat bleeds into the fill around it
+      const c = h > .5 ? mixc([255, 249, 236], [169, 194, 255], (1 - h) * 2) : [169, 194, 255], a = h > .5 ? 1 : h * 2;
+      const g = ctx.createLinearGradient(x0 - bleed, 0, x1 + bleed, 0), rgba = al => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al})`;
+      g.addColorStop(0, rgba(0)); g.addColorStop(bleed / (x1 - x0 + 2 * bleed), rgba(a)); g.addColorStop(1 - bleed / (x1 - x0 + 2 * bleed), rgba(a)); g.addColorStop(1, rgba(0)); ctx.fillStyle = g; ctx.fillRect(x0 - bleed, b.y, x1 - x0 + 2 * bleed, b.h);
+      if (s < .3) { const d = 8 + 70 * eOut(s / .3), wa = .7 * (1 - s / .3); ctx.fillStyle = `rgba(255,255,255,${wa})`; ctx.fillRect(x0 - d, b.y, 2, b.h); ctx.fillRect(x1 + d - 2, b.y, 2, b.h); }
+      dividers(b); });
+    glowHalo((x0 + x1) / 2, ty, (10 + 10 * st.ks) * (.5 + h), .55 * h);
+    if (s < .08) glowHalo((x0 + x1) / 2, ty, 26 * st.ks, .8 * (1 - s / .08));
+    // embers: lift off while it is hot, slow, swaying, shrinking
+    st.ec += dt * 40 * h * st.ks; while (st.ec > 1) { st.ec--; st.em.push({ x: rnd(x0 - 2, x1 + 2), y: b.y, vx: rnd(-10, 10), vy: rnd(-110, -60), age: 0, life: rnd(.9, 1.3), ph: rnd(0, 6), s: rnd(1.6, 2.6) }); }
+    for (const e of st.em) { if (e.age > e.life) continue; e.age += dt; e.vy *= Math.pow(.975, dt * 60); e.x += (e.vx + Math.sin(e.age * 7 + e.ph) * 12) * dt; e.y += e.vy * dt;
+      const a = 1 - e.age / e.life, c = mixc([255, 249, 236], [169, 194, 255], clamp(e.age / e.life * 1.5)); ctx.save(); ctx.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; ctx.globalAlpha = a; ctx.shadowColor = XP; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(e.x, e.y, e.s * (.4 + .6 * a), 0, 7); ctx.fill(); ctx.restore(); } } },
+D: { name: 'D. Slingshot', noSwell: true, desc: 'The fill’s front draws back and glows brighter under the tension, trembles for a moment, then snaps forward past its new spot with a crack (a freeze, flecks of light thrown ahead) and springs back and forth until it settles. The fill’s own motion is the reward. Several kills at once: a deeper draw, a harder snap.',
+  start(st) { pk(st); st.tail = .55; },
+  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), x1 = X(b, st.from + st.f), D = 24 * st.ks, O = 14 * st.ks, draw = .32, fly = .06, bg = '#070a18';
+    if (t < draw) { const u = eOut(t / draw), jit = t > draw - .1 ? rnd(-.7, .7) : 0, xx = fx - D * u + jit;
+      inBar(b, () => { ctx.fillStyle = bg; ctx.fillRect(xx, b.y, fx - xx + 2, b.h); dividers(b); frontEdge(xx, b, .45 + .55 * u); });
+      glowHalo(xx, ty, 5 + 9 * u, .25 + .45 * u); return; }
+    if (st.rel === undefined) { st.rel = st.t; creakSnd(st); }
+    const s = t - st.rel;
+    if (s < fly) { const u = eIn(s / fly), xx = lerp(fx - D, x1 + O, u);
+      inBar(b, () => { if (xx < fx) { ctx.fillStyle = bg; ctx.fillRect(xx, b.y, fx - xx + 2, b.h); } else liquidSpan(b, fx, xx); smear(b, fx - D - 10, xx, 1); dividers(b); frontEdge(xx, b, 1); }); return; }
+    if (!st.hit) { st.hit = st.t; hit2(st, st.k, .045); crackSnd(st); landTo(st, 1);
+      for (let j = 0; j < (st.n > 1 ? 10 : 6); j++) spawn({ x: x1 + O, y: ty + rnd(-3, 3), vx: rnd(60, 190), vy: rnd(-130, -20), g: 520, land: b.y, life: .45, size: 1.3, col: j % 2 ? '#fff' : XPL }); }
+    const s2 = t - st.hit, off = O * Math.cos(s2 * 30) * Math.exp(-s2 * 7.5), xx = x1 + off;
+    inBar(b, () => { if (off > 0) liquidSpan(b, x1, xx); else { ctx.fillStyle = bg; ctx.fillRect(xx, b.y, x1 - xx + 1, b.h); } smear(b, fx - D - 10, xx, clamp(1 - s2 / .2)); dividers(b); frontEdge(xx, b, clamp(1 - s2 / .45)); });
+    if (s2 < .1) glowHalo(x1 + O, ty, 16 * st.ks, .7 * (1 - s2 / .1)); } },
+E: { name: 'E. Breaking wave', noSwell: true, desc: 'The liquid behind the fill’s front heaves up into a wave, its crest curls forward over the empty part and crashes down onto it (a freeze, a splash): the fill floods forward, foam sprays ahead and settles on the bar as little glints, and the water rocks back flat. Several kills at once: a taller, longer wave.',
+  start(st) { pk(st); st.tail = .65; st.fo = []; },
+  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), ks = st.ks, Hm = 20 * ks, L = 56 * ks, build = .3, curl = .46;
+    if (t < curl) { let h, c, xc;
+      if (t < build) { const u = eOut(t / build); h = Hm * u; c = 0; xc = fx - 9 + 5 * u; }
+      else { const u = eIn((t - build) / (curl - build)); h = Hm * (1 - .25 * u); c = u; xc = fx - 4 + 7 * u; }
+      wave(b, xc - L, xc, h, c); inBar(b, () => frontEdge(fx, b, .5)); return; }
+    if (!st.hit) { st.hit = st.t; hit2(st, st.k, .05); splashSnd(st); const x2 = X(b, st.from + st.f) + 5;
+      for (let j = 0; j < (st.n > 1 ? 22 : 14); j++) st.fo.push({ x: x2 + rnd(-5, 5), y: b.y - 3, vx: rnd(-20, 150) * Math.sqrt(ks), vy: rnd(-160, -50) * Math.sqrt(ks), s: rnd(1, 2), ph: rnd(0, 6) }); }
+    jolt(st, b, ty, .12); const s = t - st.hit;
+    // the crest slaps down, then the water rocks back flat
+    const h = Hm * (s < .06 ? .55 * (1 - s / .06) : .22 * Math.sin((s - .06) * 14) * Math.exp(-(s - .06) * 7)), xc = headX(b) - 3;
+    if (Math.abs(h) > .4) wave(b, xc - L * .8, xc, Math.abs(h), s < .06 ? 1 : 0);
+    for (const f of st.fo) { if (f.land === undefined) { f.vy += 620 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.vy > 0 && f.y >= b.y + 1) { f.land = st.t; f.y = b.y + rnd(1, 4); } }
+      const a = f.land === undefined ? 1 : clamp(1 - (st.t - f.land) / .45), tw = f.land === undefined ? 1 : .5 + .5 * Math.sin(st.t * 30 + f.ph); if (a <= 0) continue;
+      ctx.save(); ctx.globalAlpha = a * tw; ctx.fillStyle = '#fff'; ctx.shadowColor = XPL; ctx.shadowBlur = 5; ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, 7); ctx.fill(); ctx.restore(); } } },
+F: { name: 'F. Glass break', noSwell: true, desc: 'The empty part of the bar turns to dark glass ahead of the fill’s front. The front presses on it: a small star crack, then straight cracks race along the stretch, and it breaks (a freeze, a crunch): shards flick up, tumble and fall away, and the fill floods into the gap with a flash. Several kills at once: a wider stretch, more cracks and shards.',
+  start(st) { pk(st); st.tail = .7; st.cr = []; st.sh = []; },
+  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), x1 = X(b, st.from + st.f), wEnd = Math.max(x1 + 3, fx + 18 * st.ks), push = .16, brk = .34;
+    if (!st.hit) { const gl = clamp(t / .12), pr = clamp(t / brk);
+      if (t >= push && !st.c1) { st.c1 = true; tikSnd(st); for (let i = 0; i < 6; i++) st.cr.push({ x: fx + 1, y: ty + rnd(-1.5, 1.5), a: i * Math.PI / 3 + rnd(-.3, .3), l: rnd(3, 7), at: t }); }
+      if (t >= push + .08 && !st.c2) { st.c2 = true; tikSnd(st, 1.3); st.cr.push({ x: fx + 1, y: ty - 1, a: rnd(-.06, .06), l: wEnd - fx + 6, at: t, sp: .08 });
+        for (let i = 0; i < (st.n > 1 ? 9 : 5); i++) st.cr.push({ x: rnd(fx + 3, wEnd), y: b.y + rnd(1, b.h - 1), a: rnd(-1, 1) + (Math.random() < .5 ? 0 : Math.PI), l: rnd(4, 9), at: t + rnd(.01, .06) }); }
+      inBar(b, () => { glassPane(b, Math.max(fx, headX(b)), fx + 70 * st.ks, gl); cracks(st.cr, t); frontEdge(fx, b, .4 + .6 * pr); });
+      glowHalo(fx, ty, 5 + 7 * pr, .35 * pr);
+      if (t >= brk) { st.hit = st.t; hit2(st, st.k, .05); glassSnd(st); st.wEnd = wEnd;
+        for (let i = 0; i < (st.n > 1 ? 20 : 12); i++) st.sh.push({ x: rnd(fx, wEnd + 3), y: b.y + rnd(0, b.h), vx: rnd(-50, 130), vy: rnd(-280, -130), r: rnd(0, 6), vr: rnd(-16, 16), s: rnd(3.5, 6) * Math.sqrt(st.ks), p: shardPts() }); }
+      return; }
+    jolt(st, b, ty, .1); const s = t - st.hit;
+    inBar(b, () => { const a = 1 - clamp(s / .16); glassPane(b, Math.max(st.wEnd, headX(b)), fx + 70 * st.ks, 1 - clamp(s / .25)); if (a > 0) { ctx.fillStyle = `rgba(240,246,255,${.85 * a})`; ctx.fillRect(fx, b.y, st.wEnd - fx, b.h); } });
+    for (const p of st.sh) { p.vy += 720 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; const a = clamp(1 - (s - .3) / .3); if (a > 0) shardDraw(p, a); } } },
+G: { name: 'G. Skipping spark', noSwell: true, desc: 'A spark leaps off the top of the fill behind the front and skips along it toward the front like a stone on water: each touch lights the fill and ticks a note, the hops shorter and quicker (the “trrring”), until it dives into the front with a bright snap and the fill jolts on. Several kills at once: a bigger spark, a longer run with more hops.',
+  start(st) { pk(st); st.tail = .5; const n = st.n > 1 ? 7 : 5; let len = 1, dur = .16, tot = 0; st.hops = []; for (let i = 0; i < n; i++) { st.hops.push({ len, dur, h: 6 + 22 * len }); tot += len; len *= .7; dur *= .78; } let a = 0; for (const h of st.hops) { h.x0 = a / tot; a += h.len; h.x1 = a / tot; } st.D = st.n > 1 ? 130 : 85; st.tr = []; st.tc = []; },
+  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), xs = Math.max(b.x + 6, fx - st.D), lift = .08;
+    for (const c of st.tc) { const a = 1 - (t - c.at) / .35; if (a > 0) inBar(b, () => crest(b, c.x, .8 * a, 7)); }
+    if (st.hit) return jolt(st, b, ty, .12);
+    if (t < lift) { const u = t / lift; inBar(b, () => crest(b, xs, u, 7)); glowDot(xs, b.y - 1, 1 + 1.8 * u, '#fff'); return; }
+    let acc = lift, i = 0;
+    for (; i < st.hops.length; i++) { const h = st.hops[i]; if (t < acc + h.dur) break; acc += h.dur; if (!h.done) { h.done = true; if (i < st.hops.length - 1) { const x = lerp(xs, fx, h.x1); st.tc.push({ x, at: t }); spawn({ x, y: b.y, size: 1.5, shape: 'ring', grow: 7, life: .25, col: '#fff' }); skipSnd(st, i); } } }
+    if (i >= st.hops.length) { st.hit = st.t; hit2(st, st.k, .045); snapSnd(st); st.tc.push({ x: fx, at: t }); spawn({ x: fx, y: ty, size: 3, shape: 'ring', grow: 14 * st.ks, life: .3, col: '#fff' });
+      for (let j = 0; j < 6; j++) spawn({ x: fx, y: ty, vx: rnd(20, 140), vy: rnd(-140, -40), g: 520, land: b.y, life: .4, size: 1.2, col: j % 2 ? '#fff' : XPL }); return; }
+    const h = st.hops[i], u = (t - acc) / h.dur, last = i === st.hops.length - 1, x = lerp(lerp(xs, fx, h.x0), lerp(xs, fx, h.x1), u), yb = last ? lerp(b.y - 1, ty, u) : b.y - 1, y = yb - Math.sin(u * Math.PI) * h.h * (last ? .6 : 1);
+    st.tr.push([x, y]); if (st.tr.length > 8) st.tr.shift(); streak(st.tr, 3 * Math.sqrt(st.ks)); glowDot(x, y, 3.3 * Math.sqrt(st.ks), '#fff'); } },
+H: { name: 'H. Spark grind', noSwell: true, desc: 'The fill’s front grinds forward along the bar like steel on a grindstone: a fan of sparks sprays back and up from the contact point while it scrapes ahead, then it stops with a hard bite (a freeze, a flash, a last burst). Several kills at once: a longer grind, a bigger fan.',
+  start(st) { pk(st); st.tail = .55; st.sp = []; st.acc = 0; },
+  arrive(st, dt, b, ty) { const t = st.t, fx = X(b, st.from), x1 = X(b, st.from + st.f), wind = .1, grind = st.n > 1 ? .55 : .38, end = wind + grind;
+    if (t < end) { const u = clamp((t - wind) / grind), xx = lerp(fx, x1, eInOut(u));
+      inBar(b, () => { liquidSpan(b, fx, xx); dividers(b); frontEdge(xx, b, .75 + .25 * Math.random()); });
+      glowHalo(xx, ty, 6 + 4 * Math.random(), .55);
+      st.acc += dt * (t < wind ? 45 : 160) * Math.sqrt(st.ks);
+      while (st.acc > 1) { st.acc--; const a = Math.PI + rnd(.18, 1), sp = rnd(150, 340); st.sp.push({ x: xx, y: b.y + rnd(0, 3), vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp, age: 0, life: rnd(.22, .45) }); }
+      if (!st.gs) { st.gs = true; grindSnd(st, end); } }
+    else if (!st.hit) { st.hit = st.t; hit2(st, st.k, .05); biteSnd(st); landTo(st, 1);
+      for (let j = 0; j < 10; j++) { const a = rnd(-2.6, -.4), sp = rnd(120, 260); st.sp.push({ x: x1, y: ty, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: rnd(.2, .4) }); } }
+    if (st.hit) { const s = t - st.hit; inBar(b, () => frontEdge(headX(b), b, clamp(1 - s / .35))); if (s < .09) glowHalo(x1, ty, 18 * st.ks, .8 * (1 - s / .09)); }
+    for (const p of st.sp) { if (p.age > p.life) continue; p.age += dt; p.vy += 950 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.vy > 0 && p.y > b.y) { p.age = p.life + 1; continue; }
+      const a = 1 - p.age / p.life; ctx.save(); ctx.strokeStyle = `rgba(240,246,255,${a})`; ctx.shadowColor = XP; ctx.shadowBlur = 5; ctx.lineWidth = 1.7; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .032, p.y - p.vy * .032); ctx.stroke(); ctx.restore(); } } },
 };
-// ---------- kills round 1: drawing helpers ----------
-const BIG = 1.35, KS = k => 1 + (k - 1) * .5; // objects at the size the user sees them (phone)
+// ---------- Phase 2 kills: shared helpers ----------
+const BIG = 1.35, KS = k => 1 + (k - 1) * .5; // objects at the size the user sees them (phone); a pull grows them by half at most
 const backOut = u => 1 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2;
-// rune glyphs: line segments in a box of x -.6..6, y -1..1 (simple strokes, carved)
-const glyphs = [[[0, -1, 0, 1], [0, -.4, .6, -.9], [0, .1, .6, -.4]], [[-.6, 1, 0, -1], [0, -1, .6, 1], [-.35, .2, .35, .2]], [[0, -1, 0, 1], [-.6, -.3, .6, .3]], [[-.6, -1, .6, -1], [.6, -1, -.6, 1], [-.6, 1, .6, 1]], [[0, -1, 0, 1], [-.6, -.6, 0, -.1], [.6, -.6, 0, -.1]]];
-// B. the sigil: a flat arcane circle seen at an angle (sq = how flat), drawn in as prog goes 0..1, ch = charge
-function sigil(x, y, R, sq, prog, a, rot, ch = 0, extra = false) { ctx.save(); ctx.globalAlpha *= a; ctx.lineCap = 'round';
-  const E = (r, a0, a1, lw, col) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(x, y, r, r * sq, 0, a0, a1); ctx.stroke(); };
-  const p = (an, r) => [x + Math.cos(an) * r, y + Math.sin(an) * r * sq], s0 = -Math.PI / 2, col = ch > .5 ? '#eef3ff' : XPL;
-  if (ch > 0) { const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(238,243,255,${.5 * ch})`); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, R, R * sq, 0, 0, 7); ctx.fill(); }
-  ctx.shadowColor = XP; ctx.shadowBlur = 10 + 10 * ch;
-  E(R, s0, s0 + Math.PI * 2 * prog, 2.6, col);
-  if (prog > .3) E(R * .72, s0, s0 + Math.PI * 2 * clamp((prog - .3) / .7), 1.5, XPL);
-  if (extra) E(R * 1.28, s0, s0 + Math.PI * 2 * prog, 1.6, XPL);
-  ctx.strokeStyle = col; ctx.lineWidth = 1.7; const nT = 12;
-  for (let i = 0; i < Math.floor(nT * prog); i++) { const an = rot + i * Math.PI * 2 / nT, [x1, y1] = p(an, R * .8), [x2, y2] = p(an, R * .94); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-  const sa = clamp((prog - .55) / .45); if (sa > 0) { ctx.globalAlpha *= sa; ctx.lineWidth = 1.5; for (let tr = 0; tr < 2; tr++) { ctx.beginPath(); for (let i = 0; i < 3; i++) { const [px, py] = p(-rot * .7 + tr * Math.PI / 3 + i * Math.PI * 2 / 3 - Math.PI / 2, R * .68); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.stroke(); } }
-  ctx.restore(); }
-// C. the portal: an oval rim with a swirl inside; o = how open (0..1+), flash on shutting
-function portal(x, y, rx, o, rot, flash = 0) { if (o <= 0) return; const rr = rx * Math.min(1.15, .25 + o * .75), ry = rr * .32; ctx.save();
-  const g = ctx.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, '#dfe8ff'); g.addColorStop(.35, '#5b7fe8'); g.addColorStop(1, '#101a48'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rr, ry, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(230,238,255,.75)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const s = .35 + i * .22, a0 = rot * (1 + i * .3) + i * 2; ctx.beginPath(); ctx.ellipse(x, y, rr * s, ry * s, 0, a0, a0 + 1.8); ctx.stroke(); }
-  ctx.shadowColor = XP; ctx.shadowBlur = 12 + 14 * flash; ctx.strokeStyle = flash > 0 ? '#fff' : XPL; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.ellipse(x, y, rr, ry, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-// D. the runestone: a standing stone, drawn only above clipY (it comes up from behind the bar)
-function runestone(x, bot, w, h, runes, lit, flash, band, clipY) { ctx.save(); ctx.beginPath(); ctx.rect(x - w * 2, 0, w * 4, clipY); ctx.clip();
-  const top = bot - h, g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, '#5d677e'); g.addColorStop(.5, '#485269'); g.addColorStop(1, '#2c3344');
-  ctx.fillStyle = g; ctx.strokeStyle = '#8a95ad'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h, [w * .45, w * .45, 2, 2]); ctx.fill(); ctx.stroke();
-  if (flash > 0) { ctx.fillStyle = `rgba(200,215,255,${.55 * flash})`; ctx.fill(); }
-  const n = runes.length, gap = h * .78 / n, rs = Math.min(w * .3, gap * .38);
-  runes.forEach((gi, i) => { const cy = top + h * .16 + gap * (i + .5), on = lit[i]; ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 2;
-    if (on > .2) { ctx.shadowColor = XP; ctx.shadowBlur = 10; ctx.strokeStyle = `rgba(225,235,255,${.35 + .65 * on})`; } else ctx.strokeStyle = '#1b202c';
-    for (const s of glyphs[gi]) { ctx.beginPath(); ctx.moveTo(x + s[0] * rs, cy + s[1] * rs); ctx.lineTo(x + s[2] * rs, cy + s[3] * rs); ctx.stroke(); } ctx.restore(); });
-  if (band !== undefined) { const by = lerp(top, bot, band), gg = ctx.createLinearGradient(0, by - 16, 0, by + 3); gg.addColorStop(0, 'rgba(169,194,255,0)'); gg.addColorStop(1, 'rgba(240,246,255,.95)'); ctx.fillStyle = gg; ctx.fillRect(x - w / 2 + 1.5, by - 16, w - 3, 19); }
-  ctx.restore(); }
-// E. the bell: see-through light, hung at (px, py), swung by ang; the clapper lags the swing
-function bell(px, py, hgt, ang, flash, a, clap) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(px, py); ctx.rotate(ang); const s = hgt / 34; ctx.scale(s, s);
-  ctx.beginPath(); ctx.moveTo(-3, 2); ctx.bezierCurveTo(-11, 3, -11, 14, -12, 24); ctx.quadraticCurveTo(-13, 30, -17, 33); ctx.lineTo(17, 33); ctx.quadraticCurveTo(13, 30, 12, 24); ctx.bezierCurveTo(11, 14, 11, 3, 3, 2); ctx.closePath();
-  const g = ctx.createLinearGradient(-16, 0, 16, 0); g.addColorStop(0, `rgba(120,160,255,${.3 + .5 * flash})`); g.addColorStop(.35, `rgba(235,242,255,${.45 + .5 * flash})`); g.addColorStop(1, `rgba(61,108,242,${.25 + .5 * flash})`); ctx.fillStyle = g; ctx.shadowColor = XP; ctx.shadowBlur = 14 + 18 * flash; ctx.fill();
-  ctx.shadowBlur = 0; ctx.strokeStyle = flash > .2 ? '#fff' : XPL; ctx.lineWidth = 1.6 / s; ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 33, 17, 3, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -1, 3, Math.PI, 0); ctx.stroke();
-  ctx.rotate(-ang * .6 + clap); ctx.strokeStyle = XPL; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 27); ctx.stroke(); ctx.fillStyle = '#eef3ff'; ctx.beginPath(); ctx.arc(0, 29, 3.2, 0, 7); ctx.fill(); ctx.restore(); }
-// F. a wing: an arm from the shoulder at armAng (from straight up), feathers rooted along it; the tip ones longest and in line
-//    with the arm, the inner ones hanging outward; sp = how spread (0 folded)
-function wing(x, y, side, armAng, L, sp, a, w) { const dx = Math.sin(armAng) * side, dy = -Math.cos(armAng), arm = L * .58;
-  for (let i = 0; i < 7; i++) { const f = i / 6, rx = x + dx * arm * f, ry = y + dy * arm * f; feather(rx, ry, side * (armAng + (1 - f) * 1.3 * sp), L * (.38 + .5 * f), w * (.8 + .3 * f), a * (.75 + .25 * f)); }
-  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = '#f2f6ff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx * arm, y + dy * arm); ctx.stroke(); ctx.restore(); }
-// F. one feather of light, pointing up from (x, y), turned by ang
-function feather(x, y, ang, len, w, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha *= a; const g = ctx.createLinearGradient(0, 0, 0, -len); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.6, 'rgba(169,194,255,.85)'); g.addColorStop(1, 'rgba(61,108,242,.1)');
-  ctx.fillStyle = g; ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(w, -len * .45, 0, -len); ctx.quadraticCurveTo(-w, -len * .45, 0, 0); ctx.fill(); ctx.restore(); }
+const pk = st => { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.ks = KS(st.k); };
+const mixc = (a, b2, u) => [lerp(a[0], b2[0], u), lerp(a[1], b2[1], u), lerp(a[2], b2[2], u)];
+function inBar(b, fn) { ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); fn(); ctx.restore(); }
+// the contact: a short freeze of the moment and a small jolt of the world (the bar's frame never moves)
+function hit2(st, k, dur = .05) { S.hitUntil = S.age + dur * (1 + (k - 1) * .5); S.shake = .035 * k; }
+function liquidSpan(b, x0, x1) { if (x1 <= x0) return; const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, '#5b86ff'); g.addColorStop(1, '#1a338c'); ctx.fillStyle = g; ctx.fillRect(x0, b.y, x1 - x0, b.h); }
+function frontEdge(x, b, a) { if (a <= 0) return; const g = ctx.createLinearGradient(x - 9, 0, x + 1, 0); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, `rgba(255,255,255,${.85 * a})`); ctx.fillStyle = g; ctx.fillRect(x - 9, b.y, 10, b.h); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(x - 1, b.y, 1.6, b.h); }
+function glowHalo(x, y, r, a) { if (a <= 0 || r <= 0) return; ctx.save(); const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(235,242,255,${a})`); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
+function smear(b, xa, xb, a) { if (a <= 0 || xb <= xa) return; const g = ctx.createLinearGradient(xa, 0, xb, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${.75 * a})`); ctx.fillStyle = g; ctx.fillRect(xa, b.y, xb - xa, b.h); }
+// B. a bubble of light, still joined to the bar by a neck while neck > 0
+function bubble(x, y, r, sx, sy, neck, baseY) { if (r <= .5) return; ctx.save();
+  if (neck > 0) { const nw = r * .5 * neck; ctx.fillStyle = `rgba(120,160,255,${.4 * neck})`; ctx.beginPath(); ctx.moveTo(x - nw - 2, baseY + 1); ctx.quadraticCurveTo(x - nw * .4, (y + baseY) / 2, x - r * .55 * sx, y + r * .55); ctx.lineTo(x + r * .55 * sx, y + r * .55); ctx.quadraticCurveTo(x + nw * .4, (y + baseY) / 2, x + nw + 2, baseY + 1); ctx.closePath(); ctx.fill(); }
+  ctx.translate(x, y); ctx.scale(sx, sy);
+  const g = ctx.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r); g.addColorStop(0, 'rgba(235,242,255,.55)'); g.addColorStop(.6, 'rgba(91,134,255,.22)'); g.addColorStop(1, 'rgba(61,108,242,.5)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.shadowColor = XP; ctx.shadowBlur = 10; ctx.strokeStyle = XPL; ctx.lineWidth = 1.7; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, r * .7, Math.PI * 1.08, Math.PI * 1.45); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(r * .4, -r * .4, Math.max(1, r * .09), 0, 7); ctx.fill(); ctx.restore(); }
+// E. a wave rising out of the bar: back slope from xL, crest at xc (height h), the lip curling forward by c (0..1)
+function wave(b, xL, xc, h, c) { if (h < .5) return; const y0 = b.y + 2, top = b.y - h, lx = xc + 5 + 11 * c, ly = top + 2 + h * .6 * c; ctx.save();
+  const g = ctx.createLinearGradient(0, top, 0, y0); g.addColorStop(0, '#c9d8ff'); g.addColorStop(.35, '#5b86ff'); g.addColorStop(1, '#1a338c'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(xL, y0); ctx.bezierCurveTo(xL + (xc - xL) * .55, y0, xc - 11, top + 2, xc, top); ctx.quadraticCurveTo(xc + 8 + 6 * c, top - 1, lx, ly); ctx.quadraticCurveTo(xc + 2 + 5 * c, top + h * .55, xc + 3 + 4 * (1 - c), y0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.shadowColor = XPL; ctx.shadowBlur = 6; ctx.beginPath(); ctx.moveTo(xc - 10, top + 2.5); ctx.quadraticCurveTo(xc + 8 + 6 * c, top - 1, lx, ly); ctx.stroke(); ctx.restore(); }
+// F. the glass: a faint pane over the empty part ahead of the front; cracks grow as straight lines; shards tumble
+function glassPane(b, x0, x1, a) { if (a <= 0 || x1 <= x0) return; const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, `rgba(150,180,240,${.28 * a})`); g.addColorStop(1, 'rgba(150,180,240,0)'); ctx.fillStyle = g; ctx.fillRect(x0, b.y, x1 - x0, b.h);
+  const g2 = ctx.createLinearGradient(x0, 0, x1, 0); g2.addColorStop(0, `rgba(255,255,255,${.5 * a})`); g2.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g2; ctx.fillRect(x0, b.y + 1, x1 - x0, 1);
+  for (let i = 0; i < 2; i++) { const sx = x0 + 10 + i * 9; ctx.strokeStyle = `rgba(255,255,255,${.22 * a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx, b.y + b.h); ctx.lineTo(sx + 6, b.y); ctx.stroke(); } }
+function cracks(list, t) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.4; ctx.shadowColor = XPL; ctx.shadowBlur = 4;
+  for (const c of list) { const u = clamp((t - c.at) / (c.sp || .05)); if (u <= 0) continue; ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + Math.cos(c.a) * c.l * u, c.y + Math.sin(c.a) * c.l * u); ctx.stroke(); } ctx.restore(); }
+function shardPts() { const n = Math.random() < .5 ? 3 : 4; return Array.from({ length: n }, (_, i) => { const a = i * Math.PI * 2 / n + rnd(-.4, .4), r = rnd(.6, 1); return [Math.cos(a) * r, Math.sin(a) * r]; }); }
+function shardDraw(p, a) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(p.s, p.s * (.4 + .6 * Math.abs(Math.cos(p.r * 1.7)))); ctx.globalAlpha = a; ctx.beginPath(); p.p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+  ctx.fillStyle = 'rgba(190,210,255,.55)'; ctx.fill(); ctx.lineWidth = 1 / p.s; ctx.strokeStyle = `rgba(255,255,255,${.6 + .4 * Math.abs(Math.sin(p.r * 2))})`; ctx.stroke(); ctx.restore(); }
+// sounds: placeholders for this round (sound comes last); a low body on every contact, soft, stepping down on repeats (st.vol)
+function gtone(f1, f2, t, vol, dur, type = 'sine') { if (!sOn()) return; const A = ac(), T = A.currentTime + t / SPEED, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f1, T); o.frequency.exponentialRampToValueAtTime(f2, T + dur); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + .004); g.gain.exponentialRampToValueAtTime(.0001, T + dur); o.connect(g).connect(OUT); o.start(T); o.stop(T + dur + .05); }
+const sv = st => st.vol * (st.k > 1 ? 1.3 : 1);
+function thump(st, f = 140) { const v = sv(st); tone(f - (st.k - 1) * 18, 0, .05 * v, .16); tone(f * 2, 0, .012 * v, .08, 'triangle'); }
+function popSnd(st) { const v = sv(st); gtone(640, 280, 0, .03 * v, .07); thump(st, 150); for (let i = 0; i < 3; i++) noise(.035 + i * .04, .006 * v, .02, 1800); }
+function hotSnd(st) { const v = sv(st); thump(st, 120); tone(330, 0, .014 * v, .7, 'triangle'); tone(494, .01, .006 * v, .6); }
+function creakSnd(st) { tone(200, 0, .01 * sv(st), .05, 'triangle'); }
+function crackSnd(st) { const v = sv(st); thump(st, 170); tone(520, 0, .014 * v, .06, 'triangle'); noise(0, .018 * v, .03, 1500); }
+function splashSnd(st) { const v = sv(st); thump(st, 120); noise(0, .028 * v, .2, 1000, .012); }
+function tikSnd(st, p = 1) { tone(880 * p, 0, .006 * sv(st), .05, 'triangle'); }
+function glassSnd(st) { const v = sv(st); thump(st, 150); noise(0, .024 * v, .07, 1400); [1046, 1318].forEach((f, i) => tone(f, .02 + i * .03, .005 * v, .18, 'triangle')); }
+function skipSnd(st, i) { tone(392 * semi([0, 4, 7, 12, 16, 19][Math.min(i, 5)]), 0, .009 * sv(st), .1); }
+function snapSnd(st) { thump(st, 160); tone(784, 0, .008 * sv(st), .25); }
+function biteSnd(st) { thump(st, 130); tone(260, 0, .02 * sv(st), .12, 'triangle'); }
+function grindSnd(st, dur) { const v = sv(st); for (let t = 0; t < dur; t += rnd(.02, .035)) noise(t, .005 * v, .015, 1800); }
 // round 5: compact kills that travel in from the fight; several kills at once merge into one arrival
 function mobs(n) { if (n <= 1) return [mob()]; const c = you(); return Array.from({ length: n }, (_, i) => ({ x: c.x + 40 + i * 130 / (n - 1), y: c.y + 20 + (i % 2) * 16 })); }
 const mid = ms => ({ x: ms.reduce((s, m) => s + m.x, 0) / ms.length, y: ms.reduce((s, m) => s + m.y, 0) / ms.length }), pullK = n => Math.min(2, 1 + (n - 1) * .25);
@@ -473,7 +505,7 @@ Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt
 const kEl = document.getElementById('kopts'), qEl = document.getElementById('qopts');Object.keys(KA).forEach(k => { const bt = document.createElement('button'); bt.textContent = KA[k].name; bt.dataset.k = k; bt.onclick = () => { kopt = k; if (moment === 'quest' || moment === 'quests') moment = 'grind'; sync(); play(); }; kEl.appendChild(bt); });Object.keys(QA).forEach(k => { const bt = document.createElement('button'); bt.textContent = QA[k].name; bt.dataset.qo = k; bt.onclick = () => { qopt = k; if (moment !== 'quest' && moment !== 'quests' && moment !== 'mix') moment = 'quest'; sync(); play(); }; qEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === kopt)); document.querySelectorAll('[data-qo]').forEach(x => x.classList.toggle('on', x.dataset.qo === qopt)); document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
   document.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', ADD[x.dataset.a]));
-  const on = Object.keys(ADD).filter(k => ADD[k]); document.getElementById('desc').innerHTML = '<b>' + KA[kopt].name + ':</b> ' + KA[kopt].desc + '<br>Every option ends in the lock’s liquid swell on the bar. Sounds are placeholders (sound comes last). Keys 1-7 pick A-G, space replays; Speed is under Sound &amp; view.'; }
+  const on = Object.keys(ADD).filter(k => ADD[k]); document.getElementById('desc').innerHTML = '<b>' + KA[kopt].name + ':</b> ' + KA[kopt].desc + '<br>Every option ends in the lock’s liquid swell on the bar. Sounds are placeholders (sound comes last). Keys 1-8 pick A-H, space replays; Speed is under Sound &amp; view.'; }
 document.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { ADD[x.dataset.a] = !ADD[x.dataset.a]; sync(); play(); });
 document.getElementById('allOn').onclick = () => { for (const k in ADD) ADD[k] = true; sync(); play(); };
 document.getElementById('allOff').onclick = () => { for (const k in ADD) ADD[k] = false; sync(); play(); };
@@ -486,7 +518,7 @@ document.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { SPEED = 
 document.querySelectorAll('[data-g]').forEach(x => x.onclick = () => { scr.className = x.dataset.g; document.querySelectorAll('[data-g]').forEach(y => y.classList.toggle('on', y === x)); });
 document.getElementById('boost').onchange = route;
 addEventListener('pointerdown', () => { ac(); if (AC.state === 'suspended') AC.resume(); }, { once: true });
-addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '1234567'.indexOf(e.key); if (i >= 0 && Object.keys(KA)[i]) { kopt = Object.keys(KA)[i]; sync(); play(); } });
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); play(); } const i = '12345678'.indexOf(e.key); if (i >= 0 && Object.keys(KA)[i]) { kopt = Object.keys(KA)[i]; sync(); play(); } });
 sync(); play(); requestAnimationFrame(frame);
 </script>
 </body>

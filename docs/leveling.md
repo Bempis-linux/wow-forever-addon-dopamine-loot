@@ -88,3 +88,16 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   **Verdict (2026-12-04): unsuccessful.** "I don't really like the big object ideas, I like more effects like A"; B-G
   all out; the polish is below 1.4.0's rounds. Cause: the kit's "concrete object/theme" rule (from the professions) was
   applied over the user's brief ("energy, light, magic"). XP = effects like A (memory xp-effects-not-objects).
+- The user (2026-12-04): this is `wow-design-rounds` **Phase 2** (A = the Phase 1 lock), new ideas through
+  `wow-design-ideas`; take the time for polish ("in 1.4.0 the mockups were so good they only needed add-ons").
+- **Kills round 2** (same page, round 1's options removed; in git at 38bb0d5): light/energy acting on the bar itself,
+  nothing from the fight, no objects. Pitched 7, the user took all: **B Bubble pop** (a bubble swells out of the front,
+  wobbles, pops: droplets rain back; with A's swell), **C White-hot** (the gain slams in white-hot, cools to blue, embers
+  lift), **D Slingshot** (the front draws back 24 px, snaps past with a crack, springs and settles), **E Breaking wave**
+  (a crest heaves up behind the front, curls and crashes onto the empty part; foam glints), **F Glass break** (the empty
+  part is glass: star crack, straight cracks, it breaks, shards tumble, the fill floods in), **G Skipping spark** (a spark
+  skips along the fill to the front, quicker hops with a note each: the "trrring"; dives in), **H Spark grind** (the front
+  grinds forward throwing a fan of sparks back, stops with a bite). Motion pass from stills (8 frames each at 375 px): B
+  heavier, fewer droplets; C bigger, longer embers; D deeper draw; E taller wave; F faster, bigger shards; G bigger spark,
+  taller hops; H denser, longer sparks. Silent check: every option × pull, grinding, 70% fills to the real value, no
+  errors. Sounds are placeholders. Verdict: (pending)
