@@ -17,6 +17,8 @@ is the XP stall).
   part's "circle back" note, not into another round.
 - **Build in bulk once a section is fully locked** (1.4.0: weeks of design, 2-3 days to build and finish in game,
   because nothing was left open). Building is `wow-mockup-to-addon`.
+- **Take the time each part needs** (the user, 2026-12-04): 1.4.0's long design phase was a good thing, the reason the
+  build went fast. Don't rush a part to a lock.
 
 ## The parts
 
