@@ -187,4 +187,14 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   own color (grinding: rested runs out after the 4th kill), F + Wet glass while grinding, G + Drip off the bar, H +
   Weighted hits, I + Reflection on the rim. Stills checked at 375 px (reflections brightened); silent check: every option
   x kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are placeholders.
+  **Verdict (2026-12-05): wrong base.** The user misspoke: the base is round 7's **C Converge**; Window streaks not liked
+  at all (no marks on the glass). Round 8 is void.
+- Pitch 9 (on C Converge): variations 1 Closing fan, 2 Crossfire, 3 Aim then fire, 4 Converge in depth; add-ons
+  5 Sunburst afterimage, 6 Front flare, 7 Sparks thrown back, 8 Weighted hits (round 8's H, moved onto Converge).
+  The user: replace 1 (Closing fan). Replacement: 1b Homing curves. **The user: build all.**
+- **Kills round 9** (same page, round 8 in git at 997de44; the base is a kit, `cvg()`, with hooks for the path, the fall,
+  the hit and drawing after the swell): A Converge (base), B Homing curves, C Crossfire, D Aim then fire, E Converge in
+  depth, F + Sunburst afterimage, G + Front flare, H + Sparks thrown back, I + Weighted hits. Stills checked at 375 px;
+  silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are
+  placeholders.
   Verdict: (pending)

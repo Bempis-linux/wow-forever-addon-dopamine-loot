@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on kills, round 8: Window streaks, looks and add-ons</title>
+<title>XP on kills, round 9: Converge, variations and add-ons</title>
 <style>
   * { box-sizing: border-box; } [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
@@ -226,28 +226,56 @@ function trail(o, x, y, w) { (o.tr || (o.tr = [])).push([x, y]); if (o.tr.length
 function shard(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.fillStyle = '#b9cdff'; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(3, 1); ctx.lineTo(-1, 3); ctx.lineTo(-3, -1); ctx.closePath(); ctx.fill(); ctx.restore(); }
 
 // ---------- kill options: how a kill's XP arrives ----------
-// round 8 (2026-12-05): E Window streaks (round 7) is the base = A; B-E are looks of the rain, F-I add-ons on A
+// round 9 (2026-12-05): round 7's C Converge is the base = A; B-E are variations of it, F-I add-ons on A (round 8 void)
 const KA = {
-A: { name: 'A. Window streaks (base)', desc: 'Round 7’s pick: slanted drops fall a short way just above the bar; each hits the bar’s glass and leaves a short slanted streak on it that slides down and fades, like rain on a window.', ...win() },
-B: { name: 'B. Liquid light', desc: 'Look: fat glowing drops of the bar’s own blue liquid that stretch as they fall. Their streaks are wet trails that act like a lens: the fill behind them shows brighter, with a bead at the bottom.',
-  ...win({ fall: liqFall, mark: liqMark, life: () => .85 }) },
-C: { name: 'C. Starlight', desc: 'Look: tiny white-hot points with long faint cool tails. Their streaks are thin silver scratches, and a little glint runs down each one once as it slides.',
-  ...win({ fall: starFall, mark: starMark, life: () => .8, hit: (st, b, m) => { st.mk.push(m); spawn({ x: m.x, y: b.y + 1, size: 3, shape: 'star', life: .28, col: '#fff' }); } }) },
-D: { name: 'D. Etched glass', desc: 'Look: clear glass drops, seen only by their bright edge and a glint. Their streaks are frosted white etchings in the glass that fade slowly.',
-  ...win({ fall: glassFall, mark: frostMark, life: () => 1.05, hit: (st, b, m) => { m.seed = Math.random() * 99; st.mk.push(m); } }) },
-E: { name: 'E. The bar’s own color', desc: 'Look: the rain takes the bar’s color, which the game sets by rested XP: blue while you’re rested, purple when you’re not. Grinding: rested runs out after the 4th kill and the bar and the rain turn purple. Other moments: not rested.',
-  pur: () => S.m === MOMENTS.grind ? clamp((S.age - 4.5) / .5) : 1,
-  ...win({ fall: (p, d) => { const c = rainCol(); drStreak(p.x, p.y, d.sl, 15 * BIG * d.L, clamp(p.u / .3) * d.br, 1.5, c.tail, c.head); }, mark: (m, s, b) => winMark(m, s, b, rainCol().mark) }) },
-F: { name: 'F. + Wet glass while grinding', desc: 'Add-on (grinding): the faster you kill, the longer the streaks stay, so a chain leaves the bar streaked and glossy; it dries off a few seconds after you stop. A single kill looks like A.',
-  ...win({ hit: (st, b, m) => { const c = S.chain, k = c ? Math.min(c.kills - 1, 4) : 0; m.at = S.age; m.life = .7 * (1 + .5 * k); (S.wet || (S.wet = [])).push(m); } }), over: wetOver },
-G: { name: 'G. + Drip off the bar', desc: 'Add-on (every kill): the last drop’s streak runs all the way down the glass, beads at the bottom edge and one drop falls off below the bar and fades.',
-  ...win({ tail: 1.2, hit: (st, b, m) => { if (m.last) st.drip = { x: m.x, at: S.age, sl: m.sl }; else st.mk.push(m); } }), over: dripOver },
-H: { name: 'H. + Weighted hits', desc: 'Add-on (every kill): each drop dents the fill’s top edge a little and it springs back in a quick damped wobble; a pull’s last hit dips the whole stretch (with a small jolt) and a soft low thump.',
-  ...win({ hit: (st, b, m, d) => { st.mk.push(m); (st.dn || (st.dn = [])).push({ x: m.x, at: st.t, w: 5 * BIG, dep: 2.6 * BIG });
-    if (st.dn.length === 1) dentSnd(st); if (m.last && st.k > 1) { light(st); st.dn.push({ x: m.x - st.span / 2, at: st.t, w: st.span * .6, dep: 3 * BIG }); } }, lateMore: dentDraw }) },
-I: { name: 'I. + Reflection on the rim', desc: 'Add-on (every kill): the glass reflects the rain: faint mirror images of the falling drops rise up inside the bar to meet them at the top edge, and flash where they meet.',
-  ...win({ hit: (st, b, m) => { st.mk.push(m); (st.meet || (st.meet = [])).push({ x: m.x, at: st.t }); }, lateMore: reflDraw }) },
+A: { name: 'A. Converge (base)', desc: 'Round 7’s pick: slanted streaks come in from slightly different angles, all aimed at the front; each lands a little closer and the front brightens with each hit.', ...cvg() },
+B: { name: 'B. Homing curves', desc: 'Variation: each streak starts falling at a slant away from the front, then bends toward it partway down, so the paths curve in like homing shots.',
+  ...cvg({ R: 1.1, path: homePath, fall: (P, d, u) => streak(P.pts, 2.4 * BIG, clamp(u / .25) * d.br) }) },
+C: { name: 'C. Crossfire', desc: 'Variation: the streaks come in turns from the left and the right and cross over the front in an X; a pull adds more pairs.',
+  ...cvg({ init: st => st.drops.forEach((d, i) => { const l = lerp(-2.55, -2.1, d.k); d.an = i % 2 ? -Math.PI - l : l; }) }) },
+D: { name: 'D. Aim then fire', desc: 'Variation: faint guide lines flash in for a split second, all pointing at the front; then the streaks run down them one after another, each eating up its line.',
+  ...cvg({ init: st => st.drops.forEach(d => d.t -= .12), pre: (st, d, sx, sy, lx, b) => aimLine(sx, sy, lx, b.y, .4 * clamp(st.t / .07)),
+    fall: (P, d, u, v, st, b, sx, sy, lx) => { aimLine(P[0], P[1], lx, b.y, .4 * (1 - v * .5)); cvFall(P, d, u); } }) },
+E: { name: 'E. Converge in depth', desc: 'Variation: the streaks start big and blurry, as if close to your eyes, and shrink and sharpen as they come together on the front.',
+  ...cvg({ R: 1.15, fall: depthFall }) },
+F: { name: 'F. + Sunburst afterimage', desc: 'Add-on (every kill): each streak’s path stays as a faint line for a moment after it hits, so you briefly see a fan of lines pointing at the front.',
+  ...cvg({ tail: 1, hit: (st, b, d, lx, sx, sy) => (st.rays || (st.rays = [])).push({ sx, sy, lx, at: st.t }), more: raysDraw }) },
+G: { name: 'G. + Front flare', desc: 'Add-on (every kill): the last hit flares the front with a short four-point glint.',
+  ...cvg({ hit: (st, b, d, lx, sx, sy, last) => { if (last) st.fl = st.t; }, more: flareDraw }) },
+H: { name: 'H. + Sparks thrown back', desc: 'Add-on (every kill): each hit throws two or three sparks back up its own path; they arc and fall back onto the bar.',
+  ...cvg({ hit: (st, b, d, lx, sx, sy) => { const dx = sx - lx, dy = sy - b.y, n = Math.hypot(dx, dy); for (let j = 0; j < 2 + (Math.random() < .5); j++) { const sp = rnd(110, 180), a = rnd(-.25, .25), ux = dx / n, uy = dy / n;
+      spawn({ x: lx, y: b.y, vx: (ux * Math.cos(a) - uy * Math.sin(a)) * sp, vy: (ux * Math.sin(a) + uy * Math.cos(a)) * sp, g: 600, land: b.y + 1, life: .4, size: 1.3, col: j ? XPL : '#fff' }); } } }) },
+I: { name: 'I. + Weighted hits', desc: 'Add-on (every kill): each hit dents the fill’s top edge a little and it springs back in a quick damped wobble; a pull’s last hit dips the whole stretch (with a small jolt) and a soft low thump.',
+  ...cvg({ hit: (st, b, d, lx, sx, sy, last) => { (st.dn || (st.dn = [])).push({ x: lx, at: st.t, w: 5 * BIG, dep: 2.6 * BIG }); if (st.dn.length === 1) dentSnd(st);
+    if (last && st.k > 1) { light(st); st.dn.push({ x: lx - st.span / 2, at: st.t, w: st.span * .6, dep: 3 * BIG }); } }, lateMore: dentDraw }) },
 };
+// round 9: the Converge base as a kit; variations swap the path/fall, add-ons hook hit/more/lateMore
+function cvg(o = {}) { return {
+  start(st) { pk(st); drMake(st, 6 + Math.min(st.n - 1, 4) * 2, (24 + (st.ks - 1) * 30) * BIG); st.tail = o.tail || .9; o.init?.(st); },
+  arrive(st, dt, b, ty) { const x1 = X(b, st.from + st.f), R = 46 * BIG * (o.R || 1), last = st.drops[st.drops.length - 1]; let hits = 0;
+    for (const d of st.drops) { d.t += dt; if (d.done) { hits++; continue; } const lx = x1 - st.span * (1 - d.k), an = d.an ?? lerp(-2.55, -2.05, d.k), sx = x1 + Math.cos(an) * R, sy = b.y + Math.sin(an) * R;
+      if (d.t < 0) { o.pre?.(st, d, sx, sy, lx, b); continue; } const u = clamp(d.t / d.dur), v = eIn(u) * .6 + u * .4;
+      const P = o.path ? o.path(sx, sy, lx, b.y, v) : [lerp(sx, lx, v), lerp(sy, b.y, v), (lx - sx) / (b.y - sy)];
+      (o.fall || cvFall)(P, d, u, v, st, b, sx, sy, lx);
+      if (u >= 1) { d.done = true; hits++; landTo(st, d.share); tak(st); spawn({ x: lx, y: b.y + 1, size: 1.5, shape: 'ring', grow: 6, life: .25, col: '#fff' }); o.hit?.(st, b, d, lx, sx, sy, d === last, x1); } }
+    const a = hits / st.drops.length * (1 - clamp((st.t - .45) / .35)); if (a > 0) { glowHalo(x1, ty, 9 * BIG * st.ks, .6 * a); late(st, b, () => crest(b, x1, a, 8)); }
+    o.more?.(st, b, x1, ty); if (o.lateMore) late(st, b, () => o.lateMore(st, b, x1)); } }; }
+function cvFall(P, d, u) { drStreak(P[0], P[1], P[2], 15 * BIG * d.L, clamp(u / .3) * d.br); }
+// B. a quadratic curve that starts heading away from the front and bends in; P.pts = the last stretch of it for the trail
+function homePath(sx, sy, lx, ly, v) { const cx = sx - 26 * BIG, cy = lerp(sy, ly, .55), q = t => [(1 - t) ** 2 * sx + 2 * (1 - t) * t * cx + t * t * lx, (1 - t) ** 2 * sy + 2 * (1 - t) * t * cy + t * t * ly];
+  const p = q(v), pts = []; for (let i = 6; i >= 0; i--) pts.push(q(Math.max(0, v - i * .045))); p.pts = pts; return p; }
+// D. a thin guide line from a point to the drop's landing spot
+function aimLine(x0, y0, x1, y1, a) { if (a <= 0) return; ctx.save(); ctx.strokeStyle = `rgba(200,215,255,${a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); }
+// E. a streak that starts wide and soft and ends thin and sharp
+function depthFall(P, d, u, v) { const a = clamp(u / .3) * d.br, n = Math.hypot(P[2], 1), L = lerp(30, 13, v) * BIG * d.L, tx = P[0] - L * P[2] / n, ty = P[1] - L / n;
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(150,180,255,${a * lerp(.28, .1, v)})`; ctx.lineWidth = lerp(11, 3, v) * BIG; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(P[0], P[1]); ctx.stroke(); ctx.restore();
+  drStreak(P[0], P[1], P[2], L, a * lerp(.45, 1, v), lerp(3.4, 1.4, v)); }
+// F. the fan of paths, fading
+function raysDraw(st, b) { for (const r of (st.rays || [])) { const e = (st.t - r.at) / .4; if (e >= 1) continue; ctx.save(); const g = ctx.createLinearGradient(r.sx, r.sy, r.lx, b.y); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, `rgba(230,238,255,${.55 * (1 - e)})`);
+    ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(r.sx, r.sy); ctx.lineTo(r.lx, b.y); ctx.stroke(); ctx.restore(); } }
+// G. a short four-point glint on the front after the last hit
+function flareDraw(st, b, x1, ty) { if (st.fl === undefined) return; const e = (st.t - st.fl) / .32; if (e >= 1) return; const s = Math.sin(Math.PI * Math.min(1, e * 1.6)) * (1 - e * .4);
+  glowHalo(x1, ty, 12 * BIG * st.ks * s, .7 * s); ctx.save(); ctx.fillStyle = '#fff'; ctx.shadowColor = XPL; ctx.shadowBlur = 10; star4(x1, ty, 11 * BIG * st.ks * s, e * .6); ctx.restore(); }
 // ---------- Phase 2 kills: shared helpers ----------
 const BIG = 1.35, KS = k => 1 + (k - 1) * .5; // sizes the user sees them at (phone); a pull grows them by half at most
 const pk = st => { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.k = pullK(st.n); st.ks = KS(st.k); };
