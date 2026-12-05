@@ -100,4 +100,13 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   grinds forward throwing a fan of sparks back, stops with a bite). Motion pass from stills (8 frames each at 375 px): B
   heavier, fewer droplets; C bigger, longer embers; D deeper draw; E taller wave; F faster, bigger shards; G bigger spark,
   taller hops; H denser, longer sparks. Silent check: every option × pull, grinding, 70% fills to the real value, no
-  errors. Sounds are placeholders. Verdict: (pending)
+  errors. Sounds are placeholders. **Verdict (2026-12-05):** G Skipping spark and H Spark grind "kind of cool"; F Glass
+  break cool but not a direction for XP; C White-hot interesting mostly for the little bubble rising from the bar's end;
+  B, D, E not mentioned (out). Next: **completely new ideas, not variations** (wow-design-ideas), the likes as direction:
+  kinetic energy at the front, rhythm with a note per beat, sparks thrown off, something small rising from the end.
+- Pitch 3 (round 3, one-liners): 1 Lightning strike, 2 Fizz, 3 Notch run, 4 Ground-pound, 5 Implode-burst, 6 Orbit
+  merge, 7 Light pillar. **The user took all seven.**
+- **Kills round 3** (same page, round 2's options removed; in git at 6643d7c): A Rain + B Lightning strike, C Fizz, D Notch
+  run, E Ground-pound, F Implode-burst, G Orbit merge, H Light pillar. Stills checked at 375 px (Fizz bubbles bigger and
+  higher, a bigger Ground-pound knot, a wider orbit, a soft oval pillar glow, a bigger burst spray); silent check: every
+  option × kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are placeholders. Verdict: (pending)
