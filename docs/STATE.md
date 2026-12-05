@@ -6,7 +6,7 @@ _Last checkpoint: 2026-12-04 (stop point), XP Phase 2 restart. Read this first i
 ## NEXT SESSION: restart XP Phase 2 the 1.4.0 way (the user, 2026-12-04)
 - The user was unhappy with every XP Phase 2 mockup (rounds 1-5, xp-p2/xp-p3.html): quality far below 1.4.0's Phase 2.
   **Read plan.md "Why XP Phase 2 stalled, and how 1.4.0's good rounds ran"** (end of the XP Phase 2 entries) and its
-  restart plan before anything else; skim `docs/skillup-rounds.md` Tailoring (118-123) and Cooking (167-183) for the feel.
+  restart plan before anything else (the same lessons are in kit 0.9.7, `wow-design-ideas` section 12); skim `docs/skillup-rounds.md` Tailoring (118-123) and Cooking (167-183) for the feel.
 - In short: A = the Phase 1 locks untouched (kills **Rain**, quests **Comet + impact**). Kills first. Run
   `wow-design-ideas` (the brief), **ask the user the brief's questions** (fantasy, reference games, what A gets right /
   misses, may XP become a concrete WoW theme/object, space above the bar, sound, and the cut-off note on the 10%
@@ -88,7 +88,7 @@ _Last checkpoint: 2026-12-04 (stop point), XP Phase 2 restart. Read this first i
 - LootPack.lua is near 200 main-chunk locals (state goes in tables). Media pipeline: `tools/render-media.ps1`, then
   `renderAll(prefix)` in the pane, then `bash tools/convert-media.sh` (clear `tools/out/` first).
 - Forever: no `MouseIsOver`; `SetRotation` only on square textures; models after `Show()`; no AnimationGroups.
-- Never delete the AddOns junction with `rm -rf`. Kit: wow-addon-kit 0.9.4.
+- Never delete the AddOns junction with `rm -rf`. Kit: wow-addon-kit 0.9.7 (0.9.6-0.9.7: the XP stall lessons, wow-design-ideas section 12).
 - Words: "Leatherworking" sometimes means Skinning; the pile = the Create All tray.
 
 ## Open questions
