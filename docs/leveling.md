@@ -121,4 +121,28 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   F Flint sparks, G Rising mote, H Pour, I Light seam. Grinding is the default moment. A single kill: no freeze, no shake;
   a pull: a small one. One note per kill steps through a pentatonic (grinding not monotone). Stills checked at 375 px
   (Flint sparks made more and longer); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real
-  value, no errors. Sounds are placeholders. Verdict: (pending)
+  value, no errors. Sounds are placeholders. **Verdict (2026-12-05):** none hit; "a little too similar to each other",
+  the user wants options that differ more, to narrow down what to lock. Cause: every option shared one structure (a
+  small half-second effect at the front). Next: pitch along the axes that brief leaves open (where on the bar, timing,
+  what leads: light, number, sound), each option naming the axis it tests.
+- Pitch 5 (kills, one axis per option): 1 Ghost catch-up, 2 Conduit pulse, 3 Rim trace, 4 Hit marker, 5 Charge and
+  release, 6 Living current, 7 Streak pips, 8 Melody grind. **The user: some were scrapped before; replace them.**
+  Repeats (checked against plan.md XP rounds and this log): Ghost (replaced in the xp-p3 pitch), Conduit pulse (r9 Along
+  the bar, p3 D Pulse, p2 Power cells), Hit marker (round 2 White-hot, r4 Sweep), Charge and release (p2 Gathering orb,
+  p5 Charge and drop, Heavier chains), Living current (Session glow, in the lock), Streak pips (the lock's chain counter
+  "xk"), Melody grind (a note per kill since p3). Only Rim trace was new.
+- Pitch 5b: 1 Rim trace, 2 Slat flip, 3 Peel, 4 Dissolve in, 5 Seed, 6 Surface, 7 Dim the world. The user: no to Dim
+  the world (dimming the screen on every kill goes against the per-kill rules), Slat flip and Peel "too boring". The
+  other four were built before replacements were pitched; the user wanted the replacements pitched first (pitch, picks,
+  then build). Replacements: Overcharge, Prism, Dash; **the user added all three.**
+- **Kills round 5** (same page, round 4 in git at 5694fa0): A Rain + **B Rim trace** (the fill steps; a light runs once
+  round the frame and flares back at the front; a pull: two lights both ways), **C Dissolve in** (specks wink on in random
+  order over the front; those on the gain stay and join into fill, the rest wink out), **D Seed** (a seed of light ahead
+  of the front grows both ways; its back joins the front, its tip springs back to the gain's end), **E Surface** (a dim
+  blurred glow deep in the bar comes up, tightening and brightening into the fill; a glint crosses the glass), **F
+  Overcharge** (the front glows past the bar's top and bottom with a crackle, holds, drains back in), **G Prism** (a
+  white flash splits into a fan of five colors above the front that melt into blue as the fill lands), **H Dash** (a
+  bright head dashes in from ~28 px back leaving three fading copies, stops with a squish). A
+  single kill's gain is ~4 px at phone width, so each acts on a wider area around it. Stills checked at 375 px; silent
+  check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real value. Sounds are placeholders. Verdict:
+  (pending)
