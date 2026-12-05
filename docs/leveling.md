@@ -175,4 +175,16 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   fade in, accelerate, vary in length, speed, brightness and slant, and land in a slightly uneven row up to the front.
   All keep A's swell and tap; marks inside the bar are drawn after the swell (`late`). Stills checked at 375 px; silent
   check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are placeholders.
+  **Verdict (2026-12-05): E Window streaks is the base** ("definitely E"). Next: variations of the rain's look and/or
+  add-ons on E.
+- Pitch 8 (on E; looks keep E's streaks on the glass, add-ons each add one visible thing): looks 1 Liquid light,
+  2 Starlight, 3 Etched glass, 4 The bar's own color (blue, purple while rested); add-ons 5 Wet glass while grinding,
+  6 Drip off the bar, 7 Weighted hits, 8 Reflection on the rim. Checked against rounds 1-7 and plan.md (no crown splash,
+  needles, glass glint, ripples, storm light or runoff). **The user took all eight.** (Pitch 8 had the rested colors
+  backwards: the game's XP bar is blue while rested and purple when not; built that way.)
+- **Kills round 8** (same page, round 7 in git at 1e14079; the base is a kit, `win()`, with hooks for the fall, the mark,
+  the hit and drawing after the swell): A Window streaks (base), B Liquid light, C Starlight, D Etched glass, E The bar's
+  own color (grinding: rested runs out after the 4th kill), F + Wet glass while grinding, G + Drip off the bar, H +
+  Weighted hits, I + Reflection on the rim. Stills checked at 375 px (reflections brightened); silent check: every option
+  x kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are placeholders.
   Verdict: (pending)
