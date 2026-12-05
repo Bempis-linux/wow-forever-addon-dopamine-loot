@@ -1,0 +1,75 @@
+# Leveling: the 1.5.0 workstream (XP, level-up, rep, then the recap and requests)
+
+The current focus. Read this file (not plan.md) when working on 1.5.0. plan.md keeps the Phase 1 picks ("1.4.0 scope,
+revised 2026-11-12": XP, Rep, Level-up, the dungeon recap) and the failed first XP Phase 2 (rounds 1-5, "Why XP Phase 2
+stalled"). Design rules that apply everywhere are in CLAUDE.md, memory and the kit skill `wow-design-ideas` (section 12
+is the XP stall).
+
+## How every part runs (agreed 2026-12-04, the 1.4.0 recipe)
+- **One part per session**, a fresh session per part from the handoff (like "Tailoring skill-up", "Enchanting craft").
+- **Brief first** (`wow-design-ideas` section 1), with the user's answers: the fantasy, reference games and what hits,
+  what A gets right and misses, whether the part may become a concrete WoW object/theme (the scene works the bar).
+- **Pitch 7-8 whole-scene one-liners; the user picks 4-6;** build only the picks, big and readable (slowed / spaced-out
+  moment, stills checked at phone size). A = the Phase 1 lock, copied, never rewritten.
+- **One lock at a time:** base → look/motion → add-ons → finale (where the part has one) → cleanup pass on stills →
+  **sound last**, once the look, feel and animation are locked.
+- **Sound locked = the part is LOCKED: ready to implement.** Anything the user wants to come back to goes in the
+  part's "circle back" note, not into another round.
+- **Build in bulk once a section is fully locked** (1.4.0: weeks of design, 2-3 days to build and finish in game,
+  because nothing was left open). Building is `wow-mockup-to-addon`.
+
+## The parts
+
+Status: open / designing / LOCKED / built.
+
+### 1. XP bar (the game keeps its bar; we own its fill and the space above it)
+| # | Part | Covers | Status |
+|---|---|---|---|
+| 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **designing** |
+| 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | open |
+| 1c | Level rollover on the bar | fill to the end, roll over, fill the next level; hands off to 2a | open |
+| 1d | Rested | see below | open |
+| 1e | 10% markers / notches | the user's note from round 4 was cut off: ask | open |
+| 1f | Other XP | discovery (exploration XP); whatever small gains Forever has | open |
+| 1g | XP sound pass | stepping down across kills, quests, rested (sound fatigue rule) | open |
+
+1d Rested (WoW: rested only doubles **kill** XP; quests don't use it):
+- Rested look: the rested stretch and its marker.
+- Rested kill: the bonus version of 1a.
+- Rested on quests: the fill passes the marker, nothing consumed: a check, not a design.
+- Rested runs out: the wind-down / power-down, mid-gain.
+- Gaining rested: entering an inn, logging in with more rested (optional, maybe tiny).
+
+### 2. Level-up (Phase 1: Ascension every level, Cinematic every tenth; levelup-r4.html)
+| # | Part | Covers | Status |
+|---|---|---|---|
+| 2a | The bar's end | the moment at the bar's end, taking over from 1c | open |
+| 2b | Ascension | every level. Check: it rises from the feet vs. "extend the WoW UI" | open |
+| 2c | Cinematic | every tenth level; unlocks: talents 10, riding 40, the XP bar retiring at 60 | open |
+| 2d | Mid-fight | a small version now, the full moment after the fight | open |
+
+### 3. Reputation (Phase 1: Sweep, faction rings; rep-r2.html)
+| # | Part | Covers | Status |
+|---|---|---|---|
+| 3a | Watched bar | gains on the game's rep bar (same "own the fill" as XP) | open |
+| 3b | Other factions | rings / rows / off; draggable rings | open |
+| 3c | New standing | the standing rolls over; Exalted bigger | open |
+| 3d | Losses | quiet | open |
+
+### 4. Dungeon recap (Phase 1: Slim strip + Final medallion; recap-r4.html) — open
+### 5. Player requests — open
+- #1 pickpocketing; #2 effects for collected appearances (transmog). Issues follow `docs/issues.md`.
+### 6. Settings remaster (own draggable window) — suggested for 1.6.0; the user to confirm.
+
+## Order
+1a → 1b → 1c + 2 → 1d → 1e/1f/1g → 3 → **build leveling (XP, level-up, rep) in one go, test in game** → 4 → 5 → (6).
+The bar's "own the fill" technique already works in game (`XPBarTest.lua`, round 2), so building can wait for the locks.
+
+## Circle back (notes the user left on locked parts)
+- (none yet)
+
+## Rounds log
+Rounds are logged here per part (newest last); move old detail to a rounds file when this grows.
+
+### 1a XP on kills
+- 2026-12-04: plan agreed; brief questions asked (below in the chat, answers go here).

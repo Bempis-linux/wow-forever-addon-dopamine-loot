@@ -1,9 +1,16 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-04 (stop point), XP Phase 2 restart. Read this first in a new session
-(`session-resume`), then CLAUDE.md and the plan doc section named below._
+_Last checkpoint: 2026-12-04, 1.5.0 plan agreed. Read this first in a new session
+(`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file)._
 
-## NEXT SESSION: restart XP Phase 2 the 1.4.0 way (the user, 2026-12-04)
+## CURRENT: 1.5.0 split into parts, one per session (`docs/leveling.md`)
+- Agreed 2026-12-04: XP (kills, quests, rollover, rested + sub-parts, 10% markers, other XP, sound pass), Level-up,
+  Rep, then build leveling in one go, the recap, requests #1/#2; settings remaster suggested for 1.6.0 (confirm).
+- Each part: brief → pitch 7-8 → user picks 4-6 → base → look → add-ons → finale → cleanup → **sound last; sound
+  locked = part LOCKED**, ready to implement. Build in bulk once a section is locked.
+- **Now: 1a XP on kills**, brief questions asked; answers and rounds go in leveling.md.
+
+## Background: restart XP Phase 2 the 1.4.0 way (the user, 2026-12-04)
 - The user was unhappy with every XP Phase 2 mockup (rounds 1-5, xp-p2/xp-p3.html): quality far below 1.4.0's Phase 2.
   **Read plan.md "Why XP Phase 2 stalled, and how 1.4.0's good rounds ran"** (end of the XP Phase 2 entries) and its
   restart plan before anything else (the same lessons are in kit 0.9.7, `wow-design-ideas` section 12); skim `docs/skillup-rounds.md` Tailoring (118-123) and Cooking (167-183) for the feel.
