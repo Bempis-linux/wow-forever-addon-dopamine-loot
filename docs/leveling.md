@@ -207,4 +207,17 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   below, E Chasing the front, F + Landing spots, G + Bubble up, H + Weighted hits, I + Glitter wake. Stills checked at
   375 px (ledge spread out, glitter bigger); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to
   the real value, no errors. Sounds are placeholders.
-  Verdict: (pending)
+  **Verdict (2026-12-05):** "none of these are really differing options"; Weighted hits awkward every time (rounds
+  8-10), and its line ran over the empty part (memory no-weighted-hits). Cause: every variation kept the same structure
+  (drops fall onto the new part, the fill grows left to right) and changed one detail; rain has now been varied in
+  rounds 6, 7 and 10, so the space left is small.
+- Pitch 11 (each changes the structure, on its own axis): 1 Merge mid-fall (shape and weight), 2 Fills from the bottom
+  (how the bar takes it), 3 Drizzle while grinding (timing: rain over the whole chain), 4 Lock A as it is and move on.
+  The user: build 1-3, and pitch more options and add-ons.
+- **Kills round 11** (same page, round 10 in git at 5230674): A Rain (the lock), B Merge mid-fall, C Fills from the
+  bottom (the rising level reads on pulls; a single kill's 4 px column is small), D Drizzle while grinding (drizzle only
+  over the filled side of the front). Stills checked at 375 px; silent check: every option x kill, pull, grinding,
+  3 pulls, 70% fills to the real value, no errors. Sounds are placeholders.
+- Pitch 12 (more, to add to round 11): options 5 Viscous drops, 6 Snowfall of light, 7 One-beat downpour; add-ons
+  8 Fresh glow, 9 Mist off the hits, 10 Counter in step.
+  Verdict and picks: (pending)

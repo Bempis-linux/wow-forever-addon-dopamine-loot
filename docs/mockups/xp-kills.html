@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on kills, round 10: Rain, variations and add-ons</title>
+<title>XP on kills, round 11: Rain, structure changes</title>
 <style>
   * { box-sizing: border-box; } [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
@@ -226,27 +226,37 @@ function trail(o, x, y, w) { (o.tr || (o.tr = [])).push([x, y]); if (o.tr.length
 function shard(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.fillStyle = '#b9cdff'; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(3, 1); ctx.lineTo(-1, 3); ctx.lineTo(-3, -1); ctx.closePath(); ctx.fill(); ctx.restore(); }
 
 // ---------- kill options: how a kill's XP arrives ----------
-// round 10 (2026-12-05): the Phase 1 lock A Rain is the base again; B-E are variations of it, F-I add-ons on A (rounds 7-9 in git)
+// round 11 (2026-12-05): A Rain (the lock) and three versions that change its structure (round 10 in git)
 const KA = {
 A: { name: 'A. Rain (the lock)', desc: 'The Phase 1 lock: drops of XP rain straight down onto the new part, each with a soft tap; the fill swells like liquid as they land.', ...rn() },
-B: { name: 'B. Beading ledge', desc: 'Variation: the drops bead up in a row just above the new part, swell, then let go one after another toward the front.',
-  ...rn({ init: st => st.drops.forEach(d => { d.t = -(.2 + d.i * .05); d.dur = .17; }), pre: (st, b, d) => ledgePre(st, b, d, ledgeX(st, b, d)), y: (st, b, d, u) => lerp(b.y - 26 * BIG, b.y, eIn(u)),
-    draw: (x, y, st, b, d, u) => rainDrop(lerp(ledgeX(st, b, d), x, eIn(u)), y, st) }) },
-C: { name: 'C. Pools join', desc: 'Variation: each drop opens a small pool of light where it lands that spreads both ways; when the pools meet they become the new fill.',
-  ...rn({ noLand: true, hit: (st, b, d, x) => (st.pools || (st.pools = [])).push({ x, at: st.t, i: d.i }), more: poolsLand, lateMore: poolsDraw }) },
-D: { name: 'D. Lit from below', desc: 'Variation: the drops are dim as they fall and light up as they near the bar, catching its glow from underneath, brightest at the hit.', ...rn({ draw: litDrop }) },
-E: { name: 'E. Chasing the front', desc: 'Variation: every drop lands right on the front, one after another; each pushes the front on a little, so the hit point travels along the bar.',
-  ...rn({ init: st => st.drops.forEach(d => { d.t = -d.i * .07; }), x: (st, b, d) => X(b, st.from + st.f * d.i / st.drops.length), hit: st => { st.fh = st.t; },
-    lateMore: (st, b) => { if (st.fh !== undefined) frontEdge(headX(b), b, 1 - clamp((st.t - st.fh) / .22)); } }) },
-F: { name: 'F. + Landing spots', desc: 'Add-on (every kill): faint spots of light show on the bar where each drop will land and grow brighter as it gets close.', ...rn({ pre: spotPre, draw: (x, y, st, b, d, u) => { spot(x, b, .25 + .65 * u); rainDrop(x, y, st); } }) },
-G: { name: 'G. + Bubble up', desc: 'Add-on (every kill): after the last drop, a small bubble swells on the front, lets go, rises a little and pops.',
-  ...rn({ hit: (st, b, d, x, last) => { if (last) st.bub = { x: headX(b), at: S.age }; } }), over: bubOver },
-H: { name: 'H. + Weighted hits', desc: 'Add-on (every kill): each drop dents the fill’s top edge a little and it springs back in a quick damped wobble; a pull’s last hit dips the whole stretch (with a small jolt) and a soft low thump.',
-  ...rn({ hit: (st, b, d, x, last) => { (st.dn || (st.dn = [])).push({ x, at: st.t, w: 5 * BIG, dep: 2.6 * BIG }); if (st.dn.length === 1) dentSnd(st);
-    if (last && st.k > 1) { const xa = X(b, st.from), xb = X(b, st.from + st.f); light(st); st.dn.push({ x: (xa + xb) / 2, at: st.t, w: Math.max(8, (xb - xa) * .6), dep: 3 * BIG }); } }, lateMore: dentDraw }) },
-I: { name: 'I. + Glitter wake', desc: 'Add-on (every kill): each drop leaves a few tiny sparkles hanging in its path that twinkle and fade.',
-  ...rn({ draw: (x, y, st, b, d, u) => { rainDrop(x, y, st); d.gl = (d.gl || 0) + st.dt; if (d.gl > .03 && u < .95) { d.gl = 0; spawn({ x: x + rnd(-3, 3), y: y - 4, vy: rnd(-6, 6), size: rnd(2.4, 3.6), shape: 'star', life: rnd(.35, .5), col: '#fff' }); } } }) },
+B: { name: 'B. Merge mid-fall', desc: 'Shape and weight: the drops fall together and merge in the air into one fat drop just above the front, which drops in with a heavy splash.',
+  start(st) { pk(st); const n = 5 + Math.min(st.n - 1, 4) * 2; st.tail = .9; st.in = 0; st.mg = Array.from({ length: n }, (_, i) => ({ t: -i * .035, dx: rnd(-34, 6) * BIG, y0: rnd(62, 96) * BIG / 1.35, dur: rnd(.2, .26) })); },
+  arrive(st, dt, b, ty) { const n = st.mg.length, x1 = X(b, st.from + st.f), mx = x1, my = b.y - 15 * BIG, R = k => (2.2 + 2.4 * Math.sqrt(k / n)) * BIG * (st.k > 1 ? 1.15 : 1);
+    for (const d of st.mg) { if (d.in) continue; d.t += dt; if (d.t < 0) continue; const u = clamp(d.t / d.dur), v = eIn(u) * .7 + u * .3, x = lerp(mx + d.dx, mx, v), y = lerp(my - d.y0, my, v);
+      dropShape(x, y, 1.9 * BIG * .8, 3 * BIG * .8, clamp(u / .25), 8); if (u >= 1) { d.in = true; st.in++; st.mgAt = st.t; tone(1500 + st.in * 60, 0, .004 * st.vol, .04); } }
+    if (st.in > 0 && st.hit === undefined) { const r = R(st.in), wob = Math.sin((st.t - st.mgAt) * 40) * .12 * clamp(1 - (st.t - st.mgAt) / .15);
+      if (st.in < n || st.t - st.mgAt < .06) { glowHalo(mx, my, r * 2.2, .35); dropShape(mx, my, r * (1 + wob), r * (1.15 - wob), 1, 0); }
+      else { if (st.fall === undefined) st.fall = st.t; const u = clamp((st.t - st.fall) / .09), y = lerp(my, b.y - r * .5, eIn(u)); dropShape(mx, y, r * (1 - u * .15), r * (1.15 + u * .5), 1, 0);
+        if (u >= 1) { st.hit = st.t; tak(st); thump(st, 150); light(st); spawn({ x: mx, y: b.y + 1, size: 3, shape: 'ring', grow: 14 * st.ks, life: .32, col: '#fff' });
+          for (let j = 0; j < 6; j++) spawn({ x: mx + rnd(-2, 2), y: b.y, vx: rnd(-110, 110), vy: -rnd(90, 170), g: 800, land: b.y + 1, life: .45, size: rnd(1.2, 1.8) * BIG, col: j % 2 ? XPL : '#fff' }); } } }
+    if (st.hit !== undefined) { landTo(st, eOut(clamp((st.t - st.hit) / .14))); const a = 1 - clamp((st.t - st.hit) / .35); if (a > 0) { glowHalo(x1, ty, 11 * BIG * st.ks, .6 * a); late(st, b, () => crest(b, headX(b), .9 * a, 9)); } } } },
+C: { name: 'C. Fills from the bottom', desc: 'How the bar takes it: the drops land in the empty part and the new part fills from the bottom up like a glass, the level rising to the top; then it joins the fill.',
+  ...rn({ noLand: true, hit: st => { st.lc = (st.lc || 0) + 1; }, lateMore: levelDraw }) },
+D: { name: 'D. Drizzle while grinding', desc: 'Timing: a light drizzle keeps falling over the front for as long as your chain of kills lasts, heavier right after each kill (whose drops land as in A), and it stops when the chain ends.',
+  ...rn(), over: drizzle },
 };
+// C. the new part fills from the bottom: the level follows the drops that have landed, then the part joins the fill
+function levelDraw(st, b) { const n = st.drops.length, tgt = (st.lc || 0) / n; st.lv = (st.lv || 0) + (tgt - (st.lv || 0)) * Math.min(1, st.dt * 14);
+  if (st.lc === n && st.lv > .97) { landTo(st, 1); return; } if (st.lv <= .01) return; const xa = X(b, st.from), xb = X(b, st.from + st.f), y = b.y + b.h * (1 - st.lv);
+  ctx.save(); const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, '#5b86ff'); g.addColorStop(1, '#1a338c'); ctx.fillStyle = g; ctx.fillRect(xa, y, xb - xa, b.y + b.h - y);
+  ctx.fillStyle = 'rgba(240,246,255,.95)'; ctx.fillRect(xa, y - .5, xb - xa, 1.3); ctx.restore(); }
+// D. the drizzle: light drops over the front while the chain lasts; a burst right after each kill
+function drizzle(b, dt) { const c = S.chain; S.dz = S.dz || []; S.dzt = (S.dzt || 0) + dt;
+  if (c) { const since = S.age - c.last, k = clamp((4 - since) / 1.2) * (1 + 2 * clamp(1 - since / .5)), every = .16 / Math.max(.01, k);
+    while (k > .02 && S.dzt > every) { S.dzt -= every; const hx = headX(b); S.dz.push({ x: hx + rnd(-30, 0) * BIG, y0: b.y - rnd(40, 70), t: 0, dur: rnd(.24, .32), a: rnd(.25, .5) }); } if (k <= .02) S.dzt = 0; }
+  for (const d of S.dz) { d.t += dt; const u = clamp(d.t / d.dur), y = lerp(d.y0, b.y, eIn(u)); ctx.save(); ctx.globalAlpha = d.a; ctx.fillStyle = XPL; ctx.beginPath(); ctx.ellipse(d.x, y, 1.1, 2.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(169,194,255,.5)'; ctx.fillRect(d.x - .4, y - 9, .8, 7); ctx.restore();
+    if (u >= 1 && !d.done) { d.done = true; spawn({ x: d.x, y: b.y, size: 1, shape: 'ring', grow: 4, life: .2, col: XPL }); } }
+  S.dz = S.dz.filter(d => !d.done); }
 // round 10: the Rain lock as a kit; variations swap the x/y/drawing/landing, add-ons hook hit/more/lateMore/over
 function rn(o = {}) { return {
   start(st) { pk(st); const pn = Math.min(st.n - 1, 4), n = 5 + pn * 2; st.dsz = 1 + pn * .08; st.tail = o.tail || .9; st.drops = []; for (let i = 0; i < n; i++) st.drops.push({ i, t: -i * .045, share: (i + 1) / n, y0: rnd(70, 120) }); o.init?.(st); },
