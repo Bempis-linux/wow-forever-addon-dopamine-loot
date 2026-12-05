@@ -197,4 +197,14 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   depth, F + Sunburst afterimage, G + Front flare, H + Sparks thrown back, I + Weighted hits. Stills checked at 375 px;
   silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are
   placeholders.
+  **Verdict (2026-12-05):** the user wants to build on the **Phase 1 lock A Rain** instead (variations and add-ons on it).
+- Pitch 10 (on A Rain; checked against round 6's rain variations, round 7-9, plan.md's Phase 1/2 add-ons: ripples
+  dropped, chains, splash-back, spout): variations 1 Beading ledge, 2 Pools join, 3 Lit from below, 4 Chasing the
+  front; add-ons 5 Landing spots, 6 Bubble up (round 2's liked rising bubble), 7 Weighted hits, 8 Glitter wake.
+  **The user took all eight.**
+- **Kills round 10** (same page, round 9 in git at 4b57805; the lock as a kit, `rn()`): A Rain (the lock), B Beading
+  ledge (a spaced row of beads ending over the front, so a 4 px gain still reads as a row), C Pools join, D Lit from
+  below, E Chasing the front, F + Landing spots, G + Bubble up, H + Weighted hits, I + Glitter wake. Stills checked at
+  375 px (ledge spread out, glitter bigger); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to
+  the real value, no errors. Sounds are placeholders.
   Verdict: (pending)
