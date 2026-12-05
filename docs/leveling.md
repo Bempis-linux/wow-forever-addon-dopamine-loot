@@ -85,4 +85,6 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   Each acts at the fill's front and ends in a contact (hit-stop + thump) and the lock's swell; a pull = one bigger arrival
   (size `KS`: +50% at most); objects 1.35x (`BIG`) for the phone. Sounds are placeholders. Stills checked at 375 px;
   every option fills to the real value (pull, grinding), no errors. `__still(k, moment, t)` renders a muted still.
-  Verdict: (pending)
+  **Verdict (2026-12-04): unsuccessful.** "I don't really like the big object ideas, I like more effects like A"; B-G
+  all out; the polish is below 1.4.0's rounds. Cause: the kit's "concrete object/theme" rule (from the professions) was
+  applied over the user's brief ("energy, light, magic"). XP = effects like A (memory xp-effects-not-objects).
