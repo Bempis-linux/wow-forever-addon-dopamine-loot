@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on kills, round 6: variations of A’s rain</title>
+<title>XP on kills, round 7: Driving rain polish</title>
 <style>
   * { box-sizing: border-box; } [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
@@ -197,7 +197,7 @@ const OPTS = {};
 OPTS.A = { name: 'A. The lock', desc: 'Phase 1’s pick, untouched. Kills: drops of XP rain onto the new part. Quests: a comet flies from you and slams in (a freeze, a little shake, a shockwave along the bar, a thump). The fill swells like liquid as XP lands, finished segments pop, and a spark runs to the next-level ring.',
   // the arrival comes from the picked kill or quest option (KA/QA below); the swell, segment pops, ring and sounds are A's
   start(st) { st.ko = st.big ? QA[qopt] : KA[kopt]; st.ko.start(st); },
-  draw(st, dt, b) { st.t += dt; const ty = b.y + b.h / 2;
+  draw(st, dt, b) { st.t += dt; const ty = b.y + b.h / 2; st.late = [];
     st.ko.arrive(st, dt, b, ty);
     // the swell: the bar bulges and the new part ripples like liquid while XP lands
     if (st.landed > 0 && st.ls === undefined) st.ls = st.t; if (st.landed >= 1 && st.le === undefined) { st.le = st.t; if (st.big && QS === 'thump') xpChime(st.vol, true); }
@@ -205,6 +205,7 @@ OPTS.A = { name: 'A. The lock', desc: 'Phase 1’s pick, untouched. Kills: drops
     if (sw > .01 && !st.ko.noSwell) { const x1 = headX(b), x0 = b.x + b.w * st.from, up = 6 * sw, dn = 3 * sw; ctx.save(); const g = ctx.createLinearGradient(0, b.y - up, 0, b.y + b.h + dn); g.addColorStop(0, '#a9c2ff'); g.addColorStop(.5, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h + dn); ctx.lineTo(b.x, b.y - up * .6); for (let x = b.x; x <= x1; x += 3) { const w = x > x0 ? Math.sin((x - x0) * .12 - st.t * 16) * 2.2 * sw : 0; ctx.lineTo(x, b.y - up * (x > x0 ? 1 : .6) + w); } ctx.lineTo(x1, b.y + b.h + dn); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const sx = b.x + b.w * i / 20; if (sx < x1) ctx.fillRect(sx - .5, b.y - up + 1, 1, b.h + up + dn - 1); } ctx.restore(); }
+    st.late.forEach(f => f());
     if (st.big && RING) { S.ringAt = S.age; if (st.le !== undefined) { const run = clamp((st.t - st.le) / .3), r = ringPos(b); if (run < 1) glowDot(lerp(headX(b), r.x - 14, eInOut(run)), r.y, 3, XPL); else once('eg' + st.from, () => { S.glint = S.age; spawn({ x: r.x, y: r.y, size: 13, shape: 'ring', grow: 12, life: .4, col: '#fff' }); }); } }
     st.done = st.le !== undefined && st.t > st.le + (st.ko.tail || .9); },
   onSeg(k, st) { if (st?.big) tone(988, 0, .02, .2); },
@@ -232,68 +233,77 @@ A: { name: 'A. Rain', desc: 'The lock: drops of XP rain onto the new part, each 
       ctx.save(); ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8; const ds = st.dsz || 1; ctx.beginPath(); ctx.ellipse(x, y, 2 * ds, 3.5 * ds, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(169,194,255,.35)'; ctx.fillRect(x - .5, y - 14 * ds, 1, 12 * ds); ctx.restore();
       if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL });
         if (ADD.rip) { S.rips.push({ x, at: S.age }); for (let j = 0; j < 2; j++) spawn({ x: x + rnd(-1, 1), y: b.y, vx: rnd(-40, 40), vy: rnd(-90, -50), g: 500, land: b.y, life: .6, size: 1.2, col: XPL }); } } } } },
-// ---------- Phase 2 kills, round 6 (2026-12-05): variations of A's rain (A is the base); each keeps A's liquid swell and taps ----------
-B: { name: 'B. Cloudburst', desc: 'A small haze of light gathers just above the front, then bursts into a short shower on the new part and thins away. The rain has a source you can see. Several kills at once: a bigger cloud, a heavier shower.',
-  start(st) { pk(st); const n = 6 + Math.min(st.n - 1, 4) * 2; st.cw = 24 * st.ks * BIG; st.tail = .9; st.drops = Array.from({ length: n }, (_, i) => ({ t: -.2 - i * .04, share: (i + 1) / n, dx: i === n - 1 ? 1 : rnd(0, 1) })); },
-  arrive(st, dt, b) { const t = st.t, x1 = X(b, st.from + st.f), cx = x1 - st.cw * .55, cy = b.y - 46 * BIG, gather = eOut(clamp(t / .2)), thin = clamp((t - .5) / .35), a = gather * (1 - thin);
-    if (a > 0) { ctx.save(); for (let i = 0; i < 5; i++) { const ox = (i - 2) * st.cw * .32 * (1 + thin * .6), oy = Math.sin(i * 1.7) * 3 * BIG - thin * 8, r = (9 + (i % 2) * 4) * Math.sqrt(st.ks) * BIG * (.5 + .5 * gather), px = cx + ox * (.4 + .6 * gather);
-      const g = ctx.createRadialGradient(px, cy + oy, 0, px, cy + oy, r); g.addColorStop(0, `rgba(215,226,255,${.8 * a})`); g.addColorStop(.6, `rgba(120,160,255,${.4 * a})`); g.addColorStop(1, 'rgba(61,108,242,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, cy + oy, r, 0, 7); ctx.fill(); } ctx.restore(); }
-    for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const u = clamp(d.t / .22), x = x1 - (1 - d.dx) * st.cw * 1.1, y = lerp(cy + 6, b.y, eIn(u)); dropShape(x, y, 1.8 * BIG, 3 * BIG, 1, 10 * u);
-      if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL }); } } } },
-C: { name: 'C. One heavy drop', desc: 'Light gathers above the front into one fat drop that swells, wobbles, then falls and lands with a single solid splash: a little crown of droplets and the fill surges. One heavy contact instead of a sprinkle. Several kills at once: a bigger, heavier drop.',
-  start(st) { pk(st); st.R = (3.4 + (st.ks - 1) * 2.4) * BIG; st.tail = .9; },
-  arrive(st, dt, b, ty) { const t = st.t, x1 = X(b, st.from + st.f) - 1, hy = b.y - 40 * BIG, grow = .22, wob = .1, fall = .16, R = st.R;
-    if (t < grow + wob) { if (!st.s0) { st.s0 = 1; gatherSnd(st); } const g = eOut(clamp(t / grow)), w = t > grow ? Math.sin((t - grow) * 60) * Math.exp(-(t - grow) * 18) : 0;
-      glowHalo(x1, hy, R * 3 * (1 - g * .5), .35 * (1 - g * .4)); if (t < grow) for (let i = 0; i < 4; i++) { const an = i * 1.57 + t * 6, d = R * 4 * (1 - g); glowDot(x1 + Math.cos(an) * d, hy + Math.sin(an) * d, 1, XPL); }
-      dropShape(x1, hy, R * g * (1 + w * .18), R * g * (1.12 - w * .18), 1, 0); return; }
-    const u = clamp((t - grow - wob) / fall);
-    if (u < 1) { dropShape(x1, lerp(hy, b.y - R * .6, eIn(u)), R * (1 - u * .25), R * (1.15 + u * .55), 1, 20 * u); return; }
-    if (!st.hit) { st.hit = st.t; light(st); plunkSnd(st); spawn({ x: x1, y: b.y + 1, size: 3, shape: 'ring', grow: 12 * st.ks, life: .35, col: '#fff' });
-      const nc = st.n > 1 ? 9 : 6; for (let i = 0; i < nc; i++) { const s = (i / (nc - 1) - .5) * 2; spawn({ x: x1 + s * 2, y: b.y, vx: s * rnd(60, 110), vy: -rnd(130, 200) * BIG, g: 900, land: b.y + 1, life: .6, size: rnd(1.3, 2) * BIG, col: i % 2 ? XPL : '#fff' }); } }
-    landTo(st, eOut(clamp((t - st.hit) / .14))); inBar(b, () => crest(b, headX(b), .9 * (1 - clamp((t - st.hit) / .35)), 9)); } },
-D: { name: 'D. Driving rain', desc: 'The drops slant in fast with streaks, like rain in wind, and land in a row that runs up to the front, each throwing a fleck forward. Direction and momentum instead of straight down. Several kills at once: a longer, denser row.',
+// ---------- Phase 2 kills, round 7 (2026-12-05): Driving rain polish (D of round 6 = B here); no source, a short fall just above the bar ----------
+B: { name: 'B. Driving rain (round 6)', desc: 'Round 6’s pick as it was, to compare against: slanted streaks land in a row up to the front, each throwing a fleck forward.',
   start(st) { pk(st); const n = 6 + Math.min(st.n - 1, 4) * 2; st.span = (24 + (st.ks - 1) * 30) * BIG; st.tail = .9; st.drops = Array.from({ length: n }, (_, i) => ({ t: -i * .035, share: (i + 1) / n, k: i / (n - 1) })); },
   arrive(st, dt, b) { const x1 = X(b, st.from + st.f), H0 = 62 * BIG, sl = .55, L = 15 * BIG;
     for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const u = clamp(d.t / .15), lx = x1 - st.span * (1 - d.k), x = lerp(lx - H0 * sl, lx, u), y = lerp(b.y - H0, b.y, u), n = Math.hypot(sl, 1);
       ctx.save(); ctx.lineCap = 'round'; const g = ctx.createLinearGradient(x - L * sl / n, y - L / n, x, y); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, 'rgba(240,246,255,1)'); ctx.strokeStyle = g; ctx.lineWidth = 1.8 * BIG * .8; ctx.shadowColor = XP; ctx.shadowBlur = 6;
       ctx.beginPath(); ctx.moveTo(x - L * sl / n, y - L / n); ctx.lineTo(x, y); ctx.stroke(); ctx.restore();
       if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); for (let j = 0; j < 2; j++) spawn({ x, y: b.y, vx: rnd(50, 120), vy: -rnd(50, 100), g: 700, land: b.y + 1, life: .35, size: 1.2, col: j ? XPL : '#fff' }); } } } },
-E: { name: 'E. Light needles', desc: 'The drops are thin needles of light that fall fast and stab into the fill, stick there for a beat, then melt down into it with a glow. A sharper material and contact. Several kills at once: more needles over a wider stretch.',
-  start(st) { pk(st); const n = 5 + Math.min(st.n - 1, 4) * 2; st.span = (22 + (st.ks - 1) * 28) * BIG; st.tail = .9; st.nd = Array.from({ length: n }, (_, i) => ({ t: -i * .05, share: (i + 1) / n, k: i === n - 1 ? 0 : rnd(.1, 1) })); },
-  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), L = 17 * BIG, fall = .13, stick = .16, melt = .2, yIn = b.y + b.h * .55;
-    for (const d of st.nd) { d.t += dt; if (d.t < 0) continue; const x = x1 - 1 - d.k * st.span; let top, bot, a = 1;
-      if (d.t < fall) { bot = lerp(b.y - 72 * BIG, yIn, eIn(d.t / fall)); top = bot - L; }
-      else { if (!d.hit) { d.hit = 1; landTo(st, d.share); tak(st); needleSnd(st); spawn({ x, y: b.y, size: 1.5, shape: 'ring', grow: 6, life: .25, col: '#fff' }); }
-        const m = clamp((d.t - fall - stick) / melt); if (m >= 1) continue; bot = yIn; top = lerp(yIn - L, yIn, eIn(m)); a = 1 - m * .4; if (m > 0) inBar(b, () => glowHalo(x, yIn, 6 * BIG, .6 * m * (1 - m) * 4)); }
-      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(150,180,255,${.5 * a})`; ctx.lineWidth = 3.2; ctx.shadowColor = XPL; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
-      ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 1.2; ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke(); ctx.restore(); } } },
-F: { name: 'F. Quicksilver beads', desc: 'The drops land as heavy, shiny beads on top of the bar: each bounces once, then they roll together into the front and merge into the fill like mercury. How they land, not how they fall. Several kills at once: more beads.',
-  start(st) { pk(st); const n = 4 + Math.min(st.n - 1, 4); st.r = 2.6 * BIG * Math.sqrt(st.ks); st.tail = .9; st.bd = Array.from({ length: n }, (_, i) => ({ t: -i * .06, share: (i + 1) / n, back: (10 + i * 8 + rnd(0, 4)) * BIG * Math.sqrt(st.ks) })); },
-  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), r = st.r, fall = .2, hop = .18, roll = .17, sy0 = b.y - r;
-    for (const d of st.bd) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const lx = Math.max(b.x + r, x1 - d.back); let x = lx, y, sx = 1, sy = 1;
-      if (d.t < fall) y = lerp(b.y - 64 * BIG, sy0, eIn(d.t / fall));
-      else if (d.t < fall + hop) { if (!d.l) { d.l = 1; tone(1500, 0, .006 * st.vol, .04); } const h = (d.t - fall) / hop; y = sy0 - 9 * BIG * 4 * h * (1 - h); if (h < .2) { sx = 1.3 - h; sy = .7 + h * 1.5; } }
-      else { const v = clamp((d.t - fall - hop) / roll); x = lerp(lx, x1 - 1, eInOut(v)); y = sy0; if (v >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x: x1, y: b.y + 1, size: 2, shape: 'ring', grow: 7, life: .25, col: XPL }); continue; } }
-      bead(x, y, r, sx, sy); } } },
-G: { name: 'G. Runoff', desc: 'The drops land on the fill a little behind the front, flatten, and run along its top into the front one after another, leaving a wet shine, like rain running off a windowsill. Where they land and what happens after. Several kills at once: more drops from further back.',
-  start(st) { pk(st); const n = 4 + Math.min(st.n - 1, 4); st.tail = .9; st.dr = Array.from({ length: n }, (_, i) => ({ t: -i * .07, share: (i + 1) / n, back: (14 + rnd(0, 26) + (st.ks - 1) * 20) * BIG })); },
-  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), fall = .2, splat = .06, run = .26, ty = b.y - 1.2;
-    for (const d of st.dr) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const lx = Math.max(b.x + 2, x1 - d.back);
-      if (d.t < fall) { dropShape(lx, lerp(b.y - 62 * BIG, ty - 2, eIn(d.t / fall)), 1.8 * BIG, 3 * BIG, 1, 10); continue; }
-      if (!d.l) { d.l = 1; tone(1700, 0, .005 * st.vol, .04); }
-      const s = d.t - fall, v = clamp((s - splat) / run), x = lerp(lx, x1, eIn(v)), fl = s < splat ? s / splat : 1;
-      ctx.save(); ctx.strokeStyle = "rgba(235,242,255,.8)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(lx, ty + .6); ctx.lineTo(x, ty + .6); ctx.stroke(); ctx.restore();
-      ctx.save(); ctx.fillStyle = '#e4ecff'; ctx.shadowColor = XPL; ctx.shadowBlur = 6; ctx.beginPath(); ctx.ellipse(x, ty, (2.2 + fl * 1.8 + v * 1.6) * BIG, (2.6 - fl * 1) * BIG, 0, 0, 7); ctx.fill(); ctx.restore();
-      if (v >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x: x1, y: b.y + 1, size: 2, shape: 'ring', grow: 7, life: .25, col: XPL }); } }
-  } },
-H: { name: 'H. Melting number', melt: true, desc: 'The “+XP” counter above the bar melts: drops form under its letters, stretch, let go and fall into the front. The rain comes from the reward you already read. Several kills at once: more drips.',
-  start(st) { pk(st); const n = st.n > 1 ? 6 : 4; st.tail = .9; st.dp = Array.from({ length: n }, (_, i) => ({ t: -.12 - i * .08, share: (i + 1) / n, fx: rnd(.1, .9) })); },
-  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), c = S.chain; ctx.save(); ctx.font = '700 13px system-ui'; const w = ctx.measureText('+' + fmt(c ? c.amt : 0) + ' XP').width; ctx.restore();
-    const cx = Math.min(headX(b) + 10, b.x + b.w - 70), ty0 = b.y - 18, form = .18, fall = .2;
-    for (const d of st.dp) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const hx = cx + d.fx * w * .8;
-      if (d.t < form) { const g = eOut(d.t / form), r = 2.8 * BIG * g, y = ty0 + 1 + 7 * g; ctx.save(); ctx.fillStyle = XPL; ctx.beginPath(); ctx.moveTo(hx - 1.5, ty0); ctx.quadraticCurveTo(hx - .5, y - r, hx - r * .8, y); ctx.lineTo(hx + r * .8, y); ctx.quadraticCurveTo(hx + .5, y - r, hx + 1.5, ty0); ctx.fill(); ctx.restore(); dropShape(hx, y, r * .9, r, 1, 0); continue; }
-      const u = clamp((d.t - form) / fall), x = lerp(hx, x1 - 1, eInOut(u)), y = lerp(ty0 + 6, b.y, eIn(u)); dropShape(x, y, 2.3 * BIG, 3.2 * BIG, 1, 10 * u);
-      if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x: x1, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL }); } } } },
+C: { name: 'C. Converge', desc: 'The streaks come in from slightly different angles, all aimed at the front, so the rain reads as lines pointing at it; each hit lands closer than the last and the front brightens with each. Leads the eye to the front.',
+  start(st) { pk(st); drMake(st, 6 + Math.min(st.n - 1, 4) * 2, (24 + (st.ks - 1) * 30) * BIG); st.tail = .9; },
+  arrive(st, dt, b, ty) { const x1 = X(b, st.from + st.f), R = 46 * BIG; let hits = 0;
+    for (const d of st.drops) { d.t += dt; if (d.t < 0) continue; const lx = x1 - st.span * (1 - d.k), an = lerp(-2.55, -2.05, d.k), sx = x1 + Math.cos(an) * R, sy = b.y + Math.sin(an) * R, u = clamp(d.t / d.dur), v = eIn(u) * .6 + u * .4;
+      if (d.done) { hits++; continue; } const x = lerp(sx, lx, v), y = lerp(sy, b.y, v); drStreak(x, y, (lx - sx) / (b.y - sy), 15 * BIG * d.L, clamp(u / .3) * d.br);
+      if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x: lx, y: b.y + 1, size: 1.5, shape: 'ring', grow: 6, life: .25, col: '#fff' }); } }
+    const a = hits / st.drops.length * (1 - clamp((st.t - .45) / .35)); if (a > 0) { glowHalo(x1, ty, 9 * BIG * st.ks, .6 * a); late(st, b, () => crest(b, x1, a, 8)); } } },
+D: { name: 'D. Squash and stretch', desc: 'The drops stretch long as they fall, squash flat when they hit, spring back up into a round bead for a moment, then sink into the fill. A cartoon landing.',
+  start(st) { pk(st); drMake(st, 5 + Math.min(st.n - 1, 4) * 2, (24 + (st.ks - 1) * 30) * BIG); st.tail = .9; },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), H0 = 40 * BIG, r = 2.2 * BIG;
+    for (const d of st.drops) { if (d.gone) continue; d.t += dt; if (d.t < 0) continue; const p = drPos(b, st, d, x1, H0);
+      if (p.u < 1) { const st2 = 1 + 2.2 * p.v, an = Math.atan2(1, d.sl); ctx.save(); ctx.translate(p.x, p.y - r); ctx.rotate(an - Math.PI / 2); ctx.globalAlpha = clamp(p.u / .3) * d.br; drop0(r / Math.sqrt(st2), r * st2); ctx.restore(); continue; }
+      if (!d.done) { d.done = true; landTo(st, d.share); tak(st); } const s = d.t - d.dur, sq = .06, rb = .09, sk = .08; let sx, sy, yy;
+      if (s < sq) { const e = s / sq; sx = lerp(1, 1.9, eOut(e)); sy = lerp(1, .45, eOut(e)); yy = b.y - r * sy; }
+      else if (s < sq + rb) { const e = (s - sq) / rb; sx = lerp(1.9, .95, eOut(e)); sy = lerp(.45, 1.1, eOut(e)); yy = b.y - r * sy - 3 * BIG * Math.sin(Math.PI * e); }
+      else if (s < sq + rb + sk) { const e = (s - sq - rb) / sk; sx = sy = 1 - e; yy = b.y - r + r * e * 1.6; } else { d.gone = true; continue; }
+      ctx.save(); ctx.translate(p.lx, yy); ctx.scale(sx, sy); drop0(r, r); ctx.restore(); } } },
+E: { name: 'E. Window streaks', desc: 'Each drop hits the bar’s glass and leaves a short slanted streak on it that slides down and fades, like rain on a window. The glass is what gets hit.',
+  start(st) { pk(st); drMake(st, 6 + Math.min(st.n - 1, 4) * 2, (26 + (st.ks - 1) * 30) * BIG); st.tail = 1.1; st.mk = []; },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f);
+    for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const p = drPos(b, st, d, x1); drStreak(p.x, p.y, d.sl, 15 * BIG * d.L, clamp(p.u / .3) * d.br);
+      if (p.u >= 1) { d.done = true; landTo(st, d.share); tak(st); st.mk.push({ x: p.lx, at: st.t, sl: d.sl, L: rnd(6, 10) * BIG }); } }
+    late(st, b, () => { for (const m of st.mk) { const s = (st.t - m.at) / .7; if (s >= 1) continue; const a = s < .08 ? 1 : 1 - (s - .08) / .92, dy = 5 * eIn(s), h = Math.min(b.h, m.L);
+      ctx.save(); ctx.lineCap = 'round'; const g = ctx.createLinearGradient(0, b.y + dy - 1, 0, b.y + dy + h); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, `rgba(200,215,255,${.2 * a})`); ctx.strokeStyle = g; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(m.x, b.y + dy); ctx.lineTo(m.x + m.sl * h * .6, b.y + dy + h); ctx.stroke(); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(m.x + m.sl * h * .6, b.y + dy + h - 1, 1.3, 0, 7); ctx.fill(); ctx.restore(); } }); } },
+F: { name: 'F. Parallax', desc: 'Two layers of rain: near drops big, bright and fast land on the fill; far drops, small and dim, fall slower and pass behind the bar’s frame. Depth.',
+  start(st) { pk(st); const n = 5 + Math.min(st.n - 1, 4) * 2; drMake(st, n, (24 + (st.ks - 1) * 30) * BIG); st.tail = .9;
+    st.far = Array.from({ length: n + 2 }, (_, i) => ({ t: -(i * .05 + rnd(0, .03)), x: rnd(-1.4, .5), dur: rnd(.24, .3), br: rnd(.25, .45), sl: .45 + rnd(-.05, .05) })); },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f), H0 = 44 * BIG;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(b.x - 3, b.y - 3, b.w + 6, b.h + 6); ctx.clip('evenodd');
+    for (const f of st.far) { f.t += dt; if (f.t < 0) continue; const u = clamp(f.t / f.dur); if (u >= 1) continue; const lx = x1 + f.x * st.span, x = lerp(lx - H0 * f.sl, lx + 22 * f.sl, u), y = lerp(b.y - H0, b.y + 22, u);
+      drStreak(x, y, f.sl, 9 * BIG, f.br * clamp(u / .25) * (1 - clamp((u - .8) / .2)), .9); } ctx.restore();
+    for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const p = drPos(b, st, d, x1, H0); drStreak(p.x, p.y, d.sl, 18 * BIG * d.L, clamp(p.u / .3), 2.1);
+      if (p.u >= 1) { d.done = true; landTo(st, d.share); tak(st); for (let j = 0; j < 2; j++) spawn({ x: p.lx, y: b.y, vx: rnd(50, 120), vy: -rnd(60, 110), g: 700, land: b.y + 1, life: .35, size: 1.4, col: j ? XPL : '#fff' }); } } } },
+G: { name: 'G. Slash rain', desc: 'Thin, sharp drops cut into the fill at their slant, each leaving a bright slanted cut through the bar that closes up a moment later. A sharper hit.',
+  start(st) { pk(st); drMake(st, 5 + Math.min(st.n - 1, 4) * 2, (26 + (st.ks - 1) * 30) * BIG); st.tail = .9; st.cut = []; },
+  arrive(st, dt, b) { const x1 = X(b, st.from + st.f);
+    for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const p = drPos(b, st, d, x1); drStreak(p.x, p.y, d.sl, 20 * BIG * d.L, clamp(p.u / .3) * d.br, 1.1);
+      if (p.u >= 1) { d.done = true; landTo(st, d.share); tak(st); st.cut.push({ x: p.lx, at: st.t, sl: d.sl }); } }
+    late(st, b, () => { for (const c of st.cut) { const s = (st.t - c.at) / .32; if (s >= 1) continue; const cl = eIn(clamp((s - .2) / .8)), mx = c.x + c.sl * b.h * .5, my = b.y + b.h / 2, hx = c.sl * b.h * .65 * (1 - cl), hy = b.h * .65 * (1 - cl);
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#fff'; ctx.shadowColor = XPL; ctx.shadowBlur = 8; ctx.globalAlpha = 1 - s * .5; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(mx - hx, my - hy); ctx.lineTo(mx + hx, my + hy); ctx.stroke(); ctx.restore(); } }); } },
+H: { name: 'H. Last-drop hang', desc: 'The small drops land quickly; the last, bigger drop stops for a split second just above the front, glowing, then hits it hard with a bigger splash. A held beat before the hit.',
+  start(st) { pk(st); drMake(st, 5 + Math.min(st.n - 1, 4) * 2, (24 + (st.ks - 1) * 30) * BIG); st.tail = .9; const L = st.drops[st.drops.length - 1]; L.big = true; L.t = -(st.drops.length - 1) * .04 - .02; },
+  arrive(st, dt, b, ty) { const x1 = X(b, st.from + st.f), H0 = 40 * BIG;
+    for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue;
+      if (!d.big) { const p = drPos(b, st, d, x1, H0); drStreak(p.x, p.y, d.sl, 14 * BIG * d.L, clamp(p.u / .3) * d.br); if (p.u >= 1) { d.done = true; landTo(st, d.share); tak(st); } continue; }
+      const hy = b.y - 9 * BIG, fall = .14, hold = .13, slam = .045, t = d.t, sx = x1 - (b.y - H0 - hy) * -d.sl;
+      if (t < fall) { const u = t / fall, v = eOut(u), x = lerp(x1 - (H0) * d.sl, x1 - 9 * BIG * d.sl, v), y = lerp(b.y - H0 - 6, hy, v); drStreak(x, y, d.sl, 18 * BIG, clamp(u / .3), 2.4); dropShape(x, y, 2.4 * BIG, 2.8 * BIG, 1, 0); continue; }
+      if (t < fall + hold) { const h = (t - fall) / hold, x = x1 - 9 * BIG * d.sl + Math.sin(h * 40) * .6; glowHalo(x, hy, (6 + 8 * h) * BIG * .8, .3 + .4 * h); dropShape(x, hy, 2.4 * BIG, 2.8 * BIG, 1, 0); continue; }
+      const u = clamp((t - fall - hold) / slam), x = lerp(x1 - 9 * BIG * d.sl, x1, u), y = lerp(hy, b.y, eIn(u)); drStreak(x, y, d.sl, 12 * BIG, 1, 2.6); dropShape(x, y, 2.2 * BIG, 3.4 * BIG, 1, 0);
+      if (u >= 1) { d.done = true; landTo(st, 1); tak(st); hangSnd(st); light(st); spawn({ x: x1, y: b.y + 1, size: 3, shape: 'ring', grow: 12 * st.ks, life: .32, col: '#fff' });
+        for (let j = 0; j < 5; j++) spawn({ x: x1, y: b.y, vx: rnd(20, 130), vy: -rnd(90, 170), g: 800, land: b.y + 1, life: .45, size: rnd(1.2, 1.8) * BIG, col: j % 2 ? XPL : '#fff' }); st.slam = st.t; } }
+    if (st.slam) late(st, b, () => crest(b, x1, .95 * (1 - clamp((st.t - st.slam) / .35)), 9)); } },
+I: { name: 'I. Linked hits', desc: 'The drops land in their row, then a quick glint runs through every hit point into the front, each flaring as it passes, so the hits read as one stroke instead of loose drops.',
+  start(st) { pk(st); drMake(st, 6 + Math.min(st.n - 1, 4) * 2, (26 + (st.ks - 1) * 30) * BIG); st.tail = .9; st.hp = []; },
+  arrive(st, dt, b, ty) { const x1 = X(b, st.from + st.f);
+    for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const p = drPos(b, st, d, x1); drStreak(p.x, p.y, d.sl, 15 * BIG * d.L, clamp(p.u / .3) * d.br);
+      if (p.u >= 1) { d.done = true; landTo(st, d.share * .85); tak(st); st.hp.push(p.lx); spawn({ x: p.lx, y: b.y + 1, size: 1.5, shape: 'ring', grow: 5, life: .2, col: XPL }); } }
+    for (const x of st.hp) { ctx.save(); ctx.fillStyle = 'rgba(235,242,255,.8)'; ctx.fillRect(x - 1, b.y, 2, 2); ctx.restore(); }
+    if (st.hp.length === st.drops.length) { if (st.lk === undefined) { st.lk = st.t; linkSnd(st); } const s = clamp((st.t - st.lk) / .16), x0 = st.hp[0], gx = lerp(x0, x1, eIn(s));
+      if (s < 1) { late(st, b, () => smear(b, Math.max(x0, gx - 30), gx, 1)); glowDot(gx, b.y + .5, 2.2, '#fff'); for (const x of st.hp) if (x <= gx && x > gx - 14) glowHalo(x, b.y + 1, 6 * BIG, .7); }
+      else { if (!st.lkd) { st.lkd = st.t; landTo(st, 1); } st.hp.length = 0; } }
+    if (st.lkd) late(st, b, () => crest(b, x1, .95 * (1 - clamp((st.t - st.lkd) / .35)), 9)); } },
 };
 // ---------- Phase 2 kills: shared helpers ----------
 const BIG = 1.35, KS = k => 1 + (k - 1) * .5; // sizes the user sees them at (phone); a pull grows them by half at most
@@ -348,6 +358,16 @@ function bead(x, y, r, sx = 1, sy = 1) { ctx.save(); ctx.translate(x, y); ctx.sc
 function gatherSnd(st) { const v = sv(st); swell(262 * semi(SC[kn()]), 0, .008 * v, .32); }
 function plunkSnd(st) { const v = sv(st); gtone(620, 240, 0, .02 * v, .12); tone(120, 0, .04 * v, .16); tone(523 * semi(SC[kn()]), .02, .006 * v, .25); }
 function needleSnd(st) { tone(1250, 0, .003 * sv(st), .05, 'triangle'); }
+// round 7: Driving rain helpers: varied drops on a short fall just above the bar (no source), a tapered streak, a plain drop body
+function drMake(st, n, span) { st.span = span; st.drops = Array.from({ length: n }, (_, i) => ({ t: -(i * .04 + rnd(0, .015)), share: (i + 1) / n, k: n > 1 ? i / (n - 1) : 1, jx: i < n - 1 ? rnd(-.05, .05) : 0, L: rnd(.8, 1.3), dur: rnd(.13, .17), br: rnd(.65, 1), sl: .55 + rnd(-.08, .08) })); }
+function drPos(b, st, d, x1, H0 = 40 * BIG) { const u = clamp(d.t / d.dur), v = eIn(u) * .6 + u * .4, lx = x1 - st.span * (1 - d.k) + d.jx * st.span, x = lerp(lx - H0 * d.sl, lx, v), y = lerp(b.y - H0, b.y, v); return { u, v, x, y, lx }; }
+function drStreak(x, y, sl, L, a, w = 1.5) { if (a <= 0) return; const n = Math.hypot(sl, 1), tx = x - L * sl / n, ty = y - L / n; ctx.save(); ctx.lineCap = 'round'; const g = ctx.createLinearGradient(tx, ty, x, y); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, `rgba(240,246,255,${a})`);
+  ctx.strokeStyle = g; ctx.lineWidth = w * BIG * .8; ctx.shadowColor = XP; ctx.shadowBlur = 6; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke(); ctx.restore(); }
+function drop0(rx, ry) { ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(-rx * .3, -ry * .3, Math.max(.6, Math.min(rx, ry) * .35), 0, 7); ctx.fill(); }
+// in-bar marks drawn after A's swell (which repaints the fill over anything drawn before it)
+function late(st, b, fn) { st.late.push(() => inBar(b, fn)); }
+function hangSnd(st) { const v = sv(st); tone(150, 0, .035 * v, .14); tone(523 * semi(SC[kn()]), 0, .007 * v, .25); }
+function linkSnd(st) { const v = sv(st); gtone(500, 760, 0, .006 * v, .16); }
 // round 5: compact kills that travel in from the fight; several kills at once merge into one arrival
 function mobs(n) { if (n <= 1) return [mob()]; const c = you(); return Array.from({ length: n }, (_, i) => ({ x: c.x + 40 + i * 130 / (n - 1), y: c.y + 20 + (i % 2) * 16 })); }
 const mid = ms => ({ x: ms.reduce((s, m) => s + m.x, 0) / ms.length, y: ms.reduce((s, m) => s + m.y, 0) / ms.length }), pullK = n => Math.min(2, 1 + (n - 1) * .25);
@@ -461,7 +481,7 @@ Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt
 const kEl = document.getElementById('kopts'), qEl = document.getElementById('qopts');Object.keys(KA).forEach(k => { const bt = document.createElement('button'); bt.textContent = KA[k].name; bt.dataset.k = k; bt.onclick = () => { kopt = k; if (moment === 'quest' || moment === 'quests') moment = 'grind'; sync(); play(); }; kEl.appendChild(bt); });Object.keys(QA).forEach(k => { const bt = document.createElement('button'); bt.textContent = QA[k].name; bt.dataset.qo = k; bt.onclick = () => { qopt = k; if (moment !== 'quest' && moment !== 'quests' && moment !== 'mix') moment = 'quest'; sync(); play(); }; qEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === kopt)); document.querySelectorAll('[data-qo]').forEach(x => x.classList.toggle('on', x.dataset.qo === qopt)); document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
   document.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', ADD[x.dataset.a]));
-  const on = Object.keys(ADD).filter(k => ADD[k]); document.getElementById('desc').innerHTML = '<b>' + KA[kopt].name + ':</b> ' + KA[kopt].desc + '<br>Sounds are placeholders (sound comes last). Keys 1-8 pick A-H, space replays; Speed is under Sound &amp; view.'; }
+  const on = Object.keys(ADD).filter(k => ADD[k]); document.getElementById('desc').innerHTML = '<b>' + KA[kopt].name + ':</b> ' + KA[kopt].desc + '<br>Sounds are placeholders (sound comes last). Keys 1-9 pick A-I, space replays; Speed is under Sound &amp; view.'; }
 document.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { ADD[x.dataset.a] = !ADD[x.dataset.a]; sync(); play(); });
 document.getElementById('allOn').onclick = () => { for (const k in ADD) ADD[k] = true; sync(); play(); };
 document.getElementById('allOff').onclick = () => { for (const k in ADD) ADD[k] = false; sync(); play(); };

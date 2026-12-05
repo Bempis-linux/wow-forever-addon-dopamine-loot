@@ -158,4 +158,21 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   on top, bounce, roll into the front), G Runoff (drops land behind the front and run along the top into it), H Melting
   number (the +XP counter drips into the front). All keep A's liquid swell and tap. Stills checked at 375 px (cloud,
   runoff and drips made bigger/brighter); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the
-  real value, no errors. Sounds are placeholders. Verdict: (pending)
+  real value, no errors. Sounds are placeholders. **Verdict (2026-12-05): D Driving rain picked** ("I like this one but
+  it doesn't feel polished"); one or two polish rounds with wow-design-ideas.
+- Critique of round 6's D: drops pop in mid-air (no source); straight lines at a constant speed (no weight); every
+  streak the same length, angle and speed (mechanical); a weak contact (a tap and two flecks, the bar doesn't react
+  where a drop hits); an even row like a printer; every kill identical when grinding. Fixes for all polish options:
+  drops enter from high up and fade in, live varied streaks (length, speed, brightness), acceleration.
+- Pitch 7 (Driving rain polish, each a whole version): 1 Gust, 2 Heavy squall, 3 Sheet of rain, 4 Ricochet, 5 Storm
+  light, 6 Drum roll, 7 Push wave. The user: **no source** (no clouds or the like; likely the space it takes); a source
+  only if it's a good idea. So the drops fade in on a short fall just above the bar, keeping the space compact.
+  The user asked for new ideas in place of pitch 7.
+- Pitch 7b (Driving rain polish, compact, no source): 1 Converge, 2 Squash and stretch, 3 Window streaks, 4 Parallax,
+  5 Slash rain, 6 Last-drop hang, 7 Linked hits. **The user took all seven.**
+- **Kills round 7** (same page, round 6 in git at 08a21be): A Rain, B Driving rain as round 6 had it (to compare), and
+  C-I the pitch 7b versions. Shared base (`drMake`/`drPos`/`drStreak`): a short fall (~54 px) just above the bar, drops
+  fade in, accelerate, vary in length, speed, brightness and slant, and land in a slightly uneven row up to the front.
+  All keep A's swell and tap; marks inside the bar are drawn after the swell (`late`). Stills checked at 375 px; silent
+  check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are placeholders.
+  Verdict: (pending)
