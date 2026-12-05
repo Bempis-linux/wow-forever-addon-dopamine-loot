@@ -31,7 +31,7 @@ Status: open / designing / LOCKED / built.
 | 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | open |
 | 1c | Level rollover on the bar | fill to the end, roll over, fill the next level; hands off to 2a | open |
 | 1d | Rested | see below | open |
-| 1e | 10% markers / notches | the user's note from round 4 was cut off: ask | open |
+| 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Still ask the cut-off round 4 note | open |
 | 1f | Other XP | discovery (exploration XP); whatever small gains Forever has | open |
 | 1g | XP sound pass | stepping down across kills, quests, rested (sound fatigue rule) | open |
 
@@ -109,4 +109,16 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
 - **Kills round 3** (same page, round 2's options removed; in git at 6643d7c): A Rain + B Lightning strike, C Fizz, D Notch
   run, E Ground-pound, F Implode-burst, G Orbit merge, H Light pillar. Stills checked at 375 px (Fizz bubbles bigger and
   higher, a bigger Ground-pound knot, a wider orbit, a soft oval pillar glow, a bigger burst spray); silent check: every
-  option × kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are placeholders. Verdict: (pending)
+  option × kill, pull, grinding, 3 pulls, 70% fills to the real value, no errors. Sounds are placeholders. **Verdict (2026-12-05):** D Notch run "really
+  like", but for **>=10% crossings** (moved to 1e, mixed with Implode-burst or Light pillar); the rest not kept. For kills
+  **A is still the only one that makes sense**: the kill effect is the most common one in the addon (every kill, seen
+  hundreds of thousands of times), so it must make sense at that frequency. The user wants more and better options that
+  could replace A; if none beat it, A stays.
+- Pitch 4 (kills, built for frequency: about half a second, compact at the front, no freeze or world shake on a single
+  kill, readable when grinding): 1 Ripple-in, 2 Click-in, 3 Little notch run, 4 Breath, 5 Flint sparks, 6 Rising mote,
+  7 Pour, 8 Light seam. **The user took all eight.**
+- **Kills round 4** (same page, round 3 in git at 10773fc): A Rain + B Ripple-in, C Click-in, D Little notch run, E Breath,
+  F Flint sparks, G Rising mote, H Pour, I Light seam. Grinding is the default moment. A single kill: no freeze, no shake;
+  a pull: a small one. One note per kill steps through a pentatonic (grinding not monotone). Stills checked at 375 px
+  (Flint sparks made more and longer); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real
+  value, no errors. Sounds are placeholders. Verdict: (pending)
