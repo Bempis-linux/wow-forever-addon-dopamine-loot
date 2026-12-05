@@ -32,8 +32,8 @@ _Last checkpoint: 2026-12-03 (late night), after 1.4.1's two fixes (d55a922). Re
   test results"). Full rebuild: no. **Next: Phase 2 pitch for kills + quests within those rules**; 1.4.1 checks still
   untested.
 - xp-p2.html: kills' after-chime removed; Quest sound row (Thump / Rising / Dramatic rise); Dings switch.
-- The game is on the **DEV files** now (switched 2026-12-04). View mode is **pc** (memory view-mode.md).
-- **xp-p3.html round 4** (orbs that fly into the bar; the user wants collectables flying into a UI bar, with impact): round 4 verdict in plan.md: kills only now, exploring E Orb spill (variants pitched); quests parked (A best, Shatter cool, Fountain's trrring liked, Gulp weakest); no ring, no add-ons, Loop off by default. Then rested + level rollover + level-up at the bar end.
+- The game is on the **DEV files** now (switched 2026-12-04). View mode is **phone** (memory view-mode.md).
+- **xp-p3.html round 4** (orbs that fly into the bar; the user wants collectables flying into a UI bar, with impact): round 4 verdict in plan.md: kills only now, round 5 built (A Rain, B Streak, C Crystal toss, D Tether reel; a pull merges into one arrival; moments "5 at once", "3 pulls"), waiting for the verdict; quests parked (A best, Shatter cool, Fountain's trrring liked, Gulp weakest); no ring, no add-ons, Loop off by default. Then rested + level rollover + level-up at the bar end.
 
 ## REMIND THE USER: 1.4.1 is built but not tested or released
 - **Version 1.4.1** in the .toc (unreleased), pushed. Two fixes, both **not tested in game**:

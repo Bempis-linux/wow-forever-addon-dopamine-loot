@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP, Phase 2 round 4: orbs that fly into the bar</title>
+<title>XP, Phase 2 round 5: compact kills that fly into the bar</title>
 <style>
   * { box-sizing: border-box; } [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: #0b0a09; color: #e8e2d0; font: 13px system-ui, sans-serif; }
@@ -38,7 +38,7 @@
     <div class="row" hidden><b>Quests</b><span id="qopts"></span></div>
     <div class="row" hidden><b>Add-ons</b><button data-a="rip">1. Ripples</button><button data-a="chain">2. Heavier chains</button><button data-a="splash">3. Splash-back</button><button data-a="spout">4. 10% spout</button><button id="allOn">All</button><button id="allOff">None</button></div>
     <div class="row"><b>Moment</b>
-      <button data-m="kill">Kill</button><button data-m="grind" class="on">Grinding</button><button data-m="tick">Crossing 70%</button><button data-m="quest" hidden>Quest</button><button data-m="quests" hidden>3 quests in a row</button><button data-m="mix" hidden>Kills, then a quest</button>
+      <button data-m="kill">Kill</button><button data-m="grind" class="on">Grinding</button><button data-m="pull">5 at once</button><button data-m="pulls">3 pulls</button><button data-m="tick">Crossing 70%</button><button data-m="quest" hidden>Quest</button><button data-m="quests" hidden>3 quests in a row</button><button data-m="mix" hidden>Kills, then a quest</button>
       <button id="replay">▶ Replay</button></div>
     <div class="row" hidden><b>Quest sound</b><button data-q="thump">Thump + chime (the lock)</button><button data-q="rise" class="on">Rising</button><button data-q="epic">Dramatic rise</button></div>
     <div class="row"><b>Dings</b><button data-d="0" class="on">Off</button><button data-d="1">On (10% ding, ring ding)</button></div>
@@ -116,7 +116,7 @@ function gameUI(b) { ctx.save(); const s = Math.min(32, (b.w - 30) / 25);
     ctx.fillStyle = 'rgba(20,18,14,.88)'; ctx.fillRect(x, y, s, s); ctx.fillStyle = `hsla(${(i * 47 + r * 90) % 360},40%,38%,.5)`; ctx.fillRect(x + 3, y + 3, s - 6, s - 6); ctx.strokeStyle = 'rgba(160,130,60,.6)'; ctx.strokeRect(x + .5, y + .5, s - 1, s - 1); }
   ctx.fillStyle = '#070a18'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.restore(); }
 function drawMarks() { ctx.save();
-  if (S.showMob !== undefined && S.age - S.showMob < 3) { const m = mob(); ctx.globalAlpha = clamp(3 - (S.age - S.showMob)) * .8; ctx.fillStyle = '#5a2e22'; ctx.beginPath(); ctx.ellipse(m.x + 6, m.y + 4, 16, 6, 0, 0, 7); ctx.fill(); }
+  if (S.showMob !== undefined && S.age - S.showMob < 3) { ctx.globalAlpha = clamp(3 - (S.age - S.showMob)) * .8; ctx.fillStyle = "#5a2e22"; for (const m of (S.mobs || [mob()])) { ctx.beginPath(); ctx.ellipse(m.x + 6, m.y + 4, 16, 6, 0, 0, 7); ctx.fill(); } }
   if (S.showGiver !== undefined) { const g = giver(); ctx.globalAlpha = 1; ctx.fillStyle = '#4a3f2e'; ctx.strokeStyle = '#7a6a4a'; ctx.beginPath(); ctx.roundRect(g.x - 9, g.y - 6, 18, 38, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(g.x, g.y - 15, 7, 0, 7); ctx.fill(); ctx.stroke(); }
   ctx.restore(); }
 function dividers(b, y0 = b.y, h = b.h) { ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, y0, 1, h); }
@@ -151,10 +151,12 @@ function cometFly(o, x0, y0, tx, ty, size) { const u = clamp(o.t / o.fly), cx = 
   ctx.restore(); if (u < 1) glowDot(x, y, size * 1.15, XPL); o.x = x; o.y = y; return u >= 1; }
 
 // ---------- moments ----------
-const K = (at, f, xp, big = false) => ({ at, f, xp, big });
+const K = (at, f, xp, big = false, n = 1) => ({ at, f, xp, big, n });
 const MOMENTS = {
   kill: { f0: .62, ev: [K(.3, .011, 245)], dur: 2.8, note: 'One kill.' },
   grind: { f0: .565, ev: [.3, 1.5, 2.7, 3.9, 5.1, 6.3, 7.5, 8.7].map((t, i) => K(t, .011 + (i % 3) * .001, 245 + (i % 3) * 17)), dur: 13.4, note: 'Grinding: 8 kills, one every 1.2 s (crosses a segment and the 60% mark); the chain ends 4 s after the last.' },
+  pull: { f0: .565, ev: [K(.3, .055, 1225, false, 5)], dur: 3.2, note: 'A pull: 5 mobs die at once; their XP arrives as one.' },
+  pulls: { f0: .5, ev: [K(.3, .05, 1225, false, 5), K(2.3, .05, 1225, false, 5), K(4.3, .05, 1225, false, 5)], dur: 7.6, note: '3 pulls of 5, 2 s apart: the sound steps down.' },
   tick: { f0: .691, ev: [K(.3, .011, 245)], dur: 3.2, note: 'A kill that crosses 70% (the +10% mark).' },
   quest: { f0: .52, ev: [K(.3, .111, 2450, true)], dur: 3.6, note: 'A quest turn-in: a big chunk (two segments and the 60% mark).' },
   quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .1, 2200, true)], dur: 7.4, note: 'Three quests turned in back to back: the sound steps down (Rising, a short Rising, a soft thump).' },
@@ -174,8 +176,8 @@ function setShown(v, st) { const prev = S.shown; S.shown = Math.min(S.real, v); 
   for (let k = 0; k < 20; k++) { const e = (k + 1) / 20; if (prev < e - 1e-6 && S.shown >= e - 1e-6 && S.segs[k] === undefined) { S.segs[k] = S.age; OPTS[opt].onSeg?.(k, st); } }
   for (let i = 1; i < 10; i++) { const m = i / 10; if (prev < m && S.shown >= m) { S.ticks.push({ m, at: S.age }); if (DINGS) { tone(1046, 0, .04, .25); tone(1568, .06, .03, .3); } } } }
 function landTo(st, frac) { const add = frac - st.landed; if (add <= 0) return; st.landed = frac; setShown(S.shown + add * st.f, st); }
-function startEv(k) { const st = { k, t: 0, from: S.real, f: k.f, landed: 0, big: k.big }; S.real += k.f;
-  const c = S.chain; if (c && S.age - c.last < 4) { c.amt += k.xp; c.kills++; c.last = S.age; c.pop = S.age; } else S.chain = { amt: k.xp, kills: 1, disp: 0, last: S.age, pop: S.age, from: st.from };
+function startEv(k) { const st = { k, t: 0, from: S.real, f: k.f, landed: 0, big: k.big, n: k.n || 1 }; S.real += k.f;
+  const c = S.chain; if (c && S.age - c.last < 4) { c.amt += k.xp; c.kills += k.n || 1; c.last = S.age; c.pop = S.age; } else S.chain = { amt: k.xp, kills: k.n || 1, disp: 0, last: S.age, pop: S.age, from: st.from };
   st.vol = killVol(k.big); OPTS[opt].start(st); S.evs.push(st); }
 function ticks(b) { for (const tk of S.ticks) { const age = S.age - tk.at, a = clamp(1.6 - age); if (a <= 0) continue; const x = b.x + b.w * tk.m;
   if (opt === 'A' && ADD.spout) { if (!tk.sp) { tk.sp = 1; for (let i = 0; i < 12; i++) spawn({ x: x + rnd(-2, 2), y: b.y, vx: rnd(-45, 45), vy: rnd(-260, -160), g: 750, land: b.y + 1, life: 1.2, size: rnd(1.3, 2.2), col: i % 3 ? XPL : '#fff' });
@@ -226,21 +228,69 @@ function shard(x, y, s, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
 // ---------- kill options: how a kill's XP arrives ----------
 const KA = {
 A: { name: 'A. Rain', desc: 'The lock: drops of XP rain onto the new part, each with a soft tap; the fill swells like liquid as they land.',
-  start(st) { const extra = ADD.chain ? Math.min(S.chain.kills - 1, 4) : 0, n = 5 + extra * 2; st.dsz = 1 + extra * .12; st.drops = []; for (let i = 0; i < n; i++) st.drops.push({ t: -i * (.045 - extra * .004), share: (i + 1) / n, y0: rnd(70, 120) }); },
+  start(st) { S.mobs = mobs(st.n); S.showMob = S.age; const extra = ADD.chain ? Math.min(S.chain.kills - 1, 4) : 0, pn = Math.min(st.n - 1, 4), n = 5 + extra * 2 + pn * 2; st.dsz = 1 + extra * .12 + pn * .08; st.drops = []; for (let i = 0; i < n; i++) st.drops.push({ t: -i * (.045 - extra * .004), share: (i + 1) / n, y0: rnd(70, 120) }); },
   arrive(st, dt, b) { for (const d of st.drops) { if (d.done) continue; d.t += dt; if (d.t < 0) continue; const u = clamp(d.t / .3), x = b.x + b.w * Math.min(1, st.from + st.f * (d.share - .5 / st.drops.length)), y = lerp(b.y - d.y0, b.y, eIn(u));
       ctx.save(); ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 8; const ds = st.dsz || 1; ctx.beginPath(); ctx.ellipse(x, y, 2 * ds, 3.5 * ds, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(169,194,255,.35)'; ctx.fillRect(x - .5, y - 14 * ds, 1, 12 * ds); ctx.restore();
       if (u >= 1) { d.done = true; landTo(st, d.share); tak(st); spawn({ x, y: b.y + 1, size: 2, shape: 'ring', grow: 8, life: .3, col: XPL });
         if (ADD.rip) { S.rips.push({ x, at: S.age }); for (let j = 0; j < 2; j++) spawn({ x: x + rnd(-1, 1), y: b.y, vx: rnd(-40, 40), vy: rnd(-90, -50), g: 500, land: b.y, life: .6, size: 1.2, col: XPL }); } } } } },
-E: { name: 'E. Orb spill + magnet', desc: 'The kill spills 3–6 orbs that bounce on the ground and hang for a beat; then the bar pulls them in one after another, faster and faster. Each orb hits the fill’s front with a tap and pushes it on.',
-  start(st) { const m = mob(), n = 3 + Math.floor(Math.random() * 4); S.showMob = S.age; st.orbs = [];
-    for (let i = 0; i < n; i++) st.orbs.push({ x: m.x + rnd(-6, 6), y: m.y, vx: rnd(-110, 110), vy: rnd(-280, -170), ground: m.y + rnd(4, 14), go: .62 + i * (.1 - i * .008), share: (i + 1) / n }); },
-  arrive(st, dt, b, ty) { for (const o of st.orbs) { if (o.done) continue;
-      if (st.t < o.go) { if (st.t < .5) { o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= .985; if (o.y > o.ground) { o.y = o.ground; o.vy *= -.38; o.vx *= .6; } }
-        o.x0 = o.x; o.y0 = o.y; orb(o.x, o.y + (st.t > .5 ? Math.sin((st.t - .5) * 18 + o.share * 9) * 1.2 : 0), 3.2); continue; }
-      const u = clamp((st.t - o.go) / .3), v = eIn(u), tx = headX(b) + 1, x = lerp(o.x0, tx, v), y = lerp(o.y0, ty, v) - Math.sin(v * Math.PI) * 40;
-      trail(o, x, y, 3); orb(x, y, 3.2 - u * .6, 1, 1 + u * .5, 1 - u * .25);
-      if (u >= 1) { o.done = true; landTo(st, o.share); tak(st); spawn({ x: tx, y: ty, size: 2, shape: 'ring', grow: 9, life: .28, col: '#fff' }); if (ADD.rip) S.rips.push({ x: tx, at: S.age }); } } } },
+B: { name: 'B. Streak', desc: 'One thin bright streak shoots from the kill in a quick arc and punches into the fill’s front: a tiny freeze, a soft thump, and the fill jolts forward and settles. Several kills at once: their streaks meet above the fight, fuse, and one thicker streak goes in with a heavier thump.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.tail = .7; st.pts = st.ms.map(() => []); st.mp = []; },
+  arrive(st, dt, b, ty) { const tx = headX(b), n = st.n, w = 2.2 + Math.min(n - 1, 4) * .7;
+    if (st.hit) return jolt(st, b, ty);
+    if (n === 1) { const m = st.ms[0], u = clamp(st.t / .24), v = eIn(u) * .6 + u * .4, p = qpt([m.x, m.y - 8], [lerp(m.x, tx, .35), m.y - 120], [tx, ty], v);
+      st.pts[0].push(p); if (st.pts[0].length > 9) st.pts[0].shift(); streak(st.pts[0], w); glowDot(p[0], p[1], 2.4, '#fff');
+      if (u >= 1) { st.hit = st.t; hitIn(st, tx, ty, 1); } return; }
+    const c = mid(st.ms), M = [lerp(c.x, tx, .3), c.y - 90], meet = .18;
+    if (st.t < meet + .03) { const u = clamp(st.t / meet), v = eOut(u);
+      st.ms.forEach((m, i) => { const p = [lerp(m.x, M[0], v), lerp(m.y - 8, M[1], v)]; st.pts[i].push(p); if (st.pts[i].length > 6) st.pts[i].shift(); streak(st.pts[i], 1.6, 1 - u * .3); glowDot(p[0], p[1], 1.8, '#fff'); });
+      if (u >= 1 && !st.fused) { st.fused = true; tone(620, 0, .012 * st.vol, .12, 'triangle'); spawn({ x: M[0], y: M[1], size: 3, shape: 'ring', grow: 10, life: .25, col: '#fff' }); } return; }
+    const u = clamp((st.t - meet - .03) / .24), v = eIn(u) * .6 + u * .4, p = qpt(M, [lerp(M[0], tx, .4), M[1] - 50], [tx, ty], v);
+    st.mp.push(p); if (st.mp.length > 9) st.mp.shift(); streak(st.mp, w); glowDot(p[0], p[1], 2.4 + Math.min(n, 5) * .3, '#fff');
+    if (u >= 1) { st.hit = st.t; hitIn(st, tx, ty, pullK(n)); } } },
+C: { name: 'C. Crystal toss', desc: 'A small blue XP crystal tumbles off the kill in a high arc and lands on the fill’s front with a clack; it breaks into a few glints that sink in, and the fill jolts forward. Several kills at once: their crystals hop up and snap together into one bigger crystal, which is thrown in with a heavier clack.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.tail = .7; st.s = 1 + Math.min(st.n - 1, 4) * .2; },
+  arrive(st, dt, b, ty) { const tx = headX(b), n = st.n;
+    if (st.hit) { const k = (st.t - st.hit) / .08; if (k < 1) crystal(tx, ty - 3, st.s * 2, 0, 1 - k); return jolt(st, b, ty, .16); }
+    let x0, y0, t0, fly, hgt, spin;
+    if (n === 1) { const m = st.ms[0]; x0 = m.x; y0 = m.y - 6; t0 = 0; fly = .5; hgt = 130; spin = 0; }
+    else { const c = mid(st.ms), G = [c.x, c.y - 80], gather = .28, hang = .1;
+      if (st.t < gather) { const v = eOut(st.t / gather); st.ms.forEach((m, i) => crystal(lerp(m.x, G[0], v), lerp(m.y - 6, G[1], v) - Math.sin(v * Math.PI) * 20, 1.8, st.t * 12 + i)); return; }
+      if (!st.snap) { st.snap = true; tone(1250, 0, .012 * st.vol, .06, 'triangle'); tone(420, 0, .02 * st.vol, .1, 'triangle'); spawn({ x: G[0], y: G[1], size: 4, shape: 'ring', grow: 12, life: .25, col: '#fff' }); }
+      if (st.t < gather + hang) { const k = (st.t - gather) / hang; crystal(G[0], G[1], st.s * 2 * (1 + Math.sin(k * Math.PI) * .2), 0); return; }
+      x0 = G[0]; y0 = G[1]; t0 = gather + hang; fly = .45; hgt = 70; spin = 0; }
+    const u = clamp((st.t - t0) / fly), x = lerp(x0, tx, u), y = lerp(y0, ty - 3, u) - hgt * 4 * u * (1 - u);
+    crystal(x, y, (n === 1 ? 1 : st.s) * 2, (st.t - t0) * 11 * (1 - u * u));
+    if (u >= 1) { st.hit = st.t; hitIn(st, tx, ty, pullK(n), 'clack');
+      for (let j = 0; j < 3 + Math.min(n, 5); j++) spawn({ x: tx + rnd(-3, 3), y: ty - 4, vx: rnd(-50, 90), vy: rnd(-110, -50), g: 600, land: b.y + 2, life: .5, size: 1.3, col: j % 2 ? '#e6eeff' : XPL }); } } },
+D: { name: 'D. Tether reel', desc: 'A straight thread of light shoots from the fill’s front out to the kill and snaps taut with a soft pluck; then it reels in fast, and the knot at its end slams into the fill, which is yanked forward. Several kills at once: short threads from each mob tie into one knot, and one thicker thread reels it in and pulls harder.',
+  start(st) { st.ms = mobs(st.n); S.mobs = st.ms; S.showMob = S.age; st.tail = .7; },
+  arrive(st, dt, b, ty) { const tx = headX(b), n = st.n, w = 1.6 + Math.min(n - 1, 4) * .6, c = n === 1 ? st.ms[0] : mid(st.ms), K = [c.x, c.y - (n === 1 ? 8 : 26)];
+    if (st.hit) return jolt(st, b, ty, .12);
+    const shoot = .09, taut = .12, reel = .24, line = (x1, y1, x2, y2, lw, a) => { ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = a; ctx.strokeStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 6; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = lw * .4; ctx.stroke(); ctx.restore(); };
+    if (st.t < shoot) { const v = eOut(st.t / shoot); line(tx, ty, lerp(tx, K[0], v), lerp(ty, K[1], v), w * .7, .8); return; }
+    if (st.t < shoot + taut) { const k = (st.t - shoot) / taut;
+      if (!st.pl) { st.pl = true; tone(196 - (n > 1 ? 30 : 0), 0, .03 * st.vol, .16, 'triangle'); tone(392, 0, .008 * st.vol, .08, 'triangle'); }
+      if (n > 1) st.ms.forEach(m => { const r = eIn(k); line(lerp(m.x, K[0], r), lerp(m.y - 8, K[1], r), K[0], K[1], 1.2, 1 - r * .5); });
+      line(tx, ty, K[0], K[1], w * (1 + (1 - k) * .4), 1); glowDot(K[0], K[1], 2 + Math.min(n, 5) * .35, '#fff'); return; }
+    const u = clamp((st.t - shoot - taut) / reel), v = eIn(u), x = lerp(K[0], tx, v), y = lerp(K[1], ty, v);
+    line(tx, ty, x, y, w, 1); glowDot(x, y, 2.4 + Math.min(n, 5) * .35, '#fff');
+    if (u >= 1) { st.hit = st.t; hitIn(st, tx, ty, pullK(n)); } } },
 };
+// round 5: compact kills that travel in from the fight; several kills at once merge into one arrival
+function mobs(n) { if (n <= 1) return [mob()]; const c = you(); return Array.from({ length: n }, (_, i) => ({ x: c.x + 40 + i * 130 / (n - 1), y: c.y + 20 + (i % 2) * 16 })); }
+const mid = ms => ({ x: ms.reduce((s, m) => s + m.x, 0) / ms.length, y: ms.reduce((s, m) => s + m.y, 0) / ms.length }), pullK = n => Math.min(2, 1 + (n - 1) * .25);
+const qpt = (a, c, e, v) => [(1 - v) ** 2 * a[0] + 2 * (1 - v) * v * c[0] + v * v * e[0], (1 - v) ** 2 * a[1] + 2 * (1 - v) * v * c[1] + v * v * e[1]];
+// the contact: a tiny freeze, the world jolts, one soft sound (a low thump, or a clack for the crystal), louder for a pull, stepping down on repeats
+function hitIn(st, x, y, k = 1, snd) { S.hitUntil = S.age + .04 + .02 * (k - 1); S.shake = .04 * k; const v = st.vol * (k > 1 ? 1.3 : 1);
+  if (snd === 'clack') { tone(1050, 0, .012 * v, .05, 'triangle'); tone(200 - (k - 1) * 30, 0, .045 * v, .12); } else { tone(150 - (k - 1) * 20, 0, .05 * v, .14); tone(300, 0, .012 * v, .08, 'triangle'); tak(st); }
+  spawn({ x, y, size: 3, shape: 'ring', grow: 12 + 6 * k, life: .3, col: '#fff' }); for (let j = 0; j < 3 + 2 * k; j++) spawn({ x, y, vx: rnd(10, 130), vy: rnd(-130, -40), g: 500, land: bar().y, life: .45, size: 1.2, col: j % 2 ? '#fff' : XPL }); }
+// after the contact the fill jolts forward and settles, a bright crest at its front
+function jolt(st, b, ty, dur = .14) { landTo(st, eOut(clamp((st.t - st.hit) / dur))); crest(b, headX(b), .9 * (1 - clamp((st.t - st.hit) / .35)), 9); }
+function streak(pts, w, a = 1) { if (pts.length < 2) return; ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#eef3ff'; ctx.shadowColor = XP; ctx.shadowBlur = 6;
+  for (let i = 1; i < pts.length; i++) { ctx.globalAlpha = a * (i / pts.length) ** 1.5; ctx.lineWidth = w * i / pts.length; ctx.beginPath(); ctx.moveTo(...pts[i - 1]); ctx.lineTo(...pts[i]); ctx.stroke(); } ctx.restore(); }
+function crystal(x, y, s, rot, sq = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * (1 + sq * .3), s * (1 - sq * .3)); ctx.shadowColor = XP; ctx.shadowBlur = 10;
+  ctx.fillStyle = '#5f88f5'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(3.6, -1.5); ctx.lineTo(2.4, 5); ctx.lineTo(-2.4, 5); ctx.lineTo(-3.6, -1.5); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = '#e6eeff'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(3.6, -1.5); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#a9c2ff'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 0); ctx.lineTo(-3.6, -1.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
 
 // ---------- quest options: how a turn-in arrives (all end in A's impact: freeze, shockwave, sparks, the quest sound) ----------
 const QA = {

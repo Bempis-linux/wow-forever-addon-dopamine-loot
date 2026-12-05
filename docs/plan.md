@@ -657,8 +657,29 @@ over the fill's end, then is swallowed down into the bar with a gulp; the fill s
   progress bars next to each other that show the same exact info"); the **10% markers** want something (the user's
   sentence was cut off: ask); **Ripples dropped** (awkward, overlaps the bar); **no add-ons** until a design idea is
   locked; **one thing at a time: kills only** now; the page opens with **Loop off**.
+- **Orbs reconsidered (the user, 2026-12-04):** the orbs' look bothered most; and with 5+ mobs dying at once plus loot rain
+  on screen, orbs would be too much on screen and too loud. Orb spill variants (homing, settle + inhale, few and heavy,
+  marbles on a track) not built. **Next: new kill ideas**: still into the bar with contact and weight, but compact (near
+  the bar), AoE kills merged into one arrival, no swarm from the world (echoes loot rain), sound stepping down.
 - Page after round 4: Kills A + E only, quest rows/moments hidden, add-ons off and hidden, ring off (`RING`), the bar
   uses the freed width.
+
+**XP Phase 2 round 5 (2026-12-04): compact kills that fly into the bar** (xp-p3.html, kills only)
+- First pitch had B Loading clack (a piece slides along the bar's empty track) and C Charge and drop (a bead swells above
+  the fill front): rejected before building, "like i said i want options that go into the bar not animations that start
+  on the bar". Rule: the thing travels in from the fight, never starts on or at the bar.
+- Built (E Orb spill removed from the page; in git at 5cb5421). Each kill = one object; a pull merges into one arrival;
+  one contact sound (thump, or a clack for C), louder for a pull, stepping down on repeats (`killVol`); after contact the
+  fill jolts forward (.12-.16 s) with a crest:
+  - **A. Rain** (reference): a pull = more, bigger drops (13 for 5 kills).
+  - **B. Streak**: a thin bright streak arcs from the kill into the fill front (.24 s), tiny freeze + thump. Pull: the
+    streaks meet above the fight (.18 s, a soft tick), fuse, and one thicker streak goes in.
+  - **C. Crystal toss**: a small blue crystal tumbles off the kill in a high arc (.5 s) and clacks onto the fill front,
+    breaking into glints that sink in. Pull: the crystals hop up and snap into one bigger crystal (a click), thrown in.
+  - **D. Tether reel**: a straight thread shoots from the fill front to the kill (.09 s), snaps taut with a soft pluck,
+    reels in (.24 s); the knot slams in. Pull: short threads from each mob tie into one knot; one thicker thread.
+- New moments: "5 at once" (one pull) and "3 pulls" (2 s apart, the step-down). Silent check: every option × kill,
+  grinding, 70%, pull, 3 pulls fills to the real value, no errors.
 
 **1.5.0 pre-release tests (the user, before release):**
 - XP effects with **Bartender** and with **Dominos** (they move, hide or replace the default XP bar): does our
