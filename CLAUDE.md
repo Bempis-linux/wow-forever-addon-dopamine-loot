@@ -94,6 +94,9 @@ reports/                 daily feedback reports from the scheduled task (gitigno
 - Before every in-game test and every push: `wow-preflight`.
 - After the user tests: `wow-test-debug`.
 - Unsure an API exists on the target client: `wow-api-researcher` agent.
+- Every design part (or restart) starts with the kit skill `wow-design-kickoff`.
+- Before showing any mockup round: run the `mockup-critic` agent on stills (standing request from the user), fix what
+  it flags, then show the round.
 
 ## Privacy
 
