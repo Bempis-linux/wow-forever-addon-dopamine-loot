@@ -229,4 +229,12 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   splash, E Big last splash, F Shine on the new part, G Front gleam, H Drop glint, I Mist off the hits. Stills checked
   at 375 px (mist made stronger); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real
   value, no errors. Sounds are placeholders.
+  **Verdict (2026-12-05):** "new add-ons" (none kept). Likely cause: all eight were small particle or light details
+  on the hit (memory bold-addons, impact-over-spectacle).
+- Pitch 14 (bolder add-ons, each changes something you'd notice): 1 Plunge glow, 2 Heating chain, 3 Pilot light,
+  4 Light threads, 5 Segment glow, 6 Lens drops. **The user took all six.**
+- **Kills round 13** (same page, round 12 in git at 07fff58): A Rain (the lock) + B Plunge glow, C Heating chain, D Pilot
+  light, E Light threads, F Segment glow, G Lens drops (the canvas copied into each drop, magnified). Stills checked at
+  375 px (plunge glow made stronger); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real
+  value, no errors. Sounds are placeholders.
   Verdict: (pending)
