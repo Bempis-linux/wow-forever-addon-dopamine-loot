@@ -220,4 +220,13 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   3 pulls, 70% fills to the real value, no errors. Sounds are placeholders.
 - Pitch 12 (more, to add to round 11): options 5 Viscous drops, 6 Snowfall of light, 7 One-beat downpour; add-ons
   8 Fresh glow, 9 Mist off the hits, 10 Counter in step.
-  Verdict and picks: (pending)
+  **Verdict (2026-12-05): variations scratched;** the base is **A Rain (the lock)** as it is. Next: add-ons on it, "like
+  sparks, splash, shine".
+- Pitch 13 (add-ons on A Rain, each one visible thing): sparks 1 Spark kick (per drop), 2 Spark fan (last drop);
+  splash 3 Droplet splash (per drop), 4 Big last splash; shine 5 Shine on the new part, 6 Front gleam, 7 Drop glint;
+  8 Mist off the hits. **The user took all eight.**
+- **Kills round 12** (same page, round 11 in git at bd91995): A Rain (the lock) + B Spark kick, C Spark fan, D Droplet
+  splash, E Big last splash, F Shine on the new part, G Front gleam, H Drop glint, I Mist off the hits. Stills checked
+  at 375 px (mist made stronger); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real
+  value, no errors. Sounds are placeholders.
+  Verdict: (pending)
