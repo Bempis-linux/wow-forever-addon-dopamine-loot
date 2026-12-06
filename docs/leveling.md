@@ -237,4 +237,20 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   light, E Light threads, F Segment glow, G Lens drops (the canvas copied into each drop, magnified). Stills checked at
   375 px (plunge glow made stronger); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real
   value, no errors. Sounds are placeholders.
-  Verdict: (pending)
+  **Verdict (2026-12-05): LOOK LOCKED = A Rain (the Phase 1 lock) + B Plunge glow** (`rn({ hit, lateMore: plungeDraw })`
+  in xp-kills.html at this round). Left for 1a: cleanup pass, then sound (sound locked = part locked).
+- **Retrospective (the user asked why 1a went so much worse than 1.4.0's later rounds):** 13 rounds ended at the
+  Phase 1 result plus one add-on. Causes:
+  1. **The element is tiny and the brief removed the skill's best tools.** A kill's gain is ~4 px at phone width; XP is
+     "effects, not objects", no source, compact, seen 100,000s of times. 1.4.0's wins came from a machine or material
+     acting on a whole ring or bar scene (wow-design-ideas sections 3 and 9); none of that fits here, and I kept pitching
+     as if the skill applied instead of saying the design space was small.
+  2. **Wide, shallow rounds.** I built 7-9 options a round (memory four-options-per-round says four), each a few lines
+     on a shared kit, with no motion pass (3b) before showing. 1.4.0 showed four, each a finished scene.
+  3. **The base kept moving** (Rain, Driving rain, Window streaks, Converge, back to Rain) and polish rounds became
+     single-detail variants of one structure ("none of these are really differing").
+  4. **Wrong target.** The lock was already right for the most frequent moment; Phase 2 tried to replace it instead of
+     locking it early and spending the effort on rarer moments with room (quests, 10%, level-up), where 1.4.0's
+     craft fits. Placeholder sound also removed half of a kill's feel in every review.
+  For the next parts: decide early whether a moment has room; four options, each polished from stills before it is
+  shown; one base, then whole-scene add-ons; a draft sound with the look when the moment is half sound.
