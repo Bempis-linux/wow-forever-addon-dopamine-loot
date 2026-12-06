@@ -9,8 +9,12 @@ is the XP stall).
 - **One part per session**, a fresh session per part from the handoff (like "Tailoring skill-up", "Enchanting craft").
 - **Brief first** (`wow-design-ideas` section 1), with the user's answers: the fantasy, reference games and what hits,
   what A gets right and misses, whether the part may become a concrete WoW object/theme (the scene works the bar).
-- **Pitch 7-8 whole-scene one-liners; the user picks 4-6;** build only the picks, big and readable (slowed / spaced-out
-  moment, stills checked at phone size). A = the Phase 1 lock, copied, never rewritten.
+- **Start each part with the kit's `wow-design-kickoff`** (taste, quality bar, what was tried, framing checkboxes, a
+  fresh page from the kit template).
+- **Pitch as checkboxes** (1-2 questions x 4 whole-scene options); **build at most four, each drawing its whole scene**
+  (no shared option kits), polished, reviewed from stills (`mockup-critic`) at phone size before showing. A = the
+  reference or lock, copied, never rewritten. When an option misses, ask why with checkboxes; after a pick, offer named
+  refinements as checkboxes.
 - **One lock at a time:** base → look/motion → add-ons → finale (where the part has one) → cleanup pass on stills →
   **sound last**, once the look, feel and animation are locked.
 - **Sound locked = the part is LOCKED: ready to implement.** Anything the user wants to come back to goes in the
@@ -27,7 +31,7 @@ Status: open / designing / LOCKED / built.
 ### 1. XP bar (the game keeps its bar; we own its fill and the space above it)
 | # | Part | Covers | Status |
 |---|---|---|---|
-| 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **designing** |
+| 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **Phase 2 restarts** (new session; reference: Rain + Plunge glow) |
 | 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | open |
 | 1c | Level rollover on the bar | fill to the end, roll over, fill the next level; hands off to 2a | open |
 | 1d | Rested | see below | open |
@@ -237,20 +241,29 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   light, E Light threads, F Segment glow, G Lens drops (the canvas copied into each drop, magnified). Stills checked at
   375 px (plunge glow made stronger); silent check: every option x kill, pull, grinding, 3 pulls, 70% fills to the real
   value, no errors. Sounds are placeholders.
-  **Verdict (2026-12-05): LOOK LOCKED = A Rain (the Phase 1 lock) + B Plunge glow** (`rn({ hit, lateMore: plungeDraw })`
-  in xp-kills.html at this round). Left for 1a: cleanup pass, then sound (sound locked = part locked).
-- **Retrospective (the user asked why 1a went so much worse than 1.4.0's later rounds):** 13 rounds ended at the
-  Phase 1 result plus one add-on. Causes:
-  1. **The element is tiny and the brief removed the skill's best tools.** A kill's gain is ~4 px at phone width; XP is
-     "effects, not objects", no source, compact, seen 100,000s of times. 1.4.0's wins came from a machine or material
-     acting on a whole ring or bar scene (wow-design-ideas sections 3 and 9); none of that fits here, and I kept pitching
-     as if the skill applied instead of saying the design space was small.
-  2. **Wide, shallow rounds.** I built 7-9 options a round (memory four-options-per-round says four), each a few lines
-     on a shared kit, with no motion pass (3b) before showing. 1.4.0 showed four, each a finished scene.
-  3. **The base kept moving** (Rain, Driving rain, Window streaks, Converge, back to Rain) and polish rounds became
-     single-detail variants of one structure ("none of these are really differing").
-  4. **Wrong target.** The lock was already right for the most frequent moment; Phase 2 tried to replace it instead of
-     locking it early and spending the effort on rarer moments with room (quests, 10%, level-up), where 1.4.0's
-     craft fits. Placeholder sound also removed half of a kill's feel in every review.
-  For the next parts: decide early whether a moment has room; four options, each polished from stills before it is
-  shown; one base, then whole-scene add-ons; a draft sound with the look when the moment is half sound.
+  **Verdict (2026-12-05): A Rain + B Plunge glow** (`rn({ hit, lateMore: plungeDraw })` in xp-kills.html at b501d20)
+  was the user's pick, but **it is a REFERENCE, not a lock**: the user said it is a Phase 1-quality direction, not a
+  design they'd be confident implementing. **1a Phase 2 restarts in a new session** (stop point 2026-12-05).
+- **Retrospective (corrected with the user, 2026-12-05):** 13 rounds ended at the Phase 1 result plus one add-on, while
+  1.4.0's later rounds (Alchemy and Tailoring revisits, Cooking, gathering) looked finished on round 1. The base moving
+  was NOT a cause (exploring a final design moves the base), and the small element doesn't mean the moment has no room.
+  A scan of the 1.4.0 sessions found seven habits this session dropped (now kit 0.10.0, `wow-design-ideas` section 13):
+  1. **Checkboxes**: 1.4.0 pitched and diagnosed with AskUserQuestion (1-2 questions x 4, multi-select); here pitches
+     went out as prose and I guessed why options missed.
+  2. **Framing questions first** (what kind of feeling, old ideas back or not, limits); skipped here.
+  3. **A fresh page, each option its whole scene**; here every option plugged into shared kits (`win`, `cvg`, `rn`), so
+     options came out as variants of one base, capped at the kit's polish. **The biggest cause.**
+  4. **Four options fully built**; here 7-9 thin ones a round.
+  5. **Named refinement menus** after a pick (Cooking's wrist arc, hit-stop...); not offered here.
+  6. **The user's own concept built faithfully**; not asked for here.
+  7. **Stills to judge quality**, not only visibility.
+- **Restart plan (next session):** run the kit's `wow-design-kickoff` (taste, quality bar, the rounds below as "tried",
+  framing checkboxes, a fresh page `docs/mockups/xp-kills-p2.html` from the kit template with Rain + Plunge glow as A),
+  pitch as checkboxes, four options each drawn whole, `mockup-critic` on stills before showing. Open question to ask in
+  the framing: do the per-kill limits (about half a second, compact near the bar, AoE merged, gentle on repeat) still
+  hold, or may Phase 2 go beyond them?
+- **Tried and rejected in rounds 1-13** (don't re-pitch unless asked): big objects over the bar (sigil, portal,
+  runestone, bell, wings, firework); window streaks; weighted hits / dents that spring back; small particle or light
+  details on the hit (sparks, splash, shine, gleam, glint, mist); heating chain, pilot light, light threads, segment
+  glow, lens drops. Liked as direction: Rain's drops falling into the fill, Converge (C, round 8-9), the plunge glow.
+  Rounds in git: r7 1e14079, r8 997de44, r9 4b57805, r10 5230674, r11 bd91995, r12 07fff58, r13 b501d20.

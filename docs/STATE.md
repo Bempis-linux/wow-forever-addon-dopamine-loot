@@ -1,25 +1,32 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-04, 1.5.0 plan agreed. Read this first in a new session
+_Last checkpoint: 2026-12-05, stop point: 1a XP on kills restarts Phase 2 in a new session. Read this first
 (`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file)._
+
+## NEXT SESSION: restart 1a (XP on kills) Phase 2, the 1.4.0 way
+- **Start with the kit skill `wow-design-kickoff`** (kit 0.10.0; refresh the plugin first if the session lists an older
+  version). It loads the user's taste (`wow-design-ideas/references/taste.md`), section 13 (the seven 1.4.0 habits),
+  the quality bar below, and what was tried (leveling.md 1a: rounds 1-13 and the "Tried and rejected" list), asks
+  framing checkboxes, and copies a fresh page from the kit template to `docs/mockups/xp-kills-p2.html`.
+- **Reference, not lock: A = Rain + Plunge glow** (xp-kills.html at b501d20, `rn({ hit, lateMore: plungeDraw })`),
+  copied in unchanged. The user's goal: a final, elaborate, polished design ready to implement, like Alchemy and
+  Tailoring in 1.4.0. The base moving while exploring is fine.
+- Pitch as checkboxes (1-2 questions x 4); build at most four, **each drawing its whole scene** (no shared option kit:
+  that was the biggest cause of the thin rounds); `mockup-critic` on phone-size stills before showing.
+- **Ask in the framing:** do the per-kill limits (about half a second, compact near the bar, AoE merged into one,
+  gentle on repeat) still hold, or may Phase 2 go beyond them? (Asked 2026-12-05, not answered.)
+
+## Design quality bar (match this level on round 1)
+- `docs/mockups/alchemy.html` — the Alchemy revisit: the potion cabinet, each option a whole scene, the shockwave finale.
+- `docs/mockups/tailoring.html` — the Tailoring revisit.
+- `docs/mockups/skillup-p2.html` — Cooking (rounds 167-183, the most successful session) and the first four professions.
+- `docs/mockups/gathering-p2.html` — the gathering moments (herb, ore, fish, skin).
 
 ## CURRENT: 1.5.0 split into parts, one per session (`docs/leveling.md`)
 - Agreed 2026-12-04: XP (kills, quests, rollover, rested + sub-parts, 10% markers, other XP, sound pass), Level-up,
   Rep, then build leveling in one go, the recap, requests #1/#2; settings remaster suggested for 1.6.0 (confirm).
-- Each part: brief → pitch 7-8 → user picks 4-6 → base → look → add-ons → finale → cleanup → **sound last; sound
-  locked = part LOCKED**, ready to implement. Build in bulk once a section is locked.
-- **Now: 1a XP on kills**, brief questions asked; answers and rounds go in leveling.md.
-
-## Background: restart XP Phase 2 the 1.4.0 way (the user, 2026-12-04)
-- The user was unhappy with every XP Phase 2 mockup (rounds 1-5, xp-p2/xp-p3.html): quality far below 1.4.0's Phase 2.
-  **Read plan.md "Why XP Phase 2 stalled, and how 1.4.0's good rounds ran"** (end of the XP Phase 2 entries) and its
-  restart plan before anything else (the same lessons are in kit 0.9.7, `wow-design-ideas` section 12); skim `docs/skillup-rounds.md` Tailoring (118-123) and Cooking (167-183) for the feel.
-- In short: A = the Phase 1 locks untouched (kills **Rain**, quests **Comet + impact**). Kills first. Run
-  `wow-design-ideas` (the brief), **ask the user the brief's questions** (fantasy, reference games, what A gets right /
-  misses, may XP become a concrete WoW theme/object, space above the bar, sound, and the cut-off note on the 10%
-  markers), then pitch **7-8 whole-scene one-liners; the user picks 4-6**; build big and readable, stills checked at phone
-  size; base → look → add-ons → payoff → sound, one lock at a time. Likes/dislikes steer new ideas, not variants
-  (memory likes-steer-not-variants.md).
+- Each part: kickoff → checkbox pitch → base → look → add-ons → finale → cleanup → **sound last; sound locked = part
+  LOCKED**, ready to implement. Build in bulk once a section is locked.
 - After XP: Rep, Level-up, build leveling, the dungeon recap, then player requests #1 and #2 (plan.md "Moved to **1.5.0**").
 - Issues follow `docs/issues.md` (close on release, never "Closes #N" in commits). Keep CurseForge's "Coming next"
   (`docs/curseforge.md`) and the 1.5.0 milestone blurb in step (milestone blurb not checked yet).
