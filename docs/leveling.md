@@ -69,6 +69,7 @@ Status: open / designing / LOCKED / built.
 
 ## Order
 1a → 1b → 1c + 2 → 1d → 1e/1f/1g → 3 → **build leveling (XP, level-up, rep) in one go, test in game** → 4 → 5 → (6).
+**Changed 2026-12-07 (the user):** build 1a in the addon right after its lock, as a proof of concept done properly (reusable XP-bar module + kill effect), test it in game, write the lessons, then 1b onward; the rest still builds in bulk.
 The bar's "own the fill" technique already works in game (`XPBarTest.lua`, round 2), so building can wait for the locks.
 
 ## Circle back (notes the user left on locked parts)

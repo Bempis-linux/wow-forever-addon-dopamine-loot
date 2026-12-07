@@ -3,7 +3,20 @@
 _Last checkpoint: 2026-12-07, **1a XP on kills LOCKED** (look + sound). Read this first (`session-resume`), then
 CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; the lock is its last entry)._
 
-## NEXT SESSION: the next XP part (quests and the big moments)
+## NEXT SESSION: build 1a XP on kills in the addon (proof of concept), before 1b
+- **The user's call (2026-12-07):** implement the locked kill effect now, before designing quests, to learn what works
+  in game; build it properly (not a throwaway) so it can stay and the other XP gains (quests, rollover, rested, 10%,
+  other XP) reuse its mechanics. Start fresh with the kit skill `wow-mockup-to-addon`: inventory the lock from
+  `docs/mockups/xp-kills-p2.html` (OPTS.D + the round 11 helpers + starSnd 'absorb2' + SADJ dark/low; recipe at the
+  end of `docs/leveling.md`), map it to Blizzard's XP bar ("own the fill": plan.md "XP bar test results";
+  `XPBarTest.lua` holds the probe/own-fill code), render the sounds, build behind a setting with a Test button,
+  parity check, `wow-preflight`, reviewer, then an in-game test list. Suggested shape for reuse: one XP-bar module
+  (find the bar, own the fill, ease the front, rim/flash/glint/pull-in drawing helpers, the one-at-a-time claims)
+  and a kill-effect file on top; quests etc. later add their own effect files on the same module.
+- Check `tools/addon-mode.ps1 status` first (the game must be on the dev files to test).
+- After the user tests: `wow-test-debug`, write "lessons for the remaining XP parts" in leveling.md, then 1b.
+
+## THEN: the next XP part (quests and the big moments)
 - **1a XP on kills is LOCKED** on `docs/mockups/xp-kills-p2.html` (defaults = the lock): D Shooting star + Pull =
   volley + Fill surge (Scorch off), Front inhale pull-in, Landing star glint, Rim flare, multi-kill rules (big star
   only, grows with kills, one at a time with a 0.18 s ease-out), sound Absorb + 2nd blip on pulls, Darker on repeat,
