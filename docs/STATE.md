@@ -1,20 +1,25 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-05, stop point: 1a XP on kills restarts Phase 2 in a new session. Read this first
-(`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file)._
+_Last checkpoint: 2026-12-07, **1a XP on kills LOCKED** (look + sound). Read this first (`session-resume`), then
+CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; the lock is its last entry)._
 
-## NEXT SESSION: restart 1a (XP on kills) Phase 2, the 1.4.0 way
-- **Start with the kit skill `wow-design-kickoff`** (kit 0.10.0; refresh the plugin first if the session lists an older
-  version). It loads the user's taste (`wow-design-ideas/references/taste.md`), section 13 (the seven 1.4.0 habits),
-  the quality bar below, and what was tried (leveling.md 1a: rounds 1-13 and the "Tried and rejected" list), asks
-  framing checkboxes, and copies a fresh page from the kit template to `docs/mockups/xp-kills-p2.html`.
-- **Reference, not lock: A = Rain + Plunge glow** (xp-kills.html at b501d20, `rn({ hit, lateMore: plungeDraw })`),
-  copied in unchanged. The user's goal: a final, elaborate, polished design ready to implement, like Alchemy and
-  Tailoring in 1.4.0. The base moving while exploring is fine.
-- Pitch as checkboxes (1-2 questions x 4); build at most four, **each drawing its whole scene** (no shared option kit:
-  that was the biggest cause of the thin rounds); `mockup-critic` on phone-size stills before showing.
-- **Ask in the framing:** do the per-kill limits (about half a second, compact near the bar, AoE merged into one,
-  gentle on repeat) still hold, or may Phase 2 go beyond them? (Asked 2026-12-05, not answered.)
+## NEXT SESSION: the next XP part (quests and the big moments)
+- **1a XP on kills is LOCKED** on `docs/mockups/xp-kills-p2.html` (defaults = the lock): D Shooting star + Pull =
+  volley + Fill surge (Scorch off), Front inhale pull-in, Landing star glint, Rim flare, multi-kill rules (big star
+  only, grows with kills, one at a time with a 0.18 s ease-out), sound Absorb + 2nd blip on pulls, Darker on repeat,
+  Lower and smaller. Full recipe in leveling.md ("1a XP on kills LOCKED"). Build in bulk later with the rest of XP.
+- Next part: start with the kit skill `wow-design-kickoff`, then checkbox pitches. Ideas the user liked for bigger
+  moments (polish later): quests A Comet + impact, I Shatter, H Orb fountain's "trrring", the Rising sound; 10%
+  crossings: Notch run; level-up: Ascension + a Cinematic every 10th level. The kill effect's 10% ring in the mockup
+  is a placeholder.
+- What worked this session (2026-12-07): copy a real action's motion and judge filmstrips (zoomed crops of the bar),
+  checkbox pitches of whole ideas, then refinements as switches; soft-light helpers (gradient strokes, round caps,
+  fades before the bar's rounded ends) fixed the "square leftovers / hard lines" the user saw. Sound took 8 sub-rounds:
+  the user wants short, gentle, with impact, a "collect" feel, no ring, no clear repeated pitch, quiet, darker on repeat.
+- `mockup-critic` isn't loaded as an agent type in these sessions: run it as a general-purpose agent with the kit's
+  `agents/mockup-critic.md` prompt and image paths (worked well).
+- Uncommitted at this checkpoint: docs/leveling.md, docs/mockups/xp-kills-p2.html, this file (commit only with the
+  user's OK).
 
 ## Design quality bar (match this level on round 1)
 - `docs/mockups/alchemy.html` — the Alchemy revisit: the potion cabinet, each option a whole scene, the shockwave finale.

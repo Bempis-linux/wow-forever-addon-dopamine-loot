@@ -267,3 +267,258 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   details on the hit (sparks, splash, shine, gleam, glint, mist); heating chain, pilot light, light threads, segment
   glow, lens drops. Liked as direction: Rain's drops falling into the fill, Converge (C, round 8-9), the plunge glow.
   Rounds in git: r7 1e14079, r8 997de44, r9 4b57805, r10 5230674, r11 bd91995, r12 07fff58, r13 b501d20.
+- **Phase 2 restart (2026-12-05, new session, kit `wow-design-kickoff`).** Framing (checkboxes): the feeling = **a reward
+  landing + a hit/impact + growing/refining**; limits kept: **about half a second, AoE merged into one, gentle on
+  repeat**; "compact near the bar" **dropped** (it may use the room above the bar); material = **liquid light or the
+  fight's own force**; **only new ideas** (no old ones back besides A). References the user picked: **Vampire Survivors
+  gems, the Hades / Hollow Knight hit, a Destiny / Borderlands crit, Peggle scoring**. Quality bar: alchemy.html,
+  tailoring.html, skillup-p2.html (Cooking), gathering-p2.html.
+- Pitch R1 (checkboxes): Slug & slosh, Killing-blow slash, Shockwave reach, Lump pressed in. **The user took all four.**
+- **Round 1** (`docs/mockups/xp-kills-p2.html`, a fresh page: round 13's engine and world, A = Rain + Plunge glow copied
+  unchanged; B-E each draw their whole scene, own fill and own sound): **B Slug & slosh** (a slug of liquid light forms
+  ~84 px above the front, falls, punches in; a bright crest runs along the whole fill as a spring-surface wave), **C
+  Killing-blow slash** (a crescent sweeps across the dead mob, tears loose, flies to the front and cuts it: seam, jolt,
+  a white flood settling to blue; metallic ping + thud), **D Shockwave reach** (a ring from the dead mob crosses the
+  screen; each filled segment jumps as it passes; the gain slams in when it reaches the front), **E Lump pressed in**
+  (a faceted lump of light lands on the front, a flat beam presses it in: "ka-chunk", sides squeeze out, white settles
+  to blue). Chime notes alternate two chords (never climbing). Checks: every option x kill, grinding, pull, 3 pulls, 70%
+  fills to the real value; sound code run silently, no errors. `mockup-critic` on phone stills: E most finished; fixed
+  before showing: B's dip (a dent) became a bright crest inside the bar, bigger beads, a shorter fall; C's seam and
+  jolt made visible, the cut's noise hiss replaced by a tick, a shorter flight; D's ring made visible, smaller segment
+  jumps; E's beam starts just above the lump (not across the action bars), a softer "ka". **Open (critic):** C and D
+  start at the dead mob, and WoW has no reliable screen position for a dead mob (nameplates only while shown); they
+  may need the player or the bar as the source. Ask with the verdict.
+- **Round 1 verdict (2026-12-05):** none kept. B, C, D (checkboxes): **too much per kill, not satisfying, looked
+  generic**. E Lump pressed in "pretty well designed" (the beats: land, ka, press, squeeze, settle) but **a lump isn't
+  XP**. Round 1's B-E were replaced before any commit (only this log describes them).
+- Pitch R2 (checkboxes): Bead pressed in, Reaching peak, Crit stamp, Compress & fire; more: Ring cinch, Fuse burn,
+  Flare & return, Tile lock-in. The user took Crit stamp, Compress & fire, Reaching peak, Ring cinch, Fuse burn, Flare &
+  return (all six built).
+- **Round 2** (same page; compact at the front, each a hit with a hit-stop, XP as light): **B Crit stamp** (the +XP
+  number pops like a crit, holds, slams into the bar and its light sinks in; no separate counter), **C Compress & fire**
+  (motes spiral into one hot point, it trembles, fires a wide beam that stands in the fill), **D Reaching peak** (the
+  liquid at the front rises in a peak to catch a falling drop; neck, snap, plip), **E Ring cinch** (a hoop of light
+  drops around the bar, far side behind it, cinches with a click and pinches the fill, snaps open), **F Fuse burn** (a
+  spark lands behind the front, a burning edge with a tongue of light races across the new part, pop + bright cap),
+  **G Flare & return** (a bead shoots up from the front, hangs with a glint, drops back hard). Checks: every option x
+  kill, grinding, pull, 3 pulls, 70% fills to the real value; sound code silent, no errors. `mockup-critic`: C, D and G
+  read alike (a point falling in, the same glow ending); fixed: C fires a wide standing beam (G keeps the falling
+  point, no trail, a bigger glint, lower), D's peak taller and earlier, B lands left of the front with a thicker
+  imprint, E's halo down and a pinch added, F's spark bigger, ticks only on pulls, more weight at the pop. **Open
+  (critic, ask with the verdict):** B's big number on every kill vs a smaller one with the big one for pulls; E's hoop
+  as an object / an echo of the crafting Ring.
+- **Round 2 verdict (2026-12-05): F Fuse burn liked.** The user's concept: "combine it with some kind of light rain or
+  tak-tak-taks leading up to the edge". Four readings pitched (checkboxes), **all four ticked**.
+- **Round 3** (same page; round 2's other options stay in the file as `R2` but leave the dock): A reference, **B Fuse
+  burn (round 2)**, **C Rain lights the fuse** (an even row of drops lands toward the front, tak-tak-tak-tak; the last
+  lights the fuse), **D Taks chase the edge** (a spark lights it; drops land on the hot stretch behind the running edge,
+  leaving lit marks), **E Taks speed up** (a bead skips toward the front, hops shorter and quicker, a tak per landing;
+  the last hop lights it and the edge bursts across), **F Rain feeds the flame** (a flame sits just behind the front;
+  each drop flares it and pushes it a step; the last pops it into the new front). The tak is A's tap. Checks: every
+  option x kill, grinding, pull, 3 pulls, 70% fills to the real value; sound code silent, no errors. `mockup-critic`:
+  E most distinct; fixed: C even (E alone speeds up), spread out, no gaps under 55 ms; D 3 drops on a kill landing
+  behind the edge, the spark's odd tone replaced by a tak; F starts back so each push shows, a milder flare on a single
+  kill. **Open (critic):** should the taks rise a little in pitch as they speed up (E)? How far back may the lead-up
+  start (E travels ~62 px)?
+- **Round 3 verdict (2026-12-05):** "slightly poorly designed"; the factor (checkboxes): **the light looks cheap**
+  (glows, halos, white blocks) and **the flame itself**. Picked for round 4 (checkboxes): looks **Sparkler head, Molten
+  seam, Game-style flare** (not Burning cord); lead-ups **E Taks speed up, C Rain lights it, F Rain feeds it**.
+- **Round 4** (same page; round 3 stays in the file as `R3`): three looks on the fuse, B **Sparkler head** (a solid
+  white head throwing sharp line-sparks; the pop a big spark burst as the head snaps out), C **Molten seam** (a 3 px
+  white seam with a white-hot lip; a bright top line cooling white to pale gold, a light gold tint over the blue; the
+  lip throws droplets at the pop), D **Game-style flare** (an additive star flare with thin rays, the long ray and a
+  lens streak trailing back along the fill only; the pop blooms with a second flare turned 45 degrees and a hard tick),
+  and a **Lead-up switch** on the page (Taks speed up / Rain lights it / Rain feeds it), so every look plays with every
+  lead-up. Drops, bead and splash redrawn crisp (hard edges, no glow). Checks: every look x lead-up x kill, grinding,
+  pull, 3 pulls, 70% fills to the real value; sound code silent, no errors. `mockup-critic` (fixed): B's ring read as
+  an "o" and its star pop matched D (now a solid head, a spark-burst pop, a dimmer hot stretch); C still had a cream
+  block (now a thin seam, a top line, a light tint; a white-hot lip off the gold frame; bigger droplets); D's streak and
+  right ray crossed the empty bar (now backward only), a lighter glow, a tick at the pop; the splash lost its dark rims.
+  Critic's pick: D. **Open (critic):** a pop sound per look (sparkler crackle / molten plunk / flare chime) or one
+  shared; C gold on the blue bar or white to pale blue.
+- **Round 4 verdict (2026-12-05):** none stuck: "Lets stick with A but remaster it, no ideas are sticking, i think A is
+  our best option for xp gains. The existing raindrops are kinda ugly." Drop looks to try (checkboxes): **Glass bead
+  drop, Light streak, Motes of light** and **Liquid light comet** (asked for one more; the user hasn't liked any crystal
+  look). Also remaster **the landing, the swell and the plunge glow**.
+- **Round 5** (same page; round 4 stays in the file as `R4`, the Lead-up switch is gone): A's rain unchanged (count,
+  spacing, heights, fall, timing, tak, XP credit), four drop looks each with its own landing: B **Glass bead drop**
+  (a clear blue teardrop, a white rim light and highlight; a tiny crown: a flat ring and two droplets), C **Light
+  streak** (a bright head with a thin tail that lengthens with speed; a crisp V of light and a flash along the surface),
+  D **Motes of light** (crisp four-point sparkles, swaying, twinkling once on landing), E **Liquid light comet** (a
+  round drop with a white core and a short tapered liquid tail; splats flat). Shared remaster: the **swell** is a real
+  liquid surface that rises where each drop lands and settles (never dips), drawn over the frame like A's; the
+  **plunge** is a thin light column to the bottom that spreads there as a line (no halo). Checks: every option x every
+  moment fills to the real value, no errors; phone-size stills. `mockup-critic` (fixed): the swell stacked into a
+  pale wedge (now one bump per landing, max 4*BIG, tapered at the head, settles by ~0.6 s, closer to the fill colour);
+  the plunge was invisible on a phone (now a 2.6 px column with a white bead, 0.18 s down, a 2.5 px bottom line out to
+  15*BIG); landings spilled into the empty part (now clipped at the head); B bigger crown droplets and highlight; C
+  thicker streak, tail capped, longer V; D landing star smaller (4*BIG) and no fuzzy outline; E narrower hard-edged
+  tail, outlined head, a visible splat. Critic’s pick: B. **Open (critic):** a subtle swell inside the frame line or a
+  bold rise above it; may landing splashes rise above the bar.
+- **Round 5 verdict (2026-12-05):** none: "they all feel kinda stiff, awkward, too big, and/or don't feel like a nice
+  gentle impact; the effects have been looking weird." Asked why 1.5.0 struggles when 1.4.0 had excellent animation and
+  visual design. Causes the user ticked (checkboxes): **nothing real to copy** (1.4.0 moments acted out real actions:
+  a pour, a stitch, a strike; XP's "liquid light" has invented physics, so it comes out stiff) and **stiff motion,
+  judged from stills** (A's drops accelerate and stop dead at an even 45 ms beat; nothing eases into the contact; the
+  critic only sees frames). Not ticked: too small/too short, sized for the phone. Next: **drop the rules for now**.
+- **Round 6** (same page; round 5 stays in the file as `R5`): no rules (none of the earlier limits on size, time,
+  objects, glows or the empty bar), and three options that each copy a real thing's motion, picked by the user (checkboxes; Sand trickle not picked):
+  B **Fireflies to a lantern** (lights lift slowly out of the kill, wander, pulse on and off with dark gaps, drift in on
+  a sine ease with a bow, shrink into the bar; each warms the fill like a lantern; the front eases forward; ~3 s),
+  C **Ink drop in water** (the dark empty part is the water: a drop falls in just past the front, carries on along the
+  bar with a stem, slowed by drag, rolls into a mushroom cap and blooms in blue clouds and three tip-curled threads;
+  the settling ink becomes the fill; ~1.8 s), D **Honey pour** (a stream from a drip 30 px above thins as it falls,
+  coils in loops on the bar, laid along the new part; it thins, snaps, the top springs back, a last drop falls, the
+  loops flatten and spread into the fill; ~2 s). Checked with filmstrips (motion), not single stills; every option x
+  moment fills to the real value (3 runs, random timings), no errors. `mockup-critic` (fixed): B darted (now 1.6-2 s
+  sine approach, slow lift-off, real on/off pulses, bigger, sinks in, front eased; fill by count since they can arrive
+  out of order); C read as frost (rebuilt with the empty bar as the water); D's source and coil (shorter stream with a
+  drip, slower bigger loops on a fixed step, flatten-and-spread instead of sinking, an audible snap). Critic's pick: D,
+  then B. **Open (critic):** about 2 s per kill vs ~1.2 s; start at the mob (only B) or above the bar; honey in XP
+  blue or warm amber.
+- **Round 6 verdict (2026-12-06):** "Firefly is kind of cool; I want to see options of this where it has more impact
+  to the XP bar, including impact effects." Pitched four impact versions (checkboxes); all four ticked.
+- **Round 7** (same page; round 6 stays in the file as `R6`): round 6's firefly flight shared (`ffMake/ffAt/ffDraw`),
+  each option its own contact, effects and hit sound: B **Moth into a lamp** (hover with a small lift, dart straight in;
+  a soft tick, sparks thrown up, the lamp flickers bright-dim-bright around the hit, a small freeze), C **Swarm and
+  slam** (they gather above the front and circle tighter, pull up, one crisp core drops with a short trail: a freeze, a
+  white column and edge flash, a shockwave along the whole fill, sparks, an 88 Hz thump; the whole gain at once),
+  D **Embers catching** (warm embers speed into the bar; each catches: a small flame tongue, orange sparks, a warm glow
+  creeping along the fill that cools to blue, a soft low crackle, a small freeze), E **Fireflies in a jar** (they speed
+  into the glass, bump with a clink and a thin flat ring, bounce, slip in through the top and keep drifting and blinking
+  inside the fill; the last makes the jar flare: a gleam along the glass, the top hairline lit, a low tunk under a
+  chord). Single kill lengths: about 4-5.7 s (rules off). Checks: every option x moment fills to the real value (2
+  runs), sound code silent with no errors; filmstrips. `mockup-critic` (fixed): D and E slowed to a stop before
+  contact (now speed into the bar); sparks too small; hit-stops on single kills; B copied C's shockwave (now a lamp
+  flicker), harsh 3.2 kHz ticks and crackles softened; C's white ball blob (now tight circling points and a crisp core);
+  D's halo now warm; E's clinks an octave lower, the slip-in shown, a physical end. Critic's pick: C, then D.
+  **Open (critic):** a freeze on every single kill or only pulls; may an option recolour the fireflies (as D does).
+- **Round 7 feedback (2026-12-07, on the PC):** "liking this direction quite a bit", but worried about too much on
+  screen at once (the same worry that dropped round 4's orbs: 5+ mobs and loot rain). Picked (checkboxes + notes):
+  **zip to the bar** instead of floating long, **faint until near the bar**, and **big impact for big moments** using
+  the ideas already liked (quests: A Comet + impact, I Shatter, H Orb fountain's "trrring", the Rising sound; 10%
+  crossings: Notch run; level-up: Ascension, Cinematic), to polish later. Changed on the page (all four options): a
+  shorter start, a 0.5-0.7 s zip with less bow (D and E speed into the bar), the fireflies dim (25%) and small (60%)
+  over the play area and brighten in the last ~95 px above the bar. First hit now 1.2-2.3 s after the kill (was
+  2.5-3.4 s), done by 2.6-3.9 s. Fills checked in every moment, no errors.
+- **Zip + faint verdict (2026-12-07):** the faintness "reads like it's too weak"; rethink: **not crossing the screen
+  much, a nice zippy impact**. Pitched four near-the-bar ideas (checkboxes), all four ticked.
+- **Round 8** (same page; round 7 stays in the file as `R7`): everything starts at the bar or just above the action bars,
+  done in about 1.5 s: B **Skipping stone** (comes in low from the left along the fill's top, skips with shorter,
+  quicker hops, a flat ring, two droplets and a rising tap each (the trrring), dives into the front: a splash crown,
+  thump, a small freeze, a ripple), C **Kingfisher dive** (pops up just above the action bars over the front, hovers with
+  a flicker, tucks up, dives steeply with a streak: a splash crown falling back, a flat ring, a ripple, a bead sinking),
+  D **Shooting star** (a short streak at a slant from above the action bars strikes the front: a freeze, a column and
+  six short rays, sparks thrown forward, the fill lurches with a bright edge, a deep hit, embers settle),
+  E **Firefly flush** (2-3 fireflies, 5 for a pull, flushed off the action bars near the front: jump, flit, zip down;
+  a tick, sparks and a flicker each). Checks: every option x moment fills to the real value (2 runs), sound code silent
+  with no errors; filmstrips at PC size. No `mockup-critic` this round (the agent wasn't available in the session).
+- **Round 8 verdict (2026-12-07): D Shooting star picked** for kills. Next: refinements (checkbox menu).
+- **Round 9** (same page, opens on D; round 8's D stays in the file as `D8`): refinements picked (checkboxes) as
+  switches on D, all on by default: **Pull = volley** (several kills at once: two small stars, tak-tak, then the big
+  one with the rest of the gain), **Scorch** (a hot mark at the strike cooling white, pale gold, blue over 1.1 s),
+  **Fill surge** (the fill shoots up to 10 px past the front with the hit and settles back; replaces the bright jolt
+  edge when on). **Hit sound** row to compare: **Crack** (warm crack + low tail, default), **Boom** (round, rumbly),
+  **Star note** (a soft bell stepping through the pentatonic kill to kill, over a soft thud). Not picked: angle from the
+  fight; the current thud. Checks: every switch combination x moment fills to the real value; all three sounds run
+  silent with no errors; a pull filmstrip at PC size. No critic (agent unavailable).
+- **Round 9 verdict (2026-12-07):** the ting on the way in is out (the user didn't like a sound before the impact; the
+  star now hits in silence until contact). Crack, Boom and Star note all disliked. **Round 9b** (same page, hit sounds
+  only): **Felt drum** (default: soft mallet on a deep drum, a small natural pitch settle, felt thud, no click), **Wood
+  knock** (two woody partials and a short body, stepping through the pentatonic), **Crystal clink** (glassy inharmonic
+  partials with a short shimmer over a soft low contact, stepping through the pentatonic). Small volley stars play at
+  half volume and a bit higher. The user tries them "in hopes of narrowing it down"; a game sound stays a later option.
+- **Round 9b verdict (2026-12-07):** none of the three; the direction lies between Wood knock and Crystal clink, crystal
+  makes the most sense but was too high and glassy. **Round 9c** (four picked from a checkbox pitch, all lower, no
+  shimmer): **Muted crystal** (default: the crystal an octave and a half lower, overtones damped, a solid gem tok),
+  **Stone tap** (a pebble on stone, dry and mineral), **Kalimba note** (a tine over a wooden box, warm note from the
+  scale), **Low bowl** (a small singing bowl, warm metal, short gentle ring).
+- **Round 9c verdict (2026-12-07):** none; Kalimba and Low bowl "not a bad direction" but would grate over hours.
+  Diagnosis (all ticked): the ring lasts, a clear pitch, too present (and "not sure"). New rules for the per-kill hit:
+  stops almost at once, no clear note, quiet under the game. **Round 9d** (picked from a checkbox pitch; Padded knock
+  not picked): **Marble in felt** (default: a round, muffled tock), **Ember pop** (a soft pop and two faint crackles;
+  goes with the scorch), **Pebble in sand** (a soft, gritty, very short thud). All at 70% of the earlier level, varied
+  a little per hit.
+- **Round 9d verdict (2026-12-07):** the user likes the direction, but the sounds are "still kind of off" and they
+  can't name why. **Round 9e**: a Tune row (Weight, Brightness, Length, Level sliders, 0.4-2, with values shown and a
+  Reset) to find it by ear on any of the three sounds; the user reports the values that sound right.
+- **Round 9e note (2026-12-07):** before trying the sliders, the user named the goal: **short, gentle, but impact, and
+  a collect moment** (collecting energy or a mote). **Round 9f** (all four from a checkbox pitch; each a soft contact
+  plus a "taken in" part; Tune sliders kept): **Absorb blip** (default: a muffled tock with a tiny upward blip inside),
+  **Drop into water** (a brief rising plip that closes at once), **Swallowed hum** (a low thump, a warm tone swells and
+  cuts off), **Damped pickup** (two quick low notes up a fourth, muffled, cut short).
+- **Round 9f verdict (2026-12-07):** the user likes **Absorb blip, Swallowed hum and Damped pickup** ("pretty nice";
+  Drop into water out) but fears they'd get annoying over hours. **Round 9g**: Long play switches (picked; Rotate the
+  three not picked), all on: **Darker on repeat** (in a grind each next kill a little darker and shorter, up to 4
+  steps, reset after a 4 s pause; a pull is always full), **Softer front** (18 ms attack instead of 4), **Lower and
+  smaller** (4 semitones lower, 25% quieter).
+- **Round 9g verdict (2026-12-07):** **Darker on repeat** and **Lower and smaller** help most; **Softer front off**.
+  Swallowed hum out; torn between Absorb blip and Damped pickup. Liked "Absorb for kills, pickup for pulls" but the two
+  are too different (jarring). **Round 9h**: one family that grows on a pull: **Absorb, 2nd blip on pulls** (default:
+  a second blip a fourth up on the pull's big star) and **Pickup, 1 note kills / 2 pulls** (one muffled note per kill,
+  both notes on a pull). Plain Absorb blip and Damped pickup stay in the row to compare.
+- **Round 9h verdict (2026-12-07): kill sound LOCKED = Absorb, 2nd blip on pulls** (`starSnd` 'absorb2' in
+  xp-kills-p2.html): a muffled tock (190 Hz, 4 semitones down) with a tiny upward blip inside (420 -> 700 Hz times the
+  pentatonic step, half steps), the pull's big star adds a second blip a fourth up; with **Darker on repeat** (grind
+  steps darker and shorter, 4 steps, reset after 4 s, pulls full) and **Lower and smaller** on, **Softer front off**,
+  no sound on the way in. Tune sliders at 1.0.
+- **Star switches (2026-12-07):** **Pull = volley LOCKED**; Fill surge likely locked; Scorch open. **Round 10** (add-ons,
+  all four picked from a checkbox pitch, switches off by default in an "Add-ons" row): **Pulse back** (a pulse races
+  back along the fill to its start, 0.4 s), **Gain lit** (the slice this hit added lights white-gold and cools, 0.6 s),
+  **Edge shockwave** (a thin line of light runs both ways along the top edge, shorter forward, 0.45 s), **Mote pull-in**
+  (6 motes, 2 for a small volley star, on the fill near the front drawn in to the strike from 0.14 s before the streak).
+  Checks: zoomed stills of a kill with all four on at PC size. No critic (agent unavailable).
+- **Round 10 verdict (2026-12-07):** **Edge shockwave** and **Mote pull-in** kept (now on by default); Gain lit "a good
+  idea but doesn't read well"; Pulse back out. The user noted some add-ons had weird interactions with the bar's edges.
+  **Round 10b** (new add-ons from a checkbox pitch, off by default): **Gain wipe** (Gain lit redone: a wipe brightest at
+  its leading edge across just the gained slice, a blue-white tick at the old front; shows only when the slice is 10 px
+  or wider, so pulls, not single kills), **Sparks skitter** (4 of the hit's sparks land on the top rim and skid up to
+  30 px, round dashes, life 0.5 s), **Frame glint** (a glint slides forward along the bottom gold rim only; the top rim
+  is the shockwave's), **Star glint** (a small four-point star on the front, turned 45 degrees and kept inside the
+  bar's height, 0.4 s, halo clipped to the fill). **Edge fixes**: every fill-clipped effect now clips to the bar's
+  rounded inside (no square corners past the frame); motes clipped to the bar; shockwave on the gold line and 4 px in
+  from the ends; the flash column clipped to the bar (it stuck 2 px past both rims); the surge is a soft brightening
+  that fades out past the front (it was a square solid box with a white edge on the empty part) and never passes the
+  bar's end; embers are round dots at or behind the front. **mockup-critic** ran (as a general-purpose agent with the
+  kit's critic prompt) on zoomed filmstrips; all its fixes applied. Its pick: Sparks skitter (the only one with contact).
+- **Round 10b verdict (2026-12-07):** Frame glint liked (more noticeable, or like the shockwave); Gain wipe and Sparks
+  skitter not noticeable. Keep working on shockwave/glint, mote pull-in and star glint with variations. Multi-kill: no
+  spam. Still awkward bar interactions (user stills: the pull-in made a blob past the front; a hard line on the bar).
+  "Overall we need better, more high quality animations."
+- **Round 11** (all variations picked from a 4-question checkbox pitch; three pick-one rows, big star only):
+  **Rim light**: Shockwave (r10), Stronger shockwave (top rim, bolder heads, stronger afterglow), **Rim run** (default:
+  both rims), Rim flare (the frame flares in place, white core cooling to gold), Struck string (a pulse, then an echo
+  reflected back from where the heads faded). **Pull-in** (0.32 s before the hit, converging on the strike point):
+  **Gather** (default: warm motes drift in, accelerate, peak at contact), Mote stream (a line of motes, no guide line),
+  Front inhale (the fill's last stretch dims, flares back softly), Shed by the star (the star drops motes into the
+  fill). **Star glint**: **Twinkle** (default: two twinkles, short forward arm), Cross flare (forward arm at most 6 px),
+  Resting star (stays on the front until the next kill, fades after 6 s idle), Landing star (shrinks into the front
+  during the hit's freeze, kept off the action bars). **Multi-kill** (picked: Bigger, not more + One at a time; the
+  user: the first effect must not end abruptly): effects grow with the kill count (K = 1 + 0.12 per extra kill, up to
+  5); a new rim, glint or pull-in eases the old one out over 0.18 s. **Quality / edge fixes**: new soft-light helpers
+  (rimHead, rimBand, softStar: gradient strokes, round caps, fades before the rounded ends, no hard polygons); scorch is
+  a soft glow on both sides of the front; flash column has soft sides; surge starts soft; small volley stars' scorch at
+  half strength. Critic (general-purpose agent with the kit's critic prompt) ran on filmstrips; all its fixes applied;
+  a grind filmstrip checked the handoff. Its likely picks: Rim run, Gather, Twinkle.
+- **Round 11 verdict (2026-12-07): picks** - Pull-in = **Front inhale**; Star glint = **Landing star**; Star switches =
+  **Pull = volley + Fill surge** (Scorch off); Rim light between **Rim flare** and **Struck string**. Round 11b: the page
+  opens on the picks, and the Rim row adds **Flare + string** (the frame flares at the strike, the pulses run out, the
+  echo comes back) to compare with the two.
+- **2026-12-07: 1a XP on kills LOCKED** (look and sound; page `docs/mockups/xp-kills-p2.html`, defaults = the lock).
+  The user: Rim flare "isn't too noticeable but probably a good pick for small XP gains (kills)". The locked kill effect:
+  - **Base D Shooting star**: a short streak cuts in at a slant from just above the action bars (0.17 s, no sound on the
+    way in) and strikes the fill's front: a tiny freeze (`hit2`), short rays, a soft-sided flash column inside the bar,
+    sparks thrown forward, embers on the rim at/behind the front. **Pull = volley** (2 small stars, then the big one
+    with the rest of the gain). **Fill surge** (a soft brightening past the front that fades and settles back). Scorch off.
+  - **Pull-in: Front inhale** (0.32 s before the big star lands: the fill's last ~64 px x K dims as its light is drawn
+    into the front, the front brightens, 3 motes ride in; on the hit the stretch flares back softly, 0.3 s).
+  - **Star glint: Landing star** (timed in real time so it lands during the freeze: a soft four-point star 24 px x K
+    shrinks into the front in 0.1 s, arms capped at 1.5x the bar's half-height, then a small glint fades by 0.4 s).
+  - **Rim light: Rim flare** (no travel: both gold rims flare around the strike, half-length 44 px x K, a white core
+    cooling to gold, gone by 0.85 s; fades before the bar's rounded ends).
+  - **Multi-kill**: pull-in, glint and rim play on the big star only and grow with the kill count (K = 1 + 0.12 per
+    extra kill, max +5); one at a time: a new one eases the old out over 0.18 s.
+  - **Sound**: Absorb, 2nd blip on pulls + Darker on repeat + Lower and smaller (see the round 9h lock above).
+  - Helpers to port: rimBand, softStar, r11Pin (inhale), r11Glint (land), r11Rim (flare), r11Claim/r11Live, starSnd.
+  Next for 1.5.0 XP: quests and the other big moments (liked ideas kept: quests A Comet + impact, I Shatter, H Orb
+  fountain's "trrring", the Rising sound; 10% crossings: Notch run; level-up: Ascension + a Cinematic every 10th level).
