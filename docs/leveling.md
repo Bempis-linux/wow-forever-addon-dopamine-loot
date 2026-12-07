@@ -31,7 +31,7 @@ Status: open / designing / LOCKED / built.
 ### 1. XP bar (the game keeps its bar; we own its fill and the space above it)
 | # | Part | Covers | Status |
 |---|---|---|---|
-| 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **Phase 2 restarts** (new session; reference: Rain + Plunge glow) |
+| 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **LOCKED 2026-12-07** (xp-kills-p2.html: Shooting star; recipe at the end of this file) |
 | 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | open |
 | 1c | Level rollover on the bar | fill to the end, roll over, fill the next level; hands off to 2a | open |
 | 1d | Rested | see below | open |
