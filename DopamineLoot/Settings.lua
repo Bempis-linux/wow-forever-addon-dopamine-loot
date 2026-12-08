@@ -361,6 +361,9 @@ local function CreateGeneral()
     "When your bags are nearly full (4 slots or fewer), the backpack button gulps down each item and puffs up, sitting heavier and creaking as it fills; when they're full, the item bounces off and a padlock snaps shut, and freeing space lets it breathe out. Herb, mining and other special bags don't count.", true, function() if ns.SyncBag then ns.SyncBag() end end)
   N.Toggle(cat, "noBagCount", "Slots-left number",
     "The number of free slots in the bulging bag's corner, like a stack count (a red 0 when there's no room).", true, function() if ns.SyncBag then ns.SyncBag() end end)
+  N.Toggle(cat, "noXP", "XP bar effects",
+    "Each kill's XP strikes the game's XP bar as a shooting star that lights up the end of your XP; several kills at once come as a volley. Tests are on the XP bar page.", true,
+    function() if ns.settings.noXP and ns.XPBar then ns.XPBar.Stop() end end)
   N.Toggle(cat, "noSound", "Sounds",
     "Turns every Dopamine Loot sound on or off at once. The game's own sounds are not affected. More settings on the Sounds page.", true)
   N.Header(layout, "Placement")

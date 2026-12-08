@@ -347,3 +347,9 @@ CrPair("CRBurnish", CrRing(26, 6))
 CrPair("CRBurnEdges", function(u, v) return math.max(CrRing(23.4, 1)(u, v), CrRing(28.6, 1)(u, v)) end)
 CrPair("CRThread", CrRing(26, 1.8)) -- Tailoring's thread round the ring
 Write("CRWrenchRing", Fill(Canvas(256, 256), CrRing(31, 2))) -- Engineering: the wrench's ring end round the track
+
+-- 1.5.0 XP on kills (docs/mockups/xp-kills-p2.html, D Shooting star): the streak's tail, drawn along a Line from the
+-- tail (u 0, nothing) to the star's head (u 1, full), soft across like the page's round-capped gradient stroke
+Write("XPTail", Fill(Canvas(128, 16), function(u, v)
+  return u * math.exp(-((v - 0.5) / 0.26) ^ 2)
+end))

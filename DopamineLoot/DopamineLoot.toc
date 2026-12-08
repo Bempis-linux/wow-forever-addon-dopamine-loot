@@ -41,4 +41,6 @@ Arrivals.lua
 RainFx.lua
 Pages.lua
 GatherPage.lua
+XPBar.lua
+XPKill.lua
 XPBarTest.lua

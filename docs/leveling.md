@@ -523,3 +523,33 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   - Helpers to port: rimBand, softStar, r11Pin (inhale), r11Glint (land), r11Rim (flare), r11Claim/r11Live, starSnd.
   Next for 1.5.0 XP: quests and the other big moments (liked ideas kept: quests A Comet + impact, I Shatter, H Orb
   fountain's "trrring", the Rising sound; 10% crossings: Notch run; level-up: Ascension + a Cinematic every 10th level).
+
+### 1a build (2026-12-07): proof of concept, in the addon
+- **Files**: `XPBar.lua` (the shared XP bar module: find the bar, own the fill, ease the front at the page's rate 22,
+  level rollover, the hit freeze, one-at-a-time claims, per-frame pooled drawing on top of the bar and inside it,
+  sparks, test simulation) and `XPKill.lua` (the kill effect, grouping, sounds, the "XP bar" settings page with Test
+  kill / pull / grind / pulls / level). First page switch: **XP bar effects** (`noXP`). Sounds: `Media/XPK<v><d><p>`,
+  `XPP<v><p>`, `XPS<v><p>` (114 files, ~0.9 MB: one per volume step x darkness x pentatonic step, the game can't set a
+  sound's volume), rendered by `tools/render-media.html` (`renderAll('XP')`), a plain kill peaks near -2 dB. Texture
+  `Media/XPTail.tga` (the streak's tail, laid along a Line).
+- **Multi-kill rules (the user, 2026-12-07)**: every kill sends its own "X dies, you gain N experience" line (party kills
+  too, same message); kills are grouped by time: the first starts a **0.25 s** wait, each next one extends it, never past
+  **0.6 s** from the first (AoE deaths land within ~0.1-0.4 s; separate kills are a GCD or more apart). **Volley at 2+**
+  kills. **One at a time**: a new star plays at once and eases the old rim/glint/pull-in out (0.18 s). The XP amount is
+  read from UnitXP, so rested and group bonuses just count (no rested look yet: 1d). A kill that levels you: the fill
+  runs to the end, holds 0.4 s, rolls over (plain; placeholder for 1c), testable with **Test level** (pretend XP). No XP
+  bar shown (max level, the bar shows reputation): nothing plays. A gain no kill line claims within 0.15 s (quests,
+  exploring) slides in plainly. Party kills could be told apart later (combat log PARTY_KILL names the killer).
+- **Deliberate differences from the page**: no world jolt (the page's hit shook only "you"; the game can't); the
+  session glow and the "+XP x5" counter left out (not in the lock; the game shows its own XP text; ask the user); the
+  star starts 10 px (page) above the real action bars' top (the page assumed two rows), kept 30-160 px above the bar;
+  the rims sit 0.5 px (page) outside the fill like the page, which on Forever is on the frame's gold line; the page's
+  per-hit +-5% weight wobble dropped (the pitch steps vary it); small volley stars always at darkness 0; canvas round
+  caps are soft gradient rects; the streak's tail is one tint (white-blue) fading along its length; glows use Glow.tga.
+- **Not tested in game yet.** Test list: Test kill / pull / grind / pulls / level on the XP bar page; then real kills
+  (one mob; an AoE pull of 3+); a quest turn-in (plain slide, no star); a real level-up; /reload mid-effect.
+- **In-game test 1 (the user, 2026-12-08)**: "pretty dang good", "impressed with the animations". Fixes: our fill looked
+  brighter/glossier than the game's (sliced by atlas info; now sliced from the game's own fill texcoords, blend copied,
+  `DopamineLootDB.xpFillDiag` saved on each take-over) - then "looks pretty dang good"; tests jumped back at the end
+  (pretend XP: now ease back); effects stayed blue when not rested: now a **purple palette** for the normal fill
+  (`XPBar.Pal()`, picked from the fill's atlas; gold rims and white flashes unchanged). Purple tints are our pick.

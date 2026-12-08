@@ -3,7 +3,16 @@
 _Last checkpoint: 2026-12-07, **1a XP on kills LOCKED** (look + sound). Read this first (`session-resume`), then
 CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; the lock is its last entry)._
 
-## NEXT SESSION: build 1a XP on kills in the addon (proof of concept), before 1b
+## NOW: 1a XP on kills BUILT (2026-12-07), not tested in game, not committed
+- `XPBar.lua` (shared module) + `XPKill.lua` (effect, grouping, sounds, "XP bar" page with 5 Test buttons), first-page
+  switch "XP bar effects" (`noXP`), 114 `Media/XP*.ogg` + `XPTail.tga`. Multi-kill rules the user picked: 0.25 s wait
+  extended per kill, cap 0.6 s; volley at 2+; one at a time; party kills count; plain level rollover (Test level);
+  nothing when no XP bar; rested counted plainly. Build notes, deliberate differences and the test list: leveling.md
+  "1a build". Reviewer ran; its 6 fixes applied. Unanswered ask: session glow / "+XP x5" counter (left out).
+- Next: commit with the user's OK, user tests in game (game is on DEV), `wow-test-debug`, write "lessons for the
+  remaining XP parts" in leveling.md, then 1b quests (kickoff).
+
+## (done) build 1a XP on kills in the addon (proof of concept), before 1b
 - **The user's call (2026-12-07):** implement the locked kill effect now, before designing quests, to learn what works
   in game; build it properly (not a throwaway) so it can stay and the other XP gains (quests, rollover, rested, 10%,
   other XP) reuse its mechanics. Start fresh with the kit skill `wow-mockup-to-addon`: inventory the lock from

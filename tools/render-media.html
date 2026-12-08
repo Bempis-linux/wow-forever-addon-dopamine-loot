@@ -858,13 +858,37 @@ PART.SkIngotHot = [64, 1, ingotPart(0)];
 PART.SkIngotCool = [64, 1, ingotPart(1)];
 async function renderPart([size, sc, fn]) { const c = document.createElement('canvas'); [c.width, c.height] = Array.isArray(size) ? size : [size, size]; ctx = c.getContext('2d'); ctx.scale(sc, sc); fn(); return await new Promise(r => c.toBlob(b => b.arrayBuffer().then(r), 'image/png')); }
 
+// ---------- 1.5.0 XP on kills (docs/mockups/xp-kills-p2.html, the lock): starSnd 'absorb2' with Darker on repeat and
+// Lower and smaller on, Softer front off, Tune at 1.0. The game can't set a sound's volume, so every level is a file:
+// XPK<v><d><p> a kill's star (v = the 30 s volume step 0-3: 100/70/50/35%; d = darker on repeat 0-4, only d <= the
+// kills that can have happened: d <= v, or up to 4 at v 3; p = the pentatonic step 0-5), XPP<v><p> a pull's big star
+// (always full colour; a 2nd blip a fourth up; x1.3 as the page's sv), XPS<v><p> a volley's small star (half volume,
+// 1.2x pitch). The page's per-hit +-5% weight wobble is left out (the pitch steps vary it). XPPOST levels the files so
+// a plain first kill (XPK000) peaks near -3 dB (game loudness), the rest keep the page's levels against it.
+const XPSC = [0, 2, 4, 7, 9, 12];
+function xpNote(f, t, vol, dec, lp, f2) { const o = A.createOscillator(), fl = A.createBiquadFilter(), g = A.createGain(), att = .004; o.type = 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dec); fl.type = 'lowpass'; fl.frequency.value = lp;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + att + dec); o.connect(fl).connect(g).connect(OUT); o.start(t); o.stop(t + att + dec + .05); }
+function xpNoise(t, vol, dec, lp, att = .003) { const n = A.sampleRate, buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = R(0, 1) * 2 - 1; const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = lp;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + att + dec); s.connect(f).connect(g).connect(OUT); s.start(t, R(0, .5)); s.stop(t + att + dec + .05); }
+function xpStar(kind, vs, dk, pi) { const big = kind !== 'S', pull = kind === 'P', d = dk / 4, v = [1, .7, .5, .35][vs] * (kind === 'K' ? 1 : 1.3) * (big ? 1 : .5) * .7 * .75, L = 1 - .3 * d,
+    p = semi(XPSC[pi] / 2 - 4) * (big ? 1 : 1.2), lo = semi(-4), lp = 2400 * (1 - .55 * d);
+  xpNote(190 * lo, 0, .03 * v, .06 * L, lp); xpNoise(0, .012 * v, .025 * L, 600 * (1 - .4 * d)); xpNote(420 * p, .012, .018 * v, .07 * L, lp, 700 * p);
+  if (pull) xpNote(420 * p * 1.335, .06, .016 * v, .08 * L, lp, 700 * p * 1.335); }
+let XPPOST = 1;
+for (let p = 0; p < 6; p++) for (let v = 0; v < 4; v++) {
+  for (let d = 0; d <= (v < 3 ? v : 4); d++) SOUNDS['XPK' + v + d + p] = [.25, () => xpStar('K', v, d, p)];
+  SOUNDS['XPP' + v + p] = [.25, () => xpStar('P', v, 0, p)]; SOUNDS['XPS' + v + p] = [.25, () => xpStar('S', v, 0, p)]; }
+async function levelXP() { const off = new OfflineAudioContext(1, 44100 * .4, 44100), sA = A, sO = OUT; A = off; OUT = off.createGain(); OUT.connect(off.destination); rnd = 4242;
+  try { xpStar('K', 0, 0, 0); } finally { A = sA; OUT = sO; } const dd = (await off.startRendering()).getChannelData(0); let pk = 0; for (const x of dd) pk = Math.max(pk, Math.abs(x)); XPPOST = pk ? .708 / (pk * GAIN) : 1; return XPPOST; }
+
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
+  if (!prefix || prefix.startsWith('XP')) await levelXP();
   for (const [k, p] of Object.entries(PART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderPart(p)); n++; }
   if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
   if (!prefix || prefix.startsWith('Ore')) await levelOres();
   if (!prefix || prefix.startsWith('Fish')) await levelFish();
   if (!prefix || prefix.startsWith('Skin')) await levelSkin();
-  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("Pile") ? PILE_POST : k.startsWith("SkCart") ? CARTPOST * (k === "SkCartFinale" ? CARTFIN : 1) : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
+  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("XP") ? XPPOST : k.startsWith("Pile") ? PILE_POST : k.startsWith("SkCart") ? CARTPOST * (k === "SkCartFinale" ? CARTFIN : 1) : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   for (const [k, fn] of Object.entries(CART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderCanvasArt(fn)); n++; }
   await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; }
