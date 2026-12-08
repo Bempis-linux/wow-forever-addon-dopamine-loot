@@ -1,31 +1,32 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-07, **1a XP on kills LOCKED** (look + sound). Read this first (`session-resume`), then
-CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; the lock is its last entry)._
+_Last checkpoint: 2026-12-08, **stop point: 1a XP on kills BUILT and tested** (proof of concept works). Read this first
+(`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; "1a build" is its last entry)._
 
-## NOW: 1a XP on kills BUILT (2026-12-07), not tested in game, not committed
-- `XPBar.lua` (shared module) + `XPKill.lua` (effect, grouping, sounds, "XP bar" page with 5 Test buttons), first-page
-  switch "XP bar effects" (`noXP`), 114 `Media/XP*.ogg` + `XPTail.tga`. Multi-kill rules the user picked: 0.25 s wait
-  extended per kill, cap 0.6 s; volley at 2+; one at a time; party kills count; plain level rollover (Test level);
-  nothing when no XP bar; rested counted plainly. Build notes, deliberate differences and the test list: leveling.md
-  "1a build". Reviewer ran; its 6 fixes applied. Unanswered ask: session glow / "+XP x5" counter (left out).
-- Next: commit with the user's OK, user tests in game (game is on DEV), `wow-test-debug`, write "lessons for the
-  remaining XP parts" in leveling.md, then 1b quests (kickoff).
+## NEXT SESSION: 1b XP on quests (design), start with the kit skill `wow-design-kickoff`
+- The user's call (2026-12-08): the kill build answered the "does it work" question; move on to the next 1.5.0 section.
+  1b quests per the parts table in leveling.md (one turn-in; turn-ins back to back; a quest that levels you; ask: the
+  kill idea's bigger payoff, or its own?). Liked ideas kept: quests A Comet + impact, I Shatter, H Orb fountain's
+  "trrring", the Rising sound. Build quests on `XPBar.lua` (it already owns the fill, eases, rolls over, has palettes,
+  pooled drawing, claims, sparks and the test sim); a quest gain arrives today as a plain slide (no kill line claims it).
+- Leave alone for now (the user, 2026-12-08): **layering** (whether action bars cover some effects). The addon saves
+  `DopamineLootDB.xpFillDiag.strata` on each take-over if it comes back.
 
-## (done) build 1a XP on kills in the addon (proof of concept), before 1b
-- **The user's call (2026-12-07):** implement the locked kill effect now, before designing quests, to learn what works
-  in game; build it properly (not a throwaway) so it can stay and the other XP gains (quests, rollover, rested, 10%,
-  other XP) reuse its mechanics. Start fresh with the kit skill `wow-mockup-to-addon`: inventory the lock from
-  `docs/mockups/xp-kills-p2.html` (OPTS.D + the round 11 helpers + starSnd 'absorb2' + SADJ dark/low; recipe at the
-  end of `docs/leveling.md`), map it to Blizzard's XP bar ("own the fill": plan.md "XP bar test results";
-  `XPBarTest.lua` holds the probe/own-fill code), render the sounds, build behind a setting with a Test button,
-  parity check, `wow-preflight`, reviewer, then an in-game test list. Suggested shape for reuse: one XP-bar module
-  (find the bar, own the fill, ease the front, rim/flash/glint/pull-in drawing helpers, the one-at-a-time claims)
-  and a kill-effect file on top; quests etc. later add their own effect files on the same module.
-- Check `tools/addon-mode.ps1 status` first (the game must be on the dev files to test).
-- After the user tests: `wow-test-debug`, write "lessons for the remaining XP parts" in leveling.md, then 1b.
+## DONE: 1a XP on kills, built and tested in game (2026-12-07/08), commits 5811200 + the stop point
+- `XPBar.lua` (shared module) + `XPKill.lua` (effect, grouping, sounds, "XP bar" page: Test colors + 5 tests), first-page
+  switch "XP bar effects" (`noXP`), 114 `Media/XP*.ogg` + `XPTail.tga`. Rules the user picked: 0.25 s group wait extended
+  per kill, cap 0.6 s; volley at 2+; one at a time; party kills count; plain level rollover; nothing without an XP bar;
+  rested counted plainly. Details, deliberate differences, test notes: leveling.md "1a build".
+- **In-game verdict (the user, 2026-12-08)**: "pretty dang good", "impressed with the animations and the way it works".
+  Fixed after test 1: our fill's art (now sliced from the game's own texcoords: looked identical after), tests ease back
+  to the real XP, purple palette when not rested.
+- **Not yet seen in game**: the purple palette on a real non-rested kill (screens looked right), the "Not rested" test
+  look (its fill atlas name is guessed: `XPBar.lua` LOOK_ATLAS; effects go purple regardless), a real AoE volley, a real
+  level-up, a quest turn-in's plain slide. Unanswered: session glow / "+XP x5" counter (left out).
+- Lessons for the remaining XP parts: build on XPBar.lua; copy the game's own texcoords for any copy of its art; tests
+  run on pretend XP and must ease back; take colors from `XPBar.Pal()` (rested blue / normal purple).
 
-## THEN: the next XP part (quests and the big moments)
+## Notes from the 1a design (still useful for 1b)
 - **1a XP on kills is LOCKED** on `docs/mockups/xp-kills-p2.html` (defaults = the lock): D Shooting star + Pull =
   volley + Fill surge (Scorch off), Front inhale pull-in, Landing star glint, Rim flare, multi-kill rules (big star
   only, grows with kills, one at a time with a 0.18 s ease-out), sound Absorb + 2nd blip on pulls, Darker on repeat,
@@ -40,8 +41,6 @@ CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; the lock is its
   the user wants short, gentle, with impact, a "collect" feel, no ring, no clear repeated pitch, quiet, darker on repeat.
 - `mockup-critic` isn't loaded as an agent type in these sessions: run it as a general-purpose agent with the kit's
   `agents/mockup-critic.md` prompt and image paths (worked well).
-- Uncommitted at this checkpoint: docs/leveling.md, docs/mockups/xp-kills-p2.html, this file (commit only with the
-  user's OK).
 
 ## Design quality bar (match this level on round 1)
 - `docs/mockups/alchemy.html` — the Alchemy revisit: the potion cabinet, each option a whole scene, the shockwave finale.
