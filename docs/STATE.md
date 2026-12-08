@@ -21,7 +21,7 @@ _Last checkpoint: 2026-12-08, **stop point: 1a XP on kills BUILT and tested** (p
   Fixed after test 1: our fill's art (now sliced from the game's own texcoords: looked identical after), tests ease back
   to the real XP, purple palette when not rested.
 - **Not yet seen in game**: the purple palette on a real non-rested kill (screens looked right), the "Not rested" test
-  look (its fill atlas name is guessed: `XPBar.lua` LOOK_ATLAS; effects go purple regardless), a real AoE volley, a real
+  look (fixed 2026-12-08 after "test colors didn't change anything": the test handed the fill back before its first kill; the purple fill is `UI-HUD-ExperienceBar-Fill-Experience`, confirmed), a real AoE volley, a real
   level-up, a quest turn-in's plain slide. Unanswered: session glow / "+XP x5" counter (left out).
 - Lessons for the remaining XP parts: build on XPBar.lua; copy the game's own texcoords for any copy of its art; tests
   run on pretend XP and must ease back; take colors from `XPBar.Pal()` (rested blue / normal purple).

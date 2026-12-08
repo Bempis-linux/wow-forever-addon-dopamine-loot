@@ -506,7 +506,8 @@ local function Tick(_, dt)
   D.End()
   if st.own then DrawFill(g.sb, st.holdUntil and 1 or Frac(st.shown)) end
   -- all quiet: the fill has caught up, nothing is waiting or flying
-  if Quiet() and not st.holdUntil and not st.back and not X.SparksAlive() then
+  -- (a test keeps the fill until it ends: between its pretend kills it looks quiet, and handing back dropped its look)
+  if Quiet() and not st.holdUntil and not st.back and not X.SparksAlive() and (not st.sim or st.simEnd) then
     if st.simEnd then -- a test is over: our fill eases back to the real XP (the pretend XP was never gained)
       st.sim, st.simEnd = nil, nil
       st.real = ReadGame()
