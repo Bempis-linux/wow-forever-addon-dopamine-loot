@@ -779,3 +779,17 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   hit 0.35-0.45 s each. Critic (filmstrips) fixes applied: Swarm's mechanism changed (it read like Starfall), Starfall
   varied, Supernova's motes bigger, burst smaller and down, embers off the empty part, Undercurrent's geyser lower.
   Open (critic): should later back-to-back turn-ins play shorter versions; may the "after" rise above the action bars.
+- Round 9 first look (the user): "they all read pretty cool, I like how the animations are turning out"; before deciding,
+  wants my four too, with round 9 still viewable: **round 10 is a second page, `docs/mockups/xp-quests-r10.html`**
+  (a copy of xp-quests.html with `SCENES10`; round 9 stays on xp-quests.html).
+- **Round 10** (my four, whole scenes): **Arcane volley** (three orbs spin up around you, fly out side by side on an
+  arc, bam-bam-BAM on one spot 0.1 s apart, each harder; the third is the slam at 0.47 s, its light skids along the new
+  part), **Rising souls** (wisps drift straight up off you, gather into an orb above you, it swoops down in an arc in from
+  the side at 0.35 s: a splash of light; three late wisps trickle in, a flash and a note each), **Railgun** (a thin aim
+  line snaps from you to the front and brightens, an instant bolt, a heavy recoil hit at 0.13 s with sparks skidding back
+  low along the fill, light runs back up the line to you), **Charged arc** (sparks gather at you with tiny ticks, a bright
+  bolt travels a smooth curve down like a whip crack, welds onto the bar end at 0.28 s in dripping, bouncing sparks; the
+  weld glows white and cools to blue). Critic fixes applied (volley's hits spaced 0.1 s and no spinning braid; souls a
+  different start and a side-on dive; a softer rail chirp; the arc a travelling segment, sparks off the empty part, no
+  buzz). Critic: Railgun likely favourite; open: Volley's multi-hit vs Starfall pelting's; which beam keeps a line
+  from you to the bar if both stay.
