@@ -553,3 +553,40 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   `DopamineLootDB.xpFillDiag` saved on each take-over) - then "looks pretty dang good"; tests jumped back at the end
   (pretend XP: now ease back); effects stayed blue when not rested: now a **purple palette** for the normal fill
   (`XPBar.Pal()`, picked from the fill's atlas; gold rims and white flashes unchanged). Purple tints are our pick.
+
+### 1b XP on quests
+- **Kickoff (2026-12-08, kit `wow-design-kickoff`).** Framing (checkboxes): a turn-in is **its own idea** (not the kill
+  star's bigger payoff) and a **reward landing** (something heavy arrives and lands with a hit and a satisfying fill);
+  old ideas: **Comet + impact as A** (copied unchanged), the **Orb fountain's trrring** may come back inside a new idea,
+  otherwise **only new ideas**; limits: **unsure** → my default: about 1.5 s, may use the room above the bar, back-to-back
+  turn-ins step down (shorter, quieter); a quest that levels you: **plain rollover now**, designed so it can **hand off to
+  the level-up** later. Quality bar as in STATE.md (alchemy, tailoring, skillup-p2 Cooking, gathering-p2).
+- Brief: the element = the game's XP bar (12 px, full width, action bars right above it); fantasy = a reward landing with
+  weight; what carries it = the fill's new part; neighbours not to echo = the kill star (a slanted streak into the front),
+  loot rain; the bar to clear = the 1.4.0 quality-bar pages.
+- Pitch R1 (checkboxes, two questions of four): Rolling charge, Floodgate, Pile driver, Tally run; Pendulum strike,
+  Bowstring, Molten channel, Water balloon. **The user ticked all eight**; first to build (checkboxes): **Rolling charge,
+  Floodgate, Bowstring** (the other five wait for round 2 if none hits).
+- **Round 1** (`docs/mockups/xp-quests.html`, a fresh page: A = Comet + impact with xp-p3.html's engine, swell, segment
+  pops and the Rising sound copied line for line; B-D each draw their own scene and sound on the game's plain fill):
+  **B Rolling charge** (a ball of light rolls in from the bar's start along the top of the fill, accelerating; each notch
+  lights and taps a rising pentatonic note, quickening into the trrring; it drops into the bar at the front: 60 ms freeze,
+  deep thunk, flash column, flat ring, crown of droplets; its momentum becomes a surge laying the new part; a G major
+  bloom when it stops), **C Floodgate** (a gold gate rises at the front with a clack; currents in the fill run to it and
+  light pools above the bar behind it; it strains, trembling and heating, under a low hum; it lifts and a flood hump
+  races along the new part with spray, slams at the new front: a sheet of light up, a freeze, a thud, a low open-fifth
+  bloom; a wave rolls back along the fill), **D Bowstring** (a line of light from the bar's start to the front, where the
+  front is an arrow of light, is drawn up into a V with creaks, held trembling, loosed with a low thwack and a damped
+  vibration; the snap runs along the string to the arrow, which flies along the new part laying the fill; it buries
+  itself with a thunk, quivers and sinks in; a D major bloom). Back to back: shorter build-ups, quieter, the 3rd without
+  the bloom. Moments: Quest, Small quest, 3 in a row, Quest that levels you (plain rollover, a "Level 25" note).
+  Checks: every option x moment fills to the real value, no errors; filmstrips at PC size; fixes: B's ball sank past the
+  front (now drops at the front), D's string and arrow made bolder.
+  `mockup-critic` (general-purpose agent with the kit's prompt) on PC-size filmstrips; fixed: **D rebuilt as a real bow**
+  (the first build pulled the string up into a V but fired the arrow sideways: invented physics; now a small bow of light
+  stands up at the front, tips 10 px above and below the bar, the string is drawn back along the fill into a V and the
+  arrow flies along the bar; nothing past the front); B's surge read like D's trail (now the fill swells 3 px past both
+  edges behind the head) and its stop had no hit (now a 50 ms freeze and a soft 90 Hz knock under the chord), hops 3.2 px,
+  a faster start; C shorter (pool 0.42 s, the wave back 0.55 s), lower (gate 16 px, pool 10 px), noise bursts replaced by
+  a tonal knock and a droplet patter. Critic's pick: B. **Open (critic):** where should the hit land: at the old front
+  (B: drops in, then spreads), at the new front (C, D: carried, then slams), or both?
