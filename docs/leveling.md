@@ -673,3 +673,20 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   after the freeze and bounces; chained ones drop only 14 px). Critic fixes applied (above); its pick Molten comet +
   Counter slam; clashes: Shatter+Crest+Skid crowd the front, Crest+Front glint double the glow, Molten+Contrail+Shatter
   get swarm-like.
+- Round 4 verdict (the user): "I can't really tell much of a difference with any of these add-ons other than Molten
+  comet and Contrail, pretty disappointed." Why: the other five live on the 12 px bar inside the slam's half second,
+  and were judged from 1:1 bar crops; only the two in open air registered.
+  The user's direction: "different in the air options; the molten feels like particles just falling like leaves or
+  dust from a spawn point, not burning off the orb, and the contrail is a weak add-on. And probably go bigger at the
+  bar, not necessarily more effects, but bigger animations not so focused on inside the bar."
+- Pitch R5 (checkboxes): ticked **Meteor burn, Escorts, Shock rings** (in the air) and **Impact plume, Air dome, Big
+  number, Debris arcs** (at the bar, above it). **Round 5** = toggles on A replacing round 4's (rows In the air / At the
+  bar): Meteor burn (flame tongues 6-10 px wide, 14-20 px long, torn off the back of the orb with 15-50% of its speed,
+  fanning sideways, flickering, no gravity), Escorts (two 7.5 px orbs with trails spiral round the comet from 70 px,
+  then smack in 0.1 and 0.2 s after it with soft varied taps stepping down), Shock rings (four rings punched across
+  the path as it speeds up, the last lingers 0.5 s), Impact plume (14 big drops thrown 90-150 px up, raining back onto
+  the fill), Air dome (a half-dome of shock rising ~160 px over the action bars), Big number (the +XP punches up at 2x,
+  holds 0.3 s, settles), Debris arcs (5 chunks 10-15 px blown high, two bounces, roll to a stop on the fill). Judged at
+  full-screen size this time (memory judge-at-full-screen). Critic: most visible Air dome, Big number, Shock rings;
+  plume and debris share a mechanism; dome + plume + debris merge into one blob when on together; burn + rings work in
+  flight, dome + big number at the bar. Open: may effects cover the action bars (dome, plume)?
