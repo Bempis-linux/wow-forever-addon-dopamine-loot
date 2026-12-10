@@ -712,3 +712,24 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   inside the fill and a low rumble, a thud and spray up and back; no dome), **Starburst** (9 straight rays fan out above
   the front 0.03 s after the slam and retract, a glassy struck note; no dome). Critic fixes applied (each its own sound
   and look; Depth's beat cut from 0.14 to 0.08 s; Cannon's spray kept off the empty part). Critic pick: Depth charge.
+- Round 6 verdict (the user): "these don't really read as different variations or themes, they read as add-ons; I was
+  expecting different animations/assets". Depth charge and Dome slam "read the exact same visually"; Cannonball
+  "awkward: an unnecessary turn that looks like an awkward L". Keep **Implode** as an idea; Depth charge's idea is
+  "kind of cool" but "pretty much the same idea as Implode". Next: new whole themes (own object, flight and impact).
+- Pitch R7 (checkboxes): the user wants **themed scenes**, not one object ("we are thinking too safe, a single object
+  doing something rather than a scene"; "comet should be a literal burning object with a flaming tail"; galactic
+  effects like supernova/black hole for implode); our own drawn art, animations and assets vastly different from each
+  other (like the 1.4.0 skill-up rounds). Kept as ideas: Orb cascade, Star core (became Starfall). Picked: **Comet
+  strike, Black hole, Tidal wave, Eruption, Starfall**.
+- **Round 7** = row Scene (default Comet strike; A the lock kept to compare), each a whole scene ending in A's slam and
+  flood (`SCENES` in the page): Comet strike (a tumbling dark rock with a lit rim, a billowing flame tail that cools
+  white to blue, the bar lit ahead, crater flash, low boom, molten splash, smoke ring rolling along the bar), Black hole
+  (opens above the front with a tilted disk, light streams in from you and around over a hum, collapses with the disk
+  spinning up, drops into the bar: supernova of straight rays + the motes thrown back out, rising whoomp), Tidal wave
+  (a 130 px wave rises out of the fill behind the front, its lip curls over a dark barrel and crashes on the front:
+  spray, a white wash, a sliding wash sound), Eruption (the front cracks and glows under a rumble with a slight shake,
+  a column of light with a round head blasts up 240 px, blobs arc over cooling and splat on the new part with soft
+  taps), Starfall (five stars pop in with soft notes, quickly merge into one with a chime, it streaks down and
+  detonates in a star flash). Critic fixes applied (tail width, no dome on the black hole, the wave's overhang, column
+  shape, cracks, taps, shorter star drift, own sounds). Critic note: Starfall and Comet strike both end by dropping
+  something from the sky; its likely favourite: Black hole.

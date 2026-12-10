@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on quests (1.5.0 part 1b), round 6: comet + impact variations</title>
+<title>XP on quests (1.5.0 part 1b), round 7: scenes</title>
 <!--
   Part 1b, XP on quests. A fresh page (wow-design-kickoff, 2026-12-08). Option A = the Phase 1 quest lock, Comet + impact,
   copied line for line from xp-p3.html (its fill engine, swell, segment pops, impact and the Rising sound with the
@@ -44,7 +44,7 @@
   <div class="tabs"><button data-tab="now" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="sv">Sound &amp; view</button></div>
   <div class="pane on" id="p-now">
     <div class="row" hidden><b>Quests</b><span id="opts"></span></div>
-    <div class="row"><b>Variation</b><button data-v="a">A (the lock)</button><button data-v="dome" class="on">Dome slam</button><button data-v="depth">Depth charge</button><button data-v="implode">Implode-burst</button><button data-v="cannon">Cannonball</button><button data-v="star">Starburst</button></div>
+    <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="comet" class="on">Comet strike</button><button data-v="hole">Black hole</button><button data-v="tide">Tidal wave</button><button data-v="erupt">Eruption</button><button data-v="stars">Starfall</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
     <div class="row" hidden><b>Contact</b><button data-ct="glint">Front glint</button><button data-ct="spray">Droplet spray</button></div>
@@ -248,11 +248,12 @@ const qpt = (a, c, e, v) => [(1 - v) ** 2 * a[0] + 2 * (1 - v) * v * c[0] + v * 
 // ---------- quest options: how a turn-in arrives (all end in A's impact: freeze, shockwave, sparks, the quest sound) ----------
 const QA = {
 A: { name: 'A. Comet + impact', desc: 'The lock: a comet flies from you and slams into the fill’s end (a freeze, a shockwave along the bar, the quest sound); the new part floods in.',
-  tail: 1,
+  get tail() { return SCENES[VAR] ? 1.4 : 1; },
   // round 6: whole comet + impact variations (VAR); 'a' = the lock unchanged
   start(st) { st.o = { t: 0, fly: VAR === 'cannon' ? .36 : .42, trail: [] }; st.run = clamp(.15 + st.f * 2, .15, .4); st.drops = [];
     if (QS === 'epic') { S.epicKey = [0, 2, -3][Math.floor(Math.random() * 3)]; questEpicFly(); } },
   arrive(st, dt, b, ty) { const tx = b.x + b.w * st.from, c = you(); stepDrops(st.drops, dt, b);
+    const SC = SCENES[VAR]; if (SC) { SC.draw(st, dt, b, tx, ty); if (st.hit !== undefined) landTo(st, eOut(clamp((st.t - st.hit) / st.run))); drawDrops(st.drops); return; }
     if (!st.hit) {
       if (st.sunk !== undefined) { const u = clamp((st.t - st.sunk) / .08); headGlow(b, tx, .6 + .4 * u, 50 + 40 * u); ctx.save(); const gg = ctx.createRadialGradient(tx - 20, b.y, 2, tx - 20, b.y, 50); gg.addColorStop(0, `rgba(220,232,255,${.5 * u})`); gg.addColorStop(1, 'rgba(169,194,255,0)'); ctx.fillStyle = gg; ctx.fillRect(tx - 70, b.y - 6, 70, 6); ctx.restore(); if (u >= 1) slamV(st, b, tx, ty); }
       else { const u = clamp(st.o.t / st.o.fly); if (VAR === 'implode' && u > .45) { if (!st.sw) { st.sw = 1; hum(st.o.fly * .55, .03, 65); } implodeV(b, tx, (u - .45) / .55); }
@@ -338,7 +339,7 @@ function airDraw(st, dt) {
 // Big number: the +XP punches up out of the hit at twice the size, overshoots, then settles above the front
 function cBig(c) { if (!ADD5.bignum || c.big0 === undefined) return null; const t = S.age - c.big0; if (t < 0) return [14, .6]; if (t < .22) { const u = eOut(t / .22); return [lerp(14, -80, u), lerp(.6, 2.1, u)]; } if (t < .52) return [-80, 2.1]; if (t < .9) { const u = eInOut((t - .52) / .38); return [lerp(-80, 0, u), lerp(2.1, 1, u)]; } return null; }
 // ---------- round 6 (2026-12-10): comet + impact variations (each ends in its own take on the Air dome) ----------
-let VAR = 'dome';
+let VAR = 'comet';
 function slamV(st, b, tx, ty) { st.hit = st.t; impact(tx, ty, VAR === 'depth' ? 1.5 : 1); const k = [1, .55, .35][Math.min((S.qs || []).length - 1, 2)];
   // Depth charge: the blast erupts out of the bar (a low boom under the Rising) and throws drops that land back on the fill
   if (VAR === 'depth') { spray(st, b, tx, 16, -360, -190, -170, 30); tone(52, 0, .14 * k, .6); tone(104, 0, .05 * k, .35, 'triangle'); }
@@ -370,6 +371,89 @@ function starV(b, tx, ti) { if (ti > .55) return; const L = 120 * eOut(clamp((ti
   for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + .8 * i / 8), len = L * (i % 2 ? .7 : 1), s = Math.min(in0, len), x1 = tx + Math.cos(a) * len, y1 = b.y + Math.sin(a) * len, x0 = tx + Math.cos(a) * s, y0 = b.y + Math.sin(a) * s;
     const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(255,255,255,${a0})`); g.addColorStop(1, 'rgba(200,218,255,0)'); ctx.strokeStyle = g; ctx.shadowColor = XPL; ctx.shadowBlur = 8; ctx.lineWidth = i % 2 ? 3.5 : 5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
   ctx.restore(); }
+// ---------- round 7 (2026-12-10): whole themed scenes; each ends in A's slam (impact) and A's flood ----------
+// soft fire/light blob (additive), used by flames, glows and smoke
+function blob(x, y, r, col, a) { if (a <= 0 || r <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
+const HOT = 'rgba(255,255,255,A)', BLU = 'rgba(140,175,255,A)', DEEP = 'rgba(61,108,242,A)';
+function aboveBar(b) { ctx.beginPath(); ctx.rect(0, 0, W, b.y - 1); ctx.clip(); }
+function slamS(st, tx, ty, big) { st.hit = st.t; impact(tx, ty, big); }
+function stepFx(list, dt) { return list.filter(p => (p.age += dt) < p.life); }
+const SCENES = {
+// Comet strike: a burning rock with a long flaming tail streaks down from high up; the air ahead glows; crater flash,
+// molten splash and a smoke ring rolling out along the bar
+comet: { draw(st, dt, b, tx, ty) { const T = .62; st.fl ||= []; st.fl = stepFx(st.fl, dt);
+    const x0 = tx + 260, y0 = -40, u = clamp(st.t / T), v = eIn(u) * .75 + u * .25, x = lerp(x0, tx, v), y = lerp(y0, ty - 6, v), ang = Math.atan2(ty - y0, tx - x0);
+    if (st.hit === undefined) { // flames torn off the rock: they lag behind, swell and cool; a few rise
+      const [px, py] = st.pv || [x, y], n = Math.max(2, Math.ceil(Math.hypot(x - px, y - py) / 3)); st.pv = [x, y]; for (let i = 0; i < n; i++) { const q = i / n; const sd = rnd(-1, 1); st.fl.push({ x: lerp(px, x, q) + Math.sin(ang) * sd * 12, y: lerp(py, y, q) - Math.cos(ang) * sd * 12, vx: -Math.cos(ang) * rnd(30, 110) + Math.sin(ang) * sd * rnd(40, 80), vy: -Math.sin(ang) * rnd(30, 110) - Math.cos(ang) * sd * rnd(40, 80) - rnd(10, 40), age: 0, life: rnd(.3, .55), r: rnd(12, 22) }); }
+      blob(tx, b.y, 30 + 70 * u * u, BLU, .5 * u * u); // the air (and the bar) lit up ahead of it
+    }
+    for (const p of st.fl) { p.x += p.vx * dt; p.y += p.vy * dt; const k = p.age / p.life; blob(p.x, p.y, p.r * (1 + k * 1.2), k < .25 ? HOT : k < .6 ? BLU : DEEP, .4 * (1 - k)); }
+    if (st.hit === undefined) { blob(x, y, 30, HOT, .7); ctx.save(); ctx.translate(x, y); ctx.rotate(st.t * 5); ctx.scale(2.6, 2.6); ctx.fillStyle = '#141826'; ctx.strokeStyle = 'rgba(235,242,255,.95)'; ctx.lineWidth = 1.8; ctx.beginPath();
+      [[9, 0], [5, 7], [-3, 9], [-9, 3], [-8, -5], [-2, -9], [6, -7]].forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      if (u >= 1) { slamS(st, tx, ty, 1.35); spray(st, b, tx, 16, -360, -180, -200, 30); tone(48, 0, .12, .7); } return; }
+    const ti = st.t - st.hit;
+    blob(tx, b.y - 4, 90 * eOut(clamp(ti / .1)), HOT, .9 * (1 - clamp(ti / .22))); // crater flash
+    if (ti < .9) { const u2 = eOut(ti / .9); ctx.save(); aboveBar(b); ctx.strokeStyle = `rgba(170,180,210,${.45 * (1 - ti / .9)})`; ctx.lineWidth = 8 * (1 - u2) + 3; ctx.beginPath(); ctx.ellipse(tx, b.y - 2, 20 + 150 * u2, 5 + 16 * u2, 0, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.restore(); } } },
+// Black hole: tears open above the front, light from you and around spirals into its spinning disk; it collapses down
+// into the bar and detonates as a supernova shell
+hole: { draw(st, dt, b, tx, ty) { const cy = b.y - 95, tOpen = .18, tFeed = .56, tDrop = .76; const c = you(); st.mo ||= [];
+    if (st.hit === undefined) { const t = st.t;
+      if (!st.hm) { st.hm = 1; hum(tDrop, .035, 55); }
+      const R = t < tOpen ? 22 * eOut(t / tOpen) : t < tFeed ? 22 : 22 * (1 - eIn(clamp((t - tFeed) / (tDrop - tFeed))) * .7), hy = t < tFeed ? cy : lerp(cy, ty, eIn(clamp((t - tFeed) / (tDrop - tFeed))));
+      // motes: a stream from you plus light from around, spiralling in
+      if (t < tFeed - .08) for (let i = 0; i < 4; i++) { const fromYou = i < 2, a0 = rnd(0, 6.283), r0 = rnd(70, 140); st.mo.push({ a: fromYou ? Math.atan2(c.y - cy, c.x - tx) : a0, r: fromYou ? Math.hypot(c.x - tx, c.y - cy) : r0, age: 0 }); }
+      st.mo = st.mo.filter(m => { m.age += dt; m.a += dt * (2.5 + 220 / Math.max(m.r, 12)); m.r -= dt * (90 + 900 / Math.max(m.r, 10)); return m.r > R * .8; });
+      for (const m of st.mo) glowDot(tx + Math.cos(m.a) * m.r, hy + Math.sin(m.a) * m.r * .4, 3, XPL);
+      // the disk (tilted ellipse, brighter on the near side) and the hole
+      const dR = R * 3.4; blob(0 + tx, hy, dR * 1.3, BLU, .35); ctx.save(); ctx.translate(tx, hy); for (let k = 0; k < 3; k++) { ctx.strokeStyle = `rgba(${k ? '140,175,255' : '235,242,255'},${.7 - k * .2})`; ctx.lineWidth = 4 - k; ctx.beginPath(); ctx.ellipse(0, 0, dR - k * 5, (dR - k * 5) * .3, t * (t > tFeed ? 9 : 2) * 0, 0, 7); ctx.stroke(); } for (let k = 0; k < 6; k++) { const a = t * (t > tFeed ? 22 : 7) + k * 1.047; glowDot(Math.cos(a) * dR * .9, Math.sin(a) * dR * .27, 2.2, '#fff'); }
+      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, R + 1.5, 0, 7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(235,242,255,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, dR, dR * .3, 0, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.restore();
+      if (t >= tDrop) { slamS(st, tx, ty, 1.4); rtone(40, 0, .14, .9, 'sine', 160, .25); for (let i = 0; i < 22; i++) { const a = Math.PI * (1.03 + .94 * i / 21), v = rnd(220, 420); spawn({ x: tx, y: b.y - 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 120, life: rnd(.35, .6), size: rnd(1.8, 3), col: i % 3 ? XPL : '#fff' }); } } return; }
+    const ti = st.t - st.hit; // supernova: a bright shell, a second fainter one, a core flash
+    blob(tx, b.y, 70 * eOut(clamp(ti / .08)), HOT, 1 - clamp(ti / .25));
+    ctx.save(); aboveBar(b); ctx.lineCap = 'round'; for (let i = 0; i < 14; i++) { const a = Math.PI * (1.02 + .96 * i / 13), L = (i % 2 ? 150 : 230) * eOut(clamp(ti / .12)), s0 = L * eIn(clamp((ti - .12) / .3)), al = 1 - clamp((ti - .2) / .3); if (al <= 0) break; const g = ctx.createLinearGradient(tx, b.y, tx + Math.cos(a) * L, b.y + Math.sin(a) * L); g.addColorStop(0, `rgba(255,255,255,${al})`); g.addColorStop(1, 'rgba(140,175,255,0)'); ctx.strokeStyle = g; ctx.lineWidth = i % 2 ? 2.5 : 4; ctx.beginPath(); ctx.moveTo(tx + Math.cos(a) * s0, b.y + Math.sin(a) * s0); ctx.lineTo(tx + Math.cos(a) * L, b.y + Math.sin(a) * L); ctx.stroke(); } for (const [lag, k] of []) { const u = 0; const r = 0;
+      ctx.strokeStyle = `rgba(235,242,255,${(1 - u) * k})`; ctx.lineWidth = 6 * (1 - u) + 1; ctx.beginPath(); ctx.arc(tx, b.y, r, Math.PI, 2 * Math.PI); ctx.stroke();
+      if (!lag) { const g = ctx.createRadialGradient(tx, b.y, r * .5, tx, b.y, r); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, `rgba(169,194,255,${.3 * (1 - u)})`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, b.y, r, Math.PI, 2 * Math.PI); ctx.fill(); } } ctx.restore(); } },
+// Tidal wave: a wave of XP rises out of the fill behind the front, curls over and crashes onto it; foam spray, the wash
+// runs into the new part, the backwash settles
+tide: { draw(st, dt, b, tx, ty) { const tRise = .42, tCurl = .6; const t = st.t, back = Math.max(b.x + 10, tx - 330);
+    let h, cx, lip; if (t < tRise) { const u = eOut(t / tRise); h = 130 * u; cx = lerp(tx - 200, tx - 70, u); lip = 0; } else if (st.hit === undefined) { const u = eIn(clamp((t - tRise) / (tCurl - tRise))); h = 130; cx = lerp(tx - 70, tx - 45, u); lip = u; }
+    else { const s = clamp((t - st.hit) / .5); h = 130 * (1 - eOut(s)); cx = tx - 45 + 10 * s; lip = 1 - s; }
+    if (h > .5) { const top = b.y - h; ctx.save(); const g = ctx.createLinearGradient(0, top, 0, b.y); g.addColorStop(0, 'rgba(200,218,255,.95)'); g.addColorStop(.25, 'rgba(91,134,255,.9)'); g.addColorStop(1, 'rgba(26,51,140,.9)'); ctx.fillStyle = g;
+      // body: a long rising back, the crest, and the lip curling forward and down to the front
+      const lx = lerp(cx + 45, tx + 8, lip), ly = lerp(top + 22, b.y, lip * lip);
+      ctx.beginPath(); ctx.moveTo(back, b.y); ctx.bezierCurveTo(back + (cx - back) * .55, b.y, cx - 30, top + 4, cx, top); ctx.quadraticCurveTo(cx + 40 + 30 * lip, top - 14 + 10 * lip, lx, ly); ctx.quadraticCurveTo(cx + 10, top + h * .5, cx + 14, b.y); ctx.closePath(); ctx.fill(); ctx.fillStyle = "rgba(8,16,52,.8)"; ctx.beginPath(); ctx.moveTo(cx + 14, b.y); ctx.quadraticCurveTo(cx + 10, top + h * .5, lx, ly); ctx.quadraticCurveTo(lerp(cx + 14, lx, .5) + 6, lerp(b.y, ly, .5), cx + 14, b.y); ctx.fill();
+      ctx.strokeStyle = 'rgba(240,246,255,.95)'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(cx - 30, top + 6); ctx.quadraticCurveTo(cx, top - 1, cx + 10, top); ctx.quadraticCurveTo(cx + 40 + 30 * lip, top - 14 + 10 * lip, lx, ly); ctx.stroke(); ctx.restore(); }
+    if (st.hit === undefined) { if (!st.hm) { st.hm = 1; hum(tCurl, .03, 70); } if (t >= tCurl) { slamS(st, tx, ty, 1.25); spray(st, b, tx, 20, -340, -170, -220, 40); rtone(180, 0, .07, .6, 'triangle', 70, .4); } return; }
+    const ti = t - st.hit; if (ti < .3) { ctx.save(); clipBar(b, b.x, headX(b)); ctx.fillStyle = `rgba(255,255,255,${.7 * (1 - ti / .3)})`; ctx.fillRect(tx - 30, b.y, headX(b) - tx + 30, b.h); ctx.restore(); }
+    blob(tx, b.y - 6, 50 * eOut(clamp(ti / .1)), HOT, .7 * (1 - clamp(ti / .3))); } },
+// Eruption: the front cracks and glows under a low rumble, then a column of molten light blasts up, its top breaks
+// into blobs that arc over and rain onto the new part, cooling as they land
+erupt: { draw(st, dt, b, tx, ty) { const tBuild = .3, t = st.t; st.bl ||= [];
+    if (st.hit === undefined) { if (!st.hm) { st.hm = 1; hum(tBuild, .04, 48); } const u = t / tBuild; S.shake = Math.max(S.shake, .04 * u);
+      ctx.save(); ctx.strokeStyle = `rgba(235,242,255,${.4 + .6 * u})`; ctx.lineWidth = 1.5 + u; ctx.lineCap = 'round'; ctx.beginPath(); for (const [dx, dy] of [[-22, -16], [-34, 5], [-10, 18], [-40, -6], [14, -14]]) { ctx.moveTo(tx - 2, b.y + 2); ctx.lineTo(tx - 2 + dx * (.4 + .6 * u), b.y + 2 + dy * (.4 + .6 * u)); } ctx.stroke(); ctx.restore();
+      blob(tx - 4, b.y, 16 + 30 * u, BLU, .25 + .6 * u);
+      if (t >= tBuild) { slamS(st, tx, ty, 1.3); tone(50, 0, .12, .6); const x1 = X(b, st.from + st.f); for (let i = 0; i < 13; i++) { const vy = rnd(-520, -380), T = 2 * -vy / 900, xl = rnd(tx + 6, Math.max(tx + 10, x1 - 4)); st.bl.push({ x: tx + rnd(-3, 3), y: b.y, xl, vy: vy * .45, r: rnd(4, 7) }); } } return; }
+    const ti = t - st.hit; // the column: shoots up fast, thins and falls back
+    const colH = 240 * eOut(clamp(ti / .12)) * (1 - eIn(clamp((ti - .15) / .3))), w = 18 * (1 - clamp((ti - .1) / .4)) + 3; blob(tx, b.y - colH * .5, 30 + colH * .25, BLU, .35 * (colH / 240));
+    if (colH > 2) { ctx.save(); const g = ctx.createLinearGradient(0, b.y - colH, 0, b.y); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.2, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(140,175,255,.9)'); ctx.fillStyle = g; ctx.beginPath(); const hw = w * .8; ctx.moveTo(tx - w, b.y); ctx.lineTo(tx - hw, b.y - colH); ctx.arc(tx, b.y - colH, hw, Math.PI, 0); ctx.lineTo(tx + w, b.y); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    // the blobs: released from the top of the column, arc over, cool from white to blue, splat on the new part
+    for (const p of st.bl) { if (p.done) continue; if (ti < .1) { p.y = b.y - colH; continue; } if (!p.rel) { p.rel = 1; const H = b.y - p.y, T = (-p.vy + Math.sqrt(p.vy * p.vy + 2 * 900 * H)) / 900; p.vx = (p.xl - p.x) / T; } p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.vy > 0 && p.y >= b.y) { p.done = true; st.taps = (st.taps || 0) + 1; rtone(392 * semi([0, 2, 4, 7, 9][st.taps % 5]), 0, .012 * Math.max(.4, 1 - st.taps * .06), .25, 'triangle'); spawn({ x: p.x, y: b.y + b.h / 2, size: 3, shape: 'ring', grow: 10, life: .3, col: '#fff' }); continue; }
+      const k = clamp((ti - .1) / .6); blob(p.x, p.y, p.r * 2.2, k < .5 ? HOT : BLU, .5); ctx.save(); ctx.fillStyle = k < .5 ? '#fff' : XPL; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - k * .3), 0, 7); ctx.fill(); ctx.restore(); }
+  } },
+// Starfall: slow stars appear in the sky above the front, drift together and merge into one bright star that streaks
+// down to the front and detonates in a star-shaped flash
+stars: { draw(st, dt, b, tx, ty) { const tAppear = .2, tMerge = .42, tFall = .56, mx = tx, my = b.y - 150, t = st.t;
+    if (!st.sk) { st.sk = [[-150, -40], [130, -60], [-70, 30], [170, 25], [-10, -80]].map(([dx, dy], i) => ({ x: mx + dx, y: my + dy, at: i * .035, ph: rnd(0, 6) })); }
+    if (st.hit === undefined) {
+      if (t < tMerge) for (const [i, s] of st.sk.entries()) { if (t < s.at) continue; if (!s.ding) { s.ding = 1; rtone(1046.5 * semi([0, 2, 4, 7, 9][i]), 0, .008, .6); } const a = clamp((t - s.at) / .1), u = eIn(clamp((t - tAppear) / (tMerge - tAppear))), x = lerp(s.x, mx, u), y = lerp(s.y, my, u);
+        blob(x, y, 26, BLU, .6 * a); ctx.save(); ctx.fillStyle = '#fff'; ctx.shadowColor = XPL; ctx.shadowBlur = 10; star4(x, y, 13 * a + Math.sin(t * 9 + s.ph) * 1.5, t * 1.5 + s.ph); ctx.restore(); }
+      else if (t < tFall) { const u = clamp((t - tMerge) / (tFall - tMerge)); if (!st.mg) { st.mg = 1; rtone(1568, 0, .018, .9); spawn({ x: mx, y: my, size: 6, shape: 'ring', grow: 30, life: .3, col: '#fff' }); }
+        const y = lerp(my, ty - 4, eIn(u)); blob(mx, y, 40, HOT, .7); ctx.save(); ctx.fillStyle = '#fff'; ctx.shadowColor = XPL; ctx.shadowBlur = 14; star4(mx, y, 22, t * 3); ctx.restore();
+        ctx.save(); const g = ctx.createLinearGradient(0, my, 0, y); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, 'rgba(235,242,255,.8)'); ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, y); ctx.stroke(); ctx.restore(); }
+      else { slamS(st, tx, ty, 1.25); } return; }
+    const ti = t - st.hit; if (ti < .45) { const u = eOut(ti / .45); ctx.save(); aboveBar(b); ctx.fillStyle = `rgba(255,255,255,${1 - ti / .45})`; ctx.shadowColor = XPL; ctx.shadowBlur = 16; star4(tx, b.y, 30 + 150 * u, 0); star4(tx, b.y, 18 + 90 * u, Math.PI / 4); ctx.restore(); } blob(tx, b.y - 6, 60 * eOut(clamp(ti / .08)), HOT, .8 * (1 - clamp(ti / .25))); } },
+};
 // ---------- add-ons on A (round 2) ----------
 // 2. Heavier chains: the bar stays swollen over the chain's part while it lasts; when it ends, the counter flies to the ring
 function chainHold(b) { const c = S.chain; if (!ADD.chain || !c || c.kills < 2 || c.released) return; const since = S.age - c.last;
@@ -585,7 +669,7 @@ const oEl = document.getElementById('opts');
 Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt.textContent = OPTS[k].name; bt.dataset.o = k; bt.onclick = () => { opt = k; sync(); play(); }; oEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
 
-  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc6() : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
+  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc7() : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
 document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { moment = x.dataset.m; sync(); play(); });
 // round 3: switches on A
 const pick = (sel, fn) => document.querySelectorAll(sel).forEach(x => x.onclick = () => { fn(x); document.querySelectorAll(sel).forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
@@ -608,6 +692,13 @@ function aDesc6() { return ({
   implode: '<b>Implode-burst.</b> As the comet comes in, the motes of light around the front rush inward with a closing ring, all pulling to the spot, and the moment it lands it all bursts back out as a quicker dome. Pull-in then blast, no pause.',
   cannon: '<b>Cannonball.</b> The comet drops from you onto the fill 200 px behind the front and shoots flat along it (a bright run inside the fill, a low rumble) into the front, shoving it forward with a thud and spray kicked up and back. No dome: the shove is the contact.',
   star: '<b>Starburst.</b> At contact the comet bursts: straight rays of light shoot out in a fan above the front (long and short), then pull back from the inside and fade, with a glassy struck note. No dome.' })[VAR] + '<br>Each is the normal (mid-level) version; small and big quest versions come once a style is picked. Quest sound: Rising (back to back: Rising, a short Rising, a quieter short Rising).'; }
+function aDesc7() { return ({
+  a: '<b>A. The lock, unchanged.</b> A comet flies from you in an arc and slams into the fill’s end: a freeze, a shake of the world, a shockwave both ways along the bar, the Rising sound; the new part floods in.',
+  comet: '<b>Comet strike.</b> A real comet: a dark burning rock, tumbling, with a long tail of flames torn off it that lag behind, swell and cool, streaks down steeply from high above. The air and the bar light up ahead of it. It hits with a crater flash and a low boom, a molten splash lands back on the fill, and a smoke ring rolls out along the bar.',
+  hole: '<b>Black hole.</b> A black hole tears open above the front with a bright rim and a tilted spinning disk; light streams in from you and from all around, spiralling faster as it falls in, over a low hum. It collapses (the disk spinning faster as it shrinks), drops into the bar and detonates as a supernova: a core flash, straight rays blasting out along and over the bar, and the swallowed motes thrown back out, with a deep rising whoomp.',
+  tide: '<b>Tidal wave.</b> A wave of XP rises out of the fill behind the front, a long back and a white crest, grows over the action bars, then its lip curls over and crashes onto the front: foam spray landing back on the fill, a white wash running into the new part, and the wave sinking back.',
+  erupt: '<b>Eruption.</b> The front cracks and glows brighter under a low rumble (the world trembles slightly), then erupts: a column of molten light blasts up over the action bars, its top breaks into blobs that arc over, cooling from white to blue, and splat onto the new part, each with a soft tap.',
+  stars: '<b>Starfall.</b> Five stars pop into the sky above the front one after another (each a soft high note), quickly drift together and merge into one bright star with a chime; it streaks straight down to the front and detonates in a big star-shaped flash.' })[VAR] + '<br>Each is the normal (mid-level) version; small and big quest versions come once a scene is picked. Every scene ends in A’s slam and the Rising sound.'; }
 document.getElementById('replay').onclick = () => play();
 document.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { QS = x.dataset.q; document.querySelectorAll('[data-q]').forEach(y => y.classList.toggle('on', y === x)); play(); });
 document.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-tab]').forEach(y => y.classList.toggle('on', y === x)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + x.dataset.tab)); resize(); });
