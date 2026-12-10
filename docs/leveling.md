@@ -733,3 +733,29 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   detonates in a star flash). Critic fixes applied (tail width, no dome on the black hole, the wave's overhang, column
   shape, cracks, taps, shorter star drift, own sounds). Critic note: Starfall and Comet strike both end by dropping
   something from the sky; its likely favourite: Black hole.
+- Round 7 verdict (the user): glad we pushed past slight variations ("a little over the top", now zero in), but the
+  animation quality is "nowhere near" the 1.4.0 mockups or the rare/epic/legendary popup arrivals. Comet strike way too
+  fat and slow (balance visibility against speed); Black hole a good start, but wanted more an explosion -> implosion on
+  the bar (the black hole was an idea, not literal); its big partial rings around the hole disliked; Tidal wave cool
+  idea, animation "shapy/blocky/amateur"; Eruption stiff/rigid, simple shapes (the scatter of crack lines looks bad);
+  Starfall too shapy, its impact "two big shapes that expand rather than an animation"; it should be more like WoW's
+  Starfall spell (see the Epic popup arrival). New ideas in the spirit of these, or remakes, are fine.
+- Diagnosis (code compared with popups.html and skillup-p2.html): those build everything from light (additive
+  'lighter' blending, a hot core inside a soft bloom, thin star4 glints, particles with random delay/life/speed,
+  springs and overshoot); round 7 used solid fills, hard lines, few lockstep particles, five scenes in one pass judged
+  on stills, slow (0.6-0.75 s to the hit).
+- Process agreed (checkboxes, all four): **light kit first** (everything additive, as popups.html/skillup-p2.html), **fewer,
+  deeper**, **judge in motion** (filmstrips at real size next to the Epic popup), **fast hit budget** (~0.35-0.45 s).
+  Round 8 picks: Starfall (WoW-like), Burst -> Implode, Comet strike lean, and the user's own: an accelerating
+  "tak......tak....tak...tak..tak.taktaktak that starts slow and ZIPS".
+- **Round 8** (row Scene, default Comet strike lean; `SCENES8` + the light kit `LP`/`lglow`/`lspark`/`lglint`/`lstreak`
+  in the page; impact() skips its own ring and dots for these): **Comet strike, lean** (a slim hot comet, low and angled
+  from your side, 0.33 s; bloom, four glints popping in turn, sparks thrown back landing on the fill), **Starfall** (7
+  stars rain at a slant onto the fill behind the front, a flash, glint and climbing note each; the biggest strikes the
+  front at 0.47 s, glints pop back along the fill), **Burst -> Implode** (a quick mote strikes the front at 0.24 s; sparks
+  burst back over the fill, slow, are sucked back in to a blinding point; it pops at 0.6 s: white flash, sparks thrown
+  out again), **Tak-tak zip** (an orb lands 280 px behind the front and hops in, each hop quicker and lower with a tak
+  and a climbing note, then zips flat on a long streak into the front at 0.83 s; a flash rides the fill's head).
+  Critic (filmstrips) fixes applied: each scene its own payoff (all shared one), the comet bigger and in from the side,
+  Starfall's landings and last star bigger, the burst over the fill only with short streaks, the zip bigger and taller.
+  Critic's likely favourite: Starfall.
