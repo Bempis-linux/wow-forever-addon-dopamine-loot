@@ -793,3 +793,14 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   different start and a side-on dive; a softer rail chirp; the arc a travelling segment, sparks off the empty part, no
   buzz). Critic: Railgun likely favourite; open: Volley's multi-hit vs Starfall pelting's; which beam keeps a line
   from you to the bar if both stay.
+- Rounds 9 + 10 verdict (the user, top picks so far): **Charged arc, Starfall (pelting), Meteor swarm, Supernova** ("but
+  needs some variation/work"). Dropped for now: Undercurrent, Arcane volley, Rising souls, Railgun.
+- **Round 11** (third page `docs/mockups/xp-quests-r11.html`, a copy of r10 with `SCENES11`): the user's four picks
+  (Charged arc, Starfall pelting, Meteor swarm, Supernova round 9) + three Supernova versions they ticked: **Falling
+  nova** (the star forms beside you and itself falls in an arc to the front, swelling; nova on contact: a huge flash, a
+  shell of sparks bursting out evenly over the bar end with glints, sparks thrown back, embers; 0.37 s), **Nova in the
+  bar** (motes dive into the bar end, a star ignites inside the fill and swells, light spilling out, implodes, explodes up
+  and back along the bar; 0.35 s), **Heartbeat nova** (round 9's star beats twice, quicker and brighter, each beat
+  knocking sparks onto the fill, then collapses and lances the bar end; 0.40 s). Critic fixes applied (the bar glow kept
+  off the empty part, a brighter swell, bigger motes, sparks and embers, Falling nova's own shell, the beats moving
+  something). Critic: Nova in the bar the clearest supernova; open: star above the bar (round 9) or inside it.
