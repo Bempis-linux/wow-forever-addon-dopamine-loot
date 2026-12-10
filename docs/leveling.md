@@ -35,9 +35,31 @@ Status: open / designing / LOCKED / built.
 | 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | open |
 | 1c | Level rollover on the bar | fill to the end, roll over, fill the next level; hands off to 2a | open |
 | 1d | Rested | see below | open |
-| 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Still ask the cut-off round 4 note | open |
+| 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Everything found from earlier sessions: "1e notes" below | open |
 | 1f | Other XP | discovery (exploration XP); whatever small gains Forever has | open |
 | 1g | XP sound pass | stepping down across kills, quests, rested (sound fatigue rule) | open |
+
+1e notes: every 10% idea from earlier sessions (collected 2026-12-10 at the user's request, so none is lost):
+- **D Notch run** (kills round 3, 2026-12-05; `git show 10773fc:docs/mockups/xp-kills.html`, `OPTS.D`): the user
+  "really liked" it, **for >=10% crossings** (not per kill). A pulse of light races through the fill from the bar's left
+  end toward its front, speeding up; every notch it passes flares and rings a note (the bar plays its own quick run, the
+  "trrring"); the pulse slams into the front (a freeze, a thump) and the fill jumps forward with a burst of sparks.
+- **To mix with it** (same page and commit): **F Implode-burst** (`OPTS.F`: a ring closes onto the front with motes
+  streaking in, the front glows hotter, a silent held beat, then a burst: freeze, flash, thump, a ring blown outward, a
+  cone of sparks ahead) or **H Light pillar** (`OPTS.H`: a narrow beam shoots up from the front with a ring on the bar,
+  motes rising in it, rides the front as the XP pours along, then thins and its light falls back into the front).
+  Round 3 as a whole was "going in the right direction mockup-wise" (a build, contact, weight, a payoff).
+- **Phase 1 lock (xp-r10.html, 2026-11-12):** "quiet kills, loud milestones": quests and 10% crossings get the full
+  show; "the +10% tick stays" (a "+10%" text climbing over the mark, a white ring at the mark). Its high **10% ding**
+  (1046 + 1568 Hz) was "really annoying" (2026-12-04): muted behind a Dings switch, off by default. No high dings in 1e.
+- **10% spout** (Phase 2 round 2 add-on, xp-p2.html): a little fountain at the mark and one drop arcing into the end ring,
+  which shows the new percent (replaced the "+10%" text). The ring itself was later dropped ("2 progress bars next to
+  each other that show the same exact info"), so the spout's destination is gone; the fountain part could come back.
+- **The cut-off note** (round 4, 2026-12-04): "the 10% markers want something", the sentence was cut off. Ask at 1e.
+- The kill effect's 10% ring in xp-kills-p2.html is a placeholder (not designed).
+- **Watch at 1e:** 1b's B Rolling charge (notch taps quickening into a trrring) is close to Notch run. A quest often
+  crosses a 10% mark, so the two can play together (no echo between systems): settle which owns the notch run, and how
+  a quest (or a kill) that crosses a mark hands over to the 10% moment.
 
 1d Rested (WoW: rested only doubles **kill** XP; quests don't use it):
 - Rested look: the rested stretch and its marker.
