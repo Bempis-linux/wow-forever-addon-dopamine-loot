@@ -660,3 +660,16 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   gather 0.70, backswing 0.64. Critic: dropped Light column (light-only payoff) and Crater ring (doubles the
   shockwave), Target ring became the Front glint (the ring sat over the empty part); its likely set: Heavier +
   Backswing + Droplet spray + Chain. Open: is Heaviest's flash too much for how often turn-ins happen?
+- Round 3 feedback (the user): back to back "can't really tell a difference" (Chain only skipped the build-up, which
+  is off by default), and on the 3rd turn-in "the sound heavily drops in quality to an unsatisfying thump". Fixed: the
+  3rd+ plays the short Rising at 72% (never the bare thump); Chain now also grows each chained slam (1x, 1.35x, 1.7x).
+  "At this point I'm looking for visual add-ons/polish, then we can focus on specifics."
+- Pitch R4 (checkboxes): ticked **Shatter, Molten comet, Skid sparks, Contrail, Surge crest, Afterglow, Counter slam**
+  (not Orb fountain). **Round 4** = toggles on A (rows Add-ons / Payoff): Shatter (2 px cracks inside the fill, 7
+  shards fall back into the new part, one soft note for the batch), Molten comet (a wide soft 10-point trail, an 11 px
+  head, embers that drop), Skid sparks (grind forward along the top of the fill, kick dots, fade before the front),
+  Contrail (the path hangs 0.7 s, then motes drift down behind the front), Surge crest (a crest with a 4 px lip leads
+  the flood, splashes at the new front), Afterglow (the new part breathes once, 1.2 s), Counter slam (the +XP drops in
+  after the freeze and bounces; chained ones drop only 14 px). Critic fixes applied (above); its pick Molten comet +
+  Counter slam; clashes: Shatter+Crest+Skid crowd the front, Crest+Front glint double the glow, Molten+Contrail+Shatter
+  get swarm-like.

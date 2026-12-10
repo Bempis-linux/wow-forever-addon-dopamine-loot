@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on quests (1.5.0 part 1b), round 3: iterating on A</title>
+<title>XP on quests (1.5.0 part 1b), round 4: add-ons on A</title>
 <!--
   Part 1b, XP on quests. A fresh page (wow-design-kickoff, 2026-12-08). Option A = the Phase 1 quest lock, Comet + impact,
   copied line for line from xp-p3.html (its fill engine, swell, segment pops, impact and the Rising sound with the
@@ -47,6 +47,8 @@
     <div class="row"><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row"><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
     <div class="row"><b>Contact</b><button data-ct="glint">Front glint</button><button data-ct="spray">Droplet spray</button></div>
+    <div class="row"><b>Add-ons</b><button data-a3="shatter">Shatter</button><button data-a3="molten">Molten comet</button><button data-a3="skid">Skid sparks</button><button data-a3="contrail">Contrail</button></div>
+    <div class="row"><b>Payoff</b><button data-a3="crest">Surge crest</button><button data-a3="after">Afterglow</button><button data-a3="counter">Counter slam</button></div>
     <div class="row"><b>Back to back</b><button data-bb="full" class="on">Full every time</button><button data-bb="chain">Chain</button></div>
     <div class="row"><b>Moment</b>
       <button data-m="quest" class="on">Quest</button><button data-m="left">Quest, bar at 22%</button><button data-m="small">Small quest</button><button data-m="quests">3 in a row</button><button data-m="fast">3 fast</button><button data-m="levels">Quest that levels you</button>
@@ -101,10 +103,10 @@ function questRise() { const sh = Math.pow(2, [0, 2, -3][Math.floor(Math.random(
   const ns = [12, 19, 24, 28, 31, 36, 40, 43, 48], n = ns.length;
   ns.forEach((s, i) => { const u = i / (n - 1), t = .06 + .5 * (1 - Math.pow(1 - u, 1.7)); rtone(C2 * semi(s), t, .028 + .022 * u, .35 + .3 * u, s < 30 ? 'triangle' : 'sine'); });
   [36, 40, 43, 48].forEach((s, i) => rtone(C2 * semi(s), .64 + i * .012, .026, 1.8)); rtone(C2 * semi(60), .7, .008, 1.4); }
-function questRiseShort() { const C2 = 65.41 * Math.pow(2, [0, 2, -3][Math.floor(Math.random() * 3)] / 12);
-  rtone(C2 * .84, 0, .12, .5, 'sine', C2 * 2, .4); const ns = [12, 19, 24, 31, 36], n = ns.length;
-  ns.forEach((s, i) => { const u = i / (n - 1); rtone(C2 * semi(s), .05 + .3 * (1 - Math.pow(1 - u, 1.7)), (.026 + .02 * u) * .7, .3 + .25 * u, s < 30 ? 'triangle' : 'sine'); });
-  [36, 43].forEach((s, i) => rtone(C2 * semi(s), .38 + i * .012, .018, 1.2)); }
+function questRiseShort(k = 1) { const C2 = 65.41 * Math.pow(2, [0, 2, -3][Math.floor(Math.random() * 3)] / 12);
+  rtone(C2 * .84, 0, .12 * k, .5, 'sine', C2 * 2, .4); const ns = [12, 19, 24, 31, 36], n = ns.length;
+  ns.forEach((s, i) => { const u = i / (n - 1); rtone(C2 * semi(s), .05 + .3 * (1 - Math.pow(1 - u, 1.7)), (.026 + .02 * u) * .7 * k, .3 + .25 * u, s < 30 ? 'triangle' : 'sine'); });
+  [36, 43].forEach((s, i) => rtone(C2 * semi(s), .38 + i * .012, .018 * k, 1.2)); }
 function questEpicFly() { const C1 = 32.7 * semi(S.epicKey || 0); RT.big = true; RT.atk = .38;
   rtone(C1 * 1.5, 0, .09, .5, 'sine', C1 * 3, .42); rtone(C1 * 3, 0, .025, .5, 'triangle', C1 * 6, .42); RT.atk = 0; RT.big = false; }
 function questEpic() { const C2 = 65.41 * semi(S.epicKey || 0); RT.big = true;
@@ -150,10 +152,10 @@ function stepP(dt) { const landed = [];
     ctx.restore(); } }
 function impact(x, y, big = 1) { S.hitUntil = S.age + .07 * big; S.shake = .18 * big; S.waves.push({ x, at: S.age, big });
   spawn({ x, y, size: 4, shape: 'ring', grow: 30 * big, life: .45, col: '#fff' }); for (let i = 0; i < 10 * big; i++) spawn({ x, y, vx: rnd(-160, 160), vy: rnd(-150, -30), life: .5, size: 1.6, col: i % 2 ? '#fff' : XPL });
-  // the quest sound, stepping down for back-to-back turn-ins (20 s): the full sound, a short Rising, then the soft thump only
+  // the quest sound, stepping down for back-to-back turn-ins (20 s): the full sound, then a short Rising (3rd+ quieter; round 4: was a bare thump)
   S.qs = (S.qs || []).filter(t => S.age - t < 20); const recent = S.qs.length; S.qs.push(S.age);
   if (QS !== 'thump' && recent === 0) { if (QS === 'rise') questRise(); else questEpic(); }
-  else if (QS !== 'thump' && recent === 1) questRiseShort();
+  else if (QS !== 'thump') questRiseShort(recent === 1 ? 1 : .72);
   else { tone(70, 0, .16 * big * (recent > 1 ? .6 : 1), .28); tone(140, 0, .05 * big, .12, 'triangle'); } if (S.chain) { S.chain.pop = S.age; S.chain.big = true; }
   if (opt === 'A' && ADD.splash) { S.hops.push({ x, at: S.age }); const b = bar(); for (let i = 0; i < 18 * big; i++) spawn({ x: x + rnd(-6, 6), y, vx: rnd(-150, 150), vy: rnd(-300, -140), g: 800, land: b.y + 2, life: 1.5, size: rnd(1.4, 2.4), col: i % 3 ? XPL : '#fff' }); } }
 function waves(b) { for (const w of S.waves) { const t = (S.age - w.at) / .45; if (t > 1 || t < 0) continue; const a = 1 - t, d = 30 + 260 * eOut(t) * w.big;
@@ -170,7 +172,7 @@ const K = (at, f, xp, big = false, n = 1) => ({ at, f, xp, big, n });
 const MOMENTS = {
   quest: { f0: .52, ev: [K(.3, .111, 2450, true)], dur: 3.4, note: 'A quest turn-in: a big chunk (two segments and the 60% mark).' },
   left: { f0: .22, ev: [K(.3, .111, 2450, true)], dur: 3.4, note: 'The same quest with the bar at 22%: the front is far to the left of you.' },
-  small: { f0: .52, ev: [K(.3, .03, 660, true)], dur: 3, note: 'A small quest (a short one): about half a segment.' },
+  small: { f0: .52, ev: [K(.3, .03, 660, true)], dur: 3.8, note: 'A small quest (a short one): about half a segment.' },
   fast: { f0: .3, ev: [K(.3, .09, 1980, true), K(1.0, .08, 1760, true), K(1.7, .1, 2200, true)], dur: 5, note: 'Three quests handed in quickly (clicking through a quest hub), 0.7 s apart.' },
   quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .1, 2200, true)], dur: 8.4, note: 'Three quests turned in back to back (a quest hub): the 2nd and 3rd are shorter and quieter.' },
   levels: { f0: .93, ev: [K(.3, .111, 2450, true)], dur: 3.8, note: 'A quest that levels you: the effect runs to the bar’s end, then the fill rolls over plainly (the level-up moment is part 2a).' },
@@ -194,9 +196,11 @@ function ticks(b) { for (const tk of S.ticks) { const age = S.age - tk.at, a = c
       spawn({ x, y: b.y + b.h / 2, size: 3, shape: 'ring', grow: 12, life: .4, col: '#fff' }); S.flights.push({ kind: 'drop', x0: x, y0: b.y - 4, at: S.age + .12, lbl: Math.round(tk.m * 100) + '%' }); } continue; }
   if (!tk.sp) { tk.sp = 1; spawn({ x, y: b.y + b.h / 2, size: 4, shape: 'ring', grow: 26, life: .6, col: '#fff' }); }
   text('+10%', x, b.y - 22 - eOut(clamp(age / .4)) * 8, '700 12px system-ui', '#fff', 'center', a); } }
+// Counter slam (round 4): the +XP number drops in after the freeze and lands with a small bounce
+function cDrop(c) { if (!ADD3.counter || c.drop === undefined) return 0; const t = S.age - c.drop, h = c.drops > 1 ? 14 : 46; if (t < 0) return -h; if (t < .14) return -h * (1 - eIn(t / .14)); if (t < .34) return -5 * Math.sin((t - .14) / .2 * Math.PI); return 0; }
 function chainCounter(b, dt) { const c = S.chain; if (!c) return; c.disp += (c.amt - c.disp) * Math.min(1, dt * 7); const hold = opt === 'A' && ADD.chain && c.kills >= 2;
   const a = hold ? (c.released ? 0 : 1) : clamp((2.6 - (S.age - c.last)) / .5); if (a <= 0 || S.shown <= S.m.f0) return;
-  const pop = clamp(1 - (S.age - c.pop) / .25), x = Math.min(headX(b) + 10, b.x + b.w - 70); ctx.save(); ctx.translate(x, b.y - 20); const ps = c.big ? .8 : .25; ctx.scale(1 + pop * ps, 1 + pop * ps);
+  const pop = clamp(1 - (S.age - c.pop) / .25), x = Math.min(headX(b) + 10, b.x + b.w - 70); ctx.save(); const dy = cDrop(c); ctx.translate(x, b.y - 20 + dy); const ps = dy < 0 ? .4 : c.big ? .8 : .25; ctx.scale(1 + pop * ps, 1 + pop * ps);
   const w = text('+' + fmt(c.disp) + ' XP', 0, 0, '700 13px system-ui', pop > .5 ? '#fff' : XPL, 'left', a); if (c.kills > 1) text('×' + c.kills, w + 6, 0, '700 11px system-ui', '#cfc6b0', 'left', a); ctx.restore(); }
 function xpChime(vol, big) { const r = 523; [0, 4, 7].forEach((n, i) => tone(r * 2 * semi(n), i * .04, .035 * vol, .9)); tone(r * 4, .12, .012 * vol, .7); if (big) tone(r * 2 * semi(12), .16, .03, 1.1); }
 // =====================================================================================
@@ -243,8 +247,9 @@ const qpt = (a, c, e, v) => [(1 - v) ** 2 * a[0] + 2 * (1 - v) * v * c[0] + v * 
 // ---------- quest options: how a turn-in arrives (all end in A's impact: freeze, shockwave, sparks, the quest sound) ----------
 const QA = {
 A: { name: 'A. Comet + impact', desc: 'The lock: a comet flies from you and slams into the fill’s end (a freeze, a shockwave along the bar, the quest sound); the new part floods in.',
+  get tail() { return ADD3.after ? 1.5 : .9; },
   // round 3 switches (Locked / Off = the lock): SLAM, BUILD, CON (glint, spray), BB
-  start(st) { const last = S.lastQ; S.lastQ = S.age; st.chained = BB === 'chain' && last !== undefined && S.age - last < 3;
+  start(st) { const last = S.lastQ; S.lastQ = S.age; st.chained = BB === 'chain' && last !== undefined && S.age - last < 3; st.cn = st.chained ? (S.qn = (S.qn || 0) + 1) : (S.qn = 0);
     st.pre = BUILD === 'off' || st.chained ? 0 : BUILD === 'gather' ? .28 : .3; st.o = { t: 0, fly: BUILD === 'back' || st.chained ? .34 : .42, trail: [] }; st.run = clamp(.15 + st.f * 2, .15, .4); st.drops = [];
     if (st.pre) hum(st.pre + st.o.fly, BUILD === 'gather' ? .03 : .022, 65);
     if (QS === 'epic') { S.epicKey = [0, 2, -3][Math.floor(Math.random() * 3)]; questEpicFly(); } },
@@ -258,15 +263,48 @@ A: { name: 'A. Comet + impact', desc: 'The lock: a comet flies from you and slam
         // Backswing: swung back and down to the side, away from the bar,, held a beat, then snapped out faster (a throw)
         else { const dx = tx - c.x, dy = -140, d = Math.hypot(dx * .4, dy), q = eOut(clamp(u / .8)), sg = Math.sign(c.x - tx) || 1; st.lx = c.x - dx * .4 / d * 30 * q + sg * 28 * q; st.ly = c.y + 40 * q;
           glowDot(st.lx, st.ly, 6 * clamp(u * 3), XPL); } }
-      else { const x0 = st.lx ?? c.x, y0 = st.ly ?? c.y;
-        if (cometFly(st.o, x0, y0, tx, ty, 6)) { st.hit = st.t; impact(tx, ty, SLAM);
+      else { const x0 = st.lx ?? c.x, y0 = st.ly ?? c.y; const mol = ADD3.molten && st.o.t < st.o.fly;
+        const hitNow = cometFly(st.o, x0, y0, tx, ty, 6); if (mol && !hitNow) moltenComet(st.o); if (ADD3.contrail) (st.path ||= []).push([st.o.x, st.o.y]);
+        if (hitNow) { st.hit = st.t; impact(tx, ty, SLAM * (1 + .35 * Math.min(st.cn, 2))); hitAdd(st, b, tx, ty);
           if (SLAM > 1) { S.hitUntil = S.age + (SLAM >= 2 ? .16 : .12); const k = [1, .55, .3][Math.min(S.qs.length - 1, 2)]; tone(62, 0, .1 * SLAM * k, .45); tone(125, 0, .04 * SLAM * k, .25, 'triangle'); if (SLAM >= 2) S.waves.push({ x: tx, at: S.age + .12, big: 1 }); }
           if (CON.spray) spray(st, b, tx, 14, -300, -140, -230, 40); } st.o.t += dt; } }
-    else { const ti = st.t - st.hit; landTo(st, eOut(clamp(ti / st.run))); if (st.landed < 1) glowDot(headX(b), ty, 4.5, XPL);
+    else { const ti = st.t - st.hit; landTo(st, eOut(clamp(ti / st.run))); if (st.landed < 1) glowDot(headX(b), ty, 4.5, XPL); afterAdd(st, b, tx, ty, ti, dt);
       // Heaviest: the filled part flashes white
       if (SLAM >= 2 && ti < .22) { ctx.save(); clipBar(b, b.x, headX(b)); ctx.fillStyle = `rgba(255,255,255,${.55 * (1 - ti / .22)})`; ctx.fillRect(b.x, b.y, headX(b) - b.x, b.h); ctx.restore(); } }
     drawDrops(st.drops); } },
 };
+// ---------- round 4 (2026-12-10): visual add-ons on A, switches (all off = the lock) ----------
+const ADD3 = { shatter: false, molten: false, skid: false, contrail: false, crest: false, after: false, counter: false };
+// Molten comet: a wide soft trail, a white-hot core and embers that drift down and wink out
+function moltenComet(o) { const tr = o.trail.slice(-10), n = tr.length; if (n < 2) return; o = { ...o, trail: tr }; ctx.save(); ctx.lineCap = 'round';
+  for (let i = 1; i < n; i++) { const k = i / n; ctx.strokeStyle = `rgba(169,194,255,${.5 * k})`; ctx.lineWidth = 20 * k; ctx.beginPath(); ctx.moveTo(...o.trail[i - 1]); ctx.lineTo(...o.trail[i]); ctx.stroke(); }
+  for (let i = Math.max(1, n - 6); i < n; i++) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3.2 * (i - n + 7) / 6; ctx.beginPath(); ctx.moveTo(...o.trail[i - 1]); ctx.lineTo(...o.trail[i]); ctx.stroke(); }
+  ctx.restore(); glowDot(o.x, o.y, 11, XPL); glowDot(o.x, o.y, 5, '#fff');
+  for (let j = 0; j < 3; j++) if (Math.random() < .75) { const [px, py] = o.trail[Math.max(0, n - 2 - j * 3)]; spawn({ x: px + rnd(-3, 3), y: py + rnd(-3, 3), vx: rnd(-25, 25), vy: rnd(0, 50), g: 400, life: rnd(.4, .75), size: rnd(1.4, 2.6), col: Math.random() < .4 ? '#fff' : XPL }); } }
+// what each add-on does at the moment of the hit
+function hitAdd(st, b, tx, ty) { const x1 = X(b, st.from + st.f);
+  if (ADD3.shatter) { st.shards = []; for (let i = 0; i < 7; i++) { const vy = rnd(-300, -190), T = 2 * -vy / 900, xl = lerp(tx + 4, Math.max(tx + 6, x1 - 3), rnd(0, 1)); st.shards.push({ x: tx, y: ty - 2, vx: (xl - tx) / T + rnd(-15, 15) * 0, vy, r: rnd(0, 6), vr: rnd(-14, 14), s: rnd(2.6, 4.2) }); } }
+  if (ADD3.skid) { st.skids = []; for (let i = 0; i < 9; i++) st.skids.push({ x: tx + rnd(0, 4), vx: rnd(220, 520), hop: rnd(0, 3), a: 1 }); }
+  if (ADD3.contrail && st.path) { const pts = st.path.filter((_, i) => i % 3 === 0); st.trailPts = pts; for (const [x, y] of pts) { if (Math.random() < .35) continue; const g = 260, T = Math.sqrt(2 * Math.max(10, b.y - y) / g), xl = tx - rnd(4, 40); spawn({ x, y, vx: (xl - x) / T * .9, vy: 0, g, land: b.y, life: T + .3, size: rnd(1.1, 1.8), col: Math.random() < .5 ? '#fff' : XPL, delay: 0 }); } }
+  if (ADD3.counter && S.chain) { S.chain.drops = (S.chain.drops || 0) + 1; S.chain.drop = Math.max(S.age, S.hitUntil || 0); } }
+// what each add-on draws after the hit (ti = time since the hit)
+function afterAdd(st, b, tx, ty, ti, dt) { const x1 = X(b, st.from + st.f), hx = headX(b);
+  // Shatter: cracks in the fill at the hit, then shards fall back into the new part
+  if (ADD3.shatter) { if (ti < .35) { ctx.save(); clipBar(b, b.x, hx); ctx.strokeStyle = `rgba(255,255,255,${1 - ti / .35})`; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); for (const [dx, dy] of [[-16, -6], [-12, 6], [-18, 1], [-7, -6]]) { ctx.moveTo(tx, ty); ctx.lineTo(tx + dx, ty + dy); } ctx.stroke(); ctx.restore(); }
+    for (const s of st.shards || []) { if (s.done) continue; s.vy += 900 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.vr * dt;
+      if (s.vy > 0 && s.y >= b.y + 1) { s.done = true; st.nLand = (st.nLand || 0) + 1; if (st.nLand <= 3) spawn({ x: s.x, y: b.y + b.h / 2, size: 2, shape: 'ring', grow: 9, life: .3, col: '#fff' }); if (st.nLand === 1) rtone(659 * semi([0, 2, 4][Math.floor(Math.random() * 3)]), 0, .012, .6); continue; }
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.r); ctx.fillStyle = '#eef3ff'; ctx.shadowColor = XPL; ctx.shadowBlur = 6; ctx.beginPath(); ctx.moveTo(0, -s.s); ctx.lineTo(s.s * .6, s.s * .5); ctx.lineTo(-s.s * .5, s.s * .7); ctx.closePath(); ctx.fill(); ctx.restore(); } }
+  // Skid sparks: grind forward along the top of the fill and die at its front
+  if (ADD3.skid) for (const k of st.skids || []) { if (k.a <= 0) continue; k.vx *= Math.exp(-3.2 * dt); k.x += k.vx * dt; const room = hx - 1 - k.x; k.a = Math.min(k.a, clamp(room / 15)); if (k.vx < 40) k.a -= dt * 4; if (k.a <= 0) continue; const x = Math.min(k.x, hx - 1), len = Math.min(22, k.vx * .05);
+    if (Math.random() < .12) spawn({ x, y: b.y - 1, vx: rnd(-30, 30), vy: rnd(-90, -40), g: 600, land: b.y, life: .35, size: 1.2, col: '#fff' });
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,255,255,${k.a})`; ctx.shadowColor = XPL; ctx.shadowBlur = 6; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - len, b.y - 1 - k.hop); ctx.lineTo(x, b.y - 1 - k.hop * .3); ctx.stroke(); ctx.restore(); }
+  // Contrail: the comet's path hangs in the air and fades while it breaks into motes (spawned at the hit)
+  if (ADD3.contrail && st.path && ti < .7) { ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(200,218,255,${.65 * (1 - ti / .7)})`; ctx.lineWidth = 3; ctx.beginPath(); st.path.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore(); }
+  // Surge crest: a bright crest leads the flood to the new front and breaks there with a small splash
+  if (ADD3.crest) { if (st.landed < 1) { headGlow(b, hx, 1, 30); const lip = 4 * Math.sin(Math.PI * clamp(st.landed * 1.2)); ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y - 8, hx - b.x, b.h + 8); ctx.clip(); const g = ctx.createLinearGradient(0, b.y - lip, 0, b.y + 2); g.addColorStop(0, '#ffffff'); g.addColorStop(1, 'rgba(169,194,255,.6)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(hx - 7, b.y + 1, 9, lip + 1, 0, Math.PI, 2 * Math.PI); ctx.fill(); ctx.restore(); }
+    else if (!st.crestDone) { st.crestDone = 1; for (let i = 0; i < 7; i++) spawn({ x: hx - 3, y: b.y, vx: rnd(-130, -20), vy: rnd(-170, -80), g: 760, land: b.y + 1, life: .8, size: rnd(1.2, 2), col: i % 2 ? '#fff' : XPL }); spawn({ x: hx - 8, y: b.y + b.h / 2, size: 2, shape: 'ring', grow: 5, life: .3, col: '#fff' }); } }
+  // Afterglow: the new part breathes once and fades (1.2 s), so you see what the quest gave
+  if (ADD3.after && ti > st.run) { const u = (ti - st.run) / 1.2; if (u < 1) { const a = .42 * (u < .3 ? Math.sin(u / .3 * Math.PI / 2) : 1 - (u - .3) / .7); ctx.save(); clipBar(b, tx, x1); ctx.fillStyle = `rgba(210,226,255,${a})`; ctx.fillRect(tx, b.y, x1 - tx, b.h); ctx.restore(); } } }
 // ---------- add-ons on A (round 2) ----------
 // 2. Heavier chains: the bar stays swollen over the chain's part while it lasts; when it ends, the counter flies to the ring
 function chainHold(b) { const c = S.chain; if (!ADD.chain || !c || c.kills < 2 || c.released) return; const since = S.age - c.last;
@@ -493,7 +531,9 @@ function aDesc() { const on = Object.keys(CON).filter(k => CON[k]);
   '<b>Slam:</b> ' + ({ 1: 'Locked.', 1.5: 'Heavier: a longer freeze (0.12 s) and shake, the shockwave runs much further, more sparks, a low sub-thump under the sound (it steps down back to back).', 2: 'Heaviest: Heavier pushed further (the shockwave runs the whole bar), plus the filled part flashes white and a second, smaller shockwave follows.' })[SLAM] + ' ' +
   '<b>Build-up:</b> ' + ({ off: 'Off (locked): the comet leaves at once.', gather: 'Gather: motes of light rise from your feet and spiral into you and the comet swells (0.28 s, a soft low hum) before it leaves.', back: 'Backswing: the comet forms and is swung back and down to the side, away from the bar, like a throw’s backswing, held a beat (0.3 s, a soft hum), then snapped out faster.' })[BUILD] + ' ' +
   '<b>Contact:</b> ' + (on.length ? on.map(k => ({ glint: 'the front brightens inside the fill as the comet nears', spray: 'droplets of the fill splash up and land back on it' })[k]).join('; ') + '.' : 'none extra (locked).') + ' ' +
-  '<b>Back to back:</b> ' + (BB === 'full' ? 'Full every time: each turn-in plays its build-up; only the sound steps down.' : 'Chain: a turn-in within 3 s of the last skips the build-up and launches at once (faster); the shockwaves stack and the sound steps down.'); }
+  '<b>Add-ons:</b> ' + (Object.keys(ADD3).filter(k => ADD3[k]).map(k => ({ shatter: 'Shatter (the front cracks, shards burst out and fall back into the new part, each with a tiny tick)', molten: 'Molten comet (a white-hot core, a wide trail, embers drifting down)', skid: 'Skid sparks (sparks grind forward along the top of the fill and die at its front)', contrail: 'Contrail (the path hangs in the air, then breaks into motes that drift down to the front)', crest: 'Surge crest (a bright crest leads the flood and breaks at the new front with a splash)', after: 'Afterglow (the new part breathes once and fades over 1.2 s)', counter: 'Counter slam (the +XP number drops in after the freeze and lands with a bounce)' })[k]).join('; ') || 'none (the lock).') + ' ' +
+  '<b>Back to back:</b> ' + (BB === 'full' ? 'Full every time: each turn-in plays its build-up; only the sound steps down.' : 'Chain: a turn-in within 3 s of the last skips the build-up and launches at once (faster), and each chained slam is a step bigger (1x, 1.35x, 1.7x: a longer freeze, shake and shockwave) like a combo; the sound still steps down.'); }
+document.querySelectorAll('[data-a3]').forEach(x => x.onclick = () => { ADD3[x.dataset.a3] = !ADD3[x.dataset.a3]; x.classList.toggle('on', ADD3[x.dataset.a3]); sync(); play(); });
 document.getElementById('replay').onclick = () => play();
 document.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { QS = x.dataset.q; document.querySelectorAll('[data-q]').forEach(y => y.classList.toggle('on', y === x)); play(); });
 document.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-tab]').forEach(y => y.classList.toggle('on', y === x)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + x.dataset.tab)); resize(); });
