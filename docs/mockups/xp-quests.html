@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on quests (1.5.0 part 1b), round 8: scenes in light</title>
+<title>XP on quests (1.5.0 part 1b), round 9: whole scenes</title>
 <!--
   Part 1b, XP on quests. A fresh page (wow-design-kickoff, 2026-12-08). Option A = the Phase 1 quest lock, Comet + impact,
   copied line for line from xp-p3.html (its fill engine, swell, segment pops, impact and the Rising sound with the
@@ -44,7 +44,7 @@
   <div class="tabs"><button data-tab="now" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="sv">Sound &amp; view</button></div>
   <div class="pane on" id="p-now">
     <div class="row" hidden><b>Quests</b><span id="opts"></span></div>
-    <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="comet2" class="on">Comet strike, lean</button><button data-v="stars2">Starfall</button><button data-v="burst">Burst → Implode</button><button data-v="zip">Tak-tak zip</button></div>
+    <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="pelt" class="on">Starfall (pelting)</button><button data-v="nova">Supernova</button><button data-v="swarm">Meteor swarm</button><button data-v="under">Undercurrent</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
     <div class="row" hidden><b>Contact</b><button data-ct="glint">Front glint</button><button data-ct="spray">Droplet spray</button></div>
@@ -339,7 +339,7 @@ function airDraw(st, dt) {
 // Big number: the +XP punches up out of the hit at twice the size, overshoots, then settles above the front
 function cBig(c) { if (!ADD5.bignum || c.big0 === undefined) return null; const t = S.age - c.big0; if (t < 0) return [14, .6]; if (t < .22) { const u = eOut(t / .22); return [lerp(14, -80, u), lerp(.6, 2.1, u)]; } if (t < .52) return [-80, 2.1]; if (t < .9) { const u = eInOut((t - .52) / .38); return [lerp(-80, 0, u), lerp(2.1, 1, u)]; } return null; }
 // ---------- round 6 (2026-12-10): comet + impact variations (each ends in its own take on the Air dome) ----------
-let VAR = 'comet2';
+let VAR = 'pelt';
 function slamV(st, b, tx, ty) { st.hit = st.t; impact(tx, ty, VAR === 'depth' ? 1.5 : 1); const k = [1, .55, .35][Math.min((S.qs || []).length - 1, 2)];
   // Depth charge: the blast erupts out of the bar (a low boom under the Rising) and throws drops that land back on the fill
   if (VAR === 'depth') { spray(st, b, tx, 16, -360, -190, -170, 30); tone(52, 0, .14 * k, .6); tone(104, 0, .05 * k, .35, 'triangle'); }
@@ -527,6 +527,73 @@ zip: { draw(st, dt, b, tx, ty) { const c = you(), T0 = .22, xs = Math.max(b.x + 
     const flat = st.t > T0 && st.zn >= st.zt.length - 4, [x0, y0] = trailOf(st, x, y, flat ? 16 : 6); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lstreak(x0, y0, x, y, flat ? 10 : 7, 1); if (flat) lstreak(x0, b.y + b.h / 2, x, b.y + b.h / 2, 6, .8); lglow(x, y, 38, CB, .6); lspark(x, y, 5, 1); ctx.restore(); } },
 };
 Object.assign(SCENES, SCENES8);
+// ---------- round 9 (2026-12-10): whole scenes (start -> travel -> impact -> after), built on the light kit ----------
+// a mote pulled from (x, y) to a moving target, arriving at `at` s after it starts
+function homeMote(x, y, tgt, dur, o = {}) { const x0 = x, y0 = y, cx = x + rnd(-80, 80), cy = y + rnd(-90, 20);
+  lp(Object.assign({ x, y, s: rnd(1.3, 2.1), life: dur, maxL: 18, upd: (p, d) => { const u = clamp(p.age / dur), v = eIn(u) * .6 + u * .4, T = tgt();
+    const nx = (1 - v) ** 2 * x0 + 2 * (1 - v) * v * cx + v * v * T.x, ny = (1 - v) ** 2 * y0 + 2 * (1 - v) * v * cy + v * v * T.y; p.vx = (nx - p.x) / Math.max(1e-4, d); p.vy = (ny - p.y) / Math.max(1e-4, d); } }, o)); }
+const SCENES9 = {
+// Supernova: motes pulled off you form a star over the front; it swells, collapses to a point, explodes: a burst of
+// sparks all round and a lance of light driven down into the bar end; embers rain onto the fill
+nova: { draw(st, dt, b, tx, ty) { const c = you(), P = { x: tx - 20, y: b.y - 120 }, T1 = .18, T2 = .26, T3 = .32, t = st.t;
+    if (!st.s0) { st.s0 = 1; for (let i = 0; i < 14; i++) homeMote(c.x + rnd(-12, 12), c.y + rnd(-30, 10), () => P, T1 - rnd(0, .05), { delay: rnd(0, .04), s: rnd(3, 4), maxL: 30 }); rtone(320, 0, .02, .35, 'sine', 960, .3); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (st.hit === undefined) {
+      if (t > T1 * .6 && t < T3) { const sw = t < T2 ? eOut(clamp((t - T1 * .6) / (T2 - T1 * .6))) : 1 - eIn(clamp((t - T2) / (T3 - T2))), fl = .85 + .15 * Math.sin(t * 70);
+        lglow(P.x, P.y, 14 + 46 * sw, CB, .7 * fl); lglow(P.x, P.y, 5 + 12 * sw, CW, 1); lglint(P.x, P.y, 10 + 26 * sw, t * 2.5, .9); lglint(P.x, P.y, 6 + 14 * sw, -t * 3 + .8, .7);
+        if (t > T2 && !st.cl) { st.cl = 1; rtone(900, 0, .018, .1, 'sine', 300, .08); } }
+      if (t >= T3) { const u = clamp((t - T3) / .05); lstreak(P.x, P.y, lerp(P.x, tx, u), lerp(P.y, ty, u), 12, 1);
+        if (!st.ex) { st.ex = 1; lp({ kind: 'flash', x: P.x, y: P.y, s: 90, life: .3 }); for (let i = 0; i < 12; i++) { const a = rnd(Math.PI * .15, Math.PI * .85), v = rnd(220, 480); lp({ x: P.x, y: P.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 4, g: 260, s: rnd(1.2, 2.2), life: rnd(.4, .7), maxL: 16 }); } tone(55, 0, .08, .5); }
+        if (u >= 1) { hitS(st, tx, ty, 1.25); lp({ kind: 'flash', x: tx, y: b.y + b.h / 2, s: 95, life: .3 }); lp({ kind: 'flash', x: tx, y: b.y + b.h / 2, s: 30, life: .14 });
+          for (let i = 0; i < 14; i++) { const x = rnd(Math.max(b.x + 8, tx - 170), tx), vy0 = rnd(-60, 30); lp({ kind: 'ember', x: Math.min(tx - 4, x + rnd(-30, 30)), y: P.y + rnd(-20, 30), vx: rnd(-20, 0), vy: vy0, g: 420, s: rnd(1, 1.7), life: 1.4, delay: rnd(.05, .3), land: b.y + 1, onLand: p => lp({ kind: 'flash', x: p.x, y: b.y + 2, s: 10, life: .2, rgb: CL }) }); } } } }
+    else { const ti = st.t - st.hit; if (ti < .12) lstreak(P.x, P.y, tx, ty, 12 * (1 - ti / .12), 1 - ti / .12); }
+    ctx.restore(); } },
+// Meteor swarm: a cluster of meteors breaks off you in a flare and flies as one tight tumbling group (each circling the
+// others) on a single arc into the bar end; they hit together, then ricochet ahead and land one by one along the new part
+swarm: { draw(st, dt, b, tx, ty) { const c = you(), N = 5, T = .36, t = st.t;
+    if (!st.m) { st.m = Array.from({ length: N }, (_, i) => ({ ph: i / N * 6.283 + rnd(-.3, .3), r: rnd(.8, 1.2), tr: [] })); lp({ kind: 'flash', x: c.x, y: c.y - 10, s: 46, life: .2 }); for (let j = 0; j < 6; j++) lp({ kind: 'ember', x: c.x, y: c.y - 10, vx: rnd(-80, 80), vy: rnd(-80, 20), drag: 4, s: 1.2, life: .3 }); rtone(240, 0, .02, .25, 'triangle', 480, .12); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (st.hit === undefined) { const u = clamp(t / T), v = eIn(u) * .55 + u * .45, cx = c.x - 220, cy = c.y - 60, X0 = (1 - v) ** 2 * c.x + 2 * (1 - v) * v * cx + v * v * tx, Y0 = (1 - v) ** 2 * (c.y - 10) + 2 * (1 - v) * v * cy + v * v * ty, R = 28 * (1 - u * .7), spin = t * 20;
+      lglow(X0, Y0, 34, CB, .35);
+      for (const m of st.m) { const x = X0 + Math.cos(spin + m.ph) * R * m.r, y = Y0 + Math.sin(spin + m.ph) * R * m.r * .7; m.tr.push([x, y]); if (m.tr.length > 6) m.tr.shift(); lstreak(m.tr[0][0], m.tr[0][1], x, y, 5, .9); lspark(x, y, 3, 1); if (Math.random() < .35) lp({ kind: 'ember', x, y, vx: rnd(-30, 30), vy: rnd(-30, 20), drag: 4, s: rnd(.8, 1.3), life: rnd(.15, .26) }); }
+      if (u >= 1) { hitS(st, tx, ty, 1.2); lp({ kind: 'flash', x: tx, y: b.y + b.h / 2, s: 85, life: .28 }); lp({ kind: 'flash', x: tx, y: b.y + b.h / 2, s: 28, life: .14 });
+        const x1 = X(b, st.from + st.f), span = Math.max(20, x1 - 6 - tx); st.m.forEach((m, i) => { const xl = tx + span * (.25 + .75 * (i + 1) / N), vy = rnd(-330, -250), Tf = 2 * -vy / 1100;
+          lp({ x: tx, y: b.y - 2, vx: (xl - tx) / Tf, vy, g: 1100, s: 2.4, life: 2, maxL: 22, delay: i * .03, land: b.y + 1, onLand: p => { lp({ kind: 'flash', x: p.x, y: b.y + b.h / 2, s: 26, life: .22 }); lp({ kind: 'glint', x: p.x, y: b.y - 2, s: 9, life: .26 }); tone(140 * semi([0, 3, 5, 7, 10][i]), 0, .035 * (1 - i * .1), .1, 'triangle'); } }); }); } }
+    ctx.restore(); } },
+// Starfall, pelting one spot: stars glint into the sky above and behind the front, then streak in one after another
+// onto the bar end, each a hit that chips it and heats it brighter; the last and biggest blows it open; the end glows
+// and seals as the fill floods
+pelt: { draw(st, dt, b, tx, ty) { const F = .14, ang = Math.PI * .66;
+    if (!st.sf) { st.heat = 0; const N = (S.qs || []).some(q => S.age - q < 4) ? 3 : 5; let at = .1, g = .07; st.sf = Array.from({ length: N }, (_, i) => { const big = i === N - 1, D = big ? 300 : rnd(210, 300), a = big ? ang : ang + rnd(-.3, .3), o = { a, D, appear: i * .02, at, big, L: rnd(45, 85), w: rnd(3.5, 5.5) }; at += g; g *= .8; return o; }); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; st.heat = Math.max(0, st.heat - dt * .6);
+    for (const [i, s] of st.sf.entries()) { if (s.hit) continue; const sx0 = tx - Math.cos(s.a) * s.D, sy0 = ty - Math.sin(s.a) * s.D;
+      if (st.t >= s.appear && st.t < s.at) { const k = clamp((st.t - s.appear) / .08); lglint(sx0, sy0, (s.big ? 13 : 7) * (k < 1 ? Math.max(0, eBack(k)) : 1), st.t * 2 + i, .9); lglow(sx0, sy0, s.big ? 20 : 12, CB, .5); continue; }
+      if (st.t < s.at) continue; const u = clamp((st.t - s.at) / F), v = eIn(u) * .4 + u * .6, x = lerp(sx0, tx, v), y = lerp(sy0, ty, v), L = (s.big ? 80 : s.L) + 50 * u, sz = s.big ? 18 : 8;
+      lstreak(x - Math.cos(s.a) * L, y - Math.sin(s.a) * L, x, y, s.big ? 8 : s.w, 1); lglow(x, y, sz * 2.2, CB, .55); lglint(x, y, sz, st.t * 6, 1);
+      if (u >= 1) { s.hit = 1; st.heat = Math.min(1, st.heat + .25);
+        if (s.big) { hitS(st, tx, ty, 1.3); hitBurst(b, tx); st.sealAt = st.t; }
+        else { S.shake = Math.max(S.shake, .05); lp({ kind: 'flash', x: tx, y: b.y + b.h / 2, s: 38, life: .2 }); lp({ kind: 'glint', x: tx + rnd(-6, 2), y: b.y - 2, s: rnd(9, 13), life: .26 });
+          for (let j = 0; j < 7; j++) { const a = rnd(Math.PI * 1.08, Math.PI * 1.6), sp = rnd(140, 330); lp({ x: tx - 2, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 800, drag: 1.5, s: rnd(1, 1.6), life: rnd(.3, .5), maxL: 12, land: b.y + 1 }); }
+          tone(95 * semi([0, 2, -2, 3, 0, 5][i]), 0, .07 * (1 - i * .07), .1); rtone(1500 * semi([0, 3, 5, 7, 10, 12][i]), 0, .006, .12); } } }
+    // the bar end, chipped and hot: a heat glow growing with each hit; after the blow it seals over as the fill floods
+    const sealK = st.sealAt === undefined ? 0 : clamp((st.t - st.sealAt) / .6), hx = st.sealAt === undefined ? tx : headX(b), hk = st.sealAt === undefined ? st.heat : (1 - sealK) * .9;
+    if (hk > .02) { lglow(hx, b.y + b.h / 2, 12 + 26 * hk, CW, .5 * hk); lglow(hx, b.y + b.h / 2, 30 + 40 * hk, CB, .35 * hk); }
+    ctx.restore(); } },
+// Undercurrent: an orb leaves you and dives into the fill far behind the front with a plunk; it runs along inside the
+// fill as a bright glow, quicker and quicker, and erupts out of the bar end: a geyser of sparks that arcs over and
+// rains onto the new part
+under: { draw(st, dt, b, tx, ty) { const c = you(), T0 = .2, T1 = .17, xs = Math.max(b.x + 16, tx - 260), t = st.t;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (t < T0) { const u = t / T0, v = eIn(u) * .55 + u * .45, x = lerp(c.x, xs, v), y = lerp(c.y - 10, ty, v) - Math.sin(Math.PI * v) * 80; const [x0, y0] = trailOf(st, x, y, 8); lstreak(x0, y0, x, y, 6, .9); lglow(x, y, 24, CB, .6); lspark(x, y, 3.4, 1); }
+    else if (st.hit === undefined) { if (!st.dv) { st.dv = 1; rtone(320, 0, .04, .18, 'sine', 120, .12); hum(T1, .025, 60); lp({ kind: 'flash', x: xs, y: b.y + b.h / 2, s: 34, life: .22 }); for (let j = 0; j < 6; j++) lp({ x: xs, y: b.y, vx: rnd(-60, 40), vy: rnd(-200, -90), g: 800, s: 1.1, life: .35, maxL: 8, land: b.y + 1 }); }
+      const u = clamp((t - T0) / T1), x = lerp(xs, tx, eIn(u) * .7 + u * .3); ctx.save(); clipBar(b); lglow(x, b.y + b.h / 2, 30, CW, .9); lglow(x, b.y + b.h / 2, 60, CB, .6); const g = ctx.createLinearGradient(xs, 0, x, 0); g.addColorStop(0, 'rgba(140,175,255,0)'); g.addColorStop(1, 'rgba(220,232,255,.8)'); ctx.fillStyle = g; ctx.fillRect(xs, b.y, x - xs, b.h); ctx.restore();
+      if (Math.random() < .6) lp({ kind: 'ember', x: x + rnd(-6, 2), y: b.y - 1, vx: rnd(-20, 10), vy: rnd(-90, -40), drag: 3, s: rnd(.9, 1.4), life: rnd(.2, .35) });
+      if (u >= 1) { hitS(st, tx, ty, 1.25); lp({ kind: 'flash', x: tx, y: b.y + b.h / 2, s: 90, life: .3 }); lp({ kind: 'flash', x: tx, y: b.y - 30, s: 50, life: .25 });
+        st.jet = st.t; const x1 = X(b, st.from + st.f); for (let i = 0; i < 52; i++) { const vy = rnd(-730, -420), Tf = 2 * -vy / 1800, xl = i % 3 ? rnd(tx + 4, Math.max(tx + 8, x1 - 4)) : rnd(Math.max(b.x + 8, tx - 120), tx); lp({ x: tx + rnd(-5, 5), y: b.y, vx: (xl - tx) / Tf * rnd(.9, 1.1), vy, g: 1800, drag: 0, s: rnd(1.4, 2.8), life: 2, maxL: 26, delay: rnd(0, .07), land: b.y + 1, onLand: p => lp({ kind: 'flash', x: p.x, y: b.y + 2, s: 12, life: .2, rgb: CL }) }); } } }
+        if (st.jet !== undefined) { const ti = st.t - st.jet; if (ti < .28) { const h = 150 * eOut(clamp(ti / .07)), a = 1 - clamp((ti - .06) / .22); lstreak(tx, b.y, tx, b.y - h, 16, a, CB); lstreak(tx, b.y, tx, b.y - h * .8, 7, a, CW); lglow(tx, b.y - h * .5, 40, CB, .35 * a); } }
+    ctx.restore(); } },
+};
+Object.assign(SCENES, SCENES9);
 // ---------- add-ons on A (round 2) ----------
 // 2. Heavier chains: the bar stays swollen over the chain's part while it lasts; when it ends, the counter flies to the ring
 function chainHold(b) { const c = S.chain; if (!ADD.chain || !c || c.kills < 2 || c.released) return; const since = S.age - c.last;
@@ -742,7 +809,7 @@ const oEl = document.getElementById('opts');
 Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt.textContent = OPTS[k].name; bt.dataset.o = k; bt.onclick = () => { opt = k; sync(); play(); }; oEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
 
-  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc8() : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
+  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc9() : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
 document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { moment = x.dataset.m; sync(); play(); });
 // round 3: switches on A
 const pick = (sel, fn) => document.querySelectorAll(sel).forEach(x => x.onclick = () => { fn(x); document.querySelectorAll(sel).forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
@@ -765,6 +832,12 @@ function aDesc6() { return ({
   implode: '<b>Implode-burst.</b> As the comet comes in, the motes of light around the front rush inward with a closing ring, all pulling to the spot, and the moment it lands it all bursts back out as a quicker dome. Pull-in then blast, no pause.',
   cannon: '<b>Cannonball.</b> The comet drops from you onto the fill 200 px behind the front and shoots flat along it (a bright run inside the fill, a low rumble) into the front, shoving it forward with a thud and spray kicked up and back. No dome: the shove is the contact.',
   star: '<b>Starburst.</b> At contact the comet bursts: straight rays of light shoot out in a fan above the front (long and short), then pull back from the inside and fade, with a glassy struck note. No dome.' })[VAR] + '<br>Each is the normal (mid-level) version; small and big quest versions come once a style is picked. Quest sound: Rising (back to back: Rising, a short Rising, a quieter short Rising).'; }
+function aDesc9() { return ({
+  a: '<b>A. The lock, unchanged.</b> A comet flies from you in an arc and slams into the fill’s end: a freeze, a shake, a shockwave both ways along the bar, the Rising sound; the new part floods in.',
+  pelt: '<b>Starfall, pelting one spot.</b> <i>Start:</i> stars glint into the sky above and behind the front. <i>Travel:</i> they streak in one after another from slightly different angles, quicker and quicker, all at the bar end (five stars; three when turn-ins come back to back). <i>Impact:</i> each hit chips it (a flash, a glint, sparks thrown back, a small shake, a thud) and heats it brighter; the last and biggest blows it open. <i>After:</i> the hot end glows and seals over as the fill floods.',
+  nova: '<b>Supernova.</b> <i>Start:</i> motes are pulled off you on curving paths into a small star forming above the front (a rising shimmer). <i>Travel:</i> it swells, flickering, then collapses to a point. <i>Impact:</i> it explodes: sparks burst all round and a lance of light drives down into the bar end. <i>After:</i> embers drift down onto the fill and flash where they land.',
+  swarm: '<b>Meteor swarm.</b> <i>Start:</i> a cluster of five meteors breaks off you in a flare. <i>Travel:</i> they fly as one tight tumbling group, each circling the others, on a single arc, shedding embers. <i>Impact:</i> they hit the bar end together. <i>After:</i> they ricochet ahead and land one by one along the new part, a flash, a glint and a note each.',
+  under: '<b>Undercurrent.</b> <i>Start:</i> an orb leaves you and dives into the fill far behind the front with a plunk. <i>Travel:</i> it runs along inside the fill as a bright glow, quicker and quicker, bubbling sparks. <i>Impact:</i> it erupts out of the bar end. <i>After:</i> a geyser of sparks arcs over and rains onto the new part, a small flash for each.' })[VAR] + '<br>Each is a whole scene, built from light. Normal (mid-level) versions; small and big quests come once a scene is picked.'; }
 function aDesc8() { return ({
   a: '<b>A. The lock, unchanged.</b> A comet flies from you in an arc and slams into the fill’s end: a freeze, a shake, a shockwave both ways along the bar, the Rising sound; the new part floods in.',
   comet2: '<b>Comet strike, lean.</b> A slim, hot comet (a white core in a blue bloom with a short tapered tail, shedding embers) whips from you to the front in 0.34 s. It comes in low and angled from your side. The hit: a bloom, four glints popping in turn round it (like the Epic popup), sparks thrown up and back that land on the fill with small flashes.',

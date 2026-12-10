@@ -759,3 +759,23 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   Critic (filmstrips) fixes applied: each scene its own payoff (all shared one), the comet bigger and in from the side,
   Starfall's landings and last star bigger, the burst over the fill only with short streaks, the zip bigger and taller.
   Critic's likely favourite: Starfall.
+- Round 8 verdict (the user): **"the animation quality is MUCH better"** (saved as the kit skill `wow-animation-craft`,
+  wow-addon-kit 0.11.0). Starfall: wants it **impacting a single spot at the end of the bar, pelting/damaging it**.
+  Tak-tak zip: too slow, especially with several turn-ins: **replace it**. All four feel like **one part of a scene**:
+  needs more pieces (how it starts, how it travels, the impact, the after). Next pitch: some ideas of mine without their
+  influence, some built on what they liked.
+- Pitch R9 (checkboxes): every option a whole scene, start -> travel -> impact -> after. Built on the user's likes:
+  **Supernova, Meteor swarm, Starfall two-stage (pelting one spot), Undercurrent** (picked to replace the comet: Depth
+  charge + Eruption). The user's picks from my own ideas, for round 10: **Arcane volley, Rising souls, Railgun, Charged
+  arc** (split into two rounds of four).
+- **Round 9** (`SCENES9`; row Scene, default Starfall pelting): **Starfall, pelting** (stars glint into the sky behind the
+  front, streak in from varied angles, quicker and quicker, all onto the bar end: each hit chips it (flash, glint,
+  sparks, small shake, a thud) and heats it brighter; the biggest blows it open; the hot end seals as the fill floods;
+  5 stars, 3 when turn-ins come back to back), **Supernova** (motes pulled off you form a star over the front, it swells,
+  collapses, explodes: sparks thrown down and a lance of light into the bar end; embers drift onto the fill),
+  **Meteor swarm** (five meteors fly as one tight tumbling cluster on one arc, hit together, ricochet ahead and land one by
+  one along the new part with a note each), **Undercurrent** (an orb dives into the fill far behind the front, runs inside
+  it as a glow, erupts out of the bar end: a 150 px jet and a geyser of sparks raining along the new part). Turn-in ->
+  hit 0.35-0.45 s each. Critic (filmstrips) fixes applied: Swarm's mechanism changed (it read like Starfall), Starfall
+  varied, Supernova's motes bigger, burst smaller and down, embers off the empty part, Undercurrent's geyser lower.
+  Open (critic): should later back-to-back turn-ins play shorter versions; may the "after" rise above the action bars.
