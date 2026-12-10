@@ -646,3 +646,17 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   Event to slam now: A 0.43 s, B 0.93, C 0.78, D 0.85, E 1.12, F 0.88. Critic: B is the closest to A, E and F both
   swing a ball on a line (keep one), all five share one ball; its pick C Thunderclap. Open question: back to back,
   should the build-up play every time, only on the first turn-in, or be cut under 0.6 s?
+- Round 2 verdict (the user, 2026-12-10): "Yeah, let's just iterate on A." B-F set aside (in git at 37be8af); A
+  stays the base, refinements next (as switches on A).
+- Iterate on A (checkboxes): push **Bigger slam, Comet build-up, Contact pieces** (not "reward after"). Back to back:
+  the user was unsure; my recommendation: **Chain** (hand-ins come in twos to fives, each keeps its slam; only the
+  first plays the build-up, the next within 3 s launches at once, shockwaves stack, the sound steps down).
+- **Round 3** = switches on A (each's first choice is the lock): Slam Locked / Heavier (freeze 0.12 s, impact 1.5,
+  62+125 Hz sub-thump stepping down back to back) / Heaviest (impact 2, freeze 0.16 s, the filled part flashes white,
+  a second shockwave 0.12 s later); Build-up Off / Gather (0.28 s: motes rise from your feet and spiral in, the comet
+  swells, soft hum) / Backswing (0.3 s: swung back and down to the side, held, snapped out faster); Contact Front glint
+  (the front brightens inside the fill as the comet nears) / Droplet spray (splashes up, lands back on the fill, away
+  from the counter); Back to back Full every time / Chain; new moment "3 fast" (0.7 s apart). Event to slam: off 0.43 s,
+  gather 0.70, backswing 0.64. Critic: dropped Light column (light-only payoff) and Crater ring (doubles the
+  shockwave), Target ring became the Front glint (the ring sat over the empty part); its likely set: Heavier +
+  Backswing + Droplet spray + Chain. Open: is Heaviest's flash too much for how often turn-ins happen?

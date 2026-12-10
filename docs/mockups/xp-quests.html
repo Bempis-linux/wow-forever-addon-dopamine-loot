@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on quests (1.5.0 part 1b), round 2</title>
+<title>XP on quests (1.5.0 part 1b), round 3: iterating on A</title>
 <!--
   Part 1b, XP on quests. A fresh page (wow-design-kickoff, 2026-12-08). Option A = the Phase 1 quest lock, Comet + impact,
   copied line for line from xp-p3.html (its fill engine, swell, segment pops, impact and the Rising sound with the
@@ -43,9 +43,13 @@
 <div id="dock">
   <div class="tabs"><button data-tab="now" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="sv">Sound &amp; view</button></div>
   <div class="pane on" id="p-now">
-    <div class="row"><b>Quests</b><span id="opts"></span></div>
+    <div class="row" hidden><b>Quests</b><span id="opts"></span></div>
+    <div class="row"><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
+    <div class="row"><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
+    <div class="row"><b>Contact</b><button data-ct="glint">Front glint</button><button data-ct="spray">Droplet spray</button></div>
+    <div class="row"><b>Back to back</b><button data-bb="full" class="on">Full every time</button><button data-bb="chain">Chain</button></div>
     <div class="row"><b>Moment</b>
-      <button data-m="quest" class="on">Quest</button><button data-m="left">Quest, bar at 22%</button><button data-m="small">Small quest</button><button data-m="quests">3 in a row</button><button data-m="levels">Quest that levels you</button>
+      <button data-m="quest" class="on">Quest</button><button data-m="left">Quest, bar at 22%</button><button data-m="small">Small quest</button><button data-m="quests">3 in a row</button><button data-m="fast">3 fast</button><button data-m="levels">Quest that levels you</button>
       <button id="replay">▶ Replay</button></div>
     <div class="row" id="qsRow"><b>Quest sound</b><button data-q="thump">Thump + chime</button><button data-q="rise" class="on">Rising</button><button data-q="epic">Dramatic rise</button></div>
     <p class="desc" id="desc"></p>
@@ -152,7 +156,7 @@ function impact(x, y, big = 1) { S.hitUntil = S.age + .07 * big; S.shake = .18 *
   else if (QS !== 'thump' && recent === 1) questRiseShort();
   else { tone(70, 0, .16 * big * (recent > 1 ? .6 : 1), .28); tone(140, 0, .05 * big, .12, 'triangle'); } if (S.chain) { S.chain.pop = S.age; S.chain.big = true; }
   if (opt === 'A' && ADD.splash) { S.hops.push({ x, at: S.age }); const b = bar(); for (let i = 0; i < 18 * big; i++) spawn({ x: x + rnd(-6, 6), y, vx: rnd(-150, 150), vy: rnd(-300, -140), g: 800, land: b.y + 2, life: 1.5, size: rnd(1.4, 2.4), col: i % 3 ? XPL : '#fff' }); } }
-function waves(b) { for (const w of S.waves) { const t = (S.age - w.at) / .45; if (t > 1) continue; const a = 1 - t, d = 30 + 260 * eOut(t) * w.big;
+function waves(b) { for (const w of S.waves) { const t = (S.age - w.at) / .45; if (t > 1 || t < 0) continue; const a = 1 - t, d = 30 + 260 * eOut(t) * w.big;
   ctx.save(); ctx.fillStyle = `rgba(255,255,255,${.5 * a})`; ctx.fillRect(w.x - d, b.y - 1, 3, b.h + 2); ctx.fillRect(w.x + d - 3, b.y - 1, 3, b.h + 2); ctx.fillStyle = `rgba(169,194,255,${.25 * a})`; ctx.fillRect(Math.max(b.x, w.x - d), b.y, Math.min(b.w, d * 2), b.h); ctx.restore(); } }
 function cometFly(o, x0, y0, tx, ty, size) { const u = clamp(o.t / o.fly), cx = lerp(x0, tx, .4), cy = y0 - 140, v = eIn(u) * .7 + u * .3, x = (1 - v) ** 2 * x0 + 2 * (1 - v) * v * cx + v * v * tx, y = (1 - v) ** 2 * y0 + 2 * (1 - v) * v * cy + v * v * ty;
   o.trail.push([x, y]); if (o.trail.length > 16) o.trail.shift(); ctx.save(); ctx.lineCap = 'round'; for (let i = 1; i < o.trail.length; i++) { ctx.strokeStyle = XPL; ctx.globalAlpha = i / o.trail.length * .75; ctx.lineWidth = size * i / o.trail.length; ctx.beginPath(); ctx.moveTo(...o.trail[i - 1]); ctx.lineTo(...o.trail[i]); ctx.stroke(); }
@@ -167,10 +171,12 @@ const MOMENTS = {
   quest: { f0: .52, ev: [K(.3, .111, 2450, true)], dur: 3.4, note: 'A quest turn-in: a big chunk (two segments and the 60% mark).' },
   left: { f0: .22, ev: [K(.3, .111, 2450, true)], dur: 3.4, note: 'The same quest with the bar at 22%: the front is far to the left of you.' },
   small: { f0: .52, ev: [K(.3, .03, 660, true)], dur: 3, note: 'A small quest (a short one): about half a segment.' },
+  fast: { f0: .3, ev: [K(.3, .09, 1980, true), K(1.0, .08, 1760, true), K(1.7, .1, 2200, true)], dur: 5, note: 'Three quests handed in quickly (clicking through a quest hub), 0.7 s apart.' },
   quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .1, 2200, true)], dur: 8.4, note: 'Three quests turned in back to back (a quest hub): the 2nd and 3rd are shorter and quieter.' },
   levels: { f0: .93, ev: [K(.3, .111, 2450, true)], dur: 3.8, note: 'A quest that levels you: the effect runs to the bar’s end, then the fill rolls over plainly (the level-up moment is part 2a).' },
 };
 let S = null, opt = 'A', kopt = 'A', qopt = 'A', moment = 'quest', SPEED = 1, FROZEN = false;
+let SLAM = 1, BUILD = 'off', BB = 'full'; const CON = { glint: false, spray: false };
 const ADD = { rip: false, chain: false, splash: false, spout: false }, RING = false;
 function play() { const m = MOMENTS[moment]; S = { m, age: 0, fired: {}, shown: m.f0, real: m.f0, evs: [], segs: {}, ticks: [], waves: [], kv: [], chain: null, shake: 0, rips: [], hops: [], flights: [] }; P = []; OPTS[opt].init?.();
   document.getElementById('note').textContent = OPTS[opt].name + ' · ' + m.note; }
@@ -237,8 +243,29 @@ const qpt = (a, c, e, v) => [(1 - v) ** 2 * a[0] + 2 * (1 - v) * v * c[0] + v * 
 // ---------- quest options: how a turn-in arrives (all end in A's impact: freeze, shockwave, sparks, the quest sound) ----------
 const QA = {
 A: { name: 'A. Comet + impact', desc: 'The lock: a comet flies from you and slams into the fill’s end (a freeze, a shockwave along the bar, the quest sound); the new part floods in.',
-  start(st) { st.o = { t: 0, fly: .42, trail: [] }; st.run = clamp(.15 + st.f * 2, .15, .4); if (QS === 'epic') { S.epicKey = [0, 2, -3][Math.floor(Math.random() * 3)]; questEpicFly(); } },
-  arrive(st, dt, b, ty) { const tx = b.x + b.w * st.from; if (!st.hit) { if (cometFly(st.o, you().x, you().y, tx, ty, 6)) { st.hit = st.t; impact(tx, ty, 1); } st.o.t += dt; } else { landTo(st, eOut(clamp((st.t - st.hit) / st.run))); if (st.landed < 1) glowDot(headX(b), ty, 4.5, XPL); } } },
+  // round 3 switches (Locked / Off = the lock): SLAM, BUILD, CON (glint, spray), BB
+  start(st) { const last = S.lastQ; S.lastQ = S.age; st.chained = BB === 'chain' && last !== undefined && S.age - last < 3;
+    st.pre = BUILD === 'off' || st.chained ? 0 : BUILD === 'gather' ? .28 : .3; st.o = { t: 0, fly: BUILD === 'back' || st.chained ? .34 : .42, trail: [] }; st.run = clamp(.15 + st.f * 2, .15, .4); st.drops = [];
+    if (st.pre) hum(st.pre + st.o.fly, BUILD === 'gather' ? .03 : .022, 65);
+    if (QS === 'epic') { S.epicKey = [0, 2, -3][Math.floor(Math.random() * 3)]; questEpicFly(); } },
+  arrive(st, dt, b, ty) { const tx = b.x + b.w * st.from, c = you(); stepDrops(st.drops, dt, b);
+    if (!st.hit) {
+      // Front glint: the front brightens inside the fill as the comet nears (never past the front)
+      if (CON.glint) { const u = clamp(st.t / (st.pre + st.o.fly)); headGlow(b, tx, .25 + .75 * eIn(u), 22 + 14 * u); }
+      if (st.t < st.pre) { const u = st.t / st.pre;
+        // Gather: motes rise from your feet and spiral into you while the comet swells
+        if (BUILD === 'gather') { for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + u * 2.2, k = eIn(u), r = 34 * (1 - k); glowDot(c.x + Math.cos(a) * r, lerp(c.y + 34, c.y, k) + Math.sin(a) * r * .35, 2.5, XPL); } glowDot(c.x, c.y, 6 * eOut(u) + .5, XPL); }
+        // Backswing: swung back and down to the side, away from the bar,, held a beat, then snapped out faster (a throw)
+        else { const dx = tx - c.x, dy = -140, d = Math.hypot(dx * .4, dy), q = eOut(clamp(u / .8)), sg = Math.sign(c.x - tx) || 1; st.lx = c.x - dx * .4 / d * 30 * q + sg * 28 * q; st.ly = c.y + 40 * q;
+          glowDot(st.lx, st.ly, 6 * clamp(u * 3), XPL); } }
+      else { const x0 = st.lx ?? c.x, y0 = st.ly ?? c.y;
+        if (cometFly(st.o, x0, y0, tx, ty, 6)) { st.hit = st.t; impact(tx, ty, SLAM);
+          if (SLAM > 1) { S.hitUntil = S.age + (SLAM >= 2 ? .16 : .12); const k = [1, .55, .3][Math.min(S.qs.length - 1, 2)]; tone(62, 0, .1 * SLAM * k, .45); tone(125, 0, .04 * SLAM * k, .25, 'triangle'); if (SLAM >= 2) S.waves.push({ x: tx, at: S.age + .12, big: 1 }); }
+          if (CON.spray) spray(st, b, tx, 14, -300, -140, -230, 40); } st.o.t += dt; } }
+    else { const ti = st.t - st.hit; landTo(st, eOut(clamp(ti / st.run))); if (st.landed < 1) glowDot(headX(b), ty, 4.5, XPL);
+      // Heaviest: the filled part flashes white
+      if (SLAM >= 2 && ti < .22) { ctx.save(); clipBar(b, b.x, headX(b)); ctx.fillStyle = `rgba(255,255,255,${.55 * (1 - ti / .22)})`; ctx.fillRect(b.x, b.y, headX(b) - b.x, b.h); ctx.restore(); } }
+    drawDrops(st.drops); } },
 };
 // ---------- add-ons on A (round 2) ----------
 // 2. Heavier chains: the bar stays swollen over the chain's part while it lasts; when it ends, the counter flies to the ring
@@ -455,8 +482,18 @@ const oEl = document.getElementById('opts');
 Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt.textContent = OPTS[k].name; bt.dataset.o = k; bt.onclick = () => { opt = k; sync(); play(); }; oEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
 
-  document.getElementById('desc').innerHTML = (opt === 'A' ? '<b>A. Comet + impact (the Phase 1 quest lock, unchanged).</b> A comet flies from you and slams into the fill’s end: a freeze, a little shake of the world, a shockwave along the bar, the quest sound (Rising by default; back to back it steps down: Rising, a short Rising, a soft thump). The fill swells like liquid as the XP lands and finished segments pop.' : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
+  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc() : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
 document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { moment = x.dataset.m; sync(); play(); });
+// round 3: switches on A
+const pick = (sel, fn) => document.querySelectorAll(sel).forEach(x => x.onclick = () => { fn(x); document.querySelectorAll(sel).forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
+pick('[data-sl]', x => SLAM = +x.dataset.sl); pick('[data-bu]', x => BUILD = x.dataset.bu); pick('[data-bb]', x => BB = x.dataset.bb);
+document.querySelectorAll('[data-ct]').forEach(x => x.onclick = () => { CON[x.dataset.ct] = !CON[x.dataset.ct]; x.classList.toggle('on', CON[x.dataset.ct]); sync(); play(); });
+function aDesc() { const on = Object.keys(CON).filter(k => CON[k]);
+  return '<b>A. Comet + impact (the lock), with switches.</b> A comet flies from you and slams into the fill’s end: a freeze, a shake of the world, a shockwave along the bar, the Rising sound; the new part floods in. Every switch’s first choice is the lock.<br>' +
+  '<b>Slam:</b> ' + ({ 1: 'Locked.', 1.5: 'Heavier: a longer freeze (0.12 s) and shake, the shockwave runs much further, more sparks, a low sub-thump under the sound (it steps down back to back).', 2: 'Heaviest: Heavier pushed further (the shockwave runs the whole bar), plus the filled part flashes white and a second, smaller shockwave follows.' })[SLAM] + ' ' +
+  '<b>Build-up:</b> ' + ({ off: 'Off (locked): the comet leaves at once.', gather: 'Gather: motes of light rise from your feet and spiral into you and the comet swells (0.28 s, a soft low hum) before it leaves.', back: 'Backswing: the comet forms and is swung back and down to the side, away from the bar, like a throw’s backswing, held a beat (0.3 s, a soft hum), then snapped out faster.' })[BUILD] + ' ' +
+  '<b>Contact:</b> ' + (on.length ? on.map(k => ({ glint: 'the front brightens inside the fill as the comet nears', spray: 'droplets of the fill splash up and land back on it' })[k]).join('; ') + '.' : 'none extra (locked).') + ' ' +
+  '<b>Back to back:</b> ' + (BB === 'full' ? 'Full every time: each turn-in plays its build-up; only the sound steps down.' : 'Chain: a turn-in within 3 s of the last skips the build-up and launches at once (faster); the shockwaves stack and the sound steps down.'); }
 document.getElementById('replay').onclick = () => play();
 document.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { QS = x.dataset.q; document.querySelectorAll('[data-q]').forEach(y => y.classList.toggle('on', y === x)); play(); });
 document.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-tab]').forEach(y => y.classList.toggle('on', y === x)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + x.dataset.tab)); resize(); });
