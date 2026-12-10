@@ -95,7 +95,11 @@ Status: open / designing / LOCKED / built.
 The bar's "own the fill" technique already works in game (`XPBarTest.lua`, round 2), so building can wait for the locks.
 
 ## Circle back (notes the user left on locked parts)
-- (none yet)
+- **XP bar at the top of the screen** (the user, 2026-12-10): players can place the XP bar at the top (Edit Mode, other
+  layouts), so every XP effect needs a **flip**: mirror it vertically (what comes from above comes from below, sparks
+  thrown up are thrown down, rims swap), so nothing plays off screen. Applies to 1a (built: the kill star cuts in from
+  above the action bars) and every later XP part; likely automatic (bar in the top half of the screen → flipped) with a
+  setting to force it. Design each part so it mirrors cleanly; build it with the leveling build.
 
 ## Rounds log
 Rounds are logged here per part (newest last); move old detail to a rounds file when this grows.
@@ -612,3 +616,33 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   a faster start; C shorter (pool 0.42 s, the wave back 0.55 s), lower (gate 16 px, pool 10 px), noise bursts replaced by
   a tonal knock and a droplet patter. Critic's pick: B. **Open (critic):** where should the hit land: at the old front
   (B: drops in, then spreads), at the new front (C, D: carried, then slams), or both?
+- **Round 1 verdict (2026-12-10):** none of B-D; "they don't feel very satisfying compared to A the lock. A feels much
+  more impactful and like you gained a reward."
+  The user (2026-12-10): "most likely I will stick with A but I want to see where this can go before I lock too soon"
+  (as with kills, where pushing through found the shooting star). What makes A a reward (checkboxes): **one big slam**
+  and **the Rising sound** (not ticked: that it comes from you, the liquid swell). Direction: **new ideas built on A's
+  strengths**.
+- Pitch R2 (checkboxes, every option ends in one big slam with the Rising sound): Heavy lob, Slab drop, Thunderclap,
+  Skyfall; Bounce-in, Hammer throw, Wrecking swing. Ticked: **Heavy lob, Thunderclap, Skyfall, Hammer throw, Wrecking
+  swing**; asked which four first: "do all 5, I'll take the slowness this round".
+- **Round 2** (same page; round 1's B-D in git at 69d9eaf): each option ends in A's own slam (`impact()`: freeze, world
+  shake, the shockwave both ways, the quest sound with its step-down) and floods the new part like A; each arrives its
+  own way: **B Heavy lob** (swells out of you, dips, heaved up in a high arc, hangs, drops faster as a spot of light grows
+  on the front, squash, slam, wide ring, droplets), **C Thunderclap** (leaves you, splits; the halves sweep out wide above
+  the front, hang a silent beat, swing in on arcs and clap together just above the front: flattened, a sheet of light
+  between them, a ring through the air, the slam), **D Skyfall** (shot straight up off the top of the screen; a silent
+  held beat, the front pulses twice; plummets straight down with a long streak: the biggest slam, a column of light, two
+  rings, debris), **E Hammer throw** (whirls round you twice on a wire, faster on a widening circle, behind you dimmer;
+  released on the tangent that points at the bar, flies flat into the front; the wire whips back), **F Wrecking swing**
+  (pulled back from you on a line, hangs, swings down in a big arc into the front side-on, chunks blown forward, rebounds
+  and fades). The Quest sound row now applies to every option (Rising by default). Event to slam: A 0.43 s, B 1.2,
+  C 0.78, D 1.07, E 1.08, F 0.97. Checks: every option x moment fills to the real value, no errors (the 3-in-a-row moment
+  lengthened to 8.4 s so the third lob finishes); full-screen and contact filmstrips at PC size.
+- Critic fixes (round 2): B-F now carry A's whole reward layer (the "+XP" counter, segment pops, +10% ticks) so only
+  the arrival differs; a soft low hum under each build-up (cut by the slam, quieter back to back); B quicker (apex
+  85 px, a 12 px dip-and-heave); C halves r 10, opened 190 px wide; D hold 0.2 s with a ring tightening over the spot;
+  E whirl 90x30 with a 2 px wire; F hangs from a visible anchor and hits 20 degrees short of vertical (it smashes down
+  into the front instead of skimming). New moment "Quest, bar at 22%" (the front far left of you, so the paths differ).
+  Event to slam now: A 0.43 s, B 0.93, C 0.78, D 0.85, E 1.12, F 0.88. Critic: B is the closest to A, E and F both
+  swing a ball on a line (keep one), all five share one ball; its pick C Thunderclap. Open question: back to back,
+  should the build-up play every time, only on the first turn-in, or be cut under 0.6 s?

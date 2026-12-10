@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP on quests (1.5.0 part 1b), round 1</title>
+<title>XP on quests (1.5.0 part 1b), round 2</title>
 <!--
   Part 1b, XP on quests. A fresh page (wow-design-kickoff, 2026-12-08). Option A = the Phase 1 quest lock, Comet + impact,
   copied line for line from xp-p3.html (its fill engine, swell, segment pops, impact and the Rising sound with the
@@ -45,9 +45,9 @@
   <div class="pane on" id="p-now">
     <div class="row"><b>Quests</b><span id="opts"></span></div>
     <div class="row"><b>Moment</b>
-      <button data-m="quest" class="on">Quest</button><button data-m="small">Small quest</button><button data-m="quests">3 in a row</button><button data-m="levels">Quest that levels you</button>
+      <button data-m="quest" class="on">Quest</button><button data-m="left">Quest, bar at 22%</button><button data-m="small">Small quest</button><button data-m="quests">3 in a row</button><button data-m="levels">Quest that levels you</button>
       <button id="replay">▶ Replay</button></div>
-    <div class="row" id="qsRow"><b>A's sound</b><button data-q="thump">Thump + chime</button><button data-q="rise" class="on">Rising</button><button data-q="epic">Dramatic rise</button></div>
+    <div class="row" id="qsRow"><b>Quest sound</b><button data-q="thump">Thump + chime</button><button data-q="rise" class="on">Rising</button><button data-q="epic">Dramatic rise</button></div>
     <p class="desc" id="desc"></p>
   </div>
   <div class="pane" id="p-final">
@@ -165,8 +165,9 @@ function frac(v) { if (v < 1) return v; if (S.wrapAt === undefined) S.wrapAt = S
 const K = (at, f, xp, big = false, n = 1) => ({ at, f, xp, big, n });
 const MOMENTS = {
   quest: { f0: .52, ev: [K(.3, .111, 2450, true)], dur: 3.4, note: 'A quest turn-in: a big chunk (two segments and the 60% mark).' },
+  left: { f0: .22, ev: [K(.3, .111, 2450, true)], dur: 3.4, note: 'The same quest with the bar at 22%: the front is far to the left of you.' },
   small: { f0: .52, ev: [K(.3, .03, 660, true)], dur: 3, note: 'A small quest (a short one): about half a segment.' },
-  quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .1, 2200, true)], dur: 7.4, note: 'Three quests turned in back to back (a quest hub): the 2nd and 3rd are shorter and quieter.' },
+  quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .1, 2200, true)], dur: 8.4, note: 'Three quests turned in back to back (a quest hub): the 2nd and 3rd are shorter and quieter.' },
   levels: { f0: .93, ev: [K(.3, .111, 2450, true)], dur: 3.8, note: 'A quest that levels you: the effect runs to the bar’s end, then the fill rolls over plainly (the level-up moment is part 2a).' },
 };
 let S = null, opt = 'A', kopt = 'A', qopt = 'A', moment = 'quest', SPEED = 1, FROZEN = false;
@@ -311,131 +312,119 @@ function ballB(x, y, r, ang, sx = 1, sy = 1, a = 1) { ctx.save(); ctx.globalAlph
   ctx.strokeStyle = 'rgba(30,60,170,.5)'; ctx.beginPath(); ctx.moveTo(-r, r * .32); ctx.lineTo(r, r * .32); ctx.stroke(); ctx.restore();
   ctx.strokeStyle = 'rgba(235,242,255,.9)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, r - .5, 0, 7); ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.ellipse(-r * .35, -r * .42, r * .28, r * .17, -.6, 0, 7); ctx.fill(); ctx.restore(); }
-// the surge: the ball's momentum swells the fill 2-3 px past both edges just behind the head (never past it)
-function surgeB(b, hx, k) { if (k <= 0) return; const L = 46, e = 3 * k; ctx.save(); ctx.beginPath(); ctx.rect(hx - L, b.y - 6, L, b.h + 12); ctx.clip(); const g = ctx.createLinearGradient(0, b.y - e, 0, b.y + b.h + e); g.addColorStop(0, "#d6e3ff"); g.addColorStop(.45, "#5b86ff"); g.addColorStop(1, "#1a338c"); ctx.fillStyle = g;
-  ctx.beginPath(); ctx.moveTo(hx - L, b.y); ctx.quadraticCurveTo(hx - L * .4, b.y - e, hx - 3, b.y - e); ctx.quadraticCurveTo(hx, b.y - e, hx, b.y + b.h / 2); ctx.quadraticCurveTo(hx, b.y + b.h + e, hx - 3, b.y + b.h + e); ctx.quadraticCurveTo(hx - L * .4, b.y + b.h + e, hx - L, b.y + b.h); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = `rgba(255,255,255,${.85 * k})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - L, b.y); ctx.quadraticCurveTo(hx - L * .4, b.y - e, hx - 3, b.y - e); ctx.quadraticCurveTo(hx, b.y - e, hx, b.y + b.h / 2); ctx.stroke(); ctx.restore(); }
-const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
-OPTS.B = { name: 'B. Rolling charge', desc: '<b>B. Rolling charge.</b> A heavy ball of light rolls in from the bar’s start along the top of your XP. It speeds up as it goes, ticking over each notch it crosses, so the taps quicken into a trrring. At the front it drops into the bar: a short freeze, a deep thunk and a crown of droplets. Its momentum carries on as a surge that lays the new part, and a warm chord blooms when the surge stops. Copied from a ball rolling down a ribbed track and dropping into a slot.',
-  start(st) { const b = bar(); st.step = qStep(); st.r = 7.5; st.xF = X(b, st.from); st.x1 = X(b, Math.min(1, st.from + st.f)); st.xs = b.x - 16;
-    const D = st.xF - st.xs; st.T = clamp(.42 + D / 1500, .5, 1) * (st.step ? .8 : 1); st.v0 = D / st.T * .8; st.acc = 2 * (D - st.v0 * st.T) / (st.T * st.T);
-    st.ang = 0; st.hop = 0; st.lastN = Math.floor((st.xs - b.x) / (b.w / 20)); st.n = 0; st.drops = []; st.ph = 'roll'; S.nl = S.nl || {}; },
-  draw(st, dt, b) { st.t += dt; const r = st.r, rest = b.y - r + 2.5, ty = b.y + b.h / 2; stepDrops(st.drops, dt, b);
-    if (st.ph === 'roll') { const t = Math.min(st.t, st.T), x = st.xs + st.v0 * t + .5 * st.acc * t * t; st.v = st.v0 + st.acc * t; st.x = x; st.ang += st.v * dt / r;
-      const k = Math.floor((x - b.x) / (b.w / 20));
-      while (st.lastN < k) { st.lastN++; const nx = b.x + b.w * st.lastN / 20; if (st.lastN >= 1 && nx < st.xF - 3) { S.nl[st.lastN] = S.age; st.hop = 1;
-        const v = [1, .7, .5][st.step]; tone(587 * semi(PENT[Math.min(st.n, PENT.length - 1)]), 0, (.011 + Math.min(st.n, 10) * .0011) * v, .09); tone(1174 * semi(PENT[Math.min(st.n, PENT.length - 1)]), 0, .0025 * v, .04, 'triangle'); st.n++; } }
-      st.hop = Math.max(0, st.hop - dt * 9);
-      // the fill under the ball catches its light; a short tapered smear trails it at speed
-      ctx.save(); clipBar(b, b.x, st.xF); const g = ctx.createLinearGradient(x - 20, 0, x + 20, 0); g.addColorStop(0, 'rgba(200,218,255,0)'); g.addColorStop(.5, 'rgba(225,235,255,.5)'); g.addColorStop(1, 'rgba(200,218,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 20, b.y, 40, b.h); ctx.restore();
-      const len = clamp(st.v * .045, 0, 48), y = rest - st.hop * 3.2;
-      if (len > 4) { ctx.save(); const sg = ctx.createLinearGradient(x - len, 0, x, 0); sg.addColorStop(0, 'rgba(169,194,255,0)'); sg.addColorStop(1, 'rgba(200,218,255,.45)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(x, y - r * .7); ctx.lineTo(x - len, y); ctx.lineTo(x, y + r * .7); ctx.closePath(); ctx.fill(); ctx.restore(); }
-      ballB(x, y, r, st.ang);
-      if (st.t >= st.T) { st.ph = 'drop'; st.td = st.t; st.dd = Math.min(5, Math.max(0, st.x1 - st.xF) * .3); }
-    } else if (st.ph === 'drop') { const u = clamp((st.t - st.td) / .09), x = st.xF + st.dd * eOut(u), y = lerp(rest, ty + 2, eIn(u)); st.ang += st.v * dt / r * (1 - u);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, b.y + b.h * (.6 - u * .3)); ctx.clip(); ballB(x, y, r, st.ang, 1 + .28 * u, 1 - .3 * u); ctx.restore();
-      if (u >= 1) { st.ph = 'surge'; st.ts = st.t; st.xd = x; S.hitUntil = S.age + .06; credit(st, x, st.xF, st.x1);
-        const v = [1, .75, .55][st.step]; rtone(120, 0, .2 * v, .45, 'sine', 64, .28); tone(240, 0, .035 * v, .1, 'triangle'); noise(0, .07 * v, .07, 420);
-        for (let i = 0; i < 9; i++) { const vy = rnd(-290, -150); st.drops.push({ x: x + rnd(-2, 2), y: b.y, vy, vx: safeVx(b, x, vy, rnd(-70, 150), Math.max(st.x1, x)) }); }
-        st.vs = Math.max(st.v, 500); st.Ts = clamp(2 * Math.max(0, st.x1 - x) / st.vs, .12, .38); } }
-    if (st.ts !== undefined) { const ti = st.t - st.ts, xd = st.xd;
-      // the drop: a flash column in the bar and a flat ring on its top
-      if (ti < .22) { ctx.save(); clipBar(b); ctx.fillStyle = `rgba(255,255,255,${.9 * (1 - ti / .22)})`; ctx.fillRect(xd - 4, b.y, 8, b.h); ctx.restore(); }
-      flatRing(xd, b.y, 4 + 12 * eOut(clamp(ti / .3)), 1.5 + 2.5 * eOut(clamp(ti / .3)), 1 - ti / .3);
-      if (st.ph === 'surge') { const u = clamp(ti / st.Ts), hx = xd + (st.x1 - xd) * (1 - (1 - u) ** 2); credit(st, hx, st.xF, st.x1); surgeB(b, hx, 1 - u * .35);
-        if (u >= 1) { st.ph = 'done'; st.tStop = st.t; S.hitUntil = S.age + .05; tone(90, 0, .09 * [1, .75, .55][st.step], .22); bloom([392, 494, 587, 784], st.step); } }
-      if (st.tStop !== undefined) { const tg = st.t - st.tStop; if (tg < .25) surgeB(b, st.x1, (1 - tg / .25) * .65); if (tg < .3) { ctx.save(); clipBar(b); ctx.fillStyle = `rgba(255,255,255,${.9 * (1 - tg / .3)})`; ctx.fillRect(st.x1 - 1.5, b.y, 1.5, b.h); ctx.restore(); }
-        restPlain(st, st.tStop + .1); st.done = tg > 1 && dropsDone(st.drops); } }
-    drawDrops(st.drops); },
-  bar(b) { plainBar(b); if (!S.nl) return; for (const k in S.nl) { const t = (S.age - S.nl[k]) / .2; if (t > 1) continue; const x = b.x + b.w * k / 20;
-      ctx.save(); ctx.fillStyle = `rgba(255,255,255,${1 - t})`; ctx.fillRect(x - .75, b.y, 1.5, b.h); ctx.fillRect(x - 2, b.y - 1.5 - t * 2, 4, 1.2); ctx.restore(); } },
-  over() {} };
+// =====================================================================================
+// Round 2 (2026-12-10): new ideas built on A's strengths, the user's picks: ONE big slam and the Rising sound.
+// Every option ends in A's slam (impact(): the freeze, the world shake, the shockwave both ways along the bar, the quest
+// sound with its back-to-back step-down) and floods the new part like A; each arrives its own way, copying a real
+// motion, and adds its own contact. Round 1's B Rolling charge, C Floodgate, D Bowstring are in git at 69d9eaf.
+// =====================================================================================
+function slamQ(st, x, y, big = 1) { st.hit = st.t; impact(x, y, big); st.run = clamp(.15 + st.f * 2, .15, .4); }
+function floodQ(st, b) { if (st.hit === undefined) return; const s = st.t - st.hit, u = clamp(s / st.run); landTo(st, eOut(u));
+  headGlow(b, headX(b), u < 1 ? 1 : 1 - (s - st.run) / .4, 50); st.done = s > st.run + 1 && (!st.drops || dropsDone(st.drops)); }
+// the reward stretched along its motion (fast things smear, slow ones stay round)
+function ballV(x, y, r, vx, vy, spin, a = 1) { const sp = Math.hypot(vx, vy), s = clamp(sp / 2600, 0, .55), ang = Math.atan2(vy, vx); ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(1 + s, 1 / (1 + s * .6)); ctx.rotate(-ang); ballB(0, 0, r, spin, 1, 1, a); ctx.restore(); }
+function smear(x, y, vx, vy, r, k = .05, max = 90) { const sp = Math.hypot(vx, vy), len = Math.min(max, sp * k); if (len < 4) return; const ux = vx / sp, uy = vy / sp, nx = -uy, ny = ux, ex = x - ux * len, ey = y - uy * len;
+  ctx.save(); const g = ctx.createLinearGradient(ex, ey, x, y); g.addColorStop(0, 'rgba(169,194,255,0)'); g.addColorStop(1, 'rgba(215,228,255,.6)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x + nx * r * .8, y + ny * r * .8); ctx.lineTo(ex, ey); ctx.lineTo(x - nx * r * .8, y - ny * r * .8); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function spray(st, b, x, n, vmin, vmax, wmin, wmax) { const x1 = X(b, Math.min(1, st.from + st.f)); for (let i = 0; i < n; i++) { const vy = rnd(vmin, vmax); st.drops.push({ x: x + rnd(-3, 3), y: b.y, vy, vx: safeVx(b, x, vy, rnd(wmin, wmax), Math.max(x1, x + 4)) }); } }
+// A's reward layer for every option (the "+XP" counter, segment pops, session glow, +10% ticks), so only the arrival differs
+const overQ = { over(b, dt) { OPTS.A.over(b, dt); }, bar(b) { OPTS.A.bar(b); }, onSeg(k, st) { OPTS.A.onSeg(k, st); } };
+// a soft low swell under the build-up (no pitch sweep, no air), cut by the slam; quieter back to back
+function buildHum(st, dur) { if (st.step === 2) return; hum(dur, st.step ? .02 : .035, 65); }
 
-// =====================================================================================
-// C. Floodgate: a gate rises at the front, light piles up behind it, the gate lifts, and a flood runs along the new part
-//    Real motion copied: a sluice gate holding back water, then lifted: the surge, the slam against a wall, the bounce-back.
-// =====================================================================================
-OPTS.C = { name: 'C. Floodgate', desc: '<b>C. Floodgate.</b> A gold gate rises out of the bar at the front with a clack. Your XP flows toward it (bright currents run right inside the fill) and piles up behind it in a pool of light above the bar. The gate strains, trembling and glowing hotter, with a low hum. Then it lifts: the pool collapses forward into a flood that races along the new part with spray, slams to a stop at the new front (a sheet of light thrown straight up, a freeze, a thud) and sends a wave rolling back along the bar. Copied from a dam’s sluice gate opening.',
-  start(st) { const b = bar(); st.step = qStep(); st.xF = X(b, st.from); st.x1 = X(b, Math.min(1, st.from + st.f)); st.pool = Math.max(30, Math.min(170, st.xF - b.x - 4));
-    const k = st.step ? .55 : 1; st.tUp = .14; st.tBreak = .14 + .42 * k; st.Lmax = st.step ? 7 : 10; st.Tf = clamp(.2 + (st.x1 - st.xF) / 800, .22, .42); st.tHit = st.tBreak + .04 + st.Tf; st.drops = [];
-    st.flow = Array.from({ length: 8 }, (_, i) => ({ o: i / 8 + rnd(0, .06), y: 3 + (i % 3) * 3 })); },
-  draw(st, dt, b) { st.t += dt; const t = st.t, xF = st.xF, x1 = st.x1; stepDrops(st.drops, dt, b);
-    if (!st.s0) { st.s0 = 1; const v = [1, .8, .6][st.step]; tone(330, .13, .028 * v, .07, 'triangle'); tone(140, .13, .06 * v, .14); if (!st.step) hum(st.tBreak - st.tUp, .05, 82); }
-    // the pool: the level rises behind the gate, then drains forward into the flood
-    const rise = eOut(clamp((t - st.tUp) / (st.tBreak - st.tUp))), strain = clamp((t - (st.tBreak - .25 * (st.step ? .55 : 1))) / (.25 * (st.step ? .55 : 1))), drain = t > st.tBreak ? eOut(clamp((t - st.tBreak) / (st.Tf * .9))) : 0;
-    const L = st.Lmax * rise * (1 - drain), bulge = 3 * strain * (1 - drain), xP = lerp(xF - st.pool, xF, drain);
-    // currents inside the fill run to the gate while it fills
-    const flowA = clamp((t - .05) / .15) * (1 - clamp((t - st.tBreak - .1) / .2));
-    if (flowA > 0) { ctx.save(); clipBar(b, b.x, xF); for (const f of st.flow) { const p = (f.o + t * 1.5) % 1, x = lerp(xF - st.pool - 150, xF, p), a = Math.sin(Math.PI * p) * .6 * flowA; ctx.fillStyle = `rgba(230,238,255,${a})`; ctx.fillRect(x - 16, b.y + f.y, 16, 1.4); } ctx.restore(); }
-    if (L + bulge > .3) { ctx.save(); const top = b.y - L - bulge - 2, g = ctx.createLinearGradient(0, top, 0, b.y + 1); g.addColorStop(0, 'rgba(225,235,255,.95)'); g.addColorStop(1, 'rgba(91,134,255,.95)'); ctx.fillStyle = g;
-      const sy = x => { const s = clamp((x - xP) / ((xF - xP) * .6 + 1e-3)), sm = s * s * (3 - 2 * s); return b.y - L * sm - bulge * Math.exp(-(xF - x) / 10) + Math.sin(t * 7) * .4 * rise * (1 - drain); };
-      ctx.beginPath(); ctx.moveTo(xP, b.y + 1); for (let x = xP; x <= xF; x += 2) ctx.lineTo(x, sy(x)); ctx.lineTo(xF, sy(xF)); ctx.lineTo(xF, b.y + 1); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = xP; x <= xF; x += 2) ctx.lineTo(x, sy(x) + .5); ctx.stroke(); ctx.restore();
-      ctx.save(); clipBar(b, xP, xF); ctx.fillStyle = `rgba(169,194,255,${.3 * rise * (1 - drain)})`; ctx.fillRect(xP, b.y, xF - xP, b.h); ctx.restore(); }
-    // the gate: rises out of the bar, trembles and heats up under the strain, then lifts out of the top
-    if (t < st.tBreak + .14) { const up = eBack(clamp(t / st.tUp)), lift = clamp((t - st.tBreak) / .12), GH = 16, jit = Math.sin(t * 190) * .7 * strain, gx = xF + .5 + jit, gy0 = b.y + b.h + 1 - 40 * eIn(lift), gy1 = b.y - GH * up - 40 * eIn(lift);
-      ctx.save(); ctx.globalAlpha = 1 - lift; ctx.beginPath(); ctx.rect(0, 0, W, b.y + b.h + 1); ctx.clip(); const g = ctx.createLinearGradient(gx, 0, gx + 4, 0);
-      g.addColorStop(0, strain > .5 ? '#fff6dc' : '#f2cf74'); g.addColorStop(1, '#b8862c'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(gx, gy1, 4, gy0 - gy1, 1.5); ctx.fill();
-      ctx.strokeStyle = '#4a3410'; ctx.lineWidth = .8; ctx.stroke(); if (strain > 0) { ctx.fillStyle = `rgba(255,255,255,${.7 * strain})`; ctx.fillRect(gx + .8, gy1 + 1, 1.4, gy0 - gy1 - 2); } ctx.restore(); }
-    if (strain > 0 && !st.cr && !st.step) { st.cr = 1; tone(260, 0, .016, .06, 'triangle'); tone(250, .14, .018, .06, 'triangle'); }
-    // the flood: the head races along the new part with spray, the fill rising behind it
-    if (t > st.tBreak) { if (!st.rel) { st.rel = 1; const v = [1, .8, .6][st.step]; tone(180, 0, .05 * v, .12, 'triangle'); tone(120, 0, .05 * v, .1); rtone(66, 0, .09 * v, .45, 'sine', 84, .3); }
-      const u = clamp((t - st.tBreak - .04) / st.Tf), hx = xF + (x1 - xF) * (1 - (1 - u) ** 2.2); credit(st, hx, xF, x1);
-      if (!st.hit) { const Hh = (st.Lmax + 2) * (1 - .55 * u); ctx.save(); const g = ctx.createLinearGradient(0, b.y - Hh, 0, b.y + 1); g.addColorStop(0, 'rgba(235,242,255,.95)'); g.addColorStop(1, 'rgba(91,134,255,.95)'); ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(Math.max(b.x, hx - 50), b.y + 1); ctx.quadraticCurveTo(hx - 20, b.y - Hh * .9, hx - 7, b.y - Hh); ctx.quadraticCurveTo(hx, b.y - Hh, hx, b.y - Hh * .3); ctx.lineTo(hx, b.y + 1); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Math.max(b.x, hx - 50), b.y); ctx.quadraticCurveTo(hx - 20, b.y - Hh * .9, hx - 7, b.y - Hh); ctx.quadraticCurveTo(hx, b.y - Hh, hx, b.y - Hh * .3); ctx.stroke(); ctx.restore();
-        headGlow(b, hx, 1, 60); if (u > .02 && Math.random() < .7) { const vy = rnd(-170, -80); st.drops.push({ x: hx - 3, y: b.y - Hh * .7, vy, vx: safeVx(b, hx, vy, rnd(-30, 90), x1) }); } }
-      if (u >= 1 && !st.hit) { st.hit = t; S.hitUntil = S.age + .06; const v = [1, .75, .55][st.step]; rtone(92, 0, .2 * v, .5, 'sine', 58, .3); [0, .05, .09, .14, .2].forEach((d, i) => tone([660, 587, 740, 523, 622][i], .06 + d, .01 * v * (1 - i * .12), .05, 'triangle')); bloom([196, 294, 392, 587], st.step);
-        for (let i = 0; i < 12; i++) { const vy = rnd(-330, -170); st.drops.push({ x: x1 - 2, y: b.y, vy, vx: safeVx(b, x1 - 2, vy, rnd(-80, 5), x1) }); } } }
+// ---------- B. Heavy lob: heaved up from you in a slow high arc, hangs at the top, drops faster and faster, squashes and slams
+OPTS.B = { ...overQ, name: 'B. Heavy lob', desc: '<b>B. Heavy lob.</b> A heavy ball of light swells out of you and dips (the wind-up), then is heaved up in a slow, high arc, turning lazily. It hangs at the top, then drops faster and faster while a spot of light grows on the front where it will land. It hits with a squash, then the slam: freeze, shake, the shockwave both ways, a wide ring and a spray of droplets. It sinks flat into the bar, the new part floods in and the Rising sound plays. Copied from throwing a heavy sack onto a cart.',
+  start(st) { const b = bar(), c = you(); st.step = qStep(); st.k = st.step ? .75 : 1; st.x0 = c.x + 4; st.y0 = c.y - 4; st.tx = X(b, st.from); st.ty = b.y + b.h / 2; st.r = 10; st.form = .2 * st.k; st.drops = []; st.spin = 0;
+    const g = 4200, h = 85 * st.k, dy = st.ty - 3 - st.y0; st.g = g; st.vy0 = -Math.sqrt(2 * g * h); st.T = (-st.vy0 + Math.sqrt(st.vy0 * st.vy0 + 2 * g * dy)) / g; st.vx = (st.tx - st.x0) / st.T; },
+  draw(st, dt, b) { st.t += dt; stepDrops(st.drops, dt, b); const r = st.r;
+    if (st.t < st.form) { const u = st.t / st.form; if (!st.hm) { st.hm = 1; buildHum(st, st.form + st.T); } ballB(st.x0, st.y0 + Math.sin(u * Math.PI) * 12, r * eOut(u), 0); }
+    else if (st.hit === undefined) { const s = st.t - st.form;
+      if (s < st.T) { const x = st.x0 + st.vx * s, y = st.y0 + st.vy0 * s + .5 * st.g * s * s, vy = st.vy0 + st.g * s; st.spin += dt * 3.5; const near = clamp(s / st.T) ** 2;
+        ctx.save(); clipBar(b, st.tx - 34, st.tx); const gg = ctx.createLinearGradient(st.tx - 34, 0, st.tx, 0); gg.addColorStop(0, 'rgba(220,232,255,0)'); gg.addColorStop(1, `rgba(240,246,255,${.75 * near})`); ctx.fillStyle = gg; ctx.fillRect(st.tx - 34, b.y, 34, b.h); ctx.restore();
+        if (vy > 900) smear(x, y, st.vx, vy, r, .03, 40); ballV(x, y, r, st.vx, vy, st.spin); }
+      else { const q = clamp((s - st.T) / .05); ballB(st.tx, st.ty - 3 - r * .3 * q, r, st.spin, 1 + .45 * q, 1 - .4 * q);
+        if (q >= 1) { slamQ(st, st.tx, st.ty, 1.15); spray(st, b, st.tx, 14, -300, -140, -170, 170); } } }
+    else { const ti = st.t - st.hit;
+      if (ti < .14) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, b.y + b.h * .5); ctx.clip(); ballB(st.tx, st.ty - 4 + ti * 50, r, st.spin, 1.45, .6, 1 - ti / .14); ctx.restore(); }
+      flatRing(st.tx, b.y, 6 + 34 * eOut(clamp(ti / .35)), 2 + 5 * eOut(clamp(ti / .35)), 1 - ti / .35, 1.6); }
+    floodQ(st, b); drawDrops(st.drops); } };
+
+// ---------- C. Thunderclap: the reward leaves you and splits; the halves open wide above the front, hang, and clap together onto it
+OPTS.C = { ...overQ, name: 'C. Thunderclap', desc: '<b>C. Thunderclap.</b> The reward leaves you as one ball of light and splits in two. The halves sweep out wide to either side above the front, slowing, and hang for a silent beat like hands held apart. Then they swing in on arcs, faster and faster, and clap together just above the front: they flatten against each other, a sheet of light flashes between them, a ring bursts through the air, and the slam goes into the bar (freeze, shake, the shockwave both ways). The joined ball sinks in, the new part floods and the Rising sound plays. Copied from two hands clapping.',
+  start(st) { const b = bar(), c = you(); st.step = qStep(); st.k = st.step ? .7 : 1; st.c = { x: c.x, y: c.y - 4 }; st.tx = X(b, st.from); st.ty = b.y + b.h / 2; st.cy = st.ty - 9; st.r = 10; st.drops = [];
+    const w = 190, wy = b.y - 125; st.wide = [{ x: st.tx - w, y: wy }, { x: st.tx + w, y: wy }]; st.tForm = .12; st.tOpen = st.tForm + .34 * st.k; st.tHang = st.tOpen + .14 * st.k; st.tClap = st.tHang + .2; st.prev = [null, null]; },
+  draw(st, dt, b) { st.t += dt; const t = st.t, r = st.r; stepDrops(st.drops, dt, b);
+    if (t < st.tForm) { if (!st.hm) { st.hm = 1; buildHum(st, st.tClap); } ballB(st.c.x, st.c.y, 11 * eOut(t / st.tForm), 0); }
+    else if (st.hit === undefined) {
+      st.wide.forEach((W2, i) => { const sd = i ? 1 : -1; let x, y;
+        if (t < st.tOpen) { const u = eOut((t - st.tForm) / (st.tOpen - st.tForm)); [x, y] = qpt([st.c.x, st.c.y], [lerp(st.c.x, W2.x, .5), Math.min(st.c.y, W2.y) - 40], [W2.x, W2.y], u); }
+        else if (t < st.tHang) { const u = (t - st.tOpen) / (st.tHang - st.tOpen); x = W2.x + sd * 3 * Math.sin(u * Math.PI / 2); y = W2.y; }
+        else { const u = eIn(clamp((t - st.tHang) / (st.tClap - st.tHang))); [x, y] = qpt([W2.x + sd * 3, W2.y], [W2.x + sd * 3, st.cy], [st.tx + sd * r * .7, st.cy], u); }
+        const p = st.prev[i], vx = p ? (x - p[0]) / Math.max(dt, 1e-4) : 0, vy = p ? (y - p[1]) / Math.max(dt, 1e-4) : 0; st.prev[i] = [x, y];
+        if (t > st.tHang) smear(x, y, vx, vy, r, .045, 70); ballV(x, y, r, vx, vy, t * 3 * sd); });
+      if (t >= st.tClap) { slamQ(st, st.tx, st.ty, 1.2); spray(st, b, st.tx, 12, -320, -160, -120, 120); } }
+    else { const ti = t - st.hit;
+      if (ti < .16) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, b.y + b.h * .5); ctx.clip(); const q = 1 - ti / .16; ballB(st.tx - r * .45, st.cy + ti * 40, r, 0, .55, 1.35, q); ballB(st.tx + r * .45, st.cy + ti * 40, r, 0, .55, 1.35, q); ctx.restore(); }
+      if (ti < .18) { ctx.save(); const a = 1 - ti / .18, g = ctx.createLinearGradient(0, st.cy - 34, 0, st.cy + 10); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.6, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(st.tx, st.cy - 10, 2.5 + 3 * a, 26, 0, 0, 7); ctx.fill(); ctx.restore(); }
+      if (ti < .4) { ctx.save(); ctx.strokeStyle = `rgba(235,242,255,${.8 * (1 - ti / .4)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(st.tx, st.cy, 8 + 70 * eOut(ti / .4), Math.PI, 2 * Math.PI); ctx.stroke(); ctx.restore(); } }
+    floodQ(st, b); drawDrops(st.drops); } };
+
+// ---------- D. Skyfall: shot straight up from you off the top of the screen; a silent held beat; it plummets onto the front
+OPTS.D = { ...overQ, name: 'D. Skyfall', desc: '<b>D. Skyfall.</b> The reward shoots straight up out of you and off the top of the screen. A silent held beat: the front pulses twice, marking the spot. Then it plummets straight down onto the front, faster and faster, with a long streak. The biggest slam (freeze, shake, the shockwave both ways): a column of light kicks up, two rings spread on the bar and debris flies. The new part floods and the Rising sound plays. Copied from something thrown up that comes crashing back down. (Vertical and much bigger than the kill star, which cuts in short and slanted.)',
+  start(st) { const b = bar(), c = you(); st.step = qStep(); st.k = st.step ? .7 : 1; st.x0 = c.x; st.y0 = c.y - 10; st.tx = X(b, st.from); st.ty = b.y + b.h / 2; st.r = 10; st.drops = [];
+    st.tForm = .1; st.tUp = st.tForm + .26; st.tHold = st.tUp + .2 * st.k; st.tFall = st.tHold + .3; },
+  draw(st, dt, b) { st.t += dt; const t = st.t, r = st.r; stepDrops(st.drops, dt, b);
+    // the spot it will land on: a ring on the bar that tightens while it is away
+    if (t > st.tUp && st.hit === undefined) { const u = clamp((t - st.tUp) / (st.tFall - st.tUp)); flatRing(st.tx, b.y - 1, 16 - 9 * eIn(u), 5 - 2.5 * eIn(u), .35 + .55 * u, 1.6); }
+    if (t < st.tForm) { if (!st.hm) { st.hm = 1; buildHum(st, st.tFall); } ballB(st.x0, st.y0, r * eOut(t / st.tForm), 0); }
+    else if (t < st.tUp) { const u = eIn((t - st.tForm) / (st.tUp - st.tForm)), y = lerp(st.y0, -60, u), vy = -2600 * (.3 + u); smear(st.x0, y, 0, vy, r, .05, 110); ballV(st.x0, y, r, 0, vy, 0); }
+    else if (t < st.tHold) { const u = (t - st.tUp) / (st.tHold - st.tUp), p = Math.max(0, Math.sin(u * Math.PI * 2)) ** 2; headGlow(b, st.tx, .8 * p, 34); }
+    else if (st.hit === undefined) { const u = eIn(clamp((t - st.tHold) / (st.tFall - st.tHold))), y = lerp(-40, st.ty - r * .4, u), vy = 400 + 3600 * u; smear(st.tx, y, 0, vy, r, .045, 160); ballV(st.tx, y, r, 0, vy, 0);
+      if (u >= 1) { slamQ(st, st.tx, st.ty, 1.4); spray(st, b, st.tx, 18, -380, -180, -200, 200); } }
     if (st.hit !== undefined) { const ti = t - st.hit;
-      // the sheet thrown up against the stop, then the wave rolling back along the fill
-      if (ti < .32) { const Hs = 28 * eOut(clamp(ti / .12)), a = 1 - clamp((ti - .08) / .24); ctx.save(); ctx.fillStyle = `rgba(235,242,255,${.85 * a})`; ctx.beginPath(); ctx.moveTo(x1 - 7, b.y); ctx.quadraticCurveTo(x1 - 2, b.y - Hs * .6, x1 - .5, b.y - Hs); ctx.lineTo(x1 + .5, b.y); ctx.closePath(); ctx.fill(); ctx.restore(); }
-      headGlow(b, x1, 1 - ti / .5, 60);
-      if (ti < .55) { const xe = x1 - 30 - 420 * ti, amp = 6 * (1 - ti / .55); if (xe > b.x - 20) { ctx.save(); ctx.beginPath(); ctx.rect(b.x, 0, x1 - b.x, H); ctx.clip(); const g = ctx.createLinearGradient(0, b.y - amp, 0, b.y + 1); g.addColorStop(0, 'rgba(225,235,255,.9)'); g.addColorStop(1, 'rgba(91,134,255,.9)'); ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(xe - 40, b.y + 1); for (let x = xe - 40; x <= xe + 40; x += 2) ctx.lineTo(x, b.y + .5 - amp * Math.exp(-(((x - xe) / 16) ** 2))); ctx.lineTo(xe + 40, b.y + 1); ctx.closePath(); ctx.fill(); ctx.restore(); } }
-      restPlain(st, st.hit + .1); st.done = ti > .8 && dropsDone(st.drops); }
-    drawDrops(st.drops); },
-  bar(b) { plainBar(b); }, over() {} };
+      if (ti < .25) { ctx.save(); const a = 1 - ti / .25, hgt = 70 * eOut(clamp(ti / .08)), g = ctx.createLinearGradient(0, b.y - hgt, 0, b.y); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${a})`); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(st.tx, b.y - hgt / 2, 4 * a + 2, hgt / 2, 0, 0, 7); ctx.fill(); ctx.restore(); }
+      flatRing(st.tx, b.y, 6 + 44 * eOut(clamp(ti / .35)), 2 + 6 * eOut(clamp(ti / .35)), 1 - ti / .35, 1.8);
+      if (ti > .06) flatRing(st.tx, b.y, 4 + 26 * eOut(clamp((ti - .06) / .3)), 1.5 + 4 * eOut(clamp((ti - .06) / .3)), .8 * (1 - (ti - .06) / .3), 1.2); }
+    floodQ(st, b); drawDrops(st.drops); } };
 
-// =====================================================================================
-// D. Bowstring: a bow of light stands up at the front; its string is drawn back into a V along the fill and loosed; the
-//    front (an arrow of light) flies along the new part, buries itself at the new front and quivers
-//    Real motion copied: drawing and loosing a bow (the force along the arrow); an arrow hitting a target.
-// =====================================================================================
-function arrowD(x, y, rot, a = 1) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1.35, 1.35); const g = ctx.createLinearGradient(-17, 0, 0, 0); g.addColorStop(0, '#9fb9ff'); g.addColorStop(1, '#ffffff'); ctx.fillStyle = g;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-6, -3); ctx.lineTo(-6, -1.2); ctx.lineTo(-17, -1.2); ctx.lineTo(-17, 1.2); ctx.lineTo(-6, 1.2); ctx.lineTo(-6, 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(30,60,170,.7)'; ctx.lineWidth = .7; ctx.stroke(); ctx.restore(); }
-const AL = 23; // the arrow's length at 1.35x
-OPTS.D = { name: 'D. Bowstring', desc: '<b>D. Bowstring.</b> A small bow of light stands up out of the bar at the front, its tips just above and below the bar, with an arrow of light nocked on its string. The string is drawn back along your XP into a V, creaking, and held taut and trembling. Loosed: the string snaps forward with a low thwack and vibrates out, and the arrow flies along the new part, laying the fill behind it. It buries itself at the new front with a thunk and a short freeze, quivers, and sinks into the bar as a warm chord blooms; the bow sinks back into the bar. Copied from drawing and loosing a bow.',
-  start(st) { const b = bar(); st.step = qStep(); st.xF = X(b, st.from); st.x1 = X(b, Math.min(1, st.from + st.f)); st.xS = st.xF - 6;
-    st.Dd = Math.min(clamp(18 + (st.xF - b.x) * .03, 18, 34), st.xS - b.x - 30); const k = st.step ? .6 : 1;
-    st.tIn = .14; st.tDraw = st.tIn + .4 * k; st.tRel = st.tDraw + (st.step ? .08 : .24); st.tip0 = st.xS - st.Dd + AL; st.Tf = clamp(.14 + (st.x1 - st.tip0) / 1000, .14, .3); st.chips = []; },
-  draw(st, dt, b) { st.t += dt; const t = st.t, ym = b.y + b.h / 2, xS = st.xS; stepDrops(st.chips, dt, b);
-    if (!st.s0) { st.s0 = 1; const v = [1, .8, .6][st.step]; tone(260, .1, .02 * v, .06, 'triangle'); if (!st.step) [.26, .38, .5].forEach((tt, i) => tone(180 + i * 12, tt, .016, .07, 'triangle')); }
-    // the nock: drawn back steadily, slowing at full draw; held trembling; loosed: snaps forward, the string vibrates out
-    const drawU = eOut(clamp((t - st.tIn) / (st.tDraw - st.tIn))); let nx;
-    if (t < st.tRel) nx = xS - st.Dd * drawU + (t > st.tDraw ? Math.sin(t * 2 * Math.PI * 16) * .6 : 0);
-    else { const s = t - st.tRel; nx = s < .035 ? lerp(xS - st.Dd, xS, eIn(s / .035)) : xS + 4 * Math.sin(2 * Math.PI * 18 * (s - .035)) * Math.exp(-12 * (s - .035)); }
-    if (t >= st.tRel && !st.rel) { st.rel = 1; const v = [1, .8, .6][st.step]; rtone(110, 0, .13 * v, .3, 'triangle', 72, .16); tone(82, 0, .09 * v, .2); }
-    // the bow: rises out of the bar at the front (its belly never passes the front), sinks back after the shot
-    const rise = eBack(clamp(t / st.tIn)), sink = clamp((t - st.tRel - .25) / .3), bh = 16 * rise * (1 - sink * .6), ba = 1 - sink, hold = t > st.tDraw && t < st.tRel ? 1 : 0;
-    if (ba > 0) { ctx.save(); ctx.globalAlpha = ba; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(xS, ym - bh); ctx.quadraticCurveTo(xS + 11 - drawU * 2 * (t < st.tRel), ym, xS, ym + bh);
-      ctx.strokeStyle = 'rgba(91,134,255,.75)'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#e6eeff'; ctx.lineWidth = 2.4; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(xS, ym - bh); ctx.lineTo(nx, ym); ctx.lineTo(xS, ym + bh); ctx.strokeStyle = `rgba(169,194,255,${.5 + .3 * hold})`; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = '#f8fbff'; ctx.lineWidth = 1.1 + .5 * hold; ctx.stroke(); ctx.restore(); }
-    // the arrow: nocked on the string, flies along the new part, buries itself at the new front and quivers
-    let tip = nx + AL, rot = 0, aa = clamp((t - .08) / .12);
-    if (t >= st.tRel) { const u = clamp((t - st.tRel) / st.Tf); tip = lerp(st.tip0, st.x1, u); credit(st, tip, st.xF, st.x1);
-      if (u < 1) { const L = Math.min(70, tip - st.tip0 + 10); ctx.save(); clipBar(b, tip - L, tip); const g = ctx.createLinearGradient(tip - L, 0, tip, 0); g.addColorStop(0, 'rgba(200,218,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.7)'); ctx.fillStyle = g; ctx.fillRect(tip - L, ym - 2, L, 4); ctx.restore(); }
-      if (u >= 1 && !st.hit) { st.hit = t; S.hitUntil = S.age + .06; const v = [1, .75, .55][st.step]; tone(120, 0, .14 * v, .22); tone(240, 0, .03 * v, .08, 'triangle'); bloom([294, 370, 440, 587], st.step);
-        for (let i = 0; i < 5; i++) { const vy = rnd(-150, -70); st.chips.push({ x: st.x1 - 2, y: b.y, vy, vx: safeVx(b, st.x1 - 2, vy, rnd(-150, -40), st.x1), col: '#ffffff' }); } } }
-    if (st.hit !== undefined) { const ti = t - st.hit; tip = st.x1; rot = .14 * Math.sin(2 * Math.PI * 22 * ti) * Math.exp(-8 * ti); aa = 1 - clamp((ti - .4) / .3);
-      if (ti < .3) { ctx.save(); clipBar(b); ctx.fillStyle = `rgba(255,255,255,${.9 * (1 - ti / .3)})`; ctx.fillRect(st.x1 - 2, b.y, 2, b.h); ctx.restore(); }
-      flatRing(st.x1 - 3, ym, 3 + 9 * eOut(clamp(ti / .25)), 2 + 4 * eOut(clamp(ti / .25)), .9 * (1 - ti / .25), 1.2);
-      headGlow(b, st.x1, (1 - ti / .5) * .8, 40); restPlain(st, st.hit + .1); st.done = ti > 1 && dropsDone(st.chips); }
-    // the arrow never shows past the fill's front (before the shot: the front; in flight and after: its tip)
-    if (aa > 0) { const cx = st.hit !== undefined ? st.x1 : Math.max(st.xF, tip); ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y - 6, Math.max(0, Math.min(cx, t < st.tRel ? st.xF : cx) - b.x), b.h + 12); ctx.clip(); arrowD(tip, ym, rot, aa); ctx.restore(); }
-    drawDrops(st.chips); },
-  bar(b) { plainBar(b); }, over() {} };
+// ---------- E. Hammer throw: the reward whirls round you on a wire, faster on a widening circle, and is let go into the front
+OPTS.E = { ...overQ, name: 'E. Hammer throw', desc: '<b>E. Hammer throw.</b> The reward forms at your hands on a thin wire of light and whirls around you twice, faster and faster on a widening circle (passing behind you, dimmer, and in front). Let go on the tangent that points at the bar, it flies flat and fast into the front while the wire whips back to you. The slam (freeze, shake, the shockwave both ways) skids sparks forward along the bar; the new part floods and the Rising sound plays. Copied from the athletics hammer throw.',
+  start(st) { const b = bar(), c = you(); st.step = qStep(); st.k = st.step ? .7 : 1; st.cx = c.x; st.cy = c.y + 8; st.hand = { x: c.x, y: c.y + 2 }; st.tx = X(b, st.from); st.ty = b.y + b.h / 2; st.r = 9; st.drops = [];
+    st.tForm = .12; st.tSpin = st.tForm + .72 * st.k; const rx = 90, ry = 30; let best = -2, th = 0;
+    for (let a = 0; a < Math.PI * 2; a += .01) { const px = st.cx + rx * Math.cos(a), py = st.cy + ry * Math.sin(a), vx = -rx * Math.sin(a), vy = ry * Math.cos(a), dx = st.tx - px, dy = st.ty - py, d = (vx * dx + vy * dy) / Math.hypot(vx, vy) / Math.hypot(dx, dy); if (d > best) { best = d; th = a; } }
+    st.th0 = Math.PI / 2; st.Th = 4 * Math.PI + ((th - st.th0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); },
+  pos(st, u) { const th = st.th0 + st.Th * u ** 1.7, rx = lerp(48, 90, u), ry = lerp(16, 30, u); return [st.cx + rx * Math.cos(th), st.cy + ry * Math.sin(th), th]; },
+  draw(st, dt, b) { st.t += dt; const t = st.t, r = st.r; stepDrops(st.drops, dt, b);
+    const wire = (x, y, a) => { ctx.save(); ctx.strokeStyle = `rgba(225,235,255,${.85 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(st.hand.x, st.hand.y); ctx.lineTo(x, y); ctx.stroke(); ctx.restore(); };
+    if (t < st.tForm) { if (!st.hm) { st.hm = 1; buildHum(st, st.tSpin + .15); } const [x, y] = this.pos(st, 0); wire(x, y, t / st.tForm); ballB(x, y, r * eOut(t / st.tForm), 0); }
+    else if (t < st.tSpin) { const u = (t - st.tForm) / (st.tSpin - st.tForm), [x, y, th] = this.pos(st, u), [x2, y2] = this.pos(st, Math.min(1, u + .01)), sp = .01 / (st.tSpin - st.tForm), vx = (x2 - x) / sp, vy = (y2 - y) / sp, behind = Math.sin(th) < 0;
+      wire(x, y, 1); smear(x, y, vx, vy, r, .03, 50); ballV(x, y, r * (behind ? .82 : 1), vx, vy, th * 2, behind ? .6 : 1); st.rel = [x, y]; }
+    else if (st.hit === undefined) { const [x0, y0] = st.rel; st.Tf ??= clamp(Math.hypot(st.tx - x0, st.ty - y0) / 1500, .14, .3); const u = clamp((t - st.tSpin) / st.Tf), x = lerp(x0, st.tx, u), y = lerp(y0, st.ty - r * .3, u) - 26 * 4 * u * (1 - u);
+      const w = clamp((t - st.tSpin) / .12); if (w < 1) wire(lerp(x0, st.hand.x, eOut(w)), lerp(y0, st.hand.y, eOut(w)), 1 - w);
+      const vx = (st.tx - x0) / st.Tf, vy = (st.ty - y0) / st.Tf - 26 * 4 * (1 - 2 * u) / st.Tf; smear(x, y, vx, vy, r, .05, 90); ballV(x, y, r, vx, vy, 0);
+      if (u >= 1) { slamQ(st, st.tx, st.ty, 1.2); spray(st, b, st.tx, 14, -200, -90, 60, 260); } }
+    if (st.hit !== undefined) { const ti = t - st.hit;
+      if (ti < .12) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, b.y + b.h * .5); ctx.clip(); ballB(st.tx, st.ty - 3 + ti * 40, r, 0, 1.4, .65, 1 - ti / .12); ctx.restore(); }
+      flatRing(st.tx, b.y, 5 + 26 * eOut(clamp(ti / .3)), 2 + 4 * eOut(clamp(ti / .3)), 1 - ti / .3, 1.5); }
+    floodQ(st, b); drawDrops(st.drops); } };
+
+// ---------- F. Wrecking swing: the reward on a line, pulled back from you, swings down in a big arc into the front side-on
+OPTS.F = { ...overQ, name: 'F. Wrecking swing', desc: '<b>F. Wrecking swing.</b> An anchor of light sets in the air above and beside the front, and a heavy ball of light is drawn out of you on a line from it, pulled back and up to one side. It hangs for a beat, then is let go: it swings down in a big arc, faster and faster, and smashes down into the front at an angle. The slam (freeze, shake, the shockwave both ways) blows chunks of light forward along the bar. The ball rebounds, swings back once and fades with its line and anchor; the new part floods and the Rising sound plays. Copied from a wrecking ball.',
+  start(st) { const b = bar(), c = you(); st.step = qStep(); st.k = st.step ? .7 : 1; st.r = 11; st.tx = X(b, st.from); st.ty = b.y + b.h / 2; st.L = 360; st.phH = -.35; st.ph0 = -1.1;
+    const cx = st.tx - st.r * .85, cy = st.ty - st.r * .55; st.P = { x: cx - st.L * Math.sin(st.phH), y: cy - st.L * Math.cos(st.phH) }; st.c = { x: c.x, y: c.y - 4 }; st.drops = [];
+    st.tPull = .34 * st.k; st.tHang = st.tPull + .14 * st.k; st.tSwing = st.tHang + .42; st.al = Math.acos(st.phH / st.ph0); },
+  at(st, ph) { return [st.P.x + st.L * Math.sin(ph), st.P.y + st.L * Math.cos(ph)]; },
+  draw(st, dt, b) { st.t += dt; const t = st.t, r = st.r; stepDrops(st.drops, dt, b); if (!st.hm) { st.hm = 1; buildHum(st, st.tSwing); }
+    const line = (x, y, a) => { ctx.save(); ctx.strokeStyle = `rgba(230,238,255,${.8 * a})`; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(st.P.x, st.P.y); ctx.stroke();
+      ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.translate(st.P.x, st.P.y); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); flatRing(st.P.x, st.P.y, 6, 6, .6 * a, 1.2); };
+    let x, y, ph = st.ph0, a = 1, vx = 0, vy = 0;
+    if (t < st.tPull) { const u = eOut(t / st.tPull), [ex, ey] = this.at(st, st.ph0); [x, y] = qpt([st.c.x, st.c.y], [lerp(st.c.x, ex, .5), Math.min(st.c.y, ey) - 50], [ex, ey], u); a = clamp(t / .1); }
+    else if (t < st.tHang) { [x, y] = this.at(st, st.ph0); }
+    else if (st.hit === undefined) { const u = clamp((t - st.tHang) / (st.tSwing - st.tHang)); ph = st.ph0 * Math.cos(u * st.al); [x, y] = this.at(st, ph); const w = -st.ph0 * st.al * Math.sin(u * st.al) / (st.tSwing - st.tHang); vx = st.L * w * Math.cos(ph); vy = -st.L * w * Math.sin(ph);
+      if (u >= 1) { slamQ(st, st.tx, st.ty, 1.25); spray(st, b, st.tx, 14, -240, -110, 60, 260); } }
+    if (st.hit !== undefined) { const ti = t - st.hit; ph = st.phH - (ti < .25 ? .22 * Math.sin(ti / .25 * Math.PI / 2) : .22 * Math.cos((ti - .25) / .35 * Math.PI / 2)); [x, y] = this.at(st, ph); a = 1 - clamp((ti - .3) / .4);
+      flatRing(st.tx, st.ty, 4 + 22 * eOut(clamp(ti / .3)), 4 + 10 * eOut(clamp(ti / .3)), .9 * (1 - ti / .3), 1.5); }
+    if (a > 0) { line(x, y, a); if (Math.hypot(vx, vy) > 800) smear(x, y, vx, vy, r, .04, 80); ballV(x, y, r, vx, vy, ph * 6, a); }
+    floodQ(st, b); drawDrops(st.drops); } };
 
 // =====================================================================================
 // the page clock: one tick draws a frame; goTo/__stills step it muted for checks
@@ -446,7 +435,7 @@ function tick(dt) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, 
   if (!S) return; S.age += dt; const b = bar(), edt = S.hitUntil && S.age < S.hitUntil ? dt * .06 : dt;
   S.m.ev.forEach((k, i) => { if (S.age >= k.at) once('e' + i, () => startEv(k)); });
   ctx.save(); if (S.shake > 0) { S.shake -= dt; ctx.translate(rnd(-1, 1) * S.shake * 22, rnd(-1, 1) * S.shake * 14); } drawYou(); drawMarks(); ctx.restore();
-  gameUI(b); const O = OPTS[opt]; O.bar(b); frameBar(b); if (opt === 'A') ticks(b);
+  gameUI(b); const O = OPTS[opt]; O.bar(b); frameBar(b); ticks(b);
   S.evs.forEach(st => { if (!st.done) O.draw(st, edt, b); }); O.over(b, dt); stepP(dt); wrapNote(b);
   if (S.age > S.m.dur + .4 && document.getElementById('loop').checked && !S.mute) play(); }
 function frame(now) { const rdt = Math.min(.05, (now - last) / 1000); last = now; if (!FROZEN) tick(rdt * SPEED); requestAnimationFrame(frame); }
@@ -465,7 +454,7 @@ function __unfreeze() { document.body.classList.remove('stills'); FROZEN = false
 const oEl = document.getElementById('opts');
 Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt.textContent = OPTS[k].name; bt.dataset.o = k; bt.onclick = () => { opt = k; sync(); play(); }; oEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
-  document.getElementById('qsRow').hidden = opt !== 'A';
+
   document.getElementById('desc').innerHTML = (opt === 'A' ? '<b>A. Comet + impact (the Phase 1 quest lock, unchanged).</b> A comet flies from you and slams into the fill’s end: a freeze, a little shake of the world, a shockwave along the bar, the quest sound (Rising by default; back to back it steps down: Rising, a short Rising, a soft thump). The fill swells like liquid as the XP lands and finished segments pop.' : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
 document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { moment = x.dataset.m; sync(); play(); });
 document.getElementById('replay').onclick = () => play();
