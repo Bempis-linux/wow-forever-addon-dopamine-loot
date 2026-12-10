@@ -690,3 +690,25 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   full-screen size this time (memory judge-at-full-screen). Critic: most visible Air dome, Big number, Shock rings;
   plume and debris share a mechanism; dome + plume + debris merge into one blob when on together; burn + rings work in
   flight, dome + big number at the bar. Open: may effects cover the action bars (dome, plume)?
+- Round 5 verdict (the user): the in-the-air add-ons "feel too big / too many effects and the animation would need to
+  slow down for this to be processed properly; focus on the impact instead". **Air dome liked**; the others "feel
+  off, like they don't belong, especially Big number; Debris arcs could work but doesn't really look right". Direction:
+  stop piecing together add-ons that don't theme together; **work on comet/impact VARIATIONS** (whole cohesive takes).
+- New requirement (the user): **2 or 3 impact levels by XP gained relative to the level** (slam, look and sound
+  scale), e.g. under 10-20% lowest, over 20% middle, over 40-60% highest (values not final).
+- Pitch R6 (checkboxes): variations Dome slam + Depth charge ticked, "2 new ideas" asked for; Held breath (dimming) out
+  for repeatable moments ("could be cool, saved for the right moments"); Hammer stroke out ("the most awkward moments
+  were the Bowstring and Backswing"). Tiers: **3: under 10% / 10-25% / 25%+ of a level**.
+- Pitch R6b: ticked **Implode-burst, Cannonball, Starburst** (the user, on tiers: "don't worry about the tiers for now,
+  we get those once we lock in a style; these lock-ins become the mid-level default, then low/high versions"; and
+  "clean up the page: slam, build-up, contact, in the air, at the bar, back to back don't need to be there; just work on
+  the design/theme"). Rows hidden (code kept); the page shows Variation, Moment, Quest sound.
+- **Round 6** = whole comet + impact variations (row Variation, default Dome slam): **A** (the lock), **Dome slam**
+  (A + the Air dome: half-dome R 160 over the action bars, 4.5 px rim held 40%, fill .25), **Depth charge** (the comet
+  punches into the fill with a small thud and vanishes, 0.08 s glow from inside bleeding above the bar, then the blast:
+  impact 1.5, low boom under the Rising, the biggest dome R 260, drops thrown up that land back on the fill),
+  **Implode-burst** (from 45% of the flight 16 motes rush in to the spot on 25-40 px streaks over a soft swell, then a
+  quick dome), **Cannonball** (drops onto the fill 200 px behind the front and runs flat along it with a bright run
+  inside the fill and a low rumble, a thud and spray up and back; no dome), **Starburst** (9 straight rays fan out above
+  the front 0.03 s after the slam and retract, a glassy struck note; no dome). Critic fixes applied (each its own sound
+  and look; Depth's beat cut from 0.14 to 0.08 s; Cannon's spray kept off the empty part). Critic pick: Depth charge.
