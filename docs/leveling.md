@@ -854,3 +854,14 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   the phone, meteors spread, a strong wave crest, a real blast throw, grind ticks). My four for next round, as the user
   ticked: **Pillar of light, Whip crack, Crescent slash, Rift drop** (Spear throw, Pour, Number slam, Single drop not
   picked); the user wants to lock 4 of my ideas.
+- **Round 16** (2026-12-10, the user: "make the next 4 on a new page, then send me both files"): my four on
+  `docs/mockups/xp-quests-r16.html` (`SCENES16`; "Earlier": Fill surge, Meteor rain): **Pillar of light** (a wide
+  holy-light shaft reaches down from the top of the screen onto the bar end, one hit, then a pool of light spreads back
+  along the fill top as the pillar thins and lifts away; 0.28 s), **Whip crack** (a lash of light snaps from you, one
+  tight loop runs down it, the tip comes in along the fill and cracks at the bar end; the lash fades from the tip back;
+  0.35 s), **Crescent slash** (a blade of light flicks off you to above the bar end and swings a crescent across it,
+  thick in the middle, cutting the spot; a cut line flashes and the fill opens along it; 0.27 s), **Rift drop** (a slit
+  of light tears open above the bar end, one heavy drop falls straight out and splashes on the end, the rift seals
+  behind it; 0.40 s). Critic fixes applied (a wide pillar with its own pool payoff, no whip squiggle and the tip along
+  the fill, the slash a real crescent at the bar end so it is not the whip, the rift a slit not an eye, a bigger drop).
+  Critic's favourite: the widened Pillar; open: pillar in XP blue or holy gold. Sent with round 15 to the phone.
