@@ -842,3 +842,15 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   the bar, then shatters into slivers that fall on the fill and wink out; 0.42 s). Critic fixes applied (the ricochet's
   BAM from a fast zip, the piledriver slower with small pull-backs and a wider column, shatter's chips replaced by
   cracks so it isn't missiles again, slivers not star glints, softer pings).
+- **Round 14 verdict + round 15** (2026-12-10): "not really liking the direction" of boom-boom-boom-BAM; new directions.
+  The user's four ideas, built faithfully on `docs/mockups/xp-quests-r15.html` (`SCENES15`; "Earlier": Fill surge,
+  Starfall heavy last star): **Meteor rain** (meteors rain straight down from the sky, no lift; three small ones spread
+  over the new fill, then a big one on the bar end; the crater cools; 0.43 s), **Comet + XP wave** (A's comet in light
+  from you; on the hit a wave of XP runs outward: forward its crest lays the new fill, back it ripples through the old;
+  0.43 s), **Blast, then implode** (starts at the bar end: an explosion throws a dome of motes out, they hang, then are
+  sucked back in one by one, each nudging the fill, the last with a snap, then the bar fills; blast 0.04 s, snap
+  0.52 s), **Rail grind** (a spark hops onto the bar's left end and grinds along it left to right, faster and faster,
+  sparks spraying, soft ticks climbing a scale, then slams into the bar end; 0.43 s). Critic fixes applied (sizes for
+  the phone, meteors spread, a strong wave crest, a real blast throw, grind ticks). My four for next round, as the user
+  ticked: **Pillar of light, Whip crack, Crescent slash, Rift drop** (Spear throw, Pour, Number slam, Single drop not
+  picked); the user wants to lock 4 of my ideas.
