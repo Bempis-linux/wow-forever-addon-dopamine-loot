@@ -865,3 +865,14 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   behind it; 0.40 s). Critic fixes applied (a wide pillar with its own pool payoff, no whip squiggle and the tip along
   the fill, the slash a real crescent at the bar end so it is not the whip, the rift a slit not an eye, a bigger drop).
   Critic's favourite: the widened Pillar; open: pillar in XP blue or holy gold. Sent with round 15 to the phone.
+- **PICK: Blast, then implode** (2026-12-10, the user: "let's go with blast and implode; let's work on polish/cleanup/
+  add-ons"). Round 17 page `docs/mockups/xp-quests-r17.html` (`SCENES17.impl2`, switches `XO`, all on; the round 15
+  version and Fill surge kept to compare). Ticked: polish **Vacuum gulp** (returns slow then faster, the last few rush
+  in together), **Charging end** (the bar end glows brighter and swells with each mote, the snap releases it); add-ons
+  **Surge after snap** (the stored light shoots along the new part as one surge laying the new XP), **Trrring collect**
+  (a soft tick per mote, climbing a pentatonic across the gulp from a random start, at most one per 25 ms, base
+  480 Hz), **Blast shockwave** (A's shockwave both ways at the blast), **Afterglow** (3 px embers drift up, the spot cools
+  white to blue). Not ticked: Spiral return, Tighter timing. Critic fixes applied: the dome thrown less far (500-750,
+  angles π-1.8π, off the action bars and the empty bar), the blast a lighter flash (70) with no freeze so the snap owns
+  the big flash and freeze, a bigger per-mote kick, visible embers. Snap at about 0.47 s after the turn-in. Critic's
+  likely favourite: gulp, charge, surge on, afterglow off; open: should the shockwave run over the empty bar.
