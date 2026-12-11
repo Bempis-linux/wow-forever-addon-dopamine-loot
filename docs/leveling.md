@@ -886,3 +886,12 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   glint on the end, off = nothing stored; surge: a bright head with a light streak along the fill top and sparks;
   trrring: audible, a soft sine under it; afterglow: 12 embers, a bigger glow cooling over 1.3 s). Checked: all-on vs
   all-off stills differ clearly.
+- **Round 17, new add-ons** (2026-12-11): the user: "Trrring collect we definitely keep", the other switches "don't
+  really seem to do anything at all"; wants 4 new add-ons, may lock after. Picked **Whole-bar flash**, plus "the rest
+  of the bar is rippled, not just the little section". Built (switches, all on; Fountain throw, Number from motes,
+  Orbit before dive not picked; the old Charging end / Surge / Blast shockwave / Afterglow switches taken off the page,
+  off in code; the gulp timing kept): **Trrring collect**, **Whole-bar flash** (the snap sends a flash back along the
+  whole filled bar to its left edge), **Whole-bar ripple** (the blast's light ripple runs the full length of the bar
+  both ways over 0.95 s), **Tick pulses** (the whole fill flickers brighter with each tick, stronger as it fills),
+  **Notch chain** (small pops at every notch running back along the filled bar from the blast). On vs off stills differ
+  clearly. Next: the user's verdict, then lock (sound pass, tiers).
