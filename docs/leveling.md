@@ -895,3 +895,10 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   both ways over 0.95 s), **Tick pulses** (the whole fill flickers brighter with each tick, stronger as it fills),
   **Notch chain** (small pops at every notch running back along the filled bar from the blast). On vs off stills differ
   clearly. Next: the user's verdict, then lock (sound pass, tiers).
+- **Round 17, refine** (2026-12-11, the user: the add-ons "again don't seem to do anything except whole bar flash, take
+  that one out and let's refine ripple and notch tick"). Whole-bar flash removed. Ripple rebuilt as a bright raised
+  hump of light (a flattened glow over the bar top) running the full bar both ways over 0.95 s, throwing sparks
+  (dimmer over the empty part); Notch chain rebuilt: each notch fires as the ripple reaches it (a flash, a spike of
+  light up, sparks); Tick pulses roughly doubled (the fill flashes plus a glow at the end). Lesson: effects that only
+  brighten the 11 px bar by a few percent don't read on the phone; things that rise above the bar (humps, spikes,
+  sparks) do.

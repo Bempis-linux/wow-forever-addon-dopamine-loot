@@ -45,7 +45,7 @@
   <div class="pane on" id="p-now">
     <div class="row" hidden><b>Quests</b><span id="opts"></span></div>
     <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="impl2" class="on">Blast, then implode (polished)</button><button data-v="implode">Round 15 version</button><button data-v="surge">Fill surge</button></div>
-    <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="flash" class="on">Whole-bar flash</button><button data-x="rip" class="on">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
+    <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="rip" class="on">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
     <div class="row" hidden><b>Contact</b><button data-ct="glint">Front glint</button><button data-ct="spray">Droplet spray</button></div>
@@ -1025,11 +1025,11 @@ function aDesc16() { const T = ({
   rift: '<b>Rift drop.</b> <i>Start:</i> a thin line of light tears open in the air above the bar end and parts. <i>Travel:</i> one heavy drop of XP falls straight out of it, picking up speed; the rift seals shut behind it with a glint. <i>Impact:</i> the drop hits the bar end: a big flash and a splash crown thrown up and back. <i>Resolution:</i> the spot cools as the new part fills.' })[VAR];
   if (T) return T + '<br>My four, the ones you ticked. Round 15 (your four) is on its own page.'; return aDesc15(); }
 // ---------- round 17 (2026-12-10): Blast, then implode, polished; switches X (polish: gulp, charge; add-ons: surge, trrr, wave, after) ----------
-const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: true, rip: true, pulse: true, notch: true };
+const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: true, pulse: true, notch: true };
 const SCENES17 = {
 impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04, N = 16, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (!st.ex && t >= EX) { st.ex = 1; st.no = [0, 2, -3][Math.floor(Math.random() * 3)]; S.shake = Math.max(S.shake, .1); if (XO.wave) S.waves.push({ x: tx, at: S.age, big: 1.1 }); if (XO.rip) S.waves.push({ x: tx, at: S.age, big: 1, full: 1 });
-      if (XO.notch) for (let i = 1; i < 20; i++) { const nx = b.x + b.w * i / 20; if (nx >= tx - 4) break; const dl = (tx - nx) / 1300; lp({ kind: 'flash', x: nx, y: cy, s: 22, life: .18, delay: dl, rgb: CL }); for (let j = 0; j < 3; j++) lp({ x: nx, y: b.y, vx: rnd(-50, 50), vy: -rnd(90, 190), g: 900, s: rnd(1.8, 2.4), life: .35, maxL: 10, land: b.y + 1, delay: dl }); }
+      if (XO.rip || XO.notch) { st.rw = t; st.np = {}; }
       lp({ kind: 'flash', x: tx, y: cy, s: 70, life: .24 }); lp({ kind: 'flash', x: tx, y: cy, s: 30, life: .12 }); tone(60, 0, .09, .3); rtone(300, 0, .012, .2, 'triangle', 180, .15);
       st.m = Array.from({ length: N }, (_, i) => { const a = Math.PI * (1.0 + .8 * i / (N - 1)) + rnd(-.06, .06), sp = rnd(500, 750); return { x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.4, 4.6) }; });
       const ord = st.m.map((m, i) => i).sort(() => Math.random() - .5);
@@ -1048,7 +1048,15 @@ impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04,
         for (let j = 0; j < 12; j++) lp({ x: tx - 3, y: b.y, vx: rnd(-200, -40), vy: -rnd(40, 160), g: 900, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 });
         if (XO.after) for (let j = 0; j < 12; j++) lp({ kind: 'ember', x: tx - 3 + rnd(-6, 3), y: b.y - 2, vx: rnd(-25, 10), vy: -rnd(40, 90), drag: 1.5, s: rnd(3, 3.5), life: rnd(1.3, 1.6), delay: rnd(.05, .3) }); } }
     if (XO.gulp && st.m && st.hit === undefined) { const rush = st.m.filter(m => !m.in && t >= m.back); if (rush.length) { const k2 = 1 - rush.length / N; lglow(tx - 3, cy - 8, 30 + 40 * k2, CB, .25 + .3 * k2); for (const m of rush) lstreak(m.sx ?? m.x, m.sy ?? m.y, tx - 3, cy, 2.2, .35); } }
-    if (XO.pulse && st.pt !== undefined && st.hit === undefined) { const pk = Math.max(0, 1 - (t - st.pt) / .09); if (pk > 0) { ctx.save(); clipBar(b, b.x, headX(b) + 1); ctx.fillStyle = `rgba(${CL},${(.12 + .22 * k) * pk})`; ctx.fillRect(b.x, b.y - 2, headX(b) - b.x + 2, b.h + 4); ctx.restore(); } }
+    // the whole-bar ripple as a raised hump of light running both ways; each notch flares as the ripple reaches it
+    if (st.rw !== undefined) { const rt = (t - st.rw) / .95; if (rt <= 1) { const d = 10 + b.w * (rt * .35 + eOut(rt) * .65), a = (1 - rt) ** 1.2, hxx = headX(b);
+      for (const sx of [-1, 1]) { const x = tx + sx * d; if (x < b.x || x > b.x + b.w) continue; const al = a * (x <= hxx + 1 ? 1 : .5);
+        if (XO.rip) { ctx.save(); ctx.translate(x, b.y); ctx.scale(1, .32); lglow(0, 0, 56, CB, .8 * al); lglow(0, 0, 24, CW, .9 * al); ctx.restore(); lglow(x, cy, 20, CW, .65 * al);
+          if (Math.random() < .7 * al) lp({ x: x + rnd(-8, 8), y: b.y - 1, vx: sx * rnd(20, 90), vy: -rnd(70, 170), g: 900, s: rnd(2.2, 3), life: .3, maxL: 10, land: b.y + 1 }); } }
+      if (XO.notch) for (let i = 1; i < 20; i++) { const nx = b.x + b.w * i / 20, dn = Math.abs(nx - tx); if (st.np[i] || dn > d || dn < 6) continue; st.np[i] = 1; const q = nx <= hxx ? 1 : .55;
+        lp({ kind: 'flash', x: nx, y: cy, s: 36 * q, life: .22, rgb: CL }); lp({ x: nx, y: b.y - 1, vx: 0, vy: -460 * q, drag: 7, s: 3.4 * q, life: .24, maxL: 26 });
+        for (let j = 0; j < 4; j++) lp({ x: nx, y: b.y, vx: rnd(-60, 60), vy: -rnd(130, 250), g: 900, s: rnd(2, 2.7) * q, life: .35, maxL: 10, land: b.y + 1 }); } } }
+    if (XO.pulse && st.pt !== undefined && st.hit === undefined) { const pk = Math.max(0, 1 - (t - st.pt) / .09); if (pk > 0) { ctx.save(); clipBar(b, b.x, headX(b) + 1); ctx.fillStyle = `rgba(${CL},${(.3 + .4 * k) * pk})`; ctx.fillRect(b.x, b.y - 2, headX(b) - b.x + 2, b.h + 4); ctx.restore(); lglow(tx - 3, cy, 18 + 20 * k, CW, .6 * pk); } }
     // the bar end charging as the motes go in
     if (st.hit === undefined && st.m && XO.charge) { const kb = st.kt === undefined ? 0 : Math.max(0, 1 - (t - st.kt) / .08); ctx.save(); clipBar(b, b.x, headX(b) + 1); lglow(headX(b) - 4, cy, 16 + 50 * k, CW, .5 + .5 * k); ctx.restore();
       lglow(tx - 3, cy, 14 + 46 * k + 14 * kb, CB, .35 + .55 * k); lglow(tx - 3, cy, 6 + 18 * k + 4 * kb, CW, .5 + .5 * k); lspark(tx - 3, cy, 2.5 + 5 * k + 1.5 * kb, 1); lglint(tx - 3, cy, 8 + 22 * k, t * 2, .4 + .6 * k); }
@@ -1060,7 +1068,7 @@ impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04,
     ctx.restore(); } },
 };
 Object.assign(SCENES, SCENES17);
-function aDesc17() { if (VAR === 'impl2') return '<b>Blast, then implode.</b> <i>Start:</i> it starts at the bar end: a blast throws a dome of motes out over the fill. <i>Motion:</i> they slow and hang, then are sucked back in, slowly at first, faster and faster, each ticking softly as it goes in, the ticks climbing a scale (Trrring collect). <i>Impact:</i> the last goes in with a snap. <i>Resolution:</i> the rest of the bar fills.<br><b>Add-ons</b> (tap to turn on or off; all on): <b>Whole-bar ripple</b>: the blast sends a ripple of light the full length of the bar both ways. <b>Notch chain</b>: small pops at every notch, running back along the filled bar from the blast. <b>Tick pulses</b>: the whole fill flickers brighter with each tick, stronger as it fills up. <b>Whole-bar flash</b>: the snap sends a flash back along the whole filled bar to its left edge. Trrring collect stays (your keep); the earlier switches that did not read were taken off.';
+function aDesc17() { if (VAR === 'impl2') return '<b>Blast, then implode.</b> <i>Start:</i> it starts at the bar end: a blast throws a dome of motes out over the fill. <i>Motion:</i> they slow and hang, then are sucked back in, slowly at first, faster and faster, each ticking softly as it goes in, the ticks climbing a scale (Trrring collect). <i>Impact:</i> the last goes in with a snap. <i>Resolution:</i> the rest of the bar fills.<br><b>Add-ons</b> (tap to turn on or off; all on): <b>Whole-bar ripple</b>: the blast sends a bright hump of light running the full length of the bar both ways, throwing sparks. <b>Notch chain</b>: each notch flares with a spike of light and sparks as the ripple reaches it. <b>Tick pulses</b>: the whole fill flashes brighter with each tick, stronger as it fills up. (Whole-bar flash taken out.) Trrring collect stays (your keep); the earlier switches that did not read were taken off.';
   if (VAR === 'implode') return aDesc15().replace('<br>New directions, your four ideas. Next round: Pillar of light, Whip crack, Crescent slash, Rift drop.', '<br>As it was in round 15, for comparison.'); return aDesc16(); }
 // ---------- add-ons on A (round 2) ----------
 // 2. Heavier chains: the bar stays swollen over the chain's part while it lasts; when it ends, the counter flies to the ring
