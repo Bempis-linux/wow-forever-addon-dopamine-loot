@@ -1,9 +1,16 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-08, **stop point: 1a XP on kills BUILT and tested** (proof of concept works). Read this first
-(`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; "1a build" is its last entry)._
+_Last checkpoint: 2026-12-11, **1b quests base locked** (1a XP on kills built and tested 2026-12-08). Read this first
+(`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; "1b base LOCKED" is the latest)._
 
-## NEXT SESSION: 1b XP on quests (design), start with the kit skill `wow-design-kickoff`
+## CURRENT: 1b XP on quests, base LOCKED 2026-12-11 (Blast, then implode + Trrring, Tick pulses, Notch chain)
+- Page `docs/mockups/xp-quests-r17.html` (scene impl2, defaults = the lock); recipe in leveling.md "1b base LOCKED".
+  Still open in 1b: sound pass, small/big quest tiers, back-to-back turn-ins, a quest that levels you. After 1e (10%
+  gains), circle back: compare the quest tick run with the 10% Notch run and split what each owns.
+- View mode is **pc** (2026-12-11); open pages from the "mockups" preview server (port 8765), not file:// (the pane
+  serves a frozen data: copy that never updates on reload).
+
+## EARLIER: 1b XP on quests (design) started with the kit skill `wow-design-kickoff`
 - The user's call (2026-12-08): the kill build answered the "does it work" question; move on to the next 1.5.0 section.
   1b quests per the parts table in leveling.md (one turn-in; turn-ins back to back; a quest that levels you; ask: the
   kill idea's bigger payoff, or its own?). Liked ideas kept: quests A Comet + impact, I Shatter, H Orb fountain's

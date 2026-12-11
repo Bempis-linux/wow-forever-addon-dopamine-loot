@@ -45,7 +45,7 @@
   <div class="pane on" id="p-now">
     <div class="row" hidden><b>Quests</b><span id="opts"></span></div>
     <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="impl2" class="on">Blast, then implode (polished)</button><button data-v="implode">Round 15 version</button><button data-v="surge">Fill surge</button></div>
-    <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="rip" class="on">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
+    <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="rip">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
     <div class="row" hidden><b>Contact</b><button data-ct="glint">Front glint</button><button data-ct="spray">Droplet spray</button></div>
@@ -1025,7 +1025,7 @@ function aDesc16() { const T = ({
   rift: '<b>Rift drop.</b> <i>Start:</i> a thin line of light tears open in the air above the bar end and parts. <i>Travel:</i> one heavy drop of XP falls straight out of it, picking up speed; the rift seals shut behind it with a glint. <i>Impact:</i> the drop hits the bar end: a big flash and a splash crown thrown up and back. <i>Resolution:</i> the spot cools as the new part fills.' })[VAR];
   if (T) return T + '<br>My four, the ones you ticked. Round 15 (your four) is on its own page.'; return aDesc15(); }
 // ---------- round 17 (2026-12-10): Blast, then implode, polished; switches X (polish: gulp, charge; add-ons: surge, trrr, wave, after) ----------
-const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: true, pulse: true, notch: true };
+const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true };
 const SCENES17 = {
 impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04, N = 16, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (!st.ex && t >= EX) { st.ex = 1; st.no = [0, 2, -3][Math.floor(Math.random() * 3)]; S.shake = Math.max(S.shake, .1); if (XO.wave) S.waves.push({ x: tx, at: S.age, big: 1.1 });

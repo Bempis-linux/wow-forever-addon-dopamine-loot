@@ -924,3 +924,19 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
 - **Round 17, ripple off = no ripple** (2026-12-11, the user: "when ripple is OFF the short section still ripples"). A's
   liquid swell (the new part bulging and waving while XP lands) no longer draws in this scene; the tick-run wave is the
   only ripple, so the switch controls all of it.
+- **1b base LOCKED: Blast, then implode** (2026-12-11, the user: "I'm liking trrring, tick, and notch, let's leave out
+  ripple"). Page `docs/mockups/xp-quests-r17.html`, scene `impl2`, defaults = the lock: the blast at the bar end (a
+  lighter flash, shake, no freeze), a low dome of 16 motes (speeds 500-750, angles π-1.8π), the hang, the vacuum gulp
+  (slow, then rushing), the snap when the last is in (the big flash, the freeze, the thump), then the rest of the fill
+  runs in. Add-ons ON: **Trrring collect** (a soft tick per mote, climbing a pentatonic from a random start, at most one
+  per 25 ms), **Tick pulses** (the tick run: each tick pushes a front one notch back from the end, a pulse of light runs
+  to it, notches light as it passes and stay lit until the snap), **Notch chain** (a spike and sparks at each notch as
+  it lights). OFF: Whole-bar ripple (the travelling bulge; also hard to build in game: our fill copy can't change
+  shape, it would be a raised glow piece). A's liquid swell does not draw in this scene. Everything else on the page's
+  switch object (charge, surge, wave, after, flash) is off.
+- **Circle back after 1e (10% XP gains)**: the user: "once we finish 10% XP gains we can circle back, compare the 2 and
+  see where to separate the animations". The quest tick run lights notches, and the parked 10% idea is a Notch run:
+  compare both side by side then and decide what each owns.
+- **Still open in 1b**: the sound pass (blast, snap; Trrring is the user's keep), tiers (a small vs a big quest
+  version, "decide later"), turn-ins back to back ("3 fast" moment not reviewed), a quest that levels you, and the
+  XP flip for top bars.
