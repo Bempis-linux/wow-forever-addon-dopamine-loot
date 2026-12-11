@@ -46,6 +46,8 @@
     <div class="row" hidden><b>Quests</b><span id="opts"></span></div>
     <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="impl2" class="on">Blast, then implode (polished)</button><button data-v="implode">Round 15 version</button><button data-v="surge">Fill surge</button></div>
     <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="rip">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
+    <div class="row"><b>Sound</b><button data-snd="A" class="on">A. Today’s</button><button data-snd="mirror">Mirror notes</button><button data-snd="bowl">Struck bowl</button><button data-snd="whum">Whum build</button><button data-snd="lock">Pop and lock</button><button data-x="rise">+ Rising after the snap</button></div>
+    <div class="row"><b>Hear</b><button id="hBlast">The blast</button><button id="hSnap">The snap</button><button id="hSnap2">The snap, 2nd turn-in</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
     <div class="row" hidden><b>Contact</b><button data-ct="glint">Front glint</button><button data-ct="spray">Droplet spray</button></div>
@@ -156,7 +158,7 @@ function impact(x, y, big = 1) { S.hitUntil = S.age + .07 * big; S.shake = .18 *
   if (!S.ownHit) { spawn({ x, y, size: 4, shape: 'ring', grow: 30 * big, life: .45, col: '#fff' }); } if (!S.ownHit) for (let i = 0; i < 10 * big; i++) spawn({ x, y, vx: rnd(-160, 160), vy: rnd(-150, -30), life: .5, size: 1.6, col: i % 2 ? '#fff' : XPL });
   // the quest sound, stepping down for back-to-back turn-ins (20 s): the full sound, then a short Rising (3rd+ quieter; round 4: was a bare thump)
   S.qs = (S.qs || []).filter(t => S.age - t < 20); const recent = S.qs.length; S.qs.push(S.age);
-  if (QS !== 'thump' && recent === 0) { if (QS === 'rise') questRise(); else questEpic(); }
+  S.recent = recent; if (S.noQS) {} else if (QS !== 'thump' && recent === 0) { if (QS === 'rise') questRise(); else questEpic(); }
   else if (QS !== 'thump') questRiseShort(recent === 1 ? 1 : .72);
   else { tone(70, 0, .16 * big * (recent > 1 ? .6 : 1), .28); tone(140, 0, .05 * big, .12, 'triangle'); } if (S.chain) { S.chain.pop = S.age; S.chain.big = true; }
   if (opt === 'A' && ADD.splash) { S.hops.push({ x, at: S.age }); const b = bar(); for (let i = 0; i < 18 * big; i++) spawn({ x: x + rnd(-6, 6), y, vx: rnd(-150, 150), vy: rnd(-300, -140), g: 800, land: b.y + 2, life: 1.5, size: rnd(1.4, 2.4), col: i % 3 ? XPL : '#fff' }); } }
@@ -1025,11 +1027,54 @@ function aDesc16() { const T = ({
   rift: '<b>Rift drop.</b> <i>Start:</i> a thin line of light tears open in the air above the bar end and parts. <i>Travel:</i> one heavy drop of XP falls straight out of it, picking up speed; the rift seals shut behind it with a glint. <i>Impact:</i> the drop hits the bar end: a big flash and a splash crown thrown up and back. <i>Resolution:</i> the spot cools as the new part fills.' })[VAR];
   if (T) return T + '<br>My four, the ones you ticked. Round 15 (your four) is on its own page.'; return aDesc15(); }
 // ---------- round 17 (2026-12-10): Blast, then implode, polished; switches X (polish: gulp, charge; add-ons: surge, trrr, wave, after) ----------
-const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true };
+const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false };
+// ---------- round 18: sound sets for Blast, then implode (A = today's; each set: blast, gulp, snap; + Rising switch) ----------
+let SND = 'A';
+// a held tone with ramps, for the Whum build's swell under the gulp
+function swell(t0, t1, f0, f1, vol, type = 'sine') { if (!sOn()) return; const A = ac(), T0 = A.currentTime + t0 / SPEED, T1 = A.currentTime + t1 / SPEED, o = A.createOscillator(), g = A.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, T0); o.frequency.exponentialRampToValueAtTime(f1, T1); g.gain.setValueAtTime(0, T0); g.gain.linearRampToValueAtTime(vol * .25, T0 + (T1 - T0) * .4); g.gain.linearRampToValueAtTime(vol, T1 - .03); g.gain.linearRampToValueAtTime(0, T1);
+  o.connect(g); g.connect(OUT); g.connect(rev()); o.start(T0); o.stop(T1 + .05); }
+const PENT = [0, 2, 4, 7, 9, 12, 14];
+const SNDS = {
+  A: { name: 'A. Today’s',
+    blast() { tone(60, 0, .09, .3); rtone(300, 0, .012, .2, 'triangle', 180, .15); },
+    gulp() { rtone(180, 0, .02, .35, 'triangle', 420, .3); },
+    snap(k, no) { tone(52, 0, .1 * k, .35); } },
+  mirror: { name: 'Mirror notes',
+    // out = notes falling through the Trrring's scale as the motes scatter; in = the Trrring climbs; the snap lands the top as a chord on a low hit
+    blast(no) { const K = 480 * semi(no); tone(K / 4, 0, .08, .25); PENT.slice().reverse().forEach((s, i) => rtone(K * semi(s), .012 + i * .028, .03 - i * .002, .22, 'triangle')); },
+    gulp() {},
+    snap(k, no) { const K = 480 * semi(no); tone(K / 8, 0, .13 * k, .32); tone(K / 4, 0, .05 * k, .2, 'triangle'); noise(0, .035 * k, .02, 1100);
+      [12, 16, 19].forEach((s, i) => rtone(K * semi(s) / 2, .01 + i * .012, .045 * k, 1.1, i ? 'sine' : 'triangle')); rtone(K * semi(14), .05, .02 * k, .9); } },
+  bowl: { name: 'Struck bowl',
+    // a soft low bloom out; the snap strikes a singing bowl: a knock, a warm ring with bell partials, a gentle tail
+    blast(no) { rtone(110 * semi(no), 0, .1, .5, 'sine', 78 * semi(no), .3); rtone(220 * semi(no), .02, .018, .35, 'triangle'); },
+    gulp() {},
+    snap(k, no) { const f = 196 * semi(no); noise(0, .045 * k, .022, 900); tone(f / 2, 0, .1 * k, .2);
+      rtone(f, .004, .085 * k, 1.8); rtone(f * 2.71, .004, .03 * k, 1.1); rtone(f * 5.15, .004, .011 * k, .6); rtone(f * 1.005, .004, .03 * k, 1.8); } },
+  whum: { name: 'Whum build',
+    // a low round boom out; a low hum swells and rises with the rush; a short silent beat; a layered thud with a short Rising on top
+    blast() { rtone(120, 0, .14, .45, 'sine', 50, .25); noise(0, .05, .12, 300); },
+    gulp(dur) { swell(0, Math.max(.1, dur - .05), 55, 98, .09); swell(0, Math.max(.1, dur - .05), 110, 196, .025, 'triangle'); },
+    snap(k) { rtone(92, 0, .17 * k, .35, 'sine', 46, .12); tone(150, 0, .05 * k, .08, 'triangle'); noise(0, .04 * k, .02, 1400); questRiseShort(.75 * k); },
+    noRise: true },
+  lock: { name: 'Pop and lock',
+    // a soft round pop out; the snap is a deep lock-in: a soft click, a low thunk with a short warm body; one small reward ping after
+    blast() { rtone(420, 0, .05, .12, 'sine', 160, .06); tone(90, 0, .07, .15); },
+    gulp() {},
+    snap(k, no) { noise(0, .03 * k, .012, 1600); rtone(150, .006, .15 * k, .22, 'sine', 68, .05); tone(220, .006, .035 * k, .12, 'triangle'); tone(330, .02, .015 * k, .1, 'triangle');
+      rtone(784 * semi(no), .1, .022 * k, .55); } },
+};
+const SDESC = { A: 'today’s: a low thump and a short down-glide at the blast, a soft up-glide as the gulp starts, the quest sound (the Quest sound row on Sound &amp; view: Rising) and a low thump at the snap.',
+  mirror: 'the blast plays a quick run of notes falling through the Trrring’s scale as the motes scatter; the Trrring climbs back up in the gulp; the snap lands a soft chord on a low hit.',
+  bowl: 'the blast is a soft low bloom; the snap strikes a singing bowl: a knock, a warm ring with bell partials, a gentle tail.',
+  whum: 'the blast is a low round boom; a low hum swells and rises under the gulp, stops just before the snap (a silent beat); the snap is a layered thud with a short Rising on top.',
+  lock: 'the blast is a soft round pop; the snap is a deep lock-in: a soft click, a low thunk with a short warm body, then one small reward ping.' };
+const sndDesc = () => '<br><b>Sound, round 18</b> (Sound row; Trrring stays in every set): <b>' + SNDS[SND].name + '</b>: ' + SDESC[SND] + (SND !== 'A' && SND !== 'whum' ? ' <b>+ Rising</b> adds today’s Rising after the snap.' : '') + ' The Hear row plays the blast and the snap alone (the 2nd turn-in is the quieter repeat).';
 const SCENES17 = {
 impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04, N = 16, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (!st.ex && t >= EX) { st.ex = 1; st.no = [0, 2, -3][Math.floor(Math.random() * 3)]; S.shake = Math.max(S.shake, .1); if (XO.wave) S.waves.push({ x: tx, at: S.age, big: 1.1 });
-      lp({ kind: 'flash', x: tx, y: cy, s: 70, life: .24 }); lp({ kind: 'flash', x: tx, y: cy, s: 30, life: .12 }); tone(60, 0, .09, .3); rtone(300, 0, .012, .2, 'triangle', 180, .15);
+      lp({ kind: 'flash', x: tx, y: cy, s: 70, life: .24 }); lp({ kind: 'flash', x: tx, y: cy, s: 30, life: .12 }); SNDS[SND].blast(st.no);
       st.m = Array.from({ length: N }, (_, i) => { const a = Math.PI * (1.0 + .8 * i / (N - 1)) + rnd(-.06, .06), sp = rnd(500, 750); return { x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.4, 4.6) }; });
       const ord = st.m.map((m, i) => i).sort(() => Math.random() - .5);
       ord.forEach((i, k) => { const x = k / (N - 1), m = st.m[i]; if (XO.gulp) { m.back = .18 + .2 * (1 - (1 - x) ** 2); m.dur = .15 - .08 * x; } else { m.back = .22 + (k % 8) * .016 + rnd(0, .02); m.dur = .14; } });
@@ -1041,9 +1086,9 @@ impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04,
         else { m.sx ??= m.x; m.sy ??= m.y; const u = clamp((t - m.back) / m.dur), e = eIn(u), x = lerp(m.sx, T[0], e), y = lerp(m.sy, T[1], e), e0 = Math.max(0, e - .25); capS(lerp(m.sx, T[0], e0), lerp(m.sy, T[1], e0), x, y, 6, 1, 60); lspark(x, y, m.s * .9, 1);
           if (u >= 1) { m.in = 1; st.nin = (st.nin || 0) + 1; st.pre += PRE / N; landTo(st, st.pre); st.kt = t; lp({ kind: 'flash', x: T[0], y: cy, s: XO.charge ? 18 + st.nin * 1.5 : 14, life: .1 });
             if (XO.pulse) st.pt = t; if (XO.trrr && t - (st.lt ?? -1) >= .025) { st.lt = t; rtone(480 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .018, .04, 'triangle'); rtone(240 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .012, .05, 'sine'); }
-            if (!st.sn) { st.sn = 1; rtone(180, 0, .02, .35, 'triangle', 420, .3); } } } }
+            if (!st.sn) { st.sn = 1; SNDS[SND].gulp(Math.max(...st.m.map(m => m.back + m.dur)) - t); } } } }
       k = (st.nin || 0) / N;
-      if (!left && st.hit === undefined) { hitS(st, tx, ty, 1.35); S.waves.pop(); lp({ kind: 'flash', x: tx, y: cy, s: XO.charge ? 120 : 90, life: .26 }); lp({ kind: 'glint', x: tx - 3, y: cy, s: 24, life: .3 }); tone(52, 0, .1, .35);
+      if (!left && st.hit === undefined) { S.noQS = SND !== 'A'; hitS(st, tx, ty, 1.35); S.noQS = false; S.waves.pop(); { const kq = S.recent === 0 ? 1 : S.recent === 1 ? .75 : .6; if (SND !== 'A') SNDS[SND].snap(kq, st.no); if (SND !== 'A' && XO.rise && !SNDS[SND].noRise) { if (S.recent === 0) questRise(); else questRiseShort(S.recent === 1 ? 1 : .72); } } lp({ kind: 'flash', x: tx, y: cy, s: XO.charge ? 120 : 90, life: .26 }); lp({ kind: 'glint', x: tx - 3, y: cy, s: 24, life: .3 }); if (SND === 'A') SNDS.A.snap(1);
         for (let j = 0; j < 12; j++) lp({ x: tx - 3, y: b.y, vx: rnd(-200, -40), vy: -rnd(40, 160), g: 900, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 });
         if (XO.after) for (let j = 0; j < 12; j++) lp({ kind: 'ember', x: tx - 3 + rnd(-6, 3), y: b.y - 2, vx: rnd(-25, 10), vy: -rnd(40, 90), drag: 1.5, s: rnd(3, 3.5), life: rnd(1.3, 1.6), delay: rnd(.05, .3) }); } }
     if (XO.gulp && st.m && st.hit === undefined) { const rush = st.m.filter(m => !m.in && t >= m.back); if (rush.length) { const k2 = 1 - rush.length / N; lglow(tx - 3, cy - 8, 30 + 40 * k2, CB, .25 + .3 * k2); for (const m of rush) lstreak(m.sx ?? m.x, m.sy ?? m.y, tx - 3, cy, 2.2, .35); } }
@@ -1297,7 +1342,7 @@ const oEl = document.getElementById('opts');
 Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt.textContent = OPTS[k].name; bt.dataset.o = k; bt.onclick = () => { opt = k; sync(); play(); }; oEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
 
-  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc17() : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
+  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc17() + (VAR === 'impl2' ? sndDesc() : '') : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
 document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { moment = x.dataset.m; sync(); play(); });
 // round 3: switches on A
 const pick = (sel, fn) => document.querySelectorAll(sel).forEach(x => x.onclick = () => { fn(x); document.querySelectorAll(sel).forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
@@ -1314,6 +1359,11 @@ document.querySelectorAll('[data-a5]').forEach(x => x.onclick = () => { ADD5[x.d
 document.querySelectorAll('[data-a3]').forEach(x => x.onclick = () => { ADD3[x.dataset.a3] = !ADD3[x.dataset.a3]; x.classList.toggle('on', ADD3[x.dataset.a3]); sync(); play(); });
 pick('[data-v]', x => VAR = x.dataset.v);
 document.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { x.classList.toggle('on'); XO[x.dataset.x] = x.classList.contains('on'); sync(); play(); });
+document.querySelectorAll('[data-snd]').forEach(x => x.onclick = () => { SND = x.dataset.snd; document.querySelectorAll('[data-snd]').forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
+const hearSnd = (f) => { const m = S && S.mute; if (S) S.mute = false; ac(); f(); if (S) S.mute = m; };
+document.getElementById('hBlast').onclick = () => hearSnd(() => SNDS[SND].blast(0));
+const hearSnap = (r) => hearSnd(() => { if (SND === 'A') { if (QS === 'rise') { if (r) questRiseShort(1); else questRise(); } else if (QS === 'epic') questEpic(); SNDS.A.snap(1); } else { SNDS[SND].snap(r ? .75 : 1, 0); if (XO.rise && !SNDS[SND].noRise) { if (r) questRiseShort(1); else questRise(); } } });
+document.getElementById('hSnap').onclick = () => hearSnap(0); document.getElementById('hSnap2').onclick = () => hearSnap(1);
 function aDesc6() { return ({
   a: '<b>A. The lock, unchanged.</b> A comet flies from you in an arc and slams into the fill’s end: a freeze, a shake of the world, a shockwave both ways along the bar, the Rising sound; the new part floods in.',
   dome: '<b>Dome slam.</b> The lock with the Air dome you liked as part of the hit: the comet slams in and a half-dome of shock rises from the front over the action bars (two rings, a faint fill), as the shockwave runs along the bar.',

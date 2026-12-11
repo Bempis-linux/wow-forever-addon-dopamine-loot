@@ -940,3 +940,12 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
 - **Still open in 1b**: the sound pass (blast, snap; Trrring is the user's keep), tiers (a small vs a big quest
   version, "decide later"), turn-ins back to back ("3 fast" moment not reviewed), a quest that levels you, and the
   XP flip for top bars.
+- **1b sound pass, round 18** (2026-12-11, on `xp-quests-r17.html`, Sound row + Hear row). The user ticked all four
+  sets; on the Rising after the snap: "unsure currently" (built as a switch, "+ Rising after the snap", off). Trrring
+  stays in every set. Sets (`SNDS`, each: blast, gulp start, snap; the snap steps down on back-to-back turn-ins with the
+  same 20 s count as the quest sound): **A** today's (thump + down-glide, up-glide, the Quest sound row's Rising + a low
+  thump); **Mirror notes** (the blast falls through the Trrring's pentatonic, the Trrring climbs back, the snap lands a
+  soft chord on a low hit); **Struck bowl** (a low bloom; the snap a singing bowl: knock, partials 1/2.71/5.15, a
+  slight beat, a 1.8 s tail); **Whum build** (a low boom; a hum swelling and rising under the gulp, stopping 50 ms
+  before the snap; a layered thud + a short Rising); **Pop and lock** (a soft pop; a soft click, a low thunk, a small
+  ping). Checked silently (every moment, with and without the Rising); loudness not auto-levelled yet.
