@@ -816,3 +816,18 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   a beat, then the weld; 0.42 s). Critic fixes applied (the bolt on the last landing, the comet drawn in light without
   the flat ring, the heavy star its own payoff, the arc's chips quicken with a gap, no gather ticks, streaks capped in
   length). Critic's favourite: Starfall → Arc strike.
+- **Round 12 verdict + round 13** (2026-12-10): pick "Starfall with heavy last star, but not actual stars"; wants
+  different ideas for the "boom boom boom BAM" shape (not Starfall variants), each considering start/entrance, travel,
+  motion, impact, resolution (kit `wow-design-ideas`). Pitched eight; ticked seven ( Ricochet
+  bolt, Piledriver, Shatter, Glaive grind, Fill surge, Pulse beam, Arcane missiles); first four: **Glaive grind, Fill
+  surge, Arcane missiles, Pulse beam**; Ricochet bolt, Piledriver, Shatter next round. Page
+  `docs/mockups/xp-quests-r13.html` (`SCENES13`; row "Earlier": Starfall heavy last star, Starfall → Arc strike,
+  Charged arc). Each: three quickening hits then its own BAM: Glaive (a spinning disc hurled from you grinds into the
+  bar end in three bites, digs in and bursts, blades flung as glints; 0.40 s), Fill surge (a bead drops into the fill,
+  surges run through it, each jolting the end forward a step; the last bursts out the end in a jet straight up; 0.38 s),
+  Arcane missiles (a channel at your hand, missiles down one curve; the big one's ring of motes bursts out and is
+  sucked back into the spot; 0.40 s), Pulse beam (a thread from you, beads run down and thump; sparks stream down it and
+  it drills in, the light splashing back along the bar; 0.33 s). Critic fixes applied (every trill quickens into the
+  BAM, own BAM per option, no solid beam column, glaive glow off the empty part, surge blooms visible). Critic flagged
+  missiles/beam as close to Starfall's "things from you hit the end"; kept since the user picked them. Phone boost on
+  by default (view mode phone).
