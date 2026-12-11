@@ -902,3 +902,12 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   light up, sparks); Tick pulses roughly doubled (the fill flashes plus a glow at the end). Lesson: effects that only
   brighten the 11 px bar by a few percent don't read on the phone; things that rise above the bar (humps, spikes,
   sparks) do.
+- **Round 17, whole bar** (2026-12-11, the user: tick pulses "I see nothing; mix this with notch run, I'm expecting each
+  of the previous notches to light up"; "whole bar ripple still does nothing, only a short section ripples, why is the
+  whole bar not rippling?"). Cause: the ripple the user sees is A's liquid swell, which only waves the new part (from
+  `st.from`) in 3 px steps (also the earlier "choppy"); my ripple was light drawn over the bar, never the bar's shape.
+  Fixed: Whole-bar ripple now bulges the fill itself (a wave running out both ways from the blast, a liquid wobble
+  behind it, over 1.1 s; the notches ride it) and makes A's swell cover the whole fill; the swell is drawn in 1.5 px
+  steps at a slower phase (smooth). Tick pulses = a notch run: each tick lights the next notch back from the end
+  (they stay lit, flash out at the snap), drawn after the swell (`S.late`, run in A's `over`) so the swell can't cover
+  them.
