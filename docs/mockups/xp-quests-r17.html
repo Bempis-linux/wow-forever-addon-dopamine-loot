@@ -161,8 +161,11 @@ function impact(x, y, big = 1) { S.hitUntil = S.age + .07 * big; S.shake = .18 *
   else if (QS !== 'thump') questRiseShort(recent === 1 ? 1 : .72);
   else { tone(70, 0, .16 * big * (recent > 1 ? .6 : 1), .28); tone(140, 0, .05 * big, .12, 'triangle'); } if (S.chain) { S.chain.pop = S.age; S.chain.big = true; }
   if (opt === 'A' && ADD.splash) { S.hops.push({ x, at: S.age }); const b = bar(); for (let i = 0; i < 18 * big; i++) spawn({ x: x + rnd(-6, 6), y, vx: rnd(-150, 150), vy: rnd(-300, -140), g: 800, land: b.y + 2, life: 1.5, size: rnd(1.4, 2.4), col: i % 3 ? XPL : '#fff' }); } }
-function waves(b) { for (const w of S.waves) { const t = (S.age - w.at) / .45; if (t > 1 || t < 0) continue; const a = 1 - t, d = 30 + 260 * eOut(t) * w.big;
-  ctx.save(); ctx.fillStyle = `rgba(255,255,255,${.5 * a})`; ctx.fillRect(w.x - d, b.y - 1, 3, b.h + 2); ctx.fillRect(w.x + d - 3, b.y - 1, 3, b.h + 2); ctx.fillStyle = `rgba(169,194,255,${.25 * a})`; ctx.fillRect(Math.max(b.x, w.x - d), b.y, Math.min(b.w, d * 2), b.h); ctx.restore(); } }
+function waves(b) { const cy = b.y + b.h / 2; for (const w of S.waves) { const t = (S.age - w.at) / .55; if (t > 1 || t < 0) continue; const a = (1 - t) ** 1.5, d = 10 + 280 * eOut(t) * w.big, wd = 18 + 26 * t;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); clipBar(b);
+  for (const sx of [-1, 1]) { const x = w.x + sx * d, g = ctx.createLinearGradient(x - wd, 0, x + wd, 0); g.addColorStop(0, 'rgba(140,175,255,0)'); g.addColorStop(.5, `rgba(235,242,255,${.75 * a})`); g.addColorStop(1, 'rgba(140,175,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - wd, b.y - 2, wd * 2, b.h + 4); }
+  const g2 = ctx.createLinearGradient(w.x - d, 0, w.x + d, 0); g2.addColorStop(0, 'rgba(140,175,255,0)'); g2.addColorStop(.5, `rgba(140,175,255,${.22 * a})`); g2.addColorStop(1, 'rgba(140,175,255,0)'); ctx.fillStyle = g2; ctx.fillRect(w.x - d, b.y - 2, d * 2, b.h + 4); ctx.restore();
+  for (const sx of [-1, 1]) { const x = w.x + sx * d; if (x > b.x && x < b.x + b.w) lglow(x, cy, 14 + 10 * (1 - t), CB, .35 * a); } ctx.restore(); } }
 function cometFly(o, x0, y0, tx, ty, size) { const u = clamp(o.t / o.fly), cx = lerp(x0, tx, .4), cy = y0 - 140, v = eIn(u) * .7 + u * .3, x = (1 - v) ** 2 * x0 + 2 * (1 - v) * v * cx + v * v * tx, y = (1 - v) ** 2 * y0 + 2 * (1 - v) * v * cy + v * v * ty;
   o.trail.push([x, y]); if (o.trail.length > 16) o.trail.shift(); ctx.save(); ctx.lineCap = 'round'; for (let i = 1; i < o.trail.length; i++) { ctx.strokeStyle = XPL; ctx.globalAlpha = i / o.trail.length * .75; ctx.lineWidth = size * i / o.trail.length; ctx.beginPath(); ctx.moveTo(...o.trail[i - 1]); ctx.lineTo(...o.trail[i]); ctx.stroke(); }
   ctx.restore(); if (u < 1) glowDot(x, y, size * 1.15, XPL); o.x = x; o.y = y; return u >= 1; }
@@ -1038,18 +1041,20 @@ impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04,
         if (t < m.back) { const d = Math.exp(-4.6 * dt); m.vx *= d; m.vy *= d; m.x += m.vx * dt; m.y += m.vy * dt; m.y = Math.min(m.y, b.y - 1); lglow(m.x, m.y, 16, CB, .65); lspark(m.x, m.y, m.s, 1); }
         else { m.sx ??= m.x; m.sy ??= m.y; const u = clamp((t - m.back) / m.dur), e = eIn(u), x = lerp(m.sx, T[0], e), y = lerp(m.sy, T[1], e), e0 = Math.max(0, e - .25); capS(lerp(m.sx, T[0], e0), lerp(m.sy, T[1], e0), x, y, 6, 1, 60); lspark(x, y, m.s * .9, 1);
           if (u >= 1) { m.in = 1; st.nin = (st.nin || 0) + 1; st.pre += PRE / N; landTo(st, st.pre); st.kt = t; lp({ kind: 'flash', x: T[0], y: cy, s: XO.charge ? 18 + st.nin * 1.5 : 14, life: .1 });
-            if (XO.trrr && t - (st.lt ?? -1) >= .025) { st.lt = t; rtone(480 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .004, .035, 'triangle'); }
+            if (XO.trrr && t - (st.lt ?? -1) >= .025) { st.lt = t; rtone(480 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .018, .04, 'triangle'); rtone(240 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .012, .05, 'sine'); }
             if (!st.sn) { st.sn = 1; rtone(180, 0, .02, .35, 'triangle', 420, .3); } } } }
       k = (st.nin || 0) / N;
-      if (!left && st.hit === undefined) { hitS(st, tx, ty, 1.35); lp({ kind: 'flash', x: tx, y: cy, s: XO.charge ? 120 : 90, life: .26 }); lp({ kind: 'glint', x: tx - 3, y: cy, s: 24, life: .3 }); tone(52, 0, .1, .35);
+      if (!left && st.hit === undefined) { hitS(st, tx, ty, 1.35); S.waves.pop(); lp({ kind: 'flash', x: tx, y: cy, s: XO.charge ? 120 : 90, life: .26 }); lp({ kind: 'glint', x: tx - 3, y: cy, s: 24, life: .3 }); tone(52, 0, .1, .35);
         for (let j = 0; j < 12; j++) lp({ x: tx - 3, y: b.y, vx: rnd(-200, -40), vy: -rnd(40, 160), g: 900, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 });
-        if (XO.after) for (let j = 0; j < 7; j++) lp({ kind: 'ember', x: tx - 3 + rnd(-6, 3), y: b.y - 2, vx: rnd(-25, 10), vy: -rnd(40, 90), drag: 1.5, s: rnd(3, 3.5), life: rnd(1.3, 1.6), delay: rnd(.05, .3) }); } }
+        if (XO.after) for (let j = 0; j < 12; j++) lp({ kind: 'ember', x: tx - 3 + rnd(-6, 3), y: b.y - 2, vx: rnd(-25, 10), vy: -rnd(40, 90), drag: 1.5, s: rnd(3, 3.5), life: rnd(1.3, 1.6), delay: rnd(.05, .3) }); } }
+    if (XO.gulp && st.m && st.hit === undefined) { const rush = st.m.filter(m => !m.in && t >= m.back); if (rush.length) { const k2 = 1 - rush.length / N; lglow(tx - 3, cy - 8, 30 + 40 * k2, CB, .25 + .3 * k2); for (const m of rush) lstreak(m.sx ?? m.x, m.sy ?? m.y, tx - 3, cy, 2.2, .35); } }
     // the bar end charging as the motes go in
-    if (st.hit === undefined && st.m) { const kb = st.kt === undefined ? 0 : Math.max(0, 1 - (t - st.kt) / .08); ctx.save(); clipBar(b, b.x, headX(b) + 1); lglow(headX(b) - 4, cy, 12 + 30 * k, CW, .4 + .5 * k); ctx.restore();
-      if (XO.charge) { lglow(tx - 3, cy, 10 + 26 * k + 12 * kb, CB, .3 + .5 * k); lglow(tx - 3, cy, 5 + 10 * k, CW, .4 + .5 * k); lspark(tx - 3, cy, 2 + 3.5 * k + kb, 1); } }
+    if (st.hit === undefined && st.m && XO.charge) { const kb = st.kt === undefined ? 0 : Math.max(0, 1 - (t - st.kt) / .08); ctx.save(); clipBar(b, b.x, headX(b) + 1); lglow(headX(b) - 4, cy, 16 + 50 * k, CW, .5 + .5 * k); ctx.restore();
+      lglow(tx - 3, cy, 14 + 46 * k + 14 * kb, CB, .35 + .55 * k); lglow(tx - 3, cy, 6 + 18 * k + 4 * kb, CW, .5 + .5 * k); lspark(tx - 3, cy, 2.5 + 5 * k + 1.5 * kb, 1); lglint(tx - 3, cy, 8 + 22 * k, t * 2, .4 + .6 * k); }
     if (st.hit !== undefined) { const r = clamp((t - st.hit) / st.run); landTo(st, lerp(st.pre, 1, eOut(r)));
-      if (XO.surge) { const a = 1 - clamp((t - st.hit) / .5) ** 2, hx = headX(b); if (a > 0) { ctx.save(); clipBar(b, b.x, hx + 1); lglow(hx - 6, cy, 40, CW, .9 * a); lglow(hx - 14, cy, 80, CB, .6 * a); ctx.restore(); lglow(hx - 4, cy, 22, CB, .6 * a); lspark(hx - 2, cy, 3 * a, a); } }
-      if (XO.after) { const c2 = clamp((t - st.hit) / .9); if (c2 < 1) { lglow(tx - 3, cy, 14, CW, .7 * (1 - c2) * (c2 < .3 ? 1 : 1.2 - c2)); lglow(tx - 3, cy, 26 * (1 - c2 * .4), c2 < .3 ? CL : CB, .55 * (1 - c2)); } } }
+      if (XO.surge) { const a = 1 - clamp((t - st.hit) / .55) ** 2, hx = headX(b); if (a > 0) { ctx.save(); clipBar(b, b.x, hx + 1); lglow(hx - 6, cy, 46, CW, .95 * a); lglow(hx - 14, cy, 90, CB, .7 * a); ctx.restore(); lstreak(Math.max(tx - 3, hx - 120), b.y - 1, hx, b.y - 1, 6, .9 * a); lglow(hx - 4, cy, 30, CB, .75 * a); lglow(hx - 2, cy, 12, CW, .8 * a); lspark(hx - 1, cy, 4.2 * a, a);
+        if (Math.random() < .8 * a) lp({ x: hx - 2, y: b.y - 1, vx: rnd(-160, -40), vy: -rnd(80, 220), g: 900, s: rnd(2.2, 3), life: .35, maxL: 12, land: b.y + 1 }); } }
+      if (XO.after) { const c2 = clamp((t - st.hit) / 1.3); if (c2 < 1) { lglow(tx - 3, cy, 20, CW, .85 * (1 - c2) * (c2 < .3 ? 1 : 1.2 - c2)); lglow(tx - 3, cy, 44 * (1 - c2 * .4), c2 < .3 ? CL : CB, .65 * (1 - c2)); lglow(tx - 3, b.y - 14, 26, CB, .3 * (1 - c2)); } } }
     ctx.restore(); } },
 };
 Object.assign(SCENES, SCENES17);

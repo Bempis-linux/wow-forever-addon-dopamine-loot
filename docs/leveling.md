@@ -876,3 +876,13 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   angles π-1.8π, off the action bars and the empty bar), the blast a lighter flash (70) with no freeze so the snap owns
   the big flash and freeze, a bigger per-mote kick, visible embers. Snap at about 0.47 s after the turn-in. Critic's
   likely favourite: gulp, charge, surge on, afterglow off; open: should the shockwave run over the empty bar.
+- **Round 17 fix** (2026-12-11, the user: "none of these options seem to change anything"; "the animation of the bar
+  itself when it ripples is very choppy"). Causes: the switches worked but their effects were too small to see at real
+  size, the snap added its own shockwave so "Blast shockwave" off still showed one, the trrring ticks were near silent
+  (gain .004); the ripple was still the round-6 `waves()`: two hard 3 px white bars and a flat blue box stepping out.
+  Fixed: `waves()` redrawn in light (soft gradient crests running out both ways, clipped to the bar, a faint glow
+  above, a smooth fade over 0.55 s; this page only, it also changes A's ripple here); the snap has no wave; each switch
+  now visibly changes the scene (gulp: inhale streams + a glow at the end during the rush; charge: a growing orb with a
+  glint on the end, off = nothing stored; surge: a bright head with a light streak along the fill top and sparks;
+  trrring: audible, a soft sine under it; afterglow: 12 embers, a bigger glow cooling over 1.3 s). Checked: all-on vs
+  all-off stills differ clearly.
