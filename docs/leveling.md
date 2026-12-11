@@ -831,3 +831,14 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   BAM, own BAM per option, no solid beam column, glaive glow off the empty part, surge blooms visible). Critic flagged
   missiles/beam as close to Starfall's "things from you hit the end"; kept since the user picked them. Phone boost on
   by default (view mode phone).
+- **Round 13 verdict + round 14** (2026-12-10): **Fill surge the best of round 13** ("keep that one in mind"); Arcane
+  missiles "a little too fast and has a weird angle" (dropped with Glaive and Pulse beam). Round 14 page
+  `docs/mockups/xp-quests-r14.html` (`SCENES14`; Fill surge kept; "Earlier": Glaive grind, Starfall heavy last star):
+  **Ricochet bolt** (a bolt from you drops onto the fill behind the front and bounces toward it like a dropped ball,
+  lower and quicker, then zips low along the fill and drives into the end; the BAM's sparks bounce along the fill;
+  0.38 s), **Piledriver** (a bead from you grows into a column of light over the bar end that pumps down in spaced,
+  quickening thrusts, the last punching through, the shock running back along the fill with sparks skidding back;
+  0.45 s), **Shatter** (a crystal of light flies from you and stabs into the bar end, cracks twice, each crack thudding
+  the bar, then shatters into slivers that fall on the fill and wink out; 0.42 s). Critic fixes applied (the ricochet's
+  BAM from a fast zip, the piledriver slower with small pull-backs and a wider column, shatter's chips replaced by
+  cracks so it isn't missiles again, slivers not star glints, softer pings).
