@@ -911,3 +911,10 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   steps at a slower phase (smooth). Tick pulses = a notch run: each tick lights the next notch back from the end
   (they stay lit, flash out at the snap), drawn after the swell (`S.late`, run in A's `over`) so the swell can't cover
   them.
+- **Round 17, the tick run** (2026-12-11, the user: "the tick pulses should light up with the notch run, I guess I want
+  it to be a tick run"; "the whole bar ripples at once when it should be a wave that moves with the ticks/notch
+  effects"). One front, driven by the ticks: each mote in pushes it one notch back from the bar end (slow, then rushing
+  with the gulp; it reaches the last notch at the snap). Whole-bar ripple = the bar bulges at the front (a travelling
+  bump with a small wake); Tick pulses = a pulse of light runs from the end to the front per tick, notches light as the
+  front passes and stay lit until the snap; Notch chain = a spike and sparks at each notch as it lights. The blast's
+  hump and A's whole-fill wobble removed (the swell's wiggle is off for this scene when the ripple is on).

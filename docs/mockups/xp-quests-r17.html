@@ -221,7 +221,7 @@ OPTS.A = { name: 'A. The lock', desc: 'Phase 1’s pick, untouched. Kills: drops
     // the swell: the bar bulges and the new part ripples like liquid while XP lands
     if (st.landed > 0 && st.ls === undefined) st.ls = st.t; if (st.landed >= 1 && st.le === undefined) { st.le = st.t; if (st.big && QS === 'thump') xpChime(st.vol, true); }
     const boost = (st.big ? 1 : .55) * (1 + Math.min(S.chain.kills - 1, 4) * .15), sw = st.ls === undefined ? 0 : (st.le === undefined ? Math.min(1, (st.t - st.ls) / .15) : Math.max(0, 1 - (st.t - st.le) / .35)) * clamp(.5 + st.f * 8, .5, 1) * boost;
-    if (sw > .01) { const x1 = headX(b), x0 = (VAR === 'impl2' && XO.rip) ? b.x : b.x + b.w * st.from, up = 6 * sw, dn = 3 * sw; ctx.save(); const g = ctx.createLinearGradient(0, b.y - up, 0, b.y + b.h + dn); g.addColorStop(0, '#a9c2ff'); g.addColorStop(.5, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
+    if (sw > .01) { const x1 = headX(b), x0 = (VAR === 'impl2' && XO.rip) ? 1e9 : b.x + b.w * st.from, up = 6 * sw, dn = 3 * sw; ctx.save(); const g = ctx.createLinearGradient(0, b.y - up, 0, b.y + b.h + dn); g.addColorStop(0, '#a9c2ff'); g.addColorStop(.5, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h + dn); ctx.lineTo(b.x, b.y - up * .6); for (let x = b.x; x <= x1; x += 1.5) { const w = x > x0 ? Math.sin((x - x0) * .09 - st.t * 11) * 2.2 * sw : 0; ctx.lineTo(x, b.y - up * (x > x0 ? 1 : .6) + w); } ctx.lineTo(x1, b.y + b.h + dn); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const sx = b.x + b.w * i / 20; if (sx < x1) ctx.fillRect(sx - .5, b.y - up + 1, 1, b.h + up + dn - 1); } ctx.restore(); }
     if (st.big && RING) { S.ringAt = S.age; if (st.le !== undefined) { const run = clamp((st.t - st.le) / .3), r = ringPos(b); if (run < 1) glowDot(lerp(headX(b), r.x - 14, eInOut(run)), r.y, 3, XPL); else once('eg' + st.from, () => { S.glint = S.age; spawn({ x: r.x, y: r.y, size: 13, shape: 'ring', grow: 12, life: .4, col: '#fff' }); }); } }
@@ -1028,8 +1028,7 @@ function aDesc16() { const T = ({
 const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: true, pulse: true, notch: true };
 const SCENES17 = {
 impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04, N = 16, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    if (!st.ex && t >= EX) { st.ex = 1; st.no = [0, 2, -3][Math.floor(Math.random() * 3)]; S.shake = Math.max(S.shake, .1); if (XO.wave) S.waves.push({ x: tx, at: S.age, big: 1.1 }); if (XO.rip) S.waves.push({ x: tx, at: S.age, big: 1, full: 1 });
-      if (XO.rip || XO.notch) { st.rw = t; st.np = {}; }
+    if (!st.ex && t >= EX) { st.ex = 1; st.no = [0, 2, -3][Math.floor(Math.random() * 3)]; S.shake = Math.max(S.shake, .1); if (XO.wave) S.waves.push({ x: tx, at: S.age, big: 1.1 });
       lp({ kind: 'flash', x: tx, y: cy, s: 70, life: .24 }); lp({ kind: 'flash', x: tx, y: cy, s: 30, life: .12 }); tone(60, 0, .09, .3); rtone(300, 0, .012, .2, 'triangle', 180, .15);
       st.m = Array.from({ length: N }, (_, i) => { const a = Math.PI * (1.0 + .8 * i / (N - 1)) + rnd(-.06, .06), sp = rnd(500, 750); return { x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.4, 4.6) }; });
       const ord = st.m.map((m, i) => i).sort(() => Math.random() - .5);
@@ -1048,27 +1047,27 @@ impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04,
         for (let j = 0; j < 12; j++) lp({ x: tx - 3, y: b.y, vx: rnd(-200, -40), vy: -rnd(40, 160), g: 900, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 });
         if (XO.after) for (let j = 0; j < 12; j++) lp({ kind: 'ember', x: tx - 3 + rnd(-6, 3), y: b.y - 2, vx: rnd(-25, 10), vy: -rnd(40, 90), drag: 1.5, s: rnd(3, 3.5), life: rnd(1.3, 1.6), delay: rnd(.05, .3) }); } }
     if (XO.gulp && st.m && st.hit === undefined) { const rush = st.m.filter(m => !m.in && t >= m.back); if (rush.length) { const k2 = 1 - rush.length / N; lglow(tx - 3, cy - 8, 30 + 40 * k2, CB, .25 + .3 * k2); for (const m of rush) lstreak(m.sx ?? m.x, m.sy ?? m.y, tx - 3, cy, 2.2, .35); } }
-    // the whole-bar ripple: the bar itself bulges as a wave running out both ways from the blast, liquid wobble behind it
-    if (XO.rip && st.rw !== undefined) { const rt = (t - st.rw) / 1.1; if (rt <= 1) { const f = 10 + b.w * (rt * .35 + eOut(rt) * .65), a = (1 - rt) ** 1.1, hx = headX(b);
-      const lift = x => { const dd = Math.abs(x - tx), r = f - dd; return Math.max(0, 7 * a * Math.exp(-((r / 46) ** 2)) + (r > 0 ? 2.6 * a * Math.sin(r * .09) * Math.exp(-r / 260) : 0)); };
-      ctx.save(); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createLinearGradient(0, b.y - 8, 0, b.y + b.h + 4); g.addColorStop(0, '#c9d8ff'); g.addColorStop(.45, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h); for (let x = b.x; x <= hx; x += 1.5) ctx.lineTo(x, b.y + b.h + lift(x) * .45); ctx.lineTo(hx, b.y + b.h); ctx.lineTo(hx, b.y); for (let x = hx; x >= b.x; x -= 1.5) ctx.lineTo(x, b.y - lift(x)); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const nx = b.x + b.w * i / 20; if (nx < hx) { const l = lift(nx); ctx.fillRect(nx - .5, b.y - l + 1, 1, b.h + l * 1.45 - 1); } } ctx.restore();
-      for (const sx of [-1, 1]) { const x = tx + sx * f; if (x > b.x && x < hx) lglow(x, b.y - 2, 18, CW, .5 * a); } } }
-    // the whole-bar ripple as a raised hump of light running both ways; each notch flares as the ripple reaches it
-    if (st.rw !== undefined) { const rt = (t - st.rw) / .95; if (rt <= 1) { const d = 10 + b.w * (rt * .35 + eOut(rt) * .65), a = (1 - rt) ** 1.2, hxx = headX(b);
-      for (const sx of [-1, 1]) { const x = tx + sx * d; if (x < b.x || x > b.x + b.w) continue; const al = a * (x <= hxx + 1 ? 1 : .5);
-        if (XO.rip) { ctx.save(); ctx.translate(x, b.y); ctx.scale(1, .32); lglow(0, 0, 56, CB, .8 * al); lglow(0, 0, 24, CW, .9 * al); ctx.restore(); lglow(x, cy, 20, CW, .65 * al);
-          if (Math.random() < .7 * al) lp({ x: x + rnd(-8, 8), y: b.y - 1, vx: sx * rnd(20, 90), vy: -rnd(70, 170), g: 900, s: rnd(2.2, 3), life: .3, maxL: 10, land: b.y + 1 }); } }
-      if (XO.notch) for (let i = 1; i < 20; i++) { const nx = b.x + b.w * i / 20, dn = Math.abs(nx - tx); if (st.np[i] || dn > d || dn < 6) continue; st.np[i] = 1; const q = nx <= hxx ? 1 : .55;
-        lp({ kind: 'flash', x: nx, y: cy, s: 36 * q, life: .22, rgb: CL }); lp({ x: nx, y: b.y - 1, vx: 0, vy: -460 * q, drag: 7, s: 3.4 * q, life: .24, maxL: 26 });
-        for (let j = 0; j < 4; j++) lp({ x: nx, y: b.y, vx: rnd(-60, 60), vy: -rnd(130, 250), g: 900, s: rnd(2, 2.7) * q, life: .35, maxL: 10, land: b.y + 1 }); } } }
-    // tick pulses = a notch run: each tick lights the next notch back from the end; they stay lit, then flash out at the snap
-    if (XO.pulse && st.m) { st.nl ??= []; const ns = []; for (let i = 19; i >= 1; i--) { const nx = b.x + b.w * i / 20; if (nx < tx - 4) ns.push(nx); }
-      const lit = Math.min(ns.length, Math.ceil((st.nin || 0) * ns.length / N)); for (let i = 0; i < lit; i++) if (st.nl[i] === undefined) { st.nl[i] = t; lp({ kind: 'flash', x: ns[i], y: cy, s: 30, life: .2, rgb: CL }); }
-      (S.late ??= []).push(() => { ctx.save(); ctx.globalCompositeOperation = "lighter";
-      for (let i = 0; i < st.nl.length; i++) { const nx = ns[i], on = clamp((t - st.nl[i]) / .05), fl = Math.max(0, 1 - (t - st.nl[i]) / .25), out = st.hit === undefined ? 1 : clamp(1 - (t - st.hit - .1) / .5), hf = st.hit === undefined ? 0 : Math.max(0, 1 - (t - st.hit) / .2), al = on * out * (.6 + .4 * fl + .5 * hf);
-        if (al <= 0) continue; ctx.fillStyle = `rgba(235,242,255,${Math.min(1, al)})`; ctx.fillRect(nx - 1, b.y - 3 - 4 * fl, 2, b.h + 6 + 4 * fl); lglow(nx, cy, 12 + 8 * fl + 10 * hf, CB, .7 * al); lglow(nx, cy, 5, CW, .8 * al); } ctx.restore(); }); }
+    // the tick run: each tick pushes a front one notch back from the bar end; the bar bulges at the front (Whole-bar ripple),
+    // a pulse of light runs down to it (Tick pulses), notches light as it passes and stay lit (Tick pulses), spark (Notch chain)
+    if ((XO.rip || XO.pulse || XO.notch) && st.m) { const ns = []; for (let i = 19; i >= 1; i--) { const nx = b.x + b.w * i / 20; if (nx < tx - 4) ns.push(nx); }
+      st.nl ??= []; st.tps ??= []; st.fx ??= tx - 3; if (st.pt !== undefined && st.tpl !== st.pt) { st.tpl = st.pt; st.tps.push({ at: t, x0: tx - 3 }); st.kick = t; }
+      const lit = Math.min(ns.length, Math.ceil((st.nin || 0) * ns.length / N)), tgt = lit > 0 ? ns[lit - 1] : tx - 3; st.fx += (tgt - st.fx) * (1 - Math.exp(-dt * 16));
+      const alive = st.hit === undefined ? Math.min(1, (st.nin || 0) * 2) : clamp(1 - (t - st.hit) / .45), kick = st.kick === undefined ? 0 : Math.max(0, 1 - (t - st.kick) / .12), fx = st.fx;
+      for (let i = 0; i < ns.length; i++) if (st.nl[i] === undefined && fx <= ns[i] + 2) { st.nl[i] = t;
+        if (XO.notch) { lp({ x: ns[i], y: b.y - 1, vx: 0, vy: -420, drag: 7, s: 3.2, life: .24, maxL: 24 }); for (let j = 0; j < 4; j++) lp({ x: ns[i], y: b.y, vx: rnd(-60, 60), vy: -rnd(120, 240), g: 900, s: rnd(2, 2.7), life: .35, maxL: 10, land: b.y + 1 }); }
+        if (XO.pulse) lp({ kind: 'flash', x: ns[i], y: cy, s: 30, life: .2, rgb: CL }); }
+      const hx = headX(b), A = (5 + 3 * kick) * alive;
+      (S.late ??= []).push(() => { ctx.save();
+        if (XO.rip && A > .05) { const lift = x => { const r = x - fx; return Math.max(0, A * Math.exp(-((r / 26) ** 2)) + (r > 0 ? .45 * A * Math.sin(r * .13) * Math.exp(-r / 70) : 0)); };
+          const g = ctx.createLinearGradient(0, b.y - 8, 0, b.y + b.h + 4); g.addColorStop(0, '#c9d8ff'); g.addColorStop(.45, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
+          const xa = Math.max(b.x, fx - 80), xb = Math.min(hx, fx + 260); ctx.beginPath(); ctx.moveTo(xa, b.y + b.h); for (let x = xa; x <= xb; x += 1.5) ctx.lineTo(x, b.y + b.h + lift(x) * .45); ctx.lineTo(xb, b.y); for (let x = xb; x >= xa; x -= 1.5) ctx.lineTo(x, b.y - lift(x)); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const nx = b.x + b.w * i / 20; if (nx > xa && nx < xb) { const l = lift(nx); ctx.fillRect(nx - .5, b.y - l + 1, 1, b.h + l * 1.45 - 1); } } }
+        ctx.globalCompositeOperation = 'lighter';
+        if (XO.pulse) { for (const p of st.tps) { const u = (t - p.at) / .09; if (u < 0 || u > 1.6) continue; const x = lerp(p.x0, fx, Math.min(1, eOut(u))), a = u <= 1 ? 1 : 1 - (u - 1) / .6; lstreak(Math.min(p.x0, x + 40), cy, x, cy, 4, .8 * a); lglow(x, cy, 16, CW, .7 * a); }
+          lglow(fx, cy, 14 + 10 * kick, CB, .6 * alive); lglow(fx, b.y - 2, 8 + 6 * kick, CW, .7 * alive * (.5 + .5 * kick));
+          for (let i = 0; i < st.nl.length; i++) { if (st.nl[i] === undefined) continue; const nx = ns[i], fl = Math.max(0, 1 - (t - st.nl[i]) / .25), out = st.hit === undefined ? 1 : clamp(1 - (t - st.hit - .1) / .5), hf = st.hit === undefined ? 0 : Math.max(0, 1 - (t - st.hit) / .2), al = out * (.6 + .4 * fl + .5 * hf);
+            if (al <= 0) continue; ctx.fillStyle = `rgba(235,242,255,${Math.min(1, al)})`; ctx.fillRect(nx - 1, b.y - 3 - 4 * fl, 2, b.h + 6 + 4 * fl); lglow(nx, cy, 12 + 8 * fl + 10 * hf, CB, .7 * al); lglow(nx, cy, 5, CW, .8 * al); } }
+        ctx.restore(); }); }
     // the bar end charging as the motes go in
     if (st.hit === undefined && st.m && XO.charge) { const kb = st.kt === undefined ? 0 : Math.max(0, 1 - (t - st.kt) / .08); ctx.save(); clipBar(b, b.x, headX(b) + 1); lglow(headX(b) - 4, cy, 16 + 50 * k, CW, .5 + .5 * k); ctx.restore();
       lglow(tx - 3, cy, 14 + 46 * k + 14 * kb, CB, .35 + .55 * k); lglow(tx - 3, cy, 6 + 18 * k + 4 * kb, CW, .5 + .5 * k); lspark(tx - 3, cy, 2.5 + 5 * k + 1.5 * kb, 1); lglint(tx - 3, cy, 8 + 22 * k, t * 2, .4 + .6 * k); }
@@ -1080,7 +1079,7 @@ impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04,
     ctx.restore(); } },
 };
 Object.assign(SCENES, SCENES17);
-function aDesc17() { if (VAR === 'impl2') return '<b>Blast, then implode.</b> <i>Start:</i> it starts at the bar end: a blast throws a dome of motes out over the fill. <i>Motion:</i> they slow and hang, then are sucked back in, slowly at first, faster and faster, each ticking softly as it goes in, the ticks climbing a scale (Trrring collect). <i>Impact:</i> the last goes in with a snap. <i>Resolution:</i> the rest of the bar fills.<br><b>Add-ons</b> (tap to turn on or off; all on): <b>Whole-bar ripple</b>: the bar itself bulges in a wave running out both ways from the blast, the whole fill wobbles like liquid behind it, and the liquid swell later covers the whole fill (not only the new part). <b>Notch chain</b>: each notch flares with a spike of light and sparks as the ripple reaches it. <b>Tick pulses</b> (now a notch run): each tick lights the next notch back from the end; they stay lit and flash out at the snap. (Whole-bar flash taken out.) Trrring collect stays (your keep); the earlier switches that did not read were taken off.';
+function aDesc17() { if (VAR === 'impl2') return '<b>Blast, then implode.</b> <i>Start:</i> it starts at the bar end: a blast throws a dome of motes out over the fill. <i>Motion:</i> they slow and hang, then are sucked back in, slowly at first, faster and faster, each ticking softly as it goes in, the ticks climbing a scale (Trrring collect). <i>Impact:</i> the last goes in with a snap. <i>Resolution:</i> the rest of the bar fills.<br><b>Add-ons</b> (tap to turn on or off; all on): <b>The tick run</b>: each tick pushes a front one notch further back from the bar end, slowly at first, then rushing with the gulp. <b>Whole-bar ripple</b>: the bar bulges at the front, a wave travelling back along the bar with the ticks. <b>Tick pulses</b>: a pulse of light runs down the bar to the front with each tick, and every notch it passes lights up and stays lit until the snap. <b>Notch chain</b>: each notch sparks as the run passes it. (Whole-bar flash taken out.) Trrring collect stays (your keep); the earlier switches that did not read were taken off.';
   if (VAR === 'implode') return aDesc15().replace('<br>New directions, your four ideas. Next round: Pillar of light, Whip crack, Crescent slash, Rift drop.', '<br>As it was in round 15, for comparison.'); return aDesc16(); }
 // ---------- add-ons on A (round 2) ----------
 // 2. Heavier chains: the bar stays swollen over the chain's part while it lasts; when it ends, the counter flies to the ring
