@@ -921,3 +921,6 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
 - **Round 17, a bigger ripple** (2026-12-11, the user: "the ripple is barely noticeable"). The tick-run bulge more than
   doubled: 12 px rise (+6 on each tick's kick) over the 11 px bar, 36 px wide, a longer wake, the underside sags with
   it, a bright crest line along its top and a glow over the hump. Reads at phone size (checked on a 45% full-bar still).
+- **Round 17, ripple off = no ripple** (2026-12-11, the user: "when ripple is OFF the short section still ripples"). A's
+  liquid swell (the new part bulging and waving while XP lands) no longer draws in this scene; the tick-run wave is the
+  only ripple, so the switch controls all of it.
