@@ -1056,12 +1056,13 @@ impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04,
       for (let i = 0; i < ns.length; i++) if (st.nl[i] === undefined && fx <= ns[i] + 2) { st.nl[i] = t;
         if (XO.notch) { lp({ x: ns[i], y: b.y - 1, vx: 0, vy: -420, drag: 7, s: 3.2, life: .24, maxL: 24 }); for (let j = 0; j < 4; j++) lp({ x: ns[i], y: b.y, vx: rnd(-60, 60), vy: -rnd(120, 240), g: 900, s: rnd(2, 2.7), life: .35, maxL: 10, land: b.y + 1 }); }
         if (XO.pulse) lp({ kind: 'flash', x: ns[i], y: cy, s: 30, life: .2, rgb: CL }); }
-      const hx = headX(b), A = (5 + 3 * kick) * alive;
+      const hx = headX(b), A = (12 + 6 * kick) * alive;
       (S.late ??= []).push(() => { ctx.save();
-        if (XO.rip && A > .05) { const lift = x => { const r = x - fx; return Math.max(0, A * Math.exp(-((r / 26) ** 2)) + (r > 0 ? .45 * A * Math.sin(r * .13) * Math.exp(-r / 70) : 0)); };
+        if (XO.rip && A > .05) { const lift = x => { const r = x - fx; return Math.max(0, A * Math.exp(-((r / 36) ** 2)) + (r > 0 ? .6 * A * Math.sin(r * .1) * Math.exp(-r / 110) : 0)); };
           const g = ctx.createLinearGradient(0, b.y - 8, 0, b.y + b.h + 4); g.addColorStop(0, '#c9d8ff'); g.addColorStop(.45, '#3d6cf2'); g.addColorStop(1, '#14286e'); ctx.fillStyle = g;
-          const xa = Math.max(b.x, fx - 80), xb = Math.min(hx, fx + 260); ctx.beginPath(); ctx.moveTo(xa, b.y + b.h); for (let x = xa; x <= xb; x += 1.5) ctx.lineTo(x, b.y + b.h + lift(x) * .45); ctx.lineTo(xb, b.y); for (let x = xb; x >= xa; x -= 1.5) ctx.lineTo(x, b.y - lift(x)); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const nx = b.x + b.w * i / 20; if (nx > xa && nx < xb) { const l = lift(nx); ctx.fillRect(nx - .5, b.y - l + 1, 1, b.h + l * 1.45 - 1); } } }
+          const xa = Math.max(b.x, fx - 110), xb = Math.min(hx, fx + 380); ctx.beginPath(); ctx.moveTo(xa, b.y + b.h); for (let x = xa; x <= xb; x += 1.5) ctx.lineTo(x, b.y + b.h + lift(x) * .6); ctx.lineTo(xb, b.y); for (let x = xb; x >= xa; x -= 1.5) ctx.lineTo(x, b.y - lift(x)); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) { const nx = b.x + b.w * i / 20; if (nx > xa && nx < xb) { const l = lift(nx); ctx.fillRect(nx - .5, b.y - l + 1, 1, b.h + l * 1.6 - 1); } }
+          ctx.globalCompositeOperation = "lighter"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = `rgba(235,242,255,${.8 * alive})`; ctx.beginPath(); for (let x = xa; x <= xb; x += 1.5) { const l = lift(x); if (x === xa) ctx.moveTo(x, b.y - l + 1); else ctx.lineTo(x, b.y - l + 1); } ctx.stroke(); lglow(fx, b.y - A * .6, 22 + A, CB, .5 * alive); }
         ctx.globalCompositeOperation = 'lighter';
         if (XO.pulse) { for (const p of st.tps) { const u = (t - p.at) / .09; if (u < 0 || u > 1.6) continue; const x = lerp(p.x0, fx, Math.min(1, eOut(u))), a = u <= 1 ? 1 : 1 - (u - 1) / .6; lstreak(Math.min(p.x0, x + 40), cy, x, cy, 4, .8 * a); lglow(x, cy, 16, CW, .7 * a); }
           lglow(fx, cy, 14 + 10 * kick, CB, .6 * alive); lglow(fx, b.y - 2, 8 + 6 * kick, CW, .7 * alive * (.5 + .5 * kick));

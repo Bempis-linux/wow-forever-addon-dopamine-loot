@@ -918,3 +918,6 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   bump with a small wake); Tick pulses = a pulse of light runs from the end to the front per tick, notches light as the
   front passes and stay lit until the snap; Notch chain = a spike and sparks at each notch as it lights. The blast's
   hump and A's whole-fill wobble removed (the swell's wiggle is off for this scene when the ripple is on).
+- **Round 17, a bigger ripple** (2026-12-11, the user: "the ripple is barely noticeable"). The tick-run bulge more than
+  doubled: 12 px rise (+6 on each tick's kick) over the 11 px bar, 36 px wide, a longer wake, the underside sags with
+  it, a bright crest line along its top and a glow over the hump. Reads at phone size (checked on a 45% full-bar still).
