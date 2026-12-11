@@ -804,3 +804,15 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   knocking sparks onto the fill, then collapses and lances the bar end; 0.40 s). Critic fixes applied (the bar glow kept
   off the empty part, a brighter swell, bigger motes, sparks and embers, Falling nova's own shell, the beats moving
   something). Critic: Nova in the bar the clearest supernova; open: star above the bar (round 9) or inside it.
+- **Round 11 verdict + round 12** (2026-12-10): "I really like the impact trill of Starfall, but I like the big impacts of
+  Charged arc and the original A idea"; Starfall should come **from the character**, not from a rightward angle (reads
+  better). Plan agreed: the trill is the build-up, one big hit the payoff (tiers later: trill length + hit size; the user:
+  decide later). Round 12 page `docs/mockups/xp-quests-r12.html` (`SCENES12`; round 11's picks kept in a second row,
+  Starfall now launched from you): **Starfall → Arc strike** (four stars from you pelt the bar end, quickening, heating
+  it; on the last landing a bolt cracks down a smooth curve and welds on: Charged arc's hit; 0.50 s), **Starfall → Comet
+  slam** (the trill, then A's comet in light lands right after the last star: A's freeze, shake, shockwave, Rising;
+  0.47 s), **Starfall, heavy last star** (a huge last star slams and shatters into glints popping back along the fill;
+  0.47 s), **Arc with a trill** (sparks crackle off the travelling bolt and pelt the bar end ahead of it, quickening,
+  a beat, then the weld; 0.42 s). Critic fixes applied (the bolt on the last landing, the comet drawn in light without
+  the flat ring, the heavy star its own payoff, the arc's chips quicken with a gap, no gather ticks, streaks capped in
+  length). Critic's favourite: Starfall → Arc strike.
