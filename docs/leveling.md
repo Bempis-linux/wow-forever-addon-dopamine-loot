@@ -977,3 +977,8 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   **Bursts grow** (each burst bigger: flash, spray, motes thrown higher; booms don't fade), **Notch cracks** (a vertical
   crack of light opens at each notch as it bursts, seals with a glint when its motes are home), **Shake per burst**
   (stepping up, a bigger one at the snap), **Echo home** (each notch flashes again as its motes leave for home).
+- **Page cleanup** (2026-12-12, the user: "clean up the settings page, we should be doing that as we go"). Deciding now
+  = the Chain row + moments (huge, big, normal, 3 in a row, 3 fast, levels you) + a short description of the open
+  decision. Final = a "Quest turn-in" row (Normal / Big / Huge, each plays the locked choices) + what is locked. Hear
+  row moved to Sound & view. Old rows (scenes, add-ons, sound sets, big & huge versions, quest sound) stay in the code,
+  hidden.
