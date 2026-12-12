@@ -47,6 +47,7 @@
     <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="impl2" class="on">Blast, then implode (polished)</button><button data-v="implode">Round 15 version</button><button data-v="surge">Fill surge</button></div>
     <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="rip">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
     <div class="row"><b>Sound</b><button data-snd="A">A. Today’s</button><button data-snd="mirror">Mirror notes</button><button data-snd="bowl">Struck bowl</button><button data-snd="whum" class="on">Whum build</button><button data-snd="lock">Pop and lock</button><button data-x="rise">+ Rising after the snap</button></div>
+    <div class="row"><b>Big &amp; huge</b><button data-hv="comet" class="on">Comet strike</button><button data-hv="chain">Chain blasts</button><button data-hv="wide">Wide implode</button><button data-hv="over">Overcharge</button></div>
     <div class="row"><b>Hear</b><button id="hBlast">The blast</button><button id="hSnap">The snap</button><button id="hSnap2">The snap, 2nd turn-in</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
@@ -55,7 +56,7 @@
     <div class="row" hidden><b>At the bar</b><button data-a5="plume">Impact plume</button><button data-a5="dome">Air dome</button><button data-a5="bignum">Big number</button><button data-a5="debris">Debris arcs</button></div>
     <div class="row" hidden><b>Back to back</b><button data-bb="full" class="on">Full every time</button><button data-bb="chain">Chain</button></div>
     <div class="row"><b>Moment</b>
-      <button data-m="quest" class="on">Quest</button><button data-m="left">Quest, bar at 22%</button><button data-m="small">Small quest</button><button data-m="quests">3 in a row</button><button data-m="fast">3 fast</button><button data-m="levels">Quest that levels you</button>
+      <button data-m="quest">Quest</button><button data-m="big">Big quest (15%)</button><button data-m="huge" class="on">Huge quest (30%)</button><button data-m="left">Quest, bar at 22%</button><button data-m="small">Small quest</button><button data-m="quests">3 in a row</button><button data-m="fast">3 fast</button><button data-m="levels">Quest that levels you</button>
       <button id="replay">▶ Replay</button></div>
     <div class="row" id="qsRow"><b>Quest sound</b><button data-q="thump">Thump + chime</button><button data-q="rise" class="on">Rising</button><button data-q="epic">Dramatic rise</button></div>
     <p class="desc" id="desc"></p>
@@ -177,14 +178,16 @@ function frac(v) { if (v < 1) return v; if (S.wrapAt === undefined) S.wrapAt = S
 // ---------- moments (quests only this round) ----------
 const K = (at, f, xp, big = false, n = 1) => ({ at, f, xp, big, n });
 const MOMENTS = {
-  quest: { f0: .52, ev: [K(.3, .111, 2450, true)], dur: 3.4, note: 'A quest turn-in: a big chunk (two segments and the 60% mark).' },
-  left: { f0: .22, ev: [K(.3, .111, 2450, true)], dur: 3.4, note: 'The same quest with the bar at 22%: the front is far to the left of you.' },
+  quest: { f0: .52, ev: [K(.3, .09, 1980, true)], dur: 3.4, note: 'A quest turn-in: a normal chunk (9% of a level, under the big tier; it was 11% before round 19).' },
+  big: { f0: .52, ev: [K(.3, .15, 3300, true)], dur: 3.8, note: 'A big quest: 15% of a level (the big tier is 10-25%).' },
+  huge: { f0: .42, ev: [K(.3, .3, 6600, true)], dur: 4.2, note: 'A huge quest: 30% of a level (the huge tier is 25% and up).' },
+  left: { f0: .22, ev: [K(.3, .09, 1980, true)], dur: 3.4, note: 'The same quest with the bar at 22%: the front is far to the left of you.' },
   small: { f0: .52, ev: [K(.3, .03, 660, true)], dur: 3.8, note: 'A small quest (a short one): about half a segment.' },
-  fast: { f0: .3, ev: [K(.3, .09, 1980, true), K(1.0, .08, 1760, true), K(1.7, .1, 2200, true)], dur: 5, note: 'Three quests handed in quickly (clicking through a quest hub), 0.7 s apart.' },
-  quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .1, 2200, true)], dur: 8.4, note: 'Three quests turned in back to back (a quest hub): the 2nd and 3rd are shorter and quieter.' },
-  levels: { f0: .93, ev: [K(.3, .111, 2450, true)], dur: 3.8, note: 'A quest that levels you: the effect runs to the bar’s end, then the fill rolls over plainly (the level-up moment is part 2a).' },
+  fast: { f0: .3, ev: [K(.3, .09, 1980, true), K(1.0, .08, 1760, true), K(1.7, .085, 1870, true)], dur: 5, note: 'Three quests handed in quickly (clicking through a quest hub), 0.7 s apart.' },
+  quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .085, 1870, true)], dur: 8.4, note: 'Three quests turned in back to back (a quest hub): the 2nd and 3rd are shorter and quieter.' },
+  levels: { f0: .93, ev: [K(.3, .09, 1980, true)], dur: 3.8, note: 'A quest that levels you: the effect runs to the bar’s end, then the fill rolls over plainly (the level-up moment is part 2a).' },
 };
-let S = null, opt = 'A', kopt = 'A', qopt = 'A', moment = 'quest', SPEED = 1, FROZEN = false;
+let S = null, opt = 'A', kopt = 'A', qopt = 'A', moment = 'huge', SPEED = 1, FROZEN = false;
 let SLAM = 1, BUILD = 'off', BB = 'full'; const CON = { glint: false, spray: false };
 const ADD = { rip: false, chain: false, splash: false, spout: false }, RING = false;
 function play() { const m = MOMENTS[moment]; S = { m, age: 0, fired: {}, shown: m.f0, real: m.f0, evs: [], segs: {}, ticks: [], waves: [], kv: [], chain: null, shake: 0, rips: [], hops: [], flights: [] }; P = []; LP.length = 0; OPTS[opt].init?.();
@@ -925,7 +928,7 @@ wave: { draw(st, dt, b, tx, ty) { const c = you(), cy = b.y + b.h / 2; ctx.save(
     ctx.restore(); } },
 // it starts at the bar end: an explosion throws the XP out, then it implodes, recollecting the XP into the bar end, and the bar fills
 implode: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04, N = 16; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    if (!st.ex && t >= EX) { st.ex = 1; S.shake = Math.max(S.shake, .14); S.hitUntil = S.age + .05; lp({ kind: 'flash', x: tx, y: cy, s: 110, life: .3 }); lp({ kind: 'flash', x: tx, y: cy, s: 36, life: .14 }); tone(60, 0, .09, .3); rtone(300, 0, .012, .2, 'triangle', 180, .15);
+    if (!st.ex && t >= EX) { st.ex = 1; if (st.hv === 'comet') hugeCometHit(st, b, tx, cy, TS); S.shake = Math.max(S.shake, .14); S.hitUntil = S.age + .05; lp({ kind: 'flash', x: tx, y: cy, s: 110, life: .3 }); lp({ kind: 'flash', x: tx, y: cy, s: 36, life: .14 }); tone(60, 0, .09, .3); rtone(300, 0, .012, .2, 'triangle', 180, .15);
       st.m = Array.from({ length: N }, (_, i) => { const a = Math.PI * (1.0 + .8 * i / (N - 1)) + rnd(-.06, .06), sp = rnd(500, 750); return { x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, back: .22 + (i % 8) * .016 + rnd(0, .02) }; });
       for (let j = 0; j < 12; j++) lp({ x: tx, y: b.y, vx: rnd(-260, 40), vy: -rnd(100, 300), g: 1000, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 }); }
     if (st.m) { let left = 0; const T = [tx - 3, cy];
@@ -1071,24 +1074,78 @@ const SDESC = { A: 'today’s: a low thump and a short down-glide at the blast, 
   whum: 'the blast is a low round boom; a low hum swells and rises under the gulp, stops just before the snap (a silent beat); the snap is a layered thud with a short Rising on top.',
   lock: 'the blast is a soft round pop; the snap is a deep lock-in: a soft click, a low thunk with a short warm body, then one small reward ping.' };
 const sndDesc = () => '<br><b>Sound, round 18</b> (Sound row; Trrring stays in every set): <b>' + SNDS[SND].name + '</b>: ' + SDESC[SND] + (SND !== 'A' && SND !== 'whum' ? ' <b>+ Rising</b> adds today’s Rising after the snap.' : '') + ' The Hear row plays the blast and the snap alone (the 2nd turn-in is the quieter repeat).';
+// ---------- round 19 (2026-12-12): big (10%+) and huge (25%+) turn-ins, four ways (HUGE); a normal turn-in keeps the lock ----------
+let HUGE = 'comet';
+const tierOf = f => f >= .25 ? 2 : f >= .1 ? 1 : 0;
+// the notches left of x, from the end back
+function notchesLeft(b, x) { const ns = []; for (let i = 19; i >= 1; i--) { const nx = b.x + b.w * i / 20; if (nx < x - 4) ns.push(nx); } return ns; }
+// extra or replaced motes for the big versions, made at the blast; shifts every mote's gulp later by the extra hang
+function hugeMotes(st, b, tx, EX, TS) { const HV = st.hv; let hang = EX - .04;
+  if (HV === 'chain') { const ns = notchesLeft(b, tx), C = Math.min(ns.length, st.tier === 2 ? 6 : 3), per = st.tier === 2 ? 4 : 3; st.ch = [];
+    for (let i = 0; i < C; i++) { const at = EX + .06 + i * .1; st.ch.push({ x: ns[i], at, i });
+      for (let j = 0; j < per; j++) { const a = Math.PI * (1.1 + .8 * (j + .5) / per) + rnd(-.1, .1), sp = rnd(320, 480) * (.8 + .2 * TS); st.m.push({ x: ns[i], y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.2, 4.2), at, ci: i, cj: j }); } }
+    hang += C * .1 + .06; st.C = C; }
+  if (HV === 'wide') { const n = st.tier === 2 ? 28 : 22, reach = st.tier === 2 ? 1 : .55, span = Math.max(60, (tx - b.x - 20) * reach); st.m = [];
+    for (let i = 0; i < n; i++) { const gx = tx - 10 - span * (i / (n - 1)) ** .9 + rnd(-12, 12), gy = b.y - rnd(40, 90 + 110 * TS), dx = gx - tx, dy = gy - b.y, d = Math.hypot(dx, dy), v = 4.6 / .78;
+      st.m.push({ x: tx - 2, y: b.y - 1, vx: dx * v, vy: dy * v, s: rnd(3.4, 4.8), d }); }
+    hang += .1 + .06 * TS; }
+  return hang; }
+// after the gulp order is set: shift for the extra hang; far motes (Wide implode) take longer to come home
+function hugeShift(st, hang) { const base = .18 + hang, C = st.C || 0;
+  for (const m of st.m) { if (st.hv === 'chain') { if (m.ci !== undefined) { m.back = base + (C - 1 - m.ci) * .09 + m.cj * .014; m.dur = .12; } else m.back = base + C * .09 + (m.back - .18) * .6; continue; } m.back += hang; if (m.d) m.dur *= 1 + m.d / 650; } }
+// Comet strike: falls straight down onto the bar end; the blast is its contact
+function hugeComet(st, b, tx, cy, t, EX, TS) { if (t >= EX) return; const u = clamp(t / EX), e = eIn(u), H = 170 + 130 * TS, y = lerp(b.y - H, cy - 2, e), x = tx - 3, L = 40 + 80 * e * (.6 + .4 * TS);
+  once('cm' + st.from, () => swell(0, EX, 70, 46, .05 + .03 * TS));
+  lstreak(x, y - L, x, y, 5 + 4 * TS, .95); lglow(x, y, 26 + 14 * TS, CB, .6); lglow(x, y, 10 + 4 * TS, CW, .9); lglint(x, y, 12 + 8 * TS, t * 5, 1);
+  if (Math.random() < .7) lp({ kind: 'ember', x: x + rnd(-3, 3), y: y - rnd(0, 10), vx: rnd(-30, 30), vy: -rnd(20, 60), drag: 4, s: rnd(1.2, 2), life: rnd(.2, .35) });
+  lglow(x, b.y, 10 + 30 * e, CB, .4 * e); }
+function hugeCometHit(st, b, tx, cy, TS) { S.shake = Math.max(S.shake, .14 + .08 * TS); S.waves.push({ x: tx, at: S.age, big: 1 + .5 * TS });
+  lp({ kind: 'flash', x: tx, y: cy, s: 90 + 50 * TS, life: .3 }); lp({ kind: 'glint', x: tx - 3, y: b.y - 2, s: 22 + 10 * TS, life: .3 }); for (const d of [-1, 1]) for (let j = 1; j <= 4; j++) lp({ kind: 'flash', x: tx + d * j * 16, y: b.y, s: 26 - j * 4, life: .14 + j * .04, delay: j * .025 });
+  for (let j = 0; j < 10 + 8 * TS; j++) lp({ x: tx, y: b.y, vx: rnd(-320, 120), vy: -rnd(160, 380), g: 1000, s: rnd(3, 4), life: .5, maxL: 14, land: b.y + 1 });
+  tone(46, 0, .1 + .06 * TS, .5); noise(0, .03 + .02 * TS, .1, 500); }
+// Chain blasts: each notch bursts in turn, stepping back along the bar (its motes come out then, held until the gulp)
+function hugeChain(st, b, cy, t) { if (!st.ch) return; for (const c of st.ch) { if (c.done || t < c.at) continue; c.done = 1; S.shake = Math.max(S.shake, .07);
+  lp({ kind: 'flash', x: c.x, y: cy, s: 56, life: .22 }); lp({ kind: 'flash', x: c.x, y: cy, s: 22, life: .1 }); lp({ kind: 'glint', x: c.x, y: b.y - 2, s: 16, life: .24 });
+  for (let j = 0; j < 7; j++) lp({ x: c.x, y: b.y, vx: rnd(-160, 160), vy: -rnd(120, 300), g: 1000, s: rnd(3, 3.5), life: .4, maxL: 12, land: b.y + 1 });
+  rtone(130 * semi(-c.i * 1.5), 0, .1 * (1 - c.i * .08), .32, 'sine', 60 * semi(-c.i), .2); noise(0, .025, .05, 380); } }
+// Overcharge: after the fill runs in, its front shoots past the new value, white-hot, and settles back with a deeper thud
+function hugeOver(st, b, t, cy, TS) { const ti = t - st.hit, run = st.run, endX = b.x + b.w * Math.min(1, st.from + st.f), A = b.w * (.04 + .07 * TS), g0 = run, G = .16, D = .2;
+  let ext = 0, heat = 0; if (ti < g0) return; const u = ti - g0;
+  if (u < G) { ext = A * eOut(u / G); heat = 1; once('og' + st.from, () => { rtone(80, 0, .05 + .03 * TS, .22, 'sine', 120, .14); }); }
+  else if (u < G + D) { const k = (u - G) / D; ext = A * (1 - eIn(k)); heat = 1 - k * .3; }
+  if (u >= G + D) once('os' + st.from, () => { S.shake = Math.max(S.shake, .1 + .06 * TS); lp({ kind: 'flash', x: endX, y: cy, s: 70 + 30 * TS, life: .26 }); lp({ kind: 'glint', x: endX, y: b.y - 2, s: 20, life: .28 });
+    for (let j = 0; j < 10; j++) lp({ x: endX, y: b.y, vx: rnd(-200, 200), vy: -rnd(100, 260), g: 1000, s: rnd(1.6, 2.4), life: .4, maxL: 12, land: b.y + 1 });
+    rtone(58, 0, .15 + .05 * TS, .45, 'sine', 34, .22); noise(0, .035, .06, 260); });
+  if (ext < .5 && heat <= 0) return; const fx = Math.min(b.x + b.w, endX + ext);
+  ctx.save(); clipBar(b, endX - 40, fx + 1); const gr = ctx.createLinearGradient(endX - 40, 0, fx, 0); gr.addColorStop(0, `rgba(${CL},0)`); gr.addColorStop(.5, `rgba(255,255,255,${.75 * heat})`); gr.addColorStop(1, `rgba(${CL},${.9 * heat})`);
+  ctx.fillStyle = gr; ctx.fillRect(endX - 40, b.y - 2, fx - endX + 41, b.h + 4); ctx.restore();
+  lglow(fx, cy, 34 + 20 * TS, CB, .7 * heat); lglow(fx, cy, 12 + 4 * TS, CW, .95 * heat); lstreak(Math.max(endX - 30, fx - 90), b.y - 1, fx, b.y - 1, 4 + 2 * TS, .8 * heat);
+  if (u < G && Math.random() < .9) lp({ x: fx, y: b.y - 1, vx: rnd(-60, 120), vy: -rnd(80, 240), g: 900, s: rnd(2, 2.8), life: .35, maxL: 12, land: b.y + 1 }); }
+const HDESC = { comet: '<b>Comet strike</b>: a comet falls straight down onto the bar end (a falling whum) and its contact is the blast: a bigger flash, shake, a wave along the bar, a spray, a deep boom under the Whum boom.',
+  chain: '<b>Chain blasts</b>: after the blast, the notches burst one after another stepping back along the bar (3 big, 6 huge), each throwing its own motes up with a soft low boom stepping down; then the chain runs back: the farthest notch’s motes go home first, notch by notch toward the end, then the blast’s own, and the snap.',
+  wide: '<b>Wide implode</b>: the motes fly high and spread back over the bar (half of it big, all of it huge, 22 or 28 motes); the gulp pulls them home from everywhere, the far ones taking longer, and the snap sends a wave the full length of the bar.',
+  over: '<b>Overcharge</b>: the blast and the implode as normal; when the fill has run in, its front shoots on past the new value, white-hot, then settles back with a deeper second thud and a small rebound. (This one draws over the empty part of the bar, just past the new value.)' };
+const hugeDesc = () => '<br><b>Big and huge turn-ins, round 19</b> (row “Big &amp; huge”): under 10% of a level plays the lock; <b>big</b> (10-25%) plays a smaller version, <b>huge</b> (25%+) the full one. ' + HDESC[HUGE] + ' Try the moments Big quest (15%) and Huge quest (30%).';
 const SCENES17 = {
-impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04, N = 16, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+impl2: { draw(st, dt, b, tx, ty) { st.tier ??= tierOf(st.f); st.hv ??= st.tier ? HUGE : ''; let N = st.m ? st.m.length : 16; const TS = st.tier === 2 ? 1 : .6, t = st.t, cy = b.y + b.h / 2, EX = st.hv === 'comet' ? (st.tier === 2 ? .38 : .28) : .04, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (!st.ex && t >= EX) { st.ex = 1; st.no = [0, 2, -3][Math.floor(Math.random() * 3)]; S.shake = Math.max(S.shake, .1); if (XO.wave) S.waves.push({ x: tx, at: S.age, big: 1.1 });
       lp({ kind: 'flash', x: tx, y: cy, s: 70, life: .24 }); lp({ kind: 'flash', x: tx, y: cy, s: 30, life: .12 }); SNDS[SND].blast(st.no);
       st.m = Array.from({ length: N }, (_, i) => { const a = Math.PI * (1.0 + .8 * i / (N - 1)) + rnd(-.06, .06), sp = rnd(500, 750); return { x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.4, 4.6) }; });
+      const hang = st.hv ? hugeMotes(st, b, tx, EX, TS) : 0; N = st.m.length;
       const ord = st.m.map((m, i) => i).sort(() => Math.random() - .5);
-      ord.forEach((i, k) => { const x = k / (N - 1), m = st.m[i]; if (XO.gulp) { m.back = .18 + .2 * (1 - (1 - x) ** 2); m.dur = .15 - .08 * x; } else { m.back = .22 + (k % 8) * .016 + rnd(0, .02); m.dur = .14; } });
+      ord.forEach((i, k) => { const x = k / (N - 1), m = st.m[i]; if (XO.gulp) { m.back = .18 + .2 * (1 - (1 - x) ** 2); m.dur = .15 - .08 * x; } else { m.back = .22 + (k % 8) * .016 + rnd(0, .02); m.dur = .14; } }); if (hang) hugeShift(st, hang);
       for (let j = 0; j < 12; j++) lp({ x: tx, y: b.y, vx: rnd(-260, 40), vy: -rnd(100, 300), g: 1000, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 }); }
+    if (st.hv === 'comet') hugeComet(st, b, tx, cy, t, EX, TS); if (st.hv === 'chain') hugeChain(st, b, cy, t);
     let k = 0;
     if (st.m) { let left = 0;
       for (const m of st.m) { if (m.in) continue; left++;
-        if (t < m.back) { const d = Math.exp(-4.6 * dt); m.vx *= d; m.vy *= d; m.x += m.vx * dt; m.y += m.vy * dt; m.y = Math.min(m.y, b.y - 1); lglow(m.x, m.y, 16, CB, .65); lspark(m.x, m.y, m.s, 1); }
+        if (t < m.back) { if (m.at !== undefined && t < m.at) continue; const d = Math.exp(-4.6 * dt); m.vx *= d; m.vy *= d; m.x += m.vx * dt; m.y += m.vy * dt; m.y = Math.min(m.y, b.y - 1); if (st.hv) { const v2 = Math.hypot(m.vx, m.vy); if (v2 > 500) lstreak(m.x - m.vx * .025, m.y - m.vy * .025, m.x, m.y, 2.6, Math.min(.7, v2 / 2000)); } lglow(m.x, m.y, 16, CB, .65); lspark(m.x, m.y, m.s, 1); }
         else { m.sx ??= m.x; m.sy ??= m.y; const u = clamp((t - m.back) / m.dur), e = eIn(u), x = lerp(m.sx, T[0], e), y = lerp(m.sy, T[1], e), e0 = Math.max(0, e - .25); capS(lerp(m.sx, T[0], e0), lerp(m.sy, T[1], e0), x, y, 6, 1, 60); lspark(x, y, m.s * .9, 1);
           if (u >= 1) { m.in = 1; st.nin = (st.nin || 0) + 1; st.pre += PRE / N; landTo(st, st.pre); st.kt = t; lp({ kind: 'flash', x: T[0], y: cy, s: XO.charge ? 18 + st.nin * 1.5 : 14, life: .1 });
             if (XO.pulse) st.pt = t; if (XO.trrr && t - (st.lt ?? -1) >= .025) { st.lt = t; rtone(480 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .018, .04, 'triangle'); rtone(240 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .012, .05, 'sine'); }
             if (!st.sn) { st.sn = 1; SNDS[SND].gulp(Math.max(...st.m.map(m => m.back + m.dur)) - t); } } } }
       k = (st.nin || 0) / N;
-      if (!left && st.hit === undefined) { S.noQS = SND !== 'A'; hitS(st, tx, ty, 1.35); S.noQS = false; S.waves.pop(); { const kq = S.recent === 0 ? 1 : S.recent === 1 ? .75 : .6; if (SND !== 'A') SNDS[SND].snap(kq, st.no); if (SND !== 'A' && XO.rise && !SNDS[SND].noRise) { if (S.recent === 0) questRise(); else questRiseShort(S.recent === 1 ? 1 : .72); } } lp({ kind: 'flash', x: tx, y: cy, s: XO.charge ? 120 : 90, life: .26 }); lp({ kind: 'glint', x: tx - 3, y: cy, s: 24, life: .3 }); if (SND === 'A') SNDS.A.snap(1);
+      if (!left && st.hit === undefined) { S.noQS = SND !== 'A'; hitS(st, tx, ty, 1.35); S.noQS = false; S.waves.pop(); if (st.hv === 'wide') S.waves.push({ x: tx, at: S.age, full: true }); if (st.hv) { lp({ kind: 'flash', x: tx, y: cy, s: 60 + 60 * TS, life: .32 }); tone(44, 0, .06 + .06 * TS, .5); } if (st.hv === 'over' || st.hv === 'wide') st.run = Math.max(st.run, .45 + .15 * TS); { const kq = S.recent === 0 ? 1 : S.recent === 1 ? .75 : .6; if (SND !== 'A') SNDS[SND].snap(kq, st.no); if (SND !== 'A' && XO.rise && !SNDS[SND].noRise) { if (S.recent === 0) questRise(); else questRiseShort(S.recent === 1 ? 1 : .72); } } lp({ kind: 'flash', x: tx, y: cy, s: XO.charge ? 120 : 90, life: .26 }); lp({ kind: 'glint', x: tx - 3, y: cy, s: 24, life: .3 }); if (SND === 'A') SNDS.A.snap(1);
         for (let j = 0; j < 12; j++) lp({ x: tx - 3, y: b.y, vx: rnd(-200, -40), vy: -rnd(40, 160), g: 900, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 });
         if (XO.after) for (let j = 0; j < 12; j++) lp({ kind: 'ember', x: tx - 3 + rnd(-6, 3), y: b.y - 2, vx: rnd(-25, 10), vy: -rnd(40, 90), drag: 1.5, s: rnd(3, 3.5), life: rnd(1.3, 1.6), delay: rnd(.05, .3) }); } }
     if (XO.gulp && st.m && st.hit === undefined) { const rush = st.m.filter(m => !m.in && t >= m.back); if (rush.length) { const k2 = 1 - rush.length / N; lglow(tx - 3, cy - 8, 30 + 40 * k2, CB, .25 + .3 * k2); for (const m of rush) lstreak(m.sx ?? m.x, m.sy ?? m.y, tx - 3, cy, 2.2, .35); } }
@@ -1117,7 +1174,7 @@ impl2: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04,
     // the bar end charging as the motes go in
     if (st.hit === undefined && st.m && XO.charge) { const kb = st.kt === undefined ? 0 : Math.max(0, 1 - (t - st.kt) / .08); ctx.save(); clipBar(b, b.x, headX(b) + 1); lglow(headX(b) - 4, cy, 16 + 50 * k, CW, .5 + .5 * k); ctx.restore();
       lglow(tx - 3, cy, 14 + 46 * k + 14 * kb, CB, .35 + .55 * k); lglow(tx - 3, cy, 6 + 18 * k + 4 * kb, CW, .5 + .5 * k); lspark(tx - 3, cy, 2.5 + 5 * k + 1.5 * kb, 1); lglint(tx - 3, cy, 8 + 22 * k, t * 2, .4 + .6 * k); }
-    if (st.hit !== undefined) { const r = clamp((t - st.hit) / st.run); landTo(st, lerp(st.pre, 1, eOut(r)));
+    if (st.hit !== undefined) { const r = clamp((t - st.hit) / st.run); landTo(st, lerp(st.pre, 1, eOut(r))); if (st.hv === 'over') hugeOver(st, b, t, cy, TS);
       if (XO.flash) { const fk = clamp((t - st.hit) / .45); if (fk < 1) { const fx = lerp(tx, b.x, eOut(fk)), hx = headX(b); ctx.save(); clipBar(b, b.x, hx + 1); ctx.fillStyle = `rgba(${CL},${.3 * (1 - fk)})`; ctx.fillRect(Math.max(b.x, fx - 10), b.y - 2, hx - fx + 12, b.h + 4); lglow(fx, cy, 50, CW, .95 * (1 - fk * .6)); lglow(fx, cy, 110, CB, .6 * (1 - fk)); ctx.restore(); lglow(fx, cy, 26, CB, .5 * (1 - fk)); } }
       if (XO.surge) { const a = 1 - clamp((t - st.hit) / .55) ** 2, hx = headX(b); if (a > 0) { ctx.save(); clipBar(b, b.x, hx + 1); lglow(hx - 6, cy, 46, CW, .95 * a); lglow(hx - 14, cy, 90, CB, .7 * a); ctx.restore(); lstreak(Math.max(tx - 3, hx - 120), b.y - 1, hx, b.y - 1, 6, .9 * a); lglow(hx - 4, cy, 30, CB, .75 * a); lglow(hx - 2, cy, 12, CW, .8 * a); lspark(hx - 1, cy, 4.2 * a, a);
         if (Math.random() < .8 * a) lp({ x: hx - 2, y: b.y - 1, vx: rnd(-160, -40), vy: -rnd(80, 220), g: 900, s: rnd(2.2, 3), life: .35, maxL: 12, land: b.y + 1 }); } }
@@ -1342,7 +1399,7 @@ const oEl = document.getElementById('opts');
 Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt.textContent = OPTS[k].name; bt.dataset.o = k; bt.onclick = () => { opt = k; sync(); play(); }; oEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
 
-  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc17() + (VAR === 'impl2' ? sndDesc() : '') : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
+  document.getElementById('desc').innerHTML = (opt === 'A' ? aDesc17() + (VAR === 'impl2' ? hugeDesc() + sndDesc() : '') : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
 document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { moment = x.dataset.m; sync(); play(); });
 // round 3: switches on A
 const pick = (sel, fn) => document.querySelectorAll(sel).forEach(x => x.onclick = () => { fn(x); document.querySelectorAll(sel).forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
@@ -1359,6 +1416,7 @@ document.querySelectorAll('[data-a5]').forEach(x => x.onclick = () => { ADD5[x.d
 document.querySelectorAll('[data-a3]').forEach(x => x.onclick = () => { ADD3[x.dataset.a3] = !ADD3[x.dataset.a3]; x.classList.toggle('on', ADD3[x.dataset.a3]); sync(); play(); });
 pick('[data-v]', x => VAR = x.dataset.v);
 document.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { x.classList.toggle('on'); XO[x.dataset.x] = x.classList.contains('on'); sync(); play(); });
+document.querySelectorAll('[data-hv]').forEach(x => x.onclick = () => { HUGE = x.dataset.hv; document.querySelectorAll('[data-hv]').forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
 document.querySelectorAll('[data-snd]').forEach(x => x.onclick = () => { SND = x.dataset.snd; document.querySelectorAll('[data-snd]').forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
 const hearSnd = (f) => { const m = S && S.mute; if (S) S.mute = false; ac(); f(); if (S) S.mute = m; };
 document.getElementById('hBlast').onclick = () => hearSnd(() => SNDS[SND].blast(0));

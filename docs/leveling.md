@@ -955,3 +955,17 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   `SND = 'whum'`. Loudness still to level against the kill sound when built.
 - **Next in 1b: huge turn-ins more dramatic** (the user, same message: "we can make huge xp turnins more dramatic").
   This answers the tiers question: a normal turn-in keeps the lock; a huge one gets a bigger version.
+- **1b round 19: big and huge turn-ins** (2026-12-12, same page, row "Big & huge", moments Big quest 15% / Huge quest
+  30%). The user picked **two tiers: big = 10-25% of a level (a smaller version), huge = 25%+ (the full one)**; under
+  10% plays the lock unchanged (the page's normal Quest moment is now 9%, was 11%). All four ticked, each built on the
+  lock (`tierOf`, `st.hv`, helpers `hugeMotes`/`hugeComet`/`hugeChain`/`hugeOver`): **Comet strike** (a comet falls
+  straight down onto the bar end with a falling whum; contact = the blast, bigger flash, shake, wave, a deep boom);
+  **Chain blasts** (the notches behind the end burst one after another, 3 big / 6 huge, each throwing 3-4 motes with a
+  soft low boom stepping down; all implode together); **Wide implode** (22/28 motes spread high over half / all of the
+  fill, far ones come home slower, the snap sends a full-length wave); **Overcharge** (after the fill runs in, the front
+  shoots past the new value white-hot, settles back with a deeper thud and a small rebound; draws over the empty part).
+  Big/huge snaps add a bigger flash and a low layer; the fill runs in slower for Wide and Overcharge.
+  Critic pass before showing: comet whoosh noise removed (swell only), contact spray 3-4 px + flashes running along the
+  bar, trail capped ~120 px; Chain step 0.1 s, sprays 3-3.5 px, and its own way home (farthest notch's motes first,
+  notch by notch toward the end, then the blast's own, then the snap) so it doesn't read like Wide; Overcharge starts
+  once the fill has run in (its own beat) and settles on the thud alone (no rebound).
