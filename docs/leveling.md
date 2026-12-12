@@ -982,3 +982,8 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   decision. Final = a "Quest turn-in" row (Normal / Big / Huge, each plays the locked choices) + what is locked. Hear
   row moved to Sound & view. Old rows (scenes, add-ons, sound sets, big & huge versions, quest sound) stay in the code,
   hidden.
+- **Chain switches made obvious** (2026-12-12, the user: "I can't tell the difference between any of these options";
+  picked "Make them obvious"). Bursts grow 1x to 3x down the line (motes thrown up to 2.25x faster, booms rising);
+  cracks 6-10 px wide reaching 18-30 px past the bar, sealing with a flash; shake 2-6 px stepping up, the snap ~7 px
+  (before: ~1 px for 60 ms, invisible); echo = a big flash, a glint and four sparks shooting up. A Compare row (Plain
+  chain / All on, ¼ speed) on Deciding now.
