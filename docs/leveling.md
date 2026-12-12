@@ -33,7 +33,7 @@ Status: open / designing / LOCKED / built.
 |---|---|---|---|
 | 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **built 2026-12-08**, tested in game (XPBar.lua + XPKill.lua; locked on xp-kills-p2.html; recipe + "1a build" at the end of this file) |
 | 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | **design done 2026-12-12** (xp-quests-r17.html; Blast, then implode + Whum build; big/huge = Chain blasts; back to back = feed, then short repeats; level-up hand-off parked for 2a) |
-| 1c | Level rollover on the bar | fill to the end, roll over, fill the next level; hands off to 2a | open |
+| 1c | ~~Level rollover on the bar~~ | **moved into 2a** (the user, 2026-12-12: "level rollover should be a part of level up") | moved |
 | 1d | Rested | see below | open |
 | 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Everything found from earlier sessions: "1e notes" below | open |
 | 1f | Other XP | discovery (exploration XP); whatever small gains Forever has | open |
@@ -71,7 +71,7 @@ Status: open / designing / LOCKED / built.
 ### 2. Level-up (Phase 1: Ascension every level, Cinematic every tenth; levelup-r4.html)
 | # | Part | Covers | Status |
 |---|---|---|---|
-| 2a | The bar's end | the moment at the bar's end, taking over from 1c | open |
+| 2a | The bar's end + rollover | the moment at the bar's end, the rollover (fill to the end, roll over, fill the next level; was 1c) and the hand-off from a kill or a quest that levels you (parked from 1b) | open |
 | 2b | Ascension | every level. Check: it rises from the feet vs. "extend the WoW UI" | open |
 | 2c | Cinematic | every tenth level; unlocks: talents 10, riding 40, the XP bar retiring at 60 | open |
 | 2d | Mid-fight | a small version now, the full moment after the fight | open |
