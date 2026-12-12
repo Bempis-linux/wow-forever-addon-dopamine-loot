@@ -1005,3 +1005,5 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
 - **1b XP flip check** (2026-12-12): Deciding now = "Bar position: Bottom / At the top (flipped)" (`FLIP`: the canvas is
   mirrored vertically, text() counter-flips so text stays readable) with moments One quest, Huge quest, Quest hub run,
   Quest that levels you. Same row on Final.
+  The user: "most of the time the abilities will still be at the bottom of the screen, so for flipped leave the
+  abilities below": flipped, the action bars stay at the bottom (gameUI counter-flips); the page note moves under the bar.
