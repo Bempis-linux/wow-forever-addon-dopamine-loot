@@ -48,6 +48,7 @@
     <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="rip">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
     <div class="row"><b>Sound</b><button data-snd="A">A. Today’s</button><button data-snd="mirror">Mirror notes</button><button data-snd="bowl">Struck bowl</button><button data-snd="whum" class="on">Whum build</button><button data-snd="lock">Pop and lock</button><button data-x="rise">+ Rising after the snap</button></div>
     <div class="row"><b>Big &amp; huge</b><button data-hv="comet">Comet strike</button><button data-hv="chain" class="on">Chain blasts</button><button data-hv="wide">Wide implode</button><button data-hv="over">Overcharge</button></div>
+    <div class="row"><b>Chain</b><button data-x="cgrow" class="on">Bursts grow</button><button data-x="ccrack" class="on">Notch cracks</button><button data-x="cshake" class="on">Shake per burst</button><button data-x="cecho" class="on">Echo home</button></div>
     <div class="row"><b>Hear</b><button id="hBlast">The blast</button><button id="hSnap">The snap</button><button id="hSnap2">The snap, 2nd turn-in</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
@@ -1030,7 +1031,7 @@ function aDesc16() { const T = ({
   rift: '<b>Rift drop.</b> <i>Start:</i> a thin line of light tears open in the air above the bar end and parts. <i>Travel:</i> one heavy drop of XP falls straight out of it, picking up speed; the rift seals shut behind it with a glint. <i>Impact:</i> the drop hits the bar end: a big flash and a splash crown thrown up and back. <i>Resolution:</i> the spot cools as the new part fills.' })[VAR];
   if (T) return T + '<br>My four, the ones you ticked. Round 15 (your four) is on its own page.'; return aDesc15(); }
 // ---------- round 17 (2026-12-10): Blast, then implode, polished; switches X (polish: gulp, charge; add-ons: surge, trrr, wave, after) ----------
-const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false };
+const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false, cgrow: true, ccrack: true, cshake: true, cecho: true };
 // ---------- round 18: sound sets for Blast, then implode (A = today's; each set: blast, gulp, snap; + Rising switch) ----------
 let SND = 'whum';
 // a held tone with ramps, for the Whum build's swell under the gulp
@@ -1083,7 +1084,7 @@ function notchesLeft(b, x) { const ns = []; for (let i = 19; i >= 1; i--) { cons
 function hugeMotes(st, b, tx, EX, TS) { const HV = st.hv; let hang = EX - .04;
   if (HV === 'chain') { const ns = notchesLeft(b, tx), C = Math.min(ns.length, st.tier === 2 ? 6 : 3), per = st.tier === 2 ? 4 : 3; st.ch = [];
     for (let i = 0; i < C; i++) { const at = EX + .06 + i * .1; st.ch.push({ x: ns[i], at, i });
-      for (let j = 0; j < per; j++) { const a = Math.PI * (1.1 + .8 * (j + .5) / per) + rnd(-.1, .1), sp = rnd(320, 480) * (.8 + .2 * TS); st.m.push({ x: ns[i], y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.2, 4.2), at, ci: i, cj: j }); } }
+      for (let j = 0; j < per; j++) { const a = Math.PI * (1.1 + .8 * (j + .5) / per) + rnd(-.1, .1), sp = rnd(320, 480) * (.8 + .2 * TS) * (XO.cgrow ? 1 + i * .1 : 1); st.m.push({ x: ns[i], y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.2, 4.2), at, ci: i, cj: j }); } }
     hang += C * .1 + .06; st.C = C; }
   if (HV === 'wide') { const n = st.tier === 2 ? 28 : 22, reach = st.tier === 2 ? 1 : .55, span = Math.max(60, (tx - b.x - 20) * reach); st.m = [];
     for (let i = 0; i < n; i++) { const gx = tx - 10 - span * (i / (n - 1)) ** .9 + rnd(-12, 12), gy = b.y - rnd(40, 90 + 110 * TS), dx = gx - tx, dy = gy - b.y, d = Math.hypot(dx, dy), v = 4.6 / .78;
@@ -1104,10 +1105,10 @@ function hugeCometHit(st, b, tx, cy, TS) { S.shake = Math.max(S.shake, .14 + .08
   for (let j = 0; j < 10 + 8 * TS; j++) lp({ x: tx, y: b.y, vx: rnd(-320, 120), vy: -rnd(160, 380), g: 1000, s: rnd(3, 4), life: .5, maxL: 14, land: b.y + 1 });
   tone(46, 0, .1 + .06 * TS, .5); noise(0, .03 + .02 * TS, .1, 500); }
 // Chain blasts: each notch bursts in turn, stepping back along the bar (its motes come out then, held until the gulp)
-function hugeChain(st, b, cy, t) { if (!st.ch) return; for (const c of st.ch) { if (c.done || t < c.at) continue; c.done = 1; S.shake = Math.max(S.shake, .07);
-  lp({ kind: 'flash', x: c.x, y: cy, s: 56, life: .22 }); lp({ kind: 'flash', x: c.x, y: cy, s: 22, life: .1 }); lp({ kind: 'glint', x: c.x, y: b.y - 2, s: 16, life: .24 });
-  for (let j = 0; j < 7; j++) lp({ x: c.x, y: b.y, vx: rnd(-160, 160), vy: -rnd(120, 300), g: 1000, s: rnd(3, 3.5), life: .4, maxL: 12, land: b.y + 1 });
-  rtone(130 * semi(-c.i * 1.5), 0, .1 * (1 - c.i * .08), .32, 'sine', 60 * semi(-c.i), .2); noise(0, .025, .05, 380); } }
+function hugeChain(st, b, cy, t) { if (!st.ch) return; for (const c of st.ch) { if (c.done || t < c.at) continue; c.done = 1; const g = XO.cgrow ? 1 + c.i * .18 : 1; S.shake = Math.max(S.shake, XO.cshake ? .06 + .03 * c.i : .07);
+  lp({ kind: 'flash', x: c.x, y: cy, s: 56 * g, life: .22 }); lp({ kind: 'flash', x: c.x, y: cy, s: 22 * g, life: .1 }); lp({ kind: 'glint', x: c.x, y: b.y - 2, s: 16 * g, life: .24 });
+  for (let j = 0; j < Math.round(7 * g); j++) lp({ x: c.x, y: b.y, vx: rnd(-160, 160), vy: -rnd(120, 300), g: 1000, s: rnd(3, 3.5), life: .4, maxL: 12, land: b.y + 1 });
+  rtone(130 * semi(-c.i * 1.5), 0, .1 * (XO.cgrow ? 1 : 1 - c.i * .08), .32, 'sine', 60 * semi(-c.i), .2); noise(0, .025, .05, 380); } }
 // Overcharge: after the fill runs in, its front shoots past the new value, white-hot, and settles back with a deeper thud
 function hugeOver(st, b, t, cy, TS) { const ti = t - st.hit, run = st.run, endX = b.x + b.w * Math.min(1, st.from + st.f), A = b.w * (.04 + .07 * TS), g0 = run, G = .16, D = .2;
   let ext = 0, heat = 0; if (ti < g0) return; const u = ti - g0;
@@ -1121,11 +1122,23 @@ function hugeOver(st, b, t, cy, TS) { const ti = t - st.hit, run = st.run, endX 
   ctx.fillStyle = gr; ctx.fillRect(endX - 40, b.y - 2, fx - endX + 41, b.h + 4); ctx.restore();
   lglow(fx, cy, 34 + 20 * TS, CB, .7 * heat); lglow(fx, cy, 12 + 4 * TS, CW, .95 * heat); lstreak(Math.max(endX - 30, fx - 90), b.y - 1, fx, b.y - 1, 4 + 2 * TS, .8 * heat);
   if (u < G && Math.random() < .9) lp({ x: fx, y: b.y - 1, vx: rnd(-60, 120), vy: -rnd(80, 240), g: 900, s: rnd(2, 2.8), life: .35, maxL: 12, land: b.y + 1 }); }
+// Chain blasts refinements (round 20): cracks that open at each burst and seal when the notch's motes are home; an echo flash as they leave
+function hugeChainLate(st, b, cy, t) { if (!st.ch || !st.m) return;
+  for (const c of st.ch) { if (!c.done) continue; const mine = st.m.filter(m => m.ci === c.i);
+    if (c.home === undefined) c.home = Math.min(...mine.map(m => m.back));
+    if (XO.cecho && t >= c.home && !c.echo) { c.echo = 1; const g = XO.cgrow ? 1 + c.i * .12 : 1; lp({ kind: 'flash', x: c.x, y: cy, s: 40 * g, life: .2, rgb: CL }); lp({ kind: 'glint', x: c.x, y: b.y - 3, s: 12 * g, life: .22 }); }
+    if (!c.sealed && mine.length && mine.every(m => m.in)) { c.sealed = t; if (XO.ccrack) lp({ kind: 'glint', x: c.x, y: cy, s: 14, life: .26 }); } }
+  if (!XO.ccrack) return;
+  (S.late ??= []).push(() => { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const c of st.ch) { if (!c.done) continue; const open = clamp((t - c.at) / .06), fl = Math.max(0, 1 - (t - c.at) / .2), sh = c.sealed === undefined ? 0 : clamp((t - c.sealed) / .18), a = (1 - sh) * (.55 + .45 * fl); if (a <= 0) continue;
+      const h = (b.h / 2 + 7 + 6 * fl) * eOut(open) * (1 - sh * .7), g = XO.cgrow ? 1 + c.i * .12 : 1;
+      lstreak(c.x, cy - h, c.x, cy + h, (3 + 2 * fl) * g, a); lglow(c.x, cy, (14 + 12 * fl) * g, CB, .6 * a); lglow(c.x, cy, 5 * g, CW, .9 * a); }
+    ctx.restore(); }); }
 const HDESC = { comet: '<b>Comet strike</b>: a comet falls straight down onto the bar end (a falling whum) and its contact is the blast: a bigger flash, shake, a wave along the bar, a spray, a deep boom under the Whum boom.',
   chain: '<b>Chain blasts</b>: after the blast, the notches burst one after another stepping back along the bar (3 big, 6 huge), each throwing its own motes up with a soft low boom stepping down; then the chain runs back: the farthest notch’s motes go home first, notch by notch toward the end, then the blast’s own, and the snap.',
   wide: '<b>Wide implode</b>: the motes fly high and spread back over the bar (half of it big, all of it huge, 22 or 28 motes); the gulp pulls them home from everywhere, the far ones taking longer, and the snap sends a wave the full length of the bar.',
   over: '<b>Overcharge</b>: the blast and the implode as normal; when the fill has run in, its front shoots on past the new value, white-hot, then settles back with a deeper second thud and a small rebound. (This one draws over the empty part of the bar, just past the new value.)' };
-const hugeDesc = () => '<br><b>Big and huge turn-ins, round 19</b> (row “Big &amp; huge”): under 10% of a level plays the lock; <b>big</b> (10-25%) plays a smaller version, <b>huge</b> (25%+) the full one. ' + HDESC[HUGE] + ' Try the moments Big quest (15%) and Huge quest (30%).';
+const hugeDesc = () => '<br><b>Big and huge turn-ins, round 19</b> (row “Big &amp; huge”): under 10% of a level plays the lock; <b>big</b> (10-25%) plays a smaller version, <b>huge</b> (25%+) the full one. ' + HDESC[HUGE] + (HUGE === 'chain' ? ' <b>Chain switches</b> (row Chain, all on): <b>Bursts grow</b>: each burst bigger than the last (flash, spray, motes thrown higher), the booms not fading; <b>Notch cracks</b>: each notch splits with a bright vertical crack as it bursts and seals with a glint when its motes are home; <b>Shake per burst</b>: a small shake stepping up each burst, a bigger one at the snap; <b>Echo home</b>: each notch flashes again as its motes leave for home.' : '') + ' Try the moments Big quest (15%) and Huge quest (30%).';
 const SCENES17 = {
 impl2: { draw(st, dt, b, tx, ty) { st.tier ??= tierOf(st.f); st.hv ??= st.tier ? HUGE : ''; let N = st.m ? st.m.length : 16; const TS = st.tier === 2 ? 1 : .6, t = st.t, cy = b.y + b.h / 2, EX = st.hv === 'comet' ? (st.tier === 2 ? .38 : .28) : .04, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (!st.ex && t >= EX) { st.ex = 1; st.no = [0, 2, -3][Math.floor(Math.random() * 3)]; S.shake = Math.max(S.shake, .1); if (XO.wave) S.waves.push({ x: tx, at: S.age, big: 1.1 });
@@ -1135,7 +1148,7 @@ impl2: { draw(st, dt, b, tx, ty) { st.tier ??= tierOf(st.f); st.hv ??= st.tier ?
       const ord = st.m.map((m, i) => i).sort(() => Math.random() - .5);
       ord.forEach((i, k) => { const x = k / (N - 1), m = st.m[i]; if (XO.gulp) { m.back = .18 + .2 * (1 - (1 - x) ** 2); m.dur = .15 - .08 * x; } else { m.back = .22 + (k % 8) * .016 + rnd(0, .02); m.dur = .14; } }); if (hang) hugeShift(st, hang);
       for (let j = 0; j < 12; j++) lp({ x: tx, y: b.y, vx: rnd(-260, 40), vy: -rnd(100, 300), g: 1000, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 }); }
-    if (st.hv === 'comet') hugeComet(st, b, tx, cy, t, EX, TS); if (st.hv === 'chain') hugeChain(st, b, cy, t);
+    if (st.hv === 'comet') hugeComet(st, b, tx, cy, t, EX, TS); if (st.hv === 'chain') hugeChain(st, b, cy, t); if (st.hv === 'chain') hugeChainLate(st, b, cy, t);
     let k = 0;
     if (st.m) { let left = 0;
       for (const m of st.m) { if (m.in) continue; left++;
@@ -1145,7 +1158,7 @@ impl2: { draw(st, dt, b, tx, ty) { st.tier ??= tierOf(st.f); st.hv ??= st.tier ?
             if (XO.pulse) st.pt = t; if (XO.trrr && t - (st.lt ?? -1) >= .025) { st.lt = t; rtone(480 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .018, .04, 'triangle'); rtone(240 * semi(st.no + [0, 2, 4, 7, 9, 12, 14][Math.min(6, Math.floor(st.nin * 7 / N))]), 0, .012, .05, 'sine'); }
             if (!st.sn) { st.sn = 1; SNDS[SND].gulp(Math.max(...st.m.map(m => m.back + m.dur)) - t); } } } }
       k = (st.nin || 0) / N;
-      if (!left && st.hit === undefined) { S.noQS = SND !== 'A'; hitS(st, tx, ty, 1.35); S.noQS = false; S.waves.pop(); if (st.hv === 'wide') S.waves.push({ x: tx, at: S.age, full: true }); if (st.hv) { lp({ kind: 'flash', x: tx, y: cy, s: 60 + 60 * TS, life: .32 }); tone(44, 0, .06 + .06 * TS, .5); } if (st.hv === 'over' || st.hv === 'wide') st.run = Math.max(st.run, .45 + .15 * TS); { const kq = S.recent === 0 ? 1 : S.recent === 1 ? .75 : .6; if (SND !== 'A') SNDS[SND].snap(kq, st.no); if (SND !== 'A' && XO.rise && !SNDS[SND].noRise) { if (S.recent === 0) questRise(); else questRiseShort(S.recent === 1 ? 1 : .72); } } lp({ kind: 'flash', x: tx, y: cy, s: XO.charge ? 120 : 90, life: .26 }); lp({ kind: 'glint', x: tx - 3, y: cy, s: 24, life: .3 }); if (SND === 'A') SNDS.A.snap(1);
+      if (!left && st.hit === undefined) { S.noQS = SND !== 'A'; hitS(st, tx, ty, 1.35); S.noQS = false; S.waves.pop(); if (st.hv === 'wide') S.waves.push({ x: tx, at: S.age, full: true }); if (st.hv === 'chain' && XO.cshake) S.shake = Math.max(S.shake, .22 + .08 * TS); if (st.hv) { lp({ kind: 'flash', x: tx, y: cy, s: 60 + 60 * TS, life: .32 }); tone(44, 0, .06 + .06 * TS, .5); } if (st.hv === 'over' || st.hv === 'wide') st.run = Math.max(st.run, .45 + .15 * TS); { const kq = S.recent === 0 ? 1 : S.recent === 1 ? .75 : .6; if (SND !== 'A') SNDS[SND].snap(kq, st.no); if (SND !== 'A' && XO.rise && !SNDS[SND].noRise) { if (S.recent === 0) questRise(); else questRiseShort(S.recent === 1 ? 1 : .72); } } lp({ kind: 'flash', x: tx, y: cy, s: XO.charge ? 120 : 90, life: .26 }); lp({ kind: 'glint', x: tx - 3, y: cy, s: 24, life: .3 }); if (SND === 'A') SNDS.A.snap(1);
         for (let j = 0; j < 12; j++) lp({ x: tx - 3, y: b.y, vx: rnd(-200, -40), vy: -rnd(40, 160), g: 900, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 });
         if (XO.after) for (let j = 0; j < 12; j++) lp({ kind: 'ember', x: tx - 3 + rnd(-6, 3), y: b.y - 2, vx: rnd(-25, 10), vy: -rnd(40, 90), drag: 1.5, s: rnd(3, 3.5), life: rnd(1.3, 1.6), delay: rnd(.05, .3) }); } }
     if (XO.gulp && st.m && st.hit === undefined) { const rush = st.m.filter(m => !m.in && t >= m.back); if (rush.length) { const k2 = 1 - rush.length / N; lglow(tx - 3, cy - 8, 30 + 40 * k2, CB, .25 + .3 * k2); for (const m of rush) lstreak(m.sx ?? m.x, m.sy ?? m.y, tx - 3, cy, 2.2, .35); } }

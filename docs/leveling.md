@@ -972,3 +972,8 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
 - **1b huge pick: Chain blasts** (2026-12-12, the user: "Chain blasts is really cool, that one"). Page default now
   `HUGE = 'chain'`. Comet strike, Wide implode, Overcharge set aside (still on the row). Open: whether big (10-25%)
   plays the same chain smaller (3 notches, as built) or something else; refinements.
+- **1b round 20: Chain blasts refinements** (2026-12-12). Big tier = **a smaller chain** (the user's pick: 3 notches,
+  fewer motes; huge 6). Four switches, row "Chain", all on (`XO.cgrow/ccrack/cshake/cecho`, `hugeChainLate`):
+  **Bursts grow** (each burst bigger: flash, spray, motes thrown higher; booms don't fade), **Notch cracks** (a vertical
+  crack of light opens at each notch as it bursts, seals with a glint when its motes are home), **Shake per burst**
+  (stepping up, a bigger one at the snap), **Echo home** (each notch flashes again as its motes leave for home).
