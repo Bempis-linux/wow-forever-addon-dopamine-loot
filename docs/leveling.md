@@ -34,7 +34,7 @@ Status: open / designing / LOCKED / built.
 | 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **built 2026-12-08**, tested in game (XPBar.lua + XPKill.lua; locked on xp-kills-p2.html; recipe + "1a build" at the end of this file) |
 | 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | **design done 2026-12-12** (xp-quests-r17.html; Blast, then implode + Whum build; big/huge = Chain blasts; back to back = feed, then short repeats; level-up hand-off parked for 2a) |
 | 1c | ~~Level rollover on the bar~~ | **moved into 2a** (the user, 2026-12-12: "level rollover should be a part of level up") | moved |
-| 1d | Rested | see below | open |
+| 1d | Rested | **moved after 1f** (the user, 2026-12-12: "rested should happen after we've built out all XP moments so we know what to adjust with it and what to add or edit once the player is rested"): designed last among the XP moments, as changes on top of every locked one; see below | later |
 | 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Everything found from earlier sessions: "1e notes" below | open |
 | 1f | Other XP | discovery (exploration XP); whatever small gains Forever has | open |
 | 1g | XP sound pass | stepping down across kills, quests, rested (sound fatigue rule) | open |
@@ -1015,3 +1015,7 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   Every later XP mockup gets the "Bar position: Bottom / At the top" switch from the start.
 - **1b XP on quests: design DONE** (2026-12-12) except the parked level-up hand-off (2a) and a loudness pass on the
   Whum build sound (to level against the kill sound when built). Next 1.5.0 part per the parts table.
+- **Mockups purple, not rested blue** (2026-12-12, the user: "in all mockups XP has been blue like rested when it
+  should be showing as purple until we get to the rested section later"). xp-quests-r17.html and xp-kills-p2.html
+  recolored (every blue shifted +45° in hue to the game's normal purple; gold and white untouched). New XP pages start
+  purple. Rested (1d) moved after 1f.
