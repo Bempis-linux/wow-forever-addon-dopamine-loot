@@ -46,7 +46,7 @@
     <div class="row" hidden><b>Quests</b><span id="opts"></span></div>
     <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="impl2" class="on">Blast, then implode (polished)</button><button data-v="implode">Round 15 version</button><button data-v="surge">Fill surge</button></div>
     <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="rip">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
-    <div class="row"><b>Sound</b><button data-snd="A" class="on">A. Today’s</button><button data-snd="mirror">Mirror notes</button><button data-snd="bowl">Struck bowl</button><button data-snd="whum">Whum build</button><button data-snd="lock">Pop and lock</button><button data-x="rise">+ Rising after the snap</button></div>
+    <div class="row"><b>Sound</b><button data-snd="A">A. Today’s</button><button data-snd="mirror">Mirror notes</button><button data-snd="bowl">Struck bowl</button><button data-snd="whum" class="on">Whum build</button><button data-snd="lock">Pop and lock</button><button data-x="rise">+ Rising after the snap</button></div>
     <div class="row"><b>Hear</b><button id="hBlast">The blast</button><button id="hSnap">The snap</button><button id="hSnap2">The snap, 2nd turn-in</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
@@ -1029,7 +1029,7 @@ function aDesc16() { const T = ({
 // ---------- round 17 (2026-12-10): Blast, then implode, polished; switches X (polish: gulp, charge; add-ons: surge, trrr, wave, after) ----------
 const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false };
 // ---------- round 18: sound sets for Blast, then implode (A = today's; each set: blast, gulp, snap; + Rising switch) ----------
-let SND = 'A';
+let SND = 'whum';
 // a held tone with ramps, for the Whum build's swell under the gulp
 function swell(t0, t1, f0, f1, vol, type = 'sine') { if (!sOn()) return; const A = ac(), T0 = A.currentTime + t0 / SPEED, T1 = A.currentTime + t1 / SPEED, o = A.createOscillator(), g = A.createGain(); o.type = type;
   o.frequency.setValueAtTime(f0, T0); o.frequency.exponentialRampToValueAtTime(f1, T1); g.gain.setValueAtTime(0, T0); g.gain.linearRampToValueAtTime(vol * .25, T0 + (T1 - T0) * .4); g.gain.linearRampToValueAtTime(vol, T1 - .03); g.gain.linearRampToValueAtTime(0, T1);

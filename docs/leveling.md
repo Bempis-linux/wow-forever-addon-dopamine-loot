@@ -949,3 +949,9 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   slight beat, a 1.8 s tail); **Whum build** (a low boom; a hum swelling and rising under the gulp, stopping 50 ms
   before the snap; a layered thud + a short Rising); **Pop and lock** (a soft pop; a soft click, a low thunk, a small
   ping). Checked silently (every moment, with and without the Rising); loudness not auto-levelled yet.
+- **1b sound LOCKED: Whum build** (2026-12-12, the user: "I think I like whum build"). A low boom at the blast; a hum
+  that swells and rises under the gulp and stops 50 ms before the snap; the snap a layered thud + a short Rising
+  (its own, so the "+ Rising after the snap" switch stays off). Trrring collect plays over it. Page default is now
+  `SND = 'whum'`. Loudness still to level against the kill sound when built.
+- **Next in 1b: huge turn-ins more dramatic** (the user, same message: "we can make huge xp turnins more dramatic").
+  This answers the tiers question: a normal turn-in keeps the lock; a huge one gets a bigger version.
