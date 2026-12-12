@@ -1001,3 +1001,7 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   snap; the hang runs 0.25 s longer to give it time); one after the snap, within 4 s of the last arrival, plays a
   short repeat. A fed turn-in doesn't upgrade the tier (the chain bursts would already be past). New moment "Quest hub
   run" (Final tab): two quick turn-ins (fed), then two short repeats.
+- **Quest that levels you: parked for 2a** (2026-12-12, the user's pick). Today it plays the lock and rolls over plainly.
+- **1b XP flip check** (2026-12-12): Deciding now = "Bar position: Bottom / At the top (flipped)" (`FLIP`: the canvas is
+  mirrored vertically, text() counter-flips so text stays readable) with moments One quest, Huge quest, Quest hub run,
+  Quest that levels you. Same row on Final.
