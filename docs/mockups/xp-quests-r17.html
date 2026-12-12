@@ -47,7 +47,7 @@
     <div class="row"><b>Scene</b><button data-v="a">A (the lock)</button><button data-v="impl2" class="on">Blast, then implode (polished)</button><button data-v="implode">Round 15 version</button><button data-v="surge">Fill surge</button></div>
     <div class="row"><b>Add-ons</b><button data-x="trrr" class="on">Trrring collect</button><button data-x="rip">Whole-bar ripple</button><button data-x="pulse" class="on">Tick pulses</button><button data-x="notch" class="on">Notch chain</button></div>
     <div class="row"><b>Sound</b><button data-snd="A">A. Today’s</button><button data-snd="mirror">Mirror notes</button><button data-snd="bowl">Struck bowl</button><button data-snd="whum" class="on">Whum build</button><button data-snd="lock">Pop and lock</button><button data-x="rise">+ Rising after the snap</button></div>
-    <div class="row"><b>Big &amp; huge</b><button data-hv="comet" class="on">Comet strike</button><button data-hv="chain">Chain blasts</button><button data-hv="wide">Wide implode</button><button data-hv="over">Overcharge</button></div>
+    <div class="row"><b>Big &amp; huge</b><button data-hv="comet">Comet strike</button><button data-hv="chain" class="on">Chain blasts</button><button data-hv="wide">Wide implode</button><button data-hv="over">Overcharge</button></div>
     <div class="row"><b>Hear</b><button id="hBlast">The blast</button><button id="hSnap">The snap</button><button id="hSnap2">The snap, 2nd turn-in</button></div>
     <div class="row" hidden><b>Slam</b><button data-sl="1" class="on">Locked</button><button data-sl="1.5">Heavier</button><button data-sl="2">Heaviest</button></div>
     <div class="row" hidden><b>Build-up</b><button data-bu="off" class="on">Off (locked)</button><button data-bu="gather">Gather</button><button data-bu="back">Backswing</button></div>
@@ -1075,7 +1075,7 @@ const SDESC = { A: 'today’s: a low thump and a short down-glide at the blast, 
   lock: 'the blast is a soft round pop; the snap is a deep lock-in: a soft click, a low thunk with a short warm body, then one small reward ping.' };
 const sndDesc = () => '<br><b>Sound, round 18</b> (Sound row; Trrring stays in every set): <b>' + SNDS[SND].name + '</b>: ' + SDESC[SND] + (SND !== 'A' && SND !== 'whum' ? ' <b>+ Rising</b> adds today’s Rising after the snap.' : '') + ' The Hear row plays the blast and the snap alone (the 2nd turn-in is the quieter repeat).';
 // ---------- round 19 (2026-12-12): big (10%+) and huge (25%+) turn-ins, four ways (HUGE); a normal turn-in keeps the lock ----------
-let HUGE = 'comet';
+let HUGE = 'chain';
 const tierOf = f => f >= .25 ? 2 : f >= .1 ? 1 : 0;
 // the notches left of x, from the end back
 function notchesLeft(b, x) { const ns = []; for (let i = 19; i >= 1; i--) { const nx = b.x + b.w * i / 20; if (nx < x - 4) ns.push(nx); } return ns; }

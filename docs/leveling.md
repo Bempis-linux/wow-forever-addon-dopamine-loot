@@ -969,3 +969,6 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   bar, trail capped ~120 px; Chain step 0.1 s, sprays 3-3.5 px, and its own way home (farthest notch's motes first,
   notch by notch toward the end, then the blast's own, then the snap) so it doesn't read like Wide; Overcharge starts
   once the fill has run in (its own beat) and settles on the thud alone (no rebound).
+- **1b huge pick: Chain blasts** (2026-12-12, the user: "Chain blasts is really cool, that one"). Page default now
+  `HUGE = 'chain'`. Comet strike, Wide implode, Overcharge set aside (still on the row). Open: whether big (10-25%)
+  plays the same chain smaller (3 notches, as built) or something else; refinements.
