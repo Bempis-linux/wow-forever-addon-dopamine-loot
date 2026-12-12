@@ -1,9 +1,9 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-11, **1b quests base locked** (1a XP on kills built and tested 2026-12-08). Read this first
+_Last checkpoint: 2026-12-12, **1b quests design done** (1a XP on kills built and tested 2026-12-08). Read this first
 (`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; "1b base LOCKED" is the latest)._
 
-## CURRENT: 1b XP on quests, base LOCKED 2026-12-11 (Blast, then implode + Trrring, Tick pulses, Notch chain)
+## CURRENT: 1b XP on quests, design DONE 2026-12-12 (Blast, then implode + Trrring, Tick pulses, Notch chain; Whum build; big/huge = Chain blasts; back to back = feed, then short repeats; flip rule for all XP)
 - Page `docs/mockups/xp-quests-r17.html` (scene impl2, defaults = the lock); recipe in leveling.md "1b base LOCKED".
   Sound LOCKED 2026-12-12 (Whum build); big (10%+) / huge (25%+) = Chain blasts, plain; back to back = feed the gulp, then short repeats (all LOCKED). Still open: a quest that levels you. After 1e (10%
   gains), circle back: compare the quest tick run with the 10% Notch run and split what each owns.

@@ -1007,3 +1007,11 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   Quest that levels you. Same row on Final.
   The user: "most of the time the abilities will still be at the bottom of the screen, so for flipped leave the
   abilities below": flipped, the action bars stay at the bottom (gameUI counter-flips); the page note moves under the bar.
+- **XP flip LOCKED as a rule for every XP moment** (2026-12-12, the user: "looks good but it needs to apply for all XP
+  moments, not just quest turn-ins"). When the XP bar is at the top of the screen, every XP effect (1a kills, 1b
+  quests, 10% crossings, rested, other XP, level-up, rep if it uses a bar) mirrors vertically: what flies up flies
+  down, text sits under the bar; the action bars and the world stay as they are. Automatic when the bar is in the top
+  half of the screen (plus a setting to force it). 1a (already built in game) needs the flip added at the leveling build.
+  Every later XP mockup gets the "Bar position: Bottom / At the top" switch from the start.
+- **1b XP on quests: design DONE** (2026-12-12) except the parked level-up hand-off (2a) and a loudness pass on the
+  Whum build sound (to level against the kill sound when built). Next 1.5.0 part per the parts table.
