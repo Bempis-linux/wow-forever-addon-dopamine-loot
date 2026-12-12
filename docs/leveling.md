@@ -32,7 +32,7 @@ Status: open / designing / LOCKED / built.
 | # | Part | Covers | Status |
 |---|---|---|---|
 | 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **built 2026-12-08**, tested in game (XPBar.lua + XPKill.lua; locked on xp-kills-p2.html; recipe + "1a build" at the end of this file) |
-| 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | open |
+| 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | **design done 2026-12-12** (xp-quests-r17.html; Blast, then implode + Whum build; big/huge = Chain blasts; back to back = feed, then short repeats; level-up hand-off parked for 2a) |
 | 1c | Level rollover on the bar | fill to the end, roll over, fill the next level; hands off to 2a | open |
 | 1d | Rested | see below | open |
 | 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Everything found from earlier sessions: "1e notes" below | open |
