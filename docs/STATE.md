@@ -5,7 +5,7 @@ _Last checkpoint: 2026-12-11, **1b quests base locked** (1a XP on kills built an
 
 ## CURRENT: 1b XP on quests, base LOCKED 2026-12-11 (Blast, then implode + Trrring, Tick pulses, Notch chain)
 - Page `docs/mockups/xp-quests-r17.html` (scene impl2, defaults = the lock); recipe in leveling.md "1b base LOCKED".
-  Sound LOCKED 2026-12-12 (Whum build). Next: a more dramatic huge turn-in (tiers). Still open: back-to-back turn-ins, a quest that levels you. After 1e (10%
+  Sound LOCKED 2026-12-12 (Whum build); big (10%+) / huge (25%+) = Chain blasts, plain (LOCKED). Still open: back-to-back turn-ins, a quest that levels you. After 1e (10%
   gains), circle back: compare the quest tick run with the 10% Notch run and split what each owns.
 - View mode is **phone** (2026-12-11); open pages from the "mockups" preview server (port 8765), not file:// (the pane
   serves a frozen data: copy that never updates on reload).

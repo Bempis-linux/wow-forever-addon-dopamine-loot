@@ -43,8 +43,8 @@
 <div id="dock">
   <div class="tabs"><button data-tab="now" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="sv">Sound &amp; view</button></div>
   <div class="pane on" id="p-now">
-    <div class="row"><b>Chain</b><button data-x="cgrow" class="on">Bursts grow</button><button data-x="ccrack" class="on">Notch cracks</button><button data-x="cshake" class="on">Shake per burst</button><button data-x="cecho" class="on">Echo home</button></div>
-    <div class="row"><b>Compare</b><button id="cPlain">Plain chain (all off)</button><button id="cAll">All on</button><b>Speed</b><button data-sp="1" class="on">Normal</button><button data-sp=".25">¼</button></div>
+    <div class="row" hidden><b>Chain</b><button data-x="cgrow">Bursts grow</button><button data-x="ccrack">Notch cracks</button><button data-x="cshake">Shake per burst</button><button data-x="cecho">Echo home</button></div>
+    <div class="row" hidden><b>Compare</b><button id="cPlain">Plain chain (all off)</button><button id="cAll">All on</button><b>Speed</b><button data-sp="1" class="on">Normal</button><button data-sp=".25">¼</button></div>
     <div class="row"><b>Moment</b>
       <button data-m="huge" class="on">Huge quest (30%)</button><button data-m="big">Big quest (15%)</button><button data-m="quest">Normal quest</button><button data-m="quests">3 in a row</button><button data-m="fast">3 fast</button><button data-m="levels">Quest that levels you</button>
       <button id="replay">▶ Replay</button></div>
@@ -68,7 +68,7 @@
     <div class="row"><b>Quest turn-in</b><button data-fin="quest">Normal (under 10%)</button><button data-fin="big">Big (10-25%)</button><button data-fin="huge">Huge (25%+)</button></div>
     <p class="desc"><b>Locked in 1.5.0:</b> 1a XP on kills (the shooting star; built and tested in game, xp-kills-p2.html).
       <b>1b XP on quests:</b> Blast, then implode with Trrring collect, Tick pulses and Notch chain (ripple off); sound Whum build.
-      Big and huge turn-ins play Chain blasts (3 notches big, 6 huge; its switches are being decided now). Each button here plays the locked choices.</p>
+      Big and huge turn-ins play Chain blasts, plain (3 notches big, 6 huge; no add-ons). Each button here plays the locked choices.</p>
   </div>
   <div class="pane" id="p-sv">
     <div class="row"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost" checked> Phone boost</label><label><input type="checkbox" id="loop"> Loop</label></div>
@@ -1034,7 +1034,7 @@ function aDesc16() { const T = ({
   rift: '<b>Rift drop.</b> <i>Start:</i> a thin line of light tears open in the air above the bar end and parts. <i>Travel:</i> one heavy drop of XP falls straight out of it, picking up speed; the rift seals shut behind it with a glint. <i>Impact:</i> the drop hits the bar end: a big flash and a splash crown thrown up and back. <i>Resolution:</i> the spot cools as the new part fills.' })[VAR];
   if (T) return T + '<br>My four, the ones you ticked. Round 15 (your four) is on its own page.'; return aDesc15(); }
 // ---------- round 17 (2026-12-10): Blast, then implode, polished; switches X (polish: gulp, charge; add-ons: surge, trrr, wave, after) ----------
-const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false, cgrow: true, ccrack: true, cshake: true, cecho: true };
+const XO = { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false, cgrow: false, ccrack: false, cshake: false, cecho: false };
 // ---------- round 18: sound sets for Blast, then implode (A = today's; each set: blast, gulp, snap; + Rising switch) ----------
 let SND = 'whum';
 // a held tone with ramps, for the Whum build's swell under the gulp
@@ -1435,7 +1435,7 @@ pick('[data-v]', x => VAR = x.dataset.v);
 document.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { x.classList.toggle('on'); XO[x.dataset.x] = x.classList.contains('on'); sync(); play(); });
 const chainAll = on => { for (const k of ['cgrow', 'ccrack', 'cshake', 'cecho']) { XO[k] = on; document.querySelectorAll(`[data-x="${k}"]`).forEach(y => y.classList.toggle('on', on)); } sync(); play(); };
 document.getElementById('cPlain').onclick = () => chainAll(false); document.getElementById('cAll').onclick = () => chainAll(true);
-document.querySelectorAll('[data-fin]').forEach(x => x.onclick = () => { VAR = 'impl2'; SND = 'whum'; HUGE = 'chain'; opt = 'A'; Object.assign(XO, { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false }); moment = x.dataset.fin; sync(); play(); });
+document.querySelectorAll('[data-fin]').forEach(x => x.onclick = () => { VAR = 'impl2'; SND = 'whum'; HUGE = 'chain'; opt = 'A'; Object.assign(XO, { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false, cgrow: false, ccrack: false, cshake: false, cecho: false }); moment = x.dataset.fin; sync(); play(); });
 document.querySelectorAll('[data-hv]').forEach(x => x.onclick = () => { HUGE = x.dataset.hv; document.querySelectorAll('[data-hv]').forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
 document.querySelectorAll('[data-snd]').forEach(x => x.onclick = () => { SND = x.dataset.snd; document.querySelectorAll('[data-snd]').forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
 const hearSnd = (f) => { const m = S && S.mute; if (S) S.mute = false; ac(); f(); if (S) S.mute = m; };

@@ -987,3 +987,5 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   cracks 6-10 px wide reaching 18-30 px past the bar, sealing with a flash; shake 2-6 px stepping up, the snap ~7 px
   (before: ~1 px for 60 ms, invisible); echo = a big flash, a glint and four sparks shooting up. A Compare row (Plain
   chain / All on, ¼ speed) on Deciding now.
+- **1b big/huge LOCKED: Chain blasts, plain** (2026-12-12, the user: "Leave without addons"). All four Chain switches off
+  (kept in the code, row hidden). Big = 3 notches, huge = 6; under 10% the lock. Final tab plays Normal / Big / Huge.
