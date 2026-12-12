@@ -989,3 +989,9 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   chain / All on, ¼ speed) on Deciding now.
 - **1b big/huge LOCKED: Chain blasts, plain** (2026-12-12, the user: "Leave without addons"). All four Chain switches off
   (kept in the code, row hidden). Big = 3 notches, huge = 6; under 10% the lock. Final tab plays Normal / Big / Huge.
+- **1b round 21: turn-ins back to back** (2026-12-12; the user ticked Merge into one, Feed the gulp, Short repeats;
+  "Each in full" = today's, for comparison). Row "Back to back" on Deciding now (`B2B`, `arriveQ`, `qTick`, `feedInto`):
+  **Merge** (a turn-in waits 0.8 s for another, each restarts the wait, cap 2 s; one blast with the XP added: 3 fast
+  normal quests = 25.5% = a huge chain), **Feed the gulp** (a turn-in while motes are out throws 8 more with a small
+  blast, they join the same gulp; the hang runs 0.25 s longer in this mode; one snap), **Short repeats** (within 4 s
+  of the last: 7 motes, short throw, almost no hang, small snap). The "3 fast" moment is now 0.6 s apart.

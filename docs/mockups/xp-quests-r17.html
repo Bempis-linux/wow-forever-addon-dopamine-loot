@@ -45,8 +45,9 @@
   <div class="pane on" id="p-now">
     <div class="row" hidden><b>Chain</b><button data-x="cgrow">Bursts grow</button><button data-x="ccrack">Notch cracks</button><button data-x="cshake">Shake per burst</button><button data-x="cecho">Echo home</button></div>
     <div class="row" hidden><b>Compare</b><button id="cPlain">Plain chain (all off)</button><button id="cAll">All on</button><b>Speed</b><button data-sp="1" class="on">Normal</button><button data-sp=".25">¼</button></div>
+    <div class="row"><b>Back to back</b><button data-b2="merge" class="on">Merge into one</button><button data-b2="feed">Feed the gulp</button><button data-b2="short">Short repeats</button><button data-b2="full">Each in full (today)</button></div>
     <div class="row"><b>Moment</b>
-      <button data-m="huge" class="on">Huge quest (30%)</button><button data-m="big">Big quest (15%)</button><button data-m="quest">Normal quest</button><button data-m="quests">3 in a row</button><button data-m="fast">3 fast</button><button data-m="levels">Quest that levels you</button>
+      <button data-m="fast" class="on">3 fast</button><button data-m="quests">3 in a row</button><button data-m="quest">One quest</button>
       <button id="replay">▶ Replay</button></div>
     <div hidden>
     <div class="row"><b>Quests</b><span id="opts"></span></div>
@@ -187,11 +188,11 @@ const MOMENTS = {
   huge: { f0: .42, ev: [K(.3, .3, 6600, true)], dur: 4.2, note: 'A huge quest: 30% of a level (the huge tier is 25% and up).' },
   left: { f0: .22, ev: [K(.3, .09, 1980, true)], dur: 3.4, note: 'The same quest with the bar at 22%: the front is far to the left of you.' },
   small: { f0: .52, ev: [K(.3, .03, 660, true)], dur: 3.8, note: 'A small quest (a short one): about half a segment.' },
-  fast: { f0: .3, ev: [K(.3, .09, 1980, true), K(1.0, .08, 1760, true), K(1.7, .085, 1870, true)], dur: 5, note: 'Three quests handed in quickly (clicking through a quest hub), 0.7 s apart.' },
+  fast: { f0: .3, ev: [K(.3, .09, 1980, true), K(.9, .08, 1760, true), K(1.5, .085, 1870, true)], dur: 5.4, note: 'Three normal quests handed in quickly (clicking through a quest hub), 0.6 s apart.' },
   quests: { f0: .3, ev: [K(.3, .09, 1980, true), K(2.6, .08, 1760, true), K(4.9, .085, 1870, true)], dur: 8.4, note: 'Three quests turned in back to back (a quest hub): the 2nd and 3rd are shorter and quieter.' },
   levels: { f0: .93, ev: [K(.3, .09, 1980, true)], dur: 3.8, note: 'A quest that levels you: the effect runs to the bar’s end, then the fill rolls over plainly (the level-up moment is part 2a).' },
 };
-let S = null, opt = 'A', kopt = 'A', qopt = 'A', moment = 'huge', SPEED = 1, FROZEN = false;
+let S = null, opt = 'A', kopt = 'A', qopt = 'A', moment = 'fast', SPEED = 1, FROZEN = false;
 let SLAM = 1, BUILD = 'off', BB = 'full'; const CON = { glint: false, spray: false };
 const ADD = { rip: false, chain: false, splash: false, spout: false }, RING = false;
 function play() { const m = MOMENTS[moment]; S = { m, age: 0, fired: {}, shown: m.f0, real: m.f0, evs: [], segs: {}, ticks: [], waves: [], kv: [], chain: null, shake: 0, rips: [], hops: [], flights: [] }; P = []; LP.length = 0; OPTS[opt].init?.();
@@ -933,7 +934,7 @@ wave: { draw(st, dt, b, tx, ty) { const c = you(), cy = b.y + b.h / 2; ctx.save(
 // it starts at the bar end: an explosion throws the XP out, then it implodes, recollecting the XP into the bar end, and the bar fills
 implode: { draw(st, dt, b, tx, ty) { const t = st.t, cy = b.y + b.h / 2, EX = .04, N = 16; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (!st.ex && t >= EX) { st.ex = 1; if (st.hv === 'comet') hugeCometHit(st, b, tx, cy, TS); S.shake = Math.max(S.shake, .14); S.hitUntil = S.age + .05; lp({ kind: 'flash', x: tx, y: cy, s: 110, life: .3 }); lp({ kind: 'flash', x: tx, y: cy, s: 36, life: .14 }); tone(60, 0, .09, .3); rtone(300, 0, .012, .2, 'triangle', 180, .15);
-      st.m = Array.from({ length: N }, (_, i) => { const a = Math.PI * (1.0 + .8 * i / (N - 1)) + rnd(-.06, .06), sp = rnd(500, 750); return { x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, back: .22 + (i % 8) * .016 + rnd(0, .02) }; });
+      st.m = Array.from({ length: N }, (_, i) => { const a = Math.PI * (1.0 + .8 * i / (N - 1)) + rnd(-.06, .06), sp = rnd(500, 750) * (st.short ? .55 : 1); return { x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, back: .22 + (i % 8) * .016 + rnd(0, .02) }; });
       for (let j = 0; j < 12; j++) lp({ x: tx, y: b.y, vx: rnd(-260, 40), vy: -rnd(100, 300), g: 1000, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 }); }
     if (st.m) { let left = 0; const T = [tx - 3, cy];
       for (const m of st.m) { if (m.in) continue; left++;
@@ -1143,14 +1144,34 @@ const HDESC = { comet: '<b>Comet strike</b>: a comet falls straight down onto th
   over: '<b>Overcharge</b>: the blast and the implode as normal; when the fill has run in, its front shoots on past the new value, white-hot, then settles back with a deeper second thud and a small rebound. (This one draws over the empty part of the bar, just past the new value.)' };
 const nowDesc = () => '<b>Deciding now: the Chain blasts switches</b> (big and huge turn-ins; all on, tap to turn one off). <b>Bursts grow</b>: each burst bigger than the last (flash, spray, motes thrown higher), the booms not fading. <b>Notch cracks</b>: each notch splits with a bright vertical crack as it bursts and seals with a glint when its motes are home. <b>Shake per burst</b>: a small shake stepping up each burst, a bigger one at the snap. <b>Echo home</b>: each notch flashes again as its motes leave for home. <b>Compare</b> flips all four off (the plain chain you picked) or on; try it at ¼ speed. Big (10-25%) bursts 3 notches, huge (25%+) 6; a normal turn-in plays the lock. What is locked is on the Final tab.';
 const hugeDesc = () => '<br><b>Big and huge turn-ins, round 19</b> (row “Big &amp; huge”): under 10% of a level plays the lock; <b>big</b> (10-25%) plays a smaller version, <b>huge</b> (25%+) the full one. ' + HDESC[HUGE] + (HUGE === 'chain' ? ' <b>Chain switches</b> (row Chain, all on): <b>Bursts grow</b>: each burst bigger than the last (flash, spray, motes thrown higher), the booms not fading; <b>Notch cracks</b>: each notch splits with a bright vertical crack as it bursts and seals with a glint when its motes are home; <b>Shake per burst</b>: a small shake stepping up each burst, a bigger one at the snap; <b>Echo home</b>: each notch flashes again as its motes leave for home.' : '') + ' Try the moments Big quest (15%) and Huge quest (30%).';
+// ---------- round 21 (2026-12-12): turn-ins back to back (B2B): merge into one, feed the gulp, short repeats; 'full' = each in full ----------
+let B2B = 'merge';
+function arriveQ(k) { const live = opt === 'A' && VAR === 'impl2';
+  if (!live || B2B === 'full') return startEv(k);
+  if (B2B === 'merge') { if (S.mq) { S.mq.ks.push(k); S.mq.due = Math.min(S.mq.first + 2, S.age + .8); } else S.mq = { ks: [k], first: S.age, due: S.age + .8 }; return; }
+  if (B2B === 'feed') { const st = S.evs.find(e => !e.done && e.hit === undefined && e.m); if (st) return feedInto(st, k); return startEv(k); }
+  if (B2B === 'short') { const sh = S.lastQ !== undefined && S.age - S.lastQ < 4; S.lastQ = S.age; startEv(k); if (sh) S.evs[S.evs.length - 1].short = true; } }
+function qTick() { if (S.mq && S.age >= S.mq.due) { const ks = S.mq.ks; S.mq = null; startEv(K(S.age, ks.reduce((a, k) => a + k.f, 0), ks.reduce((a, k) => a + k.xp, 0), true, ks.length)); } }
+// a turn-in during another's hang: its XP joins that event, more motes are thrown from the bar end and join the same gulp
+function feedInto(st, k) { const b = bar(), tx = st.tx0, cy = b.y + b.h / 2; S.real += k.f; const nf = st.f + k.f; st.landed *= st.f / nf; st.pre = (st.pre || 0) * st.f / nf; st.f = nf;
+  const c = S.chain; if (c) { c.amt += k.xp; c.kills += 1; c.last = S.age; c.pop = S.age; }
+  lp({ kind: 'flash', x: tx, y: cy, s: 60, life: .22 }); S.shake = Math.max(S.shake, .08); SNDS[SND].blast(st.no);
+  const n = 8, end = st.t + .5; for (let i = 0; i < n; i++) { const a = Math.PI * (1.05 + .7 * i / (n - 1)) + rnd(-.06, .06), sp = rnd(450, 650);
+    st.m.push({ x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.4, 4.6), back: end + i * .03, dur: .12 }); }
+  if (st.sn) SNDS[SND].gulp(Math.max(...st.m.map(m => m.back + m.dur)) - st.t); }
+const BDESC = { merge: '<b>Merge into one</b>: a turn-in waits 0.8 s for another (each new one restarts the wait, at most 2 s); all that arrive play as one blast with their XP added, so three normal quests can add up to a big or huge one and play the chain.',
+  feed: '<b>Feed the gulp</b>: a turn-in while another’s motes are still out throws 8 more from the bar end with a small blast; they join the same gulp (the hang runs 0.25 s longer to give it time) and there is one snap at the end, the Trrring running longer.',
+  short: '<b>Short repeats</b>: the first plays in full; one within 4 s of the last plays a quick small version: 7 motes, a short throw, almost no hang, a small snap.',
+  full: '<b>Each in full</b> (today’s): every turn-in plays its own blast and implode; the 2nd and 3rd snaps step down in volume.' };
+const b2bDesc = () => '<b>Deciding now: turn-ins back to back</b> (row Back to back). ' + BDESC[B2B] + ' Moments: <b>3 fast</b> = three normal quests 0.6 s apart (a quest hub), <b>3 in a row</b> = 2.3 s apart. Locked pieces are on the Final tab.';
 const SCENES17 = {
-impl2: { draw(st, dt, b, tx, ty) { st.tier ??= tierOf(st.f); st.hv ??= st.tier ? HUGE : ''; let N = st.m ? st.m.length : 16; const TS = st.tier === 2 ? 1 : .6, t = st.t, cy = b.y + b.h / 2, EX = st.hv === 'comet' ? (st.tier === 2 ? .38 : .28) : .04, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+impl2: { draw(st, dt, b, tx, ty) { st.tier ??= tierOf(st.f); st.hv ??= st.tier && !st.short ? HUGE : ''; let N = st.m ? st.m.length : (st.short ? 7 : 16); const TS = st.tier === 2 ? 1 : .6, t = st.t, cy = b.y + b.h / 2, EX = st.hv === 'comet' ? (st.tier === 2 ? .38 : .28) : .04, T = [tx - 3, cy], PRE = XO.surge ? .2 : .4; st.pre ??= 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (!st.ex && t >= EX) { st.ex = 1; st.no = [0, 2, -3][Math.floor(Math.random() * 3)]; S.shake = Math.max(S.shake, .1); if (XO.wave) S.waves.push({ x: tx, at: S.age, big: 1.1 });
       lp({ kind: 'flash', x: tx, y: cy, s: 70, life: .24 }); lp({ kind: 'flash', x: tx, y: cy, s: 30, life: .12 }); SNDS[SND].blast(st.no);
       st.m = Array.from({ length: N }, (_, i) => { const a = Math.PI * (1.0 + .8 * i / (N - 1)) + rnd(-.06, .06), sp = rnd(500, 750); return { x: tx - 2, y: b.y - 1, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(3.4, 4.6) }; });
       const hang = st.hv ? hugeMotes(st, b, tx, EX, TS) : 0; N = st.m.length;
       const ord = st.m.map((m, i) => i).sort(() => Math.random() - .5);
-      ord.forEach((i, k) => { const x = k / (N - 1), m = st.m[i]; if (XO.gulp) { m.back = .18 + .2 * (1 - (1 - x) ** 2); m.dur = .15 - .08 * x; } else { m.back = .22 + (k % 8) * .016 + rnd(0, .02); m.dur = .14; } }); if (hang) hugeShift(st, hang);
+      ord.forEach((i, k) => { const x = k / (N - 1), m = st.m[i]; if (XO.gulp) { m.back = .18 + .2 * (1 - (1 - x) ** 2); m.dur = .15 - .08 * x; } else { m.back = .22 + (k % 8) * .016 + rnd(0, .02); m.dur = .14; } }); if (hang) hugeShift(st, hang); if (st.short) st.m.forEach((m, i) => { m.back = .1 + i * .012; m.dur = .1; }); if (B2B === 'feed' && !st.short) st.m.forEach(m => m.back += .25); st.tx0 = tx;
       for (let j = 0; j < 12; j++) lp({ x: tx, y: b.y, vx: rnd(-260, 40), vy: -rnd(100, 300), g: 1000, s: rnd(1.6, 2.2), life: .4, maxL: 12, land: b.y + 1 }); }
     if (st.hv === 'comet') hugeComet(st, b, tx, cy, t, EX, TS); if (st.hv === 'chain') hugeChain(st, b, cy, t); if (st.hv === 'chain') hugeChainLate(st, b, cy, t);
     let k = 0;
@@ -1394,7 +1415,7 @@ function wrapNote(b) { if (S.wrapAt === undefined) return; const a = clamp((2.6 
 let last = performance.now();
 function tick(dt) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   if (!S) return; S.age += dt; const b = bar(), edt = S.hitUntil && S.age < S.hitUntil ? dt * .06 : dt;
-  S.m.ev.forEach((k, i) => { if (S.age >= k.at) once('e' + i, () => startEv(k)); });
+  S.m.ev.forEach((k, i) => { if (S.age >= k.at) once('e' + i, () => arriveQ(k)); }); qTick();
   ctx.save(); if (S.shake > 0) { S.shake -= dt; ctx.translate(rnd(-1, 1) * S.shake * 22, rnd(-1, 1) * S.shake * 14); } drawYou(); drawMarks(); ctx.restore();
   gameUI(b); const O = OPTS[opt]; O.bar(b); frameBar(b); ticks(b);
   S.evs.forEach(st => { if (!st.done) O.draw(st, edt, b); }); O.over(b, dt); stepP(dt); drawLP(edt); wrapNote(b);
@@ -1416,7 +1437,7 @@ const oEl = document.getElementById('opts');
 Object.keys(OPTS).forEach(k => { const bt = document.createElement('button'); bt.textContent = OPTS[k].name; bt.dataset.o = k; bt.onclick = () => { opt = k; sync(); play(); }; oEl.appendChild(bt); });
 function sync() { document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt)); document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment));
 
-  document.getElementById('desc').innerHTML = (opt === 'A' ? (VAR === 'impl2' ? nowDesc() : aDesc17()) : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
+  document.getElementById('desc').innerHTML = (opt === 'A' ? (VAR === 'impl2' ? b2bDesc() : aDesc17()) : OPTS[opt].desc) + '<br><br>' + MOMENTS[moment].note; }
 document.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { moment = x.dataset.m; sync(); play(); });
 // round 3: switches on A
 const pick = (sel, fn) => document.querySelectorAll(sel).forEach(x => x.onclick = () => { fn(x); document.querySelectorAll(sel).forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
@@ -1435,6 +1456,7 @@ pick('[data-v]', x => VAR = x.dataset.v);
 document.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { x.classList.toggle('on'); XO[x.dataset.x] = x.classList.contains('on'); sync(); play(); });
 const chainAll = on => { for (const k of ['cgrow', 'ccrack', 'cshake', 'cecho']) { XO[k] = on; document.querySelectorAll(`[data-x="${k}"]`).forEach(y => y.classList.toggle('on', on)); } sync(); play(); };
 document.getElementById('cPlain').onclick = () => chainAll(false); document.getElementById('cAll').onclick = () => chainAll(true);
+document.querySelectorAll('[data-b2]').forEach(x => x.onclick = () => { B2B = x.dataset.b2; document.querySelectorAll('[data-b2]').forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
 document.querySelectorAll('[data-fin]').forEach(x => x.onclick = () => { VAR = 'impl2'; SND = 'whum'; HUGE = 'chain'; opt = 'A'; Object.assign(XO, { gulp: true, charge: false, surge: false, trrr: true, wave: false, after: false, flash: false, rip: false, pulse: true, notch: true, rise: false, cgrow: false, ccrack: false, cshake: false, cecho: false }); moment = x.dataset.fin; sync(); play(); });
 document.querySelectorAll('[data-hv]').forEach(x => x.onclick = () => { HUGE = x.dataset.hv; document.querySelectorAll('[data-hv]').forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
 document.querySelectorAll('[data-snd]').forEach(x => x.onclick = () => { SND = x.dataset.snd; document.querySelectorAll('[data-snd]').forEach(y => y.classList.toggle('on', y === x)); sync(); play(); });
