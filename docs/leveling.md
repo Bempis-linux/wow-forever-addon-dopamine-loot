@@ -995,3 +995,9 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   normal quests = 25.5% = a huge chain), **Feed the gulp** (a turn-in while motes are out throws 8 more with a small
   blast, they join the same gulp; the hang runs 0.25 s longer in this mode; one snap), **Short repeats** (within 4 s
   of the last: 7 motes, short throw, almost no hang, small snap). The "3 fast" moment is now 0.6 s apart.
+- **1b back to back LOCKED: both, by timing** (2026-12-12, the user liked Feed the gulp, "feels like you're building a
+  bigger reward", and Short repeats, "like you're attacking the XP bar, absolutely pelting it"; picked "Both, by
+  timing"). `B2B = 'both'`: a turn-in while the motes are still out feeds the gulp (8 more motes, small blast, one
+  snap; the hang runs 0.25 s longer to give it time); one after the snap, within 4 s of the last arrival, plays a
+  short repeat. A fed turn-in doesn't upgrade the tier (the chain bursts would already be past). New moment "Quest hub
+  run" (Final tab): two quick turn-ins (fed), then two short repeats.
