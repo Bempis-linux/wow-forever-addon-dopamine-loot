@@ -4,8 +4,16 @@ _Last checkpoint: 2026-12-14, **stop point after 1d Rested (design done)**. Read
 then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts table and the latest entries at the end)._
 
 ## The user's asks, in order (don't drop these)
-1. **Next: 1g sound pass (1d Rested design done 2026-12-14; every rested lock below)** (page `docs/mockups/xp-rested.html`). Framing done (Double payoff, Stored energy spent, the game's blue; scope: rested kill, runs out, gaining rested, locked moments tinted; one at a time). **The rested kill is locked 2026-12-13: C Drawn from the stretch; rested runs out locked 2026-12-13: U Ghost lifts off; the bar turns blue (first rested in an inn) locked 2026-12-13: Breath of blue** (Final tab; leveling.md). **The rested area (entering / while resting / leaving) locked 2026-12-13: Combined** (frame breathing with the breath, fill pulse, breath through the rested stretch, the marker's soft heartbeat). Next: the locked moments tinted (rested blue over the 1a-1h locks). 1e, 1f and 1h are done (below). **Circle back: the 1h sound round** (not done; the user can't test sound yet): each finale its own sound; try Forge & anvil, Fanfare swell, War drums vs the current (leveling.md).
- Before building 1f: the in-game /etrace check of the discovery line (leveling.md "1f research"). **XP order: 1f → 1h the bar's end + rollover (was 2a; the user, 2026-12-12: "2a should be a part of 1 and should be before the rested") → 1d Rested → 1g sound pass.**
+1. **Next: 1g, the XP sound pass** (start with kit `wow-design-kickoff`). 1d Rested design is done (2026-12-14):
+   every rested lock is listed below, with its page. 1g covers levelling every XP sound against the others
+   (sound fatigue; game loudness: main sound peaks ~-3 dB): kills, quests (the Whum build isn't levelled), 10% Ember,
+   discovery (quiet), the bar's end, and the rested touches.
+   **Circle back: the 1h sound round** (not done; the user couldn't test sound then): each finale its own sound; try
+   Forge & anvil, Fanfare swell, War drums vs the current (leveling.md).
+   Before building 1f: the in-game /etrace check of the discovery line (leveling.md "1f research").
+   View mode is **pc** again (2026-12-14): open pages in the browser pane at http://localhost:8765/<page>.
+   Lesson from 2026-12-13: an effect that rides another effect's clock (tk.t) freezes when that clock stops; give
+   touches their own clock, and check motion (not only errors) when stepping a page.
 2. **Circle back after 1e**: "once we finish 10% XP gains we can circle back, compare the 2 and see where to separate
    the animations": the quest tick run (notches light back from the bar end) vs the 10% Notch run. State: CLOSED 2026-12-12 (the user: "it's fine, let's lock"): the Spark curtain uses no notches, so the quest tick run keeps them; no comparison needed.
 3. **Rested (1d) after the other XP parts** (after 1f): "so we know what to adjust with it and what to add/edit once
@@ -98,6 +106,7 @@ then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts 
 - Never delete the AddOns junction with `rm -rf`. Words: "Leatherworking" sometimes means Skinning.
 
 ## Recent history (newest first)
+- 2026-12-13/14: 1d Rested done: rested area Combined; on a rested bar quests Snap ripple, 10% Blue embers rise (after a freeze fix: touches ran on the curtain's clock), discovery Blue mist settles, bar's end Marker lands. Committed 4b6aeae (not pushed).
 - 2026-12-13 1h design done: three build-ups with their own finales in turns (after Fissure rounds, build-up rounds A, 5-7, S, N).
 - 2026-12-12 1f design done: discovery = D Breath + its own soft swell; 2a moved into XP as 1h (before Rested).
 - 2026-12-12 1e design done: Spark curtain plain, sound Ember, glow line Raised soft; refinement add-ons dropped again.
