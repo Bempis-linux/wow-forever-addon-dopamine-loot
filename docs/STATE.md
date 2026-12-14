@@ -1,18 +1,17 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-12, **stop point after 1b XP on quests (design done)**. Read this first (`session-resume`),
+_Last checkpoint: 2026-12-14, **stop point after 1d Rested (design done)**. Read this first (`session-resume`),
 then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts table and the latest entries at the end)._
 
 ## The user's asks, in order (don't drop these)
-1. **Next session: 1e, 10% crossings** ("I'll do it in another session"). Start with the kit skill `wow-design-kickoff`,
-   then checkbox pitches. Start from kills round 3 D **Notch run** (the user loved it for >=10% crossings), per the
-   parts table. New page: purple, with the "Bar position: Bottom / At the top" switch from the start.
+1. **Next: 1g sound pass (1d Rested design done 2026-12-14; every rested lock below)** (page `docs/mockups/xp-rested.html`). Framing done (Double payoff, Stored energy spent, the game's blue; scope: rested kill, runs out, gaining rested, locked moments tinted; one at a time). **The rested kill is locked 2026-12-13: C Drawn from the stretch; rested runs out locked 2026-12-13: U Ghost lifts off; the bar turns blue (first rested in an inn) locked 2026-12-13: Breath of blue** (Final tab; leveling.md). **The rested area (entering / while resting / leaving) locked 2026-12-13: Combined** (frame breathing with the breath, fill pulse, breath through the rested stretch, the marker's soft heartbeat). Next: the locked moments tinted (rested blue over the 1a-1h locks). 1e, 1f and 1h are done (below). **Circle back: the 1h sound round** (not done; the user can't test sound yet): each finale its own sound; try Forge & anvil, Fanfare swell, War drums vs the current (leveling.md).
+ Before building 1f: the in-game /etrace check of the discovery line (leveling.md "1f research"). **XP order: 1f → 1h the bar's end + rollover (was 2a; the user, 2026-12-12: "2a should be a part of 1 and should be before the rested") → 1d Rested → 1g sound pass.**
 2. **Circle back after 1e**: "once we finish 10% XP gains we can circle back, compare the 2 and see where to separate
-   the animations": the quest tick run (notches light back from the bar end) vs the 10% Notch run. State: noted.
+   the animations": the quest tick run (notches light back from the bar end) vs the 10% Notch run. State: CLOSED 2026-12-12 (the user: "it's fine, let's lock"): the Spark curtain uses no notches, so the quest tick run keeps them; no comparison needed.
 3. **Rested (1d) after the other XP parts** (after 1f): "so we know what to adjust with it and what to add/edit once
    the user is rested". Until then every XP mockup shows the **normal purple**, not rested blue (memory
    xp-purple-until-rested). State: parts table updated; xp-quests-r17 + xp-kills-p2 recolored.
-4. **Level rollover (was 1c) and "a quest that levels you" belong to level-up 2a** ("level rollover should be a part
+4. **Level rollover (was 1c) and "a quest that levels you" belong to 1h (was level-up 2a)** ("level rollover should be a part
    of level up"). State: parts table updated.
 5. **XP flip for every XP moment** ("it needs to apply for all XP moments, not just quest turn-ins"): bar in the top
    half of the screen → the effect mirrors vertically; action bars and the world stay put ("leave the abilities
@@ -23,6 +22,14 @@ then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts 
 8. Still waiting from earlier: **1.4.1 test + release** (below); **layering** left alone (the user, 2026-12-08).
 
 ## Locked in 1.5.0 so far (recipes in leveling.md)
+- **1d Rested: quests on a rested bar, locked 2026-12-13**: **Snap ripple** (page `docs/mockups/xp-rested-quests.html`), the 1b lock in blue, then a bump of light runs from the front through the rested stretch to the marker, lighting the bar edges; no marker animation. Locked 2026-12-13: 10% crossings = **Blue embers rise** (xp-rested-tenth.html). Locked 2026-12-13: discovery = **Blue mist settles** (xp-rested-discover.html); 2026-12-14: the bar's end = **Marker lands** (xp-rested-levelend.html). **1d Rested design done.** Next: the 1g sound pass, then circle back to the 1h sound round.
+- **1d Rested: the rested area, locked 2026-12-13**: **Combined**, one 7 s cycle in an inn or city: the fill pulses softly, a breath runs through the rested stretch to the marker, the marker's soft heartbeat glow, the frame breathing (on with the breath in, fully off with the breath out); entering lights the frame from the marker, leaving lets it all fade with a small halo.
+- **1d Rested: rested runs out, locked 2026-12-13**: **U Ghost lifts off**, a blue afterimage of the fill pops off with a knock and lifts a short way, the purple underneath at once, a purple edge settles it (6 rounds; no stars, no blinds/paper).
+- **1d Rested: the rested kill, locked 2026-12-13** (page `docs/mockups/xp-rested.html`, Final): **C Drawn from the stretch**, three big motes (a pull four) lift out of the rested stretch and fly back left into the front one after another, the last strikes. Bar in the game's rested blue, stretch to the marker. Round 2 ideas (Vacuum, Siphon, Comet, Skipping ember) set aside.
+- **1h the bar's end + rollover, design done 2026-12-13** (page `docs/mockups/xp-levelend.html`, Final tab): three
+  build-ups, each with its own finale, **taking turns** (each level-up the next): Forge strikes → Final blow, Lit fuse →
+  Detonation, Boiling over → Bubbles rise. The bar heats in small stepped columns: **the pixelated look is deliberate**.
+  Open for the build: the game's own ding and level text (leveling.md researcher notes), loudness (1g).
 - **1a XP on kills**: built and tested in game 2026-12-07/08 (`XPBar.lua` + `XPKill.lua`; page xp-kills-p2.html).
   Verdict: "pretty dang good". Not yet seen in game: the purple palette on a real non-rested kill, a real AoE volley,
   a real level-up, a quest turn-in's plain slide.
@@ -34,7 +41,14 @@ then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts 
     stepping back, then come home farthest first). Its four add-on switches were rejected ("leave without addons").
   - **Back to back, by timing**: a turn-in while motes are out feeds the gulp (one snap); one after the snap within 4 s
     plays a short repeat ("pelting" the bar).
-- Parts table (leveling.md): 1a built, 1b done, 1c moved to 2a, 1d Rested after 1f, **1e next**, 1f other XP, 1g XP
+- **1f discovery XP, design done 2026-12-12** (page `docs/mockups/xp-discover.html`, Final): **D Breath**, the front
+  eases onto the new XP while a soft brightening spreads back through the whole fill and fades; no hit; sound: a 262 Hz
+  swell + 392/588 notes (quiet: level it in 1g). Round 1 (objects over the bar) all rejected; round 2 "the bar moves".
+- **1e 10% crossings, design done 2026-12-12** (page `docs/mockups/xp-tenth.html`, Final tab; kills only, quests skip it):
+  **D Spark curtain, plain** (a thud at the mark, a wall of sparks off the finished part rippling back to the start,
+  patter back down); sound **Ember** (layered knock + 110/165 Hz body + crunch, a small G/F chord, a beating hum,
+  soft stepping drops); the ripple line **Raised, soft** (`GLINE = 'high'`). Six refinements rejected (no add-ons).
+- Parts table (leveling.md): 1a built, 1b done, 1c moved to 2a, 1e + 1f done, **1h next** (bar's end + rollover, was 2a), 1d Rested, 1g, 1g XP
   sound pass; then Level-up (2a bar's end + rollover, 2b Ascension, 2c Cinematic, 2d mid-fight), Rep, build leveling
   in one go, the recap, player requests #1/#2.
 
@@ -84,6 +98,9 @@ then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts 
 - Never delete the AddOns junction with `rm -rf`. Words: "Leatherworking" sometimes means Skinning.
 
 ## Recent history (newest first)
+- 2026-12-13 1h design done: three build-ups with their own finales in turns (after Fissure rounds, build-up rounds A, 5-7, S, N).
+- 2026-12-12 1f design done: discovery = D Breath + its own soft swell; 2a moved into XP as 1h (before Rested).
+- 2026-12-12 1e design done: Spark curtain plain, sound Ember, glow line Raised soft; refinement add-ons dropped again.
 - 2026-12-12 1b design done: sound Whum build, big/huge Chain blasts, back to back by timing, flip rule, purple mockups.
 - 2026-12-08..11 1b rounds 1-17 (Blast, then implode locked 2026-12-11). 2026-12-07/08 1a built and tested in game.
 - 2026-12-04 XP Phase 2 rounds 1-5: no pick, restart. 2026-12-03 1.4.0 released; 1.4.1 built (untested).

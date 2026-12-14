@@ -29,14 +29,16 @@ is the XP stall).
 Status: open / designing / LOCKED / built.
 
 ### 1. XP bar (the game keeps its bar; we own its fill and the space above it)
+Order of work (2026-12-12): 1f → 1h → 1d Rested → 1g sound pass.
 | # | Part | Covers | Status |
 |---|---|---|---|
 | 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **built 2026-12-08**, tested in game (XPBar.lua + XPKill.lua; locked on xp-kills-p2.html; recipe + "1a build" at the end of this file) |
-| 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | **design done 2026-12-12** (xp-quests-r17.html; Blast, then implode + Whum build; big/huge = Chain blasts; back to back = feed, then short repeats; level-up hand-off parked for 2a) |
-| 1c | ~~Level rollover on the bar~~ | **moved into 2a** (the user, 2026-12-12: "level rollover should be a part of level up") | moved |
-| 1d | Rested | **moved after 1f** (the user, 2026-12-12: "rested should happen after we've built out all XP moments so we know what to adjust with it and what to add or edit once the player is rested"): designed last among the XP moments, as changes on top of every locked one; see below | later |
-| 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Everything found from earlier sessions: "1e notes" below | open |
-| 1f | Other XP | discovery (exploration XP); whatever small gains Forever has | open |
+| 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | **design done 2026-12-12** (xp-quests-r17.html; Blast, then implode + Whum build; big/huge = Chain blasts; back to back = feed, then short repeats; level-up hand-off parked for 1h) |
+| 1c | ~~Level rollover on the bar~~ | **moved into 2a, now 1h** (the user, 2026-12-12: "level rollover should be a part of level up") | moved |
+| 1d | Rested | **moved after 1f and 1h** (the user, 2026-12-12: "rested should happen after we've built out all XP moments so we know what to adjust with it and what to add or edit once the player is rested"): designed last among the XP moments, as changes on top of every locked one; see below | later |
+| 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Everything found from earlier sessions: "1e notes" below | **design done 2026-12-12: D Spark curtain, plain; sound Ember; glow line Raised soft** (xp-tenth.html; kills only) |
+| 1f | Other XP | **exploration (discovery) only**, per the 2026-12-12 research (below): the first time you enter a named area | **design done 2026-12-12: D Breath + its round 2 sound** (xp-discover.html) |
+| 1h | The bar's end + rollover (was 2a) | the moment at the bar's end, the rollover (fill to the end, roll over, fill the next level; was 1c) and the hand-off from a kill or a quest that levels you (parked from 1b). **Moved into XP, before Rested** (the user, 2026-12-12: "2a should be a part of 1 and should be before the rested") | **design done 2026-12-13**: three in turns (Forge → Final blow, Fuse → Detonation, Boil → Bubbles rise), xp-levelend.html; sound round still to do |
 | 1g | XP sound pass | stepping down across kills, quests, rested (sound fatigue rule) | open |
 
 1e notes: every 10% idea from earlier sessions (collected 2026-12-10 at the user's request, so none is lost):
@@ -71,7 +73,7 @@ Status: open / designing / LOCKED / built.
 ### 2. Level-up (Phase 1: Ascension every level, Cinematic every tenth; levelup-r4.html)
 | # | Part | Covers | Status |
 |---|---|---|---|
-| 2a | The bar's end + rollover | the moment at the bar's end, the rollover (fill to the end, roll over, fill the next level; was 1c) and the hand-off from a kill or a quest that levels you (parked from 1b) | open |
+| 2a | ~~The bar's end + rollover~~ | **moved into XP as 1h** (2026-12-12) | moved |
 | 2b | Ascension | every level. Check: it rises from the feet vs. "extend the WoW UI" | open |
 | 2c | Cinematic | every tenth level; unlocks: talents 10, riding 40, the XP bar retiring at 60 | open |
 | 2d | Mid-fight | a small version now, the full moment after the fight | open |
@@ -1019,3 +1021,808 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   should be showing as purple until we get to the rested section later"). xp-quests-r17.html and xp-kills-p2.html
   recolored (every blue shifted +45° in hue to the game's normal purple; gold and white untouched). New XP pages start
   purple. Rested (1d) moved after 1f.
+
+### 1e 10% crossings
+- **Kickoff (2026-12-12, kit `wow-design-kickoff`).** Framing (checkboxes): the feeling = **a stage cleared + a small
+  celebration**; **kills only** (the user: "this only happens on kills because the moment is small enough to add
+  these, otherwise quests are obviously going to pass 10% points and the animation is already rewarding"), so a quest
+  that crosses a mark plays only its turn-in (this also settles most of the 1b "watch at 1e" overlap); old ideas: A =
+  kills round 3 D **Notch run** (copied), its **Implode-burst** and **Light pillar** mixes may come back, plus new
+  ideas; the cut-off round 4 note ("the 10% markers want something"): the user doesn't remember, dropped. The user:
+  no number/text ideas ("I haven't liked any of the number ideas").
+- Brief: the element = the game's XP bar (12 px, full width, action bars right above; the 10% marks are every second
+  of its 19 dividers); fantasy = a stage cleared, with a small celebration; what carries it = the mark the fill just
+  passed; neighbours not to echo = the kill star (1a, a slanted streak into the front, plays right before), the quest
+  blast-implode and chain blasts (1b), loot rain, the future level-up (2a/2b, must stay bigger); bar to clear =
+  xp-kills-p2.html, xp-quests-r17.html; every few minutes while leveling, ~1-1.5 s; flip switch from the start.
+- Pitch R1 (checkboxes): Notch firework, Breakthrough, Number slam, Star ignition (ticked: Star ignition,
+  Breakthrough; asked for two more), then Slash cut, Hoop run, Spark curtain, Ground pound (ticked: Spark curtain,
+  Ground pound). Mixes: both ticked, built as A's ending switches. Round 1 = A + four new.
+- **Round 1** (`docs/mockups/xp-tenth.html`, a copy of the 1a lock page: the kill plays the Shooting star lock
+  unchanged; the 10% moment starts when the fill passes the mark; `TD.A`-`TD.E`, `TMIX`, `S.tens`, `tenCross`;
+  each moment keeps its own clock and freeze): **A Notch run** (round 3 D copied: a pulse races from the bar's start
+  to the mark, notches flare and ring a pentatonic run, slam at the mark; endings: Slam / **+ Implode-burst** (round 3
+  F, held beat cut .12 → .06 s) / **+ Light pillar** (round 3 H, standing on the mark, no pour)); **B Star ignition**
+  (the notch sparks, a four-point star spins up out of it ~27 px, flares white-hot: freeze, low boom, warm G chord,
+  sparks all round, a flat ring fired back along the fill; folds back into the notch, a glint twinkles); **C
+  Breakthrough** (when a kill that will cross starts, a pane of light stands on the mark and holds the fill there
+  (`S.wall`); the front hits it: freeze, a knock, straight cracks up and down; it shatters into 18 shards carried up
+  and ahead, the held-back fill surges through); **D Spark curtain** (a thud and flash at the mark, a wall of sparks
+  shoots up off the finished part rippling back to the bar's start, tallest at the mark, a light sheet behind them,
+  glints patter back down); **E Ground pound** (freeze, deep stomp, flash; a raised ridge of light runs both ways
+  along the bar's top edge kicking motes, the action-bar buttons hop as it passes, not when flipped). Moments: kill
+  crossing 70% / 20% / 90%, grinding across 60%, 5 at once across 60%; Bar position switch.
+  Checks: every option × ending × moment × 30/60/144 fps (+ flipped): fill reaches its value, one 10% moment, ends.
+  Fixes from my stills at phone size: B's ring clipped to the filled part (it ran over the empty part); C's pane
+  bigger (9 px × bar+36 px) with a glow, 18 bigger shards; D denser (a column every 4.5 px), bolder sparks, a light
+  sheet behind them.
+  `mockup-critic` pass (stills at 375 px), fixed before showing: the shared white hit ring dropped from B-E (each
+  keeps its own hit mark); **B** now stamps back down onto the notch without stopping, so the flare is a contact on
+  the bar (was a light-only flare in mid-air after a rise; star 22 px, rise 16 px so it covers the counter less),
+  boom with an audible 124/186 Hz body, sparks thrown up only; **C** crack sound 70 ms after the kill's own hit,
+  shatter = a short low crunch (700 Hz, 0.04 s) + scale pings (was a 2.2 kHz hiss), shards thrown lower and ahead,
+  any heading past the front fades in the air (none land on the empty part); **D** sparks capped ~32 px (were
+  ~62, over the left action bar), fewer columns, one sound per phase (a thud, a shimmer under the rise, ~8 visible
+  landing ticks with a soft knock each) instead of a pinged run that echoed A's trrring; **E** the action buttons no
+  longer move (secure frames can't move in combat): light runs along each button's bottom edge as the ridge passes
+  under it; the ridge runs back along the fill only (the right-hand one crossed the empty part); motes fade in the
+  air (their landing rings read as bubbles); stomp with a 104/150 Hz body. Critic's pick: C; A its rival. Critic's
+  open questions (not asked yet): may 10% effects rise over the action bars; should C's pane show before the
+  crossing (it gives it away) or only at contact.
+- **Round 1 verdict (2026-12-12):** "Really nice mockups! Very impressed" (the process is saved as a lesson: memory
+  round-one-recipe). Liked **D and E** most; **pick: D Spark curtain** ("D is the one I want to go with"). Next:
+  named refinements for D as checkboxes; E's liked parts may come back as add-ons on D.
+- **Round 2: D refinements** (2026-12-12; the user ticked all six from a named menu): switches on Deciding now (`DX`,
+  all off = round 1's D; "All on" / "Plain D"); page cleaned: Deciding now = D's switches + moments + bar position,
+  the other options hidden in the code, Final = the pick (plain D). **Button light** (E's light along the action
+  buttons' bottom edges, following the ripple; `btnLight`), **Fountain at the mark** (a spark column and 22 sparks
+  straight up at the hit, leaning back over the fill, ~55 px, a soft 294 Hz note 60 ms after the thud), **Segments
+  light** (every segment of the finished part lights lavender just behind the ripple front), **Afterglow seal** (after
+  the patter: a glint runs from the bar's start to the mark, a bright top edge and a wash, notes 262/392/523),
+  **Grows with the level** (curtain 0.7x at 20% → 1.4x at 90%; not the fountain), **Ripple inward** (from the bar's
+  start to the mark in 0.3 s, the hit lands there; a small spark marks the crossing itself meanwhile).
+  Critic pass fixed: fountain over the XP number and the empty part, fountain growing off the bar area, segments
+  patchy and white, afterglow invisible at phone size and its note too low for phone speakers, inward's 0.54 s
+  wait. Critic's open questions: hit at the crossing or after the inward ripple; segments or afterglow (both light
+  the fill); fountain fixed height.
+- **1e look LOCKED: D Spark curtain, plain** (2026-12-12, the user: "can't really tell a difference so let's leave
+  no addons on this, it's pretty good as is"). All six `DX` switches off (kept in the code, row hidden). Open: the
+  sound (today: a low thud 70/140/210 Hz, a shimmer 392/587 under the rise, ~8 landing knocks stepping down with a
+  soft pentatonic tick), the 1b circle-back (D uses no notches, so the quest tick run keeps the notches to itself).
+- **1e sound round** (2026-12-12; the user picked "Sound round" over keeping today's; I lead with one set against
+  today's, per the sound rules). Row "10% sound" on Deciding now (`SND10`, `D10S`, Hear the hit alone):
+  **Round 1 (today)** (a 70 / 140 / 210 Hz thud, a 392 + 587 shimmer, ~8 knocks with a pentatonic tick) vs **Ember
+  (new, page default)**: a layered hit (a short 220 Hz knock, a 110 / 165 Hz body phones can play, a short low
+  crunch at 450 Hz, no hiss) with a small broken chord inside it (G / F alternating, the same height every time); a
+  warm hum under the rise (294 + 296.5 Hz beating, 147 Hz under, no sweep); landings as soft drops stepping down
+  (698 → 440) over a light knock. Levelled at page load by rendering each hit offline (loudest 50 ms RMS):
+  today's 0.051, Ember 0.049 → Ember x1.05. Checked silently: both sets, every moment, plain and inward.
+- **1e sound LOCKED: Ember** (2026-12-12). Sound row hidden; Final says it.
+- **1e glow line round** (2026-12-12; the user: the ripple's glow line sitting right on top of the XP bar "looks a
+  little awkward ... reads like the animation is sitting too low, like a bug ... because of how boxy it is"; it
+  either sits higher or gets a new design). Row "Glow line" (`GLINE`): **Today** (the 3 px strip inside the bar's
+  top edge), **Raised, soft** (lifted ~5 px above the bar, a soft vertical falloff, a small halo at its front),
+  **Comet** (page default: a glowing bead riding just above the bar with a tapering tail, no hard edges), **None**
+  (the sparks alone carry the ripple). Checked silently: all four × every moment × bottom/top.
+- **1e glow line LOCKED: Raised, soft** (2026-12-12). **1e design done**: D Spark curtain, plain; sound Ember; the
+  ripple's front line lifted ~5 px above the bar with a soft falloff and a small halo (`GLINE = 'high'`). Kills only.
+  Page xp-tenth.html: Final plays it; Deciding now keeps moments + bar position. Next: the 1b circle-back (quest tick
+  run vs 10%: settled, D uses no notches, so quests keep the notches), then 1f other XP.
+- **1b/1e circle-back CLOSED** (2026-12-12, the user: "it's fine, let's lock"): the quest tick run keeps the notches,
+  the 10% Spark curtain uses none; no side-by-side needed.
+
+### 1f research: other XP on Forever (2026-12-12, wow-api-researcher)
+- **Exploration is the only non-kill, non-quest XP source.** Gathering, crafting, dungeon or battleground completion,
+  item XP: none in the Classic-era rules (inferred); honor kills give honor, not XP. No installed addon reacts to any
+  other XP source.
+- Discovery line: `ERR_ZONE_EXPLORED_XP` "Discovered %s: %d experience gained" (no period; max level / XP off:
+  `ERR_ZONE_EXPLORED` "Discovered: %s"). Text from the retail 12.0.1 strings in the Ketho VS Code extension
+  (`globalstring/enUS.js:8959-8960`), likely the same on Forever; the Spoken_Places addon (Interface 16001) reads these
+  globals (`Autoplay.lua:40-41`; its comment has the periods wrong). Build patterns from `_G` at runtime, no trailing
+  period. Other no-mob lines (`You gain %d experience.`, `COMBATLOG_XPGAIN_QUEST`, quest `Experience gained: %d.`) fail
+  XPKill.lua's `%s dies` match, correctly. No strings exist for gathering, profession, BG, dungeon or item XP.
+- **Which event carries it is unproven**: Spoken_Places listens on CHAT_MSG_SYSTEM, CHAT_MSG_COMBAT_XP_GAIN,
+  UI_INFO_MESSAGE and UI_ERROR_MESSAGE. Detect: a pattern from `_G.ERR_ZONE_EXPLORED_XP` on CHAT_MSG_SYSTEM +
+  UI_INFO_MESSAGE (+ XP_GAIN to be safe), keep one copy, guard `issecretvalue`; it may come before or after
+  PLAYER_XP_UPDATE. XPBar.lua already holds an unclaimed gain briefly, so 1f can claim it through that hold.
+- **Check in game before building 1f** (not needed for the design):
+  `/dump ERR_ZONE_EXPLORED_XP, ERR_ZONE_EXPLORED, ERR_QUEST_REWARD_EXP_I, COMBATLOG_XPGAIN_FIRSTPERSON_UNNAMED, COMBATLOG_XPGAIN_QUEST`, then
+  `/etrace`, enter an undiscovered subzone: which event carries "Discovered ...", before or after PLAYER_XP_UPDATE.
+
+### 1f Other XP = discovery (round 1, 2026-12-12)
+- Kickoff framing (checkboxes): feeling **"A find" + "Quiet nod"**; frame **"XP bar only"** (not the game's text, not
+  map/compass material, not "between kill and quest": smaller than a kill's moment).
+- Brief: the first time you enter a named area (~2% of a level, a few times an hour, can land mid-fight); a small
+  find at the fill's front, on the bar, its own contact + sound; never the 10% moment (kills only); no echo with the
+  1a kill rain or the 1e Spark curtain.
+- Pitch: Lantern lit, Drop and rings, Footsteps, Mist parts. All four ticked.
+- Page `docs/mockups/xp-discover.html` (copied from xp-tenth.html: kills play 1a + 1e unchanged). `DIS.A`..`D`,
+  `DO`, `zoneText` (the game's yellow "Discovered X: N experience gained" line as context). Moments: a discovery,
+  between kills, two in a run, front near the start / the end; bar position switch.
+- Critic pass rebuilt three: A, B, D were all "a light comes down into the front" (and B was the kill rain's drop):
+  **A** now ignites in the front itself (the knock is the ignition), rides it forward, warm glow back through the
+  last stretch; **B** rings spread back inside the bar from the front (no falling bead); **C** plain round stamps in a
+  flat row ~7 px over the bar, the stepped-over stretch lights up (no white slit); **D** fog of war on the bar: the
+  new stretch arrives under a haze that clears from behind toward the front, a star when it clears. Everything within
+  ~8 px of the bar (off the action buttons), no high pings (988/1319 cut), no low beating hum. Critic's favourite: C.
+  Open questions it raised (ask with the verdict if needed): may a discovery draw over the action buttons; do
+  footprints read as a character; mid-fight, play now or after the fight.
+- Checked silently: A-D × every moment × bottom/top × 30/60/144 fps: fill reaches its value, done, no leftover
+  particles, no 10% moment from a discovery.
+- **Round 1 verdict** (2026-12-12): "unsure, don't really like the options; if anything I like the animation of
+  footsteps: not the actual steps but the animation of the bar moving; the others I don't really like, and D is too
+  square / not connected to the bar". Direction for round 2: **the bar itself moves** (C's quick step forward with the
+  stepped-over stretch lighting up), no objects above it; new whole ideas, not variants of C.
+- **Round 2** (2026-12-12; ticked: Strides, Unroll, Plant, Breath; round 1 kept in the code as `DIS1`). Each plays on
+  the last ~45 px of the fill (the real step is ~7 px at phone width), soft-edged only (`lit`/`patch`, no white slits:
+  round 1's "too square"). Critic pass: all four were one recipe (lavender wash + a halo at the front, also where the
+  kill's glow lands) → rebuilt: **A Strides** three footfalls of light along the fill, each leaving a fading print, the
+  third carries the front (scale taps, high overtone cut); **B Unroll** a curl inside the bar (lit top, shadowed
+  underside) rolls to the front, fresh fill behind it, opens with a knock; **C Plant** one firm 0.07 s push, the last
+  pixels squash bright then spread once (ring cut: it was round 1's B and echoed the 1e ripple); **D Breath** no
+  draw-in: the whole fill brightens evenly back to its start and fades, a warm swell (no hit). Critic's favourite A,
+  then C (the only real weight). Its open questions: may the effect move ~34 px of fill (it does) or only the real
+  ~7 px; mid-fight now or after the kill rain.
+- **Round 2 verdict** (2026-12-12): "I like D a lot" (Breath: the whole fill brightens back to its start and fades).
+- **1f look LOCKED: D Breath** (2026-12-12, "Lock D"). Sound round, the user: "I kind of like the sound, so keep it in
+  mind as an option, but I want a sound round to see what we got". Row "Sound" (`SDV`, `DSND`, Hear it alone):
+  **Round 2 (today)** (a 262 swell + 392/588 notes), **Bowl** (a touched singing bowl, 349/392 alternating, slightly-off
+  overtones), **Bloom** (a major chord swelling in bottom note first, two chords alternating), **Kalimba** (two soft
+  plucked notes, a falling third, two pairs alternating). Levelled to today's at page load (offline 50 ms RMS):
+  Bowl x0.30, Bloom x0.70, Kalimba x0.62. Page: Discovery row hidden (D), Final says the lock.
+- **1f sound LOCKED: Round 2 (today's)** (2026-12-12, "still the one from before, today's setting"): a 262 Hz swell
+  (.5 s) + 392 Hz (.8 s) + 588 Hz (.8 s), soft. **1f design done**: discovery = D Breath (the front eases onto the new
+  XP, `eOut` .3 s, while a soft brightening spreads from the front back to the bar's start in .35 s and fades evenly,
+  `sin` over .9 s; no hit) + that sound. Never plays the 10% moment. Page xp-discover.html (Final). Not levelled for
+  the game yet (it is quiet: level it in the 1g sound pass).
+
+### 1h The bar's end + rollover (round 1, 2026-12-12)
+- Framing (checkboxes): feeling **"Finish line" + "Fresh start"**; hand-off **"Bar only"** and **"Kill = quest"** (the
+  same at the bar's end whatever filled it); "unsure if I want it to feed into Ascension" (keep that open).
+- Brief: once per level (so it may be bigger than a kill), on the bar; the front reaches the end, a finish, then the
+  bar is fresh for the next level (the leftover XP fills in after); no echo with kill rain, the quest blast/implode,
+  the 10% Spark curtain, the discovery Breath.
+- Pitch 1: Tape break, Seal and peel, Gate, Gong drain → the user: Gate, Gong drain + "2 others". Pitch 2: Lift off,
+  Lock click, Overflow pour, Sunrise → **Lock click, Sunrise**. Round 1 = Gate, Gong drain, Lock click, Sunrise.
+- Page `docs/mockups/xp-rollover.html` (copied from xp-discover.html): `LV.A`..`D`, `LO`, `startLv` (setShown holds
+  the fill at 1 and starts the moment), `lvReset(lv, delay)` (the level goes up, the bar empties), `lvDrive` (fills the
+  leftover in, the game's yellow "You have reached level N" as context). Moments: a kill / a quest levels you,
+  grinding the last bit; bar position switch. The bar's end is the screen's right edge in game: everything sits inside.
+- Critic pass: markers (gate, lock cap) were fading in from 90% over the empty part → now appear only when hit; hit
+  sounds got a 250-350 Hz body (phones); A's chord was 1f's Bloom → one warm note; B drained over 1 s ("losing XP") →
+  a 0.4 s snap, rings outside the frame only, a hard flare at the strike, one frame pulse (was a 6 Hz flicker); C's
+  frame run back to the start echoed discovery → cut, the blink-out is a 2-frame white cut; **D reworked** (its wash
+  back along the fill and its sound were the discovery lock, and a flat slab): the fill sinks out through the bar's
+  bottom edge while a small warm arc breaks up through the top line near the end, the line flaring gold with a knock
+  and a warm two-note answer. Critic's favourite C, then A. Its open questions: markers always part of the frame /
+  only when hit (built) / fade in near full; may the fill leave past the screen edge (A turns it to light at the end).
+- Checked silently: A-D × kill / quest / grinding × bottom/top × 30/60/144 fps: the level rolls over once, the bar
+  ends at the leftover, the moment ends.
+- **Round 1 rejected** (2026-12-12): "All these options feel like they fall flat. They don't feel like you reached a
+  new level." Diagnosis (checkboxes): missing **a bigger climax** + **a fanfare**. Frame now: bar only + **above the
+  action bars** OK; curious about **around the screen** (pitched Edge run + Wave up: built next, as their own set).
+- **Round 2 pitch** ticked: Gold overload, Shatter, + "2 other options" → Slam reset, Ignite (Stamp, Launch,
+  Overflow, Bloom not picked). Built on the same page (round 1 kept as `LV1`), each with its own fanfare
+  (`fanfare(pick, chord)`: quick pickup notes into a held chord, triangle + sine, nothing high leading):
+  - **A Gold overload**: the fill turns gold in one fast wave start → end, erupts up from the end as a pillar of light
+    over the action bars (gold sparks), the fill pours into it from the start; boom; C-E-G into C.
+  - **B Shatter**: straight cracks shoot across the fill end → start, it bursts into purple/gold shards flying up over
+    the bars; glassy crash; D-F#-A into D.
+  - **C Slam reset**: the front slams the end (big flare, big jolt), the fill squashes toward the end, then blows out
+    left as a blast of light bursting out past the start in sparks; crash; G, G, held C (da-da-DAAA).
+  - **D Ignite**: the end catches fire, a gold flame front races back end → start burning the fill away, flames over
+    the bar, embers drifting up; whoomph + crackle; F-A-C into F as it reaches the start.
+- Round 2 critic pass: C and D were one mechanism (a front running back along the bar, echoing 10% and discovery) →
+  **D reworked**: the whole fill catches at once, flames along its full width, burns down from the top in 0.4 s. The
+  plucked "held chords" sounded like chimes and A/B/D were one tune → a `brass()` voice (sawtooth, lowpass 1300,
+  held) and a shape each: A a rising fourth (G → C), B falling A-G-E resolving up to D, C da-da-DAAA, D a slow
+  two-note swell (C → F). Hits lost weight on phones → `hitBody()` 220/330 Hz + noise lp 900 (70 Hz kept for PC),
+  chords start ~0.15 s+ after the hit. Particles 3-5 px, fewer. A: no sweep, the fill flips gold on the hit and drains
+  up the pillar with drops; B: cracks branch from one point at the end, big low shards, glass from triangle notes (no
+  hiss); C: no whoosh, one hard 0.12 s shot with no trail. Open questions from the critic: does breaking/burning the
+  bar read as "lost XP"; is a column over the right action buttons for ~1 s OK; should the leftover's fill-in get a beat.
+- **Round 2 rejected** (2026-12-13): "Why do the animations kind of suck? ... the quality heavily dropped. And why do
+  the notches go away / the xp bar entirely changes?" Cause: every option drew its own fill copy (gold, shards,
+  squash, fire) over the game's bar, hiding the notches; and the round skipped the round-one recipe (no design-ideas
+  pass, no quality-bar page, stills only, critic fixes patched in place). Rule (memory keep-the-bar-intact): the bar's
+  fill, notches and frame stay as the game draws them.
+
+### 1h restart (2026-12-13, kit `wow-design-kickoff`, full recipe)
+- The user on round 2: "why did you skip the design pass?" (I went from the diagnosis straight to pitches); restart
+  with the full recipe ("Full recipe again"). Taste, design-ideas (sections 4 finales, 12, 13) and the quest lock
+  (xp-quests-r17 `impl2`: light motes with drag and gravity, a flash at each contact, notches lit, layered sound) re-read.
+- Framing (checkboxes): shape **Full finale** (a build-up after the bar fills, a short held beat, the payoff, settle
+  clean; once per level, so the no-hold rule for repeated moments doesn't apply); material **XP family at peak** +
+  **a WoW-world thing** (a mechanism, not a creature or big object). Earlier framing stands: Finish line + Fresh start,
+  bar + above the action bars, kill = quest.
+- Brief: (1) the game's XP bar, intact (fill look, 20 notches, frame), + the space above the action bars; once per
+  level. (2) The level complete, then a fresh bar: the peak of the XP family. (3) The full fill, then the reset to the
+  new level's leftover. (4) Don't echo: kill rain, quest blast/implode + its notch tick run, 10% Spark curtain
+  (ripples back along the fill), discovery Breath (brightening back to the start), the game's ding + yellow text,
+  Ascension (2b, later). (5) Bar to clear: xp-quests-r17 impl2, xp-tenth D, Alchemy's shockwave cascade finale.
+- Pitch (checkboxes): XP family **Overcharge vent, Gather detonate, Notch drumroll, Pressure seal** (all four ticked);
+  WoW world **Hearth channel, Thunder Clap** (Lightning strike, Chains break not picked). Six ticked → first four:
+  **Gather detonate, Notch drumroll, Pressure seal, Thunder Clap**; Overcharge vent + Hearth channel next round.
+- Page **`docs/mockups/xp-levelend.html`** (fresh, from xp-rollover.html with all old 1h options removed; the kill
+  lock and 10% lock still play). Own light primitives (`lg`, `lsp`, `lst`, `lring`, `mote`/`motes` with landing on the
+  bar's top edge), `hitBody` (220/330 Hz + 70 Hz), `brass` (held). Timing `BU` 1.3 s build, `HO` .3 s hold, `PAY` 1.6 s.
+  The game's text shows at the payoff. The fill is only redrawn as the same fill with its notches (C, D) while it
+  empties. A detonation of 3 shockwaves + motes raining back; B 20 notch sparks accelerating, all lit, a crown of 20
+  beams; C an end cap with cracks per knock, blown off up, a jet; D tremble pulses shaking motes loose, a lift, a
+  thunderclap ring emptying the fill as it passes. Resolves: A rising fourth, B arpeggio into D, C da-da-DAAA, D slow
+  two-note horn.
+- Critic on the first build: B (notch run = quest tick run + 10% curtain; light-only crown) and C (cap off-screen at
+  the screen edge) not viable, A's gather = the quest implode; all four landed motes on the bar (kill-rain echo) and
+  reused round 2's brass. The user: game's ding **"Unsure"** (my recommendation: keep the full finale, mute the
+  game's level-up sound if Forever allows it; researcher checking) and **"D + three new"**. Pitch: Meteor, Divine
+  Shield, War drums, Fissure → all ticked; first three with D: **Meteor, War drums, Fissure** (Divine Shield,
+  Overcharge vent, Hearth channel wait).
+- Round 1 rebuilt: **A Meteor** (targeting circle tightens on the bar at 60%, a meteor falls from mid-screen,
+  hangs shuddering, crashes; crater flash, debris fading in the air; the fill on both sides pulled into the crater;
+  resolve a struck bowl), **B War drums** (6 pitch-drop drum beats, the frame flaring and a warm vignette from the
+  screen's edges per beat, silence, one huge beat + a roar band rising up the screen; resolve one low war horn),
+  **C Fissure** (a seam of light along the bar's top edge widens per rumble, stone chips; pillars erupt along the whole
+  length, stones thrown up settle into the seam, it closes; no tune), **D Thunder Clap** with the critic's fixes
+  (12 larger hanging motes in a line, pulse motes fade, a ripple along the bar + a third ring with jolts, thunder roll,
+  no tune). Loudness levelled offline with a group trim `VG`: impacts ~.11 RMS, builds ~.5-.65x of it.
+- Critic pass 2: A pass (fixes: the fill no longer pulled into the crater (quest-implode read) → the bar goes white
+  from the crater and comes out empty; the circle → a round reticle with four ticks (D owns the flat ring); the bowl
+  at 392 + a 196 layer). B would be rejected on sight (red screen edges read as low health; light only) → a thin gold
+  rim, the bar as the drumhead (the frame pumps, a shock line through the fill per beat), the big beat throws the fill
+  up as a band of light, a 220 Hz horn voice. C looked like D (full-length top line) → the seam grows from one point
+  per rumble, 5 staggered low eruptions, lit chips that drop back into the seam and wink out (no dark stones), the
+  fill lifted into the eruptions. D: the per-pulse top-edge line removed. The critic's open questions (over the
+  action buttons, the whole screen, tonal vs not) are already answered by the framing / meant to differ per option.
+- **Game's ding research** (wow-api-researcher, 2026-12-13): `MuteSoundFile`/`UnmuteSoundFile` proven on Forever
+  (Narcissus, SpokenPlayers) but take a FileDataID; the level-up sound's ID is **unknown** (may be the event toast's
+  server-sent `showSoundKitID` or the engine's spell visual). In-game check: hook `EventToastManagerFrame.DisplayToast`
+  to print `showSoundKitID`, then find its file on wago.tools. The yellow line: chat via `ChatFrameUtil.DisplayLevelUp`
+  (PLAYER_LEVEL_CHANGED), banner via `EventToastManagerFrame` (can hide; delaying is hacky). Holding the full bar:
+  XPBar.lua already has `ROLL_HOLD` (0.4 s) → 1.6 s; the game's own `LevelUpRolloverAnimation` flipbook
+  (`LevelUpTexture`) still draws over the bar and needs fading or deferring. Decision on the ding still open.
+- **Round (Meteor / War drums / Fissure / Thunder Clap) judged 2026-12-13:** "Thunderclap is probably the best of the
+  4 but ... none of these are very dramatic. The 10% crossing animations are much more dramatic and that moment
+  happens much more than level up" (at high levels hours apart). The 10% stays as is ("I still really like them").
+  Diagnosis (checkboxes, all ticked): too little stuff, too small on screen, build too tame, payoff too short. The
+  user asked whether to remake these entirely or pitch new ones; my recommendation: remake the same four from
+  scratch at a far bigger scale (the ideas passed; the execution was per-kill sized). Memory levelup-outscale-10pct.
+- **Big remake** (the user: "Remake these four"): build 1.5 s with 7-8 escalating beats (amount, light, shake, sound),
+  held beat .35 s, payoff at 1.85 s with 2-3 jolts, a 1.5-2 s aftermath. Sparks are pre-drawn glow sprites (about 2
+  ms a frame at 220 sparks). A: big reticle, a meteor from the top of the screen with a fiery trail and an ember
+  storm, three round shockwaves across the screen, a debris fountain halfway up; B: 8 drum beats, a wave of light
+  rising higher each beat, a gold rim, the payoff throws three waves up the whole screen + a gold spark fountain;
+  C: the seam races out over 7 rumbles with light shafts leaking up, seven eruptions to a third of the screen, each
+  a chip fountain; D: 7 pulses with ground ripples and mote sprays, 100 motes lifted in a band, a flash, a ring to
+  the screen edges, a dome rising up the screen, a third ring, a light column, the motes blasted out and drifting
+  down. First stills spread sparks like confetti → fewer, bigger, gold-only fountains. Side-by-side with the 10%
+  curtain: all four far bigger.
+- Critic pass 3 (all four out-scale the 10% now; structure was the issue: each turned into an even dot field, B/C
+  builds repeated the curtain). Fixed: A's debris = 50 big chunks with streaks that land on the bar, no floating
+  embers, the flash capped round the crater, the meteor creeps down in the hold, flat heat rings (D owns the dome),
+  a crater glow 1.2 s, the build as crackle ticks at 300-600 Hz (no wind swells); B's sparks from the drumhead only,
+  rim capped at .25-.35, waves as crisp lines, a hard ring at the centre, a third drum + jolt; C: chips keep one
+  colour and draw streaks, 40% fewer, no light shafts in the build, eruptions as hard columns to a third of the
+  screen with a ring at each foot, a low chord (131/196/262) under the rubble; D: gold-only motes sprayed under each
+  ripple, 56 motes in two rows, ring 3's oval bug, the beam cut to 150 px for .15 s, a 330/440 Hz roll for phones.
+  Critic's open questions given defaults (to confirm with the user): creep not hover, gold-white sparks, B's rim kept
+  faint, C ends on a chord. Strongest per the critic: D, then A.
+- **The waiting three built** (the user: "let me see the others that haven't been made yet so I can compare"), added as
+  E/F/G next to A-D at the same scale: E Divine Shield (seven plates of holy light seal a tall shell over the bar,
+  it blazes, then shatters into 18 curved plates + a gold ring + flakes from the plates + a holy chord), F Overcharge
+  (a bead laps a track of light 22 px out round the bar, faster each lap on scale notes; the charge fires up as a
+  beam draining the fill, hangs, then slams back onto the bar: flash, three flat shockwaves, a fountain of drops that
+  land), G Hearth channel (violet motes spiral in to a point over the bar on stepped channel notes, then it plunges
+  into the bar: a sphere flash, a ring of 72 motes thrown out, bowl chime). Critic: E strongest of the three; F's
+  first payoff was a firework over the level text → now the slam; G likely rejected on sight (the spiral-in
+  repeats the quest implode and the dropped Vortex rain; it was rested blue → violet; light-only → lands on the bar).
+- **Seven compared → C Fissure picked** (2026-12-13): "I like fissure the most. I like how it feels like a
+  celebration, and it matches the level up design with the gold beams. Although I don't like the horizontal line
+  above the XP bar. I like the fissures themselves in the finale." The user's own idea for the build: "the XP bar
+  turn gold and start doing the fissure ... and then exploding with the same animation" (the user's explicit
+  override of keep-the-bar-intact, for this option). Pitch (checkboxes, all four ticked): **1 Bar turns gold, 2
+  Notches crack, 3 Molten from below, 4 Vents foreshadow**, all ending in C's eruptions (shared `fisPay`). The page
+  was cleaned with the pick (the user: clean the mockup page, a lock is coming): Deciding now shows only the four
+  build-ups (keys 1-4); A-G stay in the code, no buttons; Final notes the pick.
+- Critic on the build-ups, fixed: 1 no flat band over the bar in the hold (it was the rejected line again), at most 6
+  short cracks inside the bar each with a chip burst; 2 slits stay through the bar (overshoot capped at 4 px, no
+  picket fence above it = 10% curtain cousin); 3 no thick outline, a thin hot edge + a strong glow pooled under the
+  bar, a few soft heat glows from under the middle (no wall of streaks, no sway), the fill stays readable; 4 vents
+  as wide glowing mouths on the top edge. Critic's guess: 1 (the user's own) is the favourite; 2 vs 4 the closest
+  pair. Open: should the gold stay after the payoff until the rollover (today the gold fill is lifted away)?
+- The user on the build-ups: "The gold bar turning gold might be a little too gold ... I liked in the previous design
+  where it was kind of like a white hot gold ... I don't want the bar to be literally turning gold. It just looks like
+  butter or a gold bar. But I think I want to mix the bar turning gold with the foreshadowing as well." Built **5.
+  White-hot + vents**: additive white-hot light (cream to warm gold, the purple and notches show through) spreads
+  from one point per rumble; each eruption spot opens as a vent when the heat reaches it; they blow in that order;
+  the lifted fill carries the glow. Page: Deciding now = 5 (new), with 1 and 4 for reference; 2 and 3 hidden. The
+  critic was not run on 5 (a merge of two reviewed pieces).
+- The user on 5: "Still not quite right because the bar itself isn't changing, it's just getting lighting. I want the
+  bar to change, but I want it to use the texture of the first fissure design that I liked." Clarified (checkboxes):
+  the texture = the first Fissure's seam (white-hot core, gold halo); the change = **Fill becomes molten** and **Bar
+  splits open** (vents not ticked). Built 6 (the purple replaced, solid, by the seam's white-hot gradient from one
+  point per rumble, notches burning faint, a gold halo; the molten fill is what lifts away) and 7 (the bar cracks
+  from one point and its halves part, a lens-shaped gap up to ~11 px with the white-hot seam inside, chips from the
+  crack). Page: Deciding now = 6 and 7 only. No critic run on these (refinements of a picked look).
+- The user on 7: "I kind of like bar splits open, but it looks a little awkward. Could see it as a slight sexual
+  innuendo ... And also, it's not starting from the center" (the origin was at 40%; the gap was a pointed lens).
+  Ticked all four: **Straight split, Splits at notches, Lid lifts, Segments pop**, built as S1-S4 from the exact
+  centre (`fisStartC`), the seam's white-hot inside, then C's eruptions. Critic: the lens is gone; S1's glow made
+  pill-shaped caps (now clipped to the span, narrower, dark inner edges on the halves); S2's segments squashed (now
+  they slide outward by the sum of the gaps, centre slits widest); S3 lifted all at once, not from the centre, and
+  looked like S1 → replaced by **Bridge lifts** (the bar breaks at the centre and both halves tilt up on hinges at
+  the outer ends, white-hot underneath; no gold outline); S4's tiles were squashed piano keys (now full height,
+  alternating tilt, the seam only in the slot under them). Page: Deciding now = S1-S4 only.
+- The user on S1-S4: "I'm not super feeling these options. They're not really hitting. Let's try some brand new ideas
+  from scratch. And then maybe a new take on the gold bar filling idea ... with that same texture that I liked."
+  Pitch (checkboxes): **Forge strikes, Lit fuse, Boiling over** + gold take **Soaks in from the ends** (Melting down,
+  Poured in, Rises from below not picked). Built N1-N4: the bar itself heats (`heatBar`/`heatCol`: purple → dim ember
+  → orange → the seam's white-hot, the seam's white core and gold halo on the hot part, notches burning faint).
+  N1 hammer blows at the centre (flash + vertical spark, the bar flexes, heat spreads; anvil ring); N2 two fuse sparks
+  race out from the centre, kicking each rumble (crackle); N3 white-hot bubbles rise and pop with spurts (pitched
+  pops); N4 white-hot gold soaks in from both ends with a wobbling liquid lip, meeting at the centre (rising notes,
+  a struck chord at the meeting). Critic fixes applied: no mauve mid-heat, a wider whiter core (not "butter"), N1's
+  ellipse ring removed (eye/lens risk), bigger bubbles, N4 given a liquid lip and its own sound. Critic favourite: N1.
+- The user on N1-N4: "I really like the first three. I like the new design path where they're kind of slightly
+  pixelated, but I can't really pick between the three. ... Maybe we keep all three?" Answers: "I'll probably go with
+  turns" (each level-up plays the next of the three); keep the **pixelated look** in game (the heat in small vertical
+  steps); "out of curiosity I want to see a combined one. I also want to see instead of fissure finale if each 3 had
+  4 different finals related to their animation". Finale pitch (checkboxes), ticked: Forge → **Final blow**; Fuse →
+  **Detonation, Chain of pops**; Boil → **Geyser, Bubbles rise** (Spark fountain, Grinder shower, Tempered gleam, Twin
+  sparklers, Ash lift, Splash crown, Boils over not picked). Built FB/FD/FC/BG/BR (`withFinale`: the build-up's own
+  draw + `lv.pay`; the Fissure's sounds split into `fisBuildSnd`/`fisPaySnd`) and **CB Combined** (fuse 0-.6 s to
+  ember, four forge blows to near white, boiling from 1.2 s, then the Fissure). Page: "Own finales" row (6) and
+  "With the Fissure" row (the three build-ups as they were).
+- Critic on the finales, fixed: FB the bar drops hard and settles (no spring-back wobble: the weighted-hits rule),
+  the shockwave is bigger and slams into both ends with a flash and sparks, 80 sparks not 130; FD no light column at
+  the meeting (ring + column read as a crosshair/eye), bigger end flashes with sparks; FC 12 pops with bigger rings,
+  ending in a flat sideways burst along the bar (it matched FD's centre blast), a narrower note range; BG the column
+  has a body (stacked glows, a crown of droplets), droplets stay in frame; BR a splash as each bubble tears free,
+  notes a fifth lower with more body; CB fuse .45 s, blows .52-1.0, boil 1.05-1.85, boil sound an octave lower with
+  low thumps. Defaults chosen (the critic's open questions): the build-up flex stays (the user liked N1 as it was);
+  the combined ends in the Fissure (as asked). Critic favourite: FD.
+- **1h design done (2026-12-13).** The user: "Forge: final blow / Fuse: detonation / Boil: bubble rise / I dont like
+  the combines". Locked: **three build-ups, each with its own finale, taking turns** (each level-up plays the next):
+  **Forge strikes → Final blow** (`LV.FB`), **Lit fuse → Detonation** (`LV.FD`), **Boiling over → Bubbles rise**
+  (`LV.BR`); page `docs/mockups/xp-levelend.html`, Final tab ("In turns" or one at a time). The bar itself heats in
+  small stepped columns (`heatBar`, 1.5 px slices): **the slightly pixelated look is deliberate, keep it in game**.
+  Not picked: Chain of pops, Geyser, the combined build-up, the Fissure eruption. Still open for the build: the game's
+  own ding sound and level text (researcher notes above; check in game), Forge's per-blow flex (kept as the user saw
+  it); loudness of the three not measured (1g sound pass).
+- **1h sound round: still to do (circle back).** The user (2026-12-13): "I think we missed sound round"; pitch answers:
+  scope **each its own** (Forge, Fuse and Boil each a fully different sound, no shared motif); directions to try
+  **Forge & anvil, Fanfare swell, War drums** (Bell tower not picked); the current sounds stay in as option A. "I cant
+  test sound right now so write it to circle back later and lets move on to rested."
+
+### 1d Rested, kickoff (2026-12-13)
+- Framing (checkboxes): feeling **Double payoff + Stored energy spent + Just the game's blue** (not "calm"); scope
+  **all four**: rested kill, rested runs out, gaining rested, how the locked moments look on the blue bar. One at a
+  time (memory): **round 1 = the rested kill** (the most frequent), then runs out, gaining, the tint check.
+- Brief: a kill while rested pays double; the bonus visibly comes out of the rested stretch (fill → marker) and lands
+  on the fill; the bar is the game's blue (keep the bar intact, no redraw); seen every kill for hours (compact, near
+  the bar, gentle repeat sound under 1a's); flips with the bar. Quality bar: xp-kills-p2.html, xp-tenth.html.
+- Pitch (checkboxes), all four ticked: Second strike, Drawn from the stretch, Marker steps back, Doubled in blue.
+  Built on `docs/mockups/xp-rested.html` (a copy of xp-levelend.html: the 1a lock, 10% curtain and 1h play as they
+  are): the page's purples turn to the rested blue at draw time (`tintStr`, the inverse of the +45° purple shift); the
+  rested stretch (dim blue, front → marker) and the marker (a small diamond on a stem, like the game's tick); while
+  rested a kill's f is the doubled gain and the marker moves on by half of it (`restEnd`). Moments rkill / rgrind /
+  rpull. A = the 1a lock as it plays on a rested bar; B Second strike (a second star from the rested side, its own
+  lighter note); C Drawn from the stretch (3-4 big motes lift out of the stretch and strike the front one after
+  another, the last with sparks and a knock); D Spent from the marker (the marker kicks and settles with a flash, a
+  spark races back to the front, which jumps the bonus half); E **Blue surge** (replaced "Doubled in blue": two stars
+  together read as A with a fatter star and matched B): the bonus surges on from the hit as a band of bright blue that
+  cools into the fill. Critic fixes all applied (B's second hit its own sound; C bigger motes + a contact; D no wobble,
+  no click noise, notes from a scale, bigger sparks; stretch alpha .5). Critic favourite: D. Open (ask after
+  viewing): bonus as a second contact (B, C, D) or one contact (E); is the blue tint alone enough (A).
+
+### 1d Rested, round 2: drawn from the stretch (2026-12-13)
+- Round 1 verdict: the user liked **C Drawn from the stretch** and asked for different ideas of that kind. What works in C
+  (checkboxes): **comes from the stretch** and **flies back left** (not "one after another", not "last-hit sparks").
+- Pitch ticked: **Vacuum pull, Siphon stream** (Slab slides in and Beads roll in not picked), then **Comet back, Skipping ember**
+  (Peel-back strip and Collapse to a knot not picked).
+- Built on `docs/mockups/xp-rested.html` (row Rested kill: A lock, C round 1, F-I new; keys 1-6). The rested stretch is
+  longer now (POOL .35; in game rested runs up to 1.5 levels, so the marker is often far):
+  - **F Vacuum pull**: a row of motes lifts off the whole stretch's top edge in one frame, pulled left together while the
+    stretch glow closes behind them; one knock, a ring collapsing onto the front. Sound: a struck scale note.
+  - **G Siphon stream**: a drain opens in the stretch, a stream arcs over the bar's top into the front (beads running down
+    it), the front fills while it runs; a small splash + flat ring. Sound: three taps stepping up the scale.
+  - **H Comet back**: a big comet tears up out of the stretch at the marker, arcs left and comes down into the front, a
+    bright scrape along the top edge behind it; a heavy knock with the flash column. Sound: a flat low note + the knock.
+  - **I Skipping ember**: skips left across the stretch's top (3, a pull 4; shorter and quicker), a ring and a note per
+    touch (stepping up, fading), plops into the front with a flat ring.
+- Critic fixes: own landing per option (no shared flash + spark spray: it doubled the star's hit), sparks cut to 2-4;
+  F kept on the bar's edge (was over the action bars) and made simultaneous; G lifted into an arc with moving beads
+  (looked like H as a lit rod); H arcs over the bar (was round 1 D's path) and lost its white wash; no pitch glides
+  (F, G, H had them); I's hops lower and slower. Checks ok (A C F-I × 3 moments × flip × 30/144 fps).
+- Open (critic): one impact per kill or a second hit? a bar shake on every rested kill? I reuses 1a's Skipping stone idea
+  (round 8 B, lost to the Shooting star). Sounds not listened to.
+- **Verdict (2026-12-13): "Stick with C drawn". The rested kill is locked: C Drawn from the stretch** (round 1 as built:
+  three big motes, a pull four, lift out of the stretch ahead of the front and fly back left into it one after another,
+  the last striking with a flash, sparks and `arriveSnd`; `pourSnd` on the lift). Round 2 (F-I) set aside. The page opens
+  on Final (Locked: Rested kill; moments; bar position); the round rows are hidden. The stretch is drawn with POOL .35.
+  Next Rested parts: rested runs out, gaining rested, the locked moments tinted.
+
+### 1d Rested, part 2: rested runs out, round 1 (2026-12-13)
+- The kill that takes the last rested XP: the locked C plays, the front meets the marker, the bar goes back to purple
+  (the game swaps the color; our effect is light over it). Once a session, so it may be bigger than a kill.
+- Pitch ticked: **Last of the stretch, Blue drains out, Ember gutters** (Marker drops not picked) + "a few other ideas":
+  **Husk flakes off** (Marker locks in, Blue scatters, Warning first not picked).
+- Built on `xp-rested.html` (Deciding now: Runs out P/L/D/G/H, moments "The last rested kill" (rout1, pool .011) and
+  "Grinding to the end" (rout: 3 rested kills, the third uses it up, then a plain purple kill)). The page tint has a
+  switch (`TON`); the bar is drawn twice, the purple part clipped (`outSpans`).
+  - **P** the game as is (reference). **L Last of the stretch**: the marker is pulled down into the front at full size, one
+    heavy knock turns the bar (flash, ring, sparks low and sideways, two low notes).
+  - **D Blue drains out**: the blue level drops straight down through the whole fill (a waterline, .35 s), runs out at
+    the bottom edge with a knock, a ring and drops at the front; notes step down.
+  - **G Ember gutters**: an amber ember at the marker flares twice and snaps out (a knock, amber sparks), the bar turns on
+    the snap; a short low chord.
+  - **H Husk flakes off**: slanted cracks light across the fill with a knock, the blue flakes off in shards from the front
+    back (a note on every other one, from the scale, not a strict descent).
+- Critic fixes: L kept the marker full size, sparks off the +XP text, the wash additive; D was a front-to-start sweep like
+  H, now the level drops; G was light-only and looked like L (now amber, a snap with a hit, no long fade); H cracks
+  slanted 3 px (1 px vertical read as notches), shards brighter with a top edge, fewer and varied notes; a duplicate
+  `crackSnd` renamed `huskCrackSnd`. Checks ok (P L D G H × 2 moments × flip × 30/144 fps).
+
+### 1d Rested, runs out, round 2 (2026-12-13)
+- Round 1 verdict: "Would like to see some more options, more fun options". Fun pitch (Bubble pop, Marker rolls home,
+  Last firework, Popcorn): **Marker rolls home** + "3 other ideas"; next pitch (Bulb blows, Sticker peel, Last drop, Piano
+  run) none: "more ideas not necessarily fun, just interesting / themed". Themed pitch on sleep and waking (rested comes
+  from the inn): **Wake-up bell, Stars go out, Zzz drift off** (Blanket pulled off not picked).
+- Built on `xp-rested.html` (row Runs out: P, R, B, S, Z; round 1 L D G H on a second row; keys 1-5 = P R B S Z):
+  - **R Marker rolls home**: the diamond tips onto the bar and rolls back to the start corner over corner (its centre rises
+    and falls), purple behind it; a scale note per notch (one octave, stepping down in volume); drops off the start with a
+    plunk, a ring and a small shake.
+  - **B Wake-up bell**: a spark flies up from the front into the marker (the clapper); one bell ding (inharmonic partials,
+    a scale note) with a flash; the whole bar turns on the ding; a half-ring afterglow runs back along the fill.
+  - **S Stars go out**: stars (star4, soft cores) come out across the blue fill during the last rested kill; at the change
+    they go out in a scattered order with soft notes; the last blinks out with a knock and a ring and turns the whole bar.
+  - **Z Zzz drift off**: three Z's (Friz, falls back to Georgia) rise just above the marker with three rising notes; the
+    first two fade, the last pops close over the marker with a knock and sparks; the whole bar turns with a soft wash.
+- Critic fixes: R, B and S were all a wipe from the marker back (only R keeps it; B and S now turn the whole bar on one
+  hit); R spun the wrong way for its direction (skidded) and its notes ran down three octaves; B had no contact (now the
+  clapper spark) and its rings reached the action bars and the empty bar; S's stars were "+" crosses and showed for only
+  0.3 s; Z popped 40 px up over the buttons and its second Z outlived the pop. Checks ok (all 9 × 2 moments × flip ×
+  30/144 fps). Open (critic): Z could use the game's own resting "zzz" art instead of drawn Z's.
+
+### 1d Rested, runs out, round 3 (2026-12-13)
+- Round 2 verdict: "Better direction but not feeling like I want to lock any"; liked **Stars go out, Marker rolls home,
+  Zzz**; what's missing: "not sure". New whole ideas in that direction, all four ticked; built on `xp-rested.html`
+  (row Runs out: P M K N F; row Liked: R S Z; round 1 row hidden; keys 1-5 = P M K N F):
+  - **M Moonset, sunrise**: a small crescent moon sits on the bar beside the marker while rested; it sets into the bar,
+    a warm dawn rises up through the fill (purple from the bottom up), a small sun breaks over the top edge at the marker
+    with a knock and a G major chord.
+  - **K Constellation**: stars come out in the fill during the last rested kill; they rise into a low arch just over the
+    bar and link front to start (a note per link), drop back into the fill together and land with a knock that turns it.
+  - **N Night lifts off**: the blue pops off in one sheet (a knock, a bright seam, sparks), rises; the blue fades before
+    its stars: purple underneath.
+  - **F Stars fall home**: the stars fall one after another as tiny shooting stars into the start of the bar (a note each);
+    the last lands with a knock and the purple sweeps from there to the front.
+- Critic fixes: M's sun had no body (now a warm half-disc), its haze tinted the purple pink (now gone by the knock), the
+  moon sat over the buttons (now on the bar by the marker); K's arch climbed over the buttons and its flash had no cause
+  (now low, the stars drop in and turn the bar; the links fade first, so no zig-zag in the bar); N ended in a long fade
+  and read as a second bar (sharp pop, 0.45 s rise, the blue breaks up); F's stars trembled while waiting (removed), its
+  landing sat at the screen edge, and the turn was instant (now a sweep from the landing). Checks ok.
+- Open (critic): K, N, F share the "stars come out" opening (also round 2's S); M's moon could show only on the last kill.
+
+### 1d Rested, runs out, round 4 (2026-12-13)
+- Round 3 verdict: "Why so many constellation/star variations? ... go away from the stars, it reads too much as moonkin
+  druid"; liked the turns to purple of **M (dawn rising up through the bar)** and **N (the blue lifting off)**. Next pitch
+  (Dawn plain, Lift-off plain, Shutters open, Blind rolls up) none: "new ideas; no more blinds / rolling up paper".
+  Ticked: **Marker spent, Mist burns off, Purple tide** + the user's own: "like roll out where the marker is pulled to
+  the left somehow" (built as **Reeled home**). Memory: no-stars-theme (also no blinds / sheets / paper).
+- Built (row Runs out: P X W T Y; row Liked: R, Z, M, N; keys 1-5 = P X W T Y):
+  - **X Marker spent**: a bright drain runs along the top edge from the start into the marker, faster and faster, purple
+    behind it (left to right), the marker glowing brighter; it cracks dark with a knock (chips sideways, small ring).
+  - **W Mist burns off**: the blue lets go with a knock and a bright seam (purple underneath at once, N's turn) and lifts
+    as a low haze (within ~12 px) that thins; a low chord.
+  - **T Purple tide**: the purple floods up from below with a bright purple waterline, blue drops spraying off the top
+    edge (over the fill only); a contact frame at the top, then the splash and a knock.
+  - **Y Reeled home**: a thread from the start catches the marker (a knot), reels it back faster and faster with four
+    scale notes speeding up, purple behind it; it slams into the start (knock, small ring, chips low along the bar).
+- Critic fixes: X drew motes like the kill just before it and its turn was a crossfade (now the drain along the edge);
+  W shared T's bottom-up turn and finish (the critic said replace it; kept because the user ticked it, given N's
+  lift-off turn instead) and its haze fogged the buttons; T drops bigger, kept over the fill, a contact frame; Y thread
+  thicker with a knot, reel notes, slam kept low. Checks ok (P X W T Y R Z M N × 2 moments × flip × 30/144 fps).
+
+### 1d Rested, runs out, round 5 (2026-12-13)
+- Round 4 verdict: "Good direction but not quite there": keep the four general ideas, four new takes:
+  1 the marker is used up, 2 the blue goes off the bar upwards ("I liked the animation of lifts off better than most"),
+  3 the purple comes up from the bottom/top/sides, 4 the marker moves left and the blue follows it.
+- Pitched four takes per idea (checkboxes); picked: **1 Implodes, 2 Ghost lifts off, 3 Rises in columns, 4 Blue trails
+  as a chain**. Built as Q U V J (keys 1-4, 5 the game as is; Liked row kept).
+  - **Q Implodes**: the marker shrinks to a point, a frame's hold, bursts with a knock; a shockwave (bright front edge, a
+    purple flash on the cells behind it) runs back to the start, turning the bar purple.
+  - **U Ghost lifts off**: a blue afterimage slab (bright top and bottom edges) pops off with a knock and a seam flash,
+    rises ~13 BIG and fades; then a purple top edge settles with a low note.
+  - **V Rises in columns**: each notch cell fills purple from the bottom (.2 s each, .045 stagger: a staircase), notes
+    climbing; it tops out with every cell's top lit and a knock.
+  - **J Blue trails as a chain**: the marker pulls away left just above the frame; the blue lifts off in seven links on
+    a flat line behind it; they snap into the start one by one (notes), the last link is the hit.
+- Critic fixes: Q ring flat and small (was over the buttons), a real shockwave front (it read like J's wipe); U lower
+  lift, solid slab edges, a settle beat; V slower cells (it read as a wipe), 3 BIG lines, a lit top-out; J line only
+  flat (no diagonal zig-zag), travel lower, one hit (the slam is a note). Checks ok (P Q U V J R Z M N).
+
+### 1d Rested, runs out, round 6 (2026-12-13)
+- Round 5 verdict: "New ideas for 3 and 4. 3 is better but I still don't like it. 4 just doesn't hit as good as the
+  roll out did but I didn't like that it rolled. What if it grinded to the left or something". 1 Implodes and 2 Ghost
+  lifts off stay on the page (no verdict).
+- Pitched (checkboxes); picked for 3: **Surge from the start, Fill from the frame, Pulse from the front**; for 4:
+  **Grinding on the frame, Scraped back (three shoves), Dragged (sparks behind)**. Built as SU FR PU / GF SH DR
+  (rows "3. Purple comes in", "4. Grinds left"; keys 1-8 in row order, 9 the game as is).
+  - SU: a purple surge races start → front with a bright head; the hit pops the marker off.
+  - FR: the gold frame glows, purple closes from the top and bottom edges to the centre; a hit at the front pops the marker.
+  - PU: three beats from the front, the whole stretch floods purple at once at 35 / 65 / 100%; the third pops the marker.
+  - GF: the marker drops onto the frame and grinds left at a steady speed, a gold spark fountain, a hard stop.
+  - SH: on the frame, shoved left in three hard scrapes (sparks each), the last slams.
+  - DR: tipped on a point (drawn 1.5x), dragged left faster and faster, a fading scratch and blue-white sparks, a heavy strike.
+  - Grind sound: low triangle ticks (196/220 + 392/440, no noise), steady (GF), in bursts (SH), quickening (DR).
+- Critic fixes: PU crept left in thirds like SH (now beats in place); FR purple hidden by its lines (thinner, faster,
+  a hit added; the critic flagged it as close to "shutters", kept since the user picked it); markers knocked off
+  instead of fading; SH put on the frame; DR bigger + scratch; grind and knock notes moved up for phone speakers;
+  glows kept off the empty part. Critic favourites: SU and DR. Checks ok.
+
+### 1d Rested, runs out: LOCKED 2026-12-13, U Ghost lifts off
+- Round 6 verdict: "Now I'm between ghost lift off and fill from the frame"; the page cut to those two; checkbox: **Lock
+  Ghost lifts off**.
+- The lock (page `xp-rested.html`, mode `U`, Final tab: Locked "Rested runs out: Ghost lifts off", moments "The last
+  rested kill" / "Grinding to the end"): when the last rested XP is used up (the exhausting kill's bonus lands), the bar
+  is purple at once (the game's swap); a blue afterimage slab of the fill (bright top and bottom edges, additive) pops
+  off with a knock, a 4 BIG seam flash on the fill's top and 7 blue-white sparks, lifts 3 BIG in .05 s then ~10 BIG
+  more (ease out) while fading over .32 s; then a purple top edge (2.8 BIG) fades over .3 s. The marker fades over .2 s.
+  Sound `ghostSnd`: hitBody .55 + 196 Hz triangle at the pop, 98 Hz triangle at .32 (the settle). For the build: add an
+  octave-up note to the low ones for phone/laptop speakers (round 6 lesson), level it in 1g.
+- Next Rested part: **gaining rested** (the bar turning blue / the marker moving on when rested builds), then the
+  locked moments tinted.
+
+### 1d Rested, part 3: gaining rested, round 1 (2026-12-13)
+- Framing (checkboxes): moments **Entering an inn or city** (the game starts storing rested) and **Leaving rest**
+  (not logging in rested, not the marker creeping); feeling **Calm and gentle** + **A reward waiting** (no hit).
+- Pitch: picked Breath in, breath out + Gleam on the stretch, asked for more; then Hearth glow + another; then Slow
+  pulse (heartbeat). Not picked: Zzz drift up, Lamp at the marker, Marker sits down, Notches light in turn, Blue settles
+  onto the bar, Bar exhales a mist, Glints gather at marker, Warm wave down the bar.
+- Built (moments renter / rleave on Deciding now; keys 1-4, E enter, L leave; light only inside the rested stretch):
+  - **BR Breath**: a fill with a bright crest breathes out to the marker and back, twice, the marker swelling as it
+    arrives; soft chords. Leaving: one breath gathers back into the front, lower chord.
+  - **GL Gleam**: a gleam band slides to the marker, which blooms with a bell note. Leaving: the gleam runs back.
+  - **HG Hearth glow**: warm amber (255,150,50) heats the bottom half, then the whole stretch, holds, cools to blue;
+    warm chord. Leaving: a last faint warmth sinks out downward, one low note.
+  - **HB Slow pulse**: the stretch's outline (top and bottom edges) beats twice slowly (.32 s swell), the marker with
+    it; low soft beats at 147/196 Hz. Leaving: only the marker beats once.
+- Critic fixes: BR and HB looked alike (BR got a crest, HB beats the outline); HG read pink (stronger amber, heat
+  bottom-first, a hold); HB's attack was a hit (slower swell) and its 98 Hz note inaudible on phones; HG/HB leaving were
+  smaller copies of entering (now sinking out / the marker only); glows kept inside the stretch; GL glint no longer a
+  flare. Critic favourite: GL, then HG. Checks ok.
+
+### 1d Rested, gaining rested, round 2 (2026-12-13)
+- Round 1 verdict: "Maybe slow pulse with hearth glow?" Built the two put together two ways (row Together; Hearth
+  glow and Slow pulse as they were on the next row; keys 1-4):
+  - **WB Warm heartbeat**: the beats are the warmth: each lights the stretch's outline amber (255,120,30, 3 BIG edges)
+    and warms the inside a bit more (fill capped at .45), the marker swelling warm; after the second beat it cools to
+    blue. Leaving: the marker beats once warm, a faint warmth sinks out.
+  - **GB Glow, then beats**: the hearth glow rises bottom-first, and as it cools the outline beats twice in the rested
+    blue-white. Leaving: one blue outline beat and a warmth sinking out downward.
+  - Sound: beats swell in (60 ms, `gswell`, no thump), beat pitch and chord picked from three each per play.
+- Critic fixes: WB washed out to white (deeper amber, fill capped); GB was the same still as WB (its beats are blue
+  now); beats had a hit-like attack; fixed notes on a frequent moment varied. A new `swell` clashed with the page's own
+  (renamed `gswell`). Critic favourite: GB. Checks ok, sounds run silent without errors.
+
+### 1d Rested, part 3b: the bar turns blue, round 1 (2026-12-13)
+- Gaining rested round 2 verdict: "Not sure, I think I like previous breath. What is this moment for? Entering a rested
+  zone when you're already rested? We need a moment for when you actually gained rested status and your bar turns blue
+  too." (Yes: rounds 1-2 were walking into an inn or city, drawn on an already-rested bar.)
+- Checkboxes: entering a city = **revisit after the turn-blue lock** (Breath liked); turn blue plays on the **first
+  rested gained in an inn** (not on login); feeling: "same kind of feeling as entering a city" (calm, no hit).
+- Pitch picked: Breath of blue, Blue from the marker, + Soft blue tide in, Dissolve to blue (not: Blue settles from
+  above, Blue seeps up from below, Notches fill in turn, Blue drips from the marker).
+- Built (moment `rblue`: purple bar, no stretch or marker; at .4 s the change; the stretch grows to .03 and the marker
+  fades in; keys 1-4):
+  - **BB Breath of blue**: a crest runs start → front, blue behind it, then out into the new stretch where the marker
+    fades in; it breathes back once (lower chord).
+  - **BM Blue from the marker**: the marker fades in with a swell and a bell, the blue spreads back front → start.
+  - **BT Soft blue tide in**: the blue rises from the fill's bottom edge, a bright water line on its surface; the marker
+    rises out of the surface.
+  - **BD Dissolve to blue**: nothing moves; an even glow swells and settles while the fill crossfades; the marker last.
+  - Sounds: `gswell` chords picked from three per play, no hits.
+- Critic fixes: BT and BD were sweeps like BB (now rising from below / in place); BB's breath back too faint; the marker
+  showed through the bar while lifting (clipped); BM's glow raised off the frame. Critic favourite: BB. Checks ok.
+- **The user, 2026-12-13 (sent with the turn-blue round):** "players won't really see their rested go up because it
+  happens so slow, but maybe when you are in a rested area your XP bar can gently glow or pulse as a notification
+  something is happening ... and as a leaving rested zone idea the gathering energy can dissipate. We should build
+  these 3 moments together so it makes sense as one theme, and draft 4+ different design ideas/scenes for all 3
+  moments together." So the rested-area set is one design: **entering** a rested area, **while resting** (a gentle
+  glow/pulse the whole time, for minutes: design for frequency, very low key), **leaving** (the gathered energy
+  dissipates). Each option = one whole scene across the three. The turn-blue moment (part 3b) stays its own decision.
+
+### 1d Rested, the bar turns blue: LOCKED 2026-12-13, BB Breath of blue
+- The user: "I like #1 option for gaining rested". Mode `BB` on `xp-rested.html` (Final tab: Locked "Turns blue: Breath
+  of blue", moment "The bar turns blue"). Recipe in the round 1 entry above: at the first rested (UPDATE_EXHAUSTION from
+  none, in a rested area) a crest breathes start → front (1.0 s, smoothstep) turning the fill blue behind it; the stretch
+  grows from the front and the marker fades in (.4 s); the breath runs back marker → start (1.0 s, .5 alpha). Sound:
+  swelling chord from three (BB), a soft note as the marker shows, a lower chord on the way back.
+- Next: the rested-area set as one scene (entering / while resting / leaving). Picked to build: **Breathing bar,
+  Gathering motes, Hearth ember, Resting heartbeat, Calm tide, Glowing frame** (not: Charging bar, Warm haze).
+
+### 1d Rested, the rested area as one scene, round 1 (2026-12-13)
+- Six scenes, each across Entering (`rzin`, then resting) / While resting (`rzstay`, silent, minutes) / Leaving
+  (`rzout`, resting then out at 2 s); keys 1-6, E/R/L. Shown on a rested (blue) bar.
+  - **ZB Breathing bar**: a breath out along the bar and back; resting a faint breath along the rested stretch every
+    7 s; leaving the stretch and marker dim away together.
+  - **ZM Gathering motes**: four soft blue motes settle into the stretch from just above; resting one more every 11 s,
+    the glow building slowly; leaving the glow lifts off as motes and fades.
+  - **ZE Hearth ember**: an ember kindles at the front; resting a low glow swelling every 3.5 s; leaving it cools,
+    three soft sparks rise ~10 px.
+  - **ZH Resting heartbeat**: the marker beats, each a glow spreading back along the stretch; resting one beat every
+    10 s; leaving the beat slows and stops.
+  - **ZT Calm tide**: a water line rises in the stretch; resting the level rises and falls every 8 s; leaving it ebbs.
+  - **ZF Glowing frame**: blue light runs around the frame from the marker both ways; resting the frame breathes
+    faintly blue; leaving the glow spreads outward and fades.
+- Critic fixes: resting light limited to the rested stretch (was the whole fill, would pile on kill effects); ZM motes
+  were white points over the action buttons (low, blue, soft, every 11 s); ZE too strong and flickering (calmer);
+  ZH matched ZF's outline (now beats out of the marker; beats an octave up, .13 s swell); ZT's line was constant and
+  its swell copied ZB (now a vertical tide); ZF gold (gilded risk) and thin (blue, runs from the marker); ZB leaving
+  was a third sweep (dims in place). Critic favourite: ZE, then ZB. Open questions it raised: always-on faint vs
+  spaced pulses; cities as well as inns (capitals: long idle times). Checks ok.
+- The user on round 1: "Doesn't seem pressing leaving does anything, neither while resting." The buttons worked, but
+  resting was too faint at phone size, its first pulse came up to 7-11 s in, and leaving began 2 s into a faint idle.
+  Fixed: resting about twice as bright, pulses every 5-6 s and starting at once; leaving starts at 1 s, opens with a
+  visible release (ZE flares, ZM ten motes, ZH a strong last beat, ZT a bright water line, ZF a brighter halo) and
+  lasts ~1.5 s. Lesson: a "faint" idle still has to read at phone size in the mockup; tune it down in game if needed.
+
+### 1d Rested, the rested area, round 2 (2026-12-13)
+- The user: "Take out 2, 3, 5 (motes, ember, tide), these are my least favorite. I want to see a new option as maybe
+  pulsing or growing/gathering energy." Pitch picked: **Charging glow, Growing core** (not: Pulse rings inward, Energy
+  fills the stretch). Row now: 1 Breathing bar, 2 Resting heartbeat, 3 Glowing frame, 4 Charging glow, 5 Growing core.
+  - **ZC Charging glow**: a charge of light fills the rested stretch forward from the front of the fill, stepping on
+    with each pulse (every 5 s, eased), dim (fill .22-.34) with a bright leading edge; leaving it drains back.
+  - **ZG Growing core**: a soft core in the middle of the stretch pulses every 4 s (white only at the peaks) and grows
+    over ~1.5 min; leaving it bursts both ways (clipped from just behind the front to the marker).
+- Critic fixes: ZC was ZH with a held glow (now fills forward like a battery, no marker glow); both too bright for
+  minutes of resting; ZC jumped at each pulse and its leave flashed brighter (eased, starts from the current level);
+  ZG's burst ran over the empty part (clipped). Critic favourite: ZG. Checks ok.
+
+### 1d Rested, the rested area, round 3 (2026-12-13)
+- The user on round 2: "Not quite what I was thinking, scrap the new ones. ... the whole bar is pulsing with power, not
+  the whole bar but whatever is filled, the contents of the bar is pulsing." Charging glow and Growing core removed.
+  All four takes picked, all on the fill only (clipped start → front), a pulse every 4 s at rest:
+  - **PE Even power pulse**: the whole fill brightens as one (.38; entering one stronger pulse; leaving three fading beats).
+  - **PT Throb from the middle**: a hard bright core line (3 px) swells out to lit top/bottom edges; leaving sinks to the line.
+  - **PG Pulse with a glow edge**: the top rim of the fill glows (faint at rest), a low glow just above (~5 px); leaving lifts ~6 px.
+  - **PR Pulse steps through**: the cells between the notches light one by one start → front, hold, let go together
+    with a bloom at the front.
+- Critic fixes: PE entry capped; PT read as PE with a gloss (hard core + edges); PG had a fill wash (= PE) and its glow
+  reached the action buttons; PR slid like ZB (now discrete cells). Critic favourite: PE. Checks ok.
+
+### 1d Rested, the rested area, round 4: combined (2026-12-13)
+- The user: "I want to see combined: 1. Glowing frame 2. Breathing bar on the rested parts of XP, the parts your XP
+  isn't at yet that leads up to the marker 3. The heartbeat ONLY on the marker 4. Even power pulse on the XP bar."
+- Built as option **8 Combined (CO)**, one 7 s flow: the fill pulses (.55 even wash) → a breath runs through the rested
+  stretch only (headX → marker, .5-2.7 s) → the marker itself beats lub-dub (2.5/2.85: the diamond swells 1.38/1.25 with
+  a white core and a blue glow) as the breath arrives; the frame glows dimly (.25 ± .08) all the time, peaking with the
+  beat. Entering: the frame lights from the marker out, then two beats (matching the two beat sounds). Leaving: a weak
+  pulse, the breath falls back, one faint beat, the frame halo grows ~4 px and fades.
+- Critic fixes: frame period (5 s) drifted against the cycle; frame and fill too bright for minutes; the cycle 6 → 7 s;
+  the marker beat was invisible at phone size (now the diamond swells); entering played beats it didn't show; the leave
+  halo reached the action buttons. Checks ok (also rkill / rout1 unaffected).
+- The user: "the heartbeat on the marker is too drastic, why was it changed? I only wanted the while-resting part of
+  the heartbeat of the marker, just how it was, I liked how subtle it was." The critic's "too faint on a phone" fix
+  (swelling diamond, white core, sharp lub-dub) is reverted: the marker gets Resting heartbeat's own soft glow
+  (zMarkGlow, .45 s rise, 2.2 s fall, .75), one beat per cycle as the breath arrives. Lesson: a part the user picked
+  "as it was" stays as it was; don't let a critic fix change it.
+- The user: "I like it. Maybe the glowing edge can gently pulse with the breath as well." The frame now swells with the
+  breath (.22 → .36 as the breath runs to the marker, then fades), not a slow sine of its own.
+- The user: "Not quite. The edge glow can completely turn off with a breath out, and the breath in brings it back up
+  to what the glow was before in the while-resting phase." The frame now breathes fully: off → up to its resting level
+  (.32) with the breath in (.5-2.7 s, as the breath runs to the marker), held through the heartbeat, faded fully off with
+  the breath out (3.2-5.2 s), off until the next breath in. Entering lights the frame from the marker and breathes it
+  out, so the first breath in brings it back.
+- **LOCK (2026-12-13): the rested area = Combined (CO)** (xp-rested.html, Final: "Rested area: Combined", moments
+  Entering an inn / While resting / Leaving). Recipe, one 7 s cycle while in an inn or city:
+  - the fill pulses softly (even wash .55 × .38, .5 s rise, 1.6 s fall), fill only;
+  - a breath runs through the rested stretch only (front of the fill → marker, .5-2.7 s, edge bright, then fades);
+  - the marker's soft heartbeat (Resting heartbeat's own glow, zMarkGlow .75, .45 s rise / 2.2 s fall) as it arrives;
+  - the frame breathes: off → up to .32 with the breath in, held through the beat, fully off with the breath out
+    (3.2-5.2 s), off until the next breath in;
+  - entering: the frame lights out from the marker and breathes out, with two soft beat sounds (the marker glows with
+    them); leaving: a weak last pulse, the breath falls back, one faint glow at the marker, the frame halo grows ~4 px
+    and fades (`(1-u)^2`, 1.4 s). Resting is silent.
+
+### 1d Rested: the locked moments on a rested bar (2026-12-13)
+- Framing (checkboxes): "Do what we did for the XP kills, it was a changed moment now that it's rested. The same moment
+  with the extra rested touch so it's more rewarding." Moments: Quests (1b), 10% crossings (1e), Discovery (1f), the
+  bar's end (1h) ("unsure on the bar's end since it's already big but we can consider it; may not even add extra to any
+  of them but I would rather see than wonder what-if"). One moment at a time, quests first.
+- Game fact kept in every design: only kills get the rested bonus; quests, discovery and 10% crossings don't spend
+  rested (the stretch keeps its length, the marker moves on with the fill), so no touch may look like rested is spent.
+- **Quests, round 1** (new page `docs/mockups/xp-rested-quests.html`, a copy of xp-quests-r17 with the 1b lock as set
+  on its Final tab, recolored by the rested tint, a rested stretch of 30% + marker). Pitch picked: Breath answers, Blue
+  afterglow, Marker flare (not: Stretch joins the gulp). Built after the snap, with A = blue only:
+  - **BA Breath answers**: the rested area's breath runs through the stretch to the marker (.15-1.45 s after the snap),
+    then the locked area's soft marker heartbeat; a soft low beat.
+  - **AG Blue afterglow**: once the motes are in (.4 s), the whole fill glows blue (.78) and fades from the front back
+    to the start over 2 s; a soft high shimmer.
+  - **MF Marker flare**: once the motes are in (.45 s), the fill's front sends a 4 px line out to the marker, which
+    flares as it arrives; a soft bell.
+- Critic fixes: AG and MF played under the snap (now after it); AG too faint; MF's line ran from the marker into the
+  fill, reading as rested spent (reversed); BA's heartbeat kept subtle as locked (critic wanted it bigger, not taken).
+  Critic favourite: BA. Checks ok (4 × quest/big/huge/hub/fast × flip × dt), sounds ok.
+- **Quests, round 2**: the user: "Not feeling these options, 1 more design round before I lock just leaving this blue."
+  Pitch picked: Snap ripple, Blue-tipped motes (not: Notch chain runs on, Bigger snap). Round 1's three stay on the page.
+  - **SR Snap ripple**: .25 s after the snap a 54 px bump of light runs front → marker in .5 s, lighting the bar's top and
+    bottom edges (3.5 px) as it passes; the marker bobs 7 px as it arrives; two soft notes (523, 784 Hz).
+  - **BT Blue-tipped motes**: 3 (4 on big/huge) deep-blue motes thrown out with the blast hang higher, then after the
+    snap go in one by one (.21 s apart), each with a glint cross (11 px arms) at the front and a tick climbing the scale.
+  - Critic: SR is close to the rejected Breath answers (front → marker travel); kept because the user picked a ripple,
+    but tuned (bigger, after the snap flash). BT: deeper blue (they read white), bigger glints, wider stagger, lower hang.
+    Critic favourite: BT. If the user drops both: lock blue only.
+- The user: "I like snap ripple but don't like how the marker animated, just leave the ripple in, no marker animation."
+  SR now has no marker bob or glow: the ripple runs to the marker and fades there; the two notes stay.
+- **LOCK (2026-12-13): quests on a rested bar = Snap ripple** (xp-rested-quests.html, Final "Rested quest"). The 1b
+  lock unchanged in the rested blue; .25 s after the snap a 54 px bump of light runs from the fill's front through the
+  rested stretch to the marker in .5 s (smoothstep), lighting the bar's top and bottom edges (3.5 px, 60 px long) as
+  it passes, and fades at the marker; the marker doesn't move or glow. Sound: two soft sines, 523 Hz at .25 s and
+  784 Hz at .75 s. The stretch keeps its length (quests don't spend rested).
+- **10% crossings, round 1** (new page `docs/mockups/xp-rested-tenth.html`, a copy of xp-tenth with the 1e lock: D
+  Spark curtain plain, Ember, raised soft line; rested tint; stretch 18% to the marker, a kill moves the marker on half
+  as far as the fill; the kill is the plain 1a lock here). All four pitched touches picked:
+  - **CR Curtain runs on**: after the ripple back (.55 s), a lower blue spark wall runs front → marker in .5 s and
+    settles; three soft climbing notes (587/659/784).
+  - **BM Blue mark lingers**: the crossed mark stamped in blue (6 px), held .4 s, fades over 1.8 s; a soft low note.
+  - **SP Second patter**: from .85 s, seven blue drops fall from just above the bar onto the rested stretch, each with
+    a 10 px landing glint and a high tick.
+  - **ER Blue embers rise**: six pale blue embers drift ~10 px up just above the bar and fade over ~1.2 s; a soft swell.
+- Critic fixes: CR's notes too quiet; BM read as the thud's leftover (now a bold blue stamp); SP late, too high over the
+  buttons, too quiet; ER rose over the action buttons for 2 s and flickered like stars (now low, steady, short).
+  Critic favourite: CR, but it shares Snap ripple's front → marker run (cohesive for rested; maybe an echo). Checks ok.
+- The user: "The animations are crashing." No script errors in any option × moment (sound on or off), but the rested
+  tint's colour cache grew without limit (every new rgba string with a changing alpha is cached; ~600 a second on the
+  10% page, 57,000 after a few minutes), which can kill a phone tab. Capped at 4,000 (cleared when full) on
+  xp-rested-tenth, xp-rested-quests and xp-rested. Real-time check after: ~100 fps, clock advancing, no errors.
+- The user: "The animations freeze before they finish" / "Still freeze" (no red error box). Not reproducible on the
+  desktop browser. Done on xp-rested-tenth: the frame loop survives an error (and shows it in a red box); the tint is
+  cached by colour, not by alpha (parsed once per colour; desktop 100 → 166 fps); a readout top-right shows the clock
+  and fps, to tell a stopped clock from a slow phone. Waiting on the user's readout when it freezes.
+- Cause found from the user's phone screenshot (clock running at 60 fps, blue drops standing still): the touches ran
+  on the crossing's own clock (tk.t), which stops when the lock's curtain is done (~1.2 s after the hit), so every touch
+  that outlasts the curtain froze on its last frame. The touches now keep their own clock (continues after the lock is
+  done). The checks had stepped the page but only looked for errors, not for motion: a still taken after the lock ends
+  looks the same frozen or not. Debug readout removed; the red error box stays.
+- The user: "Ok there we go. I like embers rise but it only happens in a small spot instead of an after effect of the
+  chains [the curtain]." ER now rises along the whole curtain: one ember every ~20 px from the mark back to the bar's
+  start, each starting as the spark wall passes its spot (the curtain's .5 s ripple), drifting ~10 px up and fading.
+- **LOCK (2026-12-13): 10% crossings on a rested bar = Blue embers rise** (xp-rested-tenth.html, Final "Rested 10%").
+  The 1e lock unchanged in the rested blue; along the whole curtain (mark → bar start), one pale blue ember every
+  ~20 px lifts as the spark wall passes its spot (.15 s + the .5 s ripple), drifts 7-11 px up (×1.35) with a slight
+  sway, steady (no flicker), fades over 1.1-1.4 s; glow 8 px blue + 3 px white core. Sound: a soft low swell
+  (220 + 330 Hz, .4 s rise).
+- **Discovery on a rested bar, round 1** (2026-12-13, page xp-rested-discover.html, a copy of xp-discover.html with
+  the 1f lock D Breath + sound Round 2, in the rested blue; the stretch keeps its length, the marker moves on). Picked
+  to build from a checkbox pitch: **1 Breath carries on** (a second soft wave from the front through the stretch to the
+  marker, ~.5 s, fades; one low 349 Hz note) and **2 Blue mist settles** (a thin haze rises ~11 px above the fill from
+  .25 s, soft at both ends, drifting bumps, hangs, settles into the bar; 262/392 Hz swell). Not picked: embers along the
+  fill, fill glints. Critic: BC travels front → marker like the quests' Snap ripple (flag it to the user); its stretch
+  was nearly white and read as XP gained → capped at .14-.4; its rising note pair → one low note. Mist: hard edges →
+  soft ends + bumps; capped below the buttons; starts after the lock's brightening. Loops (3 × 5 moments × flip × dt)
+  pass.
+- **LOCK (2026-12-13): discovery on a rested bar = Blue mist settles** (xp-rested-discover.html, Final "Rested
+  discovery"). The 1f lock (D Breath + Round 2 sound) unchanged in blue; from .25 s a thin blue haze rises up to
+  8·BIG px above the fill (front back to the bar start, the breath's .35 s spread), soft ends (15 px left, 26 px at the
+  front), two slow drifting alpha bumps (±25%), hangs to .7 s, settles 0.8 s back into the bar with a ≤.25 in-bar lift,
+  gone by ~1.85 s. Sound: 262 Hz swell (.3 s rise, 1.1 s) + a quiet 392 Hz. Next: the bar's end (1h) on a rested bar
+  (optional: "may not even add extra").
+- **The bar's end on a rested bar, round 1** (2026-12-14, page xp-rested-levelend.html, a copy of xp-levelend.html: the
+  1h lock in turns, fill in blue; rested carries over, RP = .4 of a level, the stretch back on the fresh bar). Pitched
+  four, the user ticked all: **1 Rested pours back** (the stretch rises from the bar's bottom like a liquid level, .7 s,
+  the marker's stem flashes with a knock), **2 Marker lands** (knocked loose at the bar's end, a fixed .7 s arc tilting
+  ±25°, lands with a knock + one 4·BIG bounce), **3 Blue quench** (from boom + .6 s, the stepped columns cool blue from
+  the centre out with wisps up to 9·BIG, gone before the fresh bar fills; a low triangle chime), **4 Second wave** (three
+  narrow blue columns pop inside the stretch: front, middle, marker; .6 s; a 120 Hz thud). Critic fixes applied: PB's
+  travelling head echoed the quests' Snap ripple → rising level; ML flight fixed-speed (was stretching with the reset
+  delay), 3 half-turn spin read as a coin flip → tilt; BQ drew over the empty bar → ends before the fill; SW columns
+  stood over the empty part → inside the stretch, smaller, higher thud. Loops (5 × kill/quest × 3 build-ups, flip, dt)
+  pass. View mode switched to pc (2026-12-14).
+- **LOCK (2026-12-14): the bar's end on a rested bar = Marker lands** (xp-rested-levelend.html, Final "Rested bar's
+  end"). The 1h lock in turns, unchanged, fill in blue; the marker sits at the bar's end through the finale, then (from
+  fresh-bar fill + .45 − .7 s) a fixed .7 s arc 60·BIG high, 1.35× size with a blue glow, tilting up to ±25°, lands on
+  its new spot (leftover + rested pool) with a knock (150 Hz, .05) and one 4·BIG bounce (.3 s, a 175 Hz knock at .018);
+  its stem and a white glint appear as it lands, the rested stretch grows in over .35 s. **1d Rested: every locked
+  moment on a rested bar is done** (quests Snap ripple, 10% Blue embers rise, discovery Blue mist settles, bar's end
+  Marker lands). Next: the 1g sound pass; circle back to the 1h sound round.
