@@ -1826,3 +1826,301 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   its stem and a white glint appear as it lands, the rested stretch grows in over .35 s. **1d Rested: every locked
   moment on a rested bar is done** (quests Snap ripple, 10% Blue embers rise, discovery Blue mist settles, bar's end
   Marker lands). Next: the 1g sound pass; circle back to the 1h sound round.
+
+### 1g kickoff: sound rounds first (2026-12-14)
+- The user: "we haven't done any sound rounds for a while ... we need to do sound rounds for everything that we haven't
+  done yet". So 1g starts with a sound round for every locked moment that never had one, then levels them all.
+- Had a sound round: 1a kill (Absorb), 1b quests (Whum build), 1e 10% (Ember), 1f discovery (Round 2).
+- Still to do, in this order: **1h the three finales** (framing from 2026-12-13: each its own; Forge & anvil, Fanfare
+  swell, War drums vs today's), then the **1d rested sounds** one moment at a time: the rested kill (C Drawn from the
+  stretch), runs out (U Ghost lifts off), the bar turns blue (BB Breath of blue), the rested area (Combined), quests
+  (Snap ripple), 10% (Blue embers rise), discovery (Blue mist settles), the bar's end (Marker lands). Then the levelling
+  pass (every XP sound against the kill, repeats stepping down).
+- **1h sound round 1** (page `docs/mockups/xp-levelend-snd.html`, a copy of xp-levelend.html; Deciding now: Finale ×
+  Sound, Hear it alone). A = today's sound per finale, unchanged; B Forge & anvil, C Fanfare swell, D War drums written
+  per finale (9 new; `SET1H`), the scene muted and the picked set played (`snd1h`). Levelled offline (`level1h`):
+  builds to Forge A's build, payoffs to the same finale's A. Found: **today's Fuse and Boil builds are near silent**
+  (high 600-1175 Hz ticks: loudest 50 ms RMS 0.005 / 0.008 against Forge's 0.067).
+  Critic fixes before showing: Final blow sets now hit its beats (jolts P+.1/.22, both ends P+.3); the payoff level is
+  capped so it never peaks above A's; buttons wait for the levelling; FD B's payoff no longer copies FB B (a dead iron
+  crash + scrap knocks, half the taps); FD C a held pedal that thickens + a stab echoing twice (no climb, no held
+  chord); FD D ends on one enormous drum + a rolling low rumble (no patter); BR B shorter bowl tails; BR C pops get a
+  knock and circle one chord; BR D boil thinned to 16; new sets use their own low body (no shared hitBody + 44-48 Hz).
+  Silent loop (3 finales × 4 sets): no errors. Open for the user: builds of Fuse/Boil B-D are ~10× louder than today's.
+- **Round 1 verdict** (2026-12-14): "Don't really like any of these and they seem pretty off when compared to other
+  sounds in our addon." Wants 2-4 options per finale; the themes differ so the sounds can't match, "but they should at
+  least be not super far off". Framing (checkboxes): borrow the palette from **Whum build, Ember, Absorb** (+ Breath,
+  which had its own sound round); options differ by **build shape** and **payoff shape** (not foley accents); today's
+  not kept as an option (still the loudness reference).
+- **1h sound round 2** (same page): three per finale, all from those four sounds (helpers fWhum, fKnock = Ember's hit,
+  fBoom = the Whum snap, fAbsorb, fChord, fBreath, fDrops = Ember's landings, fThick = a hum that thickens).
+  Forge: 1 knocks + rebounds + drops, 2 Whum + one deep hit + Breath tail, 3 hum thickens + chord bloom.
+  Fuse: 1 Whum + two blips at the ends + blast + drops, 2 spitting knocks + F chord bloom + Breath, 3 hum thickens +
+  deep blast with a low roll. Boil: 1 Absorb blips boil + drop-note pops + Breath, 2 Whum + chord + blip pops on the
+  chord, 3 hum thickens + soft Breath-note pops. Silent loop clean.
+  Critic fixes: FB2 knocks (Absorb on the last blow only) + ends pair; FB3 jolts + ends and a D chord that swells in
+  (was a struck G chord like FB1); FD1 blips 70 ms apart; FD2 its own steps (minor pentatonic on 87 Hz), 6 spits; FD3
+  a knock run in from both ends (was FD1's blips); BR2 soft blips in the build; BR3 pops stack into a held G chord (was
+  BR1's shape). Levelling: the peak cap is measured above 150 Hz (the low thud no longer turns down the notes).
+  Buttons show each option's name. Lesson: reload after silent checks (the user got a muted page once).
+- **Round 2 verdict** (2026-12-14): "I don't like the Whums or the Hums. None of them are really 'charging' rather
+  than getting impacts, pops, etc. I want fuse to sound more like a sizzle/crackle than pops/knocks." Checkboxes:
+  charging = **speeding pulse, stepping pitch, stacking layers** ("not really sure what direction"); fuse = **sparkler
+  crackle, hiss + spits, crackle into blast**.
+- **1h sound round 3** (same page): builds charge, one way per option, no whum or hum; payoffs kept from round 2.
+  Forge: 1 Stepping blows (knock + a note a step higher each blow), 2 Speeding taps (knocks between the blows speeding
+  into a rattle), 3 Stacking rings (each blow a note that keeps ringing, a G chord piling up, cut at the held beat).
+  Fuse: 1 Sparkler crackle (12 → 160 crackles/s + a speeding low pulse), 2 Hiss + spits (a band-passed sizzle
+  thickening, a spit + a step-up note on each rumble), 3 Crackle stacks (crackle thickening + an A minor chord piling
+  up). Boil: 1 Speeding blips (Absorb blips into a rattle), 2 Stepping bubbles (blip clusters a step higher each
+  rumble), 3 Stacking bubbles (held notes piling + blips). Build gain capped at 2.2 (crackles measure quiet, sound loud).
+  Critic fixes (round 3): a second `gtone` (round 2's glide helper) had overwritten the page's own, breaking the older
+  sounds: renamed `fGlide`. Forge 1 the knock steps with the note (the note leads, .6 s ring); Forge 2 taps are a tick +
+  crunch only (the 131 Hz bodies piled into a hum); Forge 3 re-strikes the growing stack each blow (a held chord was a
+  hum again); Fuse 1 pulse moved to 247 Hz (phones); Fuse 2 the hiss is a fine quiet crackle (a smooth noise band is an
+  air sound); Fuse 3 the stack starts at 220 Hz; Boil 3 blips on the rumbles only (was Boil 1's speeding blips).
+- **Round 3 verdict** (2026-12-14): "Not really feeling the impacts for forge and the fuse isn't really landing, I'll
+  explain why later, let's focus one at a time." Boil first ("closest for me"): **likes Boil 1 (speeding blips), not its
+  impact**; fresh payoff ideas on Boil 1 as the base. Ticked all four pitched: Bloop release, Cork pop, Pressure burst,
+  Pops resolve.
+- **1h sound round 4 (Boil only)**: build = Boil 1 (`brBuild`); payoffs 1 Bloop release (a big deep bloop rising in
+  pitch + a splash; bubbles = small bloops, higher for smaller ones), 2 Cork pop (a hollow cork pop like AlchCork + a
+  low thunk; pops on G chord tones, the last held), 3 Pressure burst (a low punch, a soft crack, a short low rumble;
+  pops as kalimba-like tines running a tune), 4 Pops resolve (a light wet pop + knock; pops in a C D Em D progression,
+  the last bubble the big G resolve). Forge and Fuse wait at round 3.
+  Critic fixes (round 4): Bloop's release a solid Ember knock + a short bloop (.05 s, ×1.4; the long glide was a cartoon
+  "bwoop" on a 55 Hz phones can't play); Pressure burst + an Ember knock, its tune ends home on D; Pops resolve a
+  solid knock at the flash (was too light), plain soft pops (no bloops, Bloop's own sound). Not done: making the last
+  bubble the biggest (would change the locked visuals).
+- **Round 4 verdict** (2026-12-14): "That wasn't really what I was getting at. I was expecting 3 completely new sound
+  designs based on 1. And the part you changed was not what I was talking about: I was talking about the several
+  impact sounds while it is bubbling, not the payoff." (= the knocks on the 7 rumbles in the build). Lesson: "base on
+  X" = whole new designs inspired by X, not one part swapped; ask which part before rebuilding. A single-part pitch
+  was refused: "pitch complete sound designs, not just replacing the one part". Picked from four whole designs:
+  **Simmer to roll, Fizz, Lava pot** (not Kettle).
+- **1h sound round 5 (Boil only)**: 1 = round 3's Boil 1 unchanged; 2 Simmer to roll (a new bubble stream joins on each
+  rumble, higher and quicker, no knocks; a deep glug; pops climb a held G chord), 3 Fizz (tiny warm bubbles into a fizz,
+  a deeper bubble burst per rumble; a cork-like pop; pops run up a G arpeggio), 4 Lava pot (big low bloops speeding, a
+  heavy gloop per rumble; a gloop burst; low plops stepping down + a low G chord).
+  Critic fixes (round 5): Simmer each new stream announced by one lower, full bubble (the rumble shakes had no sound),
+  paired pops an octave apart (same-pitch pairs could cancel), pop chirps capped at 600 Hz; Fizz the fizz ×0.7 lower,
+  the cork glide .03 s (was a cartoon drop), pops pitched by bubble size + one F chord after the last (was Simmer's
+  climb); Lava no knocks on the rumbles (a bigger, longer gloop instead: those were the disliked impacts), an octave on
+  the build bloops for phones.
+- **Round 5 verdict** (2026-12-14): Boil is between **Simmer to roll and Fizz**, "definitely going to lock one of
+  those"; decide after the other two finales are done. Next: Forge or Fuse (both still at round 3; the user: "not really
+  feeling the impacts for forge and the fuse isn't really landing, I'll explain why later").
+- **Forge, round 6** (2026-12-14). Diagnosis of round 3 Forge (checkboxes): **build-up wrong, doesn't match the visual,
+  after the hit wrong** (the impact itself not ticked); the user: "also want to keep the sound of the sparks resting
+  after the finale explosion ... bring the original sound for forge back for comparison". Picked from four whole
+  designs: **Sparks thrown, Heat crackle, Springing bar** (not Glowing hotter). Page: 1 Original (fbOrig), 2 Sparks
+  thrown (each blow a knock + a spray of the original's spark ticks, more each blow; huge spray on the strike), 3 Heat
+  crackle (warm low ember crackle growing between the blows, dying down after), 4 Springing bar (a knock + a low twang
+  beating at 6 Hz like the bar's flex, tighter each blow; a deep twang on the strike). All: strike, jolts P+.1/.22, end
+  slams P+.3, then the original's spark rest (`sparkRest`, at the original's own level).
+  Critic fixes (round 6): after the strike the jolts are felt as low bumps (body only) and one slam for the ends (was
+  five knocks in .31 s, a string of impacts); build knocks step up a scale (Sparks, Crackle); Sparks capped (2-6 a blow,
+  11 on the strike); Crackle ≤40/s in a 500-800 Hz band (was a hiss, like Fuse); Springing bar steps through the scale
+  (was chromatic, sour), the strike's twang .5 s (1.2 s read as a hum).
+- **Round 6 verdict** (2026-12-14): "sparks and heat sound pretty much the same but I'm not really feeling any of these
+  options. Maybe we lean back towards the metal strikes? ... maybe 1 design that's springy." Picked: **Hot iron,
+  Ringing anvil, Springy steel** (not Ring + chord).
+- **Forge, round 7**: 1 Original; 2 Hot iron (a dull damped metal tonk each blow, heavier and a touch lower; the strike
+  the heaviest tonk + a short clang); 3 Ringing anvil (the same anvil ring each blow, louder, rings overlapping; one big
+  ring hanging over the tail); 4 Springy steel (a ruler-flick thwang: a 40 ms dip springing back, a fast wobble dying,
+  tighter up the scale each blow; a deep thwang on the strike). All end with one slam at the ends + the spark rest.
+  Critic fixes (round 7): Hot iron steps a touch up (falling pitch worked against the charge); the anvil's beating layer cut to .2 s (2 Hz beats made a slow wah hum); Springy steel gets the second jolt's bump.
+- **Round 7 verdict** (2026-12-14): "Hot iron is the direction but I want a calmer and/or more satisfying sound on the
+  strikes." Round 8 (Hot iron variants): 1 Hot iron as it was; 2 Rounder (no click, a soft 8 ms attack, a soft octave
+  instead of the metal partial, a longer warm body, gentle growth; a warm fifth under the strike instead of the clang);
+  3 Weighted (a deep body + the tonk + a short low crunch + a muted settle; a longer settle on the strike); 4 Muffled
+  thunk (hammer into soft hot iron: short, low, round, almost no metal; a little metal only on the strike).
+  Critic fixes (round 8): Rounder gets a short soft knock (it had no transient: boops), its 65 Hz hum → 131 Hz; Weighted's body moved up to 110-130 Hz + an octave, no metal partial (the sub was its loudest layer: not calmer, and quiet on phones); Muffled thunk raised to 160 Hz with a stronger octave (phones); the jolt bumps get an octave; the second jolt added where missing.
+- **Round 8 verdict** (2026-12-14): "Maybe a little more reward-like/different, I'm not really sure how to describe".
+  Checkboxes: base **Muffled thunk**; reward = **chord on the strike + shimmer after**; "a bell would be too grating".
+  Round 9: 1 Muffled thunk, 2 + a warm G chord blooming from the strike (bottom first, soft attacks), 3 + a soft shimmer
+  after (22 gentle G-scale notes 392-784 Hz thinning out), 4 both. 2-4 use option 1's levelling (same thunk).
+  Critic fixes (round 9): the chord's top B starts at P+.3 (clashed with the strike's 474 Hz partial); the shimmer's attack 35 ms, top note 659, level .004 (a 12 ms attack on random notes read as a music box, sat over the spark ticks).
+- **Round 9 verdict** (2026-12-14): "I like the shimmer, keep that, but the part I am iffy on is the impacts, not the
+  finale." The end is fixed: the thunk strike + shimmer + spark rest. Round 10 (the 7 blows only; all four ticked):
+  1 round 9's thunk blows; 2 Thunk + notes (a warm note per blow up G A B D E G A); 3 Thunk + sparks (2-3 spark ticks
+  per blow); 4 Muted clink (a short damped clink around 330 Hz, no ring); 5 Deep thump (110 + 220 Hz round thump +
+  a low crunch, heavier each blow).
+  Critic fixes (round 10): sparks per blow 2.5x louder (were lost under the levelled thunk); the clink steps on G-scale notes from 294 Hz (0.4-semitone steps were out of key with the shimmer); the thump's tail .14 s (ran together into a hum) with stronger 220 + a 330 Hz layer for phones.
+- **Forge → Final blow sound LOCKED** (2026-12-14, round 10): **Thunk + notes, no shimmer**: each blow a soft muffled
+  thunk (fThunk 160 Hz, up .4 semitone a blow) carrying a warm note up G A B D E G A (196-440 Hz, 15 ms attack, .5 s);
+  the strike a big soft thunk (131) + a short low clang (196, 474), jolt bumps (98/196, 110), a soft slam at the ends
+  (thunk 131), then the original's spark rest (16 ticks 600-1000 Hz from P+.5). Page xp-levelend-snd.html, FB option 1.
+- **Fuse, round 4** (2026-12-14). What's off: **the crackle** (only). Picked all four whole designs: 1 Sputter + notes
+  (sparse low pops, a brighter pop + a note up E minor on each rumble); 2 Ticking timer (soft wooden ticks speeding up,
+  a heavier tock per rumble, a faint low sputter); 3 Firecracker string (bursts of 2-5 snaps on the rumbles, quiet
+  between); 4 Ember sparks (no crackle: a soft low glow stepping up per rumble + a few spark flicks). All share round
+  3's Sparkler payoff (two blips as the ends crack, the big blast, soft drops).
+  Critic fixes (round 4 Fuse): sputter pops louder with a 280-380 Hz layer (phones); the timer's tick 330 Hz (440 tinky) and tock 262 + 131 Hz; quiet snaps between the firecracker bursts; Ember sparks' held glow notes (a hum) → short soft glow notes per rumble + one between; builds raised to ~0.75-1.0 of the Forge build (short pops measure lower than they sound).
+- **Fuse round 4 verdict** (2026-12-14): "don't really like any of these. I was expecting more of a 'grind' sound
+  similar to other designs we've had for XP." Ticked: the quests' Trrring, a grinding-wheel scrape, Ember's crunch.
+  Round 5: 1 Trrring fuse (Trrring ticks 480 tri + 240 sine speeding .14 → .026 s, climbing the scale; a knock per
+  rumble); 2 Grinding wheel (rough grains 40 → 140/s, a step up a G scale per rumble, a scrape burst on each); 3 Ember
+  crunch (small Ember knocks rolling faster, a fifth joins halfway, a bigger knock per rumble). Same blast (fdBlast).
+  Critic fixes (round 5 Fuse): the Trrring an octave lower (360/180 Hz; the top steps went tinky); the grind's grains ±14% pitch with twice the low noise (one pitch buzzed like a hum); the running Ember knocks short (.07 s; .3 s knocks piled into a drone).
+- **Fuse → Detonation sound LOCKED** (2026-12-14, round 5): **Ember crunch**: short Ember knocks (220 tri + 110 sine,
+  .07 s + a 450 Hz crunch) rolling along the fuse, gaps .13 → .035 s, a short fifth (165) joins halfway, a bigger Ember
+  knock on each rumble stepping up (110 × 0,2,4,5,7,9,12 semitones); held beat; payoff fdBlast (two Absorb blips as the
+  ends crack, fBoom + low knock + a 400 Hz roll where the fronts meet, Ember's soft drops). Page FD option 1.
+  Boil page now shows only Simmer to roll and Fizz for the last pick.
+- **Boil → Bubbles rise sound LOCKED** (2026-12-14): **Simmer to roll** (a stream of bubbles joins per rumble, each
+  announced by a bigger lower bubble; held beat; a deep glug as it lets go; the 13 pops climb a G chord that holds).
+  Page BR option 2. **1h sound round done**: Forge = Thunk + notes (no shimmer), Fuse = Ember crunch, Boil = Simmer to roll.
+- **The user's note for the build (2026-12-14):** "we should consider maybe toning/scaling down the sounds; I want to
+  test with an actual level-up because I don't want to take away from the actual level-up moment in game. Maybe we'll
+  scrap the finale bar moment and just have normal roll-over." So: build 1h so the finale's sounds (and the finale
+  itself) can be scaled down or switched off for a plain rollover, and decide after an in-game test next to the game's
+  own ding and level-up text.
+
+### 1g rested sound rounds (2026-12-14)
+- **Rested kill, round 1** (page `docs/mockups/xp-rested-snd.html`, Final tab, "Rested kill sound" row; a copy of
+  xp-rested.html with the C mote landings hooked: lift .36 s, land i of n, arrive). Ticked all four: 1 Today (pourSnd +
+  arriveSnd); 2 Absorb echoes (a softer Absorb blip per mote, G A B up, the last fuller); 3 Second contact (no notes:
+  one soft muffled hit as the last mote strikes); 4 Drops in water (a soft rising bloop per mote, E D C down, a low
+  splash under the last); 5 Warm arpeggio (a soft low G on the lift, D G B as they land: a tiny chord).
+  Critic fixes: snote ignores VG, so the new sets now step down on repeats (sn wrapper); echoes 1.5x and drops ~2x louder (were far under today's); drops' rise narrowed to f*.92 (three wide bloops read cartoonish); Second contact's pitch varies per kill (147-220); the arpeggio short (.25 s) and its chord turns each kill (G, C, D, Em).
+- **Rested kill round 1 verdict** (2026-12-14): "I like 2 and 5 but it gets a little annoying when grinding, which was
+  the biggest point for kill XP gains." Ticked: Fold on repeats, One note per kill, Darker when grinding (not Tune
+  across kills). Round 2 (default moment Grinding): 1 Echoes and 2 Arpeggio as round 1; 3 Fold (full arpeggio on a
+  single kill, then 3 notes, 1 note, then nothing until a 6 s pause); 4 One note per kill (only the last mote, an
+  Absorb-like blip on a turning chord note); 5 Darker (echoes quieter x.72, 2 semitones lower and duller each kill in
+  a row, back after 6 s).
+  Critic fixes (round 2): One note's chord note random, never the same twice (a fixed cycle became a 4-note earworm); Darker drops only 3 semitones once (a whole step a kill sounded sad and went silent on phones), the rest is filter + volume (x.8).
+- **Rested kill round 2 verdict** (2026-12-14): **Darker when grinding** is the sound. But "the several hits back to the
+  bar make it feel like a multiple-kill moment ... maybe the animation should be changed"; "maybe the kill moment
+  itself gets some more effects/glow". Round 3 (visual, same page, "Rested hit" row): one star for the whole gain, the
+  hit grows when rested; sound = Absorb + one Darker blip on the hit. K1 Blue bloom (a wide soft blue glow seeping
+  into the stretch), K2 Halo + sparks (blue rings + 10 blue-tipped sparks), K3 Stretch flares (the stretch flashes, a
+  band runs front → marker), K4 Heavier star (bigger star with a blue tail, a heavier blue-white flash, more sparks,
+  more shake), K5 Marker pulse (the marker glows and rings at the same instant; the user's own idea).
+  Critic fixes (round 3): each option's sound fits it (K4 a lower fuller hit, K5 a soft note from the marker); K1 linger .45 s; K2 one 22 px ring, 6 sparks (36 px clipped the buttons); K3 a gradient (no solid fill), the band .25 s and brighter, a glint on the marker; K4's tail shallower and shorter (clutter); K5's ring max 12 px.
+- **Rested kill LOCKED** (2026-12-14, round 3): **K3 Stretch flares** + the Darker-when-grinding sound. One star for
+  the whole doubled gain (the 1a lock); on the hit the rested stretch (front → marker) flashes as a gradient (bright at
+  the front, .14 s), a bright band (30 px) runs along it to the marker in .25 s (eased) and ends in a small glint on the
+  marker; no motes. Sound: the kill's Absorb + one Darker blip on the hit (rkBlipD at semi(4), 1.5, full; each kill in
+  a row x.8 quieter, filter x.75, -3 semitones from the 2nd; back after a 6 s pause). Replaces C Drawn from the stretch
+  (its three motes read as three kills). Page xp-rested-snd.html (restHit, rkHitSnd).
+- **Rested runs out, sound round 1** (2026-12-14; same page, Final, "Runs out sound" row, moment The last rested kill):
+  1 Today (ghostSnd: hitBody .55 + low G, low C at .32); 2 Pop-off + fade (a soft low Absorb-family pop, then G and D
+  stepping down as it lifts, quiet as purple settles); 3 Lift and land (a soft D easing up a step as it rises; a soft
+  knock + warm low G as the purple edge lands at .32). Ticked: keep Today, Pop-off + fade, Lift and land. Fix found:
+  the K rested hits never set st.bonus, so the run-out never started after them (now set on the hit).
+  Critic fixes: Pop-off's pop low and round (no rising blip: it sounded like a second kill hit), its notes rise D → G (a drop read sad), both louder; Lift and land's lift two separate notes D, E (the glide was siren-like), louder.
+- **Runs out round 1 verdict** (2026-12-14): "I kind of like them but they seem too 'upbeat' for something that is a
+  loss of power / loss of a bonus." Ticked all four: round 2 = 1 Pop-off, 2 Lift and land (round 1); 3 Glow going out
+  (lift/land, the notes darken as they ring: a closing filter, a dull low G on the landing); 4 One step down (pop, then
+  one warm fifth drop G → C); 5 Minor color (lift/land in E minor); 6 Unplugged (no notes: a muffled low thunk, a duller
+  settle).
+  Critic fixes (round 2): Glow's lift notes sawtooth (a closing filter barely changes a triangle) and falling E → D; One step down's C lands with the purple edge (.32); Minor's lift falls E → B and its chord an octave up in triangles (phones); Unplugged gets a 392/330 Hz lowpassed triangle body (was near silent on phones).
+- **Runs out round 2 verdict** (2026-12-14): none; "of the 6 I still prefer 1 and 2, so maybe brand new ideas or keep
+  one of those 2". Round 3 (new mechanisms; Pop-off + fade and Lift and land kept): 3 Winding down (four soft ticks on
+  one pitch slowing and stopping, a soft knock as purple lands); 4 Pulled away (a low D swells in and is cut off as
+  the ghost is gone, a quiet settle); 5 Echoes away (the pop and three quieter, duller echoes, no notes).
+  Critic fixes (round 3): Winding down's ticks near-flat in volume (the slowing carries it, not fading like Echoes) at 0/.05/.11/.20, knock at .34; Pulled away's octave louder (phones); Echoes away x.7 per echo with a stronger 240 Hz part (the last echoes were inaudible).
+- **Rested runs out sound LOCKED** (2026-12-14, round 3): **Echoes away**: the soft low pop as the ghost pops off
+  (sn 120 Hz lp 1600 + noise 450 + 240 Hz triangle), then three echoes at .12/.23/.33 s, each x.7 quieter with the
+  lowpass x.6 duller; no notes. Page xp-rested-snd.html (RXSET.echo), with U Ghost lifts off.
+- **Bar turns blue, sound round 1** (2026-12-14; Final tab, "Turns blue sound" row, moment The bar turns blue). The
+  user: "I really like bar turns blue and entering an inn already" (today's sounds kept as option 1). Ticked: 2 Echoes
+  in (the runs-out lock mirrored: dull echoes nearing into a warm pop + G as the marker appears), 3 Glow coming on (a
+  G chord swelling in dull and brightening, a filter opening; a round note on the marker), 4 Breath in, breath out
+  (D then G rising, a gentle knock + G on the marker, a lower chord breathing back).
+- **New design need (the user, 2026-12-14):** "we may need a 'Bar turns blue + entering an inn' animation to combine
+  both of them for the case you walk into an inn and it turns blue at the same time, which is always the case if you
+  are not rested." To design after the rested sound rounds (or when the user picks it): one scene for entering an
+  inn with no rested (Breath of blue + the rested-area entrance together).
+  Critic fixes: each option its own ending (they all closed on the same low chord): Echoes in ends with two faint echoes, Glow with the chord coming back dull (a closing filter), Breath keeps the lower chord; Echoes' pops 220/440 Hz, lowpass >= 900, evenly spaced (were near silent on phones); Glow in triangles opening only to 1200 Hz (sawtooth was buzzy); Breath's D and G overlap (two plucks before), its knock at 330 Hz.
+- **Bar turns blue sound LOCKED** (2026-12-14): **today's** (blueSnd: a soft swelling chord as the breath runs, a high
+  note as the marker fades in, a lower chord as it breathes back). The user: "Still like 1 the best." The three new
+  options were built as ticked; they were not redesigned around the user's note that they already like today's
+  turns-blue and entering-an-inn sounds (asked 2026-12-14, answered honestly).
+- **Rested area, sound round 1** (2026-12-14; Final tab, "Rested area sound" row; Moment: Entering an inn / While
+  resting / Leaving). Ticked: 2 Tonal breath (a G chord swelling in like an inhale + the two soft heartbeats; one very
+  soft swelled note per 7 s breath while resting, G / D alternating; the chord sinking out note by note on leaving);
+  3 Welcome and farewell (entering D G B rising + the heartbeats; silent resting; leaving D G an octave lower).
+  1 = today's (the user likes the entering sound).
+  Critic fixes: Tonal breath's resting note skips the first cycle and leaving (it stacked on the entering/leaving sounds), steps down x.7 a cycle and stops after the 4th (fatigue), G/D at 196/294 (147 Hz is lost on laptops); its entering notes swell in one after another (was too close to today's chord); Welcome's notes overlap (.15 s) with a soft sine top (it sounded like a notification ding-ding-ding).
+- **Rested area round 1 verdict** (2026-12-14): "between 1 and 2" (today's, Tonal breath); open. Proposed: decide
+  inside the combined "turns blue + entering an inn" scene, where the entering sound plays with the locked turns-blue
+  sound. (The user asked what happened to the turns-blue round: it was locked as today's on "Still like 1 the best".)
+- **Walking into an inn with no rested, round 1** (2026-12-14; page xp-rested-snd.html, Final tab, rows "Inn scene" +
+  "Entering sound", Moment "Entering, not rested"). One scene for the always-together case: the bar turns blue (Breath
+  of blue) and the rested area (Combined) starts, then the resting cycle. The entering sound is a switch (today's or
+  Tonal breath): the user is between the two and decides them here. Ticked: 1 In sequence (Breath of blue, then
+  instead of breathing back the frame lights from the new marker with the two heartbeats), 2 One breath (one crest
+  turns the fill blue and lights the frame behind it, the frame closes around the marker with the heartbeats), 3 Marker
+  leads (the marker first with the turns-blue note, the blue spreads back from it while the frame runs out to both
+  ends; heartbeats on arrival). Frame First (the frame lights, its glow sinks into the fill) not ticked.
+  Critic fixes: In sequence's entering chord uses another voicing (it repeated the turns-blue chord's notes); One breath's frame lines brighter while the crest runs; Marker leads' first heartbeat stronger. Not taken: the marker swelling on its beats (the user asked for the glow only, 2026-12-13).
+- **Inn scene round 1 verdict:** "between 2 and 3"; asked what would settle it, the user ticked **Merge them**. Round 2:
+  option 4 **Marker, then one breath** (the marker first with the turns-blue note and a glow, 0-.35 s; one crest from
+  the start of the bar to the front .35-1.45 s turning the fill blue and lighting the frame behind it; the frame
+  closes around by 1.85 s with the two heartbeats at 1.45/1.8 = the entering sound's beats; then the resting cycle).
+  Critic (round 2): reads as one scene, both liked parts kept. Its timing note was a misread still time (the crest is at half way at a=.9 s, as planned); the heartbeat as the marker appears is meant (from 3); the blue stretch beside the purple before the crest arrives is kept (the marker's stretch shows first).
+- **Inn scene round 3** (2026-12-14). The user: "I liked the original blue bar appears ... instead of combining both
+  animations, bar turning blue stays the same but we ensure that the while resting and then the leave resting applies
+  here." Option 5 **Turns blue, then resting**: Breath of blue exactly as locked (its own sound, breath-back
+  included), then the Combined resting cycle fades in over 1 s (no entering animation); leaving = the locked one.
+  The sound switch now only decides resting/leaving: today's (silent resting) or Tonal breath (a note per breath from
+  the 2nd cycle, x.7 each, stops after the 4th).
+- **Inn scene LOCKED** (2026-12-14): **5 Turns blue, then resting** (the user: "Lock 5 but lets do quick sound round
+  for turning blue"). Resting/leaving sound (today's vs Tonal breath) still open; turns-blue sound reopened for a
+  quick round 2 (round 1's Echoes in, Glow coming on, Breath in/out lost to today's).
+- **Turns-blue sound round 2** (2026-12-14; Final tab, "Turns blue sound" row, heard inside inn scene 5). Ticked:
+  2 Water fills (soft bubbles rising G A B D E G with the fill, a deeper gloop on the marker, a low swell back),
+  3 Rising run (D G B D climbing with the crest, G on the marker, D as it breathes back), 4 Calm exhale (a very soft
+  low tone in, one warm G chord on the marker, its soft echo back). Not ticked: Warm pad + bell.
+  Critic fixes: Water's bubbles slow and barely gliding (6% over .15 s, .035 s attack: they were cartoon bloops), its drop and swell at 196/294 (147 is lost on phones); Rising run lands on G+B together, not a jump to high G (a 'done' chime); Calm exhale's start twice as loud with a soft octave, its echo at 196 up.
+- **Turns-blue sound LOCKED again as today's** (2026-12-14, round 2: "Keep 1"). Water fills, Rising run, Calm exhale
+  stay on the page as reference.
+- **Resting sound round 2** (2026-12-14). Asked to pick today's / Tonal breath, the user: "We need to do proper sound
+  rounds". Whole designs for entering (already rested) + resting + leaving; ticked Distant bell, Settle in / get up,
+  "2 new options". Built (Final tab, "Resting sound" row; a button plays five minutes of resting sounds in 30 s):
+  3 Distant bell (a mellow low bell + warm chord in; one far tone ~every 42 s, G/A, stepping down to a floor; two
+  rising a fifth out), 4 Settle in, get up (D B G down in, silent, G B D up out), 5 Idle strum (new: a soft low strum
+  in; one plucked scale note every ~28 s, quieter, stops after six; a quick strum up out), 6 Door knocks (new: two
+  soft knocks + a warm note in; silent; a knock, a low note and a softer closing knock out). 1 Today, 2 Tonal breath
+  kept for reference; Welcome and farewell dropped.
+  Critic fixes: the bell's resting tone stops after eight (it rang forever) with a slower, softer attack (it sounded like an electric piano); Settle's leaving a held G+D swell (its rising notes matched Idle strum's); Strum's fifth pluck over a G bass, not a rough A over G; Door's knocks softer than its notes and the closing knock lower (it was the same pitch).
+- **Resting sound LOCKED: Tonal breath** (2026-12-14, round 2: "I think i still like tonal breath"): entering
+  (already rested) the notes of a G chord swelling in one after another + the two soft heartbeats; resting one soft
+  swelled note per 7 s breath from the 2nd cycle (G/D 196/294 + soft octave), x.7 each, silent after the 4th;
+  leaving the chord sinking out note by note + a faint heartbeat. With the inn scene (5) the entering is the turns-blue
+  sound (today's, locked) and Tonal breath's resting part follows. Bell, Settle, Strum, Door stay as reference.
+- **Snap ripple sound round 1** (2026-12-14; page xp-rested-quests.html, Final tab "Ripple sound" row; t = 0 the
+  snap, ripple .25-.75 s). 1 Today (C5, G5). Ticked: 2 Echo of the snap (the snap's body three times softer and
+  duller down the bar, a round knock at the marker), 3 Rested chime pair (G4, then D5 over G4, rounder), 4 Ripple
+  ticks (four soft muted ticks climbing G A B D with the ripple, the last warmer). Not ticked: Low sweep note.
+  Critic fixes: Echo of the snap quieter (it was ~3x today's and could read as a second snap; the closing knock no louder than the echoes); Rested chime pair swells in like the inn's chords instead of struck notes (it was today's two notes moved down); Ripple ticks spaced to land the last one as the ripple reaches the marker (.75 s).
+- **Snap ripple sound LOCKED: today's** (2026-12-14, "1"): two soft notes, C5 (523) at .25 s and G5 (784) at .75 s, through the reverb swell. Echo, chime, ticks stay as reference.
+- **Blue embers sound round 1** (2026-12-14; page xp-rested-tenth.html, Final tab "Embers sound" row). All four
+  ticked: 2 Glow fading (G + D triangle swell darkening with a closing filter), 3 Rising ember notes (G A B D, very
+  soft, the last held), 4 Ember settle (four rounder drops stepping up D E G A), 5 Inn echo (one swelled note
+  alternating G / D per crossing, a cousin of Tonal breath). 1 = today's swell. Page fix: a startup line set RQT before
+  its declaration (a load error that stopped the page); moved to the end.
+  Critic fixes: the Ember chord alternates G B D / F A C per crossing, so every option now fits both: Rising notes G A C D (B clashed with F), Ember settle C D G A with a softer attack (E clashed, and it echoed the Ember's own drops), Inn echo G or C following that crossing's chord, without the random detune (its octave pair beat); Glow fading louder and not closing below 400 Hz (phones); Rising notes louder.
+- **Blue embers sound LOCKED: today's** (2026-12-14, "1"): one soft low swell (220 + 330 Hz, .4 s rise). The four others stay as reference.
+- **Blue mist sound round 1** (2026-12-14; page xp-rested-discover.html, Final tab "Mist sound" row). Ticked: 2 Mist
+  settling (G chord swelling with the haze, an A on top drifting down to G as it settles), 3 Air-free shimmer (G4 / D5
+  fading in and out with the haze's bumps, a round low G as it settles). 1 = today's. Same page fix as the 10% page
+  (a startup line set RQT before its declaration).
+  Critic fixes: no whole-step rubs or near-unisons with the discovery's own 262/392/588 while it rings: Mist settling G + E (not D), its A ends before the G comes in, E louder for phones; Air-free shimmer E4 / G5 (D5 beat against the discovery's 588 at 1 Hz) and louder.
+- **Blue mist sound LOCKED: Mist settling** (2026-12-14, "2"): with the haze a G3 (196, .012) + E4 (330, .009) swell
+  (.35 s rise, 1.6 / 1.1 s), an A4 (440, .006) on top that ends at ~.8 s, then G4 (392, .007) swelling in at .85 s as
+  the mist settles (the chord lands home). Plain sines, no detune.
+- **Marker lands sound round 1** (2026-12-14; page xp-rested-levelend.html, Final tab "Landing sound" row). All four
+  ticked: 2 Rounder knocks (196 Hz knock + faint G, a softer 220 on the bounce), 3 Arc swell + land (a short C→E swell
+  to the arc's top, knock + warm G chord), 4 Inn voice (a soft knock, G B D swelling in one after another), 5 Silent
+  arc, one note (one soft G on landing). 1 = today's knocks.
+  Critic fixes: Rounder knocks' G louder and shorter (phones); Arc swell is two steady notes (C, E) in the arc's second half instead of a glide over the finale's end, its knock on G (170 rubbed the chord), the chord shorter; Inn voice's knock on G, its notes quicker and shorter (it read like a second fanfare); Silent arc gets a light knock under the note (no contact before) and an audible octave. Bounce left silent in 4 and 5 as pitched.
+- **Marker lands sound LOCKED: Inn voice** (2026-12-14, "4"): on landing a soft knock (rknock 196 Hz, .03), then
+  G3 B3 D4 (196/247/294, .011 each) swelling in .08 s apart (.12 s rise, .6 s fall); the bounce silent; nothing during
+  the arc. **Every rested sound round is done** (kill K3 + Darker; runs out Echoes away; turns blue today's; resting
+  Tonal breath; inn scene 5; Snap ripple today's; Blue embers today's; Blue mist Mist settling; Marker lands Inn
+  voice). Next: the 1g levelling pass.
+- The user (2026-12-14): toning the finale sounds down waits until after implementation, tested in game.

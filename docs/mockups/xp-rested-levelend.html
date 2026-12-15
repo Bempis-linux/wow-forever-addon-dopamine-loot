@@ -59,6 +59,8 @@
   </div>
   <div class="pane" id="p-final">
     <div class="row"><b>Rested bar's end</b><button data-rt="ML">Locked: Marker lands</button></div>
+    <div class="row"><b>Landing sound</b><button data-mls="cur">1</button><button data-mls="round">2</button><button data-mls="arc">3</button><button data-mls="inn">4</button><button data-mls="one">5</button></div>
+    <p class="desc" id="mlsdesc"></p>
     <div class="row"><b>Locked</b><button data-turn="1" class="on">In turns (each level the next)</button><button data-lo="FB">Forge → Final blow</button><button data-lo="FD">Fuse → Detonation</button><button data-lo="BR">Boil → Bubbles rise</button></div>
     <div class="row"><b>Moment</b><button data-m="lkill">A kill levels you</button><button data-m="lquest">A quest levels you</button><button data-m="lgrind">Grinding the last bit</button><button data-rp>▶ Replay</button></div>
     <div class="row"><b>Bar position</b><button data-flip="0" class="on">Bottom</button><button data-flip="1">At the top (flipped)</button></div>
@@ -2530,6 +2532,25 @@ const RTS = {
 document.querySelectorAll('[data-rt]').forEach(x => x.onclick = () => { RQT = x.dataset.rt; sync(); play(); });
 RQT = 'ML'; RTS.ML.name = 'The bar\x27s end on a rested bar, locked 2026-12-14: Marker lands';
 addEventListener('keydown', e => { const i = '01234'.indexOf(e.key); if (i >= 0) { RQT = ['A', 'PB', 'ML', 'BQ', 'SW'][i]; sync(); play(); } });
+
+// ---------- 1g sound round: Marker lands (2026-12-14). L = the landing (fresh-bar fill + .45 s); the arc flies L-.7 to L,
+// one bounce at L+.3. cur = today's knocks. All four ticked: Rounder knocks, Arc swell + land, Inn voice, Silent arc.
+let MLS = 'inn'; const mlSnd0 = RTS.ML.snd;
+function mlSw(f, t, vol, atk, dec, f2) { if (!sOn() || t + atk + dec < 0) return; const A = ac(), T = A.currentTime + Math.max(0, t) / SPEED, o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + atk); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + atk); g.gain.exponentialRampToValueAtTime(.0001, T + atk + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + atk + dec + .05); }
+const MLSET = {
+  cur: { name: '1. Today', desc: 'Today’s: a low wooden knock (150 Hz) as it lands, a lighter one (175 Hz) on the bounce.', play: () => mlSnd0() },
+  round: { name: '2. Rounder knocks', desc: 'Today’s idea, warmer and audible on phones: a round knock (196 Hz) with a faint G under it as it lands, and a softer, higher one on the bounce.',
+    play: (L) => { rknock(L, .045, 196); noise(L, .012, .04, 600, .003); mlSw(196, L, .016, .02, .4); rknock(L + .3, .02, 220); } },
+  arc: { name: '3. Arc swell + land', desc: 'Two soft steady notes rising with the arc (C, then E near its top; no glide), then the landing knock with a warm G chord: the rested bonus carried over to the new level.',
+    play: (L) => { mlSw(262, L - .5, .005, .08, .3); mlSw(330, L - .25, .005, .08, .3); rknock(L, .04, 196); [196, 247, 294].forEach((f, i) => mlSw(f, L + .01 + i * .02, .009, .03, .7)); rknock(L + .3, .012, 200); } },
+  inn: { name: '4. Inn voice (locked)', desc: 'Tonal breath’s voice: a soft knock as it lands, and the notes of the G chord swell in one after another (G, B, D), the rested state carrying on into the new level. The bounce is silent.',
+    play: (L) => { rknock(L, .03, 196); [196, 247, 294].forEach((f, i) => mlSw(f, L + i * .08, .011, .12, .6)); } },
+  one: { name: '5. Silent arc, one note', desc: 'Minimal, so it never competes with the level-up: nothing during the arc, one soft warm G with a light touch as it lands, the bounce silent.',
+    play: (L) => { rknock(L, .02, 196); mlSw(196, L, .016, .02, 1.0); mlSw(392, L, .009, .02, .7); } } };
+RTS.ML.snd = function () { const L = RZ.tr + .45 - S.age; if (MLS === 'cur') return mlSnd0(); MLSET[MLS].play(L); };
+function syncMLS() { document.querySelectorAll('[data-mls]').forEach(x => { x.classList.toggle('on', x.dataset.mls === MLS); x.textContent = MLSET[x.dataset.mls].name; }); const d = document.getElementById('mlsdesc'); if (d) d.innerHTML = '<b>1g sound round: Marker lands</b> (the level-up finale as locked, in turns; this plays as the marker flies and lands). <b>' + MLSET[MLS].name + ':</b> ' + MLSET[MLS].desc; }
+document.querySelectorAll('[data-mls]').forEach(x => x.onclick = () => { MLS = x.dataset.mls; RQT = 'ML'; sync(); syncMLS(); play(); });
+syncMLS(); setTimeout(() => document.querySelector('[data-tab="final"]').click(), 0);
 
 sync(); play(); requestAnimationFrame(frame);
 </script>

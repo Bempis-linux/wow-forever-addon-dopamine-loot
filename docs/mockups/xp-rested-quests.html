@@ -69,6 +69,8 @@
   </div>
   <div class="pane" id="p-final">
     <div class="row"><b>Rested quest</b><button data-rt="SR">Locked: Snap ripple</button><button data-m="quest">One quest</button><button data-m="big">Big</button><button data-m="huge">Huge</button><button data-m="hub">Quest hub run</button></div>
+    <div class="row"><b>Ripple sound</b><button data-rqs="cur">1</button><button data-rqs="echo">2</button><button data-rqs="chime">3</button><button data-rqs="ticks">4</button></div>
+    <p class="desc" id="rqsdesc"></p>
     <div class="row"><b>Quest turn-in</b><button data-fin="quest">Normal (under 10%)</button><button data-fin="big">Big (10-25%)</button><button data-fin="huge">Huge (25%+)</button><button data-fin="hub">Quest hub run</button><button data-fin="fast">3 fast</button></div>
     <div class="row"><b>Bar position</b><button data-flip="0" class="on">Bottom</button><button data-flip="1">At the top (flipped)</button></div>
     <p class="desc"><b>Locked in 1.5.0:</b> 1a XP on kills (the shooting star; built and tested in game, xp-kills-p2.html).
@@ -1614,6 +1616,23 @@ document.querySelectorAll('[data-rt]').forEach(x => x.onclick = () => { RQT = x.
 addEventListener('keydown', e => { const i = '45'.indexOf(e.key); if (i >= 0) { RQT = ['SR', 'BT'][i]; sync(); play(); } });
 RQT = 'SR'; RTS.SR.name = 'Quests on a rested bar, locked 2026-12-13: Snap ripple';
 
+// ---------- 1g sound round: Snap ripple (2026-12-14). t = 0 is the snap; the ripple runs .25-.75 s (front -> marker).
+// cur = today's two notes. Ticked: Echo of the snap, Rested chime pair, Ripple ticks.
+let RQS = 'cur'; const srSnd0 = RTS.SR.snd;
+function srEcho(t, k, lp) { noise(t, .03 * k, .05, lp, .003); tone(196, t, .025 * k, .12, 'triangle'); tone(294, t, .012 * k, .08, 'triangle'); }
+function srTick(t, v, f) { noise(t, .012 * v, .025, 600, .002); tone(f, t, .028 * v, .06, 'triangle'); }
+const RQSET = {
+  cur: { name: '1. Today (locked)', desc: 'Today\'s: two soft high notes (C5 as the ripple leaves the front, G5 as it reaches the marker).', play: () => srSnd0() },
+  echo: { name: '2. Echo of the snap', desc: 'The snap\'s own body repeated softer and duller as the ripple runs to the marker (the sound travelling down the bar), with one round knock where it fades at the marker. No notes on top.',
+    play: () => { [[.25, .6, 1000], [.41, .45, 750], [.56, .33, 560]].forEach(([t, k, lp]) => srEcho(t, k, lp)); tone(220, .75, .02, .2, 'triangle'); tone(330, .75, .008, .12, 'triangle'); noise(.75, .014, .04, 450, .003); } },
+  chime: { name: '3. Rested chime pair', desc: 'Today\'s idea in the rested family\'s voice: swelling in, not struck, like the inn\'s chords: a soft G and B swelling as the ripple leaves, D over a low G swelling up as it reaches the marker.',
+    play: () => { rswell(392, .2, .009, .3, .6); rswell(494, .24, .005, .3, .6); rswell(587, .62, .008, .2, 1.0); rswell(294, .64, .007, .22, 1.0); } },
+  ticks: { name: '4. Ripple ticks', desc: 'Four soft muted ticks stepping toward the marker with the ripple (the XP family\'s running knocks, light), climbing G A B D; the last one warmer, with a soft note.',
+    play: () => { [[.25, 196], [.42, 220], [.58, 247], [.75, 294]].forEach(([t, f], i) => srTick(t, .7 + .1 * i, f)); rswell(294, .75, .008, .02, .6); } } };
+RTS.SR.snd = function () { RQSET[RQS].play(); };
+function syncRQS() { document.querySelectorAll('[data-rqs]').forEach(x => { x.classList.toggle('on', x.dataset.rqs === RQS); x.textContent = RQSET[x.dataset.rqs].name; }); const d = document.getElementById('rqsdesc'); if (d) d.innerHTML = '<b>1g sound round: Snap ripple</b> (the snap, then the ripple runs to the marker; the Whum build plays as locked). <b>' + RQSET[RQS].name + ':</b> ' + RQSET[RQS].desc; }
+document.querySelectorAll('[data-rqs]').forEach(x => x.onclick = () => { RQS = x.dataset.rqs; RQT = 'SR'; sync(); syncRQS(); play(); });
+ syncRQS(); setTimeout(() => document.querySelector('[data-tab="final"]').click(), 0);
 sync(); play(); requestAnimationFrame(frame);
 </script>
 </body>

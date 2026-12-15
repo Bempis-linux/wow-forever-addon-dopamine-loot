@@ -54,6 +54,8 @@
   </div>
   <div class="pane" id="p-final">
     <div class="row"><b>Rested 10%</b><button data-rt="ER">Locked: Blue embers rise</button><button data-m="c70">Crossing 70%</button><button data-m="grind">Grinding</button></div>
+    <div class="row"><b>Embers sound</b><button data-tes="cur">1</button><button data-tes="glow">2</button><button data-tes="notes">3</button><button data-tes="settle">4</button><button data-tes="inn">5</button></div>
+    <p class="desc" id="tesdesc"></p>
     <div class="row"><b>Picked</b><button data-pick>D. Spark curtain (plain)</button><button data-rp>▶ Replay</button></div>
     <p class="desc"><b>LOCKED (2026-12-12): D Spark curtain, plain, sound Ember, glow line Raised soft</b> (its six refinement switches were dropped: "leave no add-ons"). 1e design done. The other round 1 options (A Notch run and its endings, B, C, E) stay in the page's code, hidden.</p>
     <p class="desc">1.5.0, part 1e: a <b>kill</b> crossing a 10% mark (quests never play it: their turn-in is already the reward). Nothing locked yet. Brief: <b>a stage cleared + a small celebration</b>, at the mark, about 1 to 1.5 s, every few minutes while leveling. The kill itself plays the 1a lock (Shooting star) unchanged; the 10% moment starts when the fill passes the mark. A = kills round 3 D Notch run, copied; its ending can take the round 3 Implode-burst or Light pillar. Sound: each option has its own (placeholder level, no high dings).</p>
@@ -1685,7 +1687,7 @@ Object.assign(MOMENTS, {
   c20: { f0: .191, ev: [K(.3, .011, 245)], dur: 3.4, note: 'A kill that crosses 20% (a short run).' },
   c90: { f0: .893, ev: [K(.3, .011, 245)], dur: 3.4, note: 'A kill that crosses 90% (the longest run).' } });
 MOMENTS.grind.note = 'Grinding: 8 kills, one every 1.2 s; the third crosses 60%.'; MOMENTS.pull.note = 'A pull of 5 dying at once, crossing 60%.';
-moment = 'c70'; RQT = 'ER'; RTS.ER.name = '10% crossings on a rested bar, locked 2026-12-13: Blue embers rise'; document.getElementById('rtRow').hidden = false;
+moment = 'c70';
 function sync() { document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment)); document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === TEN)); document.querySelectorAll('[data-x]').forEach(x => x.classList.toggle('on', x.dataset.x === TMIX && TEN === 'A')); document.querySelectorAll('[data-dx]').forEach(x => x.classList.toggle('on', DX[x.dataset.dx])); document.querySelectorAll('[data-gl]').forEach(x => x.classList.toggle('on', x.dataset.gl === GLINE)); document.querySelectorAll('[data-s10]').forEach(x => x.classList.toggle('on', x.dataset.s10 === SND10)); document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt));
   document.getElementById('desc').innerHTML = '<b>' + TD[TEN].name + ':</b> ' + TD[TEN].desc + (TEN === 'A' && TMIX !== 'off' ? '<br>' + MIXD[TMIX] : '') + (TEN === 'D' ? '<br><b>Sound, ' + D10S[SND10].name + ':</b> ' + D10S[SND10].desc : '') + (TEN === 'D' ? Object.keys(DX).filter(k => DX[k]).map(k => '<br>' + DXD[k]).join('') : '') + '<br>Round 1: “Really nice mockups”; D picked, E liked. Round 2 = D’s refinements as switches (all off = round 1’s D).' + '<br>The kill plays the 1a lock unchanged. Keys 1-5 pick A-E, space replays; Speed is under Sound &amp; view.'; }
 document.querySelectorAll('[data-gl]').forEach(x => x.onclick = () => { GLINE = x.dataset.gl; TEN = 'D'; sync(); play(); });
@@ -1800,6 +1802,27 @@ document.querySelectorAll('#p-now .row[data-keep]').forEach(r => { if (r.querySe
 document.querySelectorAll('[data-rt]').forEach(x => x.onclick = () => { RQT = x.dataset.rt; sync(); play(); });
 addEventListener('keydown', e => { const i = '01234'.indexOf(e.key); if (i >= 0) { RQT = ['A', 'CR', 'BM', 'SP', 'ER'][i]; sync(); play(); } });
 moment = 'c70';
+
+// ---------- 1g sound round: Blue embers rise (2026-12-14). t = 0 when the curtain starts (the Ember sound plays as
+// locked); the embers lift from ~.15-.65 s along the curtain and fade over ~1.2 s. cur = today's swell. All four ticked.
+let TES = 'cur', TEN0 = 0; const erSnd0 = RTS.ER.snd;
+function teDark(f, t, vol, atk, dec, lp0 = 1100, lp1 = 260) { if (!sOn()) return; const A = ac(), T = A.currentTime + t / SPEED, o = A.createOscillator(), fl = A.createBiquadFilter(), g = A.createGain(); o.type = 'triangle'; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.setValueAtTime(lp0, T); fl.frequency.exponentialRampToValueAtTime(lp1, T + atk + dec); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + atk); g.gain.exponentialRampToValueAtTime(.0001, T + atk + dec); o.connect(fl).connect(g).connect(OUT); o.start(T); o.stop(T + atk + dec + .05); }
+function teSw(f, t, vol, atk, dec) { if (!sOn()) return; const A = ac(), T = A.currentTime + t / SPEED, o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + atk); g.gain.exponentialRampToValueAtTime(.0001, T + atk + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + atk + dec + .05); }
+const teCh = () => (D10n - 1) % 2 === 1; // true: this crossing's Ember chord was G B D (else F A C)
+const TESET = {
+  cur: { name: '1. Today (locked)', desc: 'Today\'s: one soft low swell (A3 with a quiet E4) under the embers.', play: () => erSnd0() },
+  glow: { name: '2. Glow fading', desc: 'The swell kept but warmer and fading with the embers: a low G and D swelling in, then slowly darkening (a closing filter) as the embers fade. Nothing struck.',
+    play: () => { teDark(196, .3, .026, .35, 1.3, 1100, 400); teDark(294, .34, .013, .35, 1.2, 1100, 400); } },
+  notes: { name: '3. Rising ember notes', desc: 'Four very soft low notes drifting up the scale as the embers rise along the bar (G, A, C, D: one per stretch, fitting both of the Ember’s alternating chords, mellow and quiet), the last held a little.',
+    play: () => { [196, 220, 262].forEach((f, i) => teSw(f, .3 + i * .22, .012, .06, .7)); teSw(294, .96, .012, .08, 1.2); } },
+  settle: { name: '4. Ember settle', desc: 'The Ember sound\'s soft drops continued in the blue: four more drops, rounder and quieter, stepping a little up (C, D, G, A, from the Ember’s chords) instead of falling, as the embers lift.',
+    play: () => { [262, 294, 392, 440].forEach((f, i) => snote(f, .3 + i * .17, .016 * (1 - .15 * i), .35, { att: .03, lp: 1400 })); } },
+  inn: { name: '5. Inn echo', desc: 'A tiny cousin of the inn\'s Tonal breath: one swelled note under the embers, G or C, following the Ember’s chord on that crossing, so a rested gain sounds related to resting.',
+    play: () => { const g = teCh(); teSw(g ? 196 : 262, .3, .013, .45, 1.3); teSw(g ? 392 : 523, .34, .003, .45, 1.0); } } };
+RTS.ER.snd = function () { TESET[TES].play(); };
+function syncTES() { document.querySelectorAll('[data-tes]').forEach(x => { x.classList.toggle('on', x.dataset.tes === TES); x.textContent = TESET[x.dataset.tes].name; }); const d = document.getElementById('tesdesc'); if (d) d.innerHTML = '<b>1g sound round: Blue embers rise</b> (the Spark curtain and its Ember sound as locked; this plays under the embers). Try Grinding too: it plays every 10%. <b>' + TESET[TES].name + ':</b> ' + TESET[TES].desc; }
+document.querySelectorAll('[data-tes]').forEach(x => x.onclick = () => { TES = x.dataset.tes; RQT = 'ER'; sync(); syncTES(); play(); });
+RQT = 'ER'; RTS.ER.name = '10% crossings on a rested bar, locked 2026-12-13: Blue embers rise'; document.getElementById('rtRow').hidden = false; syncTES(); setTimeout(() => document.querySelector('[data-tab="final"]').click(), 0);
 
 sync(); play(); requestAnimationFrame(frame);
 </script>

@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-14, **stop point after 1d Rested (design done)**. Read this first (`session-resume`),
+_Last checkpoint: 2026-12-14, **1g: every sound round done (finales + all rested); next the 1g levelling pass**. Read this first (`session-resume`),
 then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts table and the latest entries at the end)._
 
 ## The user's asks, in order (don't drop these)
@@ -8,10 +8,22 @@ then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts 
    every rested lock is listed below, with its page. 1g covers levelling every XP sound against the others
    (sound fatigue; game loudness: main sound peaks ~-3 dB): kills, quests (the Whum build isn't levelled), 10% Ember,
    discovery (quiet), the bar's end, and the rested touches.
-   **Circle back: the 1h sound round** (not done; the user couldn't test sound then): each finale its own sound; try
-   Forge & anvil, Fanfare swell, War drums vs the current (leveling.md).
+   **1g progress (2026-12-14):** the user asked for sound rounds first for every locked moment that never had one,
+   then the levelling. **1h finales done** (page `docs/mockups/xp-levelend-snd.html`): Forge = Thunk + notes (no
+   shimmer), Fuse = Ember crunch, Boil = Simmer to roll. **User's note for the build:** tone/scale the finale sounds
+   down and test against a real level-up in game; maybe drop the finale for a plain rollover (leveling.md).
+   **Rested sounds all done (2026-12-14; recipes at the end of leveling.md):** rested kill = Darker when grinding folded
+   into a new K3 Stretch flares hit; runs out = Echoes away; bar turns blue = today's (twice); rested area = Tonal breath
+   (xp-rested-snd.html); NEW inn scene (walking in with no rested) = 5 Turns blue, then resting; quests Snap ripple =
+   today's (xp-rested-quests.html); 10% Blue embers = today's (xp-rested-tenth.html); discovery Blue mist = Mist settling
+   (xp-rested-discover.html); bar's end Marker lands = Inn voice (xp-rested-levelend.html). **Next: the 1g levelling
+   pass** (every XP sound against the kill; repeats step down; the Whum build levelled). **Toning the finales down waits until after the build** (the user, 2026-12-14: "toning down will be later after implementation once i can actually test").
+   Pages now open on their Final tab with the sound row on top; the 10% and discovery pages had a startup line that
+   set RQT before its declaration (stopped the page), fixed.
+   Sound-round lessons: pitch whole designs (never swap one part); four options, critic first; silent checks in a
+   background tab, then reload it; "grind" = the XP family's running knocks (Ember crunch, Trrring), not pops/ticks.
    Before building 1f: the in-game /etrace check of the discovery line (leveling.md "1f research").
-   View mode is **pc** again (2026-12-14): open pages in the browser pane at http://localhost:8765/<page>.
+   View mode is **phone** (2026-12-14, /view mobile): send pages with SendUserFile; none of the rested pages has a phone boost.
    Lesson from 2026-12-13: an effect that rides another effect's clock (tk.t) freezes when that clock stops; give
    touches their own clock, and check motion (not only errors) when stepping a page.
 2. **Circle back after 1e**: "once we finish 10% XP gains we can circle back, compare the 2 and see where to separate

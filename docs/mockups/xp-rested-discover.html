@@ -56,6 +56,8 @@
   </div>
   <div class="pane" id="p-final">
     <div class="row"><b>Rested discovery</b><button data-rt="BM">Locked: Blue mist settles</button><button data-m="d1">A discovery</button><button data-m="dkill">Between kills</button></div>
+    <div class="row"><b>Mist sound</b><button data-dms="cur">1</button><button data-dms="settle">2</button><button data-dms="shimmer">3</button></div>
+    <p class="desc" id="dmsdesc"></p>
     <div class="row"><b>Picked</b><button data-rp>▶ Replay</button></div>
     <p class="desc"><b>1f discovery XP: LOCKED 2026-12-12: D Breath, sound Round 2 (a 262 Hz swell + 392/588 notes)</b> (the whole fill brightens back to its start as the front eases onto the new XP, then fades evenly; no hit). 1f design done. 1.5.0, part 1f: the first time you enter a named area the game prints “Discovered X: N experience gained”; that gain gets its own small moment on the XP bar. Brief (2026-12-12): <b>a find + a quiet nod</b>, XP bar only, smaller than a kill’s moment; it can land mid-fight, a few times an hour while questing. Already locked and playing here unchanged: kills (1a) and the 10% crossing (1e Spark curtain, Ember, glow line Raised soft); a discovery never plays the 10% moment.</p>
   </div>
@@ -1691,7 +1693,7 @@ Object.assign(MOMENTS, {
   c20: { f0: .191, ev: [K(.3, .011, 245)], dur: 3.4, note: 'A kill that crosses 20% (a short run).' },
   c90: { f0: .893, ev: [K(.3, .011, 245)], dur: 3.4, note: 'A kill that crosses 90% (the longest run).' } });
 MOMENTS.grind.note = 'Grinding: 8 kills, one every 1.2 s; the third crosses 60%.'; MOMENTS.pull.note = 'A pull of 5 dying at once, crossing 60%.';
-moment = 'd1'; RQT = 'BM'; RTS.BM.name = 'Discovery on a rested bar, locked 2026-12-13: Blue mist settles';
+moment = 'd1';
 function sync() { document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === moment)); document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === TEN)); document.querySelectorAll('[data-x]').forEach(x => x.classList.toggle('on', x.dataset.x === TMIX && TEN === 'A')); document.querySelectorAll('[data-dx]').forEach(x => x.classList.toggle('on', DX[x.dataset.dx])); document.querySelectorAll('[data-gl]').forEach(x => x.classList.toggle('on', x.dataset.gl === GLINE)); document.querySelectorAll('[data-s10]').forEach(x => x.classList.toggle('on', x.dataset.s10 === SND10)); document.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x.dataset.o === opt));
   document.getElementById('desc').innerHTML = '<b>' + DIS[DO].name + ':</b> ' + DIS[DO].desc + '<br><b>Sound, ' + DSND[SDV].name + ':</b> ' + DSND[SDV].desc + '<br>Look LOCKED: D Breath (the user: “I like D a lot”). Sound round: today’s kept as an option (“I kind of like the sound”), three new; all matched in loudness. 1f round 2: the bar itself moves (round 1: “if anything I like the animation of footsteps: not the steps, the bar moving”; the others not, D too square). Discovery XP (a find + a quiet nod, XP bar only, smaller than a kill). Kills play the 1a lock and the 10% Spark curtain unchanged; a discovery never plays the 10% moment. The yellow line in the middle is the game’s own text (context). Keys 1-4 pick A-D, space replays.'; document.querySelectorAll('[data-di]').forEach(x => x.classList.toggle('on', x.dataset.di === DO)); document.querySelectorAll('[data-ds]').forEach(x => x.classList.toggle('on', x.dataset.ds === SDV)); }
 document.querySelectorAll('[data-ds]').forEach(x => x.onclick = () => { SDV = x.dataset.ds; DO = 'D'; sync(); play(); });
@@ -1924,6 +1926,21 @@ DO = 'D'; SDV = 'cur';
 document.querySelectorAll('[data-rt]').forEach(x => x.onclick = () => { RQT = x.dataset.rt; sync(); play(); });
 addEventListener('keydown', e => { const i = '012'.indexOf(e.key); if (i >= 0) { RQT = ['A', 'BC', 'BM'][i]; sync(); play(); } });
 moment = 'd1';
+
+// ---------- 1g sound round: Blue mist settles (2026-12-14). t = 0 the discovery's Breath starts; the haze rises from
+// .25 s, hangs to .7 s, settles back .7-1.5 s, gone ~1.85 s. cur = today's. Ticked: Mist settling, Air-free shimmer.
+let DMS = 'settle';  const bmSnd0 = RTS.BM.snd;
+function dSw(f, t, vol, atk, dec) { if (!sOn()) return; const A = ac(), T = A.currentTime + t / SPEED, o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + atk); g.gain.exponentialRampToValueAtTime(.0001, T + atk + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + atk + dec + .05); }
+const DMSET = {
+  cur: { name: '1. Today', desc: 'Today’s: a soft C4 swell with a quiet G4 above it.', play: () => bmSnd0() },
+  settle: { name: '2. Mist settling (locked)', desc: 'A soft G chord swells up with the haze (G and E, with an A on top) and hangs; as the mist settles back into the bar, the top note drifts down a step to G and the chord lands home (down to the root: settling, not sad).',
+    play: () => { dSw(196, .25, .012, .35, 1.6); dSw(330, .28, .009, .35, 1.1); dSw(440, .3, .006, .3, .2); dSw(392, .85, .007, .3, 1.1); } },
+  shimmer: { name: '3. Air-free shimmer', desc: 'Two very soft sines (E4, G5) fading in and out with the haze’s slow drifting bumps (no hiss, no beating), then one round low G as the mist settles back into the bar.',
+    play: () => { dSw(330, .25, .009, .25, .5); dSw(784, .45, .006, .25, .5); dSw(330, .62, .008, .2, .5); dSw(196, .95, .013, .04, 1.0); tone(196, .95, .012, .3, 'triangle'); } } };
+RTS.BM.snd = function () { DMSET[DMS].play(); };
+function syncDMS() { document.querySelectorAll('[data-dms]').forEach(x => { x.classList.toggle('on', x.dataset.dms === DMS); x.textContent = DMSET[x.dataset.dms].name; }); const d = document.getElementById('dmsdesc'); if (d) d.innerHTML = '<b>1g sound round: Blue mist settles</b> (the discovery’s Breath and its sound as locked; this plays with the mist). <b>' + DMSET[DMS].name + ':</b> ' + DMSET[DMS].desc; }
+document.querySelectorAll('[data-dms]').forEach(x => x.onclick = () => { DMS = x.dataset.dms; RQT = 'BM'; sync(); syncDMS(); play(); });
+RQT = 'BM'; RTS.BM.name = 'Discovery on a rested bar, locked 2026-12-13: Blue mist settles'; syncDMS(); setTimeout(() => document.querySelector('[data-tab="final"]').click(), 0);
 
 sync(); play(); requestAnimationFrame(frame);
 </script>
