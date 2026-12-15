@@ -2124,3 +2124,23 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   Tonal breath; inn scene 5; Snap ripple today's; Blue embers today's; Blue mist Mist settling; Marker lands Inn
   voice). Next: the 1g levelling pass.
 - The user (2026-12-14): toning the finale sounds down waits until after implementation, tested in game.
+
+## 1g levelling pass (2026-12-14)
+- Framing (checkboxes): ladder **kill-anchored**: kill 0 dB (its game file peaks -3 dB, as built: tools/render-media
+  levelXP), pull +1, quest +3 (big +3.5, huge +4), 10% +1, discovery -4, rested touches -3 under their own moment
+  (rested kill -3, Snap ripple 0, Blue embers -2, Blue mist -7), runs out -2, inn: turns blue -6, entering / leaving
+  -8, resting note -10; Marker lands 0 for now (the finales stay out until the game test). Loudest peaks ~-3 dB.
+- Method: every locked sound rendered offline in its own mockup page (an OfflineAudioContext behind a proxy whose clock
+  follows the page's S.age, stepping tick(); cached reverbs nulled), measured (loudest 100 ms RMS above 150 Hz = what
+  phones play, and the peak), saved as WAV. Page **docs/mockups/xp-levels.html** embeds them (8-bit mu-law), applies
+  the ladder at game level, plays a normal / rested / inn session, and lets the ladder numbers be edited.
+- Measured in the mockups (100 ms loudness vs the kill): quest +20.9 dB, big +21.1, huge +22.0, 10% +18.5, pull +3.8,
+  discovery +4.4, rested kill hit +10.8, runs out +8.1, turns blue +9.3, Snap ripple +5.3, Blue embers +6.5, Blue mist
+  +9.7, Marker lands +8.2, entering +7.7, resting note +1.8, leaving +3.1. (The kill is far quieter than everything in
+  the mockups; in game it is the -3 dB reference.)
+- Open: on the ladder the quests would peak +0.7 / +4.1 / +5.5 dBFS (their low boom). The page offers: limit the
+  quests at -3 dB (ladder kept; the tiers end ~+2.5 each), everything down (the kill drops ~8.5 dB from today), or
+  quests only as loud as fits (normal -0.7, big -3.6, huge -4.5 vs the kill).
+- **Deferred (the user, 2026-12-14): "maybe we decide later after implementation".** Build with the ladder as written;
+  the quests' peak handling (limit / as loud as fits / everything down) is picked in game, together with toning the
+  finales down. xp-levels.html keeps all three switches for that test.

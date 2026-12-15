@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-14, **1g: every sound round done (finales + all rested); next the 1g levelling pass**. Read this first (`session-resume`),
+_Last checkpoint: 2026-12-14, **1g levelling pass: page docs/mockups/xp-levels.html sent (kill-anchored ladder); 1g done; the quests' peak handling and the finale toning are decided in game after the build**. Read this first (`session-resume`),
 then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts table and the latest entries at the end)._
 
 ## The user's asks, in order (don't drop these)
