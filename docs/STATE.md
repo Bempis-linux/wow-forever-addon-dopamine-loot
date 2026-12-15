@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-14, **1g levelling pass: page docs/mockups/xp-levels.html sent (kill-anchored ladder); 1g done; the quests' peak handling and the finale toning are decided in game after the build**. Read this first (`session-resume`),
+_Last checkpoint: 2026-12-15, **1.5.0 released (XP: kills, quests, 10%, discovery; tested in game: "pretty good"; the doubled 10% and the level-up stutter fixed). Releases now go out per increment (1.5.1, 1.5.2...). Next: 1h finales + rollover, then rested + the flip (leveling.md "XP build")**. Read this first (`session-resume`),
 then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0 workstream file; its parts table and the latest entries at the end)._
 
 ## The user's asks, in order (don't drop these)

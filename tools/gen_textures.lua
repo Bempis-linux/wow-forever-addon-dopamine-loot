@@ -353,3 +353,11 @@ Write("CRWrenchRing", Fill(Canvas(256, 256), CrRing(31, 2))) -- Engineering: the
 Write("XPTail", Fill(Canvas(128, 16), function(u, v)
   return u * math.exp(-((v - 0.5) / 0.26) ^ 2)
 end))
+
+-- 1.5.0 the XP light kit's glint (docs/mockups/xp-quests-r17.html lglint): two thin diamonds crossed, the arms 0.08 of
+-- their length wide at the centre, tapering to points (a white star turned and tinted in game)
+Write("XPGlint", Fill(Canvas(128, 128), function(u, v)
+  local x, y = math.abs(u - 0.5) * 2, math.abs(v - 0.5) * 2
+  local m = math.max(1 - (x / 0.08 + y), 1 - (y / 0.08 + x))
+  return math.max(0, math.min(1, m * 5))
+end))

@@ -1,7 +1,20 @@
 # Dopamine Loot
 
-## 1.4.1 (not released yet)
+## 1.5.0 (2026-12-15)
 
+The start of the levelling release: your XP now lands on the game's own XP bar. More moments (level-ups, rested
+XP) follow in the next updates.
+
+- **XP on kills**: each kill's XP strikes the end of your XP bar as a shooting star and the bar fills on. An AoE
+  pull comes as a volley (two small stars, then a big one), and the sound gets a little softer while you grind.
+- **XP on quests**: turning in a quest blasts light out of the end of your XP; it hangs over the bar, gets
+  sucked back in ticking up a scale, and snaps in. Big quests (10%+ of a level) and huge ones (25%+) burst the
+  notches behind the end in a chain first. Turn in several at once and they join up.
+- **Every 10%**: a kill that crosses a 10% mark throws up a wall of sparks off the finished part of the bar,
+  which patters back down.
+- **Discovering an area**: the bar takes one soft breath of light as the XP eases in.
+- Turn it all off with "XP bar effects" on the first settings page; the XP bar page has a test button for
+  each moment.
 - **Loot rains that follow each other join up**: turn in several quests at once or loot a few corpses in a
   row, and the new loot now joins the rain that's still going instead of restarting it or cutting it off.
   What already landed stays, the coins finish merging, and the money keeps counting up to one total.

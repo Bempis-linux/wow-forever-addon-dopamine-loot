@@ -253,6 +253,7 @@ local function NewScene(from, gain, n, now)
     sc.stars = { { at = 0.1, k = 1, share = 1, dx = 0 } }
   end
   X.Commit(from + gain)
+  if ns.XPTenth then ns.XPTenth.Watch(from, from + gain) end -- (a 10% mark it crosses plays once the fill passes it)
   return sc
 end
 
@@ -274,7 +275,8 @@ local function Flush(tries)
   X.Run(NewScene(from, to - from, gr.n, GetTime()))
 end
 
-X.onStop = function() group = nil; gen = gen + 1 end
+local testGen = 0
+X.onStop = function() group = nil; gen = gen + 1; testGen = testGen + 1 end -- (a new test ends the last one's timers)
 
 local function AddKill(force)
   if not force and (ns.settings.noXP or X.InSim() or not X.Find()) then return end -- (a test runs on pretend XP)
@@ -317,12 +319,15 @@ local PLANS = { -- { seconds, kills } ; the page's moments
   grind = { { 0, 1 }, { 1.2, 1 }, { 2.4, 1 }, { 3.6, 1 }, { 4.8, 1 }, { 6, 1 }, { 7.2, 1 }, { 8.4, 1 } },
   pulls = { { 0, 5 }, { 2, 5 }, { 4, 5 } },
   level = { { 0, 1 } },
+  c70 = { { 0, 1 } },
+  grind60 = { { 0, 1 }, { 1.2, 1 }, { 2.4, 1 }, { 3.6, 1 }, { 4.8, 1 }, { 6, 1 }, { 7.2, 1 }, { 8.4, 1 } },
 }
-local testGen = 0
+local STARTS = { c70 = 0.692, grind60 = 0.565 } -- (fractions of the level the test starts at)
 ns.AddAction("xpkill", function(arg)
   local plan = PLANS[arg] or PLANS.kill
   local start
   if arg == "level" then local r = UnitLevel("player") or 1; start = r + 0.992 end
+  if STARTS[arg] then start = (UnitLevel("player") or 1) + STARTS[arg] end
   if not X.SimStart(start, ns.settings.testXPLook) then return end
   testGen = testGen + 1
   local my = testGen
@@ -372,4 +377,18 @@ ns.OnInit(function()
     "Three pulls of five, two seconds apart.")
   N.Button(layout, "A kill that levels you", "Test level", function() ns.RunAction("xpkill", "level") end,
     "Pretends you are a kill away from the next level: the bar fills to the end, holds a moment and rolls over.")
+  N.Button(layout, "A kill crossing 70%", "Test 10%", function() ns.RunAction("xpkill", "c70") end,
+    "The kill's star lands, then a wall of sparks shoots up off the finished part and patters back down.")
+  N.Button(layout, "Grinding across 60%", "Test grind 10%", function() ns.RunAction("xpkill", "grind60") end,
+    "Eight kills in a row; one of them crosses the 60% mark.")
+  N.Button(layout, "A quest turn-in", "Test quest", function() ns.RunAction("xpquest", "quest") end,
+    "A blast at the end of your XP throws motes over the bar; they are sucked back in, ticking up a scale, and snap in.")
+  N.Button(layout, "A big quest (10-25% of a level)", "Test big", function() ns.RunAction("xpquest", "big") end,
+    "The three notches behind the end burst one after another first.")
+  N.Button(layout, "A huge quest (25%+ of a level)", "Test huge", function() ns.RunAction("xpquest", "huge") end,
+    "Six notches burst in a chain before the gulp.")
+  N.Button(layout, "A quest hub run", "Test hub", function() ns.RunAction("xpquest", "hub") end,
+    "Two quick turn-ins (the second feeds the first one's motes), then two more after the snap (short repeats).")
+  N.Button(layout, "Discovering an area", "Test discovery", function() ns.RunAction("xpdiscover") end,
+    "The whole bar takes one soft breath of light as the new XP eases in.")
 end)

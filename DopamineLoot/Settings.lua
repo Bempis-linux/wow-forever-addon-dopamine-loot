@@ -362,7 +362,7 @@ local function CreateGeneral()
   N.Toggle(cat, "noBagCount", "Slots-left number",
     "The number of free slots in the bulging bag's corner, like a stack count (a red 0 when there's no room).", true, function() if ns.SyncBag then ns.SyncBag() end end)
   N.Toggle(cat, "noXP", "XP bar effects",
-    "Each kill's XP strikes the game's XP bar as a shooting star that lights up the end of your XP; several kills at once come as a volley. Tests are on the XP bar page.", true,
+    "Your XP lands on the game's XP bar: each kill strikes it as a shooting star (several at once as a volley), a quest turn-in bursts and pulls its XP back in, every 10% mark throws up a wall of sparks, and discovering an area lets the bar breathe. Tests are on the XP bar page.", true,
     function() if ns.settings.noXP and ns.XPBar then ns.XPBar.Stop() end end)
   N.Toggle(cat, "noSound", "Sounds",
     "Turns every Dopamine Loot sound on or off at once. The game's own sounds are not affected. More settings on the Sounds page.", true)

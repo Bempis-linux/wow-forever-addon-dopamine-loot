@@ -35,11 +35,11 @@ Order of work (2026-12-12): 1f → 1h → 1d Rested → 1g sound pass.
 | 1a | XP on kills | one kill; a pull/AoE merged into one arrival; grinding repeats | **built 2026-12-08**, tested in game (XPBar.lua + XPKill.lua; locked on xp-kills-p2.html; recipe + "1a build" at the end of this file) |
 | 1b | XP on quests | one turn-in; turn-ins back to back; a quest that levels you. Ask: the kill idea's bigger payoff, or its own? | **design done 2026-12-12** (xp-quests-r17.html; Blast, then implode + Whum build; big/huge = Chain blasts; back to back = feed, then short repeats; level-up hand-off parked for 1h) |
 | 1c | ~~Level rollover on the bar~~ | **moved into 2a, now 1h** (the user, 2026-12-12: "level rollover should be a part of level up") | moved |
-| 1d | Rested | **moved after 1f and 1h** (the user, 2026-12-12: "rested should happen after we've built out all XP moments so we know what to adjust with it and what to add or edit once the player is rested"): designed last among the XP moments, as changes on top of every locked one; see below | later |
+| 1d | Rested | **moved after 1f and 1h** (the user, 2026-12-12: "rested should happen after we've built out all XP moments so we know what to adjust with it and what to add or edit once the player is rested"): designed last among the XP moments, as changes on top of every locked one; see below | **design done 2026-12-14** (xp-rested*.html; its sounds in 1g) |
 | 1e | 10% markers / notches | crossing a 10% mark. **Start from kills round 3 D Notch run** (the user loved it for >=10% crossings), mixed with F Implode-burst or H Light pillar (xp-kills.html at 10773fc). Everything found from earlier sessions: "1e notes" below | **design done 2026-12-12: D Spark curtain, plain; sound Ember; glow line Raised soft** (xp-tenth.html; kills only) |
 | 1f | Other XP | **exploration (discovery) only**, per the 2026-12-12 research (below): the first time you enter a named area | **design done 2026-12-12: D Breath + its round 2 sound** (xp-discover.html) |
-| 1h | The bar's end + rollover (was 2a) | the moment at the bar's end, the rollover (fill to the end, roll over, fill the next level; was 1c) and the hand-off from a kill or a quest that levels you (parked from 1b). **Moved into XP, before Rested** (the user, 2026-12-12: "2a should be a part of 1 and should be before the rested") | **design done 2026-12-13**: three in turns (Forge → Final blow, Fuse → Detonation, Boil → Bubbles rise), xp-levelend.html; sound round still to do |
-| 1g | XP sound pass | stepping down across kills, quests, rested (sound fatigue rule) | open |
+| 1h | The bar's end + rollover (was 2a) | the moment at the bar's end, the rollover (fill to the end, roll over, fill the next level; was 1c) and the hand-off from a kill or a quest that levels you (parked from 1b). **Moved into XP, before Rested** (the user, 2026-12-12: "2a should be a part of 1 and should be before the rested") | **design done 2026-12-13**: three in turns (Forge → Final blow, Fuse → Detonation, Boil → Bubbles rise), xp-levelend.html; finale sounds done in 1g (xp-levelend-snd.html), toning down after the game test |
+| 1g | XP sound pass | stepping down across kills, quests, rested (sound fatigue rule) | **done 2026-12-14**: every locked sound got its round; levelled on the kill-anchored ladder (xp-levels.html); quest peaks + finale toning decided in game |
 
 1e notes: every 10% idea from earlier sessions (collected 2026-12-10 at the user's request, so none is lost):
 - **D Notch run** (kills round 3, 2026-12-05; `git show 10773fc:docs/mockups/xp-kills.html`, `OPTS.D`): the user
@@ -2144,3 +2144,43 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
 - **Deferred (the user, 2026-12-14): "maybe we decide later after implementation".** Build with the ladder as written;
   the quests' peak handling (limit / as loud as fits / everything down) is picked in game, together with toning the
   finales down. xp-levels.html keeps all three switches for that test.
+
+## XP build (2026-12-14): all of XP now, released as we go
+- The user (2026-12-14): "Lets build all xp right now we can do an early start to 1.5.0 and release as we go i want to
+  start releasing more often". Order: 1b quests, then 1e 10% + 1f discovery, 1h finales + rollover, 1d rested + the
+  flip; each piece is tested in game and can ship on its own.
+- **Shared light kit** `XPKit.lua`: the mockups' additive light (lglow, lspark, lstreak, lglint) and particles (lp:
+  spark, flash, glint, ember) on XPBar.D (new: `D.mode` "ADD"/"BLEND" per draw, `D.TexRot`, `X.extras` drawn each
+  frame after the scenes). `K.Y(rel)` turns the page's "px below the bar's top" into a game y and mirrors it when the
+  bar is in the top half of the screen (the flip, for every piece built on the kit). New texture `XPGlint` (two thin
+  crossed diamonds; tools/gen_textures.lua).
+- **1b quests built** (`XPQuest.lua`), the Final tab's lock: Blast, then implode + Trrring collect, Tick pulses, Notch
+  chain; Whum build; big / huge = Chain blasts plain (3 / 6 notches); back to back by timing (feed while the motes are
+  out, short repeat within 4 s after a snap). Found by `QUEST_TURNED_IN` (chained after LootFeed.lua's quest money) or
+  the "Experience gained" system line, then the XP is claimed like a kill group (XPBar's unclaimed-gain hold went
+  0.15 -> 0.3 s so the event can come after the XP). Tests on the XP bar page: Test quest / big / huge / hub.
+- Sounds (tools/render-media.html, the page's synth): XQB blast, XQG1-8 gulp swell by length, XQT<key><step> ticks,
+  XQS<tier><step-down><key> snaps (the 2nd / 3rd in 20 s at 75 / 60%), XQC0-5 chain bursts; 63 files, 1.2 MB.
+  Levelled +3 dB over the kill (from the kill file's own level, 1g ladder); a limiter holds the peaks at -3 dB
+  (provisional, the in-game decision; files peak -2 dB after OGG like XPK000).
+- Deliberate differences: no screen shake (the game can't); the page's per-hit freeze kept (0.095 s, X.Freeze);
+  the fill eases at the bar's rate 22 toward each step instead of jumping; Forever's bar assumed to have 20 segments
+  for the notch chain; the motes' blend additive (the kill's star stays as built).
+- **1e 10% built** (`XPTenth.lua`): D Spark curtain plain + Ember + the Raised soft line, as the page; starts when the
+  fill passes the mark after a kill's star (XPKill registers every mark a kill crosses; quests and discoveries skip it).
+  Sounds X10H0/1 (hit + the hum under the rise, G / F alternating), X10L0-7 (the landing drops); +1 dB over the kill.
+  Tests: Test 10% (a kill crossing 70%), Test grind 10% (eight kills across 60%).
+- **1f discovery built** (`XPDiscover.lua`): D Breath + its round 2 sound (XDS, -4 dB under the kill). Detected from
+  ERR_ZONE_EXPLORED_XP on both CHAT_MSG_SYSTEM and UI_INFO_MESSAGE (the /etrace check was skipped: both are listened
+  to and deduplicated; worth a look in game). Test discovery on the XP bar page.
+- Deliberate differences (1e): glow halos are the Glow texture tinted (the page's radial gradient ran white to purple);
+  the rising sparks' streaks are a pale line over a soft purple one (the page's gradient stroke with a shadow).
+
+### Increment 1 tested and released (2026-12-15, 1.5.0)
+- In game: "animations look pretty good for what we have so far". Two problems, both fixed and confirmed:
+  - several 10% effects at once: on a low-level character one kill crosses two marks. Now one scene per kill, at the
+    furthest mark; a kill that ends the level plays none (the level-up is its own moment); the same mark within 3 s once.
+  - a stutter on a real level-up: X.D shared one pool per kind, so slots swapped files every frame when many effects
+    drew together. Pools are now per kind + file + blend + sublevel (XPBar.lua Pool).
+- Released as 1.5.0 (1.4.1 was never released; its two fixes ship in it). XPBarTest.lua moved to deprecated/xpbar-probe/.
+  From here every increment is its own release: 1h finales next (1.5.1), then rested + the flip.

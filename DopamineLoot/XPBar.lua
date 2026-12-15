@@ -212,10 +212,10 @@ end
 -- "top": over the bar and the screen around it (a frame of our own); "bar": inside the bar, on the game's StatusBar
 -- under its frame. Coordinates are UIParent units, y up. Gradients use one reused pair of colors (no garbage).
 ---------------------------------------------------------------------------
-local D = {}
+local D = { mode = "BLEND" } -- mode: the blend of what is drawn next ("ADD" for the light kit's additive light)
 X.D = D
 local fx
-local pools = { top = { n = 0 }, bar = { n = 0 }, line = { n = 0 } }
+local pools = {} -- every pool (Pool below), for Begin/End
 local C0, C1 = CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 1)
 
 local function FxFrame()
@@ -227,12 +227,31 @@ local function FxFrame()
   return fx
 end
 
+-- One pool per kind, file, blend and sublevel: a slot keeps its texture and state from frame to frame (one shared pool
+-- had slots swapping files every frame when many effects drew at once: hundreds of SetTexture calls a frame, a stutter)
+local keyed = { top = {}, bar = {}, line = {} }
+local barOwner
+local function Pool(kind, file, sub)
+  local byFile = keyed[kind]
+  local fk = file or false
+  local m = byFile[fk]
+  if not m then m = {}; byFile[fk] = m end
+  local sk = D.mode == "ADD" and -(sub or 0) - 100 or (sub or 0)
+  local p = m[sk]
+  if not p then p = { n = 0 }; m[sk] = p; pools[#pools + 1] = p end
+  return p
+end
+
 local function Get(kind, file, sub)
-  local p = pools[kind]
-  if kind == "bar" then
-    local sb = geo.sb
-    if p.owner ~= sb then for i = 1, #p do p[i]:Hide() end; p.n = 0; p.owner = sb; for i = #p, 1, -1 do p[i] = nil end end
+  if kind == "bar" and barOwner ~= geo.sb then -- the bar's StatusBar changed: its old textures go
+    for _, m in pairs(keyed.bar) do for _, p in pairs(m) do
+      for i = 1, #p do p[i]:Hide() end
+      for i = #p, 1, -1 do p[i] = nil end
+      p.n = 0
+    end end
+    barOwner = geo.sb
   end
+  local p = Pool(kind, file, sub)
   p.n = p.n + 1
   local t = p[p.n]
   if not t then
@@ -251,6 +270,10 @@ local function Get(kind, file, sub)
     if t.layer ~= layer or t.sub ~= s then t.layer, t.sub = layer, s; t:SetDrawLayer(layer, s) end
   elseif t.sub ~= (sub or 0) then t.sub = sub or 0; t:SetDrawLayer("OVERLAY", t.sub) end
   if not t.tc then t.tc = true; t:SetTexCoord(0, 1, 0, 1) end
+  if kind ~= "line" then
+    if t.blend ~= D.mode then t.blend = D.mode; t:SetBlendMode(D.mode) end
+    if t.rot then t.rot = nil; t:SetRotation(0) end
+  elseif t.blend ~= D.mode then t.blend = D.mode; t:SetBlendMode(D.mode) end
   t:Show()
   return t
 end
@@ -268,7 +291,7 @@ local function Place(kind, t, x0, y0, x1, y1)
   end
 end
 
-function D.Begin() for _, p in pairs(pools) do p.n = 0 end end
+function D.Begin() D.mode = "BLEND"; for _, p in pairs(pools) do p.n = 0 end end
 function D.End()
   for _, p in pairs(pools) do for i = p.n + 1, #p do if p[i]:IsShown() then p[i]:Hide() end end end
 end
@@ -321,6 +344,15 @@ function D.VGrad(kind, y0, y1, x0, x1, stops, am, sub)
 end
 
 -- A texture centred on x, y (w x h), cropped to the clip rect cx0, cy0, cx1, cy1 if given (texcoords follow the crop)
+-- The same, turned by rot (radians; square art only, no crop)
+function D.TexRot(kind, file, x, y, s, rot, r, g, b, a, sub)
+  if a <= 0.004 or s <= 0 then return end
+  local t = Get(kind, file, sub)
+  t:SetVertexColor(r, g, b, a)
+  Place(kind, t, x - s / 2, y - s / 2, x + s / 2, y + s / 2)
+  if rot ~= 0 then t:SetRotation(rot); t.rot = true end
+end
+
 function D.Tex(kind, file, x, y, w, h, r, g, b, a, sub, cx0, cy0, cx1, cy1)
   if a <= 0.004 or w <= 0 or h <= 0 then return end
   local x0, x1, y0, y1 = x - w / 2, x + w / 2, y - h / 2, y + h / 2
@@ -360,6 +392,7 @@ local PALS = {
   normal = Pal({ core = { 243, 234, 255 }, spark = { 233, 216, 255 }, edge = { 236, 224, 255 }, mote = { 247, 240, 255 },
     flare = { 250, 245, 255 }, dim = { 22, 8, 36 }, surge1 = { 196, 150, 255 }, surge2 = { 168, 108, 240 } }),
 }
+X.PALS = PALS
 -- The palette for the fill as it shows now
 function X.Pal()
   if st.look then return PALS[st.look] end
@@ -478,13 +511,15 @@ local function Step(edt, now)
   elseif tgt - st.shown < 0.0001 then st.shown = tgt end
 end
 
+local function ExtrasAlive() for _, e in ipairs(X.extras or {}) do if e.alive() then return true end end return false end
 local function Quiet() return #st.scenes == 0 and not next(st.busy) end
 
 local function Tick(_, dt)
   local now = GetTime()
   local g = Geo()
   if not g then -- the bar went away (max level, Edit Mode swap, the bar now shows reputation): drop everything
-    for i = #st.scenes, 1, -1 do st.scenes[i] = nil end
+    for i = #st.scenes, 1, -1 do local sc = st.scenes[i]; st.scenes[i] = nil; if sc.onEnd then pcall(sc.onEnd, sc) end end
+    for _, e in ipairs(X.extras or {}) do e.stop() end
     if st.sim then st.sim, st.simEnd = nil, nil; st.real = ReadGame() end -- a test can't finish without the bar
     D.Begin(); D.End(); Release()
     if not next(st.busy) then drv:Hide() end
@@ -499,15 +534,17 @@ local function Tick(_, dt)
   for i = #st.scenes, 1, -1 do
     local sc = st.scenes[i]
     local ok, done = pcall(sc.update, sc, edt, dt, now)
+    D.mode = "BLEND"
     if not ok then geterrorhandler()(done) end
-    if not ok or done then table.remove(st.scenes, i) end
+    if not ok or done then table.remove(st.scenes, i); if sc.onEnd then pcall(sc.onEnd, sc) end end
   end
   X.DrawSparks(dt, g)
+  for _, e in ipairs(X.extras or {}) do local ok, err = pcall(e.draw, dt, g); if not ok then geterrorhandler()(err) end end
   D.End()
   if st.own then DrawFill(g.sb, st.holdUntil and 1 or Frac(st.shown)) end
   -- all quiet: the fill has caught up, nothing is waiting or flying
   -- (a test keeps the fill until it ends: between its pretend kills it looks quiet, and handing back dropped its look)
-  if Quiet() and not st.holdUntil and not st.back and not X.SparksAlive() and (not st.sim or st.simEnd) then
+  if Quiet() and not st.holdUntil and not st.back and not X.SparksAlive() and not ExtrasAlive() and (not st.sim or st.simEnd) then
     if st.simEnd then -- a test is over: our fill eases back to the real XP (the pretend XP was never gained)
       st.sim, st.simEnd = nil, nil
       st.real = ReadGame()
@@ -535,11 +572,12 @@ end
 
 -- Turned off (or a test cut short): everything stops and the game's fill is back at once
 function X.Stop()
-  for i = #st.scenes, 1, -1 do st.scenes[i] = nil end
+  for i = #st.scenes, 1, -1 do local sc = st.scenes[i]; st.scenes[i] = nil; if sc.onEnd then pcall(sc.onEnd, sc) end end
   for k in pairs(st.busy) do st.busy[k] = nil end
   if X.onStop then X.onStop() end -- (the kill grouping drops its waiting group with the busy flag)
   st.sim, st.simEnd = nil, nil
   for i = #sparks, 1, -1 do spare[#spare + 1] = sparks[i]; sparks[i] = nil end
+  for _, e in ipairs(X.extras or {}) do e.stop() end
   D.Begin(); D.End()
   Release()
   st.real = ReadGame()
@@ -559,11 +597,11 @@ local function Gain(new)
   if not old or new <= old + 1e-9 then return end
   if not X.Find() then return end
   if not st.own then Own(old) end
-  -- held a moment: a kill line may come just after its XP; unclaimed (a quest, exploring), the driver lets it in plainly
+  -- held a moment: a kill line or a quest event may come just after its XP; unclaimed (a quest, exploring), the driver lets it in plainly
   fresh = fresh + 1
   local my = fresh
   X.Busy("fresh", true)
-  C_Timer.After(0.15, function() if my == fresh then X.Busy("fresh", false) end end)
+  C_Timer.After(0.3, function() if my == fresh then X.Busy("fresh", false) end end)
 end
 
 function X.OnXP()

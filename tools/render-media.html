@@ -498,7 +498,7 @@ function wav(buf) { const d = buf.getChannelData(0), n = d.length, b = new DataV
 async function renderSound(name, secs, fn, gain) { rnd = 1 + name.length * 977; A = new OfflineAudioContext(1, Math.ceil(44100 * (secs + .15)), 44100); OUT = A.createGain(); OUT.gain.value = gain;
   if (name.startsWith('Herb') || name.startsWith('Ore') || name.startsWith('Fish') || name.startsWith('Skin')) { // the gathering page's output chain: gain 1.6 -> its compressor, then one post gain
     OUT.gain.value = HOUT; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -6; c.knee.value = 12; c.ratio.value = 3; c.attack.value = .01; c.release.value = .25; p.gain.value = name.startsWith("Skin") ? SKPOST * (name === "SkinRare" ? SKRARE : name.startsWith("SkinPop") ? SKXTRA : 1) : name.startsWith("Fish") ? FPOST * (name === "FishRare" ? FRARE : (name.startsWith("FishPop") || name === "FishTap") ? FXTRA : 1) : name.startsWith("Ore") ? OPOST * (name === "OreRare" ? ORARE : 1) : HPOST * (name === "HerbRare" ? HRARE : 1); OUT.connect(c).connect(p).connect(A.destination); }
-  else OUT.connect(A.destination); fn(); return wav(await A.startRendering()); }
+  else OUT.connect(A.destination); fn(); const rb = await A.startRendering(); if (name.startsWith('XQ')) qLimit(rb.getChannelData(0)); return wav(rb); }
 
 // ---------------- art: our own drawings, 64 x 64 ----------------
 // colored tools (no tint in game) in the mockup's emoji style, and white glow shapes for the crafts (tinted in game)
@@ -881,14 +881,64 @@ for (let p = 0; p < 6; p++) for (let v = 0; v < 4; v++) {
 async function levelXP() { const off = new OfflineAudioContext(1, 44100 * .4, 44100), sA = A, sO = OUT; A = off; OUT = off.createGain(); OUT.connect(off.destination); rnd = 4242;
   try { xpStar('K', 0, 0, 0); } finally { A = sA; OUT = sO; } const dd = (await off.startRendering()).getChannelData(0); let pk = 0; for (const x of dd) pk = Math.max(pk, Math.abs(x)); XPPOST = pk ? .708 / (pk * GAIN) : 1; return XPPOST; }
 
+// ---------- 1.5.0 XP on quests (docs/mockups/xp-quests-r17.html, scene impl2, sound Whum build; its Final tab) ----------
+// The page's own synth (rtone through its reverb, tone, noise, swell, questRiseShort), cut into the pieces the game plays
+// at their moments: XQB the blast, XQG<n> the gulp's swell (n tenths of a second), XQT<k><s> a tick of the Trrring
+// (k the blast's key 0 / +2 / -3, s the step up the scale 0-6), XQS<tier><q><r> the snap (tier 0 normal, 1 big, 2 huge:
+// + the deep boom; q the step-down for a 2nd / 3rd snap in 20 s: 100 / 75 / 60%; r the Rising's key), XQC<i> the chain's
+// i-th notch burst. Level (1g levelling pass, docs/leveling.md): +3 dB over the kill on the ladder (the page's loudest
+// 100 ms against the kill page's), from the kill file's own level; peaks held at -3 dB by a limiter (provisional: how
+// the quests' peaks are handled is decided in game, the user 2026-12-14).
+const XQREL = (.00279 / .03107) * Math.pow(10, 3 / 20), QNOTES = [0, 2, -3], QPENT = [0, 2, 4, 7, 9, 12, 14];
+let QREV = null;
+function qRev() { if (QREV && QREV.ctx === A) return QREV.g; const len = Math.floor(A.sampleRate * 2.4), ir = A.createBuffer(2, len, A.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (R(0, 1) * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  const cv = A.createConvolver(); cv.buffer = ir; const g = A.createGain(); g.gain.value = .55; g.connect(cv); const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; cv.connect(lp).connect(OUT); QREV = { ctx: A, g }; return g; }
+function qRtone(f, t, vol, dec, type, f2, glide) { const T = t, o = A.createOscillator(), g = A.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + glide);
+  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + .006); g.gain.exponentialRampToValueAtTime(.0001, T + Math.max(dec, .05)); o.connect(g); g.connect(OUT); g.connect(qRev()); o.start(T); o.stop(T + dec + .05); }
+function qTone(f, t = 0, vol = .05, dec = .4, type = 'sine') { const T = t, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + .004); g.gain.exponentialRampToValueAtTime(.0001, T + dec); o.connect(g).connect(OUT); o.start(T); o.stop(T + dec + .05); }
+function qNoise(t = 0, vol = .05, dec = .1, lp = 800, attack = .004) { const n = A.sampleRate, buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = R(0, 1) * 2 - 1;
+  const T = t, s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = lp; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + attack); g.gain.exponentialRampToValueAtTime(.0001, T + attack + dec); s.connect(f).connect(g).connect(OUT); s.start(T, R(0, .5)); s.stop(T + attack + dec + .05); }
+function qSwell(t0, t1, f0, f1, vol, type = 'sine') { const o = A.createOscillator(), g = A.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t1); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * .25, t0 + (t1 - t0) * .4); g.gain.linearRampToValueAtTime(vol, t1 - .03); g.gain.linearRampToValueAtTime(0, t1);
+  o.connect(g); g.connect(OUT); g.connect(qRev()); o.start(t0); o.stop(t1 + .05); }
+function qRiseShort(k, key) { const C2 = 65.41 * Math.pow(2, QNOTES[key] / 12);
+  qRtone(C2 * .84, 0, .12 * k, .5, 'sine', C2 * 2, .4); const ns = [12, 19, 24, 31, 36], n = ns.length;
+  ns.forEach((s, i) => { const u = i / (n - 1); qRtone(C2 * semi(s), .05 + .3 * (1 - Math.pow(1 - u, 1.7)), (.026 + .02 * u) * .7 * k, .3 + .25 * u, s < 30 ? 'triangle' : 'sine'); });
+  [36, 43].forEach((s, i) => qRtone(C2 * semi(s), .38 + i * .012, .018 * k, 1.2)); }
+SOUNDS.XQB = [2.9, () => { qRtone(120, 0, .14, .45, 'sine', 50, .25); qNoise(0, .05, .12, 300); }];
+for (let n = 1; n <= 8; n++) SOUNDS['XQG' + n] = [3, () => { const d = Math.max(.1, n / 10 - .05); qSwell(0, d, 55, 98, .09); qSwell(0, d, 110, 196, .025, 'triangle'); }];
+for (let k = 0; k < 3; k++) for (let s = 0; s < 7; s++) SOUNDS['XQT' + k + s] = [2.5, () => { const f = semi(QNOTES[k] + QPENT[s]); qRtone(480 * f, 0, .018, .04, 'triangle'); qRtone(240 * f, 0, .012, .05, 'sine'); }];
+for (let tier = 0; tier < 3; tier++) for (let q = 0; q < 3; q++) for (let r = 0; r < 3; r++) SOUNDS['XQS' + tier + q + r] = [3.2, () => { const k = [1, .75, .6][q];
+  if (tier) qTone(44, 0, .06 + .06 * (tier === 2 ? 1 : .6), .5);
+  qRtone(92, 0, .17 * k, .35, 'sine', 46, .12); qTone(150, 0, .05 * k, .08, 'triangle'); qNoise(0, .04 * k, .02, 1400); qRiseShort(.75 * k, r); }];
+for (let i = 0; i < 6; i++) SOUNDS['XQC' + i] = [2.9, () => { qRtone(130 * semi(-i * 1.5), 0, .1 * (1 - i * .08), .32, 'sine', 60 * semi(-i), .2); qNoise(0, .025, .05, 380); }];
+// ---------- 1.5.0 10% crossings (docs/mockups/xp-tenth.html, D Spark curtain, sound Ember) and discovery
+// (docs/mockups/xp-discover.html, D Breath, sound Round 2): the pages' own tone / swell / noise (no reverb on these pages).
+// X10H<c> the hit with the rise under the curtain (c: the chord, G or F, alternating), X10L<i> the i-th landing drop;
+// XDS the discovery's swell. Levels (1g ladder, from the kill file): the 10% +1 dB, the discovery -4 dB over the kill
+// (the pages' loudest 100 ms against the kill page's; D10G.ember = 1.0566 is the 10% page's own level, kept).
+const X10REL = (.00279 / .02347) * Math.pow(10, 1 / 20), XDREL = (.00279 / .00464) * Math.pow(10, -4 / 20), D10GE = 1.0566364068140568;
+function pSwell(f, t, vol, dur) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .9); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g).connect(OUT); o.start(t); o.stop(t + dur + .05); }
+for (let c = 0; c < 2; c++) SOUNDS['X10H' + c] = [1.2, () => { const g = D10GE; qTone(220, 0, .05 * g, .05, 'triangle'); qTone(110, 0, .11 * g, .3); qTone(165, 0, .035 * g, .22, 'triangle'); qNoise(0, .03 * g, .05, 450, .002);
+  (c ? [392, 494, 587] : [349, 440, 523]).forEach((f, i) => qTone(f, .07 + i * .035, .009 * g, .8));
+  pSwell(294, .03, .006 * g, .45); pSwell(296.5, .03, .006 * g, .45); pSwell(147, .03, .01 * g, .45); }];
+for (let i = 0; i < 8; i++) SOUNDS['X10L' + i] = [.3, () => { const g = D10GE; qTone([698, 659, 587, 523, 587, 523, 494, 440][i], 0, .0028 * g, .07); qTone(180 - i * 5, 0, .01 * g, .05); }];
+SOUNDS.XDS = [1.2, () => { pSwell(262, 0, .008, .5); qTone(392, .05, .009, .8); qTone(588, .09, .004, .8); }];
+// a quick look-ahead limiter at -3 dB (the quests only)
+function qLimit(d, ceil = .708) { const n = d.length, la = Math.round(A.sampleRate * .005), rel = Math.exp(-1 / (A.sampleRate * .08)), need = new Float32Array(n);
+  for (let i = 0; i < n; i++) need[i] = Math.min(1, ceil / Math.max(1e-9, Math.abs(d[i])));
+  let cur = 1; const g = new Float32Array(n); for (let i = n - 1; i >= 0; i--) { let m = 1; for (let j = i; j < Math.min(n, i + la); j++) m = Math.min(m, need[j]); cur = m < cur ? m : 1 - (1 - cur) * rel; g[i] = cur; }
+  let c2 = 1; for (let i = 0; i < n; i++) { c2 = g[i] < c2 ? g[i] : 1 - (1 - c2) * rel; d[i] *= Math.min(c2, g[i]); } }
+
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
-  if (!prefix || prefix.startsWith('XP')) await levelXP();
+  if (!prefix || prefix.startsWith('XP') || prefix.startsWith('XQ') || prefix.startsWith('X1') || prefix.startsWith('XD')) await levelXP();
   for (const [k, p] of Object.entries(PART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderPart(p)); n++; }
   if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
   if (!prefix || prefix.startsWith('Ore')) await levelOres();
   if (!prefix || prefix.startsWith('Fish')) await levelFish();
   if (!prefix || prefix.startsWith('Skin')) await levelSkin();
-  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("XP") ? XPPOST : k.startsWith("Pile") ? PILE_POST : k.startsWith("SkCart") ? CARTPOST * (k === "SkCartFinale" ? CARTFIN : 1) : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
+  for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("XP") ? XPPOST : k.startsWith("XQ") ? XPPOST * XQREL : k.startsWith("X10") ? XPPOST * X10REL : k.startsWith("XD") ? XPPOST * XDREL : k.startsWith("Pile") ? PILE_POST : k.startsWith("SkCart") ? CARTPOST * (k === "SkCartFinale" ? CARTFIN : 1) : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   for (const [k, fn] of Object.entries(CART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderCanvasArt(fn)); n++; }
   await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; }

@@ -24,6 +24,9 @@ Loot that feels like loot. A World of Warcraft addon for **WoW: Forever** (Inter
 - **Skill-ups**: a banner with your new skill and a bar toward what's next, made of the profession's
   material with a little tool that moves (or a simple bar, if you prefer), and a reveal when you can gather
   something new.
+- **XP bar**: your XP lands on the game's own XP bar: a shooting star for each kill (a volley for a pull), a
+  burst that's pulled back in for a quest turn-in, a wall of sparks at every 10%, and a soft breath of light
+  when you discover an area.
 - **Bulging bag**: when your bags are nearly full, the backpack button swells with each item and creaks;
   when full, items bounce off a padlock.
 - **Side column**: small loot lists as rows under "Picked up" instead of popping up. Popups, the column and

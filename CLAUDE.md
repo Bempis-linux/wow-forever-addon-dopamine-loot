@@ -62,6 +62,9 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   Arrivals.lua             popup arrivals per rarity (ns.ARRIVALS, ns.ArrivalFor) and the "Arrivals" page
   RainFx.lua               "Loot rain" page (native): when, where, afterwards, effects by group, tests
   Pages.lua                "Sounds" page (native): popup sound picker
+  XPBar.lua                the XP bar (1.5.0): owns the game's fill, positions = level + fraction, scenes, pooled
+                           per-frame drawing (X.D); XPKill.lua kills + the "XP bar" page; XPKit.lua the light kit
+                           (additive glows, particles, mockup units, the flip); XPQuest/XPTenth/XPDiscover.lua the moments
   Media/*.tga, *.ogg       original art (tools/gen_textures.lua, white, tinted in game) and sounds
                            (tools/gen_sounds.sh, ffmpeg-synthesized)
 docs/plan.md             design, data model, roadmap, rain ideas
@@ -74,6 +77,7 @@ tools/                   gen_textures.lua, gen_sounds.sh, test_*.lua (run by wow
 deprecated/chest-show/   the set-aside chest show (Rain.lua as of 0.4.5, media, README); not loaded
 deprecated/toast/        the set-aside Toast popup style (View.lua as of 0.4.13, an unfinished diff, README)
 deprecated/asset-check/  the dev tools taken out for 1.0: /dl assets page and /dl armortest (Assets.lua, README)
+deprecated/xpbar-probe/  the 1.5.0 XP bar probe page (XPBarTest.lua, README); not loaded
 .pkgmeta, .github/       release packaging: BigWigs packager; a pushed v* tag builds the GitHub release zip
 CHANGELOG.md             player-facing release notes (the packager uses it as the release changelog)
 docs/curseforge.md       CurseForge listing copy (summary, description, categories) checked against its moderation rules
