@@ -29,6 +29,7 @@ then optionally reply on CurseForge with the issue link. Everything is tracked i
 Keep these in step whenever the focus changes:
 - the **"Coming next"** section of the CurseForge description (`docs/curseforge.md`; the user pastes it in),
 - the **milestone descriptions** on GitHub (same blurb, Markdown, `#N` links to the issues).
+  (2026-12-17: 1.5.0 renamed 1.5.1 and closed with #3 #4; 1.6.0 opened with #1 #2, level-ups first.)
 
 ## Rules
 

@@ -30,27 +30,32 @@ Paste with the editor in Markdown mode. The "What's new" block at the top is rep
 ```markdown
 # ✨ Loot that feels like loot ✨
 
-Every drop gets its moment. Items pop up beside you **turning in 3D**, big hauls **burst out of the ground** as a rain of loot and coins, and your professions get their own little shows.
+Every drop gets its moment. Items pop up beside you **turning in 3D**, big hauls **burst out of the ground** as a rain of loot and coins, your professions get their own little shows, and your **XP lands on the game's own XP bar** with a hit you can feel.
 
 ---
 
-## 🆕 What's new in 1.4.0: the professions remaster
+## 🆕 What's new in 1.5: leveling
 
-- 🔨 **Crafting rings:** while you craft, the cast bar becomes a ring in your profession's color with its own animation for all ten professions.
-- 📈 **Skill-up scenes:** every profession's skill-up bar is a little scene, with a big finale when you reach a new recipe (a mine blast and an ore cart for Mining).
-- 🌿 **Gathering moments:** pluck the herb, crack the ore out of its stone, pull the fish out of the water, cut the leather, each with a rare version.
-- 🎒 **The loot window:** a leather backpack with a pocket per profession, your tools, a lantern at night, a ledger with gold per hour, and a minimap button.
-- 🧺 **Create All:** a small workshop corner under the profession window that grows with the batch.
+Your XP now lands on the game's own XP bar. Nothing is replaced: it's Blizzard's bar, with light and sound added on top.
 
-Full notes in the changelog.
+- ⚔️ **Kills:** each kill's XP strikes the end of the bar as a shooting star. A big pull comes as one volley, and the sound gets softer while you grind.
+- 📜 **Quest turn-ins:** light blasts out of the end of your XP, hangs over the bar, and gets pulled back in. Big quests burst along the bar first.
+- 📊 **Every 10%:** crossing a tenth of a level throws up a wall of sparks off the bar.
+- 🗺️ **Discovering an area:** the bar takes a soft breath of light.
+- 🆙 **Level-ups:** a shine runs over the full bar, it rewinds, and your new level fills in.
+- 💤 **Rested XP:** rested kills flare up to the rested marker, the bar turns blue as you gain rested, breathes slowly while you rest in an inn or a city, and lets go of a blue ghost when rested runs out.
+- Also in 1.5: loot rains that follow each other join into one, and chest loot no longer lands in the herbs pocket.
+
+One switch on the first settings page turns it all off. Full notes in the changelog.
 
 ---
 
 ## 🔭 Coming next
 
-**Working on now: 1.5.0**
+**Working on now: 1.6.0**
 
-- ⭐ **Leveling:** XP gains light up your XP bar, and leveling up gets a proper moment.
+- 🌟 **Level-ups (in the works now):** a moment on every level that shows what you gained, and a bigger one every tenth level with what it unlocks.
+- 🤝 **Reputation:** gains on the game's reputation bar, and a moment when you reach a new standing.
 - 🏰 **Dungeon recap:** a summary of your run.
 - 🥷 **Pickpocketing gains:** a session list of everything you've pickpocketed and what it's worth.
 - 👗 **Collected appearances:** a moment when you collect a new appearance.
@@ -81,6 +86,13 @@ The old designs stay available as options. Got an idea? [Open an issue on GitHub
 - ✨ **Rare finds** get a bigger version: the ground heaves before the herb pops, the stone bursts, the rod bends double.
 - 🎒 **The loot window:** once you're really gathering, a leather backpack catches each gather in a pocket per profession, with what the haul is worth and how long you've been out. Your tools hang on it, a lantern lights it at night, and the ledger shows your gold per hour and your best. Minimize it into a little pack; the **minimap button** shows or hides it.
 - 🎵 It all **calms down by itself** on long farming runs.
+
+## ⭐ Leveling
+
+- ⚔️ **On the game's XP bar:** kills strike it, quest turn-ins burst and pull their XP back in, every 10% throws up sparks, new areas make it breathe, and a level-up rewinds it into your next level.
+- 💤 **Rested XP** gets its own blue touches: in an inn, on rested kills, and when it runs out.
+- 🔁 **Made for hours of leveling:** quick, compact, and the sounds stay gentle and step down while you grind.
+- ↕️ Works with the bar at the bottom or the top of the screen.
 
 ## 🔨 Crafting and skill-ups
 

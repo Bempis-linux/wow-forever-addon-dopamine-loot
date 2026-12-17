@@ -25,8 +25,9 @@ Loot that feels like loot. A World of Warcraft addon for **WoW: Forever** (Inter
   material with a little tool that moves (or a simple bar, if you prefer), and a reveal when you can gather
   something new.
 - **XP bar**: your XP lands on the game's own XP bar: a shooting star for each kill (a volley for a pull), a
-  burst that's pulled back in for a quest turn-in, a wall of sparks at every 10%, and a soft breath of light
-  when you discover an area.
+  burst that's pulled back in for a quest turn-in, a wall of sparks at every 10%, a soft breath of light
+  when you discover an area, and a level-up that rewinds the bar into your next level. Rested XP gets its own
+  blue touches (in an inn, on rested kills, when it runs out).
 - **Bulging bag**: when your bags are nearly full, the backpack button swells with each item and creaks;
   when full, items bounce off a padlock.
 - **Side column**: small loot lists as rows under "Picked up" instead of popping up. Popups, the column and

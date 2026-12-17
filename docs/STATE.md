@@ -1,7 +1,7 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-16 (2b rounds 1-2 done, round 3 next). **The XP section (1a-1h) is built and in in-game testing; nothing since
-d0e5bc2 is committed.** Read this first (`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0
+_Last checkpoint: 2026-12-17. **1.5.1 RELEASED** (tag v1.5.1, commit fd43fa0: the whole XP section + the 1.4.1 fixes; GitHub zip
+built and checked, CurseForge upload by the packager). Next: 2b Ascension (item 2)._
 workstream; its parts table, then the newest entries at the end: "1d Rested built" and the 2026-12-16 in-game notes)._
 
 0. **2026-12-17: fixed the user's XP list** (rested art in the wipe, kill squares, pixelated glows, bar-bound light, inn
