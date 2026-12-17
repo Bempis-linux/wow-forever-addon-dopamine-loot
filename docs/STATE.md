@@ -1,53 +1,49 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-17. **1.5.1 RELEASED** (tag v1.5.1, commit fd43fa0: the whole XP section + the 1.4.1 fixes; GitHub zip
-built and checked, CurseForge upload by the packager). Next: 2b Ascension (item 2)._
-workstream; its parts table, then the newest entries at the end: "1d Rested built" and the 2026-12-16 in-game notes)._
+_Last checkpoint: 2026-12-17, **stop point**. **1.5.1 is RELEASED** (tag v1.5.1, commit fd43fa0: the whole XP section
++ the 1.4.1 fixes; GitHub zip checked, CurseForge upload by the packager, CurseForge description pasted by the user).
+**Current work: 2b Ascension (level-ups) for 1.6.0.** Read this first, then CLAUDE.md and `docs/leveling.md` (open the
+"2b Ascension: framing" section to its end, not the whole file)._
 
-0. **2026-12-17: fixed the user's XP list** (rested art in the wipe, kill squares, pixelated glows, bar-bound light, inn
-   breath growing, soft quest notches; leveling.md last entry). Uncommitted; next: the user tests in game.
-   Then (same day): resting silent, kill rim embers out, finales set aside (deprecated/xp-finales/); open: the quest orbs
-   LOCKED B Pinpoint sparks; level transition LOCKED E Rewind (xp-levelup.html); both built, not seen in game. Needs a full restart (toc changed).
-1. **Tomorrow: "a few more issues i want to fix"** in the XP section (the user names them). Then keep testing it in game.
-   Release only once the whole XP section passes, and **ask first** ("release X as version Y?"): the v1.5.0 tag exists
-   (protected, can't be reused), so it ships as **1.5.1** unless the tag is removed. Commit only when the user asks.
-2. **2b Ascension (every level-up), designing** (leveling.md "2b Ascension: framing" to the end): two rounds, no keeper
-   (round 1 levelup-2b + -r2 read as cinematic; round 2 levelup-2b-r3 + -r4 too plain). Next: **round 3, deep and few**
-   on the picked anchors (game level-up toast, player frame, fixed screen spot), at the kill/10% page quality. Nothing
-   circles the character (not feasible). 2c Cinematic only after the 2b lock; **2b + 2c ship in one release**.
-   Ask the user for the two /run lines on their next real ding (toast check, PLAYER_LEVEL_UP payload; in leveling.md).
-3. XP in game (2026-12-17): real level-up, real rested, kills and the flipped bar all good. Open: **turning blue**
-   in real play (it plays only when rested goes from 0 to more in a rested area: spend all rested, then sit in an inn).
-   **Don't release yet** (the user); 1.5.1 also carries the 1.4.1 fixes (the user: no issues with them). nothing bumped (the user: no release step until "release new version"),
-   Next: a round of new ideas for 1e (10%): "too sparkly" next to kills, quests
-   and discovery, which feel like power/energy.
-   **Picked 2026-12-17 (leveling.md "1e 10% crossings: energy restart")**: two pages to build, 4 options each + A.
-   **Round 2 built and shown 2026-12-17** (uncommitted): `xp-tenth-energy.html` (A + Power surge, Shock slam, Arc jump,
-   Overload pulse) and `xp-tenth-curtain.html` (A + Plasma wall, Force field, Power columns; Pressure bands set aside:
-   read as blinds). Critic pass fixed. Picks: page 1 liked Power surge; page 2 kept A. **Verdict: keep the Spark curtain**, now slight variations on its sparks/textures: `xp-tenth-sparks.html` (Less glitter, Embers, Filaments; Hotter core switch). **Closed 2026-12-17: A kept unchanged**, no addon change. The user then said "lets keep it and release": release still needs the words "release new version" and the main session (it holds the uncommitted XP work).
-4. Still waiting from earlier: **1.4.1** ships inside 1.5.1.
+## Where to pick up: 2b Ascension (the every-level-up moment), designing
+- The design log is leveling.md "### 2b Ascension: framing (2026-12-16)" down to "Round 4 (player frame), picked".
+  Rounds 1-2 had no keeper (round 1 `levelup-2b` + `-r2` read as cinematic; round 2 `-r3` + `-r4` too plain). Round 3:
+  the fixed-spot page `levelup-2b-spot.html` (F Gathering light, G Stat pips, H Compact drop, I Block stack) was "much
+  better", **parked** for the user to come back to; its player-frame page was restarted as round 4.
+- **Round 4 is built and waiting for the user's verdict**: `levelup-2b-frame.html` (J Bars stretch, K Bars morph,
+  L Level badge) and `levelup-2b-frame2.html` (M Frame widens, N Bars overflow); one end layout each, critic pass done.
+- Those pages (all `docs/mockups/levelup-2b*.html`, 7 files) are **uncommitted**: commit them with the next 2b commit.
+- What changed around 2b in the main session (2026-12-17), so the design fits:
+  - **The 1h level-up finales are gone** (set aside in `deprecated/xp-finales/`). The bar now does a calm **Rewind** on
+    every level-up (a shine runs over the full bar, the fill rewinds to empty, the new level's XP fills in; XPBar.lua).
+    2b plays alongside it: the info moment (new level + what you gained) must not echo the Rewind (no light sweeping the
+    XP bar) and the bar's turnover stays calm; the show belongs to 2b/2c. Memory levelup-outscale-10pct (superseded).
+  - **The XP bar settings page is gone** (it was only tests; code in `deprecated/xp-test-page/`). 2b/2c tests need a home
+    when built: ask (the first page's quick tests, or bring a test page back).
+  - 2b + 2c (Cinematic, every tenth level) **ship together in 1.6.0**. GitHub milestone **1.6.0** (opened 2026-12-17)
+    lists level-ups (in the works now), reputation, dungeon recap, pickpocketing #1, appearances #2: "keep everything
+    together for now" (the user isn't sure of the split yet). CurseForge "Coming next" says the same.
+  - Still to ask on the user's next real ding: the two `/run` lines in leveling.md (does Forever show a level-up toast;
+    the PLAYER_LEVEL_UP payload). Real level-ups work in game (Rewind tested).
+- Rules for these rounds: nothing circles the character (not feasible); anchors = the game's level-up toast (if Forever
+  has one), the player frame, a fixed screen spot; deep, not wide (four full options, no shared quick base, no shared end
+  layouts); kickoff from the kit source (memory kit-source-path).
 
-## XP section: built, testing (2026-12-16, uncommitted)
-- New files: `XPLevel.lua` (1h finales Forge/Fuse/Boil in turns), `XPRest.lua` (every 1d rested lock), `XPBubble.tga`,
-  `XL*.ogg`, `XR*.ogg` (full restart after first pull). Flip added to kills (`XPKill.lua`). CHANGELOG 1.5.0 section
-  updated (finales, rested, flip).
-- Fixed today from the user's tests (details in leveling.md):
-  - Tests: the game's rested marker, band and XP text hide in a test; a rested test draws copies (game art) at its
-    pretend spots (`XPRest` Copies/SetRest, `X.onSimOver`).
-  - Finale sounds raised (compressor + limiter, body -17..-23 dB RMS): were barely audible under the game's ding.
-  - Walking into an inn with no rested: **resting starts at once** (picked): frame + pulse, full breath once rested.
-  - Marker effects sit on the **game's real pip** (on the bar's top edge) and light its own art (`TickFlash`).
-  - **Only frequent sounds step down**: inn enter/leave, resting notes, turns blue, runs out at full level (-3 dB peak);
-    the rested kill blip steps down gently. Memory long-session-sounds updated.
-  - **The glow** looked boxy (the user meant the glow, NOT the fill): resting frame is now a soft halo; in-bar light
-    takes the bar's mask (`BarMask`, only if it spans the bar; diag field `barMask`). Not seen in game yet.
-  - **My mistake**: I changed the fill's texcoords + added a fill mask on a theory; the fill went dark/flat and the
-    user had to re-test a solved problem. **Reverted** to the tested code. Memory keep-tested-findings.
+## Done today (2026-12-17, main session)
+- XP fixes from in-game tests: soft glows (small textures, D.px), no kill rim embers, rested art in the wipe, the inn
+  stretch grows, soft quest notches lined up with the game's (1 px right of i/20), Pinpoint-spark quest orbs (bigger,
+  no glints), the Rewind level-up, a smooth rested discovery mist, inn enter/leave sounds every time, resting silent,
+  the loot window's "Worth from" double tooltip (label too long for the dropdown).
+- 1e 10% energy round (side session): pages `xp-tenth-energy/curtain/sparks.html`; **the Spark curtain stays**.
+- Released 1.5.1; issues #3 #4 closed with release comments; milestone 1.5.0 renamed 1.5.1 and closed.
+- XP checks still open in real play: only **turning blue** (rested from 0 in an inn); fine in tests.
+- **Release rule** (memory release-whole-sections): no bump, dated changelog or tag until the user says "release new
+  version". Commit only when asked.
 
 ## Locked designs
-All XP locks and their pages are listed in leveling.md (parts table + recipes): 1a kills (xp-kills-p2), 1b quests
-(xp-quests-r17), 1e 10% (xp-tenth), 1f discovery (xp-discover), 1h finales (xp-levelend, sounds xp-levelend-snd),
-1d rested (xp-rested*.html), 1g sound levels (xp-levels.html).
+All XP locks and their pages are in leveling.md (parts table + recipes): 1a kills (xp-kills-p2), 1b quests
+(xp-quests-r17; orbs xp-quests-orbs B Pinpoint sparks), 1e 10% (xp-tenth), 1f discovery (xp-discover), level transition
+Rewind (xp-levelup E; the 1h finales are set aside), 1d rested (xp-rested*.html), 1g sound levels (xp-levels.html).
 
 ## How design rounds go well (keep doing it)
 - Checkbox pitches (AskUserQuestion) for options, refinements and diagnoses; four whole options a round.
@@ -55,7 +51,7 @@ All XP locks and their pages are listed in leveling.md (parts table + recipes): 
 - Size effects for the viewing size (phone); judge at full screen.
 
 ## View and tools
-- View mode **phone** (memory view-mode.md): send pages with SendUserFile (display render).
+- View mode **pc** (memory view-mode.md; the browser pane): send pages with SendUserFile (display render).
 - Browser pane: pages from the "mockups" preview server (`.claude/launch.json`, port 8765, **never commit it**:
   preflight's 2 errors are only that file).
 - Sounds: `tools/render-media.ps1` (background) + `renderAll('XR')` in the pane + `bash tools/convert-media.sh`;
@@ -83,7 +79,8 @@ All XP locks and their pages are listed in leveling.md (parts table + recipes): 
 - Never delete the AddOns junction with `rm -rf`. The game is on the **DEV files**.
 
 ## Recent history (newest first)
-- 2026-12-16: in-game fixes to the XP build (above); stop point.
+- 2026-12-17: XP fixes from in-game tests, 1e energy round (Spark curtain kept), **1.5.1 released**, GitHub tidied; stop point.
+- 2026-12-16: in-game fixes to the XP build; 2b rounds 1-4 (side session).
 - 2026-12-15/16: built 1h finales, 1d rested (+38 sounds), the kill flip; two reviewer passes fixed.
 - 2026-12-15: 1.5.0 published by mistake, taken down (release deleted, CurseForge file archived; tag stays).
 - 2026-12-14: 1g sound rounds + levelling pass done. 2026-12-13/14: 1d Rested design done.
