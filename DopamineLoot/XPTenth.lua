@@ -63,6 +63,7 @@ local function Update(tk, edt, dt)
     tk.hit = true
     X.Freeze(0.05)
     K.Play("X10H" .. chord); chord = 1 - chord
+    if ns.XPRest then ns.XPRest.TenthEmbers(mx) end -- (rested: blue embers rise off the curtain)
   end
   D.mode = "ADD"
   if t < 0.12 then K.Glow(mx, cy, 22 * BIG * S, C.halo, 0.8 * (1 - t / 0.12), 4) end

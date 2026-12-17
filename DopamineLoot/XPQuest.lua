@@ -119,6 +119,7 @@ local function Snap(st, g)
   local q = math.min(#recent, 2)
   recent[#recent + 1] = now
   K.Play(("XQS%d%d%d"):format(st.hv and st.tier or 0, q, math.random(0, 2)))
+  if ns.XPRest then ns.XPRest.QuestSnap() end -- (rested: a ripple runs to the marker)
   local tx, cy = st.tx, st.cy
   if st.hv then K.P("flash", tx, cy, { s = 60 + 60 * st.TS, life = 0.32 }) end
   K.P("flash", tx, cy, { s = 90, life = 0.26 })
@@ -337,6 +338,7 @@ ns.AddAction("xpquest", function(arg)
   local plan = PLANS[arg] or PLANS.quest
   local lvl = UnitLevel("player") or 1
   if not X.SimStart(lvl + (arg == "huge" and 0.42 or (arg == "hub" and 0.3 or 0.52)), ns.settings.testXPLook) then return end
+  if ns.XPRest then ns.XPRest.SimFor(0.3, false) end
   for i = #events, 1, -1 do events[i] = nil end
   lastQ, lastEvent = -99, -99
   testGen = testGen + 1

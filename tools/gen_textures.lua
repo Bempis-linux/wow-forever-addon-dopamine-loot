@@ -361,3 +361,10 @@ Write("XPGlint", Fill(Canvas(128, 128), function(u, v)
   local m = math.max(1 - (x / 0.08 + y), 1 - (y / 0.08 + x))
   return math.max(0, math.min(1, m * 5))
 end))
+
+-- XP level-up (1h, Bubbles rise): a bubble's outline, its stroke about a fifth of the radius (xp-levelend.html: a
+-- 2.2*BIG px stroke on a 7-12*BIG px bubble)
+Write("XPBubble", Fill(Canvas(128, 128), function(u, v)
+  local r = R(u, v)
+  return Edge(math.abs(r - 0.885), 0.095, 0.03)
+end))

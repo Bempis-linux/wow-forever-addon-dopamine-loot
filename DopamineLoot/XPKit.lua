@@ -138,5 +138,6 @@ X.extras[#X.extras + 1] = { draw = function(dt, g) K.Frame(g); DrawLP(dt) end, a
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 function K.Play(name)
   if ns.settings.noSound then return end
-  PlaySoundFile(MEDIA .. name .. ".ogg", ns.settings.soundChannel or "SFX")
+  local _, h = PlaySoundFile(MEDIA .. name .. ".ogg", ns.settings.soundChannel or "SFX")
+  return h -- (the handle, for StopSound)
 end

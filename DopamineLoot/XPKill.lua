@@ -59,7 +59,11 @@ local function SoftStar(x, y, rx, ry, al, w)
 end
 
 -- Where the star starts: 10 px (page) above the top of the action bars, or the page's two rows when there are none
+-- The flip (as every XP moment): the bar in the top half of the screen mirrors the effect: V -1, the outer edge its bottom
+local V, EDGE = 1, 0
+local function Flip(g) V = (g.cy > UIParent:GetHeight() / 2) and -1 or 1; EDGE = V == 1 and g.T or g.B end
 local function StarTop(g)
+  if V == -1 then return g.B - (76 + 10 * BIG) * g.S end -- (flipped: the action bars stay where they are; the star comes from below)
   local ab = MainActionBar or MainMenuBar
   local _, b, _, h = X.Rect(ab)
   local top = (b and b + h > g.T + 10) and (b + h) or (g.T + 76 * g.S)
@@ -132,11 +136,12 @@ local function Hit(sc, s, big, tx, g, now)
   local S = g.S
   for i = 1, big and (sc.n > 1 and 14 or 10) or 4 do -- sparks thrown forward and up
     local an, vv = rnd(-2.6, -0.35), rnd(90, 210) * BIG * S * s.k
-    X.Spark(tx, g.T, math.cos(an) * vv + 40 * BIG * S, -math.sin(an) * vv, 600 * S, rnd(0.35, 0.6), rnd(1.4, 2.1) * BIG * S, i % 3 == 1)
+    X.Spark(tx, EDGE, math.cos(an) * vv + 40 * BIG * S, -math.sin(an) * vv * V, 600 * S * V, rnd(0.35, 0.6), rnd(1.4, 2.1) * BIG * S, i % 3 == 1)
   end
   local f = { x = tx, at = sc.t, k = s.k, big = big, atAge = now }
   if big then
     f.rim, f.sg = X.Claim("rim"), X.Claim("sg")
+    if s.share == 1 and ns.XPRest then ns.XPRest.KillHit(sc.vs, tx, sc.f) end -- (rested: the stretch flares)
     f.emb = {}
     for i = 1, 5 do f.emb[i] = { x = tx + rnd(-14, 0) * BIG * S, life = rnd(0.5, 0.9) } end
     sc.bf = sc.bf or f
@@ -150,6 +155,7 @@ local function Update(sc, edt, _, now)
   sc.t = sc.t + edt
   P = X.Pal()
   local S = g.S
+  Flip(g)
   sc.sy = sc.sy or StarTop(g)
   local hx = X.HeadX()
   for _, s in ipairs(sc.stars) do
@@ -165,7 +171,7 @@ local function Update(sc, edt, _, now)
       local big = s.share == 1
       local tx = X.PosX(sc.from + sc.f * s.share)
       local sx = math.max(g.L + 6 * S, tx - 64 * BIG * S + s.dx * BIG * S)
-      local sy, ty = big and sc.sy or sc.sy - 6 * BIG * S, g.cy + S
+      local sy, ty = big and sc.sy or sc.sy - 6 * BIG * S * V, g.cy + S * V
       if t < TS then
         local u = t / TS
         local e = u * (0.55 + 0.45 * u)
@@ -191,14 +197,14 @@ local function Update(sc, edt, _, now)
       for i = 0, 5 do
         local an = -math.pi / 2 + (i - 2.5) * 0.5
         local c, sn = math.cos(an), -math.sin(an) -- (y up)
-        D.Line(f.x + c * r1, g.T + sn * r1, f.x + c * r2, g.T + sn * r2, 1.6 * S, 1, 1, 1, fl, nil, 2)
+        D.Line(f.x + c * r1, EDGE + sn * r1 * V, f.x + c * r2, EDGE + sn * r2 * V, 1.6 * S, 1, 1, 1, fl, nil, 2)
       end
       local hw = 2.6 * BIG * S
       D.HGrad("bar", f.x - hw, f.x + hw, g.B, g.T, FLASH, g.L, g.R, fl * fl, 3)
     end
     if f.emb then
       for _, e in ipairs(f.emb) do
-        if a < e.life then D.Dot("top", e.x, g.T + 0.8 * S, S, 1, 236 / 255, 200 / 255, 1 - a / e.life, 4) end
+        if a < e.life then D.Dot("top", e.x, EDGE + 0.8 * S * V, S, 1, 236 / 255, 200 / 255, 1 - a / e.life, 4) end
       end
     end
   end
@@ -328,7 +334,10 @@ ns.AddAction("xpkill", function(arg)
   local start
   if arg == "level" then local r = UnitLevel("player") or 1; start = r + 0.992 end
   if STARTS[arg] then start = (UnitLevel("player") or 1) + STARTS[arg] end
-  if not X.SimStart(start, ns.settings.testXPLook) then return end
+  local look = X.testLook or ns.settings.testXPLook
+  X.testLook = nil
+  if not X.SimStart(start, look) then return end
+  if ns.XPRest then ns.XPRest.SimFor() end
   testGen = testGen + 1
   local my = testGen
   for i, step in ipairs(plan) do
@@ -375,8 +384,18 @@ ns.OnInit(function()
     "Eight kills, one every 1.2 seconds: the sound gets a little darker and quieter on each repeat.")
   N.Button(layout, "Three pulls in a row", "Test pulls", function() ns.RunAction("xpkill", "pulls") end,
     "Three pulls of five, two seconds apart.")
+  N.Choice(cat, "xpFinale", "Level-up finale", {
+    { "turns", "In turns (each level the next)" }, { "FB", "Forge strikes" }, { "FD", "Lit fuse" }, { "BR", "Boiling over" },
+    { "off", "Off (the bar just rolls over)" },
+  }, "turns", "When the bar fills up, it heats up and ends in a finale before the new level starts: hammer blows and a final strike, a lit fuse that detonates, or a boil that sends bubbles up the screen. In turns plays the next one each level.")
   N.Button(layout, "A kill that levels you", "Test level", function() ns.RunAction("xpkill", "level") end,
-    "Pretends you are a kill away from the next level: the bar fills to the end, holds a moment and rolls over.")
+    "Pretends you are a kill away from the next level: the bar fills to the end and plays the level-up finale (as set above).")
+  N.Button(layout, "Level-up: Forge strikes", "Test forge", function() ns.RunAction("xplevel", "FB") end,
+    "Hammer blows at the centre heat the bar to white-hot, then one massive last blow (with XP bar effects on).")
+  N.Button(layout, "Level-up: Lit fuse", "Test fuse", function() ns.RunAction("xplevel", "FD") end,
+    "Two sparks race to the ends, the ends crack and two fronts meet in a detonation.")
+  N.Button(layout, "Level-up: Boiling over", "Test boil", function() ns.RunAction("xplevel", "BR") end,
+    "The bar boils, then big bubbles break free and float up the screen.")
   N.Button(layout, "A kill crossing 70%", "Test 10%", function() ns.RunAction("xpkill", "c70") end,
     "The kill's star lands, then a wall of sparks shoots up off the finished part and patters back down.")
   N.Button(layout, "Grinding across 60%", "Test grind 10%", function() ns.RunAction("xpkill", "grind60") end,
@@ -391,4 +410,18 @@ ns.OnInit(function()
     "Two quick turn-ins (the second feeds the first one's motes), then two more after the snap (short repeats).")
   N.Button(layout, "Discovering an area", "Test discovery", function() ns.RunAction("xpdiscover") end,
     "The whole bar takes one soft breath of light as the new XP eases in.")
+  N.Button(layout, "A rested kill", "Test rested kill", function() ns.RunAction("xprest", "kill") end,
+    "On the kill's hit the rested part of the bar flares and a band of light runs to the rested marker.")
+  N.Button(layout, "Grinding while rested", "Test rested grind", function() ns.RunAction("xprest", "grind") end,
+    "Eight rested kills in a row: the rested blip gets darker and quieter on each repeat.")
+  N.Button(layout, "Rested runs out", "Test runs out", function() ns.RunAction("xprest", "out") end,
+    "A kill uses up the last rested XP: a blue ghost of the bar lifts off and fades, the purple underneath.")
+  N.Button(layout, "The bar turns blue", "Test turns blue", function() ns.RunAction("xprest", "blue") end,
+    "Resting in an inn or a city gives you your first rested XP: a breath of light turns the bar blue.")
+  N.Button(layout, "Resting in an inn (already rested)", "Test resting", function() ns.RunAction("xprest", "area") end,
+    "Walking in: the frame lights up from the rested marker; then the slow resting breath (every 7 seconds); then walking out.")
+  N.Button(layout, "Walking into an inn, not rested", "Test inn", function() ns.RunAction("xprest", "inn") end,
+    "The bar turns blue, the resting breath fades in, then walking out.")
+  N.Button(layout, "A rested level-up", "Test rested level", function() ns.RunAction("xprest", "level") end,
+    "The finale knocks the rested marker loose; it flies over and lands on the fresh bar. (Quests, 10% and discovery get their rested touch when Test colors is Rested.)")
 end)

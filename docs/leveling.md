@@ -2183,4 +2183,114 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   - a stutter on a real level-up: X.D shared one pool per kind, so slots swapped files every frame when many effects
     drew together. Pools are now per kind + file + blend + sublevel (XPBar.lua Pool).
 - Released as 1.5.0 (1.4.1 was never released; its two fixes ship in it). XPBarTest.lua moved to deprecated/xpbar-probe/.
-  From here every increment is its own release: 1h finales next (1.5.1), then rested + the flip.
+  Next: 1h finales, then rested + the flip; the XP section is released once all of it is done.
+- Correction (same day): 1.5.0 was published by mistake (the user meant "release each section once it is finished",
+  not each increment). Taken down: GitHub release deleted, CurseForge file removed by the user; the v1.5.0 tag stays
+  (a repo rule protects tags). XP ships once the whole section is done (finales, rested, the flip), after asking.
+
+### 1h built: the bar's end + rollover (2026-12-15, increment 2; not tested in game yet)
+- `XPLevel.lua`. XPBar's Step calls `X.onLevelEnd(level)` when the fill reaches the end; the finale returns a
+  controller `{ empty, release }` and runs its scene: the bar holds full through the build (BU 1.5 s, seven rumbles
+  FRB), the held beat (HO .35), then at PAY the fill draws empty (`empty`); `release` comes rd later (FB 1.1, FD 1.3,
+  BR 1.4) and the new level eases in from the bar's start over 0.5 s (eOut, `st.roll`), as the page's lvReset does.
+  Safety: the hold lets go after 12 s whatever happens; Release() and every scene end release it.
+- In turns (each level-up the next, `settings.xpFinaleTurn`, kept between sessions) or one fixed, or **Off** (the
+  plain rollover the user asked to keep possible: "maybe we'll scrap the finale bar moment"): setting `xpFinale` on
+  the XP bar page; tests Test forge / fuse / boil (and Test level plays the setting).
+- The heated bar: its own textures on the StatusBar (backing, top half, darker bottom half per 1.5 px slice, 19 notches)
+  plus additive glow bands and white-hot cores every other slice on a HIGH frame; made once per bar, recolored per
+  frame, re-anchored only when a slice's flex offset changes. Colors = the page's heatCol stops.
+- Everything is computed in the page's px (x from the bar's left, y down from its top) and drawn through PX/PY (× S,
+  mirrored by the flip through K.Y): flex, chips (gravity 900, landing 3*BIG above the bar with a flash), sprays,
+  flashes, rings (lring as line segments), bubbles (Circle + the new XPBubble outline texture).
+- The scene's clock is real time, as on the page (lvDrive gets the real dt), so the single sound file stays in step;
+  the per-blow and payoff freezes (X.Freeze) slow only the fill and the other moments.
+- Bubbles rise: the 13 bubbles are a fixed table (`BUB`, in XPLevel.lua and in the render) so the pops in the sound
+  land on the visual pops; the page's travel time is kept and the height is the same share of the game's screen.
+- Sounds `XLFB/XLFD/XLBR.ogg`: rendered offline in xp-levelend-snd.html itself (its SET1H play() with the page's own
+  levelling gains SG1H: FB1 b 2.2 p 1.48, FD1 b 1.69 p .40, BR2 b 2.2 p .80), one shared gain so the loudest peak is
+  -3 dB (FB -4.4, FD -3.7, BR -3.0; means -25 to -30 with the tails). Toning down waits for the in-game test.
+- Deliberate differences: no screen shake (the game can't); no page text (the game shows its own level-up text and
+  plays its ding); per-frame spawn chances (Fuse's spitting chips) scaled to the frame rate.
+- Not yet: the rested bar's end (Marker lands) comes with 1d; the 10% watcher skips level-ending gains (as before).
+
+### Rested research (2026-12-15, api researcher; retail annotations, not verified on Forever)
+- GetXPExhaustion() number or nil (treat nil/<=0 as not rested); GetRestState() 1 = rested, 2 = normal; IsResting().
+  Events UPDATE_EXHAUSTION, PLAYER_UPDATE_RESTING (no payloads), PLAYER_XP_UPDATE; their order on a rested kill is
+  unknown: recompute from UnitXP/UnitXPMax/GetXPExhaustion on either, coalesced per frame.
+- The bar: `bar.ExhaustionTick` (Button, the marker pip, `CENTER` at x = (xp + exhaustion)/max * width, y +2; hidden
+  under 1% / over 99%, and when the rested end is past the bar's end, then no band and no tick, just the blue fill);
+  `bar.ExhaustionLevelFillBar` (the rested band, atlas Fill-Prediction, on the bar frame under the StatusBar).
+  The fill turns rested/normal on UPDATE_EXHAUSTION (atlas Fill-Rested vs Fill-Experience).
+- Resting is not shown on the XP bar at all (only on the PlayerFrame). The 1.5-level cap isn't exposed.
+- Check in game: /dump GetXPExhaustion(), GetRestState(), IsResting(); /etrace a rested kill.
+- Review fixes (same day): the heat strip's textures are kept for the session and made ahead of time (40 a frame, 3 s
+  after entering the world; moved over if the StatusBar changes), and each slice caches what it shows (heat stepped
+  to 1/64, flex offset to a quarter unit, Show/Hide only on change), so a frame touches only changed slices (the first
+  version made ~5-10k widget calls a frame, and every texture at the level-up itself); a finale ending hides the strip
+  only if it still owns it (two levels in one gain); a cut-short finale stops its sound (StopSound); the level-end hook
+  runs in a pcall; a test doesn't use up the next finale's turn.
+- Known, left as is: a kill landing during the finale aims its star at the bar's end (the fill is held there); at the
+  level cap the game hides the bar, so the last ding gets no finale.
+
+## 1d Rested built (2026-12-16, XPRest.lua; not tested in game)
+- **Rested kill** K3 Stretch flares on the big star's hit (XPKill Hit -> R.KillHit), sound XRK<kill volume step><kill in
+  a row 0-4> (Darker when grinding; back after 6 s). The marker is the game's `bar.ExhaustionTick` (its centre); when the
+  stretch runs past the bar's end there is no tick: the flare runs to the bar's end, no glint.
+- **Runs out** U Ghost lifts off once the fill has caught up with the last rested gain (min .1 s, max 2.5 s wait); our
+  fill is kept blue (a wipe base) until the ghost pops; sound XRO (Echoes away).
+- **Turns blue** BB Breath of blue at the first rested in a rested area (not in the first 5 s after login): our fill
+  shows the purple art with the rested art laid over it up to the crest (XPBar X.Hold / X.Wipe, a second fill texture
+  sliced by atlas info: check in game that it matches the game's fill, the 1a note says atlas slices looked glossier);
+  the game's stretch and marker fade in (the page grows the stretch); sound XRB<chord>.
+- **Rested area** Combined (7 s cycle) as an ambient scene (XPBar ignores ambient scenes for handing the fill back):
+  entering (already rested) + XRI, the resting notes XRN1-4 then silent, leaving + XRL; at login in an inn it starts
+  quietly; after turning blue in an inn it fades in at 2.6 s (inn scene 5). Events PLAYER_UPDATE_RESTING + UPDATE_EXHAUSTION.
+- **Touches**: quests Snap ripple at the snap (XRQ), 10% Blue embers at the curtain's hit (XRE), discovery Blue mist (XRD),
+  the bar's end Marker lands (the game's pip art flown in a texture of ours, the game's pip faded meanwhile; XRM on
+  landing). Only when rested now (R.Has).
+- Sounds rendered by tools/render-media.html (renderAll('XR'), 38 files) on the 1g ladder.
+- Tests (XP bar page): rested kill, rested grind, runs out, turns blue, resting in an inn, walking into an inn not
+  rested, a rested level-up; quests/10%/discovery get their touch with Test colors = Rested.
+- Deliberate differences: the game's marker vanishes at once when rested runs out; turning blue fades the stretch in
+  instead of growing it; no shake.
+- The flip for 1a kills built (2026-12-16): the bar in the top half mirrors the star (it comes from below, 76+10 BIG px
+  under the bar), the sparks, rays and rim embers; the rim bands and the in-bar light are symmetric already.
+- Review fixes (2026-12-16): the marker scene ends if the finale ends early (or a newer finale takes the pip); the
+  resting glow comes back after tests, Alt+Z/vehicles (retry every 5 s while resting) and re-enabling XP effects;
+  quiet restarts are silent; entering/leaving sounds at most once in 30 s (walking in and out of a door); the pip flies
+  to the bar's end when the game hides its marker (rested past this level). To check in game: SetRotation on the pip
+  atlas (tilted in flight: drop the tilt if it shears); the pip art comes from tick.Normal or GetNormalTexture.
+- 2026-12-16, the user in game: the finale sounds were barely audible at a real level-up (peaks -3 dB but the body
+  -25 to -37 dB RMS, under the game's own ding). Raised in place with ffmpeg: `acompressor=threshold=-40dB:ratio=4:
+  attack=10:release=250,volume=24dB,alimiter=limit=0.89:attack=4:release=100:level=false` (libvorbis q5) on the
+  page's renders: body now -17 to -23 dB RMS per half second, peaks -1.4 to -2 dB, means -20 to -21. Re-rendering from
+  xp-levelend-snd.html needs the same chain after it.
+- 2026-12-16, the user: tests clashed with the game's bar (the rested marker stayed at the real spot). In a test the
+  game's rested marker, rested band and XP text now hide (they show the real XP), and a test with pretend rested draws
+  copies of the marker and band (the game's own art) at its pretend spots; the effects' fades go to the copies
+  (XPRest SetRest / Copies, XPBar X.onSimOver). A test on a non-rested look shows no rested at all.
+- 2026-12-16, the user: walking into an inn showed nothing (no rested yet: the game gives it slowly, the bar turns
+  blue only when the first arrives). Picked: **resting starts at once**: entering a rested area plays the entering
+  light + XRI and the breath at once; with no rested yet only the frame and the fill's pulse (no stretch, no marker
+  glow); when the first rested arrives the bar turns blue and the full breath takes over. Not at max level.
+- 2026-12-16, the user (screenshot): the GLOW looked square, not matching the bar's border (I misread it as the fill:
+  the fill was right all along). The saved diag shows the
+  game rounds its fill with a MaskTexture on the StatusBar (`UI-HUD-ExperienceBar-Fill-MASK`; the fill's own
+  GetNumMaskTextures said 0). Our fill, the wipe fill and the test's band copy now take the same masks (XPBar Masks).
+- 2026-12-16, the user: the marker effects played on a marker that doesn't exist (the mockups put it above the bar; the
+  game's pip sits on the bar's top edge); keep the look but use the game's own marker. Now every marker moment (the
+  kill's glint, turning blue's glow, the resting heartbeat, the level-up landing) is centred on the real pip's spot
+  (MarkY: the tick's rect; a test's pretend marker on the same line) and lights the pip itself: TickFlash, an additive
+  copy of the pip's art, a little bigger, with the soft glow behind.
+- 2026-12-16, in game: the fill looked thin/square, then dark. Tried mapping the game's texcoords into the atlas's place on
+  its sheet: WRONG (the test fill turned a flat dark blue; the user: it was right before). Reverted: the game's texcoords
+  are used as they are (they were right). The dark fill came with the fill mask (Fill-MASK), which is out too.
+- Tests always play the entering sound (the 30 s door limit is for real play).
+- 2026-12-16, the user: only sounds that play often step down; inn moments, gaining and losing rested must not be
+  lowered. The XRB/XRI/XRL/XRN/XRO files are now each at a -3 dB peak (ffmpeg volume + limiter on the renders; the
+  resting notes no longer step down 1-4, still silent after the fourth). The rested kill blip XRK steps 1.5 dB less per
+  kill in a row and sits 3 dB higher (it vanished under the kill when grinding).
+- 2026-12-16, the user: the glow looked boxy. The resting frame (a box of lines) is now a soft halo above and below
+  the bar, fading away from it, tapered at both ends; our in-bar light takes the game's bar mask (Fill-MASK, the
+  bar's rounded shape) when that mask spans the whole bar (diag field barMask says which).

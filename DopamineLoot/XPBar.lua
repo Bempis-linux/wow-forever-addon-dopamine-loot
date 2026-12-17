@@ -105,7 +105,8 @@ end
 ---------------------------------------------------------------------------
 -- Our fill (the game's art, sliced to our length)
 ---------------------------------------------------------------------------
-local fill, fillOn, drv
+local fill, fill2, fillOn, drv
+local infoOf = {} -- (atlas info, once per atlas)
 local function Layer(sb, plus)
   local t = Their(sb)
   local layer, sub = "ARTWORK", 0
@@ -182,23 +183,51 @@ local function DrawFill(sb, f)
   their:SetAlpha(0)
   fillOn = their
   fill:SetBlendMode(their:GetBlendMode() or "BLEND")
-  local a = (st.look and X.LookAtlas(st.look)) or their:GetAtlas()
+  local look = st.wipe and st.wipe.base or st.look
+  local a = (look and X.LookAtlas(look)) or their:GetAtlas()
   if a then if a ~= fill.atlas then fill.atlas = a; fill:SetAtlas(a) end
   else fill.atlas = nil; fill:SetTexture(their:GetTexture()) end
   local r, g, b = their:GetVertexColor() -- the color only: its alpha is the 0 we hide it with
   fill:SetVertexColor(r, g, b, 1)
-  if f <= 0.0005 then fill:Hide() return end
+  if f <= 0.0005 then fill:Hide(); if fill2 then fill2:Hide() end return end
   fill:ClearAllPoints()
   fill:SetPoint("TOPLEFT", sb, "TOPLEFT", 0, 0)
   fill:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", sb:GetWidth() * math.min(1, f), 0)
   FillTC(fill, sb, math.min(1, f))
   fill:Show()
+  -- a wipe (the bar turning blue): the other look's art over 0..w of the fill (a slice of the art by its atlas info)
+  local w = st.wipe
+  local oa = w and X.LookAtlas(w.over)
+  if not oa or w.f <= 0.0005 then if fill2 then fill2:Hide() end return end
+  if not fill2 or fill2:GetParent() ~= sb then
+    if fill2 then fill2:Hide() end
+    fill2 = sb:CreateTexture(nil, "ARTWORK")
+    fill2.atlas = nil
+  end
+  local sl, ss = Layer(sb, 1)
+  fill2:SetDrawLayer(sl, math.min(7, ss + 1))
+  fill2:SetBlendMode(fill:GetBlendMode())
+  if fill2.atlas ~= oa then fill2.atlas = oa; fill2:SetAtlas(oa) end
+  fill2:SetVertexColor(r, g, b, 1)
+  local u = math.min(f, w.f, 1)
+  local info = infoOf[oa]
+  if info == nil then info = C_Texture.GetAtlasInfo(oa) or false; infoOf[oa] = info end
+  fill2:ClearAllPoints()
+  fill2:SetPoint("TOPLEFT", sb, "TOPLEFT", 0, 0)
+  fill2:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", sb:GetWidth() * u, 0)
+  if info then
+    fill2:SetTexCoord(info.leftTexCoord, info.leftTexCoord + (info.rightTexCoord - info.leftTexCoord) * u, info.topTexCoord, info.bottomTexCoord)
+  end
+  fill2:Show()
 end
 
 local function Release()
-  st.own, st.shown, st.goal, st.committed, st.holdUntil, st.back, st.look = false, nil, nil, nil, nil, nil, nil
+  st.own, st.shown, st.goal, st.committed, st.holdUntil, st.back, st.look, st.wipe = false, nil, nil, nil, nil, nil, nil, nil
+  if st.lvCtl then st.lvCtl.release = true end
+  st.lvCtl, st.roll = nil, nil
   if fillOn then fillOn:SetAlpha(1); fillOn = nil end
   if fill then fill:Hide() end
+  if fill2 then fill2:Hide() end
 end
 
 -- Start owning the fill, showing pos (the XP before the new gain)
@@ -242,6 +271,22 @@ local function Pool(kind, file, sub)
   return p
 end
 
+-- The bar's rounded shape: the game keeps a mask on its StatusBar (UI-HUD-ExperienceBar-Fill-MASK, for its own gain
+-- animations); our in-bar light takes it so it rounds off with the bar (the user, 2026-12-16: the glow looked boxy). Only
+-- when the mask spans the whole bar (a mask the size of the game's fill would cut our light off past it).
+local maskOf = {}
+local function BarMask(sb, t)
+  local m = maskOf[sb]
+  if m == nil then
+    m = false
+    for _, r in ipairs({ sb:GetRegions() }) do
+      if r.IsObjectType and r:IsObjectType("MaskTexture") and (r:GetWidth() or 0) >= 0.9 * (sb:GetWidth() or 1) then m = r break end
+    end
+    maskOf[sb] = m
+    if DopamineLootDB and DopamineLootDB.xpFillDiag then DopamineLootDB.xpFillDiag.barMask = m and string.format("%.0fx%.0f of %.0fx%.0f", m:GetWidth(), m:GetHeight(), sb:GetWidth(), sb:GetHeight()) or "none whole-bar" end
+  end
+  if m and t.AddMaskTexture then t:AddMaskTexture(m) end
+end
 local function Get(kind, file, sub)
   if kind == "bar" and barOwner ~= geo.sb then -- the bar's StatusBar changed: its old textures go
     for _, m in pairs(keyed.bar) do for _, p in pairs(m) do
@@ -256,7 +301,7 @@ local function Get(kind, file, sub)
   local t = p[p.n]
   if not t then
     if kind == "line" then t = FxFrame():CreateLine(nil, "OVERLAY")
-    elseif kind == "bar" then t = geo.sb:CreateTexture(nil, "ARTWORK")
+    elseif kind == "bar" then t = geo.sb:CreateTexture(nil, "ARTWORK"); BarMask(geo.sb, t)
     else t = FxFrame():CreateTexture(nil, "OVERLAY") end
     p[p.n] = t
   end
@@ -490,9 +535,20 @@ end
 ---------------------------------------------------------------------------
 local function Step(edt, now)
   if st.holdUntil then
-    if now < st.holdUntil then return end
-    st.holdUntil = nil
+    local c = st.lvCtl -- a level-up finale holds the full bar until it lets go (holdUntil: a safety limit)
+    if now < st.holdUntil and not (c and c.release) then return end
+    st.holdUntil, st.lvCtl = nil, nil
     st.shown = st.wrapTo
+    if c then st.roll = { from = st.wrapTo, t = 0 } end -- (the new level eases in over 0.5 s, as on the page)
+  end
+  if st.roll then
+    local r = st.roll
+    r.t = r.t + edt
+    local g = math.min(st.goal, st.real or st.goal, math.floor(r.from + 1e-9) + 1 - 1e-7)
+    local u = math.min(1, r.t / 0.5)
+    st.shown = math.max(r.from, r.from + (g - r.from) * (1 - (1 - u) ^ 3))
+    if u >= 1 then st.roll = nil end
+    return
   end
   if st.back then -- after a test: slide back down to the real XP (a level the test crossed: from the bar's start)
     if math.floor(st.shown + 1e-9) > math.floor(st.real) then st.shown = math.floor(st.real) + 0.99999 end
@@ -508,11 +564,23 @@ local function Step(edt, now)
   st.shown = st.shown + (tgt - st.shown) * (1 - math.exp(-edt * EASE))
   if tgt == nextInt and nextInt - st.shown < 0.0015 then
     st.shown, st.holdUntil, st.wrapTo = nextInt - 1e-7, now + ROLL_HOLD, nextInt -- full: hold, then roll over
+    local c -- (a finale: { empty, release } it sets as it plays)
+    if X.onLevelEnd then
+      local ok, r = pcall(X.onLevelEnd, nextInt)
+      if ok then c = r else geterrorhandler()(r) end
+    end
+    if c then st.lvCtl, st.holdUntil = c, now + 12 end
   elseif tgt - st.shown < 0.0001 then st.shown = tgt end
 end
 
 local function ExtrasAlive() for _, e in ipairs(X.extras or {}) do if e.alive() then return true end end return false end
-local function Quiet() return #st.scenes == 0 and not next(st.busy) end
+-- quiet: nothing but ambient scenes (the resting glow, minutes long: it never holds the fill)
+local function Quiet()
+  if next(st.busy) then return false end
+  for _, sc in ipairs(st.scenes) do if not sc.ambient then return false end end
+  return true
+end
+local function Ambient() return #st.scenes > 0 end
 
 local function Tick(_, dt)
   local now = GetTime()
@@ -541,21 +609,22 @@ local function Tick(_, dt)
   X.DrawSparks(dt, g)
   for _, e in ipairs(X.extras or {}) do local ok, err = pcall(e.draw, dt, g); if not ok then geterrorhandler()(err) end end
   D.End()
-  if st.own then DrawFill(g.sb, st.holdUntil and 1 or Frac(st.shown)) end
+  if st.own then DrawFill(g.sb, st.holdUntil and ((st.lvCtl and st.lvCtl.empty) and 0 or 1) or Frac(st.shown)) end
   -- all quiet: the fill has caught up, nothing is waiting or flying
   -- (a test keeps the fill until it ends: between its pretend kills it looks quiet, and handing back dropped its look)
-  if Quiet() and not st.holdUntil and not st.back and not X.SparksAlive() and not ExtrasAlive() and (not st.sim or st.simEnd) then
+  if Quiet() and not st.holdUntil and not st.roll and not st.back and not X.SparksAlive() and not ExtrasAlive() and (not st.sim or st.simEnd) then
     if st.simEnd then -- a test is over: our fill eases back to the real XP (the pretend XP was never gained)
       st.sim, st.simEnd = nil, nil
+      if X.onSimOver then X.onSimOver() end -- (the game's parts a test hid come back)
       st.real = ReadGame()
-      if not st.real then Release(); drv:Hide() return end
+      if not st.real then Release(); if not Ambient() then drv:Hide() end return end
       if st.real < st.shown then st.back = true end
       st.goal, st.committed = st.real, st.real
       return
     end
     if not st.own or not st.real or st.shown >= st.real - 0.0001 then
       if st.own then Release() end
-      drv:Hide()
+      if not Ambient() then drv:Hide() end
     end
   end
 end
@@ -629,3 +698,18 @@ end
 function X.SimGain(add) if st.sim then st.sim = st.sim + add; Gain(st.sim) end end
 function X.SimEnd() if st.sim then st.simEnd = true; X.Wake() end end
 function X.InSim() return st.sim ~= nil end
+-- A test's look changes (its pretend rested runs out or comes): "rested", "normal" or nil (the bar as it is)
+function X.SetLook(look) if st.sim then st.look = look end end
+-- Hold our fill with no gain (an effect that changes the fill's look; key as for Busy), and the wipe over it:
+-- { base = the look under it, over = the look laid over 0..f of the fill, f } or nil
+function X.Hold(key, on)
+  if on and not st.own then
+    local r = st.real or ReadGame()
+    if not r or not X.Find() then return false end
+    st.real = r
+    Own(r)
+  end
+  X.Busy(key, on)
+  return true
+end
+function X.Wipe(w) st.wipe = w end

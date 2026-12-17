@@ -39,6 +39,7 @@ local function Start(from, gain)
   X.Commit(from + gain)
   K.Play("XDS")
   X.Run({ t = 0, from = from, f = gain, update = Update })
+  if ns.XPRest then ns.XPRest.DiscoverMist() end -- (rested: a blue mist rises and settles)
 end
 
 -- the claim: the line comes before or after its XP
@@ -73,6 +74,7 @@ end
 ns.AddAction("xpdiscover", function()
   local lvl = UnitLevel("player") or 1
   if not X.SimStart(lvl + 0.52, ns.settings.testXPLook) then return end
+  if ns.XPRest then ns.XPRest.SimFor(0.3, false) end
   lastClaim = -99
   C_Timer.After(0.05, function() if X.InSim() then X.SimGain(0.02); OnDiscovery(true) end end)
   C_Timer.After(1.6, function() X.SimEnd() end)

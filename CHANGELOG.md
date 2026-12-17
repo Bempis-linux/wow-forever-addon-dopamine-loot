@@ -1,9 +1,8 @@
 # Dopamine Loot
 
-## 1.5.0 (2026-12-15)
+## 1.5.0 (not released yet)
 
-The start of the levelling release: your XP now lands on the game's own XP bar. More moments (level-ups, rested
-XP) follow in the next updates.
+The levelling release: your XP now lands on the game's own XP bar, from kills to level-ups and rested XP.
 
 - **XP on kills**: each kill's XP strikes the end of your XP bar as a shooting star and the bar fills on. An AoE
   pull comes as a volley (two small stars, then a big one), and the sound gets a little softer while you grind.
@@ -13,6 +12,13 @@ XP) follow in the next updates.
 - **Every 10%**: a kill that crosses a 10% mark throws up a wall of sparks off the finished part of the bar,
   which patters back down.
 - **Discovering an area**: the bar takes one soft breath of light as the XP eases in.
+- **Level-ups**: a full bar heats up and ends in a finale before the new level starts: hammer blows and a final
+  strike, a lit fuse that detonates, or a boil that sends bubbles up the screen (in turns, or pick one, or off).
+- **Rested XP**: a rested kill makes the rested part of the bar flare up to the rested marker; when rested runs
+  out, a blue ghost of the bar lifts off; gaining rested in an inn turns the bar blue with a soft breath; while
+  you rest in an inn or a city the bar breathes slowly; quests, 10% marks, discoveries and level-ups each get a
+  small rested touch.
+- The effects mirror when your XP bar sits at the top of the screen.
 - Turn it all off with "XP bar effects" on the first settings page; the XP bar page has a test button for
   each moment.
 - **Loot rains that follow each other join up**: turn in several quests at once or loot a few corpses in a
