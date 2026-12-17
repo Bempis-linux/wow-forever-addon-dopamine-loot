@@ -343,7 +343,7 @@ local testGen = 0
 X.onStopQuest = function() for i = #events, 1, -1 do events[i] = nil end; waiting = nil; testGen = testGen + 1 end
 
 ---------------------------------------------------------------------------
--- Tests (the XP bar page)
+-- Tests (actions; the XP bar test page is set aside in deprecated/xp-test-page)
 ---------------------------------------------------------------------------
 local PLANS = { -- { seconds, gain }; the page's moments
   quest = { { 0, 0.09 } }, big = { { 0, 0.15 } }, huge = { { 0, 0.3 } },

@@ -1,6 +1,6 @@
 # Dopamine Loot
 
-## 1.5.0 (not released yet)
+## 1.5.1 (2026-12-17)
 
 The levelling release: your XP now lands on the game's own XP bar, from kills to level-ups and rested XP.
 
@@ -18,8 +18,7 @@ The levelling release: your XP now lands on the game's own XP bar, from kills to
   you rest in an inn or a city the bar breathes slowly; quests, 10% marks and discoveries each get a small
   rested touch.
 - The effects mirror when your XP bar sits at the top of the screen.
-- Turn it all off with "XP bar effects" on the first settings page; the XP bar page has a test button for
-  each moment.
+- Turn it all off with "XP bar effects" on the first settings page.
 - **Loot rains that follow each other join up**: turn in several quests at once or loot a few corpses in a
   row, and the new loot now joins the rain that's still going instead of restarting it or cutting it off.
   What already landed stays, the coins finish merging, and the money keeps counting up to one total.

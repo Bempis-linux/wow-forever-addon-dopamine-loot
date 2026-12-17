@@ -1806,7 +1806,7 @@ local function CreatePage()
   N.Toggle(cat, "noPackTools", "Tools on the pack",
     "Your gathering tools hang on the open pack: the fishing rod lashed to its side, the pick, trowel or skinning knife on the other, each kicking when a catch of its profession lands. At night (game time) a lantern hangs under it. Only the professions you have.", true)
   N.Choice(cat, "packWorth", "Worth from", {
-    { "auction", "Auction price (Auctionator or TSM), else vendor (default)" }, { "vendor", "Vendor price" },
+    { "auction", "Auction price (default)" }, { "vendor", "Vendor price" },
   }, "auction", "What the haul's worth is counted from. The auction price needs Auctionator or TradeSkillMaster; without one the vendor price is used.")
   N.Slider(cat, "packScale", "Size", 0.6, 1.6, 0.05, 1,
     "The loot window's size (default 100%).",

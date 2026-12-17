@@ -16,13 +16,16 @@ workstream; its parts table, then the newest entries at the end: "1d Rested buil
    on the picked anchors (game level-up toast, player frame, fixed screen spot), at the kill/10% page quality. Nothing
    circles the character (not feasible). 2c Cinematic only after the 2b lock; **2b + 2c ship in one release**.
    Ask the user for the two /run lines on their next real ding (toast check, PLAYER_LEVEL_UP payload; in leveling.md).
-3. In-game checks still open (from the build): the blue sweep (fill2, an atlas-info slice) vs the game's fill; the
-   marker's tilt in a rested level-up (SetRotation on a non-square atlas: drop the tilt if it shears); finale sound
-   level after the raise; the rested API on Forever (`/dump GetXPExhaustion(), GetRestState(), IsResting()`).
-4. Toning the finales: was "later, after implementation"; in game they were barely audible, now raised (see below).
-   The user may still pick "a plain rollover" instead of a finale (leveling.md).
-5. Still waiting from earlier: **1.4.1** test + release (#3 chained rains, #4 chest herbs; see leveling/rain-chain
-   docs); **layering** left alone (2026-12-08).
+3. XP in game (2026-12-17): real level-up, real rested, kills and the flipped bar all good. Open: **turning blue**
+   in real play (it plays only when rested goes from 0 to more in a rested area: spend all rested, then sit in an inn).
+   **Don't release yet** (the user); 1.5.1 also carries the 1.4.1 fixes (the user: no issues with them). nothing bumped (the user: no release step until "release new version"),
+   Next: a round of new ideas for 1e (10%): "too sparkly" next to kills, quests
+   and discovery, which feel like power/energy.
+   **Picked 2026-12-17 (leveling.md "1e 10% crossings: energy restart")**: two pages to build, 4 options each + A.
+   **Round 2 built and shown 2026-12-17** (uncommitted): `xp-tenth-energy.html` (A + Power surge, Shock slam, Arc jump,
+   Overload pulse) and `xp-tenth-curtain.html` (A + Plasma wall, Force field, Power columns; Pressure bands set aside:
+   read as blinds). Critic pass fixed. Picks: page 1 liked Power surge; page 2 kept A. **Verdict: keep the Spark curtain**, now slight variations on its sparks/textures: `xp-tenth-sparks.html` (Less glitter, Embers, Filaments; Hotter core switch). **Closed 2026-12-17: A kept unchanged**, no addon change. The user then said "lets keep it and release": release still needs the words "release new version" and the main session (it holds the uncommitted XP work).
+4. Still waiting from earlier: **1.4.1** ships inside 1.5.1.
 
 ## XP section: built, testing (2026-12-16, uncommitted)
 - New files: `XPLevel.lua` (1h finales Forge/Fuse/Boil in turns), `XPRest.lua` (every 1d rested lock), `XPBubble.tga`,

@@ -540,7 +540,6 @@ local function AUpdate(sc, _, dt)
   return false
 end
 local Restart
-local doorT = -99
 local function AEnd(sc)
   if area == sc then area = nil end
   if sc.test or not sc.out then C_Timer.After(1, Restart) end -- (cut short, or a test over: back quietly if still resting)
@@ -549,17 +548,16 @@ end
 local function AreaStart(mode, test)
   if ns.settings.noXP or not X.Geo() then return end
   if area and not area.out then return end
+  -- the enter and leave sounds play every time (the user, 2026-12-17: a shared 30 s door limit hid them on real visits)
+  if mode == "enter" then K.Play("XRI" .. math.random(0, 2)) end
   if area then area.out = nil; area.t = 999; area.mode = "quiet"; return end -- (back in before it faded: resting again)
   area = { t = 0, mode = mode, ambient = true, test = test, update = AUpdate, onEnd = AEnd }
-  local now = GetTime()
-  if mode == "enter" and (test or now - doorT > 30) then doorT = now; K.Play("XRI" .. math.random(0, 2)) end
   X.Run(area)
 end
 local function AreaLeave()
   if not area or area.out then return end
   area.out = 0
-  local now = GetTime()
-  if now - doorT > 30 or area.test then doorT = now; K.Play("XRL" .. math.random(0, 2)) end -- (in and out of a door: once in 30 s)
+  K.Play("XRL" .. math.random(0, 2))
 end
 local function MaxLevel()
   local m = GetMaxLevelForPlayerExpansion and GetMaxLevelForPlayerExpansion() or MAX_PLAYER_LEVEL
@@ -650,8 +648,7 @@ end
 
 -- Discovery: Blue mist settles (as the breath spreads back, a thin blue haze rises just above the whole fill, drifting
 -- a little, hangs, then settles back into the bar; ~1.4 s). Sound XRD (Mist settling)
-local MIST = { 0, 215, 232, 255, 1, 0.4, 150, 195, 255, 0.6, 1, 150, 195, 255, 0 } -- bottom -> top (y up)
-local MISTF = { 0, 150, 195, 255, 0, 0.6, 150, 195, 255, 0.6, 1, 215, 232, 255, 1 }
+local MS = {} -- (the mist's stops, rebuilt each frame)
 local function MUpdate(sc, edt)
   local g = X.Geo()
   if not g then return true end
@@ -668,17 +665,21 @@ local function MUpdate(sc, edt)
   local x0 = lerp(hx, g.L, 1 - (1 - clamp(a / 0.35)) ^ 3)
   if al <= 0.01 or hx - x0 < 2 * S then return false end
   D.mode = "ADD"
-  local SL, dr = 8 * S, a * 6 * BIG
-  local x = x0
-  while x < hx do
+  -- one smooth band over a soft texture fading away from the bar, its brightness varying along it (the user,
+  -- 2026-12-17: the mist was 8 px columns of different heights and looked pixelated); the drift is in the brightness
+  local dr, span, n = a * 6 * BIG, hx - x0, 0
+  local steps = math.max(2, math.min(48, math.floor(span / (14 * S))))
+  for i = 0, steps do
+    local x = x0 + span * i / steps
     local px = (x - g.L) / S
-    local e = math.min(1, px / 15, (hx - x) / S / 26)
+    local e = math.max(0, math.min(1, px / 15, (hx - x) / S / 26))
     local bump = 1 + 0.25 * math.sin((px + dr) / (38 * BIG) * math.pi * 2) * math.sin((px - dr * 0.7) / (61 * BIG) * math.pi * 2 + 1)
-    local hh = h * (0.85 + 0.15 * bump)
-    local y0, y1 = Span(-hh, 1)
-    D.VGrad("top", y0, y1, x, math.min(hx, x + SL), K.V == 1 and MIST or MISTF, math.max(0, al * e * bump), 3)
-    x = x + SL
+    MS[n + 1], MS[n + 2], MS[n + 3], MS[n + 4], MS[n + 5] = i / steps, 195, 220, 255, math.max(0, math.min(1, al * e * bump))
+    n = n + 5
   end
+  for i = #MS, n + 1, -1 do MS[i] = nil end
+  local y0, y1 = Span(-h, 1)
+  D.HGrad("top", x0, hx, y0, y1, MS, nil, nil, 1, 3, K.V == 1 and "XPFadeUp" or "XPFadeDn")
   if settle > 0 then D.Rect("bar", x0, g.B, hx, g.T, RBW[1], RBW[2], RBW[3], 0.25 * math.sin(math.pi * settle), 4) end
   return false
 end
@@ -714,7 +715,7 @@ function ns:UPDATE_EXHAUSTION() Soon() end
 function ns:PLAYER_UPDATE_RESTING() Soon() end
 
 ---------------------------------------------------------------------------
--- Tests (the XP bar page)
+-- Tests (actions; the XP bar test page is set aside in deprecated/xp-test-page)
 ---------------------------------------------------------------------------
 -- a test starting on a rested look gets a pretend pool (called by the moments' tests after they start); half: a kill
 -- test (half of each gain is the bonus)

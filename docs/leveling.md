@@ -2483,3 +2483,98 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
     The twinkle never dims below .8 (was .65).
 - 2026-12-17, the user: the quest's lit notches sat a pixel or two off the game's. Now X.Notches(g) reads the game's divider textures (thin, bar-tall, under the bar; ours flagged dlOurs and skipped; pairs within 2 px merged; 10-25 found or the even i/20 split); what it saw goes to DopamineLootDB.xpNotchDiag. Not seen in game.
   - In game: no divider textures (found 0 of 12 regions: the notches are in the frame art). Measured on the user's screenshot: lit notches every 59.5 px, the game's every 59.6, ours 1 px left at every notch: the even split now adds one screen pixel (1 / D.px).
+
+### 1e 10% crossings: energy restart (2026-12-17)
+- The user: "I really like our current 10% but it seems too 'sparkly' compared to other moments that feel more like
+  power/energy (kills, quest turn-ins, discovery too even though it's simple)." Kickoff (kit 0.10.0) re-read.
+- Framing (checkboxes): feeling = **Surge through the bar, Charge then discharge, Ground hit** (not a release at the
+  mark); "remember mark is only when rested" (the rested marker only shows when rested: in 1e "the mark" means the 10%
+  divider the fill passes, never the rested marker). Old ideas: **only new**. And: "I still really like our current 10%,
+  I just don't think thematically it fits": **two pages**: one of new ideas, one of **variations of the Spark curtain**
+  that read as a different theme (not slight changes). A = the current lock (xp-tenth Final) on both, copied.
+- Brief: element = the game's XP bar (action bars right above, a kill star just struck the front); fantasy = a stage
+  cleared with a jolt of power (energy, force, contact), not glitter; carries it = the finished part of the bar and the
+  divider just passed; don't echo = kill streak (1a), quest blast-implode and **its notch run (notches stay the
+  quest's)**, discovery breath, Rewind level-up, loot rain; bar to clear = xp-kills-p2, xp-quests-r17, xp-tenth D.
+  Every few minutes, ~1-1.5 s, flips with the bar, nothing over the empty part, no held wind-ups, no zig-zags.
+- Pitch (checkboxes), all built in full, A = the current lock (copied) on each page:
+  - **Page 1, new** (`docs/mockups/xp-tenth-energy.html`): **Power surge** (a packet of current runs from the bar's
+    start along the fill, speeding up and heating, slams the front: flash, the fill jolts bright, deep thump), **Shock
+    slam** (the front stamps down; a pressure dome bursts up and spreads back over the fill, flattening into the bar
+    with a heavy knock, light kicked off the top edge), **Arc jump** (a smooth plasma arch leaps from the last 10%
+    divider to the new one over the fill, lands with a hit, a short charge crawls into the bar), **Overload pulse** (the
+    fill throbs twice like a heartbeat, the second beat fires a pressure wave forward that hits the front with a thud).
+    Not picked: Capacitor discharge, Conduit charge, Piston drive, Core flare.
+  - **Page 2, Spark curtain variations** (`docs/mockups/xp-tenth-curtain.html`; same structure: a wall off the fill,
+    tallest at the front, rippling back, falling back): **Plasma wall** (straight vertical plasma tongues, pulled back
+    into the bar), **Force field** (a see-through barrier with a hard bright top edge surges up and slams back down
+    with a thump), **Power columns** (fewer thick beams shoot up front-to-start, each a hit with a knock, retract like
+    pistons), **Pressure bands** (stacked horizontal bands of force lift off one after another, ripple back, settle).
+- Build recipe (round-one-recipe): copy xp-tenth.html (its Final = A, unchanged); each option its own drawing, timing
+  and sound (warm, contact + weight, no air sounds, Ember's level as the reference); muted checks per moment and fps;
+  stills at full screen and phone size; mockup-critic; fix everything; then show (view mode pc).
+- **Round 2 built (2026-12-17)**: `docs/mockups/xp-tenth-energy.html` (page 1, new) and `xp-tenth-curtain.html` (page 2,
+  Spark curtain re-themed), both copies of xp-tenth.html: A = its Final (TD.D plain, Ember, glow line Raised soft),
+  unchanged. Row "10% moment" on Deciding now; the round's code is one block per page after the comment "1e energy
+  restart" (purple light kit with per-option particles `tk.P` on the option's own clock; each option its own scene and
+  `snd`; `lvl10` matches every main hit to the lock's by the loudest 50 ms RMS above 150 Hz, so sub-bass doesn't count;
+  checks `__chk2` (every option x 5 moments x 1/30..1/240 x flipped: fill lands, one moment, ends, no particle left),
+  `__len`, stills `__tst`/`__zg`/`__film1`). Times from the crossing:
+  - Page 1: **B Power surge** (a packet of current runs the fill from the bar's start, speeding up and heating under a
+    swelling hum, slams the front at 0.42 s: a bloom leaning back, the fill jolts bright, discharge thrown back; 1.07 s),
+    **C Shock slam** (a 15 px slab of light stamps the front at 0.1 s with a dull heavy knock; a low quarter-dome band
+    of light, max ~24 px, spreads back over the fill kicking light off the top edge and flattens into the bar at 0.6 s:
+    a struck-bowl note, the fill's top edge lights once; 1.03 s), **D Arc jump** (light gathers above the last 10%
+    divider, a smooth plasma arch, 18-26*BIG tall, leaps to the mark and lands at 0.35 s with a ringing hit and a bell
+    arpeggio; the arch drains into the landing and a charge crawls back through the last tenth; 1.0 s), **E Overload
+    pulse** (the whole fill throbs at once: lub at the crossing, dub at 0.3 s overloads it, glow swelling past the bar
+    and bursting at the front: a broad bloom, discharge, a ringing major chord; 0.9 s).
+  - Page 2: **B Plasma wall** (a glowing sheet on the fill's top edge with broad straight round-topped tongues rising
+    out of it, rippling back from the mark, burning (brightness flicker only), pulled back into the bar in order; 1.1 s),
+    **C Force field** (a see-through barrier with a hard bright straight top edge, ribs and two scan lines, rises from
+    the mark back, then slams down all at once at 0.52 s: thump + glassy knock, the fill's top edge flashes; 1.0 s),
+    **D Power columns** (3-8 thick beams shoot up mark-to-start 75 ms apart, each a hit (one pitch, only the volume
+    steps down), piston heads, retract; 0.9 s). **E Pressure bands set aside before showing** (stacked bands read as
+    blinds/shutters, the user's ruled-out look; code kept as TD.PB).
+  - My own stills fixes: Plasma wall's touching triangles read as a saw-tooth (zig-zag rule) → separate round tongues;
+    Overload's compressed light was a flat white block over the fill → lavender, glow off the edges; Force field body
+    and Power columns too thin; Pressure bands over the button row.
+  - `mockup-critic` (run as a general-purpose agent with the kit's critic file: the agent type isn't registered here),
+    all fixed before showing: the shared "fill's whole top edge flashes" ending kept only in Shock slam (page 1) and
+    Force field (page 2); upright white lenses crossing the fill wash made a **four-point star** at the mark (PS, OP, PC's
+    flattened head) → broad 2:1 blooms / a round head; every hit used one recipe on a 49-65 Hz sine (a boom on
+    headphones, a click on phones) → bodies at 87-110 Hz and an own top per option (PS bright knock, SS stony press +
+    struck bowl, AJ bell arpeggio, OP ringing chord, PW crackle, FF glassy knock, PC one pitch); PS's accelerating
+    knocks read as a drum roll → a swelling hum only; SS's dome was 22 beads (string of pearls) and 32*BIG tall → one
+    stroked band, 18*BIG; SS's slab 9 → 15*BIG; AJ arch min 18*BIG (phone); **Overload looked like Power surge** (both
+    ran light from the start into the front) → rebuilt with no sweep, the dub is the hit; heartbeats 58 → 98 Hz; Plasma
+    wall read as the Spark curtain again (thin streaks, glowing tips) → broad tongues out of one root sheet, no tip
+    glow; Force field's 0.27 s stand before the slam (a held beat) → TS .6 → .42, body brighter; Power columns' knocks
+    stepped down a scale (a tom fill echoing the quest's notch run) → one pitch. Critic's picks: Power surge (Arc jump
+    the rival); Power columns (Force field second). Open questions for the user: may the 10% effect rise over the
+    action bars (most options reach ~24-35 px up, as A does); is AJ lighting the last tenth between two dividers clear
+    of the quest's notches; page 2 has three options: build a fourth?
+- **Round 2 answers, page 1 (2026-12-17):** liked **B Power surge** (C Shock slam, D Arc jump, E Overload pulse not
+  ticked). Page 2: I had only put page 1 in the pane ("you haven't opened page 2"): opened it in its own tab after.
+  Open points: **page 2 needs a fourth** (ticked); "rising over the action bars OK" and "Arc jump's tenth OK" not ticked
+  (not confirmed either way: ask before an option rises far over the buttons).
+- **Round 2 verdict (2026-12-17):** page 2: ticked only **A, keep the Spark curtain**; the user: "i still like spark
+  curtain the best lets keep it but let me see slight variations of this one now". So the restart ends on the lock;
+  next = slight variations of D Spark curtain (pitched as a named menu first). Page 1's liked Power surge may come in
+  as a variation. The fourth page-2 idea (Surge crest / Segment flares / Slam-down wall / Charge lift) was not built.
+- **Spark curtain variations, round 1 (2026-12-17)**: the user, from a named menu: "i was thinking more variations on
+  the sparks/textures", ticked **Less glitter** and **Hotter core** (Surge lead-in and Heavier landing not ticked).
+  Page `docs/mockups/xp-tenth-sparks.html` (a copy of xp-tenth.html; A = the lock, unchanged): `TD.V` = TD.D's draw
+  copied (plain, glow line Raised soft, Ember) with only the drawing of the sheet, sparks and landings switchable.
+  Row "Spark look": A Today / **B Less glitter** (`SPK='streak'`: short straight streaks, at least 5*BIG long, no
+  twinkling dot at the top of the flight) / **C Embers** (soft round ember, 5.5*BIG bloom, short tail, steady glow; lands
+  as a soft glow) / **D Filaments** (thin upright slivers, longer the faster, lands as a thin line). Row "Hotter core"
+  (`HOT`, works on any look): sheet and sparks white-hot warm (255,240,226) at the base fading to lavender. Checks
+  (`__chk2` per look x hot): all ok. Not run past the critic (a slight-variation menu the user asked for).
+- **1e energy restart CLOSED (2026-12-17): A, the Spark curtain, stays locked unchanged** (the user: "i think A is still
+  my favorite lets keep it"). None of the variations (Less glitter, Embers, Filaments, Hotter core) or round 2 options
+  taken; no addon change needed (XPTenth already plays the lock). Pages kept for reference: xp-tenth-energy.html,
+  xp-tenth-curtain.html, xp-tenth-sparks.html. Learned: the user's "too sparkly" was not enough to replace a liked lock;
+  offer the lock as A on every page (they kept it twice).
+- 2026-12-17, the user: walking in and out of an inn took several tries before the sound played (the shared 30 s door limit, and no sound when coming back in during the fade). Picked **every time**: the enter (XRI) and leave (XRL) sounds play on every enter and leave, also back in during the fade.
+- 2026-12-17, the user (screenshot): the rested discovery mist **was** pixelated after all (8 px columns of different heights; I had reverted my fix when they first said it looked fine). Now one HGrad over XPFadeUp/Dn (Dn when flipped), up to 48 stops carrying the drift and the end fades; height even. Not seen in game.

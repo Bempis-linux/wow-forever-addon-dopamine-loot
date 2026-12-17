@@ -63,7 +63,7 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   RainFx.lua               "Loot rain" page (native): when, where, afterwards, effects by group, tests
   Pages.lua                "Sounds" page (native): popup sound picker
   XPBar.lua                the XP bar (1.5.0): owns the game's fill, positions = level + fraction, scenes, pooled
-                           per-frame drawing (X.D); XPKill.lua kills + the "XP bar" page; XPKit.lua the light kit
+                           per-frame drawing (X.D); XPKill.lua kills (its test page set aside in deprecated/xp-test-page/, 1.5.1); XPKit.lua the light kit
                            (additive glows, particles, mockup units, the flip); XPQuest/XPTenth/XPDiscover.lua the moments
   Media/*.tga, *.ogg       original art (tools/gen_textures.lua, white, tinted in game) and sounds
                            (tools/gen_sounds.sh, ffmpeg-synthesized)
