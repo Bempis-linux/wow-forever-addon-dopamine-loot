@@ -51,7 +51,7 @@ Rewind (xp-levelup E; the 1h finales are set aside), 1d rested (xp-rested*.html)
 - Size effects for the viewing size (phone); judge at full screen.
 
 ## View and tools
-- View mode **pc** (memory view-mode.md; the browser pane): send pages with SendUserFile (display render).
+- View mode **pc** (memory view-mode.md): open pages in the browser pane; on the phone, send them with SendUserFile.
 - Browser pane: pages from the "mockups" preview server (`.claude/launch.json`, port 8765, **never commit it**:
   preflight's 2 errors are only that file).
 - Sounds: `tools/render-media.ps1` (background) + `renderAll('XR')` in the pane + `bash tools/convert-media.sh`;
