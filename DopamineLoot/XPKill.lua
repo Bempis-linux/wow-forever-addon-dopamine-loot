@@ -1,7 +1,7 @@
 -- Dopamine Loot: XP on kills (1.5.0, part 1a), on the XP bar module (XPBar.lua). The lock: docs/mockups/xp-kills-p2.html
 -- option D with the page's defaults (recipe at the end of docs/leveling.md): a shooting star streaks in from just above
 -- the action bars and strikes the fill's front (a tiny freeze, short rays, a soft flash column, sparks thrown forward,
--- embers on the rim, the fill surges past the front and settles); Front inhale before the big star lands, Landing star
+-- the fill surges past the front and settles); Front inhale before the big star lands, Landing star
 -- glint, Rim flare; several kills at once are a volley (two small stars, then the big one). Sound: Absorb with a 2nd
 -- blip on pulls, darker on repeat, lower and smaller (tools/render-media.html renders XPK/XPP/XPS*.ogg).
 -- Sizes are the mockup's px (its bar is 12 px tall) times S = the real bar's height / 12, so they keep their size
@@ -142,8 +142,6 @@ local function Hit(sc, s, big, tx, g, now)
   if big then
     f.rim, f.sg = X.Claim("rim"), X.Claim("sg")
     if s.share == 1 and ns.XPRest then ns.XPRest.KillHit(sc.vs, tx, sc.f) end -- (rested: the stretch flares)
-    f.emb = {}
-    for i = 1, 5 do f.emb[i] = { x = tx + rnd(-14, 0) * BIG * S, life = rnd(0.5, 0.9) } end
     sc.bf = sc.bf or f
   end
   sc.fx[#sc.fx + 1] = f
@@ -187,7 +185,7 @@ local function Update(sc, edt, _, now)
       end
     end
   end
-  -- after each strike: short rays, a soft flash column inside the bar, embers on the rim
+  -- after each strike: short rays, a soft flash column inside the bar (the rim embers were dropped: the user, 2026-12-17)
   for _, f in ipairs(sc.fx) do
     local a = sc.t - f.at
     if a < 0.14 then
@@ -197,15 +195,11 @@ local function Update(sc, edt, _, now)
       for i = 0, 5 do
         local an = -math.pi / 2 + (i - 2.5) * 0.5
         local c, sn = math.cos(an), -math.sin(an) -- (y up)
-        D.Line(f.x + c * r1, EDGE + sn * r1 * V, f.x + c * r2, EDGE + sn * r2 * V, 1.6 * S, 1, 1, 1, fl, nil, 2)
+        -- (soft across and fading outward: plain 1 px lines read as little white squares in game)
+        D.Line(f.x + c * r2, EDGE + sn * r2 * V, f.x + c * r1, EDGE + sn * r1 * V, 2.6 * S, 1, 1, 1, fl, "XPTail", 2)
       end
       local hw = 2.6 * BIG * S
       D.HGrad("bar", f.x - hw, f.x + hw, g.B, g.T, FLASH, g.L, g.R, fl * fl, 3)
-    end
-    if f.emb then
-      for _, e in ipairs(f.emb) do
-        if a < e.life then D.Dot("top", e.x, EDGE + 0.8 * S * V, S, 1, 236 / 255, 200 / 255, 1 - a / e.life, 4) end
-      end
     end
   end
   -- Fill surge: on the big hit, a soft brightening shoots past the front and settles back
@@ -384,18 +378,8 @@ ns.OnInit(function()
     "Eight kills, one every 1.2 seconds: the sound gets a little darker and quieter on each repeat.")
   N.Button(layout, "Three pulls in a row", "Test pulls", function() ns.RunAction("xpkill", "pulls") end,
     "Three pulls of five, two seconds apart.")
-  N.Choice(cat, "xpFinale", "Level-up finale", {
-    { "turns", "In turns (each level the next)" }, { "FB", "Forge strikes" }, { "FD", "Lit fuse" }, { "BR", "Boiling over" },
-    { "off", "Off (the bar just rolls over)" },
-  }, "turns", "When the bar fills up, it heats up and ends in a finale before the new level starts: hammer blows and a final strike, a lit fuse that detonates, or a boil that sends bubbles up the screen. In turns plays the next one each level.")
   N.Button(layout, "A kill that levels you", "Test level", function() ns.RunAction("xpkill", "level") end,
-    "Pretends you are a kill away from the next level: the bar fills to the end and plays the level-up finale (as set above).")
-  N.Button(layout, "Level-up: Forge strikes", "Test forge", function() ns.RunAction("xplevel", "FB") end,
-    "Hammer blows at the centre heat the bar to white-hot, then one massive last blow (with XP bar effects on).")
-  N.Button(layout, "Level-up: Lit fuse", "Test fuse", function() ns.RunAction("xplevel", "FD") end,
-    "Two sparks race to the ends, the ends crack and two fronts meet in a detonation.")
-  N.Button(layout, "Level-up: Boiling over", "Test boil", function() ns.RunAction("xplevel", "BR") end,
-    "The bar boils, then big bubbles break free and float up the screen.")
+    "Pretends you are a kill away from the next level: the bar fills to the end, a shine runs over it and it rewinds to empty, then your new level fills in.")
   N.Button(layout, "A kill crossing 70%", "Test 10%", function() ns.RunAction("xpkill", "c70") end,
     "The kill's star lands, then a wall of sparks shoots up off the finished part and patters back down.")
   N.Button(layout, "Grinding across 60%", "Test grind 10%", function() ns.RunAction("xpkill", "grind60") end,
@@ -422,6 +406,4 @@ ns.OnInit(function()
     "Walking in: the frame lights up from the rested marker; then the slow resting breath (every 7 seconds); then walking out.")
   N.Button(layout, "Walking into an inn, not rested", "Test inn", function() ns.RunAction("xprest", "inn") end,
     "The bar turns blue, the resting breath fades in, then walking out.")
-  N.Button(layout, "A rested level-up", "Test rested level", function() ns.RunAction("xprest", "level") end,
-    "The finale knocks the rested marker loose; it flies over and lands on the fresh bar. (Quests, 10% and discovery get their rested touch when Test colors is Rested.)")
 end)

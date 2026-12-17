@@ -42,7 +42,7 @@ function K.Top() return K.V == 1 and K.g.T or K.g.B end
 ---------------------------------------------------------------------------
 local function Glow(x, y, r, c, a, sub)
   if a <= 0.004 or r <= 0.2 then return end
-  D.Tex("top", "Glow", x, y, r * 2, r * 2, c[1], c[2], c[3], math.min(1, a / 0.9), sub or 3)
+  D.SoftGlow("top", x, y, r, c[1], c[2], c[3], math.min(1, a / 0.9), sub or 3) -- (small ones: small soft art)
 end
 K.Glow = Glow
 function K.Spark(x, y, s, a, c) Glow(x, y, s * 3.4, c or K.CB, a * 0.5, 3); Glow(x, y, s * 1.2, K.CW, a, 4) end

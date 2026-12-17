@@ -47,5 +47,4 @@ XPKit.lua
 XPQuest.lua
 XPTenth.lua
 XPDiscover.lua
-XPLevel.lua
 XPRest.lua

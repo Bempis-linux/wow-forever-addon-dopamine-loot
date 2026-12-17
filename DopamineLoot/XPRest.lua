@@ -239,6 +239,8 @@ end
 -- The bar turns blue: BB Breath of blue (2.4 s)
 ---------------------------------------------------------------------------
 local CREST = { 0, 215, 232, 255, 0, 1, 215, 232, 255, 0.85 }
+local GROW = { 0, 150, 195, 255, 0, 0.85, 215, 232, 255, 0, 1, 235, 242, 255, 0 } -- (alphas per frame)
+local bandGrow = 1 -- how much of the rested stretch shows (turning blue grows it from the front; a test's copy follows)
 local TRAIL = { 0, 150, 195, 255, 0, 1, 150, 195, 255, 0.3 }
 local BACK = { 0, 215, 232, 255, 0, 1, 150, 195, 255, 0 }
 -- the game's rested stretch and marker: faded (never hidden); kept by reference so they always come back to 1 (when
@@ -283,6 +285,7 @@ local function Copies(g)
   local sb, sw = g.sb, g.sb:GetWidth()
   local u0 = (Head(g) - g.L) / g.W
   local u1 = mx and math.min(1, (mx - g.L) / g.W)
+  local ub = u1 and u0 + (u1 - u0) * bandGrow -- (turning blue: the stretch grows from the front)
   if band and band.GetAtlas and u1 and u1 > u0 + 0.002 and bandA > 0.01 then
     if not cBand or cBand:GetParent() ~= band:GetParent() then
       if cBand then cBand:Hide() end
@@ -298,7 +301,7 @@ local function Copies(g)
     cBand:SetBlendMode(band:GetBlendMode() or "BLEND")
     cBand:ClearAllPoints()
     cBand:SetPoint("TOPLEFT", sb, "TOPLEFT", sw * u0, 0)
-    cBand:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", sw * u1, 0)
+    cBand:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", sw * ub, 0)
     cBand:SetAlpha(bandA)
     cBand:Show()
   elseif cBand then cBand:Hide() end
@@ -356,16 +359,25 @@ local function BUpdate(sc, _, dt)
     return false
   end
   if not sc.blue then sc.blue = true; X.Wipe(nil); X.SetLook("rested") end
-  if a < 1.4 then
-    local k = (a - 1.0) / 0.4
-    GameRest(ss(k))
-    if mx > h then D.Rect("bar", h, g.B, mx, g.T, RBW[1], RBW[2], RBW[3], 0.6 * (1 - 0.4 * k), 4) end
-    MGlow(mx, gy, S, k)
+  if a < 1.6 then
+    -- the stretch grows from the front to the marker (it filled up to the marker at once: the user, 2026-12-17, too
+    -- abrupt): a soft light runs out, the stretch fading in behind it (a test's copy grows with it), the marker last
+    local k = (a - 1.0) / 0.6
+    local e = K.eOut(k)
+    bandGrow = e
+    SetRest(ss(clamp((k - 0.55) / 0.45)), ss(clamp(k / 0.8)))
+    if mx > h + S then
+      local x = lerp(h, mx, e)
+      GROW[5], GROW[10], GROW[15] = 0.12 * (1 - k), 0.45 * (1 - 0.5 * k), 0.75 * (1 - k)
+      D.HGrad("bar", h, math.max(h + 1, x + 3 * S), g.B, g.T, GROW, h, mx, 1, 4)
+    end
+    MGlow(mx, gy, S, ss(clamp((k - 0.5) / 0.5)))
     return false
   end
+  bandGrow = 1
   GameRest(1)
-  if a < 2.4 then
-    local u = (a - 1.4) / 1.0
+  if a < 2.6 then
+    local u = (a - 1.6) / 1.0
     local w = math.sin(math.pi * u)
     local x = lerp(mx, g.L, u)
     BACK[5] = 0.5 * w
@@ -379,6 +391,7 @@ end
 local blueOn
 local function BEnd(sc)
   blueOn = nil
+  bandGrow = 1
   GameRest(1)
   X.Wipe(nil)
   if sc.held then X.Busy("rest", false) end
@@ -397,8 +410,8 @@ end
 -- The rested area (an inn or a city): Combined, one 7 s cycle while resting (the fill pulses softly, a breath runs
 -- through the rested stretch to the marker, the marker's soft heartbeat glow, the frame lit with the breath in and
 -- fully off with the breath out); entering lights the frame from the marker; leaving lets it fade with a small halo.
--- Sound Tonal breath: entering a G chord swelling in + two heartbeats (XRI), a resting note on breaths 1-4 (XRN,
--- each quieter, then silent), leaving the chord sinking out (XRL). Walking in with no rested: the bar turns blue
+-- Sound Tonal breath: entering a G chord swelling in + two heartbeats (XRI), the resting breath silent (the user,
+-- 2026-12-17: hours in a city), leaving the chord sinking out (XRL). Walking in with no rested: the bar turns blue
 -- (above), then the resting cycle fades in (the inn scene, 5 Turns blue, then resting).
 ---------------------------------------------------------------------------
 local function zenv(u, atk, dec)
@@ -427,32 +440,26 @@ local function APlace(g)
 end
 -- The frame as a soft halo (the user, 2026-12-16: the box of lines looked boxy next to the round bar): light just above
 -- and just below the bar fading away from it, with a thin bright core at the bar's edge, tapered at both ends
-local HUP = { 0, 0, 0, 0, 1, 1, 0, 0, 0, 0 }
-local HDN = { 0, 0, 0, 0, 0, 1, 0, 0, 0, 1 }
-local function HSet(c) for _, t in ipairs({ HUP, HDN }) do t[2], t[3], t[4], t[7], t[8], t[9] = c[1] * 255, c[2] * 255, c[3] * 255, c[1] * 255, c[2] * 255, c[3] * 255 end end
+-- (2026-12-17, the user: the glow looked pixelated: it was four stepped strips per end with hard-edged linear fades;
+-- now one smooth horizontal taper over a texture that fades away from the bar)
+local HT = { 0, 0, 0, 0, 0, 0.1, 0, 0, 0, 0.28, 0.2, 0, 0, 0, 0.72, 0.3, 0, 0, 0, 1, 0.7, 0, 0, 0, 1, 0.8, 0, 0, 0, 0.72, 0.9, 0, 0, 0, 0.28, 1, 0, 0, 0, 0 }
+local function HSet(c, e) -- the color, and the taper's length as a fraction of the run (each end)
+  for i = 1, #HT, 5 do HT[i + 1], HT[i + 2], HT[i + 3] = c[1] * 255, c[2] * 255, c[3] * 255 end
+  HT[6], HT[11], HT[16] = e / 3, e * 2 / 3, e
+  HT[21], HT[26], HT[31] = 1 - e, 1 - e * 2 / 3, 1 - e / 3
+end
 local function Halo(x0, x1, al, c, gap, h)
   local g, S = A.g, A.S
   local gp = gap * S
-  local function strip(a, b, k)
-    if k <= 0.01 or b - a < 0.5 then return end
-    D.VGrad("top", g.T + gp, g.T + gp + h, a, b, HUP, al * k, 3)
-    D.VGrad("top", g.B - gp - h, g.B - gp, a, b, HDN, al * k, 3)
-  end
-  local e = math.min(28 * S, (x1 - x0) / 2)
-  for i = 0, 3 do
-    local k = ss((i + 0.5) / 4)
-    strip(x0 + e * i / 4, x0 + e * (i + 1) / 4, k)
-    strip(x1 - e * (i + 1) / 4, x1 - e * i / 4, k)
-  end
-  strip(x0 + e, x1 - e, 1)
+  HSet(c, math.min(28 * S, (x1 - x0) / 2) / (x1 - x0))
+  D.HGrad("top", x0, x1, g.T + gp, g.T + gp + h, HT, nil, nil, al, 3, "XPFadeUp")
+  D.HGrad("top", x0, x1, g.B - gp - h, g.B - gp, HT, nil, nil, al, 3, "XPFadeDn")
 end
 local function HaloRun(x0, x1, al, c, gap)
   if al <= 0.01 or x1 - x0 < 2 then return end
   local S = A.S
-  HSet(c)
   Halo(x0, x1, 0.45 * al, c, gap, 6 * BIG * S) -- (the soft spread)
-  HSet(RBW)
-  Halo(x0, x1, 0.8 * al, RBW, gap, 1.6 * BIG * S) -- (the core along the edge)
+  Halo(x0, x1, 0.8 * al, RBW, gap, 2.4 * BIG * S) -- (the core along the edge)
 end
 -- the frame from the marker out to both ends (p 0..1)
 local function zFrameRun(p, al, c)
@@ -530,8 +537,6 @@ local function AUpdate(sc, _, dt)
   end
   local it = t - Te
   idle(it, sc.mode == "quiet" and math.min(1, it) or clamp(it / 1))
-  local n = math.floor(it / CO_C) -- (a resting note on breaths 1-4, each quieter; then silent for good)
-  if n ~= sc.n then sc.n = n; if n >= 1 and n <= 4 then K.Play("XRN" .. n) end end
   return false
 end
 local Restart
@@ -546,7 +551,6 @@ local function AreaStart(mode, test)
   if area and not area.out then return end
   if area then area.out = nil; area.t = 999; area.mode = "quiet"; return end -- (back in before it faded: resting again)
   area = { t = 0, mode = mode, ambient = true, test = test, update = AUpdate, onEnd = AEnd }
-  if mode == "quiet" then area.n = 5 end -- (a quiet restart: no resting notes again)
   local now = GetTime()
   if mode == "enter" and (test or now - doorT > 30) then doorT = now; K.Play("XRI" .. math.random(0, 2)) end
   X.Run(area)
@@ -682,94 +686,6 @@ function R.DiscoverMist()
   if ns.settings.noXP or not R.Has() then return end
   K.Play("XRD")
   X.Run({ t = 0, update = MUpdate })
-end
-
--- The bar's end: Marker lands (the finale knocks the marker loose: it sits at the bar's end, and once the fresh bar is
--- filling it flies over in a .7 s arc, tilting, and drops onto its new spot with a knock and one small bounce; the
--- stretch fades in as it lands). The marker drawn is the game's own pip art; the game's pip is faded out meanwhile.
--- Sound XRM (Inn voice) on the landing.
-local pip, pipOwner
-local function Pip()
-  if pip then return pip end
-  local f = CreateFrame("Frame", nil, UIParent)
-  f:SetAllPoints(UIParent)
-  f:SetFrameStrata("HIGH")
-  pip = f:CreateTexture(nil, "ARTWORK")
-  pip:Hide()
-  return pip
-end
-local function PipAt(x, y, w, h, rot)
-  local t = Pip()
-  t:ClearAllPoints()
-  t:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
-  t:SetSize(w, h)
-  t:SetRotation(rot or 0)
-  t:Show()
-end
-local function LUpdate(sc, _, dt)
-  local g = X.Geo()
-  local lv = sc.lv
-  if not g then return true end
-  K.Frame(g)
-  sc.t = sc.t + dt
-  if not sc.tr and lv.rel then sc.tr = sc.t + (lv.rel - lv.t) end -- (the fresh bar starts filling: the finale lets go)
-  if not sc.tr and (lv.ctl.release or sc.t > 8) then return true end -- (the finale ended early)
-  if pipOwner ~= sc then return true end -- (a newer finale has the pip)
-  local S = g.S
-  local bar = X.Find()
-  local tick = bar and bar.ExhaustionTick
-  local band = bar and bar.ExhaustionLevelFillBar
-  local w, h, my = 10 * S, 14 * S, MarkY(g)
-  local xb
-  if tick then
-    local l, b, tw, th = X.Rect(tick)
-    if l and tw > 0 then
-      w, h = tw, th
-      if tick:IsShown() then xb, my = l + tw / 2, b + th / 2 end
-    end
-  end
-  local xa = g.R - S
-  local mx = R.Marker(g)
-  if Sim() and mx then xb = mx end -- (a test: its pretend marker)
-  xb = xb or (mx and math.min(mx, g.R - S)) or math.min(g.R, Head(g) + 0.4 * g.W)
-  local s = sc.tr and sc.t - sc.tr or -9
-  local land = 0.45
-  local ft = s - (land - 0.7)
-  SetRest(0, s < 0.45 and 0 or ss((s - 0.45) / 0.35)) -- (in a test: the copies)
-  D.mode = "ADD"
-  if ft < 0 then PipAt(xa, my, w, h) return false end
-  if ft < 0.7 then
-    local u = ft / 0.7
-    local x = lerp(xa, xb, u)
-    local y = my + 60 * BIG * S * 4 * u * (1 - u) * K.V
-    PipAt(x, y, w * 1.35, h * 1.35, -math.sin(u * math.pi) * 0.44 * (xb < xa and -1 or 1) * K.V)
-    K.Glow(x, y, 12 * BIG * S, RB, 0.6, 3)
-    return false
-  end
-  local k = ft - 0.7
-  if not sc.landed then sc.landed = true; K.Play("XRM") end
-  if k < 0.35 then K.Glow(xb, K.Y(0), 14 * BIG * S * (0.5 + k), RBW, 0.7 * (1 - k / 0.35), 3) end
-  if k < 0.3 then PipAt(xb, my + math.sin(k / 0.3 * math.pi) * 4 * BIG * S * K.V, w, h) return false end
-  return true
-end
-local function LEnd(sc)
-  if pipOwner ~= sc then return end
-  pipOwner = nil
-  if pip then pip:Hide() end
-  GameRest(1)
-end
--- from the finale's scene as it starts (lv: its clock t, and rel = when it lets the bar go)
-function R.LevelEnd(lv)
-  if ns.settings.noXP or not R.Has() then return end
-  local bar = X.Find()
-  local tick = bar and bar.ExhaustionTick
-  local nt = tick and (tick.Normal or (tick.GetNormalTexture and tick:GetNormalTexture()))
-  local a = nt and nt.GetAtlas and nt:GetAtlas()
-  if not a then return end -- (no pip art to fly: the plain finale)
-  Pip():SetAtlas(a)
-  local sc = { t = 0, lv = lv, update = LUpdate, onEnd = LEnd }
-  pipOwner = sc
-  X.Run(sc)
 end
 
 ---------------------------------------------------------------------------

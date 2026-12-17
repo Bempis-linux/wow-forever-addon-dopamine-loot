@@ -364,7 +364,28 @@ end))
 
 -- XP level-up (1h, Bubbles rise): a bubble's outline, its stroke about a fifth of the radius (xp-levelend.html: a
 -- 2.2*BIG px stroke on a 7-12*BIG px bubble)
+DIR = root .. "deprecated/xp-finales/Media/" -- (set aside 2026-12-17)
 Write("XPBubble", Fill(Canvas(128, 128), function(u, v)
   local r = R(u, v)
   return Edge(math.abs(r - 0.885), 0.095, 0.03)
+end))
+DIR = root .. "DopamineLoot/Media/"
+
+-- XP polish (2026-12-17, the user: glows pixelated, tiny white squares, square notch lines). Small and soft versions for
+-- the XP effects' small sizes (a 128 px texture drawn at a few pixels turned blocky), a smoother glow (no kink at the
+-- centre, no banding at the rim), soft-edged bands for light inside the bar and for the resting halo.
+local function Gauss(r, k) return (math.exp(-k * r * r) - math.exp(-k)) / (1 - math.exp(-k)) end
+Write("XPGlow", Fill(Canvas(128, 128), function(u, v) local r = R(u, v); return r >= 1 and 0 or 0.9 * Gauss(r, 3.5) end))
+Write("XPGlowS", Fill(Canvas(16, 16), function(u, v) local r = R(u, v); return r >= 1 and 0 or 0.9 * Gauss(r, 3.5) end))
+-- a small round dot with a soft rim (a few pixels: never a hard-edged square)
+Write("XPDotS", Fill(Canvas(16, 16), function(u, v) local r = R(u, v); return r >= 1 and 0 or math.min(1, Gauss(r, 2.2) * 1.6) end))
+-- light inside the bar: full in the middle, soft at the top and bottom (follows the bar's rounded channel)
+local function S01(a, b, x) local t = math.max(0, math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) end
+Write("XPBand", Fill(Canvas(8, 32), function(u, v) return S01(0, 0.24, v) * S01(0, 0.24, 1 - v) end))
+-- the resting halo: light fading away from the bar (FadeUp: full at the bottom edge; FadeDn: full at the top edge)
+Write("XPFadeUp", Fill(Canvas(8, 64), function(u, v) return (1 - v) ^ 2 end))
+Write("XPFadeDn", Fill(Canvas(8, 64), function(u, v) return v ^ 2 end))
+-- a lit notch: a soft vertical line, tapered at both ends
+Write("XPNotch", Fill(Canvas(16, 64), function(u, v)
+  return math.exp(-((u - 0.5) / 0.2) ^ 2) * S01(0, 0.25, v) * S01(0, 0.25, 1 - v)
 end))

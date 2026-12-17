@@ -24,7 +24,8 @@ local function TierOf(f) return f >= 0.25 and 2 or (f >= 0.1 and 1 or 0) end
 -- the notches left of x (from the bar's end back); Forever's bar has 20 segments
 local function NotchesLeft(g, x, out)
   for i = #out, 1, -1 do out[i] = nil end
-  for i = 19, 1, -1 do local nx = g.L + g.W * i / 20; if nx < x - 4 * g.S then out[#out + 1] = nx end end
+  local xs = X.Notches(g) -- (where the game draws them)
+  for i = #xs, 1, -1 do local nx = xs[i]; if nx < x - 4 * g.S then out[#out + 1] = nx end end
   return out
 end
 
@@ -174,17 +175,28 @@ local function Update(st, edt, dt, now)
               local v2 = math.sqrt(m.vx * m.vx + m.vy * m.vy) / S
               if v2 > 500 then K.Streak(m.x - m.vx * 0.025, m.y - m.vy * 0.025, m.x, m.y, 2.6 * S, math.min(0.7, v2 / 2000)) end
             end
-            K.Glow(m.x, m.y, 16 * S, K.CB, 0.65)
-            K.Spark(m.x, m.y, m.s, 1)
+            -- Pinpoint sparks (docs/mockups/xp-quests-orbs.html B, picked 2026-12-17: the soft 16 px glows overlapped into
+            -- a haze): a hard white point in a tight 5 px glow, a short streak along its motion while it flies, a
+            -- twinkle on its own beat while it hangs (no star glints: the user, 2026-12-17)
+            m.ph = m.ph or rnd(0, 6.28)
+            local sp = math.sqrt(m.vx * m.vx + m.vy * m.vy)
+            if sp > 40 * S then
+              local L = math.min(18 * S, sp * 0.03)
+              K.Streak(m.x - m.vx / sp * L, m.y - m.vy / sp * L, m.x, m.y, 2.8 * S, 0.8)
+            end
+            local tw = 0.8 + 0.2 * math.sin(t * 38 + m.ph) -- (never below .8: they must read on bright ground)
+            K.Glow(m.x, m.y, 8 * S, K.CB, 0.65) -- (bigger: hard to see on bright ground, the user 2026-12-17)
+            X.D.Dot("top", m.x, m.y, 2.9 * S, 1, 1, 1, tw, 6)
           end
         else
           m.sx, m.sy = m.sx or m.x, m.sy or m.y
           local u = clamp((t - m.back) / m.dur)
           local e = K.eIn(u)
           local x, y = lerp(m.sx, Tx, e), lerp(m.sy, cy, e)
-          local e0 = math.max(0, e - 0.25)
-          K.Cap(lerp(m.sx, Tx, e0), lerp(m.sy, cy, e0), x, y, 6 * S, 1, 60 * S)
-          K.Spark(x, y, m.s * 0.9, 1)
+          local e0 = math.max(0, e - 0.3) -- (pulled in as a thin bright needle)
+          K.Cap(lerp(m.sx, Tx, e0), lerp(m.sy, cy, e0), x, y, 3 * S, 1, 40 * S)
+          K.Glow(x, y, 8 * S, K.CB, 0.7)
+          X.D.Dot("top", x, y, 3 * S, 1, 1, 1, 1, 6)
           if u >= 1 then -- in: a tick
             m.inn = true
             st.nin = st.nin + 1
@@ -246,11 +258,14 @@ local function Update(st, edt, dt, now)
       if at then
         local fl = math.max(0, 1 - (t - at) / 0.25)
         local out = not st.hit and 1 or clamp(1 - (t - st.hit - 0.1) / 0.5)
+        local lv = X.levelAt -- (the level turning over: the lit notches clear in 0.15 s, the rewind plays on a clean bar)
+        if lv and lv >= st.born then out = out * clamp(1 - (GetTime() - lv) / 0.15) end
         local hf = not st.hit and 0 or math.max(0, 1 - (t - st.hit) / 0.2)
         local al = out * (0.6 + 0.4 * fl + 0.5 * hf)
         if al > 0 then
           local ya, yb = K.Y(-3 - 4 * fl), K.Y(15)
-          X.D.Rect("top", nsx[i] - S, math.min(ya, yb), nsx[i] + S, math.max(ya, yb), 243 / 255, 235 / 255, 1, math.min(1, al), 6)
+          -- a soft line tapered at both ends (the user, 2026-12-17: the solid rect was too square)
+          X.D.Tex("top", "XPNotch", nsx[i], (ya + yb) / 2, 5 * S, math.abs(yb - ya) + 4 * S, 243 / 255, 235 / 255, 1, math.min(1, al * 1.15), 6)
           K.Glow(nsx[i], cy, (12 + 8 * fl + 10 * hf) * S, K.CB, 0.7 * al, 5)
           K.Glow(nsx[i], cy, 5 * S, K.CW, 0.8 * al, 6)
         end
@@ -273,7 +288,7 @@ local function Start(from, gain)
   local short = now - lastQ < 4
   lastQ = now
   local tier = TierOf(gain)
-  local st = { t = 0, from = from, f = gain, landed = 0, pre = 0, nin = 0, lt = -1, tier = tier, short = short,
+  local st = { born = GetTime(), t = 0, from = from, f = gain, landed = 0, pre = 0, nin = 0, lt = -1, tier = tier, short = short,
     hv = tier > 0 and not short, TS = tier == 2 and 1 or 0.6, EX = 0.04, no = math.random(0, 2),
     run = clamp(0.15 + gain * 2, 0.15, 0.4), nl = {}, tps = {}, update = Update, onEnd = OnEnd }
   local g = X.Geo()

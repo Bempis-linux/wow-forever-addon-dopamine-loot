@@ -18,7 +18,10 @@ ns.XPBar = X
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local EASE = 22   -- the mockup's r6Ease rate for the front
-local ROLL_HOLD = 0.4 -- a gain that levels you: the full bar holds this long, then rolls over (placeholder until 1c)
+-- A gain that levels you: Rewind (docs/mockups/xp-levelup.html E, picked 2026-12-17; the finales were set aside): a
+-- shine runs over the full bar (0.35 s), the fill runs back from the end to empty with a bright front (0.45 s, speeding
+-- up), then the new level's XP grows in (0.4 s). Calm, no sound of ours (the game's ding).
+local REW_SHINE, REW_BACK, REW_GROW = 0.35, 0.45, 0.4
 
 local st = { busy = {}, scenes = {}, hitUntil = 0 }
 
@@ -64,6 +67,51 @@ local function Geo()
 end
 X.Geo = Geo
 
+-- The bar's notches (dividers) where the game draws them, in UIParent x, left to right: thin textures under the bar
+-- spanning its height (the user, 2026-12-17: our lit notches sat a pixel or two off the real ones at i/20 of the fill).
+-- Found once per bar (and again if the bar moves or resizes); none found: i/20 of the fill. What was seen goes to
+-- DopamineLootDB.xpNotchDiag (the art may be one frame texture; then the fallback stays and the diag says why).
+local notchCache = { xs = {} }
+local function Scan(f, out, depth, seen)
+  if not f or depth > 4 or seen[f] then return end
+  seen[f] = true
+  if f.GetRegions then for _, r in ipairs({ f:GetRegions() }) do out[#out + 1] = r end end
+  if f.GetChildren then for _, c in ipairs({ f:GetChildren() }) do Scan(c, out, depth + 1, seen) end end
+end
+function X.Notches(g)
+  local c = notchCache
+  local key = string.format("%.1f %.1f %.1f %.1f", g.L, g.B, g.W, g.H)
+  if c.key == key then return c.xs end
+  c.key = key
+  wipe(c.xs)
+  local bar = X.Find()
+  local regs = {}
+  Scan(bar, regs, 0, {})
+  local diag = {}
+  for _, r in ipairs(regs) do
+    if r.IsObjectType and r:IsObjectType("Texture") and r:IsShown() and not r.dlOurs then -- (not our own light)
+      local l, b, w, h = Rect(r)
+      if l and w > 0 and w <= 4 * g.S + 2 and h >= 0.6 * g.H and h <= 3 * g.H then
+        local x = l + w / 2
+        if x > g.L + 2 and x < g.R - 2 and b < g.T and b + h > g.B then c.xs[#c.xs + 1] = x end
+        if #diag < 30 then diag[#diag + 1] = string.format("%s x%.1f w%.1f h%.1f", tostring(r.GetAtlas and r:GetAtlas() or r:GetTexture()), l - g.L, w, h) end
+      end
+    end
+  end
+  table.sort(c.xs)
+  for i = #c.xs, 2, -1 do if c.xs[i] - c.xs[i - 1] < 2 then table.remove(c.xs, i) end end -- (a line and its shadow: one notch)
+  local found = #c.xs
+  if found < 10 or found > 25 then -- (not the dividers: the even split)
+    wipe(c.xs)
+    -- (measured in game 2026-12-17: the frame art draws each divider one screen pixel right of i/20, the same at every
+    -- notch; the dividers are part of the frame image, not textures of their own)
+    local px = 1 / ((X.D and X.D.px and X.D.px > 0) and X.D.px or 1)
+    for i = 1, 19 do c.xs[i] = g.L + g.W * i / 20 + px end
+  end
+  if DopamineLootDB then DopamineLootDB.xpNotchDiag = { found = found, regions = #regs, bar = string.format("L%.1f W%.1f H%.1f", g.L, g.W, g.H), thin = diag } end
+  return c.xs
+end
+
 ---------------------------------------------------------------------------
 -- XP positions: level + fraction of the level, so a gain that levels you is one continuous move
 ---------------------------------------------------------------------------
@@ -106,7 +154,6 @@ end
 -- Our fill (the game's art, sliced to our length)
 ---------------------------------------------------------------------------
 local fill, fill2, fillOn, drv
-local infoOf = {} -- (atlas info, once per atlas)
 local function Layer(sb, plus)
   local t = Their(sb)
   local layer, sub = "ARTWORK", 0
@@ -130,12 +177,9 @@ local function FillTC(tex, sb, f)
     tex:SetTexCoord(ulx, u1, uly, lly)
     return
   end
-  local a = t:GetAtlas()
-  local info = a and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(a)
-  local L, R, Tp, B = 0, 1, 0, 1
-  if info then L, R, Tp, B = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord end
-  tcs.mode, tcs.atlas = "atlas", a
-  tex:SetTexCoord(L, L + (R - L) * f, Tp, B)
+  -- the game's fill is empty: its coords as it would set them (relative to the atlas: 0..f, 0..1)
+  tcs.mode, tcs.atlas = "atlas", t:GetAtlas()
+  tex:SetTexCoord(0, f, 0, 1)
 end
 
 -- What the game's fill and ours are (saved once per take-over, for reading after a /reload if they still differ)
@@ -210,21 +254,19 @@ local function DrawFill(sb, f)
   if fill2.atlas ~= oa then fill2.atlas = oa; fill2:SetAtlas(oa) end
   fill2:SetVertexColor(r, g, b, 1)
   local u = math.min(f, w.f, 1)
-  local info = infoOf[oa]
-  if info == nil then info = C_Texture.GetAtlasInfo(oa) or false; infoOf[oa] = info end
   fill2:ClearAllPoints()
   fill2:SetPoint("TOPLEFT", sb, "TOPLEFT", 0, 0)
   fill2:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", sb:GetWidth() * u, 0)
-  if info then
-    fill2:SetTexCoord(info.leftTexCoord, info.leftTexCoord + (info.rightTexCoord - info.leftTexCoord) * u, info.topTexCoord, info.bottomTexCoord)
-  end
+  -- texcoords on an atlas texture are relative to the atlas here (the game's own fill reads 0..f, 0..1: diag 2026-12-16);
+  -- the sheet coords of its atlas info showed a thin strip of the art (the user: the rested wipe "the old bad texture")
+  fill2:SetTexCoord(0, u, 0, 1)
   fill2:Show()
 end
 
 local function Release()
   st.own, st.shown, st.goal, st.committed, st.holdUntil, st.back, st.look, st.wipe = false, nil, nil, nil, nil, nil, nil, nil
   if st.lvCtl then st.lvCtl.release = true end
-  st.lvCtl, st.roll = nil, nil
+  st.lvCtl, st.roll, st.rewAt = nil, nil, nil
   if fillOn then fillOn:SetAlpha(1); fillOn = nil end
   if fill then fill:Hide() end
   if fill2 then fill2:Hide() end
@@ -283,7 +325,13 @@ local function BarMask(sb, t)
       if r.IsObjectType and r:IsObjectType("MaskTexture") and (r:GetWidth() or 0) >= 0.9 * (sb:GetWidth() or 1) then m = r break end
     end
     maskOf[sb] = m
-    if DopamineLootDB and DopamineLootDB.xpFillDiag then DopamineLootDB.xpFillDiag.barMask = m and string.format("%.0fx%.0f of %.0fx%.0f", m:GetWidth(), m:GetHeight(), sb:GetWidth(), sb:GetHeight()) or "none whole-bar" end
+    if DopamineLootDB then -- (its own key: the fill diag is rewritten on every take-over)
+      local seen = {}
+      for _, r in ipairs({ sb:GetRegions() }) do
+        if r.IsObjectType and r:IsObjectType("MaskTexture") then seen[#seen + 1] = string.format("%s %.0fx%.0f", tostring(r.GetAtlas and r:GetAtlas()), r:GetWidth() or 0, r:GetHeight() or 0) end
+      end
+      DopamineLootDB.xpBarMask = { used = m and "yes" or "no", bar = string.format("%.0fx%.0f", sb:GetWidth(), sb:GetHeight()), masks = seen }
+    end
   end
   if m and t.AddMaskTexture then t:AddMaskTexture(m) end
 end
@@ -301,7 +349,7 @@ local function Get(kind, file, sub)
   local t = p[p.n]
   if not t then
     if kind == "line" then t = FxFrame():CreateLine(nil, "OVERLAY")
-    elseif kind == "bar" then t = geo.sb:CreateTexture(nil, "ARTWORK"); BarMask(geo.sb, t)
+    elseif kind == "bar" then t = geo.sb:CreateTexture(nil, "ARTWORK"); BarMask(geo.sb, t); t.dlOurs = true
     else t = FxFrame():CreateTexture(nil, "OVERLAY") end
     p[p.n] = t
   end
@@ -336,15 +384,30 @@ local function Place(kind, t, x0, y0, x1, y1)
   end
 end
 
-function D.Begin() D.mode = "BLEND"; for _, p in pairs(pools) do p.n = 0 end end
+-- screen pixels per UIParent unit (this frame): small light picks small soft art (a 128 px texture drawn at a few
+-- pixels turned into blocky squares in game, 2026-12-17)
+D.px = 1
+function D.Begin()
+  D.mode = "BLEND"
+  for _, p in pairs(pools) do p.n = 0 end
+  local ph = GetPhysicalScreenSize and select(2, GetPhysicalScreenSize()) -- (select: "f and f()" keeps one value)
+  local uh = UIParent:GetHeight()
+  D.px = (ph and uh and uh > 0) and ph / uh or 1
+end
 function D.End()
   for _, p in pairs(pools) do for i = p.n + 1, #p do if p[i]:IsShown() then p[i]:Hide() end end end
 end
+-- light inside the bar is drawn on a band soft at its top and bottom (the bar's channel is rounded: hard rects showed
+-- square corners past it); file "plain" for a solid one
+local function BarFile(kind, file)
+  if file == "plain" then return nil end
+  return file or (kind == "bar" and "XPBand" or nil)
+end
 
--- A solid rect
-function D.Rect(kind, x0, y0, x1, y1, r, g, b, a, sub)
+-- A solid rect (inside the bar: soft at the top and bottom)
+function D.Rect(kind, x0, y0, x1, y1, r, g, b, a, sub, file)
   if a <= 0.004 or x1 <= x0 or y1 <= y0 then return end
-  local t = Get(kind, nil, sub)
+  local t = Get(kind, BarFile(kind, file), sub)
   t:SetVertexColor(r, g, b, a)
   Place(kind, t, x0, y0, x1, y1)
 end
@@ -352,9 +415,11 @@ end
 -- A piecewise linear gradient along x (stops: { u, r, g, b, a, u, r, g, b, a, ... } with u 0..1 over x0..x1), clipped
 -- to cx0..cx1, every alpha times am; one texture per stretch between two stops
 local function Lerp(a, b, u) return a + (b - a) * u end
-function D.HGrad(kind, x0, x1, y0, y1, stops, cx0, cx1, am, sub)
+-- (file: a texture under the gradient, e.g. a vertical fade; inside the bar the soft band by default)
+function D.HGrad(kind, x0, x1, y0, y1, stops, cx0, cx1, am, sub, file)
   if (am or 1) <= 0.004 or x1 <= x0 or y1 <= y0 then return end
   am = am or 1
+  file = BarFile(kind, file)
   for i = 1, #stops - 5, 5 do
     local u0, u1 = stops[i], stops[i + 5]
     local xa, xb = x0 + (x1 - x0) * u0, x0 + (x1 - x0) * u1
@@ -363,7 +428,7 @@ function D.HGrad(kind, x0, x1, y0, y1, stops, cx0, cx1, am, sub)
       local va, vb = (ca - xa) / (xb - xa), (cb - xa) / (xb - xa)
       C0:SetRGBA(Lerp(stops[i + 1], stops[i + 6], va) / 255, Lerp(stops[i + 2], stops[i + 7], va) / 255, Lerp(stops[i + 3], stops[i + 8], va) / 255, Lerp(stops[i + 4], stops[i + 9], va) * am)
       C1:SetRGBA(Lerp(stops[i + 1], stops[i + 6], vb) / 255, Lerp(stops[i + 2], stops[i + 7], vb) / 255, Lerp(stops[i + 3], stops[i + 8], vb) / 255, Lerp(stops[i + 4], stops[i + 9], vb) * am)
-      local t = Get(kind, nil, sub)
+      local t = Get(kind, file, sub)
       t:SetVertexColor(1, 1, 1, 1)
       t:SetGradient("HORIZONTAL", C0, C1)
       Place(kind, t, ca, y0, cb, y1)
@@ -465,13 +530,21 @@ function X.LookAtlas(look)
 end
 
 -- A soft round light (the mockups' glowHalo: a light core fading out), radius r, in the palette's light
+-- (small ones from small art; never under 3 px across: a smaller one is drawn at 3 px, dimmer)
+function D.SoftGlow(kind, x, y, r, cr, cg, cb, a, sub, cx0, cy0, cx1, cy1)
+  local d = r * 2 * D.px
+  if d < 3 then a = a * d / 3; r = 1.5 / D.px; d = 3 end
+  D.Tex(kind, d < 24 and "XPGlowS" or "XPGlow", x, y, r * 2, r * 2, cr, cg, cb, a, sub, cx0, cy0, cx1, cy1)
+end
 function D.Glow(kind, x, y, r, a, sub, cx0, cy0, cx1, cy1)
   local c = X.Pal().coreN
-  D.Tex(kind, "Glow", x, y, r * 2, r * 2, c[1], c[2], c[3], math.min(1, a / 0.9), sub, cx0, cy0, cx1, cy1)
+  D.SoftGlow(kind, x, y, r, c[1], c[2], c[3], math.min(1, a / 0.9), sub, cx0, cy0, cx1, cy1)
 end
--- A round dot of radius r
+-- A round dot of radius r (a few pixels: a soft dot, never a hard little square)
 function D.Dot(kind, x, y, r, cr, cg, cb, a, sub, cx0, cy0, cx1, cy1)
-  D.Tex(kind, "Circle", x, y, r * 2, r * 2, cr, cg, cb, a, sub, cx0, cy0, cx1, cy1)
+  local d = r * 2 * D.px
+  if d < 3 then a = a * d / 3; r = 1.5 / D.px; d = 3 end
+  D.Tex(kind, d < 16 and "XPDotS" or "Circle", x, y, r * 2, r * 2, cr, cg, cb, a, sub, cx0, cy0, cx1, cy1)
 end
 
 -- A line on top (thickness w); file = a texture laid along it (u from start to end), nil for a plain one
@@ -531,21 +604,46 @@ function X.DrawSparks(dt, g)
 end
 
 ---------------------------------------------------------------------------
+-- The level turning over: Rewind (tt = seconds since the bar filled; the page's px times S)
+---------------------------------------------------------------------------
+local function RewFill(tt)
+  if tt < REW_SHINE then return 1 end
+  local u = math.min(1, (tt - REW_SHINE) / REW_BACK)
+  return 1 - u * u * u
+end
+local SHINE = { 0, 255, 255, 255, 0, 0.5, 255, 255, 255, 0.45, 1, 255, 255, 255, 0 }
+local function RewLight(g, tt)
+  local K, S = ns.XPKit, g.S
+  D.mode = "ADD"
+  if tt < REW_SHINE + 0.1 then -- the shine over the full bar, start to end
+    local x = g.L + g.W * (tt / REW_SHINE) * 1.1 - 30 * S
+    D.HGrad("bar", x - 40 * S, x + 40 * S, g.B, g.T, SHINE, g.L, g.R, 1, 4)
+  end
+  if tt >= REW_SHINE and tt < REW_SHINE + REW_BACK + 0.05 then -- the bright front as the fill runs back
+    local x = g.L + g.W * math.max(0, RewFill(tt))
+    local a = 1 - Sstep(REW_SHINE + REW_BACK, REW_SHINE + REW_BACK + 0.05, tt)
+    D.Tex("top", "XPNotch", x, g.cy, 4 * S, g.H + 4 * S, 1, 1, 1, 0.8 * a, 5)
+    if K then K.Frame(g); K.Glow(x, g.cy, 12 * S, K.CB, 0.55 * a) end
+  end
+  D.mode = "BLEND"
+end
+
+---------------------------------------------------------------------------
 -- The driver: ease the front, run the scenes, draw our fill; hand the fill back when all is quiet
 ---------------------------------------------------------------------------
 local function Step(edt, now)
   if st.holdUntil then
     local c = st.lvCtl -- a level-up finale holds the full bar until it lets go (holdUntil: a safety limit)
     if now < st.holdUntil and not (c and c.release) then return end
-    st.holdUntil, st.lvCtl = nil, nil
+    st.holdUntil, st.lvCtl, st.rewAt = nil, nil, nil
     st.shown = st.wrapTo
-    if c then st.roll = { from = st.wrapTo, t = 0 } end -- (the new level eases in over 0.5 s, as on the page)
+    st.roll = { from = st.wrapTo, t = 0, dur = c and 0.5 or REW_GROW } -- (the new level eases in)
   end
   if st.roll then
     local r = st.roll
     r.t = r.t + edt
     local g = math.min(st.goal, st.real or st.goal, math.floor(r.from + 1e-9) + 1 - 1e-7)
-    local u = math.min(1, r.t / 0.5)
+    local u = math.min(1, r.t / (r.dur or 0.5))
     st.shown = math.max(r.from, r.from + (g - r.from) * (1 - (1 - u) ^ 3))
     if u >= 1 then st.roll = nil end
     return
@@ -563,13 +661,14 @@ local function Step(edt, now)
   if tgt <= st.shown then return end
   st.shown = st.shown + (tgt - st.shown) * (1 - math.exp(-edt * EASE))
   if tgt == nextInt and nextInt - st.shown < 0.0015 then
-    st.shown, st.holdUntil, st.wrapTo = nextInt - 1e-7, now + ROLL_HOLD, nextInt -- full: hold, then roll over
+    st.shown, st.holdUntil, st.wrapTo = nextInt - 1e-7, now + REW_SHINE + REW_BACK, nextInt -- full: the rewind, then the new level
+    st.rewAt, X.levelAt = now, now
     local c -- (a finale: { empty, release } it sets as it plays)
     if X.onLevelEnd then
       local ok, r = pcall(X.onLevelEnd, nextInt)
       if ok then c = r else geterrorhandler()(r) end
     end
-    if c then st.lvCtl, st.holdUntil = c, now + 12 end
+    if c then st.lvCtl, st.holdUntil, st.rewAt = c, now + 12, nil end
   elseif tgt - st.shown < 0.0001 then st.shown = tgt end
 end
 
@@ -608,8 +707,9 @@ local function Tick(_, dt)
   end
   X.DrawSparks(dt, g)
   for _, e in ipairs(X.extras or {}) do local ok, err = pcall(e.draw, dt, g); if not ok then geterrorhandler()(err) end end
+  if st.rewAt then RewLight(g, now - st.rewAt) end
   D.End()
-  if st.own then DrawFill(g.sb, st.holdUntil and ((st.lvCtl and st.lvCtl.empty) and 0 or 1) or Frac(st.shown)) end
+  if st.own then DrawFill(g.sb, st.holdUntil and (st.lvCtl and (st.lvCtl.empty and 0 or 1) or (st.rewAt and RewFill(now - st.rewAt) or 1)) or Frac(st.shown)) end
   -- all quiet: the fill has caught up, nothing is waiting or flying
   -- (a test keeps the fill until it ends: between its pretend kills it looks quiet, and handing back dropped its look)
   if Quiet() and not st.holdUntil and not st.roll and not st.back and not X.SparksAlive() and not ExtrasAlive() and (not st.sim or st.simEnd) then

@@ -1,17 +1,21 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-16 (stop point). **The XP section (1a-1h) is built and in in-game testing; nothing since
+_Last checkpoint: 2026-12-16 (2b rounds 1-2 done, round 3 next). **The XP section (1a-1h) is built and in in-game testing; nothing since
 d0e5bc2 is committed.** Read this first (`session-resume`), then CLAUDE.md and **`docs/leveling.md`** (the 1.5.0
 workstream; its parts table, then the newest entries at the end: "1d Rested built" and the 2026-12-16 in-game notes)._
 
-## The user's asks, in order (don't drop these)
+0. **2026-12-17: fixed the user's XP list** (rested art in the wipe, kill squares, pixelated glows, bar-bound light, inn
+   breath growing, soft quest notches; leveling.md last entry). Uncommitted; next: the user tests in game.
+   Then (same day): resting silent, kill rim embers out, finales set aside (deprecated/xp-finales/); open: the quest orbs
+   LOCKED B Pinpoint sparks; level transition LOCKED E Rewind (xp-levelup.html); both built, not seen in game. Needs a full restart (toc changed).
 1. **Tomorrow: "a few more issues i want to fix"** in the XP section (the user names them). Then keep testing it in game.
    Release only once the whole XP section passes, and **ask first** ("release X as version Y?"): the v1.5.0 tag exists
    (protected, can't be reused), so it ships as **1.5.1** unless the tag is removed. Commit only when the user asks.
-2. **Start the next 1.5.x part alongside: 2b Ascension** (leveling.md parts table, Level-up section): a moment on
-   every level-up; open check from the table: "it rises from the feet vs. extend the WoW UI" (memory extend-wow-ui:
-   leveling effects live on Blizzard's UI). Design only, starting with kit `wow-design-kickoff`. After 2b: 2c Cinematic
-   (every tenth level; unlocks), 2d Mid-fight, then Rep (3a-3d), the recap, player requests #1/#2.
+2. **2b Ascension (every level-up), designing** (leveling.md "2b Ascension: framing" to the end): two rounds, no keeper
+   (round 1 levelup-2b + -r2 read as cinematic; round 2 levelup-2b-r3 + -r4 too plain). Next: **round 3, deep and few**
+   on the picked anchors (game level-up toast, player frame, fixed screen spot), at the kill/10% page quality. Nothing
+   circles the character (not feasible). 2c Cinematic only after the 2b lock; **2b + 2c ship in one release**.
+   Ask the user for the two /run lines on their next real ding (toast check, PLAYER_LEVEL_UP payload; in leveling.md).
 3. In-game checks still open (from the build): the blue sweep (fill2, an atlas-info slice) vs the game's fill; the
    marker's tilt in a rested level-up (SetRotation on a non-square atlas: drop the tilt if it shears); finale sound
    level after the raise; the rested API on Forever (`/dump GetXPExhaustion(), GetRestState(), IsResting()`).

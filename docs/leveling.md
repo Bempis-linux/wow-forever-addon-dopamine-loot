@@ -2294,3 +2294,192 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
 - 2026-12-16, the user: the glow looked boxy. The resting frame (a box of lines) is now a soft halo above and below
   the bar, fading away from it, tapered at both ends; our in-bar light takes the game's bar mask (Fill-MASK, the
   bar's rounded shape) when that mask spans the whole bar (diag field barMask says which).
+
+### 2b Ascension: framing (2026-12-16)
+- Kickoff: design-rounds + design-ideas (the kit has no separate kickoff skill in 0.9.8).
+- The user: "I still like the idea of showing your stats go up to what they are now, that's the main focus of this.
+  And I'm most likely going to scrap the XP finale animations so it doesn't take away from this." So 2b is the
+  every-level moment; 1h finales likely become Off (plain rollover), decided after 2b.
+- Carries: **the new level number** and **what you gained** (stats rolling to their new values). Asked what the game
+  itself does on a level-up (researcher checking Forever: banner or chat lines, PLAYER_LEVEL_UP payload, UnitStat).
+- 2026-12-17, the user in game (screenshots), fixed, not yet seen in game:
+  - **Rested art wrong in turning blue / walking into an inn**: the wipe's fill2 sliced the rested atlas by its
+    atlas-info (sheet) coords, but texcoords on an atlas texture are relative to the atlas here (the game's own fill
+    reads 0..f, 0..1): it showed a thin strip of the art. Now 0..u, 0..1 (also FillTC's fallback when the game's fill is
+    empty). The tested game-coords path is unchanged.
+  - **Tiny white squares above the bar after a kill**: the rim embers (1-2 px Circle dots) and the 1 px plain ray lines.
+    Embers are soft glows now, rays use XPTail (soft across, fading outward). Every D.Dot / D.Glow / K.Glow picks small
+    soft art below 16/24 px (XPDotS, XPGlowS 16x16) and never draws under 3 px (D.px = screen px per UI unit).
+  - **Pixelated glows**: the XP glow is XPGlow (gaussian, no kink or rim banding) instead of the popups' Glow; the
+    resting halo was 4 stepped strips per end: now one HGrad with a smooth taper over XPFadeUp/XPFadeDn.
+  - **Square light not bound to the bar**: every "bar" Rect/HGrad draws on XPBand (soft top and bottom). The mask hunt
+    is saved to DopamineLootDB.xpBarMask (the fill diag overwrote it before).
+  - **Inn breath handoff abrupt** (the stretch filled to the marker at once): turning blue now grows the stretch from
+    the front over 0.6 s (a soft light runs out, the game's stretch fades in behind, the marker glows last; a test's copy
+    grows with it, bandGrow). The scene is 2.6 s (the breath back starts at 1.6 s).
+  - **Quest notches too square**: a lit notch is XPNotch, a soft line tapered at both ends (was a solid rect).
+- What the game does (researcher, retail annotations; Forever unverified except as noted): PLAYER_LEVEL_UP fires with
+  the level (proven on Forever); retail payload adds health/power/talent/stat deltas (no Spirit); UnitStat works on
+  Forever (snapshot 1-5 + UnitHealthMax/UnitPowerMax before, read again just after the ding). Retail shows a "Level X"
+  toast (EventToastManagerFrame, server-sent) and one chat line; whether Forever does is to check on one real ding
+  (print the PLAYER_LEVEL_UP args; hook EventToastManagerFrame:DisplayToast). The golden light and ding are the server's.
+- Pitch (checkboxes): ticked A Ascension (r4), B Bars stretch (the player frame's health/mana bars grow, portrait
+  level rolls), C Odometer, D Shockwave read-out, G Forge strike, H Rising tide; not E Pour off the bar, F Stamps in a
+  row. Asked for two new ideas, "I don't really want a ledger/journal vibe": picked I Zoom punch, K Shatter (not J Slice
+  reveal, L Arc hand-off). **Round 1 builds A, B, D, I**; C, G, H, K wait for round 2.
+- The user asked if this covers every 10th level: answered 2c is its own part; picked **together**: each round-1
+  option also gets a Level 10 version (grows into the big moment + the unlock: talents 10, riding 40, the top 60).
+- **Changed (the user, same day):** "we should lock an ascension first then mockup cinematics. But these should
+  release to curse together, not separately." So round 1 has no Level 10 versions; 2c is designed after the 2b lock,
+  and 2b + 2c ship in one CurseForge release.
+- **Round 1 built** (`docs/mockups/levelup-2b.html`, a fixed 1280x720 game screen fitted to the pane; the player frame,
+  XP bar and action bars drawn; the XP bar plain-rolls over; phone boost on). Options: **A Ascension** (r4's layout G
+  copied, its gather exit; added a struck bowl on the halo close and a soft pluck per stat), **B Bars stretch** (a light
+  strike rolls the frame's level with a shudder; the health then mana bar stretch ~560 px past the frame as a swelling
+  band, hold, snap back with a thwack at the new max; stat tiles drop out from under the frame, slide back at the end),
+  **D Shockwave read-out** (the level falls and slams, damped squash; a ground ellipse wave knocks each stat up as it
+  reaches it, the stat rolls mid-hop and lands with its +N; a second wave knocks up the trainer line; all lift away),
+  **I Zoom punch** (the level rushes from a speck with speed streaks, hits at 3.3x with rings and a streak burst, settles
+  with an overshoot; stats fly in from the same point, overshoot and stop hard with a thud; all recede into the point).
+  Sounds warm, under ~1.5 kHz: impacts (low body + knock + short low noise + bowl), whum swells, pentatonic plucks and
+  knocks stepping down in volume. Checked: muted stills of every option through the end, no errors, layouts moved off
+  the character (D, I), B's band made thicker to read at phone size. The mockup-critic agent is not available in this
+  kit version: self-review only.
+- The user on the phone: "the mockup is hard to see, it's too small on my phone" (16:9 screen at portrait width).
+  Fixed on both pages: each option zooms to where it plays (`view` per option, "Zoom to the action" on by default),
+  the phone screen is 60vh tall, and **tapping the game screen goes full screen** (and replays); sideways it reads big.
+  Lesson: phone pages need a full-screen mode; a whole 16:9 game screen at portrait width is unreadable.
+- **Round 1, second page** (the user: "build the other 4 on another page while I check these"):
+  `docs/mockups/levelup-2b-r2.html`, same base. **C Odometer** (a counter drops in with a thud; the level drums roll
+  23 to 24 with an overshoot and a shudder; each stat's drums roll with odometer carry and stop with a clunk, +N
+  stamped; the counter lifts away), **G Forge strike** (the old level glows on a slab of light; four blades of light
+  strike it, faster and hotter, each throwing two sparks that arc out and become stats, centre-out; the fifth strike
+  reshapes it into 24 with a shockwave, cooling to purple; all sinks into the slab), **H Rising tide** (a flat sheet
+  of light floods up from the screen bottom, no wavy surface; the level rides the crest, it bobs and settles, the
+  stats surface one by one; it drains away taking them), **K Shatter** (old values rise on panes of light, tense and
+  crack; one hit; a wave bursts each pane into shards as it reaches it; shards fall, bounce once on a floor line and
+  fade; the new values glow where the panes stood). Checked muted through the end, no errors; layouts moved above the
+  character and clear of the player frame.
+- **Verdict on round 1 (both pages):** "I don't really like any of the mockups design-wise; the original Ascension I
+  think is best. All of the rest read more as cinematic than a level-up info moment." So **A Ascension is the base**;
+  B, C, D, G, H, I, K dropped for 2b. Lesson: the every-level moment is an **info moment** (compact, readable, by the
+  character), not a screen-filling show; big staging belongs to 2c Cinematic (the dropped ones may serve as 2c ideas).
+- The user: "I want more mockups, I'm not locking it; I'm just saying all the ones designed so far read as
+  cinematic." 2c: none of the dropped ones carried over ("start fresh"). Pitched eight compact info moments, all
+  ticked: M Combat text (the game's floating-text style), N Tooltip card (game tooltip under the player frame),
+  O Growth bars (each stat's bar extends by its gain), P From the XP bar (a panel rises out of the bar), Q Ground
+  ring, R Nameplate, S Stat orbit, T Side tally. Round 2 = two pages, A on each: r3 (M, N, O, P), r4 (Q, R, S, T).
+- **Round 2 built** (A on each page, zoom views, full-screen tap): `levelup-2b-r3.html`: M Combat text (outlined
+  floating text, "LEVEL 24" crit-pop high over the head, gains rising alternately), N Tooltip card (game tooltip under
+  the player frame: Level 24 in gold, rows old -> new with the gain in game green, folds up), O Growth bars (a slim bar
+  per stat on your left; the gain extends past the old length, glowing; numbers roll at the end), P From the XP bar (a
+  light runs along the bar; a panel rises out of it with the level and two rows of stats; sinks back).
+  `levelup-2b-r4.html`: Q Ground ring (a ring draws at your feet, back half under you; a pulse runs round, each stat
+  rises out of the ground as it passes; the level at the front), R Nameplate (name + level badge over your head, the
+  level rolls; two rows of chips slide out from under it and tuck back), S Stat orbit (badges circle you once, behind
+  and in front, then settle in an arc over your head; the level inside the arc; they fly back into you), T Side tally
+  (gains stamp in one per line on your left, then rise into a counting total card: LEVEL 24, +59 HP, +35 MP, +10
+  stats, +1 talent; the panel shrinks to the card). Muted checks of every option to the end, no errors; spacing fixes
+  from stills (M level above the text, R chip widths, S level under the arc, T card on top).
+- **Verdict on round 2 (2026-12-16):** "Not really feeling any of these; maybe the mockup quality isn't that good? Or
+  too plain? But I don't want too much going on on screen, especially as we keep adding to this addon." Not locking.
+  Note: **effects that ring or circle the player aren't really possible** (an addon draws in screen space: it can't
+  know where the character stands on screen, its size with camera zoom, or put things behind it). This also hits A
+  Ascension's halo from the feet and Q, S. Feasible anchors: the game's UI (player frame, XP bar, the level-up toast
+  if Forever shows one) or a fixed screen spot.
+- Diagnosis (mine): round 2 broke deep-not-wide: eight thin options on a shared kit, built fast, no light-kit polish or
+  sound design, several anchored to the character. Two rounds without a keeper: settle the anchor first, then a few
+  deep options at the xp-kills-p2 / xp-tenth quality bar.
+- **Next (picked):** anchors to use: **the game's level-up toast** (stats added under its "Level X", if Forever shows
+  one), **the player frame**, **a fixed screen spot** (top centre, where the game puts its banners); not the XP bar,
+  not around the character. Round 3 = **deep, few, polished**: three options (one per anchor), each at the
+  xp-kills-p2 / xp-tenth quality bar (additive light kit, real contact + hit sound, judged in motion at full screen),
+  copy a quality page's kit rather than this round's quick base; A stays for reference only (its feet-halo is not
+  feasible as is). Phone: full-screen tap + zoom views stay. Open check on a real ding: does Forever show the toast?
+  (`/run hooksecurefunc(EventToastManagerFrame,"DisplayToast",function(s) local t=s.currentDisplayingToast; t=t and t.toastInfo; if t then print(t.title,t.subtitle,t.showSoundKitID) end end)`
+  before the ding; and `/run local f=CreateFrame("Frame") f:RegisterEvent("PLAYER_LEVEL_UP") f:SetScript("OnEvent",function(_,_,...) print(...) end)`.)
+- The user on round quality: "Why do your mockups keep going back to quick and shared mockups? I've never asked for
+  that ... I want high quality mockups. And if we pick > 4 we just make 2+ different pages knowing it goes slower."
+  Cause: rounds spliced into the last page's quick base; and this session loaded kit 0.9.8 (no kickoff /
+  animation-craft), so the light kit and filmstrips were skipped. Now: kickoff + animation-craft read from the kit
+  source (C:/dev/wow-addons/wow-addon-kit), pages from the template + light kit (memory deep-not-wide, kit-source-path).
+- **Round 3 pitch** (anchors: "fixed space / player health bar etc", continue here). Player frame: Refill sweep,
+  Level drop, Glint pass + new Portrait fill (not XP hand-off, not Number stamps). Fixed spot (top centre): Gathering
+  light, Stat pips, Compact drop + new Block stack (not Opening line, not Stamp row). Two pages:
+  `levelup-2b-frame.html`, `levelup-2b-spot.html`. A Ascension not on them (its feet halo isn't feasible; it stays in
+  levelup-2b.html as the reference).
+- **Round 3 built (2026-12-16)**: from the kit template + light kit, each option its own scene, hit and sounds (autoLevel).
+  Page 1 `levelup-2b-frame.html` (player frame): B Refill sweep (level pops, a light head refills health then mana,
+  lands with flash/glints/sparks, frame jolts; stat strip slides out), C Level drop (24 falls into the frame's level
+  spot, knocks 23 out, squash + thud; a row of six stat tiles drops out under the frame), D Glint pass (a slanted glint
+  crosses the frame, each part flips as it passes; chips pop in), E Portrait fill (a channel of light climbs a stat
+  column ticking each stat, fills the portrait like a vial, bursts; level flips). Page 2 `levelup-2b-spot.html` (top
+  centre): F Gathering light (streaks converge into LEVEL 24, sparks hand out the stats three each side), G Stat pips
+  (a pip per point gained, dots fly from the level to light them), H Compact drop (24 lands on a short line, stats hop
+  off it into a row), I Block stack (a block of light per point gained drops onto its stat's column).
+  Checks: every option at dt 1/240, 1/60, 0.05 (no draw errors, particles cleared), filmstrips, critic pass (fixed:
+  C's tiles to one row, D's chip slots shown before the glint, E ordered Strength-first, F's own split layout and
+  streaks fade before the number, H's hops kept clear of the number, I's gain labels dropped). Critic notes left for
+  the user: B/D both sweep left-to-right; C/H are both drops (the user picked both, on different anchors).
+- **Round 3 verdict (2026-12-16)**: fixed spot "much better mockups"; parked, the user will come back to them. Player
+  frame: "3 of the 4 ... are exactly the same with slight entrance differences" (B, C, D all ended as the frame + a row
+  of chips under it): restart the frame page completely. The user wants one earlier idea back: round 1's B, "the health
+  and mana bars had a huge flash and they extended out". Memory deep-not-wide: options must not share an end layout.
+- **Round 4 (player frame), picked**: Bars stretch (back), Bars morph, Level badge grows, Frame widens, Bars overflow
+  (not Combat text rise, Portrait stamp, Number ladder). Five, so two pages: `levelup-2b-frame.html` (J Bars stretch,
+  K Bars morph, L Level badge) and `levelup-2b-frame2.html` (M Frame widens, N Bars overflow); round 3's frame page
+  (B-E) was replaced. End layouts, one each: J two long swollen bars holding the stats and +59/+35; K six thin stat
+  bars in the frame's place; L a big 24 at the frame's corner with the stats on a curve under the frame; M a section
+  opening on the frame's right with a 2x3 grid; N stats standing on a line under the frame where drops fell.
+  Checks: no draw errors at three frame steps, particles cleared, filmstrips. Critic: L and N both ended as a row under
+  the frame, so L's stats now hang in a column under the badge, outside the frame. Also fixed: J's in-bar labels made
+  white, J's +59/+35 waits for the flash to fade, M's grid given more room, N fades out.
+- 2026-12-17, the user: the resting notes would get annoying over hours in a city (crafting, auctions). Now **one**
+  resting note (XRN1, on the first breath) per stay, then silent; the entering/leaving chords keep their 30 s door limit.
+  XRN2-4 are unused (left in Media).
+- 2026-12-17, the user (after testing the fixes: "everything looks much better"):
+  - The resting breath is **silent** (no resting note at all); XRN1-4 moved to deprecated/xp-finales/Media.
+  - Kills: the **rim embers are gone** (the user picked them as the "weird texture sitting on the bar").
+  - **The level-up finales (1h) are set aside**: deprecated/xp-finales/ (XPLevel.lua, XL*.ogg, XRM.ogg, XPBubble.tga,
+    README), with the rested "Marker lands" touch; the page's finale choice and tests are gone. Too much next to the
+    coming 2b Ascension / 2c Cinematic. Replacement: **a calm transition of the bar into the next level** (not a show),
+    to be picked in a mockup round; until then the plain rollover (XPBar ROLL_HOLD + 0.5 s ease).
+  - Quest orbs look foggy/blurry next to everything else: a **mockup round** on their animation.
+- **1b quest orbs, round 1 (2026-12-17)**, page docs/mockups/xp-quests-orbs.html (a copy of xp-quests-r17 with hooks:
+  ORBS[ORB].hang/rush/init/land/frame; the scene, timing, chain and sound stay locked). Pitched 8, the user picked 4:
+  A today's (16 px glow + spark: sixteen overlap into a haze), B Pinpoint sparks (hard point, 5 px glow, motion streak,
+  twinkle), C Light trails (crisp orbs drawing thin fading lines; curved paths home), D Bead string (they snap into a
+  straight row above the bar on a thin line, reeled in nearest first, the string shuffling up), E Charged pellets
+  (white-hot core, crackle flicks, slammed in at 0.55x the time, a hit flash + 3 sparks each). Not built: shards,
+  shrinking rings, tight orbit, droplets. Waiting for the user's verdict.
+- Next after the orbs: **the level transition** round (a calm animation of the bar rolling into the next level, not
+  a show; replaces the finales).
+- **1b quest orbs LOCKED (2026-12-17): B Pinpoint sparks** (the user: "go with pinpoint sparks"). Built in XPQuest.lua:
+  hanging = K.Glow 5 S (CB, .55) + a white D.Dot 1.7 S twinkling .65+.35 sin(38 t + phase) + K.Glint 6 S at .5 when the
+  twinkle peaks (> .97), a streak (2 S wide, .8) of min(18 S, speed * .03) behind it while it moves faster than 40 S/s;
+  pulled in = K.Cap needle (2.2 S, at most 40 S, tail at e - .3) + K.Glow 5 S (.6) + white dot 1.8 S. The rest of the
+  scene unchanged. Not seen in game yet.
+- **Level transition, round 1 (2026-12-17)**, page docs/mockups/xp-levelup.html (the orbs page plus LVS options that
+  draw the fill while the level turns over; moments: a quest that levels you with 2% / 10% left over). Calm, no sound of
+  ours (the game's ding). Pitched 8, the user picked 4: A today's plain rollover (hold .4 s, leftover eases in .5 s),
+  B Sweep reset (a bright edge sweeps start to end in .7 s, the new level behind it), C Notch run (notches light from the
+  end back to the start .035 s apart, each segment emptying; then the leftover eases in), D Exhale (an even glow, the fill
+  fades out like a breath, the new XP rises in), E Rewind (a shine over the full bar, the fill runs back to empty, then
+  regrows). Not built: pour off the end, fold to the start, carry spark, sink and slide. Waiting for the pick.
+  - 1b of the round (the user: every option showed the quest's notch run; "let me toggle a kill or quest"): rows What
+    levels you (a kill: a simplified 1a star strikes the front / a quest as locked) and Left over (2% / 10%); the quest's
+    lit notches now clear in 0.15 s when the level turns over (**build note: the addon must do the same**, XPQuest's
+    st.nl light fades on the level-up).
+  - The user: between C, D and E; **C dropped** ("I want the notches more unique for the quest animation": notch
+    effects stay the quest's own). D Exhale and E Rewind remain.
+- **Level transition LOCKED (2026-12-17): E Rewind** (the user picked it over D Exhale). Built in XPBar.lua (Step's
+  level end, RewFill / RewLight): at full the bar holds REW_SHINE + REW_BACK; 0-.35 s a white shine (HGrad on the bar,
+  80 S wide, peak .45) runs start to end (x = L + W * tt/.35 * 1.1 - 30 S); .35-.8 s the fill runs back 1 - u^3 with a
+  bright front (XPNotch 4 S x H + 4 S, .8, + K.Glow 12 S CB .55, fading .8-.85); then the new level's XP eases in over
+  .4 s (st.roll dur). X.levelAt marks the moment: XPQuest's lit notches clear in .15 s (st.born guards older scenes).
+  No sound of ours. The old finale path (X.onLevelEnd) is kept for a later hook but nothing sets it. Not seen in game.
+  - 2026-12-17, the user: no "sparkles" on the orbs: the star glint at each twinkle's peak is gone (addon and pages); the twinkle and streaks stay.
+  - 2026-12-17, the user (screenshot on grass): the orbs were hard to see: bigger now: white point 2.9 S (was 1.7), glow 8 S at .65 (was 5 S .55), flight streak 2.8 S; pulled in: point 3 S, glow 8 S .7, needle 3 S.
+    The twinkle never dims below .8 (was .65).
+- 2026-12-17, the user: the quest's lit notches sat a pixel or two off the game's. Now X.Notches(g) reads the game's divider textures (thin, bar-tall, under the bar; ours flagged dlOurs and skipped; pairs within 2 px merged; 10-25 found or the even i/20 split); what it saw goes to DopamineLootDB.xpNotchDiag. Not seen in game.
+  - In game: no divider textures (found 0 of 12 regions: the notches are in the frame art). Measured on the user's screenshot: lit notches every 59.5 px, the game's every 59.6, ours 1 px left at every notch: the even split now adds one screen pixel (1 / D.px).
