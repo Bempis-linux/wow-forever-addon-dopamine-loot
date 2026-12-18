@@ -468,7 +468,7 @@ local function Land(m, i)
   Credit(m, p.key, m.landed[p.key] >= m.perKey[p.key])
   if not m.quiet then
     local s = HWANDER[(m.n + (i - 1) * 3) % 8 + 1]
-    Sound(("HerbLand%d%d"):format(s + 3, i - 1))
+    Sound(("HerbLand%d%d"):format(s + 3, math.min(2, i - 1)))
     if p.rare then Sound("HerbLandRare") end
   end
 end
@@ -508,6 +508,12 @@ local function Update()
     local m = moments[i]
     local lt = now - m.t0
     Y0 = m.y -- (the node: page y 0 is this game y)
+    -- the Root chain: each piece after the first pops out of the hole with its own pop, so the pops match the
+    -- herbs (GitHub #6: the chain sound had two pops baked in); the sound's own timing, before the hit-stop
+    while m.popped < #m.paths and lt - HE >= m.pop + m.paths[m.popped + 1].t0 do
+      m.popped = m.popped + 1
+      Sound(("HerbPop%d%s"):format(math.min(3, m.popped - 2), m.calm and "Calm" or ""))
+    end
     while m.done < #m.arrive and lt >= m.arrive[m.done + 1] do m.done = m.done + 1; Land(m, m.done) end
     if lt >= m.endT then Finish(m); table.remove(moments, i) -- (not drawn: the hide pass below clears it)
     elseif lt < HE then Entry(m, lt / HE) elseif m.rare then Rare(m, lt - HE) else Pluck(m, lt - HE) end
@@ -541,7 +547,8 @@ function H.Start(id, x, y, list, calm, test)
   end
   local rare = rareP ~= nil
   local chosen = {}
-  for i = 1, math.min(#normals, rare and 2 or 3) do chosen[#chosen + 1] = normals[i] end
+  -- one piece per herb, however many (GitHub #6: was up to 3); a rare node keeps its 2 + the rare layout
+  for i = 1, rare and math.min(#normals, 2) or #normals do chosen[#chosen + 1] = normals[i] end
   if rare then chosen[#chosen + 1] = rareP end
   if #chosen == 0 then return false end
   gatherN = gatherN + 1
@@ -549,6 +556,7 @@ function H.Start(id, x, y, list, calm, test)
     id = id, x = x, y = y, t0 = now, seed = math.floor(now * 1000) % 100000, n = gatherN,
     rare = rare, multi = (not rare and #chosen >= 2) and "chain" or "one", calm = calm and not rare, quiet = calm and not rare,
     weight = not rare, items = {}, owed = {}, landed = {}, perKey = {}, done = 0, test = test,
+    popped = rare and math.huge or 1, -- (the first piece's pop is in HerbOne; Update pops the rest)
   }
   m.pop = rare and RARE_POP or (m.calm and CALM_POP or POP)
   local sx, sy = x, -10
@@ -560,7 +568,7 @@ function H.Start(id, x, y, list, calm, test)
       elseif k == 1 then p = { t0 = 0, dur = 0.7, q = { sx - 110, sy - 170 }, spin = -4 * PI }
       else p = { t0 = 0.04, dur = 0.8, q = { sx + 150, sy - 90 }, spin = 4 * PI } end
     elseif m.multi == "one" then p = { t0 = 0, dur = 0.75, hgt = 130, spin = 4 * PI }
-    else p = { t0 = (k - 1) * (m.calm and 0.08 or 0.13), dur = 0.75, hgt = 130 - 12 * (k - 1), spin = 4 * PI } end
+    else p = { t0 = (k - 1) * (m.calm and 0.08 or 0.13), dur = 0.75, hgt = math.max(40, 130 - 12 * (k - 1)), spin = 4 * PI } end -- (a long chain keeps arcing up)
     p.sx, p.sy, p.key, p.icon = sx, sy, s.key, s.icon
     local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[s.quality or 1]
     p.qc = qc and { qc.r, qc.g, qc.b } or { 1, 1, 1 }
@@ -577,7 +585,7 @@ function H.Start(id, x, y, list, calm, test)
   m.endT = math.max(m.arrive[#m.arrive] + 0.4, HE + hs + (rare and RARE_POP + 1.35 or 2.15))
   moments[#moments + 1] = m
   byId[id] = m
-  Sound(rare and "HerbRare" or ((m.multi == "chain" and "HerbChain" or "HerbOne") .. (m.calm and "Calm" or "")))
+  Sound(rare and "HerbRare" or ("HerbOne" .. (m.calm and "Calm" or "")))
   driver:Show()
   return true
 end

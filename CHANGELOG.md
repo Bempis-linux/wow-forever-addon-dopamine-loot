@@ -1,5 +1,11 @@
 # Dopamine Loot
 
+## 1.5.2 (2026-12-18)
+
+- **Fixed: herb gathering pops**: the herb moment popped once for one herb and always three times for more, so
+  2 herbs and 6 herbs sounded the same. Now every herb you gather pops out of the ground with its own pop and
+  flies to its spot, however many there are.
+
 ## 1.5.1 (2026-12-17)
 
 The levelling release: your XP now lands on the game's own XP bar, from kills to level-ups and rested XP.

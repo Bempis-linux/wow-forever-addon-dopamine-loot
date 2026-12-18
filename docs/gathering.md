@@ -1463,9 +1463,14 @@ page's own coordinates (y down from the node, 1 page px = 1 UI unit; Z was 1).
   .35 (the effects layer only).
 - **Sounds**: the page's own code rendered with `renderAll('Herb')` through its output chain (gain 1.6, its compressor
   -6/12/3/.01/.25) and its leveling (`levelHerb`/`levelBuilds`: the pluck as loud as SND.A over 1.2 s, the rare build
-  at 1.25x over 3 s). HerbOne/HerbChain (+Calm) at the start (the entrance is in the file, the pluck at .85), HerbRare,
-  HerbLand<note+3><piece> per landing (the WANDER note by the gather count), HerbLandRare with the rare piece.
-- **Pieces from the loot window**: at LOOT_READY the slots give the pieces: one per unit, up to 3; 2+ = the Root
+  at 1.25x over 3 s). HerbOne (+Calm) at the start (the entrance is in the file, the pluck at .85), HerbRare,
+  HerbLand<note+3><piece> per landing (the WANDER note by the gather count, pieces 4-5 reuse piece 3's), HerbLandRare
+  with the rare piece. **The Root chain's pops** (2026-12-18, GitHub #6): HerbChain(+Calm) had two pops baked in, so
+  2 herbs and 4+ herbs both popped 3 times; now each piece after the first plays its own `HerbPop<0-3>`(+Calm) at the
+  page's chain time (POP + t0, before the hit-stop): the page's chain pop at v .7, .6, .5, .4 (calm x.7), rendered
+  with `renderAll('HerbPop')`, then **+8 dB with ffmpeg** (`-af volume=8dB`: standalone they came out 8 dB under the
+  pops inside the old chain file, -13 vs -5 dB; re-renders need the pass again). HerbChain(+Calm) removed.
+- **Pieces from the loot window**: at LOOT_READY the slots give the pieces: one per unit, however many (3 at most before GitHub #6; the arc height 130-12k stops at 40); 2+ = the Root
   chain; any Uncommon+ = the rare (up to 2 normal pieces + the rare). The flying pieces are the real item icons with
   their quality border. The chat lines make the rows; each row counts (and shows its +N) when its piece lands; items
   without a piece count when the moment ends.

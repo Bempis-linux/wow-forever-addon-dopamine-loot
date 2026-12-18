@@ -321,7 +321,7 @@ local function TestGather(k, rare, count)
   local w, h = UIParent:GetWidth(), UIParent:GetHeight()
   local x, y = w / 2 - 140, h * 0.42
   local items = TEST_ITEMS[k] or TEST_ITEMS.herb
-  local item, n = items[1 + (count and 0 or math.random(#items) - 1)], count or math.random(1, 3)
+  local item, n = items[1 + (count and 0 or math.random(#items) - 1)], count or math.random(1, k == "herb" and 6 or 3)
   local mod = Moment(k)
   if mod then -- the moment starts first, as from a loot window (a run spreads out)
     x = x + (id % 5 - 2) * 70

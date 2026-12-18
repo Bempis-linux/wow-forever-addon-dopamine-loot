@@ -135,9 +135,10 @@ const HRARE = 5; // the rare on top (the user, after the first test: "make rare 
 const HPOST = 4; // after the page's compressor: one gain for every herb file (keeps their levels between each other)
 const hsnd = (gain, fn) => () => { hVM = HG[gain]; hTOFF = 0; fn(); hVM = 1; };
 SOUNDS.HerbOne = [2.2, hsnd('P', () => HERB.P('one', false, true))];
-SOUNDS.HerbChain = [2.4, hsnd('P', () => HERB.P('chain', false, true))];
 SOUNDS.HerbOneCalm = [1.8, hsnd('P', () => HERB.P('one', true, true))];
-SOUNDS.HerbChainCalm = [1.8, hsnd('P', () => HERB.P('chain', true, true))];
+// the Root chain's pops, one per piece after the first (GitHub #6: HerbChain had two baked in, whatever the count);
+// the page's chain pops (v .7 then .6), carried on stepping down for pieces 4 and 5
+[0, 1, 2, 3].forEach(i => { SOUNDS['HerbPop' + i] = [.3, hsnd('P', () => HERB.pop(0, .7 - i * .1, false))]; SOUNDS['HerbPop' + i + 'Calm'] = [.3, hsnd('P', () => HERB.pop(0, .7 * (.7 - i * .1), false))]; });
 SOUNDS.HerbRare = [3.2, hsnd('R', () => HERB.R())];
 SOUNDS.HerbLandRare = [.6, hsnd('P', () => HERB.landRare())];
 [-3, -1, 0, 2, 4, 5].forEach(s => [0, 1, 2].forEach(k => { SOUNDS['HerbLand' + (s + 3) + k] = [.35, hsnd('P', () => HERB.land(s, k))]; }));
