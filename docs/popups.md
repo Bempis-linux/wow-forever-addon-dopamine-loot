@@ -59,3 +59,34 @@ blooms, glints, streaks, springs (`wow-animation-craft`).
 - Physics model per option first, filmstrips at play speed, `mockup-critic`, fix, then show (`view-mockup`).
 - After the popup lock: the appearance moment kickoff (release-1.7.md 2.2), as the popup's follow-on, own module
   `Appearance.lua`, own switch.
+
+## Round 1 (2026-12-21, `docs/mockups/popup-r1.html`)
+Pitched in the thread instead of checkboxes (the user was away and asked to get as far as possible); the user can
+swap any of them. Each option draws its whole popup with its own motion and sound; the ladder is built into each one.
+Shared content only: the four test swords (model + icon), the game screen. Moments: **Ladder** (all four rarities
+side by side, 0.25 s apart) and each rarity alone at the real spot (860, 300 on a 1280x720 screen).
+- **A. Relic (today):** copied unchanged from popups.html (relic, arrival by rarity, Legendary extras "now").
+- **B. Drop:** falls and bites point first into a ledge of light in the quality color, quivers (9 Hz, damped); the
+  impact pushes the name out from under the ledge. Ladder = fall height and weight: Uncommon a 50 px compact drop,
+  Rare 170 px + dust skidding along the ledge, Epic thrown + 60 ms hit-stop + hilt glints, Legendary from the top of
+  the screen trailing fire, 90 ms hit-stop, the ledge's ends answer 0.12 s later, embers. Hit at about 0.2/0.35/0.4/0.31 s.
+- **C. Seam:** a seam of light tears open, light pours up, the item rises through it lit from below; the seal runs in
+  from both ends and meets under it with a flash, then the name comes out below and the seam fades. Ladder = how wide
+  it opens (gap 6/11/17/28 px, seam 270/210/260/330 px). Seal at about 0.36/0.42/0.48/0.51 s.
+- **D. Skid:** the style guide's dark panel (gold hairline, quality stripe, icon in a socket) is thrown in from the
+  right and brakes on constant friction, dips on its front corner, rocks back; the icon lurches into the socket wall.
+  Ladder = how hard it's thrown (130/330/470/720 px in 0.2/0.32/0.4/0.52 s): sparks from Rare, light runs round the
+  hairline from Epic, Legendary a burning track that cools in about 1 s, the panel compresses at the stop, a spark
+  spray and glints. Sound: soft tonal scrape ticks, a clunk, warm notes.
+- **E. Mount:** an upright mount slides up; the item is lowered into its recess (eased, placed rather than dropped)
+  and a pair of clamps catches it; later clamps fire on shrinking gaps; light runs out along the edges; a name plate
+  slides out underneath. Ladder = clamps 1/1/2/3; Legendary vents light from the top.
+- Critic pass (general-purpose agent with the kit's mockup-critic role): all four FIX; fixed: B name after the flash,
+  softer freeze-white, bigger Uncommon, no noise click on Uncommon; C payoffs earlier (seal by ~0.5 s), fewer mixed
+  spill sparks with drag, uplight as a glow not a white sword, seam fades after the seal (so B and C differ at rest);
+  D tonal scrape ticks instead of noise, track cools by ~1.2 s, Legendary's own stop hit; E mount slides up, item goes
+  in behind the top lip, bolder clamps with contact glints, Legendary vent as rising sparks, a placed (eased) descent
+  instead of B's free fall. Critic's pick: B.
+- Open questions for the user (checkboxes): the feeling (landing with weight / unveiling / a trophy placed / momentum);
+  is a point-down sword OK (weapons stand upright today); show one non-weapon item next round; model vs icon at the
+  centre (D uses the icon).

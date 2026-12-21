@@ -281,13 +281,13 @@ const OPTS = {};
 // quiver about the tip (9 Hz), a hit-stop on the heavy tiers, light dust skidding along the ledge with drag and gravity.
 (function () {
   const T = {   // per rarity: model height, fall height, throw speed, gravity, bite, ledge width, quiver, jolt, hit-stop, dust
-    2: { h: 58, drop: 44, v0: 0, g: 2200, bite: 4, lw: 250, qv: .05, jolt: 1.2, stop: 0, dust: 6, flash: 34 },
+    2: { h: 72, drop: 50, v0: 0, g: 2200, bite: 4, lw: 250, qv: .05, jolt: 1.2, stop: 0, dust: 6, flash: 34 },
     3: { h: 100, drop: 170, v0: 200, g: 2600, bite: 8, lw: 210, qv: .075, jolt: 2.2, stop: 0, dust: 16, flash: 74 },
     4: { h: 120, drop: 270, v0: 420, g: 2800, bite: 12, lw: 250, qv: .09, jolt: 3.6, stop: .06, dust: 26, flash: 115 },
-    5: { h: 136, drop: 0, v0: 950, g: 3000, bite: 16, lw: 300, qv: .1, jolt: 6, stop: .09, dust: 42, flash: 175 },
+    5: { h: 136, drop: 0, v0: 950, g: 3000, bite: 16, lw: 300, qv: .1, jolt: 6, stop: .09, dust: 42, flash: 120 },
   };
   function bSound(q) { const n = pick(SCALE), n2 = pick(SCALE);
-    if (q === 2) { tone(150, .13, .3, 'sine', 0, .55); noise(.05, .07, 900, 1.2); bell(n, .35, .05, .01); }
+    if (q === 2) { tone(150, .13, .3, "sine", 0, .55); tone(300, .05, .04, "sine", 0, .6); bell(n, .35, .05, .01); }
     if (q === 3) { tone(130, .2, .32, 'sine', 0, .5); tone(66, .24, .2); noise(.07, .1, 700, 1); bell(n, .7, .12, .01); bell(n * 2, .5, .035, .03); }
     if (q === 4) { tone(112, .32, .36, 'sine', 0, .45); tone(56, .42, .3); noise(.1, .12, 520, .8); bell(n, 1, .12, .02); bell(n2 * 1.5, .9, .08, .07); bell(1568, .8, .04, .03); }
     if (q === 5) { tone(92, 1, .42, 'sine', 0, .4); tone(46, 1.2, .32); noise(.22, .14, 320, .7); tone(72, .4, .22, 'sine', .12, .5); noise(.1, .08, 420, .8, .12);
@@ -310,7 +310,7 @@ const OPTS = {};
       function impact() { st.hit = true; st.hitAt = st.age; snd('B' + q, () => bSound(q));
         lp({ kind: 'flash', x: mx, y: yL, s: P.flash, life: .32, rgb: QL[q] }); lp({ kind: 'flash', x: mx, y: yL, s: P.flash * .3, life: .16 });
         for (let i = 0; i < P.dust; i++) { const sd = i % 2 ? 1 : -1, k = q === 5 ? 1.25 : 1;
-          lp({ x: mx + sd * rnd(0, 6), y: yL - 1, vx: sd * rnd(140, 520) * k, vy: -rnd(20, 190) * k, g: 1500, drag: 2.6, s: rnd(.9, 1.9), life: rnd(.4, .85), rgb: QL[q], land: yL,
+          lp({ x: mx + sd * rnd(0, 6), y: yL - 1, vx: sd * rnd(140, 520) * k, vy: -rnd(60, 240) * k, g: 1500, drag: 2.2, s: rnd(1.1, 2.2), maxL: 10, life: rnd(.4, .85), rgb: QL[q], land: yL,
             onLand: p => { if (q >= 4 && Math.random() < .5) lp({ kind: 'flash', x: p.x, y: yL, s: 7, life: .14, rgb: QL[q] }); } }); }
         if (q >= 3) for (let i = 0; i < q * 2 - 2; i++) lp({ x: mx + rnd(-4, 4), y: yL - 2, vx: rnd(-90, 90), vy: -rnd(260, 560), g: 1700, drag: 1.5, s: rnd(.8, 1.4), life: rnd(.35, .6), rgb: QL[q], land: yL });
         if (q >= 4) { const top = y - P.h / 2; [[mx, top + 6], [mx - MODELS[q].guardW * P.h / 280, y + P.h * .14], [mx + MODELS[q].guardW * P.h / 280, y + P.h * .14], [mx, y - P.h * .1], [mx, top - 10]].slice(0, q === 5 ? 5 : 3)
@@ -349,12 +349,12 @@ const OPTS = {};
           const sink = st.hit ? 3 * Math.exp(-14 * ht) * Math.cos(ht * 30) : 0;
           ctx.save(); ctx.beginPath(); ctx.rect(mx - 200, -400, 400, yL + 400 + .5); ctx.clip();
           ctx.translate(mx, yL); ctx.rotate(qa); ctx.translate(-mx, -yL);
-          drawModel(q, mx, cy + sink - lift, P.h, compact ? .25 : .32 * Math.sin(t * .8) * (st.hit ? 1 : 0), Math.PI, frozen ? 1 : st.hit ? .9 * Math.exp(-ht * 9) : 0);
+          drawModel(q, mx, cy + sink - lift, P.h, compact ? .25 : .32 * Math.sin(t * .8) * (st.hit ? 1 : 0), Math.PI, frozen ? .6 : st.hit ? .55 * Math.exp(-ht * 9) : 0);
           ctx.restore();
           // where it bites in: a hot slot of light at the tip, fading to a glow while it stays
           if (st.hit || frozen) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(mx, yL, 14 + q * 2, QL[q], .4 + .6 * Math.exp(-ht * 4)); lglow(mx, yL, 5, CW, .5 + .5 * Math.exp(-ht * 6)); ctx.restore(); }
           // the name: pushed out from under the ledge (below it; the compact one rises beside the item)
-          if (st.hit) { const u = clamp((ht - .03) / .3), off = (1 - eBack(u)) * 26 + ex * 26;
+          if (st.hit) { const u = clamp((ht - .12) / .28), off = (1 - eBack(u)) * 26 + ex * 26;
             ctx.save(); ctx.beginPath();
             if (compact) { ctx.rect(mx + 20, yL - 40, 400, 40); ctx.clip(); txt(it.name, mx + 30, yL - 8 + off, `17px ${MORPH}`, QHEX[q], 'left', u > 0 ? 1 : 0); }
             else { ctx.rect(x - 260, yL + 1, 520, 80); ctx.clip(); txt(it.name, x, yL + 27 - off, `${q === 5 ? 22 : q === 4 ? 20 : 19}px ${MORPH}`, QHEX[q], 'center', u > 0 ? 1 : 0);
@@ -370,10 +370,10 @@ const OPTS = {};
 // seal runs inward from both ends at constant speed and meets under the item.
 (function () {
   const T = {   // model height, seam width, gap, open time, rise time, spill rate
-    2: { h: 50, ws: 270, gap: 6, open: .08, rise: .2, spill: 16, seal: .12 },
-    3: { h: 100, ws: 210, gap: 11, open: .12, rise: .3, spill: 45, seal: .16 },
-    4: { h: 118, ws: 260, gap: 17, open: .14, rise: .36, spill: 90, seal: .18 },
-    5: { h: 136, ws: 330, gap: 28, open: .22, rise: .5, spill: 170, seal: .22 },
+    2: { h: 64, ws: 270, gap: 6, open: .08, rise: .18, spill: 8, seal: .1 },
+    3: { h: 100, ws: 210, gap: 11, open: .1, rise: .2, spill: 22, seal: .1 },
+    4: { h: 118, ws: 260, gap: 17, open: .1, rise: .24, spill: 40, seal: .12 },
+    5: { h: 136, ws: 330, gap: 28, open: .12, rise: .26, spill: 75, seal: .12 },
   };
   function cSound(q, sealAt = .5) { const n = pick(SCALE.slice(0, 4));
     if (q === 2) { bell(n * 2, .5, .07); bell(n * 3, .35, .02, .02); }
@@ -398,7 +398,7 @@ const OPTS = {};
           if (!st.sounded) { st.sounded = true; snd('C' + q, () => cSound(q, tSeal + P.seal)); }
           const g = this.gap(t);
           if (g > 1 && st.out < 0) { st.spill += dt * P.spill * (g / P.gap); while (st.spill >= 1) { st.spill--; const w = this.width(t), u = (Math.random() - .5) * Math.random() * 2;
-              lp({ x: cx + u * w * .45, y: yS - rnd(0, g / 2), vx: rnd(-14, 14), vy: -rnd(140, 460) * (q === 5 ? 1.25 : 1) * (1 - Math.abs(u) * .6), drag: 1.8, s: rnd(.7, 1.5) * (q === 5 ? 1.2 : 1), life: rnd(.3, .65), rgb: QL[q], a: .85 }); } }
+              lp({ x: cx + u * w * .45, y: yS - rnd(0, g / 2), vx: rnd(-14, 14), vy: -rnd(120, 420) * (q === 5 ? 1.25 : 1) * (1 - Math.abs(u) * .6), drag: 3.2, s: rnd(.6, 2.3) * (q === 5 ? 1.15 : 1), maxL: 9, life: rnd(.45, .9), rgb: QL[q], a: .85 }); } }
           if (!st.sealed && t >= tDone) { st.sealed = true; const k = q === 5 ? 1.6 : q === 4 ? 1.2 : q === 3 ? 1 : .5;
             lp({ kind: 'flash', x: mx, y: yS, s: 60 * k, life: .3, rgb: QL[q] }); lp({ kind: 'flash', x: mx, y: yS, s: 18 * k, life: .14 });
             for (let i = 0; i < (q === 2 ? 4 : q * 5); i++) { const sd = Math.random() < .5 ? -1 : 1; lp({ x: mx, y: yS, vx: sd * rnd(80, 380) * k, vy: rnd(-260, 40) * (q >= 4 ? 1 : .4), g: q >= 4 ? 900 : 0, drag: 2.4, s: rnd(.8, 1.6), life: rnd(.3, .6), rgb: QL[q] }); }
@@ -416,13 +416,14 @@ const OPTS = {};
           const ru = clamp((t - tRise) / P.rise), rise = q >= 4 ? eBack(ru) : eOut(ru), hidden = yS + P.h / 2 + 8;
           const cy = lerp(hidden, y, rise) + sinking * (hidden - y) + (st.sealed ? 1.5 * Math.sin(t * 1.3) : 0);
           if (ru > 0) { ctx.save(); ctx.beginPath(); ctx.rect(mx - 200, -400, 400, yS + 400 + g / 2); ctx.clip();
-            const lit = Math.max(1 - ru, st.out >= 0 ? sinking : 0) * .85;
+            const lit = Math.max(1 - ru, st.out >= 0 ? sinking : 0) * .3;
             drawModel(q, mx, cy, P.h, compact ? .3 : .35 * Math.sin(t * .9 + .6), 0, lit);
+            if (ru < 1) { ctx.globalCompositeOperation = "lighter"; lglow(mx, yS, P.h * .6, QL[q], .55 * (1 - ru)); lglow(mx, yS, P.h * .3, CW, .5 * (1 - ru)); }
             ctx.restore(); }
           // the opening: light inside the gap, the two lips, a soft haze above it while it is open
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
           if (g > .5) { const k = g / P.gap; ctx.save(); ctx.translate(cx, yS); ctx.scale(1, Math.max(.05, g / w * 1.6)); lglow(0, 0, w * .48, QL[q], .7 * k); lglow(0, 0, w * .22, CW, .6 * k); ctx.restore(); }
-          const open = g > .5, la = st.sealed ? (st.out >= 0 ? 1 : .35 + .65 * Math.exp(-(t - tDone) * 4)) : 1;
+          const open = g > .5, la = st.sealed ? (st.out >= 0 ? clamp(st.out / .1) : Math.exp(-(t - tDone) * 3.5)) : 1;
           if (!st.sealed && t >= tSeal) { // sealing: the lips close from both ends; two heads of light run inward and meet under the item
             const su = clamp((t - tSeal) / P.seal), reach = (w / 2) * (1 - su);
             lip(cx, yS - g / 2, w, 1, q); lip(cx, yS + g / 2, w, 1, q);
@@ -432,11 +433,11 @@ const OPTS = {};
           if (t < P.open * .6) lspark(cx, yS, 3 * (1 - t / (P.open * .6)) + 1, 1, QL[q]);   // the first point of light the seam draws out from
           ctx.restore();
           // the name: comes out below the seam once it seals (the compact one rises beside the item)
-          const nu = clamp((t - tDone + .03) / .3), off = (1 - (q >= 4 ? eBack(nu) : eOut(nu))) * 24 + sinking * 24;
+          const nu = clamp((t - tDone - .07) / .28), off = (1 - (q >= 4 ? eBack(nu) : eOut(nu))) * 24 + sinking * 24;
           if (nu > 0) { ctx.save(); ctx.beginPath();
             if (compact) { ctx.rect(mx + 20, yS - 40, 400, 40); ctx.clip(); txt(it.name, mx + 30, yS - 8 + off, `17px ${MORPH}`, QHEX[q]); }
             else { ctx.rect(x - 260, yS + 2, 520, 80); ctx.clip(); txt(it.name, x, yS + 27 - off, `${q === 5 ? 22 : q === 4 ? 20 : 19}px ${MORPH}`, QHEX[q], 'center');
-              txt(`${it.info}  ·  item level ${it.ilvl}`, x, yS + 45 - off, `12px ${FRIZ}`, '#ccc2ad', 'center', clamp((t - tDone - .15) / .25)); }
+              txt(`${it.info}  ·  item level ${it.ilvl}`, x, yS + 45 - off, `12px ${FRIZ}`, '#ccc2ad', 'center', clamp((t - tDone - .25) / .25)); }
             ctx.restore(); } } };
     } };
 })();
@@ -453,7 +454,7 @@ const OPTS = {};
     5: { w: 350, h: 86, ic: 66, d: 720, t: .52, pitch: .052, rate: 420, stop: .09, fs: 22 },
   };
   function dSound(q, at = 0) { const n = pick(SCALE.slice(0, 4)), P = T[q];
-    if (q >= 3) noise(P.t, q === 5 ? .16 : .1, q === 5 ? 260 : 360, .7, at - P.t, 'lowpass');
+    if (q >= 3) { const n0 = q === 5 ? 9 : q === 4 ? 6 : 4; let g = P.t / (n0 * 1.6), tt = 0; for (let i = 0; i < n0; i++) { tone(rnd(180, 260), .05, .05 * (1 - i / n0 * .5), "sine", Math.max(0, at - P.t + tt), .8); tt += g; g *= 1.12; } }
     if (q === 2) { tone(230, .08, .14, 'triangle', at, .7); tone(115, .1, .14, 'sine', at, .7); bell(n * 2, .3, .04, at); }
     if (q === 3) { tone(170, .1, .2, 'triangle', at, .6); tone(85, .16, .24, 'sine', at, .7); bell(n, .7, .09, at + .01); }
     if (q === 4) { tone(150, .12, .22, 'triangle', at, .6); tone(75, .22, .28, 'sine', at, .6); bell(n, .9, .09, at + .06); bell(n * 1.5, .9, .08, at + .16); bell(n * 2, .7, .05, at + .3); }
@@ -476,6 +477,9 @@ const OPTS = {};
         const [ix, iy] = W2(fx + 10 + P.ic / 2, y);
         const ng = q === 2 ? 1 : q === 3 ? 1 : q === 4 ? 2 : 3; for (let i = 0; i < ng; i++) lp({ kind: 'glint', x: ix + rnd(-P.ic * .4, P.ic * .4), y: iy + rnd(-P.ic * .4, P.ic * .4), s: rnd(9, 14) * sc * (q === 5 ? 1.2 : 1), life: .45, delay: .05 + i * .08, rgb: QL[q] });
         if (q >= 4) st.runAt = st.age;
+        if (q === 5) { st.squash = st.age; const [cx0, cy0] = W2(fx, y);
+          for (let i = 0; i < 34; i++) { const a = Math.PI + rnd(-1.15, 1.15), v = rnd(160, 520); lp({ x: cx0, y: cy0 + rnd(-P.h * .4, P.h * .4), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 1100, drag: 1.8, s: rnd(.9, 1.8), life: rnd(.4, .8), rgb: QL[q] }); }
+          for (let i = 0; i < 4; i++) { const [gx, gy] = W2(fx + P.w * (.25 + i * .22), y + (i % 2 ? P.h / 2 : -P.h / 2)); lp({ kind: "glint", x: gx, y: gy, s: rnd(10, 14), life: .45, delay: .12 + i * .07, rgb: QL[q] }); } }
         if (q >= 3) for (let i = 0; i < q * 4; i++) { const [sx, sy] = W2(fx + rnd(0, 6), floor - rnd(0, P.h * .6)); lp({ x: sx, y: sy, vx: -rnd(60, 320), vy: -rnd(40, 260), g: 1300, drag: 2.2, s: rnd(.8, 1.5), life: rnd(.3, .6), rgb: QL[q], land: W2(0, floor)[1] }); }
       }
       return { get done() { return st.dead; },
@@ -501,6 +505,7 @@ const OPTS = {};
           ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y);
           ctx.globalAlpha = fadeIn * fade;
           const pivX = th < 0 ? px - P.w / 2 : px + P.w / 2; ctx.translate(pivX, floor); ctx.rotate(th); ctx.translate(-pivX, -floor);
+          if (st.squash !== undefined) { const k = t - st.squash, sq = 1 - .013 * Math.exp(-14 * k) * Math.cos(k * 50); const fx0 = px - P.w / 2; ctx.translate(fx0, y); ctx.scale(sq, 1 / Math.sqrt(sq)); ctx.translate(-fx0, -y); } else if (st.freeze > 0 && q === 5) { const fx0 = px - P.w / 2; ctx.translate(fx0, y); ctx.scale(.987, 1.006); ctx.translate(-fx0, -y); }
           // speed: ghost copies behind the panel while it skids (motion blur), a streak off its rear corners
           this.body(px, t, 1);
           if (moving && q >= 3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const L = v * .07; lstreak(px + P.w / 2 + L, y - P.h / 2 + 2, px + P.w / 2 - 6, y - P.h / 2 + 2, 2, .5, QL[q]); lstreak(px + P.w / 2 + L * 1.3, floor - 2, px + P.w / 2 - 6, floor - 2, 3, .7, QL[q]); ctx.restore(); }
@@ -514,7 +519,7 @@ const OPTS = {};
         track(t, px) { // the burning track: where the rear edge has scraped, hot at the panel and cooling behind it (time since the rear passed)
           const rearNow = px + P.w / 2, rearStart = Math.min(x + P.d + P.w / 2, o.lanes ? x + 157 / sc : VW + 40), N = 40, fade = st.out >= 0 ? 1 - clamp(st.out / .3) : 1;
           if (rearStart <= rearNow) return; ctx.save(); if (o.lanes) { ctx.beginPath(); ctx.rect(x - 157, 0, 315, VH); ctx.clip(); } ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y); ctx.globalCompositeOperation = "lighter";
-          for (let i = 0; i < N; i++) { const x0 = lerp(rearNow, rearStart, i / N), x1 = lerp(rearNow, rearStart, (i + 1) / N), u = 1 - Math.sqrt(clamp((x0 - x - P.w / 2) / P.d)), tp = u * P.t, heat = Math.exp(-(t - tp) * 1.6) * fade;
+          for (let i = 0; i < N; i++) { const x0 = lerp(rearNow, rearStart, i / N), x1 = lerp(rearNow, rearStart, (i + 1) / N), u = 1 - Math.sqrt(clamp((x0 - x - P.w / 2) / P.d)), tp = u * P.t, heat = Math.exp(-(t - tp) * 3.6) * fade;
             if (heat < .02) continue; const r = 255, g = Math.round(110 + 120 * heat * heat), b = Math.round(40 + 160 * heat ** 4);
             ctx.fillStyle = `rgba(${r},${g},${b},${.9 * heat})`; ctx.fillRect(x0, floor - 1, x1 - x0 + .5, 2);
             if (i % 3 === 0) { ctx.save(); ctx.translate((x0 + x1) / 2, floor); ctx.scale(1, .3); lglow(0, 0, 16, "255,130,40", .35 * heat); ctx.restore(); } }
@@ -544,10 +549,10 @@ const OPTS = {};
 // accelerating (eIn) and rebounds a hair. Then light runs out along the mount's edges from the clamps.
 (function () {
   const T = {   // mount size, model height, drop, gravity, clamps (where: blade / guard / grip), gaps after the first
-    2: { mw: 34, mh: 66, h: 50, drop: 40, g: 2400, cl: ['guard'], gaps: [], jaw: 5 },
-    3: { mw: 56, mh: 146, h: 100, drop: 120, g: 3000, cl: ['guard'], gaps: [], jaw: 7 },
-    4: { mw: 64, mh: 168, h: 118, drop: 160, g: 3400, cl: ['guard', 'blade'], gaps: [.13], jaw: 7 },
-    5: { mw: 74, mh: 194, h: 136, drop: 210, g: 3600, cl: ['blade', 'guard', 'grip'], gaps: [.17, .11], jaw: 8 },
+    2: { mw: 38, mh: 80, h: 64, drop: 40, g: 2400, cl: ['guard'], gaps: [], jaw: 7 },
+    3: { mw: 56, mh: 146, h: 100, drop: 120, g: 3000, cl: ['guard'], gaps: [], jaw: 8 },
+    4: { mw: 64, mh: 168, h: 118, drop: 160, g: 3400, cl: ['guard', 'blade'], gaps: [.13], jaw: 8 },
+    5: { mw: 74, mh: 194, h: 136, drop: 210, g: 3600, cl: ['blade', 'guard', 'grip'], gaps: [.17, .11], jaw: 9 },
   };
   const clampSnd = (at, k = 1) => { tone(200 * k, .07, .16, 'triangle', at, .75); tone(100 * k, .11, .2, 'sine', at, .7); noise(.03, .035, 1400, 2, at); };
   function eSound(q, times = [0], run = .3, vent = .5) { const n = pick(SCALE.slice(0, 4));
@@ -562,19 +567,20 @@ const OPTS = {};
   OPTS.E = { name: 'E. Mount', desc: '<b>E. Mount.</b> An upright mount (a dark panel with a gold hairline and a recess) stands beside your character; the item drops into it and a pair of clamps catches it as it arrives. Later clamps lock it one after another, speeding up, then light runs out along the mount’s edges and a small name plate slides out underneath. <b>The ladder is the locking:</b> Uncommon a small socket beside its name, one quick clamp; Rare one clamp pair on the guard; Epic two, ka-chunk, light runs up and down the edges; Legendary the mount rises first, three clamps faster and faster, the edges ignite and light vents out of the top. Sound: a soft mechanical thock per clamp with a warm note, a low hit and chord for the Legendary vent.',
     make(q, x, y, o) {
       const P = T[q], it = ITEMS[q], compact = q === 2, mx = compact ? x - 110 : x, my = y, k = P.h / 140, M = MODELS[q];
-      const rise = q === 5 ? .22 : 0, t0 = q === 5 ? .16 : .04, tA = t0 + Math.sqrt(2 * P.drop / P.g);
+      const rise = q === 5 ? .22 : .12, t0 = q === 5 ? .16 : .06, lower = q === 2 ? .14 : q === 3 ? .22 : q === 4 ? .24 : .26, tA = t0 + lower;
       const clampT = [tA - .005]; P.gaps.forEach(g => clampT.push(clampT.at(-1) + g)); const tRun = clampT.at(-1) + .05, runD = q === 5 ? .26 : .2, tVent = tRun + runD;
       const half = { blade: M.bw * .9 * k, guard: M.guardW / 2 * k, grip: 3.8 * k }, at = { blade: -22 * k, guard: 24 * k, grip: 46 * k };
       const st = { age: 0, dead: false, out: -1, fired: 0, run: false, vented: false, kick: [], sounded: false, emb: 0 };
       const top = () => my - P.mh / 2, bot = () => my + P.mh / 2;
       function fire(i) { const name = P.cl[i], cy = my + at[name], w = half[name];
         st.kick.push(st.age); for (const sd of [-1, 1]) { const jx = mx + sd * (w + 1);
-          lp({ kind: 'flash', x: jx, y: cy, s: 18 + q * 4, life: .2, rgb: QL[q] });
+          lp({ kind: 'flash', x: jx, y: cy, s: 18 + q * 4, life: .2, rgb: QL[q] }); lp({ kind: "glint", x: jx, y: cy, s: 7 + q, life: .32, rgb: QL[q] });
           for (let j = 0; j < (q === 2 ? 1 : 2 + q); j++) lp({ x: jx, y: cy, vx: sd * rnd(40, 200), vy: rnd(-160, 60), g: 900, drag: 2.5, s: rnd(.7, 1.3), life: rnd(.2, .45), rgb: QL[q] }); }
         if (i === P.cl.length - 1 && q >= 3) for (let j = 0; j < (q === 3 ? 1 : 2); j++) lp({ kind: 'glint', x: mx + rnd(-8, 8), y: cy + rnd(-30, 10), s: rnd(9, 13), life: .42, delay: .05 + j * .08, rgb: QL[q] });
         if (q === 2) lp({ kind: 'glint', x: mx + 6, y: my - P.h * .3, s: 9, life: .4, delay: .04, rgb: QL[q] }); }
       function vent() { st.vented = true; const tx = mx, ty = top();
         lp({ kind: 'flash', x: tx, y: ty, s: 120, life: .4, rgb: QL[q] }); lp({ kind: 'flash', x: tx, y: ty, s: 30, life: .16 });
+        for (let j = 0; j < 26; j++) lp({ x: tx + rnd(-P.mw * .3, P.mw * .3), y: ty + rnd(0, 6), vx: rnd(-20, 20), vy: -rnd(160, 420), drag: 2.6, s: rnd(.8, 2), life: rnd(.5, 1), delay: rnd(0, .35), rgb: QL[q] });
         for (let j = 0; j < 30; j++) { const a = -Math.PI / 2 + rnd(-.7, .7), v = rnd(200, 560); lp({ x: tx + rnd(-P.mw * .3, P.mw * .3), y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1100, drag: 1.6, s: rnd(.8, 1.7), life: rnd(.45, .9), rgb: QL[q] }); }
         for (let j = 0; j < 4; j++) lp({ kind: 'glint', x: tx + rnd(-40, 40), y: ty - rnd(10, 60), s: rnd(12, 17), life: .45, delay: .03 + j * .07, rgb: QL[q] }); }
       return { get done() { return st.dead; },
@@ -587,9 +593,9 @@ const OPTS = {};
           if (st.out < 0 && !STAY() && t > end + HOLD[q]) st.out = 0;
           if (st.out >= 0) { st.out += dt; if (st.out > .5) st.dead = true; } },
         draw() { if (st.dead) return; const t = st.age, ox = st.out >= 0 ? clamp(st.out / .5) : 0, fade = 1 - eIn(ox);
-          const ru = q === 5 ? eOut(clamp(t / rise)) : 1, appear = q === 5 ? 1 : eOut(clamp(t / .1));
-          const mOff = (1 - ru) * 60, sc = q === 5 ? 1 : .92 + .08 * appear;
-          ctx.save(); ctx.globalAlpha = fade * (q === 5 ? clamp(t / .08) : appear); ctx.translate(mx, my + mOff); ctx.scale(sc, sc); ctx.translate(-mx, -my);
+          const ru = eOut(clamp(t / rise)), appear = clamp(t / .08);
+          const mOff = (1 - ru) * (q === 5 ? 60 : 26), sc = 1;
+          ctx.save(); ctx.globalAlpha = fade * appear; ctx.translate(mx, my + mOff); ctx.scale(sc, sc); ctx.translate(-mx, -my);
           // the mount: dark panel, gold hairline, the recess the item seats in, a quality light at its foot
           const L = mx - P.mw / 2, Tp = top(), r = Math.min(8, P.mw / 4);
           ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 3; const bg = ctx.createLinearGradient(L, 0, L + P.mw, 0); bg.addColorStop(0, 'rgba(20,18,24,.95)'); bg.addColorStop(.5, 'rgba(30,27,34,.95)'); bg.addColorStop(1, 'rgba(10,10,14,.95)');
@@ -599,18 +605,19 @@ const OPTS = {};
           ctx.lineWidth = 1; ctx.strokeStyle = `rgba(255,211,106,${.5 + .2 * lit})`; ctx.beginPath(); ctx.roundRect(L + .5, Tp + .5, P.mw - 1, P.mh - 1, r); ctx.stroke();
           ctx.fillStyle = QHEX[q]; ctx.beginPath(); ctx.roundRect(L + 5, bot() - 4, P.mw - 10, 2, 1); ctx.fill();
           // the item: falls into the recess, caught by the first clamp; jolts on each clamp and settles
-          const fu = Math.max(0, t - t0), fall = Math.min(P.drop, P.g * fu * fu / 2), caught = t >= tA;
+          const fu = Math.max(0, t - t0), fall = P.drop * eInOut(clamp(fu / lower)), caught = t >= tA;
           let jy = 0; for (const kt of st.kick) { const d = t - kt; jy += (st.kick.length > 1 && kt !== st.kick[0] ? 1.2 : 3) * Math.exp(-18 * d) * Math.sin(d * 46); }
           const iy = (caught ? my + jy : my - P.drop + fall) - ox * 22, show = t >= t0;
           if (show) { ctx.save(); ctx.beginPath(); ctx.rect(L - 200, Tp - 400, P.mw + 400, P.mh + 400 - 6); ctx.clip();
             drawModel(q, mx, iy, P.h, compact ? .3 : .28 * Math.sin(t * .7) * (caught ? 1 : 0), 0, caught ? .6 * Math.exp(-(t - tA) * 8) : 0); ctx.restore();
-            if (!caught && q >= 3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const v = P.g * fu; lstreak(mx, iy - P.h / 2 - v * .05, mx, iy - P.h / 2 + 6, 3, .6, QL[q]); ctx.restore(); } }
+            if (!caught && q >= 3) { ctx.save(); ctx.globalCompositeOperation = "lighter"; lglow(mx, iy, P.h * .45, QC[q], .25 * Math.sin(Math.PI * clamp(fu / lower))); ctx.restore(); }
+            { ctx.save(); const lb = ctx.createLinearGradient(L, 0, L + P.mw, 0); lb.addColorStop(0, "rgb(20,18,24)"); lb.addColorStop(.5, "rgb(30,27,34)"); lb.addColorStop(1, "rgb(10,10,14)"); ctx.fillStyle = lb; ctx.beginPath(); ctx.roundRect(L, Tp, P.mw, 7, [r, r, 0, 0]); ctx.fill(); ctx.strokeStyle = "rgba(255,211,106,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(L + .5, Tp + .5, P.mw - 1, P.mh - 1, r); ctx.stroke(); ctx.restore(); } }
           // the clamps: a pair of jaws per point, sliding in from the mount's sides; open until they fire, out again on exit
           P.cl.forEach((name, i) => { const ct = clampT[i], cu = clamp((t - ct + .07) / .07), close = t < ct - .07 ? 0 : eIn(cu), reb = t > ct ? 1.5 * Math.exp(-(t - ct) * 30) * Math.sin((t - ct) * 60) : 0;
             const cy = my + (caught ? jy : 0) + at[name], inner = P.mw / 2 - 6, w = half[name], gap = lerp(inner + 2, w + 1, close * (1 - eOut(ox * 2 > 1 ? 1 : ox * 2))) + reb;
             for (const sd of [-1, 1]) { const x0 = mx + sd * gap, x1 = mx + sd * (P.mw / 2 + 1), jx = Math.min(x0, x1), jw = Math.abs(x1 - x0), jh = P.jaw;
-              ctx.fillStyle = '#2a2630'; ctx.beginPath(); ctx.roundRect(jx, cy - jh / 2, jw, jh, 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(jx + 1, cy - jh / 2 + 1, jw - 2, 1);
-              const hot = t >= ct ? Math.exp(-(t - ct) * 5) : 0; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${QL[q]},${.55 + .45 * hot})`; ctx.fillRect(sd < 0 ? x0 - 2 : x0, cy - jh / 2 + 1, 2, jh - 2); if (hot > .05) lglow(x0, cy, 10 + q * 2, QL[q], .7 * hot); ctx.restore(); } });
+              ctx.fillStyle = "#3d3746"; ctx.beginPath(); ctx.roundRect(jx, cy - jh / 2, jw, jh, 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(jx + 1, cy - jh / 2 + 1, jw - 2, 1);
+              const hot = t >= ct ? Math.exp(-(t - ct) * 5) : 0; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${QL[q]},${.55 + .45 * hot})`; ctx.fillRect(sd < 0 ? x0 - 3 : x0, cy - jh / 2 + 1, 3, jh - 2); if (hot > .05) lglow(x0, cy, 10 + q * 2, QL[q], .7 * hot); ctx.restore(); } });
           // Epic, Legendary: light runs from each clamp along both edges of the mount, up and down
           if (q >= 4 && t >= tRun && runK < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
             P.cl.forEach(name => { const cy = my + at[name]; for (const sd of [-1, 1]) for (const dir of [-1, 1]) { const end = dir < 0 ? Tp + r : bot() - r, hy = lerp(cy, end, eOut(runK)), ex = mx + sd * (P.mw / 2 - .5);
