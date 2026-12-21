@@ -445,81 +445,100 @@ const OPTS = {};
     } };
 })();
 
-// ===== C. Seam: a line of light tears open in the air and the item rises out through it; the seam seals under it
-// from both ends and the name comes out below. Physics: the lips part with an ease-out like cloth under tension, light
-// pours up through the gap as sparks with drag (no gravity: it is light), the item rises with a spring overshoot, the
-// seal runs inward from both ends at constant speed and meets under the item.
+// ===== C. Seam (round 2: today's impact level). A seam of light opens in the air and the item rises out through
+// it; everything in C moves vertically (B's payoffs run along its ledge, C's go up through the item): light pours up
+// through the seam as a pillar of streaks, and when the seam seals the closing pushes a pulse of light up the item that
+// bursts out of its tip. Legendary: the seam rips down from the top of the screen first, and the burst goes back up.
 (function () {
-  const T = {   // model height, seam width, gap, open time, rise time, spill rate
-    2: { h: 64, ws: 270, gap: 6, open: .08, rise: .18, spill: 8, seal: .1 },
-    3: { h: 100, ws: 210, gap: 11, open: .1, rise: .2, spill: 22, seal: .1 },
-    4: { h: 118, ws: 260, gap: 17, open: .1, rise: .24, spill: 40, seal: .12 },
-    5: { h: 136, ws: 330, gap: 28, open: .12, rise: .26, spill: 75, seal: .12 },
+  const T = {   // h, seam width, gap, open/rise/seal times, spill rate, pillar rate, tip burst sparks, glints
+    2: { h: 70, ws: 320, gap: 8, open: .07, rise: .16, seal: .09, spill: 14, pillar: 0, burst: 8, glints: 1, fs: 18 },
+    3: { h: 104, ws: 300, gap: 14, open: .09, rise: .2, seal: .1, spill: 34, pillar: 70, burst: 18, glints: 3, fs: 20 },
+    4: { h: 124, ws: 360, gap: 22, open: .1, rise: .24, seal: .11, spill: 60, pillar: 150, burst: 34, glints: 5, fs: 21 },
+    5: { h: 140, ws: 460, gap: 34, open: .07, rise: .32, seal: .12, spill: 110, pillar: 280, burst: 60, glints: 8, fs: 24 },
   };
-  function cSound(q, sealAt = .5) { const n = pick(SCALE.slice(0, 4));
-    if (q === 2) { bell(n * 2, .5, .07); bell(n * 3, .35, .02, .02); }
-    if (q === 3) { tone(110, .45, .1, 'sine', 0, 1, .05); bell(n, .8, .1); bell(n * 1.5, .7, .07, .08); bell(n * 2, .6, .05, sealAt); }
-    if (q === 4) { tone(98, .7, .13, 'sine', 0, 1, .08); [1, 1.5, 2].forEach((m, i) => bell(n * m, 1, .09, i * .07)); bell(n * 2, 1, .11, sealAt); bell(n * 3, .8, .05, sealAt + .03); tone(130, .25, .14, 'sine', sealAt, .6); }
-    if (q === 5) { tone(73, 1.6, .22, 'sine', 0, 1, .2); tone(146, 1.2, .06, 'sine', 0, 1, .25); [1, 1.25, 1.5, 2].forEach((m, i) => bell(n * m, 1.4, .08, i * .08));
-      [1, 1.5, 2, 2.5].forEach(m => bell(n * m, 2, .07, sealAt)); tone(104, .5, .3, 'sine', sealAt, .5); noise(.12, .08, 500, .8, sealAt); }
+  const LEAD = { 2: 0, 3: 0, 4: 0, 5: .3 };
+  function cSound(q, sealAt = .4) { const n = pick(SCALE.slice(0, 4));
+    if (q === 2) { bell(n * 2, .5, .07); bell(n * 3, .4, .03, sealAt); }
+    if (q === 3) { tone(110, .5, .1, 'sine', 0, 1, .05); bell(n, .8, .1); bell(n * 1.5, .7, .07, .08); bell(n * 2, .7, .07, sealAt); bell(n * 3, .6, .04, sealAt + .08); }
+    if (q === 4) { tone(98, .8, .14, 'sine', 0, 1, .08); tone(160, .14, .16, 'sine', 0, .6); [1, 1.5, 2].forEach((m, i) => bell(n * m, 1, .08, i * .06)); tone(130, .3, .2, 'sine', sealAt, .55); [2, 2.5, 3].forEach((m, i) => bell(n * m, 1.1, .08, sealAt + .02 + i * .05)); }
+    if (q === 5) { tone(196, .3, .1, 'sine', 0, .5); tone(73, 1.8, .24, 'sine', .3, 1, .2); tone(146, 1.4, .06, 'sine', .3, 1, .25); [1, 1.25, 1.5, 2].forEach((m, i) => bell(n * m, 1.4, .08, .3 + i * .07));
+      tone(104, .7, .34, 'sine', sealAt, .45); tone(52, 1, .26, 'sine', sealAt, .6); [2, 2.5, 3, 4].forEach((m, i) => bell(n * m, 2.2, .07, sealAt + .03 + i * .06)); }
   }
   for (const q of [2, 3, 4, 5]) SOUNDS['C' + q] = [() => cSound(q), TIER_LOUD[q]];
-  // a lip of the seam: a thin line of light, brightest in the middle, made of a soft bloom and a white core
-  function lip(cx, y, w, a, q, core = 1) { if (w < 1 || a <= 0) return; ctx.save(); ctx.translate(cx, y); ctx.scale(1, .045); lglow(0, 0, w * .5, QC[q], .35 * a); ctx.restore(); const g = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
-    g.addColorStop(0, `rgba(${QC[q]},0)`); g.addColorStop(.25, `rgba(${QC[q]},${.55 * a})`); g.addColorStop(.5, `rgba(${QL[q]},${a})`); g.addColorStop(.75, `rgba(${QC[q]},${.55 * a})`); g.addColorStop(1, `rgba(${QC[q]},0)`);
+  function lip(cx, y, w, a, q, core = 1) { if (w < 1 || a <= 0) return; ctx.save(); ctx.translate(cx, y); ctx.scale(1, .045); lglow(0, 0, w * .5, QC[q], .4 * a); ctx.restore();
+    const g = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); g.addColorStop(0, `rgba(${QC[q]},0)`); g.addColorStop(.25, `rgba(${QC[q]},${.55 * a})`); g.addColorStop(.5, `rgba(${QL[q]},${a})`); g.addColorStop(.75, `rgba(${QC[q]},${.55 * a})`); g.addColorStop(1, `rgba(${QC[q]},0)`);
     ctx.fillStyle = g; ctx.fillRect(cx - w / 2, y - 1.5, w, 3);
     const c = ctx.createLinearGradient(cx - w * .4, 0, cx + w * .4, 0); c.addColorStop(0, 'rgba(255,255,255,0)'); c.addColorStop(.5, `rgba(255,255,255,${a * core})`); c.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = c; ctx.fillRect(cx - w * .4, y - .6, w * .8, 1.2); }
-  OPTS.C = { name: 'C. Seam', desc: '<b>C. Seam.</b> A line of light tears open in the air, light pours up through the gap and the item rises out through it, lit white from below. The seam seals under it from both ends (they meet with a flash) and the name comes out below; the seam stays as a faint line until the popup sinks back into it. <b>The ladder is how wide it opens:</b> Uncommon a thin seam under a compact row; Rare a real opening with light spilling; Epic wide, a three-note chime, glints where the seal meets; Legendary tears open twice as wide, a flood of light, a slow rise and a heavy seal that throws sparks, embers drifting off the seam while it stays. Sound: glassy notes a fifth apart, fuller each tier, a soft low body under the big ones.',
+  OPTS.C = { name: 'C. Seam', desc: '<b>C. Seam, round 2.</b> A seam of light opens in the air and the item rises out through it; C’s payoffs go up through the item (B’s run along its ledge). Uncommon: a quick seam under a compact row, the seal pushes a pulse up the item that pops from its tip. Rare: a pillar of light pours up through the opening; the tip throws a fountain that falls back. Epic: the seam tears open with a flash, a dense pillar, the seal’s pulse bursts from the tip with a halo of glints and a shake. Legendary: the screen dims and the seam rips down from the top of the screen, opens wide, light floods up, the item rises slowly; the seal drives a beam back up out of its tip to the top of the screen, a white flash, gold rains down, embers.',
     make(q, x, y, o) {
-      const P = T[q], compact = q === 2, mx = compact ? x - 96 : x, yS = y + P.h / 2 + 6, cx = compact ? x - 10 : x, it = ITEMS[q];
-      const tRise = P.open * .6, tSeal = tRise + P.rise + .06, tDone = tSeal + P.seal;
-      const st = { age: 0, dead: false, out: -1, spill: 0, emb: 0, sealed: false, sounded: false };
+      const P = T[q], compact = q === 2, mx = compact ? x - 100 : x, yS = y + P.h / 2 + 6, cx = compact ? x - 10 : x, it = ITEMS[q], lead = LEAD[q];
+      const tRise = lead + P.open * .6, tSeal = tRise + P.rise + .04, tDone = tSeal + P.seal, tip = y - P.h / 2;
+      const st = { age: 0, dead: false, out: -1, spill: 0, pil: 0, emb: 0, sealed: false, sounded: false, opened: false, beamAt: -9, rain: 0 };
+      function sealHit() { st.sealed = true; st.pulseAt = st.age; const k = q === 5 ? 1.6 : q === 4 ? 1.25 : q === 3 ? 1 : .6;
+        lp({ kind: 'flash', x: mx, y: yS, s: 50 * k, life: .25, rgb: QL[q] }); lp({ kind: 'flash', x: mx, y: yS, s: 16 * k, life: .12 }); }
+      function tipBurst() { const k = q === 5 ? 1.5 : q === 4 ? 1.2 : 1; st.burstAt = st.age;
+        lp({ kind: 'flash', x: mx, y: tip, s: 50 + 35 * (q - 2), life: .35, rgb: QL[q] }); lp({ kind: 'flash', x: mx, y: tip, s: 18 + 6 * q, life: .16 });
+        for (let i = 0; i < P.burst; i++) { const a = -Math.PI / 2 + rnd(-.9, .9) * (q >= 4 ? 1.2 : 1), v = rnd(200, 520) * k;
+          lp({ x: mx, y: tip, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1100, drag: 1.4, s: rnd(.8, 1.8), maxL: 14, life: rnd(.6, 1.1), rgb: QL[q], land: yS, onLand: p => { if (Math.random() < .3) lp({ kind: 'flash', x: p.x, y: yS, s: 8, life: .14, rgb: QL[q] }); } }); }
+        for (let i = 0; i < P.glints; i++) { const a = -Math.PI / 2 + (i - (P.glints - 1) / 2) * .5, r = q >= 4 ? rnd(26, 46) : rnd(8, 30);
+          lp({ kind: 'glint', x: mx + Math.cos(a) * r, y: tip + Math.sin(a) * r * .9, s: rnd(11, 17) * (q === 5 ? 1.25 : 1), life: .5, delay: .03 + i * .06, rgb: QL[q] }); }
+        if (q >= 4) st.shakeAt = st.age;
+        if (q === 5) { st.beamAt = st.age; st.flashAt = st.age; } }
       return { get done() { return st.dead; },
         update(dt) { if (st.dead) return; st.age += dt; const t = st.age;
           if (!st.sounded) { st.sounded = true; snd('C' + q, () => cSound(q, tSeal + P.seal)); }
-          const g = this.gap(t);
-          if (g > 1 && st.out < 0) { st.spill += dt * P.spill * (g / P.gap); while (st.spill >= 1) { st.spill--; const w = this.width(t), u = (Math.random() - .5) * Math.random() * 2;
-              lp({ x: cx + u * w * .45, y: yS - rnd(0, g / 2), vx: rnd(-14, 14), vy: -rnd(120, 420) * (q === 5 ? 1.25 : 1) * (1 - Math.abs(u) * .6), drag: 3.2, s: rnd(.6, 2.3) * (q === 5 ? 1.15 : 1), maxL: 9, life: rnd(.45, .9), rgb: QL[q], a: .85 }); } }
-          if (!st.sealed && t >= tDone) { st.sealed = true; const k = q === 5 ? 1.6 : q === 4 ? 1.2 : q === 3 ? 1 : .5;
-            lp({ kind: 'flash', x: mx, y: yS, s: 60 * k, life: .3, rgb: QL[q] }); lp({ kind: 'flash', x: mx, y: yS, s: 18 * k, life: .14 });
-            for (let i = 0; i < (q === 2 ? 4 : q * 5); i++) { const sd = Math.random() < .5 ? -1 : 1; lp({ x: mx, y: yS, vx: sd * rnd(80, 380) * k, vy: rnd(-260, 40) * (q >= 4 ? 1 : .4), g: q >= 4 ? 900 : 0, drag: 2.4, s: rnd(.8, 1.6), life: rnd(.3, .6), rgb: QL[q] }); }
-            if (q >= 4) for (let i = 0; i < (q === 5 ? 5 : 3); i++) { const sd = i % 2 ? 1 : -1; lp({ kind: "glint", x: mx + sd * (14 + i * 24), y: yS - rnd(2, 8), s: rnd(9, 13) * (q === 5 ? 1.25 : 1), life: .45, delay: .03 + i * .06, rgb: QL[q] }); }
-            if (q === 5) lp({ kind: 'flash', x: mx, y: y, s: 150, life: .45, rgb: '255,170,70', a: .7 }); }
-          if (st.sealed && q === 5 && st.out < 0) { st.emb += dt * 5; while (st.emb >= 1) { st.emb--; lp({ kind: 'ember', x: cx + rnd(-P.ws * .35, P.ws * .35), y: yS, vx: rnd(-6, 6), vy: -rnd(25, 55), s: rnd(.8, 1.4), life: rnd(1.2, 2.2), rgb: QL[q], a: .8 }); } }
-          if (st.sealed && st.out < 0 && !STAY() && t > tDone + HOLD[q]) st.out = 0;
+          if (!st.opened && t >= lead + P.open * .5) { st.opened = true; if (q >= 4) { lp({ kind: 'flash', x: cx, y: yS, s: 90 + 60 * (q - 4), life: .3, rgb: QL[q] }); lp({ kind: 'flash', x: cx, y: yS, s: 30, life: .14 }); } }
+          const g = this.gap(t), w = this.width(t);
+          if (g > 1 && st.out < 0) { st.spill += dt * P.spill * (g / P.gap); while (st.spill >= 1) { st.spill--; const u = (Math.random() - .5) * Math.random() * 2;
+              lp({ x: cx + u * w * .45, y: yS - rnd(0, g / 2), vx: rnd(-14, 14), vy: -rnd(120, 420) * (1 - Math.abs(u) * .6), drag: 3, s: rnd(.6, 2.2), maxL: 9, life: rnd(.45, .9), rgb: QL[q], a: .85 }); }
+            st.pil += dt * P.pillar * (g / P.gap); while (st.pil >= 1) { st.pil--;   // the pillar: fast thin streaks straight up the middle
+              lp({ x: mx + rnd(-1, 1) * w * (q === 5 ? .1 : .07), y: yS - rnd(0, g / 2), vx: rnd(-6, 6), vy: -rnd(700, 1300) * (q === 5 ? 1.3 : 1), drag: .6, s: rnd(.7, 1.4), maxL: q === 5 ? 60 : 40, life: rnd(.25, .5), rgb: QL[q], a: .8 }); } }
+          if (!st.sealed && t >= tDone) sealHit();
+          if (st.sealed && st.burstAt === undefined && t >= st.pulseAt + (q === 5 ? .16 : .1)) tipBurst();
+          if (q === 5 && st.burstAt !== undefined && t < st.burstAt + .7) { st.rain += dt * 90; while (st.rain >= 1) { st.rain--; lp({ x: mx + rnd(-260, 260), y: rnd(-20, 120), vx: rnd(-20, 20), vy: rnd(60, 220), g: 500, drag: .4, s: rnd(.8, 1.6), maxL: 10, life: rnd(.9, 1.5), rgb: '255,200,110', land: yS + 60 }); } }
+          if (st.sealed && q === 5 && st.out < 0) { st.emb += dt * 6; while (st.emb >= 1) { st.emb--; lp({ kind: 'ember', x: mx + rnd(-90, 90), y: yS - rnd(0, 20), vx: rnd(-6, 6), vy: -rnd(30, 70), s: rnd(.8, 1.5), life: rnd(1.2, 2.2), rgb: QL[q], a: .85 }); } }
+          if (st.sealed && st.out < 0 && !STAY() && t > tDone + HOLD[q] + (q === 5 ? 1 : 0)) st.out = 0;
           if (st.out >= 0) { st.out += dt; if (st.out > .55) st.dead = true; } },
-        width(t) { const u = clamp(t / P.open); let w = P.ws * eOut(u); if (st.out >= 0) w *= 1 - eIn(clamp((st.out - .3) / .25)); return w; },
-        gap(t) { if (st.out >= 0) return P.gap * .5 * Math.sin(Math.PI * clamp(st.out / .4));
-          const open = eOut(clamp((t - P.open * .4) / (P.open * .8))), close = eIn(clamp((t - tSeal) / P.seal)); return P.gap * open * (1 - close); },
-        draw() { if (st.dead) return; const t = st.age, w = this.width(t), g = this.gap(t);
-          const sinking = st.out >= 0 ? eIn(clamp(st.out / .4)) : 0;
-          // the item: rises from below the seam with a spring, lit white as it passes through; sinks back on the way out
+        width(t) { const u = clamp((t - lead) / P.open); let w = P.ws * eOut(u); if (st.out >= 0) w *= 1 - eIn(clamp((st.out - .3) / .25)); return w; },
+        gap(t) { if (st.out >= 0) return P.gap * .4 * Math.sin(Math.PI * clamp(st.out / .4));
+          const open = eOut(clamp((t - lead - P.open * .4) / (P.open * .8))), close = eIn(clamp((t - tSeal) / P.seal)); return P.gap * open * (1 - close); },
+        draw() { if (st.dead) return; const t = st.age, w = this.width(t), g = this.gap(t), sinking = st.out >= 0 ? eIn(clamp(st.out / .4)) : 0;
+          if (q === 5) { const dimA = .5 * clamp(t / .25) * (1 - clamp((t - tDone - 2.2) / .5)); if (dimA > 0) { ctx.fillStyle = `rgba(4,3,8,${dimA})`; ctx.fillRect(0, 0, VW, VH); } }
+          let sx = 0, sy = 0; if (st.shakeAt !== undefined) { const k = t - st.shakeAt; if (k < .3) { const a = (q === 5 ? 6 : 4) * Math.exp(-k * 14); sx = a * Math.sin(k * 70); sy = a * .6 * Math.cos(k * 55); } }
+          ctx.save(); ctx.translate(sx, sy);
+          // Legendary: the tear rips down from the top of the screen to the seam, then fades as the seam opens
+          if (q === 5) { const u = clamp(t / lead), hy = lerp(-20, yS, u * u), fa = 1 - clamp((t - lead) / .5); if (fa > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+              const gg = ctx.createLinearGradient(0, -20, 0, hy); gg.addColorStop(0, 'rgba(255,200,120,0)'); gg.addColorStop(1, `rgba(255,220,160,${.9 * fa})`); ctx.fillStyle = gg; ctx.fillRect(mx - 1.2, -20, 2.4, hy + 20);
+              ctx.save(); ctx.translate(mx, hy / 2); ctx.scale(.06, 1); lglow(0, 0, hy / 2 + 20, QC[q], .5 * fa); ctx.restore(); if (u < 1) { lspark(mx, hy, 3.5, 1, QL[q]); lglow(mx, hy, 40, QL[q], .5); } ctx.restore(); } }
+          // the pillar's soft body behind the item while the seam is open
+          if (g > .5 && q >= 3) { const k = g / P.gap, ph = q === 5 ? yS + 20 : q === 4 ? 260 : 180; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(mx, yS - ph / 2); ctx.scale(q === 5 ? .2 : .14, 1); lglow(0, 0, ph / 2 + 20, QC[q], .35 * k); lglow(0, 0, ph / 3, QL[q], .25 * k); ctx.restore(); }
+          // the item: rises out of the seam, lit from below as it passes through; the seal's pulse climbs it to the tip
           const ru = clamp((t - tRise) / P.rise), rise = q >= 4 ? eBack(ru) : eOut(ru), hidden = yS + P.h / 2 + 8;
           const cy = lerp(hidden, y, rise) + sinking * (hidden - y) + (st.sealed ? 1.5 * Math.sin(t * 1.3) : 0);
-          if (ru > 0) { ctx.save(); ctx.beginPath(); ctx.rect(mx - 200, -400, 400, yS + 400 + g / 2); ctx.clip();
-            const lit = Math.max(1 - ru, st.out >= 0 ? sinking : 0) * .3;
-            drawModel(q, mx, cy, P.h, compact ? .3 : .35 * Math.sin(t * .9 + .6), 0, lit);
-            if (ru < 1) { ctx.globalCompositeOperation = "lighter"; lglow(mx, yS, P.h * .6, QL[q], .55 * (1 - ru)); lglow(mx, yS, P.h * .3, CW, .5 * (1 - ru)); }
-            ctx.restore(); }
-          // the opening: light inside the gap, the two lips, a soft haze above it while it is open
+          const pu = st.pulseAt !== undefined ? clamp((t - st.pulseAt) / (q === 5 ? .16 : .1)) : 0, pulseOn = st.pulseAt !== undefined && pu < 1;
+          if (ru > 0) { ctx.save(); ctx.beginPath(); ctx.rect(mx - 300, -600, 600, yS + 600 + g / 2); ctx.clip();
+            const lit = Math.max((1 - ru) * .3, pulseOn ? .22 : 0, st.burstAt !== undefined ? .35 * Math.exp(-(t - st.burstAt) * 10) : 0, st.out >= 0 ? sinking * .3 : 0);
+            drawModel(q, mx, cy, P.h, compact ? .3 : .35 * Math.sin(t * .9 + .6), 0, lit); ctx.restore();
+            if (ru < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(mx, yS, P.h * .6, QL[q], .55 * (1 - ru)); lglow(mx, yS, P.h * .3, CW, .5 * (1 - ru)); ctx.restore(); } }
+          if (pulseOn) { const py = lerp(yS, tip, eIn(pu)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lstreak(mx, Math.min(yS, py + 60), mx, py, 6, 1, QL[q]); lglow(mx, py, 22 + q * 4, QL[q], .8); lspark(mx, py, 3, 1, QL[q]); ctx.restore(); }
+          // Legendary: the beam back up out of the tip to the top of the screen
+          if (q === 5 && st.beamAt > 0) { const k = t - st.beamAt, u = clamp(k / .18), fa = 1 - clamp((k - .2) / .6); if (fa > 0) { const top = lerp(tip, -40, eOut(u)); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+              lstreak(mx, tip, mx, top, 10, fa, '255,190,90'); lstreak(mx, tip, mx, top, 26, fa * .4, '255,150,50'); ctx.save(); ctx.translate(mx, (tip + top) / 2); ctx.scale(.1, 1); lglow(0, 0, (tip - top) / 2 + 30, '255,160,60', .45 * fa); ctx.restore(); ctx.restore(); } }
+          // the seam: lips, the light inside the gap; it seals with the lips meeting, then fades away
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
-          if (g > .5) { const k = g / P.gap; ctx.save(); ctx.translate(cx, yS); ctx.scale(1, Math.max(.05, g / w * 1.6)); lglow(0, 0, w * .48, QL[q], .7 * k); lglow(0, 0, w * .22, CW, .6 * k); ctx.restore(); }
-          const open = g > .5, la = st.sealed ? (st.out >= 0 ? clamp(st.out / .1) : Math.exp(-(t - tDone) * 3.5)) : 1;
-          if (!st.sealed && t >= tSeal) { // sealing: the lips close from both ends; two heads of light run inward and meet under the item
-            const su = clamp((t - tSeal) / P.seal), reach = (w / 2) * (1 - su);
-            lip(cx, yS - g / 2, w, 1, q); lip(cx, yS + g / 2, w, 1, q);
-            for (const sd of [-1, 1]) { const hx = cx + sd * reach + (mx - cx) * su; lstreak(cx + sd * w / 2, yS, hx, yS, 3, .9, QL[q]); lspark(hx, yS, 2.2, 1, QL[q]); }
-          } else if (open) { lip(cx, yS - g / 2, w, 1, q); lip(cx, yS + g / 2, w, 1, q); }
-          else lip(cx, yS, w * (st.sealed ? .85 : 1), la, q, st.sealed ? .5 : 1);
-          if (t < P.open * .6) lspark(cx, yS, 3 * (1 - t / (P.open * .6)) + 1, 1, QL[q]);   // the first point of light the seam draws out from
+          if (g > .5) { const k = g / P.gap; ctx.save(); ctx.translate(cx, yS); ctx.scale(1, Math.max(.05, g / w * 1.6)); lglow(0, 0, w * .48, QL[q], .7 * k); lglow(0, 0, w * .22, CW, .6 * k); ctx.restore();
+            lip(cx, yS - g / 2, w, 1, q); lip(cx, yS + g / 2, w, 1, q); }
+          else if (t >= lead) { const la = st.sealed ? (st.out >= 0 ? clamp(st.out / .1) : Math.exp(-(t - tDone) * 3)) : 1; lip(cx, yS, w, la, q); }
+          if (t >= lead && t < lead + P.open * .6) lspark(cx, yS, 3.5, 1, QL[q]);
           ctx.restore();
-          // the name: comes out below the seam once it seals (the compact one rises beside the item)
-          const nu = clamp((t - tDone - .07) / .28), off = (1 - (q >= 4 ? eBack(nu) : eOut(nu))) * 24 + sinking * 24;
+          // the name: comes out below the seam after the seal
+          const nu = clamp((t - tDone - .08) / .28), off = (1 - (q >= 4 ? eBack(nu) : eOut(nu))) * 26 + sinking * 26;
           if (nu > 0) { ctx.save(); ctx.beginPath();
-            if (compact) { ctx.rect(mx + 20, yS - 40, 400, 40); ctx.clip(); txt(it.name, mx + 30, yS - 8 + off, `17px ${MORPH}`, QHEX[q]); }
-            else { ctx.rect(x - 260, yS + 2, 520, 80); ctx.clip(); txt(it.name, x, yS + 27 - off, `${q === 5 ? 22 : q === 4 ? 20 : 19}px ${MORPH}`, QHEX[q], 'center');
-              txt(`${it.info}  ·  item level ${it.ilvl}`, x, yS + 45 - off, `12px ${FRIZ}`, '#ccc2ad', 'center', clamp((t - tDone - .25) / .25)); }
-            ctx.restore(); } } };
+            if (compact) { ctx.rect(mx + 26, yS - 44, 400, 44); ctx.clip(); txt(it.name, mx + 36, yS - 9 + off, `${P.fs}px ${MORPH}`, QHEX[q]); }
+            else { ctx.rect(x - 300, yS + 2, 600, 90); ctx.clip(); txt(it.name, x, yS + 29 - off, `${P.fs}px ${MORPH}`, QHEX[q], 'center'); txt(`${it.info}  ·  item level ${it.ilvl}`, x, yS + 48 - off, `12px ${FRIZ}`, '#ccc2ad', 'center', clamp((t - tDone - .3) / .25)); }
+            ctx.restore(); }
+          ctx.restore();
+          if (q === 5 && st.flashAt !== undefined) { const f = (t - st.flashAt) / .45; if (f >= 0 && f < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,240,220,${.3 * (1 - eOut(f))})`; ctx.fillRect(0, 0, VW, VH); ctx.restore(); } } } };
     } };
 })();
 
