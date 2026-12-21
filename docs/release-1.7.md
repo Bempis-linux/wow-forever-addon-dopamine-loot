@@ -111,10 +111,10 @@ Everything up to 1.5.0 was building the kit; parts made before 1.4.0 never went 
 | Loot rain | 0.4 to 1.2 | RainCore.lua, Rain.lua, RainFx.lua | Option J (tenth-level rain) waits for this |
 | Bulging bag | 1.3.0 | Bag.lua | |
 | "Picked up" feed (compact rows) | 1.3.0 | Feed.lua | |
-| Settings pages | 0.4.15 / 1.3.0 | Settings.lua, Pages.lua, Look.lua | after the others, so the pages hold the new options |
+| Settings | 0.4.15 / 1.3.0 | Settings.lua, Pages.lua, Look.lua (+ every page file) | **our own window** (you, 2026-12-21): movable and resizable, off Blizzard's Settings panel (which sometimes breaks our pages); its design kickoff runs in its own thread |
 
 ### 5.1 Pairing with appearances (#2)
 Design the **popup remaster and the appearance moment together** in 1.7.0: a new appearance almost always comes with an item the popup is already showing (soulbound loot, a BoE you equip), so the two have to hand off cleanly (popup first, then the appearance moment, or the popup turning into it). Designed together they share one look; designed apart, the new appearance moment would be built on top of popups we are about to replace.
 - Order inside the part: popup kickoff (which styles stay, the arrival tiers), lock the popup; then the appearance kickoff, designed as the follow-on to the locked popup but still its **own module** (Appearance.lua, its own switch).
 - Cost: 1.7.0 grows from three requests to a big release. #5 and #1 are unaffected and can ship in between as a 1.6.x if 1.7.0 runs long.
-- The rain, bag, feed and settings remasters go to 1.8.0 and later, one part each.
+- The rain, bag, feed and settings remasters follow, one part each, and **come before reputation and the dungeon recap** (you, 2026-12-21). The settings window can start in parallel: it doesn't depend on the popup design.
