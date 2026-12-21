@@ -37,8 +37,15 @@ blooms, glints, streaks, springs (`wow-animation-craft`).
 5. **The bar to clear:** the pages above, not today's popups.
 
 ## Kickoff decisions (asked 2026-12-21, answers go here)
-- **Which styles stay:** _pending_. Recommended: retire the 8 as they stand; round 1 pitches four new whole popups,
-  one is locked as the popup. Old styles may come back only as a named option ("the Capsule as option A").
+- **Which styles stay (user, 2026-12-21): one new popup.** Round 1 pitches four new whole popups; one is locked and
+  built. The 8 old styles are not redesigned: they stay as they are behind an **"Old popups" switch** on the Popups
+  page (the page shows the old style picker when it is on).
+- **Upgrades keep their popups (user, 2026-12-21):** players who already have the addon stay on the old popups and
+  their settings until they switch to the new one themselves; new installs get the new popup. Build: a settings
+  version check at load (existing DopamineLootDB = old popups on).
+- **In-game "What's new" (user, 2026-12-21):** a What's new window in the game after an update shows what the
+  release can do (the new popup with a Try it button) without changing anyone's settings. Its own small design
+  part, after the popup lock.
 - **How rarity tiers work:** _pending_. Recommended: one popup design with a ladder by rarity, sized for how often
   each tier plays (Uncommon compact and quick, Rare fuller, Epic a real hit, Legendary the showpiece), instead of
   the same arrival bolted onto any style.
