@@ -1,8 +1,8 @@
 # Our own settings window
 
-Status 2026-12-21: **direction picked: the wall of tiles (round 1's D), with the slim side list (E) as its compact mode.**
-Round 2 joins them in one window and waits for the user's verdict. Nothing in the addon has changed.
-Pages: `docs/mockups/settings-window-r2.html` (current), `docs/mockups/settings-window-r1.html` (A = today, B to E).
+Status 2026-12-21: **direction picked: the wall of tiles (round 1's D) with a compact mode.** The user finds the window "pretty
+good"; round 3 simplifies compact and waits for the lock. Nothing in the addon has changed.
+Pages: `docs/mockups/settings-window-r3.html` (current), `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
 
 ## Why
 
@@ -90,9 +90,37 @@ folding both ways, a slider holding its effect, Escape. No page errors. **Not ch
 the existing tests. Holding an effect while a slider moves needs a "hold" in the popup, loot window, XP bar and level-up
 code. Building compact first would give a usable window early.
 
+## Round 3: a simpler compact
+
+**User (2026-12-21):** "when you open up a section there's so many settings shown, maybe the compact should only really have
+the ability to test settings and/or show simple options not all the options?"
+
+Compact now shows one feature at a time, picked from the same ten icons as the full window: its switch, up to three tests, what
+to test with, and at most three simple options. "More settings" opens the same feature in the full window ("Open in the full
+window" where nothing is left out). The panel is 306 wide (240 to 380) and always as tall as its content, about 205 to 300; the
+arrow rolls it up to the icons (70). The eye turns "show changes on screen" off. Search is in the full window only.
+
+| Feature | Tests | Simple options |
+|---|---|---|
+| Loot popups | Show one, In combat, Show a pair; rarity | Style, Size, Position |
+| Loot rain | Rain items, Rain money, Quest reward; rarity | Animation, Landing height |
+| Loot window | Fill it, At night | Size, Picked up rows |
+| Gathering | Gather one, Five in a row, Something rare; profession | none |
+| Crafting | Craft one, Create All, Sixty quickly; profession | Create All pile |
+| Skill-ups | One skill-up, Fill the bar, Next unlock; profession | Bar look |
+| Bulging bag | Fill it up | Slots-left number |
+| XP bar | A kill, A quest | At their own spot (Width and Height appear when it is on) |
+| Level-up | Level up | Sheet on its own (Sheet size appears when it is on) |
+| Sound and places | none | All sounds, Move frames |
+
+The popup row follows today's popups; it changes with the popup remaster (`docs/popups.md`).
+
+**Critic:** pass with small fixes, all made: options that don't apply yet are hidden, "Profession" became "Test with", at most
+three tests, and every panel ends with a way to the full window. **Checked:** as in round 2, all ten features in compact.
+
 ## Open questions
 
-- Round 2: lock it, or what to change.
+- Round 3: lock it, or what to change.
 - The switch sits next to a feature's details. That replaces the CLAUDE.md rule "Main on/off switches
   live on the first page only"; change the rule when the user locks the design.
 - "A kill" and "A quest" under XP bar aren't tests in the addon today (the XP test page was set aside in 1.5.1).
