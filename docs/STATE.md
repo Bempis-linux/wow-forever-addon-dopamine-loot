@@ -14,6 +14,7 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
   `AddOns\DLProbe` (not in the repo): delete it after 1.7.0.
 - Each design part starts with `wow-design-kickoff` (and the mockup contract below); small fixes and options go
   straight to code. A request done in dev: commit "for #N"; close only when the release ships (docs/issues.md).
+- **Our own settings window**: kickoff and round 1 done 2026-12-21, waiting for the user's pick: `docs/settings-window.md`.
 - Reputation and the dungeon recap come later. The tenth-level moment was dropped (history in leveling.md).
 - Small open item from 1.6.0: the Move frames box for "Level-up sheet" only follows the sheet-size slider after a
   drag (a one-frame-late `Mover.Fit` in `L.Size` was tried and pulled before release, untested).
