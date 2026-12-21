@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot popup, round 1</title>
+<!--
+  1.7.0 popup remaster, round 1 (docs/popups.md). Built from the kit template (wow-design-rounds) with the light kit
+  (wow-animation-craft). A = today's Relic + the by-rarity arrival, copied from popups.html. B-E are new whole popups,
+  each written from scratch with its own drawing, motion and sound; the rarity ladder is built into each one.
+  Shared on purpose (content, not design): the test items (names, the sword model, the icon) and the game screen.
+  Checks: goTo(opt, moment, t) steps a scene muted; __stills([[opt, moment, t], ...], cols, scale, crop); __unfreeze().
+-->
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 236px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #08080b; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 7px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+button.q2 { color: #1eff00; } button.q3 { color: #3a9cff; } button.q4 { color: #c06cff; } button.q5 { color: #ff8000; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 8px 11px; font-size: 14px; }
+  #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Loot popup: round 1</h1><button id="infoBtn">ⓘ About</button><small>One new popup with the rarity ladder built in. Watch each one as a ladder first, then one at a time on the game screen.</small></div>
+<div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="decide" id="decide"></div>
+<div class="tab" data-tab="final" id="final"><div class="row"><span>Nothing locked yet</span><div></div></div></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost"> Phone boost</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="dirt">Dirt</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>Loop</span><div class="toggles"><label><input type="checkbox" id="loop"> Replay the last one</label><label><input type="checkbox" id="stay"> Stay on screen</label></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><canvas id="stills"></canvas></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), screenEl = document.getElementById('screen');
+let ctx = cv.getContext('2d');
+let W = 0, H = 0; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); resize();
+
+// ---------- math ----------
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+const eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- the light kit (wow-animation-craft); colors are given per particle (rgb) ----------
+const LP = []; let CB = '255,211,106'; const CW = '255,255,255';
+function lglow(x, y, r, rgb, a) { if (a <= 0 || r <= .2) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.4, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function lspark(x, y, s, a, rgb = CB) { lglow(x, y, s * 3.4, rgb, a * .5); lglow(x, y, s * 1.2, CW, a); }
+function lglint(x, y, s, rot, a, rgb = CB) { if (a <= 0 || s <= .5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lglow(0, 0, s * .7, rgb, a * .6); ctx.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[s * .08, s], [s, s * .08]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function lstreak(x0, y0, x1, y1, w, a, rgb = CB) { if (a <= 0) return; ctx.lineCap = 'round'; for (const [ww, col, aa] of [[w, rgb, a * .55], [w * .38, CW, a]]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${aa})`); ctx.strokeStyle = g; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } }
+function lp(o) { LP.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, delay: 0, life: .6, s: 2, kind: 'spark', tw: rnd(0, 6.28), rot: rnd(-.4, .4) }, o)); }
+function drawLP(dt) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of LP) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; if (p.upd) p.upd(p, dt); const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.y = p.land; p.age = p.life; if (p.onLand) p.onLand(p); continue; }
+    const k = clamp(p.age / p.life), rgb = p.rgb || CB;
+    if (p.kind === 'spark') { const sp = Math.hypot(p.vx, p.vy), L = Math.min(p.maxL || 26, sp * .04), a = (1 - k * k) * (p.a || 1); if (L > 1.5) lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.5, a * .8, rgb); lspark(p.x, p.y, p.s * (1 - k * .5), a, rgb); }
+    else if (p.kind === 'ember') lspark(p.x, p.y, p.s, (1 - k) * (.55 + .45 * Math.sin(p.age * 34 + p.tw)) * (p.a || 1), rgb);
+    else if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), sc = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * sc * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5), rgb); }
+    else if (p.kind === 'flash') lglow(p.x, p.y, p.s * (.35 + .65 * eOut(clamp(k * 3))), p.rgb || CW, (1 - k) ** 2 * (p.a || 1)); }
+  ctx.restore(); for (let i = LP.length - 1; i >= 0; i--) if (LP[i].age >= LP[i].life) LP.splice(i, 1); }
+function trailOf(o, key, x, y, n = 8) { const tr = (o.tr ||= {})[key] ||= []; tr.push([x, y]); if (tr.length > n) tr.shift(); return tr; }
+
+// ---------- sound: every node goes through out() so autoLevel can render it offline ----------
+let AC = null, MASTER = null, CUR = null, LEVEL = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; MASTER.connect(comp).connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function out() { if (CUR) return CUR; if (!document.getElementById('snd').checked || (S && S.mute) || window.__mute) return null; const a = ac(); MASTER.gain.value = document.getElementById('boost').checked ? 2 : 1; return { a, dest: MASTER, gain: 1 }; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1, attack = .006) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, osc = o.a.createOscillator(), g = o.a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain * o.gain, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(o.dest); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function noise(dur, gain, freq = 800, q = 1, at = 0, type = 'bandpass') {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, n = Math.ceil(o.a.sampleRate * dur), buf = o.a.createBuffer(1, n, o.a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = o.a.createBufferSource(), bp = o.a.createBiquadFilter(), g = o.a.createGain(); src.buffer = buf; bp.type = type; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain * o.gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(o.dest); src.start(t0); }
+// a bell-like warm ping: a sine, a slightly detuned twin, a soft octave (the addon's chime recipe)
+function bell(f, dur, gain, at = 0) { tone(f, dur, gain, 'sine', at); tone(f * 1.004, dur * .9, gain * .5, 'sine', at); tone(f * 2, dur * .45, gain * .2, 'sine', at); }
+function snd(name, fn, arg) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) }; try { fn(arg); } finally { CUR = prev; } }
+// SOUNDS: name -> [fn, target loudness]. Every option's tiers step up in loudness with rarity.
+const SOUNDS = {};
+async function autoLevel(sounds) { for (const [name, [fn, target]] of Object.entries(sounds)) { const oc = new OfflineAudioContext(1, 44100 * 3, 44100); CUR = { a: oc, dest: oc.destination, gain: 1 }; try { fn(0); } finally { CUR = null; }
+    const d = (await oc.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+    LEVEL[name] = best > 0 ? target / best : 1; } }
+const TIER_LOUD = { 2: .07, 3: .1, 4: .13, 5: .15 };   // Uncommon is heard thousands of times: the quietest
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];   // C major pentatonic: repeats pick a note, never climb
+
+// ---------- the game: a 1280 x 720 screen, your character mid-screen ----------
+const VW = 1280, VH = 720;
+const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], dirt: ['#6a5a44', '#43382a', '#241e16'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
+let GROUND = 'dark';
+let FIT = { s: 1, x: 0, y: 0 };
+function fit() { const s = Math.min(W / VW, H / VH); FIT = { s, x: (W - VW * s) / 2, y: (H - VH * s) / 2 }; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * FIT.x, DPR * FIT.y); }
+function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+const MORPH = 'Georgia, "Palatino Linotype", serif', FRIZ = 'system-ui, sans-serif';   // stand-ins for Morpheus and Friz Quadrata
+function world(lanes) {
+  const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .45, VH * .72, 0, VW * .45, VH * .72, VW * .8); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  if (lanes) { for (let i = 0; i < 4; i++) { const x = LANES[i]; txt(['UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'][i], x, 46, `600 11px ${FRIZ}`, `rgb(${QC[i + 2]})`, 'center', .75, '2px'); if (i) { ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x - 160, 60, 1, VH - 110); } } return; }
+  // the character (a stand-in shape) with the action bars below
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+}
+
+// ---------- the test items (content shared by every option: the game draws the real model and icon) ----------
+const QC = { 2: '30,255,0', 3: '0,112,221', 4: '163,53,238', 5: '255,128,0' };      // the game's quality colors
+const QL = { 2: '160,255,150', 3: '130,195,255', 4: '216,168,255', 5: '255,205,130' }; // the same, lifted (light)
+const QHEX = { 2: '#1eff00', 3: '#0070dd', 4: '#a335ee', 5: '#ff8000' };
+const ITEMS = {
+  2: { name: 'Tarnished Militia Blade', info: 'One-Hand Sword', ilvl: 18 },
+  3: { name: 'Edge of the Quiet Vale', info: 'One-Hand Sword', ilvl: 33 },
+  4: { name: 'Duskforged Greatsword', info: 'Two-Hand Sword', ilvl: 61 },
+  5: { name: 'Emberheart, Oath of Ash', info: 'Two-Hand Sword', ilvl: 80 },
+};
+// the 3D model stand-in: a sword, tip up, drawn about its center, `h` tall; turn = model yaw (squeezes the width)
+const MODELS = {
+  2: { bw: 6.5, steel: [150, 150, 150], guard: '#6b5a44', guardW: 22, grip: '#4a3220', pom: '#7a6a54', gem: null },
+  3: { bw: 7, steel: [170, 182, 200], guard: '#8a96aa', guardW: 26, grip: '#2b3550', pom: '#9aa6ba', gem: '60,140,255' },
+  4: { bw: 9.5, steel: [120, 112, 140], guard: '#3a2c4c', guardW: 34, grip: '#251a30', pom: '#5a4870', gem: '190,90,255' },
+  5: { bw: 10, steel: [190, 170, 150], guard: '#c8902c', guardW: 38, grip: '#3a1c10', pom: '#e0a840', gem: '255,140,30', glow: true },
+};
+function drawModel(q, x, y, h, turn = 0, rot = 0, light = 0) {
+  const M = MODELS[q], k = h / 140, cs = Math.cos(turn), sx = Math.max(.07, Math.abs(cs)), sh = .7 + .3 * sx;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx * k, k);
+  const [r, g, b] = M.steel, bw = M.bw, st = ctx.createLinearGradient(-bw, 0, bw, 0), side = cs >= 0 ? 1 : -1;
+  st.addColorStop(0, `rgb(${r * .55 * sh | 0},${g * .55 * sh | 0},${b * .58 * sh | 0})`); st.addColorStop(.5 - .2 * side * (1 - sx), `rgb(${Math.min(255, r * 1.45 * sh) | 0},${Math.min(255, g * 1.45 * sh) | 0},${Math.min(255, b * 1.4 * sh) | 0})`); st.addColorStop(1, `rgb(${r * .4 * sh | 0},${g * .4 * sh | 0},${b * .45 * sh | 0})`);
+  ctx.fillStyle = st; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-1, -52, 2, 70);   // the fuller
+  if (M.glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const eg = ctx.createLinearGradient(0, -70, 0, 22); eg.addColorStop(0, 'rgba(255,170,60,.85)'); eg.addColorStop(1, 'rgba(255,90,20,.2)'); ctx.fillStyle = eg; ctx.fillRect(-1.6, -60, 3.2, 78); ctx.restore(); }
+  const gw = M.guardW; ctx.fillStyle = M.guard; ctx.beginPath(); ctx.roundRect(-gw / 2, 20, gw, 8, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-gw / 2 + 2, 21, gw - 4, 2);
+  if (M.gem) { lglowF(0, 24, 5, M.gem); }
+  ctx.fillStyle = M.grip; ctx.fillRect(-3.6, 28, 7.2, 30); ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 5; i++) ctx.fillRect(-3.6, 31 + i * 6, 7.2, 1.5);
+  ctx.fillStyle = M.pom; ctx.beginPath(); ctx.arc(0, 63, 6, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(-1.5, 61.5, 2, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(gw / 2, 22); ctx.lineTo(gw / 2, 28); ctx.lineTo(4, 28); ctx.lineTo(4, 69); ctx.lineTo(-4, 69); ctx.lineTo(-4, 28); ctx.lineTo(-gw / 2, 28); ctx.lineTo(-gw / 2, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function lglowF(x, y, r, rgb) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.35, `rgb(${rgb})`); g.addColorStop(1, `rgba(${rgb},.6)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// the icon stand-in (the game's square item icon, its quality border drawn by whoever uses it)
+const ICONS = {};
+function iconCanvas(q) {
+  if (ICONS[q]) return ICONS[q]; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), keep = ctx;
+  const bg = g.createRadialGradient(54, 50, 4, 64, 64, 96); const hue = { 2: ['#3c4a2e', '#10160c'], 3: ['#2c3e5c', '#0a1020'], 4: ['#3e2a58', '#120a1c'], 5: ['#6a3a14', '#1c0c04'] }[q];
+  bg.addColorStop(0, hue[0]); bg.addColorStop(1, hue[1]); g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  ctx = g; try { drawModel(q, 64, 64, 150, 0, Math.PI / 4); } finally { ctx = keep; }
+  const sh = g.createLinearGradient(0, 0, 0, 128); sh.addColorStop(0, 'rgba(255,255,255,.14)'); sh.addColorStop(.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
+  return (ICONS[q] = c);
+}
+function drawIcon(q, x, y, s, a = 1, border = true) {
+  const c = iconCanvas(q); ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, s * .08); ctx.save(); ctx.clip(); ctx.drawImage(c, x - s / 2, y - s / 2, s, s); ctx.restore();
+  if (border) { ctx.lineWidth = Math.max(1.5, s * .05); ctx.strokeStyle = QHEX[q]; ctx.stroke(); }
+  ctx.restore();
+}
+
+// ---------- moments: one rarity at the real spot, or the whole ladder side by side ----------
+const SPOT = { x: 860, y: 300 };               // the item's center: right of the character, mid-screen (placement.html)
+const LANES = [170, 485, 800, 1115], LANE_Y = 330;
+const HOLD = { 2: 3.0, 3: 4.0, 4: 5.0, 5: 6.5 };   // time on screen by rarity (today's popup: longer the rarer)
+const MOMENTS = {
+  ladder: { label: 'Ladder', desc: 'All four rarities side by side, a quarter second apart, so the ladder is judged together (lanes are narrower than the real spot).', lanes: true, pops: [[2, 0], [3, .25], [4, .5], [5, .75]] },
+  q2: { label: 'Uncommon', desc: 'One Uncommon at the real spot, right of your character. The most common popup: thousands a week.', pops: [[2, 0]] },
+  q3: { label: 'Rare', desc: 'One Rare at the real spot.', pops: [[3, 0]] },
+  q4: { label: 'Epic', desc: 'One Epic at the real spot.', pops: [[4, 0]] },
+  q5: { label: 'Legendary', desc: 'One Legendary at the real spot: the showpiece.', pops: [[5, 0]] },
+};
+
+// ---------- the options: each draws its WHOLE popup; make(q, x, y, ctx) returns { update(dt), draw(), done } ----------
+// x, y = the item's resting center; o.room = free space to the right (lanes are narrower than the screen).
+const OPTS = {};
+
+// ===== A. Relic (today's default) + the by-rarity arrival, copied from popups.html (style relic, arrival rarity,
+// Legendary extras "now", item motion by rarity, entrance pop). Only the reads of the page's controls became constants.
+(function () {
+  const QCA = { 2: [0.12, 1, 0], 3: [0, 0.44, 0.87], 4: [0.64, 0.21, 0.93], 5: [1, 0.5, 0] };
+  const rgba = (c, a, lift = 0) => `rgba(${Math.round(Math.min(1, c[0] + lift) * 255)},${Math.round(Math.min(1, c[1] + lift) * 255)},${Math.round(Math.min(1, c[2] + lift) * 255)},${a})`;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const IN_T = 0.3, OUT_T = 0.8;
+  function glow(x, y, r, c, a, lift = 0) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(c, a, lift)); g.addColorStop(0.45, rgba(c, a * 0.35, lift)); g.addColorStop(1, rgba(c, 0, lift)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  function mote(x, y, size, c, a) { ctx.globalCompositeOperation = 'lighter'; glow(x, y, size, c, a, 0.5); ctx.globalCompositeOperation = 'source-over'; }
+  function spark(x, y, size, c, a) { ctx.globalCompositeOperation = 'lighter'; glow(x, y, size * 3.2, c, a * 0.5, 0.4); ctx.fillStyle = `rgba(255,250,235,${a})`; ctx.beginPath(); ctx.arc(x, y, size * 0.7, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+  function star(x, y, size, rot, c, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalCompositeOperation = 'lighter'; glow(0, 0, size * 0.6, c, a * 0.6, 0.5); ctx.fillStyle = `rgba(255,252,240,${a})`;
+    for (const [w, h] of [[size * 0.09, size], [size, size * 0.09]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); ctx.globalCompositeOperation = 'source-over'; }
+  function sword(x, y, angle, c, long) {
+    const sx = Math.cos(angle), shade = 0.75 + 0.25 * Math.abs(sx);
+    ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(0.06, Math.abs(sx)), 1); const L = long ? 1.15 : 1;
+    const steel = ctx.createLinearGradient(-9, 0, 9, 0); steel.addColorStop(0, `rgba(${150 * shade},${160 * shade},${175 * shade},1)`); steel.addColorStop(0.5, `rgba(${235 * shade},${240 * shade},${250 * shade},1)`); steel.addColorStop(1, `rgba(${110 * shade},${118 * shade},${130 * shade},1)`);
+    ctx.fillStyle = steel; ctx.beginPath(); ctx.moveTo(0, -62 * L); ctx.lineTo(8, -48 * L); ctx.lineTo(7, 16); ctx.lineTo(-7, 16); ctx.lineTo(-8, -48 * L); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgba(c, 1, 0.15); ctx.fillRect(-26, 16, 52, 7); ctx.fillStyle = '#4a3220'; ctx.fillRect(-4, 23, 8, 24);
+    ctx.fillStyle = rgba(c, 1, 0.3); ctx.beginPath(); ctx.arc(0, 51, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  function makeArrival(q) {
+    const tier = q >= 5 ? 'legendary' : q === 4 ? 'epic' : q === 3 ? 'rare' : null, fx = { tier, parts: [], waves: [], embers: [] }; if (!tier) return fx; const reach = 105;
+    const k = tier === 'rare' ? 1 : tier === 'epic' ? 1.15 : 1.3, nb = tier === 'rare' ? 10 : tier === 'epic' ? 14 : 22;
+    for (let i = 0; i < nb; i++) { const ang = -Math.PI / 2 + rand(-1, 1) * Math.PI * (tier === 'legendary' ? 0.95 : 0.8), sp = rand(140, 330) * k;
+      fx.parts.push({ kind: 'burst', vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, delay: rand(0, 0.09), life: rand(0.45, 0.95) * k, size: rand(1.6, 3.6) * (0.9 + 0.1 * k), tw: rand(0, 6.28) }); }
+    const ng = tier === 'epic' ? 5 : tier === 'legendary' ? 7 : 0;
+    for (let i = 0; i < ng; i++) { const ang = rand(0, Math.PI * 2), r = reach * rand(0.42, 0.8);
+      fx.parts.push({ kind: 'glint', x: Math.cos(ang) * r, y: Math.sin(ang) * r * 0.85, delay: 0.05 + i * 0.075 + rand(0, 0.05), life: 0.42, size: rand(14, 22) * (tier === 'legendary' ? 1.25 : 1), rot: rand(-0.3, 0.3) }); }
+    if (tier === 'legendary') { fx.waves = [{ at: 0, soft: false }, { at: 0.22, soft: false }]; for (let i = 0; i < 6; i++) fx.embers.push({ phase: i / 6, i, slow: false }); }
+    return fx; }
+  function drawArrival(f, fx, ix, iy, c) {
+    for (const s of f.parts) {
+      if (s.kind === 'burst') { const t = fx - s.delay; if (t < 0 || t > s.life) continue; const k = 4, travel = (1 - Math.exp(-k * t)) / k; const x = ix + s.vx * travel, y = iy + s.vy * travel + 70 * t * t; const a = (1 - t / s.life) * (0.7 + 0.3 * Math.sin(t * 38 + s.tw)); spark(x, y, s.size, c, Math.max(0, a)); }
+      else if (s.kind === 'glint') { const t = fx - s.delay; if (t < 0 || t > s.life) continue; const u = t / s.life, grow = Math.sin(Math.PI * u); star(ix + s.x, iy + s.y, s.size * grow, s.rot + u * 0.6, c, grow); } }
+    for (const w of f.waves) { const t = (fx - w.at) / (w.soft ? 1.1 : 0.9); if (t < 0 || t >= 1) continue; const r = (40 + 300 * t) / 2;
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(c, (1 - t) * (w.soft ? 0.5 : 0.95), 0.2); ctx.lineWidth = w.soft ? 10 * (1 - t) + 2 : 5; ctx.beginPath(); ctx.arc(ix, iy, r, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
+    for (const e of f.embers) { const t = (fx * 0.3 + e.phase) % 1, x = Math.sin(e.i * 1.9 + fx * 0.7) * 34, a = Math.sin(Math.PI * t) * 0.85 * Math.min(1, fx / 0.6); mote(ix + x, iy + 70 - t * 190, 4 + (e.i % 3), c, a); } }
+  function itemAngle(p, age) { if (p.q >= 4) { const T = 1.4; if (age < T) { const a = age / T; return (1 - (1 - a) * (1 - a) * (1 - a)) * Math.PI * 2; } return 0.3 * Math.sin((age - T) * 0.9); } return 0.45 * Math.sin(age * 0.9); }
+  // today's sound ("now" in popups.html, tools/gen_sounds.sh): Rare chime, Epic arpeggio, Legendary boom and chord
+  function aSound(q) { if (q === 3) { bell(1318.5, 1.1, .3); bell(1975.5, 1, .24, .1); }
+    if (q === 4) { tone(120, .5, .3, 'sine', 0, .42); [1046.5, 1318.5, 1568].forEach((f, i) => bell(f, 1.6, .22, .03 + i * .07)); bell(2093, 1.6, .25, .24); [523.25, 783.99, 1046.5].forEach(f => tone(f, 1.6, .07, 'sine', .3, 1, .25)); }
+    if (q === 5) { tone(140, 1.6, .4, 'sine', 0, .27); tone(70, 1.8, .3, 'sine', 0, .4); noise(.2, .12, 300, .6); [523.25, 659.25, 783.99, 1046.5].forEach(f => bell(f, 2.2, .16, .18)); bell(2093, 1.6, .16, .55); bell(2637, 1.5, .13, .68); } }
+  for (const q of [3, 4, 5]) SOUNDS['A' + q] = [() => aSound(q), TIER_LOUD[q]];
+  OPTS.A = { name: 'A. Relic (today)', desc: '<b>A. Relic, today’s default.</b> The item floats on a soft glow with its name below. Rarity is an arrival laid on top: Rare a burst of sparks, Epic adds glints and turns once, Legendary two shockwaves and rising embers. Copied unchanged as the reference.',
+    make(q, x, y) {
+      const P = { q, age: 0, out: null, hold: 4.5 + Math.max(0, q - 2), fx: makeArrival(q), sounded: false };
+      return { get done() { return P.dead; },
+        update(dt) { P.age += dt; if (!P.sounded && P.age >= IN_T) { P.sounded = true; if (q >= 3) snd('A' + q, () => aSound(q)); }
+          if (!STAY() && P.out === null && P.age > IN_T + P.hold) P.out = 0; if (P.out !== null) { P.out += dt; if (P.out >= OUT_T) P.dead = true; } },
+        draw() { if (P.dead) return; const c = QCA[q]; let alpha = 1, scale = 1, dy = 0;
+          if (P.age < IN_T) { const a = P.age / IN_T; alpha = a; scale = 1 + 0.15 * (1 - a) * (1 - a); }
+          if (P.out !== null) { alpha = 1 - P.out / OUT_T; dy -= P.out * 20; }
+          const ix = x, iy = y + dy, fx = P.age - IN_T;
+          ctx.save(); ctx.globalAlpha = alpha; ctx.translate(ix, iy - 80); ctx.scale(scale, scale); ctx.translate(-ix, -(iy - 80));
+          ctx.globalCompositeOperation = 'lighter'; glow(ix, iy, 105, c, q >= 4 ? 0.9 : q >= 3 ? 0.75 : 0.6); ctx.globalCompositeOperation = 'source-over';
+          ctx.save(); ctx.translate(ix, iy + 72); ctx.scale(1, 0.18); glow(0, 0, 38, [0, 0, 0], 0.6); ctx.restore();
+          sword(ix, iy, itemAngle(P, P.age), c, q >= 4);
+          if (fx >= 0 && fx < 0.45) { const a = fx / 0.45, size = (70 + 190 * a) * (q >= 4 ? 1.3 : 1) / 2; ctx.globalCompositeOperation = 'lighter'; glow(ix, iy, size, c, (1 - a) * (q >= 3 ? 0.9 : 0.6), 0.4); ctx.globalCompositeOperation = 'source-over'; }
+          if (fx >= 0 && P.fx.tier) drawArrival(P.fx, fx, ix, iy, c);
+          const it = ITEMS[q]; ctx.textBaseline = 'alphabetic'; ctx.font = `19px ${MORPH}`; ctx.shadowColor = '#000'; ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1; ctx.fillStyle = rgba(c, 1); ctx.textAlign = 'center'; ctx.fillText(it.name, ix, iy + 104);
+          ctx.font = `12px ${FRIZ}`; ctx.fillStyle = '#ccc2ad'; ctx.fillText(`${it.info}  -  item level ${it.ilvl}`, ix, iy + 122); ctx.shadowColor = 'transparent'; ctx.restore(); } };
+    } };
+})();
+
+// @@OPTIONS
+
+// ---------- engine ----------
+let S = null, OPT = 'A', MOM = 'ladder', CLOCK = 0, SPEED = 1, timers = [], FROZEN = false;
+const STAY = () => document.getElementById('stay').checked && !(S && S.mute);
+function after(dt, fn) { timers.push({ at: CLOCK + dt, fn }); }
+function begin(opt, mom, mute = false) {
+  OPT = opt; MOM = mom; timers = []; CLOCK = 0; LP.length = 0; S = { t: 0, mute, pops: [] }; const o = OPTS[opt], m = MOMENTS[mom];
+  m.pops.forEach(([q, at], i) => after(at, () => { const x = m.lanes ? LANES[i] : SPOT.x, y = m.lanes ? LANE_Y : SPOT.y; S.pops.push(o.make(q, x, y, { room: m.lanes ? 150 : VW - x, lanes: !!m.lanes })); }));
+}
+function step(dt) {
+  CLOCK += dt; S.t += dt; const due = timers.filter(x => x.at <= CLOCK); timers = timers.filter(x => x.at > CLOCK); due.forEach(x => x.fn());
+  for (const p of S.pops) p.update(dt);
+  S.lpdt = dt;
+  const live = S.pops.some(p => !p.done) || timers.length || LP.length;
+  if (!live && S.t > 1 && document.getElementById('loop').checked && !S.mute) begin(OPT, MOM);
+}
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
+  world(MOMENTS[MOM].lanes); for (const p of S.pops) { ctx.save(); try { p.draw(); } catch (e) { console.error(e); } ctx.restore(); } drawLP(S.lpdt || 0); S.lpdt = 0; ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+let last = performance.now();
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (FROZEN || !S) return; try { step(dt); render(); } catch (e) { console.error(e); ctx.restore(); } }
+
+// ---------- checks: muted stills for a quality review (never untick the page's Sound box) ----------
+function goTo(opt, mom, t, dt = 1 / 60) { begin(opt, mom, true); for (let x = 0; x < t; x += dt) { step(dt); if (x + dt < t) { S.lpdt = 0; drawLPstep(dt); } } render(); }
+function drawLPstep(dt) { ctx.save(); ctx.setTransform(1, 0, 0, 1, -99999, -99999); drawLP(dt); ctx.restore(); }   // advance particles off-screen
+function __stills(rows, cols = 3, scale = 1, crop = null) {
+  FROZEN = true; const sc = document.getElementById('stills'), c = crop || { x: 0, y: 0, w: VW, h: VH }, cw = c.w * scale, ch = c.h * scale, rowsN = Math.ceil(rows.length / cols);
+  sc.width = cw * cols; sc.height = (ch + 18) * rowsN; sc.style.width = Math.min(W, cw * cols) + 'px'; sc.style.height = 'auto'; const g = sc.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, sc.width, sc.height);
+  rows.forEach(([opt, mom, t], i) => { goTo(opt, mom, t); const x = (i % cols) * cw, y = Math.floor(i / cols) * (ch + 18), s = FIT.s * DPR;
+    g.drawImage(cv, (FIT.x * DPR) + c.x * s, (FIT.y * DPR) + c.y * s, c.w * s, c.h * s, x, y + 18, cw, ch);
+    g.fillStyle = '#ffd36a'; g.font = '12px system-ui'; g.fillText(`${opt} ${mom} t=${t}`, x + 4, y + 13); });
+  document.body.classList.add('stills'); return `${rows.length} stills`;
+}
+function __unfreeze() { document.body.classList.remove('stills'); FROZEN = false; begin(OPT, MOM); }
+
+// ---------- the dock ----------
+const fdesc = document.getElementById('fdesc');
+function play(opt, mom) { begin(opt, mom); fdesc.innerHTML = OPTS[opt].desc + '<br><br>' + MOMENTS[mom].desc; }
+function rowHtml(key) { return `<div class="row"><span>${OPTS[key].name}</span><div class="seg">${Object.entries(MOMENTS).map(([m, v]) => `<button class="play ${m}" data-p="${key}:${m}">▶ ${v.label}</button>`).join('')}</div></div>`; }
+document.getElementById('decide').innerHTML = Object.keys(OPTS).map(rowHtml).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { const [o, m] = b.dataset.p.split(':'); play(o, m); } });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); SPEED = +b.dataset.s; });
+document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+fdesc.innerHTML = '<b>Pick a row and press ▶.</b> Start with <b>Ladder</b> to see all four rarities of one popup together, then play a rarity alone at the real spot.<br><br>' + Object.values(OPTS).map(o => o.desc).join('<br><br>');
+autoLevel(SOUNDS).catch(() => {});
+begin('A', 'ladder', true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
