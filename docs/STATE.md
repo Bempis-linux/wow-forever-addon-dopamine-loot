@@ -14,7 +14,7 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
   `AddOns\DLProbe` (not in the repo): delete it after 1.7.0.
 - Each design part starts with `wow-design-kickoff` (and the mockup contract below); small fixes and options go
   straight to code. A request done in dev: commit "for #N"; close only when the release ships (docs/issues.md).
-- Reputation and the dungeon recap come later. The tenth-level moment was dropped (history in leveling.md).
+- Reputation and the dungeon recap come after the remaster. The tenth-level moment was dropped (history in leveling.md).
 - Small open item from 1.6.0: the Move frames box for "Level-up sheet" only follows the sheet-size slider after a
   drag (a one-frame-late `Mover.Fit` in `L.Size` was tried and pulled before release, untested).
 - Done 2026-12-21: GitHub milestone 1.6.0 closed, 1.7.0 opened with #1 #2 #5; the CurseForge page text in
@@ -38,8 +38,10 @@ lessons (0.9.9-0.11.0) never loaded, and the tenth-level session didn't read the
 
 ## Priorities (user, 2026-12-21)
 - 1.7.0: player requests, bugs and additions (#1, #2, #5 and what comes in).
-- Later: reputation, dungeon recap. Then the remaster: run every pre-1.4.0 part (popups, loot rain, bag, loot window,
-  settings) through the current process. Option J (a tenth-level loot rain of every drop since the last tenth level)
+- Next, before reputation and the dungeon recap (user, 2026-12-21): the remaster, every pre-1.4.0 part through the
+  current process (popups with #2 appearances, loot rain, bag, Picked up rows, settings). Settings becomes **our own
+  movable, resizable window** instead of pages in Blizzard's Settings panel (it sometimes breaks there). Then reputation,
+  dungeon recap. Option J (a tenth-level loot rain of every drop since the last tenth level)
   waits for the loot rain rework.
 
 ## Not yet verified in game
