@@ -277,9 +277,10 @@ function N.Header(page, text)
 end
 
 -- A check box. off = the setting is a "no..." flag (checked means on), as most of ours are
-function N.Toggle(cat, key, label, tip, off, onChange)
+-- forced(): when it returns true the switch shows on, greyed out (the situation decides it, not the player)
+function N.Toggle(cat, key, label, tip, off, onChange, forced)
   local page = pages[cat]
-  local _, middle = Row(page, label, tip)
+  local text, middle = Row(page, label, tip)
   local cb = Check(page.content, "", tip)
   cb:SetScript("OnClick", function(self)
     if off then ns.settings[key] = (not self:GetChecked()) or nil else ns.settings[key] = self:GetChecked() or nil end
@@ -287,18 +288,24 @@ function N.Toggle(cat, key, label, tip, off, onChange)
   end)
   refreshers[#refreshers + 1] = function()
     if off then cb:SetChecked(not ns.settings[key]) else cb:SetChecked(ns.settings[key] and true or false) end
+    if forced then
+      local f = forced() and true or false
+      cb:SetEnabled(not f)
+      if f then cb:SetChecked(true) end
+      text:SetTextColor(f and 0.5 or 1, f and 0.5 or 1, f and 0.5 or 1)
+    end
   end
   Place(page, cb, middle, -4)
 end
 
 -- A drag slider with its number field; fmt(v) -> text for the field (default: the number)
-function N.Slider(cat, key, label, min, max, step, default, tip, fmt)
+function N.Slider(cat, key, label, min, max, step, default, tip, fmt, onChange)
   local page = pages[cat]
   local _, middle = Row(page, label, tip)
   -- the field takes the number only; the unit ("items", "%") from fmt stands after it
   local number = fmt and function(v) return (tostring(fmt(v)):match("^%-?[%d%.]+") or tostring(v)) end
   local s = Slider(page.content, "", 170, min, max, step, function() return ns.settings[key] or default end,
-    function(v) ns.settings[key] = v end, tip, number)
+    function(v) ns.settings[key] = v; if onChange then onChange(v) end end, tip, number)
   s.label:Hide()
   s:EnableMouseWheel(false) -- the wheel scrolls the page
   Place(page, s, middle)
@@ -364,6 +371,17 @@ local function CreateGeneral()
   N.Toggle(cat, "noXP", "XP bar effects",
     "Your XP lands on the game's XP bar: each kill strikes it as a shooting star (several at once as a volley), a quest turn-in bursts and pulls its XP back in, every 10% mark throws up a wall of sparks, discovering an area lets the bar breathe, a level-up rewinds the bar into your next level, and rested XP glows blue.", true,
     function() if ns.settings.noXP and ns.XPBar then ns.XPBar.Stop() elseif ns.XPRest then ns.XPRest.Restart() end end)
+  N.Toggle(cat, "noLevelUp", "Level-up",
+    "When you level up, your player frame charges and blows, gold strikes its bars, and a sheet grows under it with your new health, mana and stats counting up and your talent point. Click your level number to see the last one again.", true,
+    function() if ns.settings.noLevelUp and ns.LevelUp then ns.LevelUp.Stop() end end)
+  N.Toggle(cat, "levelUpAlone", "Level-up sheet on its own",
+    "Shows only the level-up's stat sheet, at its own spot (place it with Move frames), instead of the whole moment on your player frame. Always on (greyed out) while another addon replaces the player frame: there is no frame to play on.", false,
+    function() if ns.LevelUp then ns.LevelUp.Stop() end end,
+    function() return not (PlayerFrame and PlayerFrame:IsVisible()) end)
+  N.Slider(cat, "levelUpScale", "Level-up sheet size", 0.6, 1.6, 0.05, 1,
+    "The size of the level-up sheet when it plays on its own (default 100%). On the player frame it takes the frame's size.",
+    function(v) return math.floor(v * 100 + 0.5) .. "%" end,
+    function() if ns.LevelUp then ns.LevelUp.Size() end end)
   N.Toggle(cat, "noSound", "Sounds",
     "Turns every Dopamine Loot sound on or off at once. The game's own sounds are not affected. More settings on the Sounds page.", true)
   N.Header(layout, "Placement")
@@ -386,6 +404,8 @@ local function CreateGeneral()
     "Plays the bulging bag: four items to full, three tries at the full bag, then a big release. Your bags aren't touched.")
   N.Button(layout, "Simulate a quest reward", "Test reward", function() ns.RunAction("testquest") end,
     "An item and some money rained together, the way finishing a quest plays.")
+  N.Button(layout, "Play a level-up", "Test level-up", function() ns.RunAction("levelup") end,
+    "Plays the level-up on your player frame with example gains. Nothing about your character changes.")
 end
 
 -- (the game blocks opening the settings during a fight: /dl then opens them as soon as it ends)

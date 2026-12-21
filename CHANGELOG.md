@@ -1,5 +1,21 @@
 # Dopamine Loot
 
+## 1.6.0 (2026-12-21)
+
+The level-up release: every level now pays out on your player frame.
+
+- **Level-ups**: your player frame charges up (its edge and bars brighten, sparks fly, your level swells), then
+  blows as your new level pops in. Gold strikes the edges of your bars in three pulses, the last one big, and
+  embers rise off the top.
+- **Your gains, counted**: a sheet grows down from under your bars with your new health and mana filling up,
+  each stat counting up point by point with its gain slamming in, your biggest gain lit up, and your new
+  talent point stamped in. It tucks back up after a few seconds; hover it to keep it open, or click your
+  level number to see your last level-up again.
+- **Other unit frame addons**: if another addon replaces the player frame, the sheet plays on its own at a
+  spot you choose with Move frames. "Level-up sheet on its own" plays it that way with the game's frame too,
+  and "Level-up sheet size" sizes it.
+- Turn it off with "Level-up" on the first settings page; "Test level-up" plays an example.
+
 ## 1.5.2 (2026-12-18)
 
 - **Fixed: herb gathering pops**: the herb moment popped once for one herb and always three times for more, so

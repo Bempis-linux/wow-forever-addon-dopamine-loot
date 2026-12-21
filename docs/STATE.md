@@ -4,16 +4,20 @@ _Last checkpoint: 2026-12-20 (stop point). 1.5.2 released (8598d42); working on 
 CLAUDE.md. Kit plugin now 0.11.0 (kickoff, critic, animation-craft load on their own; restart the app if a session
 still shows 0.9.8). Older STATE detail: leveling.md "STATE.md archive (2026-12-20)"._
 
-## NEXT SESSION: the user's asks, in order (2026-12-20)
+## NOW (2026-12-21): 1.6.0 released (the level-up: 2b bars + stat sheet, LevelUp.lua; tested in game over four rounds, notes in leveling.md "2b build (1.6.0)")
+- **Next release 1.7.0 = player requests, bugs and additions** (user, 2026-12-21): open issues #1 pickpocketing, #2 appearances, #5 XP effect size/position, plus new reports (docs/issues.md). Reputation and the dungeon recap wait. The tenth-level moment was dropped. CurseForge "What's new"/"Coming next" updated in docs/curseforge.md (the user pastes it in); the GitHub milestones (1.6.0 close, issues to 1.7.0) need the user's OK.
+- Unchecked: the Move frames box only follows the sheet-size slider after a drag (a one-frame-late refit was tried and pulled before release, untested).
+
+## Earlier asks (2026-12-20; both done or dropped, kept for history)
 The user: "We need a new session. Make a stop point to pitch new ideas and 1 recreation of richochet. I think it would be
 worth revisiting our normal lvl up moments too to see how much better they could be if at all we can do whatever order
 is recommended." Recommended order (tell the user, they may flip it):
-1. **Revisit the every-level moment (2b) first, one round.** Why first: it plays every level, and the tenth level must
+1. **DONE 2026-12-20: 2b revisit round (`levelup-2b-rev.html`): the lock stays.** (Was: revisit the every-level moment (2b) first, one round.) Why first: it plays every level, and the tenth level must
    out-hit it without echoing it, so its quality sets the tenth level's bar. Kickoff (framing checkboxes: what to
    improve, bars, sheet or both), then four whole options with the locked 2b as A (`levelup-2b-r14.html` bars +
    `levelup-2b-stats-final.html` sheet, copied unchanged). If none beats the lock in that round, keep the lock, move on.
-   State: not started.
-2. **Tenth level from scratch:** pitch new whole-scene ideas (checkboxes with beat sheets) **plus one faithful
+   
+2. **DROPPED for 1.6.0 (user, 2026-12-21: "This isnt working out"). Tenth level from scratch (was: round 1 built 2026-12-21: `levelup-tenth-n1.html` R Ricochet + G Barrage, `-n2.html` K Gold column + U Surge + M Meteor; src `src/t10n.js`, `buildt10n.sh`; waiting for the verdict, log in leveling.md "Tenth level from scratch"):** pitch new whole-scene ideas (checkboxes with beat sheets) **plus one faithful
    recreation of the user's Ricochet concept** (below), built at full quality. State: not started; all earlier tenth
    pages are history, not bases.
 Fresh session from this file (kit section 12: three rounds without a keeper = restart in a new session).

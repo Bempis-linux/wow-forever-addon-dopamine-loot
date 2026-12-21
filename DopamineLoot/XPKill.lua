@@ -355,4 +355,7 @@ ns.OnInit(function()
   end
   ns:RegisterEvents("PLAYER_ENTERING_WORLD")
 end)
-function ns:PLAYER_LEVEL_UP(level) X.LevelUp(level); C_Timer.After(0.2, X.OnXP) end -- (the level can come after its XP; XPBar.lua handles both orders)
+function ns:PLAYER_LEVEL_UP(level, ...)
+  X.LevelUp(level); C_Timer.After(0.2, X.OnXP) -- (the level can come after its XP; XPBar.lua handles both orders)
+  if ns.LevelUp then ns.LevelUp.OnLevel(level, ...) end -- the level-up moment on the player frame (LevelUp.lua)
+end

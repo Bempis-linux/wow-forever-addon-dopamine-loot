@@ -3409,6 +3409,115 @@ gains, and it is "not short but snappy and nice impacts".
   Causes (my diagnosis): eight scenes in one pass instead of a few deep ones; a brand-new kit swapped in wholesale
   instead of improving the 14-round-tuned hit; judged only on small stills, never in motion; no physics model.
 
+### 2b revisit: one round against the lock (2026-12-20)
+- Kickoff (kit 0.11.0, from source: design-ideas 1-2, 4, 7, 12-13, taste.md, animation-craft). Framing: the new options
+  redesign **both together** (what flies in and the stats are one scene); what to improve: "Unsure".
+- Brief: the every-level moment on the player frame, XP bar and free space; shows the new level, every stat gain,
+  health/mana and the talent point; neighbours not to echo = the bar's Rewind and the tenth level (meteors, Eruption,
+  Gravity well, the Ricochet bolt stay reserved for it); bar = the lock (`levelup-2b-stats-final.html`, bars + sheet),
+  the popup Epic arrival, the 1.4.0 skill-up and gathering pages.
+- Pitch (checkboxes, eight whole scenes): ticked **XP pays out, Seam split, Flywheel, Relay to the level**; not
+  Knock-up, Fuse, Lift and settle.
+- Round page `docs/mockups/levelup-2b-rev.html` (copy of the locked page: A = the lock unchanged; B-E written from
+  scratch in `src/rev.js`, each its own frame/sheet/hits/sound). If none beats A, keep the lock and go to the tenth level.
+- **Built** (filmstrips, 0 draw errors, no leftover particles at 3 frame steps). Critic (ranking B, E, C, D) fixes applied:
+  each option its own landing (B: gold fills the number from below like a liquid, embers, +N fades; C: a bright line
+  runs down, each row knocks and counts point by point; D: cells knocked 7 px along the fling, +N fades; E: flash only,
+  numbers column a lit track); "+59 / +35" beside the bars in B, C, D (E has them in its rows); B first hit 0.8 s (was
+  1.08), heads 6/8 px; C's frame stays open 5 px with light in the gap, clamps shut on the sheet, no band fill; D: no
+  ring (banned "ring around a thing"), comet heads only, talent cell "+1"; E: spark 4-7 px, talent fired out of the
+  level burst 0.14 s later. Open questions for the user: B's arcs cross the play area in game (no camera); E's climbing
+  note per landing vs sound fatigue.
+- **Verdict (2026-12-20): keep A, the lock.** None of B-E beat it (the user ticked only "Keep A"; the open points
+  were skipped, not answered). The 2b lock stands; next is the tenth level from scratch.
+
+
+### Tenth level from scratch (2026-12-20, fresh restart)
+- Framing (checkboxes): feeling **Power surge + Tally of the climb** (not: earned milestone, transformation); length
+  **about 3 s** from the ding to calm (the sheet stays readable after). Fixed: frame/XP bar/free space only, every gain +
+  health/mana + talent point, hits at least as hard as 2b, the user's Ricochet built faithfully as one option.
+- Pitch: Ricochet (the user's, always) + ticked all four: Barrage of the climb, Gold column, Surge current, Meteor tally
+  (asked which three first: all four again). Per deep-not-wide: two pages, built one option at a time:
+  `levelup-tenth-n1.html` (A = 2b lock, R Ricochet, Barrage), `levelup-tenth-n2.html` (A, Gold column, Surge, Meteor).
+  Source `docs/mockups/src/t10n.js` (+ `buildt10n.sh`). Level 29 -> 30; totals since level 20 (yellow, grinding from 0).
+- Ricochet model: bolt from the level number; real reflections off the screen edges (start angle solved numerically so
+  the path after 5 bounces runs into the frame's name); speed x1.35 a bounce (1400 px/s start); after-images held on
+  the last segments; slam: knocked frame, three echoing soft-band shockwaves; the totals fly out of the impact (drag,
+  then home into the sheet rows) and grind up.
+- Built all five (0 draw errors, no leftover particles at 3 frame steps). Ricochet: 5 real bounces, slam 2.02 s;
+  Barrage: level hit 1.88 s; Gold column lock 2.09 s; Surge overload 1.6 s; Meteor big hit 1.84 s.
+- Critic (ranking R > G > M > K > U): fixed: R no star glints (removed from every option), echo bands wide and soft,
+  head 4.5-12.5 px, after-images 4+ px, totals burst out of the frame's right edge (not over the frame's text), half
+  the sparks; G sheet knocked open by the first slug, final bloom softer; M impacts at the bar ends (not the text),
+  talent cell hidden until it lands; U current 30-230/s with short streaks, vessel light only over the bars (lighter),
+  overload 1.6 s, totals grind in 0.3 s; K slabs lighter (more light, less fill), labels 12 px light. Not changed (asked
+  the user): G, K and M share one skeleton (ten deliveries, gaps x0.74, the tenth biggest); M's meteors near the
+  shooting-star look; K near a gold stack / pillar; U may still read as a swarm.
+- **Verdict (2026-12-21): the tenth level is dropped for now.** The user: "This isnt working out for every 10lvl
+  moments. lets implement the lvl up locked moment and we can call it for 1.6.0 once it looks good in game". Next:
+  build the locked 2b (bars Z Edge strikes + the stat sheet) in the addon; 1.6.0 ships once it looks good in game.
+
+### 2b build (1.6.0): inventory, game mapping, deliberate differences (2026-12-21)
+The user: "lets implement the lvl up locked moment and we can call it for 1.6.0 once it looks good in game". Built in
+`DopamineLoot/LevelUp.lua` from `levelup-2b-stats-final.html` A (bars FX.gatherZ + makeSheet5('gauge'), TOPM 'hair',
+SW.slam, SW.snap). The user's screenshot of Forever's default player frame (2026-12-21): round portrait with the level
+in a badge at its bottom-left, the name banner above slim health/mana bars in a gold-edged box.
+- **Beats** (s from PLAYER_LEVEL_UP): charge 0 (LUCharge); blow 0.5 (LUBlow, flash 160, 22 sparks, glints at the level
+  and the bars' right end; the level number turns new, pops 1.6x); coins strike 0.9 -> 1.685 (40, 0.02 s apart, tink
+  every 3rd); pumps 0.9 (0.7), 1.175 (0.95), 1.685 (1.5); ember finish 1.935 (LURoar); health/mana count 0.6-1.1
+  (LUHm at 1.1); sheet opens 0.45 (LUGrow), rows snap 0.75 + 0.06 i (LUTick i), points from 0.75 to 1.685 (LUStrike),
+  each gain slams +0.12 after its last point (LUThud i), lit hairlines from the last stat + 0.1, talent row grows 1.715
+  (LUGrow2) and stamps 1.935 (LUStamp), shine 2.435 (LUGlint), close 5.2-5.5 (LUThunk), end 6.2.
+- **Spaces**: the bars' effects in the page's px anchored so the real health bar's top-left is the page's (110, 58)
+  and its width 168 px (S = width / 168); the sheet in px at the player frame's own scale.
+- **Sounds**: the page's own synth rendered by tools/render-media.html (`renderAll('LU')`, 32 files LU*): each at the
+  page's autoLevel gain (checked equal to the page's LEVEL table; S.tink, T18.glint, T20.tick come out at gain 1 in
+  the page too: its RMS window goes NaN on them), through its master compressor, one post gain so the blow peaks at
+  -3 dB, the -3 dB limiter. Peaks: blow, pumps, roar -2 dB; stamp -6; strikes/thuds -9 to -10; ticks/tinks -20/-25.
+- **Art**: tools/gen_textures.lua LULine (soft stroke for Lines), LUCorner / LUCornerRim (the sheet's bottom corners
+  and their hairline), LUArrow; the XP kit's XPGlow/XPGlowS/XPTail/XPGlint for the light.
+- **Deliberate differences** (say so to the user):
+  - No frame shake (the page jolts the whole frame on hits and pumps): Blizzard's player frame is a secure frame we
+    don't move; only the sheet's rows jolt (their 3 px).
+  - The bars' clock is the page's whatever the gains: the points spread over 0.75-1.685 s (the page: 0.085 s apart
+    for 11 points), so fewer points tick slower, more tick faster, and the last still lands with the big pump.
+  - A stat with +0 gets no strike, slam or arrow (its row snaps in and stays white).
+  - The sheet is as wide as the name+bars box (the page: bars' left - 8 to the frame's edge); it hangs from just
+    under the mana bar, covering the box's bottom edge where it joins.
+  - The charge light runs round the name+bars box (square corners, like the box); the shockwave band is cut at the
+    portrait's right edge (the page hid it over the portrait circle).
+  - The level number: ours drawn over the game's (faded to 0 for 1.3 s, then restored), the old level until the blow.
+  - The game's own health/mana numbers on the bars aren't counted (Blizzard's text); the sheet's gauges count.
+  - Hovering the sheet holds it (up to 10 s, mouse passes through, the popups' check); clicking the level number
+    (out of combat) replays the sheet for the last level-up.
+- **Data**: PLAYER_LEVEL_UP deltas when they are numbers (health, power, talents, Str/Agi/Sta/Int, a 10th arg as
+  Spirit), else the difference from a snapshot taken at login and after each level-up; the new values read 0.4 s after
+  the ding; stats are the base values (UnitStat's first: no gear or buffs, so a buff isn't taken for a gain), a
+  secret value falls back to the snapshot or shows only the gain; reopening replays the ding's own numbers.
+  Reopen = a hook on the player frame's OnClick (no button over it: the reviewer found one ate the frame's clicks).
+  Talent row: the event's numNewTalents, or level >= 10 when it gives nothing or 0. No mana (UnitPowerType ~= 0
+  or no mana bar): one Health gauge. Ties for the top stat: the class's main stat.
+- **First in-game test (2026-12-21): "pretty good right off the bat"**; UI scale and a 200% frame both follow. Fixes:
+  the sheet's text measured once a moment and its columns placed from it (Friz is wider than the page's font and
+  the box ~128 px, not 190: labels and numbers ran together), shrunk only when it can't fit; the charge light and the
+  sheet's sides on the frame's own border art (the smallest visible player-frame texture holding the name and the
+  bars, within 15% of the bar's width), else the old estimate.
+- **Second test (2026-12-21)**: text fits. Fixed: the bottom-right corner was unflipped (SRect didn't return its texture);
+  the sheet stuck out ~4 px past the frame (the border art's rect has padding: the sheet's sides are now the bars ±2);
+  the light played under the frame and the sheet (now: sheet = frame's highest child level + 2, the bars' light +10,
+  post +12; the clip is its own UIParent child); a "Level-up sheet size" slider (60-160%) for the sheet on its own.
+- **Third test (2026-12-21)**: sheet still 1-2 px right: moved 1.5 left (bars -3.5 / +0.5). Light still under the frame
+  and the band cut straight at the portrait: layering now takes the highest strata too (children can sit in a higher
+  one), and the band is cut by the portrait's circle (radius + 4), as the page hid it behind the circle.
+- **Fourth test**: the band now whole (over the portrait; cut by the circle it read as a sideways U); the sheet's right side
+  at the bars' right - 1.5, tucked under the border's rounded corner (at +0.5 a notch showed).
+- **Other unit-frame addons** (user, 2026-12-21: picked "sheet at a movable spot"): when Blizzard's player frame is
+  hidden (ElvUI, SUF, ...), or the first-page switch "Level-up sheet on its own" (`levelUpAlone`, the user asked for a
+  toggle) is on, only the sheet plays (no bars, starts at 0.4 s), 190 px wide at a Move frames spot ("levelup",
+  default TOPLEFT 110, -110), its top closed by the gold hairline instead of the join.
+- **To check in game**: the PLAYER_LEVEL_UP payload (spirit? talents?), whether UnitStat has updated 0.4 s after the
+  ding, the sheet's join under the box, sizes at real scale, sound levels.
+
 ### STATE.md archive (moved here at the 2026-12-20 stop point)
 ## Priorities (user, 2026-12-18)
 - **Now:** level-up moments (2b + tenth level) and player requests (#1 pickpocketing, #2 appearances, #5 XP effect size/position). Also in 1.6.0: reputation, dungeon recap (may be pushed off for a full rework).

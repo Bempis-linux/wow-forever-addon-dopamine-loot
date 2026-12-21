@@ -965,6 +965,56 @@ SOUNDS.XRQ = [1.7, () => { rSwell(523, .25, .009, .05, .5); rSwell(784, .75, .01
 SOUNDS.XRE = [2.5, () => { rSwell(220, .35, .01, .4, 1.6); rSwell(330, .45, .005, .4, 1.4); }];
 SOUNDS.XRD = [2.3, () => { rSwell(196, .25, .012, .35, 1.6); rSwell(330, .28, .009, .35, 1.1); rSwell(440, .3, .006, .3, .2); rSwell(392, .85, .007, .3, 1.1); }];
 SOUNDS.XRM = [1.1, () => { rKnock(0, .03, 196); [196, 247, 294].forEach((f, i) => rSwell(f, i * .08, .011, .12, .6)); }];
+// ---------- 1.6.0 the level-up (docs/mockups/levelup-2b-stats-final.html, A, the lock): the page's own tone / noise
+// (its envelope: an exponential rise over 6 ms, an exponential fall to the end), each sound at the page's level (its
+// autoLevel: target / its loudest 50 ms RMS), through the page's master compressor (-10 dB, 3:1), then one post gain so
+// the blow (the loudest) peaks at -3 dB, and the -3 dB limiter. LUCharge O.charge, LUBlow O.blow, LUPump<k> R.pump,
+// LUTink<i> S.tink (PENT[i] x1.5), LURoar P.roar, LUGrow T17.grow, LUThunk T17.thunk, LUGrow2 T18.grow2, LUStamp
+// T17.stamp, LUGlint T18.glint, LUHm T19.hm, LUTick<i> T20.tick, LUThud<i> T20.thud, LUStrike<p> T7b.strike.
+function luTone(f, dur, gain, type = 'sine', at = 0, bend = 1) { const t0 = at, osc = A.createOscillator(), g = A.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(OUT); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function luNoise(dur, gain, freq = 800, q = 1, at = 0) { const t0 = at, n = Math.ceil(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = R(0, 1) * 2 - 1;
+  const src = A.createBufferSource(), bp = A.createBiquadFilter(), g = A.createGain(); src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(OUT); src.start(t0); }
+const LUPENT = [262, 294, 330, 392, 440, 523, 587, 659];
+// the page's sounds: name -> [fn(arg), target]
+const LUSRC = {
+  charge: [() => { luTone(73, .55, .18); [0, .14, .25, .33, .39, .43, .46].forEach((d, k) => luNoise(.025, .06 + .03 * k, 850, 1.3, d)); luTone(147, .5, .05, 'triangle', .1); }, .07],
+  blow: [() => { luTone(50, .5, .7); luTone(100, .25, .35, 'triangle'); luNoise(.08, .35, 450, 1); luTone(523, .7, .14, 'triangle', .01); luTone(784, .5, .06, 'sine', .01); }, .15],
+  pump: [(k = 0) => { const g = [.5, .6, .85][k]; luTone(48 - 4 * k, .45 + .15 * k, g); luTone(96, .2, .25 * g, 'triangle'); luTone([392, 440, 523][k], .5, .08, 'triangle', .01); if (k === 2) luTone(784, .7, .06, 'triangle', .03); }, .14],
+  tink: [(i = 0) => { luTone(LUPENT[i % 8] * 1.5, .18, .035, 'triangle'); }, .025],
+  roar: [() => { luTone(55, .7, .5); luTone(110, .5, .22, 'triangle'); [392, 494, 587, 784].forEach((f, k) => luTone(f, .8, .07, 'triangle', .03 * k)); }, .12],
+  grow: [() => { luTone(110, .25, .12, 'triangle', 0, 1.3); luTone(55, .2, .12); }, .04],
+  thunk: [() => { luTone(85, .12, .22); luTone(170, .08, .08, 'triangle'); }, .05],
+  grow2: [() => { luTone(130, .18, .08, 'triangle', 0, 1.25); luTone(65, .15, .08); }, .03],
+  stamp: [() => { luTone(55, .35, .45); luTone(140, .22, .22, 'triangle'); [392, 494, 587].forEach((f, k) => luTone(f, .5, .075, 'triangle', .02 + k * .025)); }, .1],
+  glint: [() => { luTone(1319, .25, .012, 'sine'); luTone(1760, .2, .008, 'sine', .04); }, .01],
+  hm: [() => { luTone(523, .3, .04, 'triangle'); luTone(659, .3, .03, 'triangle', .05); }, .035],
+  tick: [(i = 0) => { luTone([330, 349, 392, 440, 494][i % 5], .03, .03, 'triangle'); luTone(120, .03, .06); }, .015],
+  thud: [(i = 0) => { luTone(95, .1, .22, 'triangle'); luTone([392, 440, 494, 523, 587][i % 5], .06, .035, 'triangle'); }, .05],
+  strike: [(p = 0) => { luTone(120, .06, .2); luTone([620, 660][p % 2], .03, .045, 'triangle'); }, .04],
+};
+// the game's files: name -> [page sound, arg, seconds]
+const LUFILES = { LUCharge: ['charge', 0, .7], LUBlow: ['blow', 0, .8], LURoar: ['roar', 0, 1], LUGrow: ['grow', 0, .35], LUThunk: ['thunk', 0, .25],
+  LUGrow2: ['grow2', 0, .3], LUStamp: ['stamp', 0, .65], LUGlint: ['glint', 0, .35], LUHm: ['hm', 0, .45] };
+for (let k = 0; k < 3; k++) LUFILES['LUPump' + k] = ['pump', k, .9];
+for (let i = 0; i < 8; i++) LUFILES['LUTink' + i] = ['tink', i, .3];
+for (let i = 0; i < 5; i++) { LUFILES['LUTick' + i] = ['tick', i, .15]; LUFILES['LUThud' + i] = ['thud', i, .2]; }
+for (let p = 0; p < 2; p++) LUFILES['LUStrike' + p] = ['strike', p, .15];
+const LULEV = {}; let LUPOST = 1;
+function luChain(lev, post) { OUT = A.createGain(); OUT.gain.value = lev; const c = A.createDynamicsCompressor(), p = A.createGain(); c.threshold.value = -10; c.ratio.value = 3; p.gain.value = post; OUT.connect(c).connect(p).connect(A.destination); }
+async function luRender(file, post) { const [s, arg, secs] = LUFILES[file]; rnd = 1 + file.length * 977; A = new OfflineAudioContext(1, Math.ceil(44100 * (secs + .15)), 44100); luChain(LULEV[s], post); LUSRC[s][0](arg); return await A.startRendering(); }
+async function levelLU() { const sA = A, sO = OUT;
+  try { for (const [s, [fn, target]] of Object.entries(LUSRC)) { A = new OfflineAudioContext(1, 44100 * 2, 44100); OUT = A.destination; rnd = 4242; fn();
+      const d = (await A.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+      LULEV[s] = best > 0 ? target / best : 1; }
+    const d = (await luRender('LUBlow', 1)).getChannelData(0); let pk = 0; for (const x of d) pk = Math.max(pk, Math.abs(x)); LUPOST = pk ? .708 / pk : 1;
+  } finally { A = sA; OUT = sO; } return LUPOST; }
+async function renderLU() { let n = 0; await levelLU(); for (const f of Object.keys(LUFILES)) { const rb = await luRender(f, LUPOST); qLimit(rb.getChannelData(0)); await post(f + '.wav', wav(rb)); n++; } return n; }
+
 // a quick look-ahead limiter at -3 dB (the quests only)
 function qLimit(d, ceil = .708) { const n = d.length, la = Math.round(A.sampleRate * .005), rel = Math.exp(-1 / (A.sampleRate * .08)), need = new Float32Array(n);
   for (let i = 0; i < n; i++) need[i] = Math.min(1, ceil / Math.max(1e-9, Math.abs(d[i])));
@@ -972,6 +1022,7 @@ function qLimit(d, ceil = .708) { const n = d.length, la = Math.round(A.sampleRa
   let c2 = 1; for (let i = 0; i < n; i++) { c2 = g[i] < c2 ? g[i] : 1 - (1 - c2) * rel; d[i] *= Math.min(c2, g[i]); } }
 
 async function renderAll(prefix) { const log = document.getElementById('log'); let n = 0; // (a prefix, e.g. 'Pile': only those sounds, no art)
+  if (prefix === 'LU') { n = await renderLU(); await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; } // (the level-up only)
   if (!prefix || prefix.startsWith('XP') || prefix.startsWith('XQ') || prefix.startsWith('X1') || prefix.startsWith('XD') || prefix.startsWith('XR')) await levelXP();
   for (const [k, p] of Object.entries(PART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderPart(p)); n++; }
   if (!prefix || prefix.startsWith('Herb')) await levelHerbs();
@@ -981,6 +1032,7 @@ async function renderAll(prefix) { const log = document.getElementById('log'); l
   for (const [k, [s, fn]] of Object.entries(SOUNDS)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.wav', await renderSound(k, s, fn, GAIN * (k.startsWith("XP") ? XPPOST : k.startsWith("XQ") ? XPPOST * XQREL : k.startsWith("X10") ? XPPOST * X10REL : k.startsWith("XD") ? XPPOST * XDREL : k.startsWith("XR") ? XPPOST * XRREL[k[2]] : k.startsWith("Pile") ? PILE_POST : k.startsWith("SkCart") ? CARTPOST * (k === "SkCartFinale" ? CARTFIN : 1) : 1))); n++; if (QUIET.includes(k)) { await post(k + 'Q.wav', await renderSound(k, s, fn, GAIN * .45)); n++; } }
   if (!prefix) for (const [k, b] of Object.entries(ART)) { await post(k + '.png', await renderArt(b)); n++; }
   for (const [k, fn] of Object.entries(CART)) { if (prefix && !k.startsWith(prefix)) continue; await post(k + '.png', await renderCanvasArt(fn)); n++; }
+  if (!prefix) n += await renderLU();
   await fetch('/done', { method: 'POST' }); log.textContent = 'saved ' + n + ' files'; return n; }
 </script>
 </body>

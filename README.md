@@ -28,6 +28,8 @@ Loot that feels like loot. A World of Warcraft addon for **WoW: Forever** (Inter
   burst that's pulled back in for a quest turn-in, a wall of sparks at every 10%, a soft breath of light
   when you discover an area, and a level-up that rewinds the bar into your next level. Rested XP gets its own
   blue touches (in an inn, on rested kills, when it runs out).
+- **Level-ups**: your player frame charges up and blows, gold strikes its bars, and a sheet grows under it
+  with your new health, mana and stats counting up and your talent point stamped in.
 - **Bulging bag**: when your bags are nearly full, the backpack button swells with each item and creaks;
   when full, items bounce off a padlock.
 - **Side column**: small loot lists as rows under "Picked up" instead of popping up. Popups, the column and

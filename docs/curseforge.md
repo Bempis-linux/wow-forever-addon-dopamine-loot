@@ -34,31 +34,28 @@ Every drop gets its moment. Items pop up beside you **turning in 3D**, big hauls
 
 ---
 
-## 🆕 What's new in 1.5: leveling
+## 🆕 What's new in 1.6: level-ups
 
-Your XP now lands on the game's own XP bar. Nothing is replaced: it's Blizzard's bar, with light and sound added on top.
+Every level now pays out on your player frame (Blizzard's own, with light and sound added on top).
 
-- ⚔️ **Kills:** each kill's XP strikes the end of the bar as a shooting star. A big pull comes as one volley, and the sound gets softer while you grind.
-- 📜 **Quest turn-ins:** light blasts out of the end of your XP, hangs over the bar, and gets pulled back in. Big quests burst along the bar first.
-- 📊 **Every 10%:** crossing a tenth of a level throws up a wall of sparks off the bar.
-- 🗺️ **Discovering an area:** the bar takes a soft breath of light.
-- 🆙 **Level-ups:** a shine runs over the full bar, it rewinds, and your new level fills in.
-- 💤 **Rested XP:** rested kills flare up to the rested marker, the bar turns blue as you gain rested, breathes slowly while you rest in an inn or a city, and lets go of a blue ghost when rested runs out.
-- Also in 1.5: loot rains that follow each other join into one, and chest loot no longer lands in the herbs pocket.
+- ⚡ **The ding:** your frame charges up and blows, your new level pops in, and gold strikes the edges of your bars in three pulses.
+- 📋 **Your gains, counted:** a sheet grows under your bars with your new health and mana filling up, each stat counting up point by point, your biggest gain lit up, and your talent point stamped in. Hover to keep it open; click your level number to see it again.
+- 🧩 **Other unit frame addons:** the sheet plays on its own at a spot you choose, at the size you choose.
 
-One switch on the first settings page turns it all off. Full notes in the changelog.
+One switch on the first settings page turns it off. Full notes in the changelog.
 
 ---
 
 ## 🔭 Coming next
 
-**Working on now: 1.6.0**
+**Working on now: 1.7.0, your requests and fixes**
 
-- 🌟 **Level-ups (in the works now):** a moment on every level that shows what you gained, and a bigger one every tenth level with what it unlocks.
-- 🤝 **Reputation:** gains on the game's reputation bar, and a moment when you reach a new standing.
-- 🏰 **Dungeon recap:** a summary of your run.
 - 🥷 **Pickpocketing gains:** a session list of everything you've pickpocketed and what it's worth.
 - 👗 **Collected appearances:** a moment when you collect a new appearance.
+- 📐 **XP effects:** size and position options.
+- 🐞 Bugs you've reported, and other requests as they come in.
+
+Later: reputation and a dungeon recap.
 
 The old designs stay available as options. Got an idea? [Open an issue on GitHub](https://github.com/Bempis-linux/wow-forever-addon-dopamine-loot/issues).
 
@@ -91,6 +88,7 @@ The old designs stay available as options. Got an idea? [Open an issue on GitHub
 
 - ⚔️ **On the game's XP bar:** kills strike it, quest turn-ins burst and pull their XP back in, every 10% throws up sparks, new areas make it breathe, and a level-up rewinds it into your next level.
 - 💤 **Rested XP** gets its own blue touches: in an inn, on rested kills, and when it runs out.
+- 🆙 **Level-ups:** your frame charges up and blows, gold strikes your bars, and a sheet counts up what you gained.
 - 🔁 **Made for hours of leveling:** quick, compact, and the sounds stay gentle and step down while you grind.
 - ↕️ Works with the bar at the bottom or the top of the screen.
 

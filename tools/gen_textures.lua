@@ -389,3 +389,13 @@ Write("XPFadeDn", Fill(Canvas(8, 64), function(u, v) return v ^ 2 end))
 Write("XPNotch", Fill(Canvas(16, 64), function(u, v)
   return math.exp(-((u - 0.5) / 0.2) ^ 2) * S01(0, 0.25, v) * S01(0, 0.25, 1 - v)
 end))
+
+-- 1.6.0 the level-up (docs/mockups/levelup-2b-stats-final.html, A): LULine a soft stroke for Lines (u along, soft
+-- across: the shockwave band's soft gold), LUCorner / LUCornerRim the stat sheet's bottom-left corner (a quarter disc
+-- of radius 1 with its centre at the top right; the other corner by texcoords) and its 1 px gold hairline at radius 8,
+-- LUArrow the gains' up arrow (the page's arrowUp: 1.6 wide, 1 high)
+Write("LULine", Fill(Canvas(8, 32), function(u, v) return math.exp(-((v - 0.5) / 0.22) ^ 2) end))
+local function CornerD(u, v) return math.sqrt((1 - u) ^ 2 + (1 - v) ^ 2) end
+Write("LUCorner", Fill(Canvas(32, 32), function(u, v) return Edge(CornerD(u, v), 1, 1 / 32) end))
+Write("LUCornerRim", Fill(Canvas(32, 32), function(u, v) return Edge(math.abs(CornerD(u, v) - 0.9375), 0.0625, 1 / 32) end))
+Write("LUArrow", Fill(Canvas(32, 20), function(u, v) return Edge(math.abs(u - 0.5) * 2 - (1 - v), 0, 0.06) end))

@@ -65,6 +65,8 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   XPBar.lua                the XP bar (1.5.0): owns the game's fill, positions = level + fraction, scenes, pooled
                            per-frame drawing (X.D); XPKill.lua kills (its test page set aside in deprecated/xp-test-page/, 1.5.1); XPKit.lua the light kit
                            (additive glows, particles, mockup units, the flip); XPQuest/XPTenth/XPDiscover.lua the moments
+  LevelUp.lua              the level-up (1.6.0): charge + gold Edge strikes on the player frame's bars, the stat sheet
+                           under them (alone at a Move frames spot when another addon replaces the frame)
   Media/*.tga, *.ogg       original art (tools/gen_textures.lua, white, tinted in game) and sounds
                            (tools/gen_sounds.sh, ffmpeg-synthesized)
 docs/plan.md             design, data model, roadmap, rain ideas
