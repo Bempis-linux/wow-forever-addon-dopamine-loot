@@ -542,104 +542,108 @@ const OPTS = {};
     } };
 })();
 
-// ===== D. Skid: a dark panel (the style guide's panel: near-black, gold hairline, the quality stripe) is thrown in
-// from the right and brakes to a stop. Physics: constant kinetic friction (x = d (1 - u)^2), the panel pitches forward
-// on its front corner while braking and rocks back when it stops (damped), the icon rides loose in its socket on a
-// spring and lurches forward against the front wall, sparks scrape off the rear edge at a rate set by the speed.
+// ===== D. Skid (round 2: today's impact level). The style guide's panel is thrown in from the right and brakes on
+// friction; its payoffs are momentum: at the stop everything that was moving keeps going. Physics: constant kinetic
+// friction (x = d (1 - u)^2), pitch onto the front corner while braking, a damped rock back, the icon on a spring in
+// its socket, sparks scraped off the rear at a rate set by the speed; at the stop a momentum wave runs from the front
+// edge back through the panel and blows out of its rear (sparks thrown on, a flare streaming backward).
 (function () {
-  const T = {   // panel size, icon, skid distance and time, pitch, spark rate, hit-stop
-    2: { w: 250, h: 40, ic: 30, d: 130, t: .2, pitch: .018, rate: 0, stop: 0, fs: 16 },
-    3: { w: 290, h: 64, ic: 48, d: 330, t: .32, pitch: .032, rate: 120, stop: 0, fs: 18 },
-    4: { w: 320, h: 74, ic: 56, d: 470, t: .4, pitch: .042, rate: 260, stop: .06, fs: 20 },
-    5: { w: 350, h: 86, ic: 66, d: 720, t: .52, pitch: .052, rate: 420, stop: .09, fs: 22 },
+  const T = {   // panel, icon, skid distance and time, pitch, spark rate, hit-stop, track (cooling rate; 0 = none), wave, rear flare length
+    2: { w: 260, h: 44, ic: 32, d: 200, t: .24, pitch: .02, rate: 40, stop: 0, track: 0, wave: false, flare: 0, fs: 17, glints: 1 },
+    3: { w: 300, h: 66, ic: 50, d: 420, t: .34, pitch: .034, rate: 160, stop: .03, track: 0, wave: false, flare: 0, fs: 19, glints: 3 },
+    4: { w: 360, h: 82, ic: 62, d: 650, t: .42, pitch: .044, rate: 300, stop: .07, track: 4.5, wave: true, flare: 320, fs: 21, glints: 5 },
+    5: { w: 400, h: 98, ic: 76, d: 940, t: .56, pitch: .054, rate: 480, stop: .1, track: 3, wave: true, flare: 9999, fs: 23, glints: 7 },
   };
-  function dSound(q, at = 0) { const n = pick(SCALE.slice(0, 4)), P = T[q];
-    if (q >= 3) { const n0 = q === 5 ? 9 : q === 4 ? 6 : 4; let g = P.t / (n0 * 1.6), tt = 0; for (let i = 0; i < n0; i++) { tone(rnd(180, 260), .05, .05 * (1 - i / n0 * .5), "sine", Math.max(0, at - P.t + tt), .8); tt += g; g *= 1.12; } }
-    if (q === 2) { tone(230, .08, .14, 'triangle', at, .7); tone(115, .1, .14, 'sine', at, .7); bell(n * 2, .3, .04, at); }
-    if (q === 3) { tone(170, .1, .2, 'triangle', at, .6); tone(85, .16, .24, 'sine', at, .7); bell(n, .7, .09, at + .01); }
-    if (q === 4) { tone(150, .12, .22, 'triangle', at, .6); tone(75, .22, .28, 'sine', at, .6); bell(n, .9, .09, at + .06); bell(n * 1.5, .9, .08, at + .16); bell(n * 2, .7, .05, at + .3); }
-    if (q === 5) { tone(130, .14, .24, 'triangle', at, .55); tone(60, .7, .32, 'sine', at, .5); noise(.15, .1, 300, .7, at);
-      [1, 1.25, 1.5].forEach((m, i) => bell(n * m, 1.6, .08, at + .09 + i * .02)); bell(n * 2, 1.2, .06, at + .32); bell(n * 3, 1, .03, at + .45); }
+  const LEAD = { 2: 0, 3: 0, 4: 0, 5: .22 };
+  function dSound(q, at = 0) { const n = pick(SCALE.slice(0, 4)), P = T[q], n0 = q === 5 ? 11 : q === 4 ? 8 : q === 3 ? 6 : 3;
+    let g = P.t / (n0 * 1.6), tt = 0; for (let i = 0; i < n0; i++) { tone(rnd(180, 260), .05, .05 * (1 - i / n0 * .5), 'sine', Math.max(0, at - P.t + tt), .8); tt += g; g *= 1.12; }
+    if (q === 2) { tone(230, .08, .15, 'triangle', at, .7); tone(115, .1, .15, 'sine', at, .7); bell(n * 2, .4, .05, at + .02); }
+    if (q === 3) { tone(170, .1, .22, 'triangle', at, .6); tone(85, .18, .26, 'sine', at, .7); bell(n, .8, .1, at + .01); bell(n * 1.5, .7, .06, at + .12); }
+    if (q === 4) { tone(150, .12, .24, 'triangle', at, .6); tone(70, .35, .32, 'sine', at, .55); [1, 1.5, 2].forEach((m, i) => bell(n * m, 1, .08, at + .07 + i * .06)); tone(52, .5, .14, 'sine', at + .1, .7); }
+    if (q === 5) { tone(130, .14, .26, 'triangle', at, .55); tone(58, .9, .38, 'sine', at, .5); tone(42, 1.2, .2, 'sine', at + .1, .8);
+      [1, 1.25, 1.5, 2].forEach((m, i) => bell(n * m, 1.8, .08, at + .1 + i * .03)); bell(n * 3, 1.3, .05, at + .35); bell(n * 4, 1, .03, at + .5); }
   }
-  for (const q of [2, 3, 4, 5]) SOUNDS['D' + q] = [() => dSound(q, .55), TIER_LOUD[q]];
-  // a point along the panel's rounded outline, from the front-left corner: s in 0..1 over one side (top or bottom) to the rear
-  function edgePt(px, py, w, h, s, top) { const x = px - w / 2 + s * w; return [x, top ? py - h / 2 : py + h / 2]; }
-  OPTS.D = { name: 'D. Skid', desc: '<b>D. Skid.</b> A dark panel (the style guide’s: near black, gold hairline, the quality stripe) is thrown in from the right and brakes to a stop beside your character. It dips on its front corner while braking and rocks back when it stops; the icon rides loose in its socket and lurches into the front wall. <b>The ladder is how hard it is thrown:</b> Uncommon a short slide of a slim one-line panel; Rare skids in throwing sparks off its rear edge; Epic comes in faster, a hit-stop, and light runs round its hairline from the front corner; Legendary flies in from the screen edge leaving a burning track that cools behind it, a heavy stop and a fuller chord. Sound: a low scrape for the skid, a soft clunk and warm notes when it stops.',
+  for (const q of [2, 3, 4, 5]) SOUNDS['D' + q] = [() => dSound(q, .6), TIER_LOUD[q]];
+  function edgePt(px, py, w, h, s, top) { return [px - w / 2 + s * w, top ? py - h / 2 : py + h / 2]; }
+  OPTS.D = { name: 'D. Skid', desc: '<b>D. Skid, round 2.</b> The style guide’s panel is thrown in from the right and brakes on friction (the scrape ticks you liked); its payoffs are momentum: when it stops, what was moving keeps going. Uncommon: a short slide and a shine sweeping across. Rare: harder, sparks, the front corner flashes and sparks fly on ahead, light runs round the hairline. Epic: from off screen with a cooling scorch track, a hit-stop, the panel squashes, and a wave of light rolls back through it and blows out of its rear as sparks and a flare. Legendary: the screen dims, it flies in from the screen edge burning a track, the hardest stop, a white flash, the wave blows out of the rear in a flare to the screen edge and the track reignites back to where it came from; glints, embers.',
     make(q, x, y, o) {
-      const P = T[q], it = ITEMS[q], sc = o.lanes ? .86 : 1, floor = y + P.h / 2;
-      const st = { age: 0, freeze: 0, stopped: false, dead: false, out: -1, rx: 0, rv: 0, spark: 0, runAt: -1, sounded: false, hitWall: false };
-      const posAt = t => { const u = clamp(t / P.t); return x + P.d * (1 - u) * (1 - u); }, velAt = t => { const u = clamp(t / P.t); return 2 * P.d * (1 - u) / P.t; };
-      const A = 2 * P.d / (P.t * P.t);   // the braking deceleration
-      // world position of a point given in the panel's local frame (for sparks, glints): the panel scales about (x, y) in the lanes
-      const W2 = (lx, ly) => [x + (lx - x) * sc, y + (ly - y) * sc];
-      function stopHit() { st.stopped = true; st.stopAt = st.age; const fx = posAt(P.t) - P.w / 2;
-        const [hx, hy] = W2(fx, y); lp({ kind: 'flash', x: hx, y: hy, s: 30 + q * 14, life: .28, rgb: QL[q] }); if (q >= 4) lp({ kind: 'flash', x: hx, y: hy, s: 22, life: .14 });
-        const [ix, iy] = W2(fx + 10 + P.ic / 2, y);
-        const ng = q === 2 ? 1 : q === 3 ? 1 : q === 4 ? 2 : 3; for (let i = 0; i < ng; i++) lp({ kind: 'glint', x: ix + rnd(-P.ic * .4, P.ic * .4), y: iy + rnd(-P.ic * .4, P.ic * .4), s: rnd(9, 14) * sc * (q === 5 ? 1.2 : 1), life: .45, delay: .05 + i * .08, rgb: QL[q] });
-        if (q >= 4) st.runAt = st.age;
-        if (q === 5) { st.squash = st.age; const [cx0, cy0] = W2(fx, y);
-          for (let i = 0; i < 34; i++) { const a = Math.PI + rnd(-1.15, 1.15), v = rnd(160, 520); lp({ x: cx0, y: cy0 + rnd(-P.h * .4, P.h * .4), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 1100, drag: 1.8, s: rnd(.9, 1.8), life: rnd(.4, .8), rgb: QL[q] }); }
-          for (let i = 0; i < 4; i++) { const [gx, gy] = W2(fx + P.w * (.25 + i * .22), y + (i % 2 ? P.h / 2 : -P.h / 2)); lp({ kind: "glint", x: gx, y: gy, s: rnd(10, 14), life: .45, delay: .12 + i * .07, rgb: QL[q] }); } }
-        if (q >= 3) for (let i = 0; i < q * 4; i++) { const [sx, sy] = W2(fx + rnd(0, 6), floor - rnd(0, P.h * .6)); lp({ x: sx, y: sy, vx: -rnd(60, 320), vy: -rnd(40, 260), g: 1300, drag: 2.2, s: rnd(.8, 1.5), life: rnd(.3, .6), rgb: QL[q], land: W2(0, floor)[1] }); }
-      }
+      const P = T[q], it = ITEMS[q], sc = o.lanes ? .76 : 1, floor = y + P.h / 2, lead = LEAD[q];
+      const st = { age: 0, freeze: 0, stopped: false, dead: false, out: -1, rx: 0, rv: 0, spark: 0, runAt: -1, sounded: false, emb: 0 };
+      const posAt = t => { const u = clamp((t - lead) / P.t); return x + P.d * (1 - u) * (1 - u); }, velAt = t => { const u = clamp((t - lead) / P.t); return 2 * P.d * (1 - u) / P.t; };
+      const A = 2 * P.d / (P.t * P.t), W2 = (lx, ly) => [x + (lx - x) * sc, y + (ly - y) * sc];
+      function stopHit() { st.stopped = true; st.stopAt = st.age; const fx = x - P.w / 2, [hx, hy] = W2(fx, y);
+        lp({ kind: 'flash', x: hx, y: hy, s: 34 + q * 22, life: .32, rgb: QL[q] }); if (q >= 3) lp({ kind: 'flash', x: hx, y: hy, s: 22 + q * 3, life: .14 });
+        if (q >= 3) for (let i = 0; i < q * 6; i++) { const a = Math.PI + rnd(-.6, .6), v = rnd(180, 520) * (q === 5 ? 1.3 : 1); const [sx, sy] = W2(fx, y + rnd(-P.h * .4, P.h * .4));   // carried on ahead
+          lp({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, g: 1100, drag: 2, s: rnd(.8, 1.6), maxL: 14, life: rnd(.35, .7), rgb: QL[q], land: W2(0, floor)[1] }); }
+        const [ix, iy] = W2(fx + 12 + P.ic / 2, y);
+        for (let i = 0; i < P.glints; i++) { const s = i / Math.max(1, P.glints - 1), [gx, gy] = i === 0 ? [ix, iy - P.ic * .3] : W2(fx + P.w * (.15 + .8 * s), y + (i % 2 ? P.h / 2 : -P.h / 2)); lp({ kind: 'glint', x: gx, y: gy, s: rnd(10, 15) * sc * (q === 5 ? 1.2 : 1), life: .45, delay: .05 + i * .06, rgb: QL[q] }); }
+        if (q >= 3) st.runAt = st.age; if (q === 5) st.flashAt = st.age; }
+      function blowOut() { st.blownAt = st.age; const rear = x + P.w / 2, [rx, ry] = W2(rear, y), k = q === 5 ? 1.6 : 1;
+        lp({ kind: 'flash', x: rx, y: ry, s: 70 * k, life: .3, rgb: QL[q] });
+        for (let i = 0; i < (q === 5 ? 60 : 30); i++) { const a = rnd(-.55, .45), v = rnd(260, 820) * k; const [sx, sy] = W2(rear, y + rnd(-P.h * .45, P.h * .45));
+          lp({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 900, drag: 1.5, s: rnd(.9, 1.9), maxL: 18, life: rnd(.45, .9), rgb: QL[q], land: W2(0, floor)[1] + 2 }); } }
       return { get done() { return st.dead; },
-        update(dt) { if (st.dead) return; if (!st.sounded) { st.sounded = true; snd('D' + q, () => dSound(q, P.t)); }
+        update(dt) { if (st.dead) return; if (!st.sounded && st.age >= lead) { st.sounded = true; snd('D' + q, () => dSound(q, P.t)); }
           if (st.freeze > 0) { st.freeze -= dt; if (st.freeze <= 0) stopHit(); return; }
-          st.age += dt; const t = st.age, moving = t < P.t;
-          // the icon on its spring: pushed forward (left) while the panel brakes, free once it stops; the socket's front wall at -6
-          const a = moving ? A : 0; st.rv += (-a - 900 * st.rx - 20 * st.rv) * dt; st.rx += st.rv * dt;
-          if (st.rx < -6) { st.rx = -6; if (st.rv < -40 && q >= 4 && !st.hitWall) { st.hitWall = true; } st.rv *= -.3; }
-          if (moving) { const v = velAt(t), px = posAt(t), rear = px + P.w / 2;
-            if (P.rate) { st.spark += dt * P.rate * (v / velAt(0)); while (st.spark >= 1) { st.spark--; const [sx, sy] = W2(rear - rnd(0, P.w * .3), floor);
-                lp({ x: sx, y: sy, vx: rnd(-.35, .15) * v + rnd(40, 240), vy: -rnd(50, 280), g: 1600, drag: 1.8, s: rnd(.7, 1.5), life: rnd(.25, .55), rgb: QL[q], land: sy, onLand: p => { if (Math.random() < .25) lp({ kind: 'flash', x: p.x, y: p.y, s: 6, life: .12, rgb: QL[q] }); } }); } }
-            if (q === 5 && Math.random() < dt * 30) { const [sx, sy] = W2(rear + rnd(0, 60), floor); lp({ kind: "ember", x: sx, y: sy, vx: rnd(-10, 10), vy: -rnd(20, 60), s: rnd(.9, 1.4), life: rnd(.8, 1.4), rgb: "255,150,60", a: .8 }); }
-          } else if (!st.stopped && st.freeze <= 0) { if (P.stop) st.freeze = P.stop; else stopHit(); }
-          if (st.stopped && st.out < 0 && !STAY() && t > st.stopAt + HOLD[q]) st.out = 0;
+          st.age += dt; const t = st.age, moving = t >= lead && t < lead + P.t;
+          const a = moving ? A : 0; st.rv += (-a - 900 * st.rx - 20 * st.rv) * dt; st.rx += st.rv * dt; if (st.rx < -7) { st.rx = -7; st.rv *= -.3; }
+          if (moving) { const v = velAt(t), rear = posAt(t) + P.w / 2;
+            st.spark += dt * P.rate * (v / velAt(lead)); while (st.spark >= 1) { st.spark--; const [sx, sy] = W2(rear - rnd(0, P.w * .3), floor);
+              lp({ x: sx, y: sy, vx: rnd(-.35, .15) * v + rnd(40, 260), vy: -rnd(50, 300), g: 1600, drag: 1.8, s: rnd(.7, 1.6), life: rnd(.25, .55), rgb: QL[q], land: sy, onLand: p => { if (Math.random() < .25) lp({ kind: 'flash', x: p.x, y: p.y, s: 6, life: .12, rgb: QL[q] }); } }); } }
+          else if (t >= lead + P.t && !st.stopped && st.freeze <= 0) { if (P.stop) st.freeze = P.stop; else stopHit(); }
+          if (st.stopped && P.wave && st.blownAt === undefined && t >= st.stopAt + .16) blowOut();
+          if (q === 5 && st.stopped && st.out < 0) { st.emb += dt * 7; while (st.emb >= 1) { st.emb--; const [ex, ey] = W2(x + P.w / 2 + rnd(0, VW - x), floor); lp({ kind: 'ember', x: ex, y: ey, vx: rnd(-8, 8), vy: -rnd(25, 60), s: rnd(.8, 1.4), life: rnd(1, 1.8), rgb: '255,160,70', a: .8 }); } }
+          if (st.stopped && st.out < 0 && !STAY() && t > st.stopAt + HOLD[q] + (q === 5 ? 1 : 0)) st.out = 0;
           if (st.out >= 0) { st.out += dt; if (st.out > .45) st.dead = true; } },
-        draw() { if (st.dead) return; const t = st.age, moving = t < P.t, px = posAt(t), v = moving ? velAt(t) : 0;
-          if (q === 5) this.track(t, px);
-          const fadeIn = clamp(t / .08), fade = st.out >= 0 ? 1 - eIn(clamp(st.out / .45)) : 1;
-          // pitch: dips onto the front corner while braking, rocks back and settles after the stop
-          let th = moving ? -P.pitch * clamp(t / .06) : 0; if (st.stopped) { const k = t - st.stopAt; th = -P.pitch * Math.exp(-7 * k) * Math.cos(20 * k); } else if (st.freeze > 0) th = -P.pitch;
+        draw() { if (st.dead) return; const t = st.age, moving = t < lead + P.t, px = posAt(t), v = moving && t >= lead ? velAt(t) : 0;
+          if (q === 5) { const dimA = .5 * clamp(t / .25) * (1 - clamp((t - lead - P.t - 2.4) / .5)); if (dimA > 0) { ctx.fillStyle = `rgba(4,3,8,${dimA})`; ctx.fillRect(0, 0, VW, VH); } }
+          const fade = st.out >= 0 ? 1 - eIn(clamp(st.out / .45)) : 1;
+          if (P.track) this.track(t, px, fade);
+          if (t < lead) return;
+          let th = moving ? -P.pitch * clamp((t - lead) / .06) : 0; if (st.stopped) { const k = t - st.stopAt; th = -P.pitch * Math.exp(-7 * k) * Math.cos(20 * k); } else if (st.freeze > 0) th = -P.pitch;
+          let sx = 0; if (st.stopped && q >= 4) { const k = t - st.stopAt; sx = (q === 5 ? 5 : 3) * Math.exp(-k * 16) * Math.sin(k * 80); }
           ctx.save(); if (o.lanes) { ctx.beginPath(); ctx.rect(x - 157, 0, 315, VH); ctx.clip(); }
-          ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y);
-          ctx.globalAlpha = fadeIn * fade;
-          const pivX = th < 0 ? px - P.w / 2 : px + P.w / 2; ctx.translate(pivX, floor); ctx.rotate(th); ctx.translate(-pivX, -floor);
-          if (st.squash !== undefined) { const k = t - st.squash, sq = 1 - .013 * Math.exp(-14 * k) * Math.cos(k * 50); const fx0 = px - P.w / 2; ctx.translate(fx0, y); ctx.scale(sq, 1 / Math.sqrt(sq)); ctx.translate(-fx0, -y); } else if (st.freeze > 0 && q === 5) { const fx0 = px - P.w / 2; ctx.translate(fx0, y); ctx.scale(.987, 1.006); ctx.translate(-fx0, -y); }
-          // speed: ghost copies behind the panel while it skids (motion blur), a streak off its rear corners
-          this.body(px, t, 1);
-          if (moving && q >= 3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const L = v * .07; lstreak(px + P.w / 2 + L, y - P.h / 2 + 2, px + P.w / 2 - 6, y - P.h / 2 + 2, 2, .5, QL[q]); lstreak(px + P.w / 2 + L * 1.3, floor - 2, px + P.w / 2 - 6, floor - 2, 3, .7, QL[q]); ctx.restore(); }
-          // the hairline catching light (Epic, Legendary): two heads run from the front corner along top and bottom to the rear
-          if (st.runAt >= 0) { const k = (t - st.runAt) / (q === 5 ? .32 : .26); ctx.save(); ctx.globalCompositeOperation = 'lighter';
-            for (const top of [true, false]) { const s = clamp(k), [hx, hy] = edgePt(px, y, P.w, P.h, s, top), [x0, y0] = edgePt(px, y, P.w, P.h, Math.max(0, s - .35), top);
-              if (k < 1) { lstreak(x0, y0, hx, hy, q === 5 ? 4 : 3, 1, QL[q]); lspark(hx, hy, q === 5 ? 2.6 : 2, 1, QL[q]); if (q === 5 && Math.random() < .5) { const [wx, wy] = W2(hx, hy); lp({ x: wx, y: wy, vx: rnd(-60, 60), vy: top ? -rnd(60, 200) : rnd(20, 90), g: 900, drag: 2, s: rnd(.7, 1.2), life: rnd(.25, .45), rgb: QL[q] }); } } }
-            const glow = k < 1 ? 0 : Math.exp(-(k - 1) * 2.5); if (k >= 1 && k < 1.15) { lglow(px + P.w / 2, y, 40, QL[q], 1 - (k - 1) / .15); }
-            st.lineGlow = k < 1 ? clamp(k) : glow; ctx.restore(); }
+          ctx.translate(x + sx, y); ctx.scale(sc, sc); ctx.translate(-x, -y); ctx.globalAlpha = clamp((t - lead) / .06) * fade;
+          const pivX = px - P.w / 2; ctx.translate(pivX, floor); ctx.rotate(th); ctx.translate(-pivX, -floor);
+          const sq = st.stopped && q >= 3 ? 1 - (q === 5 ? .03 : .018) * Math.exp(-14 * (t - st.stopAt)) * Math.cos((t - st.stopAt) * 50) : st.freeze > 0 ? (q === 5 ? .97 : .98) : 1;
+          ctx.translate(pivX, y); ctx.scale(sq, 1 / Math.sqrt(sq)); ctx.translate(-pivX, -y);
+          this.body(px, t);
+          if (moving && q >= 3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const L = v * .08; lstreak(px + P.w / 2 + L, y - P.h / 2 + 2, px + P.w / 2 - 6, y - P.h / 2 + 2, 2, .5, QL[q]); lstreak(px + P.w / 2 + L * 1.3, floor - 2, px + P.w / 2 - 6, floor - 2, 3, .7, QL[q]); ctx.restore(); }
+          // the payoffs inside the panel: a shine sweep (Uncommon, Rare), the momentum wave rolling front to back (Epic, Legendary)
+          const L0 = px - P.w / 2, Tp = y - P.h / 2, r = Math.min(8, P.h / 4);
+          if (st.stopped) { const k = t - st.stopAt; ctx.save(); ctx.beginPath(); ctx.roundRect(L0, Tp, P.w, P.h, r); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+            if (!P.wave) { const u = k / .38; if (u < 1) { const bx = lerp(L0 - 40, L0 + P.w + 40, eOut(u)); ctx.translate(bx, y); ctx.rotate(.35); const g = ctx.createLinearGradient(-22, 0, 22, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(${QL[q]},${.6 * (1 - u * .5)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(-22, -P.h, 44, P.h * 2); } }
+            else { const u = k / .16; if (u < 1.4) { const bx = lerp(L0, L0 + P.w, eIn(clamp(u))), fa = 1 - clamp((u - 1) / .4); ctx.save(); ctx.translate(bx, y); ctx.scale(.25, 1); lglow(0, 0, P.h * .9, QL[q], .9 * fa); lglow(0, 0, P.h * .45, CW, .7 * fa); ctx.restore(); lglow(bx, y, P.h, QC[q], .25 * fa); } }
+            ctx.restore(); }
+          // light runs round the hairline from the front corner (Rare and up)
+          if (st.runAt >= 0) { const k = (t - st.runAt) / (q === 5 ? .3 : .24); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            for (const top of [true, false]) { const s = clamp(k), [hx, hy] = edgePt(px, y, P.w, P.h, s, top), [x0, y0] = edgePt(px, y, P.w, P.h, Math.max(0, s - .35), top); if (k < 1) { lstreak(x0, y0, hx, hy, q === 5 ? 4 : 3, 1, QL[q]); lspark(hx, hy, q === 5 ? 2.6 : 2, 1, QL[q]); } }
+            st.lineGlow = k < 1 ? clamp(k) : Math.exp(-(k - 1) * 2.5); ctx.restore(); }
+          ctx.restore();
+          // the flare streaming out of the rear (Epic: 320 px; Legendary: to the screen edge)
+          if (st.blownAt !== undefined) { const k = t - st.blownAt, fa = Math.exp(-k * 3.2) * fade, [rx, ry] = W2(x + P.w / 2, y), len = Math.min(P.flare, VW + 40 - rx) * eOut(clamp(k / .14));
+            if (fa > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(rx + len / 2, ry); ctx.scale(1, .14); lglow(0, 0, len / 2 + 40, QC[q], .7 * fa); ctx.restore(); lglow(rx, ry, P.h * 1.2, QL[q], .5 * fa);
+              const g = ctx.createLinearGradient(rx, 0, rx + len, 0); g.addColorStop(0, `rgba(255,255,255,${fa})`); g.addColorStop(.3, `rgba(${QL[q]},${.8 * fa})`); g.addColorStop(1, `rgba(${QC[q]},0)`); ctx.fillStyle = g; ctx.fillRect(rx, ry - 2.5, len, 5); ctx.restore(); } }
+          if (q === 5 && st.flashAt !== undefined) { const f = (t - st.flashAt) / .4; if (f >= 0 && f < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,240,220,${.3 * (1 - eOut(f))})`; ctx.fillRect(0, 0, VW, VH); ctx.restore(); } } },
+        track(t, px, fade) { // the scorch: hot where the rear just scraped, cooling behind; Legendary: reignites back to the edge after the stop
+          const rearNow = px + P.w / 2, rearStart = Math.min(x + P.d + P.w / 2, o.lanes ? x + 157 / sc : VW + 40), N = 48; if (rearStart <= rearNow || t < lead) return;
+          ctx.save(); if (o.lanes) { ctx.beginPath(); ctx.rect(x - 157, 0, 315, VH); ctx.clip(); } ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y); ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < N; i++) { const x0 = lerp(rearNow, rearStart, i / N), x1 = lerp(rearNow, rearStart, (i + 1) / N), u = 1 - Math.sqrt(clamp((x0 - x - P.w / 2) / P.d)), tp = lead + u * P.t;
+            let heat = Math.exp(-(t - tp) * P.track);
+            if (q === 5 && st.stopped) { const tr = st.stopAt + .12 + (x0 - rearNow) / 1600; if (t >= tr) heat = Math.max(heat, Math.exp(-(t - tr) * 1.6)); else if (t >= tr - .03) heat = 1; }
+            heat *= fade; if (heat < .02) continue; const g = Math.round(110 + 120 * heat * heat), b = Math.round(40 + 160 * heat ** 4);
+            const th = q === 5 ? 3.5 : 2.4; ctx.fillStyle = `rgba(255,${g},${b},${.9 * heat})`; ctx.fillRect(x0, floor - th / 2, x1 - x0 + .5, th);
+            if (i % 2 === 0) { ctx.save(); ctx.translate((x0 + x1) / 2, floor); ctx.scale(1, .35); lglow(0, 0, q === 5 ? 30 : 20, '255,130,40', .5 * heat); ctx.restore(); } }
           ctx.restore(); },
-        track(t, px) { // the burning track: where the rear edge has scraped, hot at the panel and cooling behind it (time since the rear passed)
-          const rearNow = px + P.w / 2, rearStart = Math.min(x + P.d + P.w / 2, o.lanes ? x + 157 / sc : VW + 40), N = 40, fade = st.out >= 0 ? 1 - clamp(st.out / .3) : 1;
-          if (rearStart <= rearNow) return; ctx.save(); if (o.lanes) { ctx.beginPath(); ctx.rect(x - 157, 0, 315, VH); ctx.clip(); } ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y); ctx.globalCompositeOperation = "lighter";
-          for (let i = 0; i < N; i++) { const x0 = lerp(rearNow, rearStart, i / N), x1 = lerp(rearNow, rearStart, (i + 1) / N), u = 1 - Math.sqrt(clamp((x0 - x - P.w / 2) / P.d)), tp = u * P.t, heat = Math.exp(-(t - tp) * 3.6) * fade;
-            if (heat < .02) continue; const r = 255, g = Math.round(110 + 120 * heat * heat), b = Math.round(40 + 160 * heat ** 4);
-            ctx.fillStyle = `rgba(${r},${g},${b},${.9 * heat})`; ctx.fillRect(x0, floor - 1, x1 - x0 + .5, 2);
-            if (i % 3 === 0) { ctx.save(); ctx.translate((x0 + x1) / 2, floor); ctx.scale(1, .3); lglow(0, 0, 16, "255,130,40", .35 * heat); ctx.restore(); } }
-          ctx.restore(); },
-        body(px, t, solid) { const it = ITEMS[q], L = px - P.w / 2, Tp = y - P.h / 2, r = Math.min(8, P.h / 4);
-          ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = solid ? 14 : 0; ctx.shadowOffsetY = 3;
-          const bg = ctx.createLinearGradient(0, Tp, 0, Tp + P.h); bg.addColorStop(0, 'rgba(22,20,26,.94)'); bg.addColorStop(1, 'rgba(8,8,12,.94)'); ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(L, Tp, P.w, P.h, r); ctx.fill(); ctx.restore();
-          // the gold hairline (brighter in the quality color after the light has run round it)
-          const lg = solid ? (st.lineGlow || 0) : 0; ctx.lineWidth = 1; ctx.strokeStyle = `rgba(255,211,106,${.5 + .2 * lg})`; ctx.beginPath(); ctx.roundRect(L + .5, Tp + .5, P.w - 1, P.h - 1, r); ctx.stroke();
+        body(px, t) { const L = px - P.w / 2, Tp = y - P.h / 2, r = Math.min(8, P.h / 4);
+          ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 3; const bg = ctx.createLinearGradient(0, Tp, 0, Tp + P.h); bg.addColorStop(0, 'rgba(22,20,26,.94)'); bg.addColorStop(1, 'rgba(8,8,12,.94)'); ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(L, Tp, P.w, P.h, r); ctx.fill(); ctx.restore();
+          const lg = st.lineGlow || 0; ctx.lineWidth = 1; ctx.strokeStyle = `rgba(255,211,106,${.5 + .2 * lg})`; ctx.beginPath(); ctx.roundRect(L + .5, Tp + .5, P.w - 1, P.h - 1, r); ctx.stroke();
           if (lg > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${QL[q]},${.8 * lg})`; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
-          // the quality stripe on the front edge
           ctx.fillStyle = QHEX[q]; ctx.beginPath(); ctx.roundRect(L + 1, Tp + 4, 3, P.h - 8, 1.5); ctx.fill();
-          if (solid && st.stopped && q >= 4) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(L + 2.5, y, P.h * .6, QL[q], .7 * Math.exp(-(t - st.stopAt) * 3)); ctx.restore(); }
-          // the icon in its socket: a dark recess, the icon riding loose on its spring
-          const sx = L + 10 + P.ic / 2, sy = y; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(sx - P.ic / 2 - 7, sy - P.ic / 2 - 2, P.ic + 9, P.ic + 4, 4); ctx.fill();
-          drawIcon(q, sx + (solid ? st.rx : 0), sy, P.ic);
-          const tx = L + 22 + P.ic;
-          if (q === 2) txt(it.name, tx, y + 6, `${P.fs}px ${MORPH}`, QHEX[q]);
-          else { txt(it.name, tx, y - 2, `${P.fs}px ${MORPH}`, QHEX[q]); txt(`${it.info}  ·  item level ${it.ilvl}`, tx, y + 17, `12px ${FRIZ}`, '#ccc2ad'); }
-        } };
+          if (st.stopped && q >= 3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(L + 2.5, y, P.h * .7, QL[q], .7 * Math.exp(-(t - st.stopAt) * 3)); ctx.restore(); }
+          const sx = L + 12 + P.ic / 2; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(sx - P.ic / 2 - 7, y - P.ic / 2 - 2, P.ic + 9, P.ic + 4, 4); ctx.fill();
+          drawIcon(q, sx + st.rx, y, P.ic); const tx = L + 26 + P.ic;
+          if (q === 2) txt(it.name, tx, y + 6, `${P.fs}px ${MORPH}`, QHEX[q]); else { txt(it.name, tx, y - 3, `${P.fs}px ${MORPH}`, QHEX[q]); txt(`${it.info}  ·  item level ${it.ilvl}`, tx, y + 17, `12px ${FRIZ}`, '#ccc2ad'); } } };
     } };
 })();
 
