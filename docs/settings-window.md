@@ -1,7 +1,8 @@
 # Our own settings window
 
-Status 2026-12-21: kickoff done, **round 1 built, waiting for the user's pick**. Nothing in the addon has changed.
-Page: `docs/mockups/settings-window-r1.html` (A = today, B to E = four whole windows).
+Status 2026-12-21: **direction picked: the wall of tiles (round 1's D), with the slim side list (E) as its compact mode.**
+Round 2 joins them in one window and waits for the user's verdict. Nothing in the addon has changed.
+Pages: `docs/mockups/settings-window-r2.html` (current), `docs/mockups/settings-window-r1.html` (A = today, B to E).
 
 ## Why
 
@@ -61,10 +62,38 @@ corner resize, slider and Escape. No page errors. **Not checked:** the sounds by
 
 **Recommendation:** B, with E's search field and C's drag-to-place map as its "Sound and places" page.
 
+**User (2026-12-21):** "I really like D. I think E would be nice to have as a "compact" menu option maybe good for more
+easily seeing your settings impacted on your screen."
+
+## Round 2: one window, two forms
+
+| Piece | How it works |
+|---|---|
+| Full window | The wall: a tile per feature with its scene and On/Off switch, 5/4/3/2 across. 800x590 (min 360x360, max 1180x690) |
+| Opened feature | The tile grows in 0.3 s. A row of ten icons jumps straight to another feature; then scene and tests, tabs, cards |
+| Find a setting | Searches names, groups and explanations across every feature; results can be changed right there. Long choices show as one value, a click opens them all |
+| Compact | 306x590 (min 240x280, max 380x700), at either side of the screen. Same switches, golds, icons and settings as the wall. Rolls up to a 44 px strip of icons |
+| Fold | The Compact button folds the panel into the list in 0.3 s and back, with the same feature or search open. Each form keeps its own size and place |
+| Changes on screen | In compact, a change shows on the real effect. Size, place, tilt and other things you can judge on a standing effect hold it on screen until 1.1 s after the last change; the rest replay it 0.26 s after the change. The sound is skipped when the last one was under 1.5 s ago. A switch at the bottom turns this off |
+| Effect behind the list | The list goes nearly clear except the row in use, and comes back when the mouse moves on |
+
+Decided here, easy to change: `/dl` reopens the form used last; Escape closes either form.
+
+**Critic** (2026-12-21): ready to lock after six small fixes, all made: the walkthrough's drags, no blank moment when
+jumping between features, the fold keeps the feature's name, all ten tiles and icons fit the small size, long choices
+folded in search, slider handles clear of their labels.
+
+**Checked:** every feature opened in both forms, three sizes, a phone-size page, the walkthroughs, and with a real mouse:
+folding both ways, a slider holding its effect, Escape. No page errors. **Not checked:** the sounds by ear, anything in game.
+
+**For the build:** the wall needs a small scene per feature; compact needs none, because it calls the real effects through
+the existing tests. Holding an effect while a slider moves needs a "hold" in the popup, loot window, XP bar and level-up
+code. Building compact first would give a usable window early.
+
 ## Open questions
 
-- Which window, and which extras from the others it should carry.
-- All four new windows put a feature's switch next to its details. That replaces the CLAUDE.md rule "Main on/off switches
-  live on the first page only"; change the rule when the user picks.
+- Round 2: lock it, or what to change.
+- The switch sits next to a feature's details. That replaces the CLAUDE.md rule "Main on/off switches
+  live on the first page only"; change the rule when the user locks the design.
 - "A kill" and "A quest" under XP bar aren't tests in the addon today (the XP test page was set aside in 1.5.1).
 - Where "Old popups" and "What's new" go, once the popup remaster (`docs/popups.md`) locks them.
