@@ -46,7 +46,7 @@ blooms, glints, streaks, springs (`wow-animation-craft`).
 - **In-game "What's new" (user, 2026-12-21):** a What's new window in the game after an update shows what the
   release can do (the new popup with a Try it button) without changing anyone's settings. Its own small design
   part, after the popup lock.
-- **How rarity tiers work:** _pending_. Recommended: one popup design with a ladder by rarity, sized for how often
+- **How rarity tiers work (user, 2026-12-21): a ladder built into the design.** One popup with a ladder by rarity, sized for how often
   each tier plays (Uncommon compact and quick, Rare fuller, Epic a real hit, Legendary the showpiece), instead of
   the same arrival bolted onto any style.
 - **Framing (checkbox questions still to ask at round 1):** the feeling (landing with weight / unveiling / forging /
