@@ -1,13 +1,17 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-21 (stop point). 1.6.0 released (932a6cf, tag v1.6.0); next: 1.7.0. Read this first, then
+_Last checkpoint: 2026-12-21. 1.6.0 released (tag v1.6.0); 1.7.0 under way (#5 done; plan docs/release-1.7.md). Read this first, then
 CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive" sections._
 
 ## NOW: 1.7.0 = player requests, bugs and additions (user, 2026-12-21)
-- **Start with**: `docs/issues.md` (how issues are handled), then the open issues in GitHub milestone **1.7.0**:
-  #1 pickpocketing gains (a session list of what you pickpocketed and its worth), #2 effects for collected
-  appearances (transmog), #5 size and position options for the XP effects. Check for new issues and CurseForge
-  comments too (the daily report in `reports/`, gitignored). Ask the user which to take first.
+- **The plan: `docs/release-1.7.md`** (order, sub-sections per part, the probe results). Order: #5 done; next the
+  **popup remaster designed together with #2 collected appearances** (popup kickoff first, then the appearance moment
+  as its follow-on, its own module); then #1 pickpocketing (can't be tested in game yet: no rogue). After 1.7.0 the
+  other pre-1.4.0 parts get remastered (rain, bag, Picked up rows, settings).
+- **Done 2026-12-21: #5** "XP effects at their own spot" (setting xpOwnSpot, sliders xpOwnW/xpOwnH, Move frames key
+  xpfx; the game's bar left alone, our fill invisible there). Tested in game by the user.
+- **Transmog API on Forever: all there** (probe 2026-12-21, plan section 0). The DL Probe dev addon sits in
+  `AddOns\DLProbe` (not in the repo): delete it after 1.7.0.
 - Each design part starts with `wow-design-kickoff` (and the mockup contract below); small fixes and options go
   straight to code. A request done in dev: commit "for #N"; close only when the release ships (docs/issues.md).
 - Reputation and the dungeon recap come later. The tenth-level moment was dropped (history in leveling.md).
@@ -15,8 +19,7 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
   drag (a one-frame-late `Mover.Fit` in `L.Size` was tried and pulled before release, untested).
 - Done 2026-12-21: GitHub milestone 1.6.0 closed, 1.7.0 opened with #1 #2 #5; the CurseForge page text in
   `docs/curseforge.md` (one "What's new" for 1.5 and 1.6, "Coming next" = 1.7.0) given to the user to paste.
-- The game is on the **released copy** (1.5.2 until the user updates to 1.6.0 in the CurseForge app); "switch to
-  dev" before testing builds.
+- The game is on the **dev files** (switched 2026-12-21 for #5).
 
 ## Mockup contract (read before ANY mockup work; user + Claude, 2026-12-20)
 Why: 1.5.x and 1.6.0 rounds ran long. The installed kit was 0.9.8, so the kickoff, critic, taste and animation-craft
@@ -65,7 +68,7 @@ SHEET LOCKED", "2b build (1.6.0)".
 - Lua with backslashes: Write/Edit, never bash heredocs. LootPack.lua is near 200 main-chunk locals.
 - The XP fill uses the game's texcoords as they are (tested twice): don't remap them.
 - Forever: no `MouseIsOver`; `SetRotation` only on square textures; models after `Show()`; no AnimationGroups.
-- Never delete the AddOns junction with `rm -rf`. The game is on the **released copy** (see NOW).
+- Never delete the AddOns junction with `rm -rf`. The game is on the **dev files** (see NOW).
 - Open error (not reproduced): 2026-12-03 `Blizzard_Menu/Menu.lua:2023` taint in a submenu menu (`ns.UI.Dropdown`).
 
 ## Recent history (newest first)

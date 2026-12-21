@@ -43,7 +43,6 @@ Pages.lua
 GatherPage.lua
 XPBar.lua
 XPKill.lua
-XPTestPage.lua
 XPKit.lua
 XPQuest.lua
 XPTenth.lua
