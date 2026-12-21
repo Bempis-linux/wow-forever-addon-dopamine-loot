@@ -28,8 +28,77 @@ local st = { busy = {}, scenes = {}, hitUntil = 0 }
 ---------------------------------------------------------------------------
 -- The bar
 ---------------------------------------------------------------------------
+-- The effects' own spot (#5, agmoyer955, 2026-12-18): for players whose XP bar is another addon's (One More Mob hides
+-- the game's), the effects play on a bar of our own with no art, placed with Move frames and sized by two sliders
+-- (setting xpOwnSpot; xpOwnW, xpOwnH: its height sets the effects' size). The game's bar is left alone then, and our
+-- fill is drawn invisible (the other addon's bar shows its own fill): only the light plays.
+local OWN_W, OWN_H = 570, 10
+local stand = CreateFrame("Frame", nil, UIParent)
+stand:SetSize(OWN_W, OWN_H)
+stand:SetFrameStrata("HIGH") -- (over the other addon's bar: the in-bar light draws on this bar)
+local standSB = CreateFrame("StatusBar", nil, stand)
+standSB:SetAllPoints()
+standSB:SetMinMaxValues(0, 1)
+standSB:SetValue(1)
+standSB:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+standSB:GetStatusBarTexture():SetVertexColor(1, 1, 1, 0) -- (no art: an alpha of 1 handed back still shows nothing)
+local standPreview = stand:CreateTexture(nil, "BACKGROUND")
+standPreview:SetAllPoints()
+standPreview:SetColorTexture(0.55, 0.3, 0.85, 0.55)
+standPreview:Hide()
+
+function X.OwnSpot() return ns.settings and ns.settings.xpOwnSpot and true or false end
+function X.StandSize()
+  local w = ns.settings and ns.settings.xpOwnW or OWN_W
+  local h = ns.settings and ns.settings.xpOwnH or OWN_H
+  if stand.w ~= w or stand.h ~= h then
+    stand.w, stand.h = w, h
+    stand:SetSize(w, h)
+    if ns.Mover then ns.Mover.Fit("xpfx") end
+  end
+end
+ns.Mover.Register({ key = "xpfx", frame = stand, label = "XP effects (own spot)", point = "BOTTOM", x = 0, y = 90,
+  preview = function(on) standPreview:SetShown(on and X.OwnSpot()) end })
+
+local function AtMax()
+  if IsXPUserDisabled and IsXPUserDisabled() then return true end
+  local m = (GetMaxLevelForPlayerExpansion and GetMaxLevelForPlayerExpansion()) or MAX_PLAYER_LEVEL
+  local lvl = UnitLevel("player")
+  return m and lvl and not ns.Secret(lvl) and lvl >= m
+end
+
 -- The XP bar on screen: the bar object and its StatusBar, or nil (max level, or the bar shows reputation instead)
+local FindGame
 function X.Find()
+  if X.OwnSpot() then
+    if AtMax() then return nil end
+    X.StandSize()
+    if not stand:IsVisible() then return nil end -- (the interface hidden: Alt+Z)
+    return stand, standSB
+  end
+  return FindGame()
+end
+-- The own spot switched (settings): what plays stops; turned on the first time, the spot starts where the game's bar
+-- is (its size too), so it only needs a nudge onto the other addon's bar
+function X.OwnSpotChanged()
+  if X.Stop then X.Stop() end
+  if X.OwnSpot() then
+    local s = ns.settings
+    s.pos = s.pos or {}
+    local _, gsb = FindGame()
+    if gsb and not s.pos.xpfx then
+      local l, b, w, h = X.Rect(gsb)
+      if l and w > 10 then
+        s.pos.xpfx = { "BOTTOM", math.floor(l + w / 2 - UIParent:GetWidth() / 2 + 0.5), math.floor(b + 0.5) }
+        s.xpOwnW, s.xpOwnH = math.floor(w + 0.5), math.max(4, math.floor(h + 0.5))
+      end
+    end
+    ns.Mover.Apply("xpfx")
+    X.StandSize()
+  end
+  if ns.XPRest and ns.XPRest.Restart then ns.XPRest.Restart() end
+end
+function FindGame()
   local m = StatusTrackingBarManager
   if m and m.barContainers then
     for _, c in ipairs(m.barContainers) do
@@ -238,6 +307,7 @@ local function DrawFill(sb, f)
   fill:SetPoint("TOPLEFT", sb, "TOPLEFT", 0, 0)
   fill:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", sb:GetWidth() * math.min(1, f), 0)
   FillTC(fill, sb, math.min(1, f))
+  fill:SetAlpha(X.OwnSpot() and 0 or 1) -- (own spot: the other addon's bar shows its fill; only our light plays)
   fill:Show()
   -- a wipe (the bar turning blue): the other look's art over 0..w of the fill (a slice of the art by its atlas info)
   local w = st.wipe
@@ -260,6 +330,7 @@ local function DrawFill(sb, f)
   -- texcoords on an atlas texture are relative to the atlas here (the game's own fill reads 0..f, 0..1: diag 2026-12-16);
   -- the sheet coords of its atlas info showed a thin strip of the art (the user: the rested wipe "the old bad texture")
   fill2:SetTexCoord(0, u, 0, 1)
+  fill2:SetAlpha(X.OwnSpot() and 0 or 1)
   fill2:Show()
 end
 

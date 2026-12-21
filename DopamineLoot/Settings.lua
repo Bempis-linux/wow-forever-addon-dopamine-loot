@@ -371,6 +371,15 @@ local function CreateGeneral()
   N.Toggle(cat, "noXP", "XP bar effects",
     "Your XP lands on the game's XP bar: each kill strikes it as a shooting star (several at once as a volley), a quest turn-in bursts and pulls its XP back in, every 10% mark throws up a wall of sparks, discovering an area lets the bar breathe, a level-up rewinds the bar into your next level, and rested XP glows blue.", true,
     function() if ns.settings.noXP and ns.XPBar then ns.XPBar.Stop() elseif ns.XPRest then ns.XPRest.Restart() end end)
+  N.Toggle(cat, "xpOwnSpot", "XP effects at their own spot",
+    "For when another addon replaces the game's XP bar: the XP effects play at a spot of their own instead of on the game's bar. Place it over your XP bar with Move frames (it starts where the game's bar is) and fit it with the two sliders below. The other addon's bar keeps its own fill; only the light plays over it.", false,
+    function() if ns.XPBar then ns.XPBar.OwnSpotChanged() end end)
+  N.Slider(cat, "xpOwnW", "XP effects width", 100, 1600, 10, 570,
+    "The width of the XP effects' own spot: match it to your XP bar. Only used when XP effects at their own spot is on.",
+    nil, function() if ns.XPBar then ns.XPBar.StandSize() end end)
+  N.Slider(cat, "xpOwnH", "XP effects height", 4, 40, 1, 10,
+    "The height of the XP effects' own spot: match it to your XP bar. The effects grow and shrink with it. Only used when XP effects at their own spot is on.",
+    nil, function() if ns.XPBar then ns.XPBar.StandSize() end end)
   N.Toggle(cat, "noLevelUp", "Level-up",
     "When you level up, your player frame charges and blows, gold strikes its bars, and a sheet grows under it with your new health, mana and stats counting up and your talent point. Click your level number to see the last one again.", true,
     function() if ns.settings.noLevelUp and ns.LevelUp then ns.LevelUp.Stop() end end)
@@ -386,7 +395,7 @@ local function CreateGeneral()
     "Turns every Dopamine Loot sound on or off at once. The game's own sounds are not affected. More settings on the Sounds page.", true)
   N.Header(layout, "Placement")
   N.Button(layout, "Drag frames into place", "Move frames", function() ns.Mover.Unlock() end,
-    "Shows a box over each Dopamine Loot frame you can move (the popups, the loot column with the loot window, the skill-up banner): drag them where you want them, then click Done. Close this window to see them.")
+    "Shows a box over each Dopamine Loot frame you can move (the popups, the loot column with the loot window, the skill-up banner, the level-up sheet, the XP effects' own spot): drag them where you want them, then click Done. Close this window to see them.")
   N.Button(layout, "Put them back", "Reset positions", function() ns.Mover.Reset() end,
     "Moves every movable Dopamine Loot frame back to where it started.")
   N.Header(layout, "Try it")
