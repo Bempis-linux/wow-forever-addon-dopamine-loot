@@ -118,6 +118,13 @@ function R.Marker(g)
     local l, b, w, h = X.Rect(tick)
     if l then return l + w / 2, b + h / 2 end
   end
+  if exh > 0 and X.OwnSpot() then -- (the own spot has no game marker: where the rested runs out, worked out)
+    local max, real = UnitXPMax("player"), X.Real()
+    if max and max > 0 and real and not ns.Secret(max) then
+      local f = (real - math.floor(real)) + exh / max
+      if f < 0.99 then return g.L + g.W * f, g.T end
+    end
+  end
   if exh > 0 then return g.R, nil end -- (the stretch reaches past this level: no marker, the bar's end)
   return nil
 end
