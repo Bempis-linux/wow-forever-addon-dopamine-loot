@@ -441,6 +441,103 @@ const OPTS = {};
     } };
 })();
 
+// ===== D. Skid: a dark panel (the style guide's panel: near-black, gold hairline, the quality stripe) is thrown in
+// from the right and brakes to a stop. Physics: constant kinetic friction (x = d (1 - u)^2), the panel pitches forward
+// on its front corner while braking and rocks back when it stops (damped), the icon rides loose in its socket on a
+// spring and lurches forward against the front wall, sparks scrape off the rear edge at a rate set by the speed.
+(function () {
+  const T = {   // panel size, icon, skid distance and time, pitch, spark rate, hit-stop
+    2: { w: 250, h: 40, ic: 30, d: 130, t: .2, pitch: .018, rate: 0, stop: 0, fs: 16 },
+    3: { w: 290, h: 64, ic: 48, d: 330, t: .32, pitch: .032, rate: 120, stop: 0, fs: 18 },
+    4: { w: 320, h: 74, ic: 56, d: 470, t: .4, pitch: .042, rate: 260, stop: .06, fs: 20 },
+    5: { w: 350, h: 86, ic: 66, d: 720, t: .52, pitch: .052, rate: 420, stop: .09, fs: 22 },
+  };
+  function dSound(q, at = 0) { const n = pick(SCALE.slice(0, 4)), P = T[q];
+    if (q >= 3) noise(P.t, q === 5 ? .16 : .1, q === 5 ? 260 : 360, .7, at - P.t, 'lowpass');
+    if (q === 2) { tone(230, .08, .14, 'triangle', at, .7); tone(115, .1, .14, 'sine', at, .7); bell(n * 2, .3, .04, at); }
+    if (q === 3) { tone(170, .1, .2, 'triangle', at, .6); tone(85, .16, .24, 'sine', at, .7); bell(n, .7, .09, at + .01); }
+    if (q === 4) { tone(150, .12, .22, 'triangle', at, .6); tone(75, .22, .28, 'sine', at, .6); bell(n, .9, .09, at + .06); bell(n * 1.5, .9, .08, at + .16); bell(n * 2, .7, .05, at + .3); }
+    if (q === 5) { tone(130, .14, .24, 'triangle', at, .55); tone(60, .7, .32, 'sine', at, .5); noise(.15, .1, 300, .7, at);
+      [1, 1.25, 1.5].forEach((m, i) => bell(n * m, 1.6, .08, at + .09 + i * .02)); bell(n * 2, 1.2, .06, at + .32); bell(n * 3, 1, .03, at + .45); }
+  }
+  for (const q of [2, 3, 4, 5]) SOUNDS['D' + q] = [() => dSound(q, .55), TIER_LOUD[q]];
+  // a point along the panel's rounded outline, from the front-left corner: s in 0..1 over one side (top or bottom) to the rear
+  function edgePt(px, py, w, h, s, top) { const x = px - w / 2 + s * w; return [x, top ? py - h / 2 : py + h / 2]; }
+  OPTS.D = { name: 'D. Skid', desc: '<b>D. Skid.</b> A dark panel (the style guide’s: near black, gold hairline, the quality stripe) is thrown in from the right and brakes to a stop beside your character. It dips on its front corner while braking and rocks back when it stops; the icon rides loose in its socket and lurches into the front wall. <b>The ladder is how hard it is thrown:</b> Uncommon a short slide of a slim one-line panel; Rare skids in throwing sparks off its rear edge; Epic comes in faster, a hit-stop, and light runs round its hairline from the front corner; Legendary flies in from the screen edge leaving a burning track that cools behind it, a heavy stop and a fuller chord. Sound: a low scrape for the skid, a soft clunk and warm notes when it stops.',
+    make(q, x, y, o) {
+      const P = T[q], it = ITEMS[q], sc = o.lanes ? .86 : 1, floor = y + P.h / 2;
+      const st = { age: 0, freeze: 0, stopped: false, dead: false, out: -1, rx: 0, rv: 0, spark: 0, runAt: -1, sounded: false, hitWall: false };
+      const posAt = t => { const u = clamp(t / P.t); return x + P.d * (1 - u) * (1 - u); }, velAt = t => { const u = clamp(t / P.t); return 2 * P.d * (1 - u) / P.t; };
+      const A = 2 * P.d / (P.t * P.t);   // the braking deceleration
+      // world position of a point given in the panel's local frame (for sparks, glints): the panel scales about (x, y) in the lanes
+      const W2 = (lx, ly) => [x + (lx - x) * sc, y + (ly - y) * sc];
+      function stopHit() { st.stopped = true; st.stopAt = st.age; const fx = posAt(P.t) - P.w / 2;
+        const [hx, hy] = W2(fx, y); lp({ kind: 'flash', x: hx, y: hy, s: 30 + q * 14, life: .28, rgb: QL[q] }); if (q >= 4) lp({ kind: 'flash', x: hx, y: hy, s: 22, life: .14 });
+        const [ix, iy] = W2(fx + 10 + P.ic / 2, y);
+        const ng = q === 2 ? 1 : q === 3 ? 1 : q === 4 ? 2 : 3; for (let i = 0; i < ng; i++) lp({ kind: 'glint', x: ix + rnd(-P.ic * .4, P.ic * .4), y: iy + rnd(-P.ic * .4, P.ic * .4), s: rnd(9, 14) * sc * (q === 5 ? 1.2 : 1), life: .45, delay: .05 + i * .08, rgb: QL[q] });
+        if (q >= 4) st.runAt = st.age;
+        if (q >= 3) for (let i = 0; i < q * 4; i++) { const [sx, sy] = W2(fx + rnd(0, 6), floor - rnd(0, P.h * .6)); lp({ x: sx, y: sy, vx: -rnd(60, 320), vy: -rnd(40, 260), g: 1300, drag: 2.2, s: rnd(.8, 1.5), life: rnd(.3, .6), rgb: QL[q], land: W2(0, floor)[1] }); }
+      }
+      return { get done() { return st.dead; },
+        update(dt) { if (st.dead) return; if (!st.sounded) { st.sounded = true; snd('D' + q, () => dSound(q, P.t)); }
+          if (st.freeze > 0) { st.freeze -= dt; if (st.freeze <= 0) stopHit(); return; }
+          st.age += dt; const t = st.age, moving = t < P.t;
+          // the icon on its spring: pushed forward (left) while the panel brakes, free once it stops; the socket's front wall at -6
+          const a = moving ? A : 0; st.rv += (-a - 900 * st.rx - 20 * st.rv) * dt; st.rx += st.rv * dt;
+          if (st.rx < -6) { st.rx = -6; if (st.rv < -40 && q >= 4 && !st.hitWall) { st.hitWall = true; } st.rv *= -.3; }
+          if (moving) { const v = velAt(t), px = posAt(t), rear = px + P.w / 2;
+            if (P.rate) { st.spark += dt * P.rate * (v / velAt(0)); while (st.spark >= 1) { st.spark--; const [sx, sy] = W2(rear - rnd(0, P.w * .3), floor);
+                lp({ x: sx, y: sy, vx: rnd(-.35, .15) * v + rnd(40, 240), vy: -rnd(50, 280), g: 1600, drag: 1.8, s: rnd(.7, 1.5), life: rnd(.25, .55), rgb: QL[q], land: sy, onLand: p => { if (Math.random() < .25) lp({ kind: 'flash', x: p.x, y: p.y, s: 6, life: .12, rgb: QL[q] }); } }); } }
+            if (q === 5 && Math.random() < dt * 30) { const [sx, sy] = W2(rear + rnd(0, 60), floor); lp({ kind: "ember", x: sx, y: sy, vx: rnd(-10, 10), vy: -rnd(20, 60), s: rnd(.9, 1.4), life: rnd(.8, 1.4), rgb: "255,150,60", a: .8 }); }
+          } else if (!st.stopped && st.freeze <= 0) { if (P.stop) st.freeze = P.stop; else stopHit(); }
+          if (st.stopped && st.out < 0 && !STAY() && t > st.stopAt + HOLD[q]) st.out = 0;
+          if (st.out >= 0) { st.out += dt; if (st.out > .45) st.dead = true; } },
+        draw() { if (st.dead) return; const t = st.age, moving = t < P.t, px = posAt(t), v = moving ? velAt(t) : 0;
+          if (q === 5) this.track(t, px);
+          const fadeIn = clamp(t / .08), fade = st.out >= 0 ? 1 - eIn(clamp(st.out / .45)) : 1;
+          // pitch: dips onto the front corner while braking, rocks back and settles after the stop
+          let th = moving ? -P.pitch * clamp(t / .06) : 0; if (st.stopped) { const k = t - st.stopAt; th = -P.pitch * Math.exp(-7 * k) * Math.cos(20 * k); } else if (st.freeze > 0) th = -P.pitch;
+          ctx.save(); if (o.lanes) { ctx.beginPath(); ctx.rect(x - 157, 0, 315, VH); ctx.clip(); }
+          ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y);
+          ctx.globalAlpha = fadeIn * fade;
+          const pivX = th < 0 ? px - P.w / 2 : px + P.w / 2; ctx.translate(pivX, floor); ctx.rotate(th); ctx.translate(-pivX, -floor);
+          // speed: ghost copies behind the panel while it skids (motion blur), a streak off its rear corners
+          this.body(px, t, 1);
+          if (moving && q >= 3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const L = v * .07; lstreak(px + P.w / 2 + L, y - P.h / 2 + 2, px + P.w / 2 - 6, y - P.h / 2 + 2, 2, .5, QL[q]); lstreak(px + P.w / 2 + L * 1.3, floor - 2, px + P.w / 2 - 6, floor - 2, 3, .7, QL[q]); ctx.restore(); }
+          // the hairline catching light (Epic, Legendary): two heads run from the front corner along top and bottom to the rear
+          if (st.runAt >= 0) { const k = (t - st.runAt) / (q === 5 ? .32 : .26); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            for (const top of [true, false]) { const s = clamp(k), [hx, hy] = edgePt(px, y, P.w, P.h, s, top), [x0, y0] = edgePt(px, y, P.w, P.h, Math.max(0, s - .35), top);
+              if (k < 1) { lstreak(x0, y0, hx, hy, q === 5 ? 4 : 3, 1, QL[q]); lspark(hx, hy, q === 5 ? 2.6 : 2, 1, QL[q]); if (q === 5 && Math.random() < .5) { const [wx, wy] = W2(hx, hy); lp({ x: wx, y: wy, vx: rnd(-60, 60), vy: top ? -rnd(60, 200) : rnd(20, 90), g: 900, drag: 2, s: rnd(.7, 1.2), life: rnd(.25, .45), rgb: QL[q] }); } } }
+            const glow = k < 1 ? 0 : Math.exp(-(k - 1) * 2.5); if (k >= 1 && k < 1.15) { lglow(px + P.w / 2, y, 40, QL[q], 1 - (k - 1) / .15); }
+            st.lineGlow = k < 1 ? clamp(k) : glow; ctx.restore(); }
+          ctx.restore(); },
+        track(t, px) { // the burning track: where the rear edge has scraped, hot at the panel and cooling behind it (time since the rear passed)
+          const rearNow = px + P.w / 2, rearStart = Math.min(x + P.d + P.w / 2, o.lanes ? x + 157 / sc : VW + 40), N = 40, fade = st.out >= 0 ? 1 - clamp(st.out / .3) : 1;
+          if (rearStart <= rearNow) return; ctx.save(); if (o.lanes) { ctx.beginPath(); ctx.rect(x - 157, 0, 315, VH); ctx.clip(); } ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y); ctx.globalCompositeOperation = "lighter";
+          for (let i = 0; i < N; i++) { const x0 = lerp(rearNow, rearStart, i / N), x1 = lerp(rearNow, rearStart, (i + 1) / N), u = 1 - Math.sqrt(clamp((x0 - x - P.w / 2) / P.d)), tp = u * P.t, heat = Math.exp(-(t - tp) * 1.6) * fade;
+            if (heat < .02) continue; const r = 255, g = Math.round(110 + 120 * heat * heat), b = Math.round(40 + 160 * heat ** 4);
+            ctx.fillStyle = `rgba(${r},${g},${b},${.9 * heat})`; ctx.fillRect(x0, floor - 1, x1 - x0 + .5, 2);
+            if (i % 3 === 0) { ctx.save(); ctx.translate((x0 + x1) / 2, floor); ctx.scale(1, .3); lglow(0, 0, 16, "255,130,40", .35 * heat); ctx.restore(); } }
+          ctx.restore(); },
+        body(px, t, solid) { const it = ITEMS[q], L = px - P.w / 2, Tp = y - P.h / 2, r = Math.min(8, P.h / 4);
+          ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = solid ? 14 : 0; ctx.shadowOffsetY = 3;
+          const bg = ctx.createLinearGradient(0, Tp, 0, Tp + P.h); bg.addColorStop(0, 'rgba(22,20,26,.94)'); bg.addColorStop(1, 'rgba(8,8,12,.94)'); ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(L, Tp, P.w, P.h, r); ctx.fill(); ctx.restore();
+          // the gold hairline (brighter in the quality color after the light has run round it)
+          const lg = solid ? (st.lineGlow || 0) : 0; ctx.lineWidth = 1; ctx.strokeStyle = `rgba(255,211,106,${.5 + .2 * lg})`; ctx.beginPath(); ctx.roundRect(L + .5, Tp + .5, P.w - 1, P.h - 1, r); ctx.stroke();
+          if (lg > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${QL[q]},${.8 * lg})`; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
+          // the quality stripe on the front edge
+          ctx.fillStyle = QHEX[q]; ctx.beginPath(); ctx.roundRect(L + 1, Tp + 4, 3, P.h - 8, 1.5); ctx.fill();
+          if (solid && st.stopped && q >= 4) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(L + 2.5, y, P.h * .6, QL[q], .7 * Math.exp(-(t - st.stopAt) * 3)); ctx.restore(); }
+          // the icon in its socket: a dark recess, the icon riding loose on its spring
+          const sx = L + 10 + P.ic / 2, sy = y; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(sx - P.ic / 2 - 7, sy - P.ic / 2 - 2, P.ic + 9, P.ic + 4, 4); ctx.fill();
+          drawIcon(q, sx + (solid ? st.rx : 0), sy, P.ic);
+          const tx = L + 22 + P.ic;
+          if (q === 2) txt(it.name, tx, y + 6, `${P.fs}px ${MORPH}`, QHEX[q]);
+          else { txt(it.name, tx, y - 2, `${P.fs}px ${MORPH}`, QHEX[q]); txt(`${it.info}  ·  item level ${it.ilvl}`, tx, y + 17, `12px ${FRIZ}`, '#ccc2ad'); }
+        } };
+    } };
+})();
+
 // @@OPTIONS
 
 // ---------- engine ----------
