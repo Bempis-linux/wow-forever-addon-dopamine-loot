@@ -8,6 +8,8 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
   **popup remaster designed together with #2 collected appearances** (popup kickoff first, then the appearance moment
   as its follow-on, its own module); then #1 pickpocketing (can't be tested in game yet: no rogue). After 1.7.0 the
   other pre-1.4.0 parts get remastered (rain, bag, Picked up rows, settings).
+- **Popup remaster kickoff: `docs/popups.md`** (2026-12-21): today's styles, what was tried, the brief, the two
+  kickoff questions (which styles stay, how rarity tiers work) and the hand-off to round 1.
 - **Done 2026-12-21: #5** "XP effects at their own spot" (setting xpOwnSpot, sliders xpOwnW/xpOwnH, Move frames key
   xpfx; the game's bar left alone, our fill invisible there). Tested in game by the user.
 - **Transmog API on Forever: all there** (probe 2026-12-21, plan section 0). The DL Probe dev addon sits in
