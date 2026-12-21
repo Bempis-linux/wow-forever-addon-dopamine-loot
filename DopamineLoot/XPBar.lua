@@ -41,7 +41,9 @@ standSB:SetAllPoints()
 standSB:SetMinMaxValues(0, 1)
 standSB:SetValue(1)
 standSB:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-standSB:GetStatusBarTexture():SetVertexColor(1, 1, 1, 0) -- (no art: an alpha of 1 handed back still shows nothing)
+standSB:SetStatusBarColor(1, 1, 1, 0)
+local standTex = standSB:GetStatusBarTexture()
+standTex:SetAlpha(0) -- (no art: never shown; the hand-back below skips it. A vertex alpha alone showed a white bar in game)
 local standPreview = stand:CreateTexture(nil, "BACKGROUND")
 standPreview:SetAllPoints()
 standPreview:SetColorTexture(0.55, 0.3, 0.85, 0.55)
@@ -291,7 +293,7 @@ local function DrawFill(sb, f)
     fill.atlas = nil
   end
   fill:SetDrawLayer(Layer(sb, 1))
-  if fillOn and fillOn ~= their then fillOn:SetAlpha(1) end -- the bar changed under us: the old fill comes back
+  if fillOn and fillOn ~= their and fillOn ~= standTex then fillOn:SetAlpha(1) end -- the bar changed under us: the old fill comes back
   if fillOn ~= their then SaveDiag(sb) end -- (before we hide it: its own alpha and state)
   their:SetAlpha(0)
   fillOn = their
@@ -338,7 +340,7 @@ local function Release()
   st.own, st.shown, st.goal, st.committed, st.holdUntil, st.back, st.look, st.wipe = false, nil, nil, nil, nil, nil, nil, nil
   if st.lvCtl then st.lvCtl.release = true end
   st.lvCtl, st.roll, st.rewAt = nil, nil, nil
-  if fillOn then fillOn:SetAlpha(1); fillOn = nil end
+  if fillOn then if fillOn ~= standTex then fillOn:SetAlpha(1) end; fillOn = nil end
   if fill then fill:Hide() end
   if fill2 then fill2:Hide() end
 end
