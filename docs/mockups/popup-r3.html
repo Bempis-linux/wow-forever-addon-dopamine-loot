@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot popup, round 3: Drop and its settings</title>
+<!--
+  1.7.0 popup remaster, round 3 (docs/popups.md): Drop was picked in round 2; this round shows its own settings
+  driving the live preview (impact per rarity, item shown, weapon pose, ledge look, size, sound, dim, time).
+  Earlier header: round 1. Built from the kit template (wow-design-rounds) with the light kit
+  (wow-animation-craft). A = today's Relic + the by-rarity arrival, copied from popups.html. B-E are new whole popups,
+  each written from scratch with its own drawing, motion and sound; the rarity ladder is built into each one.
+  Shared on purpose (content, not design): the test items (names, the sword model, the icon) and the game screen.
+  Checks: goTo(opt, moment, t) steps a scene muted; __stills([[opt, moment, t], ...], cols, scale, crop); __unfreeze().
+-->
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 310px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #08080b; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 7px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+button.q2 { color: #1eff00; } button.q3 { color: #3a9cff; } button.q4 { color: #c06cff; } button.q5 { color: #ff8000; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+.sgrid .row { grid-template-columns: 118px minmax(0, 1fr); margin-bottom: 6px; }
+.sgrid .seg button { padding: 3px 8px; font-size: 12px; }
+.sgrid h3 { grid-column: 1 / -1; margin: 6px 0 6px; font: 600 11px system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); opacity: .8; }
+.sgrid input[type=range] { width: 150px; accent-color: #b08a3a; vertical-align: middle; }
+.sgrid .val { color: var(--muted); margin-left: 8px; font-size: 12px; }
+@media (max-width: 760px) { .sgrid { grid-template-columns: minmax(0, 1fr); } }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 8px 11px; font-size: 14px; }
+  #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Loot popup: round 3</h1><button id="infoBtn">ⓘ About</button><small>Drop, with its own settings. Change a setting and the preview replays with it.</small></div>
+<div id="tabs"><button data-tab="set" class="on">Drop settings</button><button data-tab="decide">Play</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="set" id="setTab"></div>
+<div class="tab" data-tab="decide" id="decide"></div>
+<div class="tab" data-tab="final" id="final"><div class="row"><span>Round 2</span><div>Drop picked (over Seam and Skid). Today's styles and arrivals stay as they are behind an <b>Old popups</b> switch.</div></div></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost"> Phone boost</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="dirt">Dirt</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>Loop</span><div class="toggles"><label><input type="checkbox" id="loop"> Replay the last one</label><label><input type="checkbox" id="stay"> Stay on screen</label></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><canvas id="stills"></canvas></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), screenEl = document.getElementById('screen');
+let ctx = cv.getContext('2d');
+let W = 0, H = 0; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); resize();
+
+// ---------- math ----------
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+const eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- the light kit (wow-animation-craft); colors are given per particle (rgb) ----------
+const LP = []; let CB = '255,211,106'; const CW = '255,255,255';
+function lglow(x, y, r, rgb, a) { if (a <= 0 || r <= .2) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.4, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function lspark(x, y, s, a, rgb = CB) { lglow(x, y, s * 3.4, rgb, a * .5); lglow(x, y, s * 1.2, CW, a); }
+function lglint(x, y, s, rot, a, rgb = CB) { if (a <= 0 || s <= .5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lglow(0, 0, s * .7, rgb, a * .6); ctx.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[s * .08, s], [s, s * .08]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function lstreak(x0, y0, x1, y1, w, a, rgb = CB) { if (a <= 0) return; ctx.lineCap = 'round'; for (const [ww, col, aa] of [[w, rgb, a * .55], [w * .38, CW, a]]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${aa})`); ctx.strokeStyle = g; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } }
+function lp(o) { LP.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, delay: 0, life: .6, s: 2, kind: 'spark', tw: rnd(0, 6.28), rot: rnd(-.4, .4) }, o)); }
+function drawLP(dt) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of LP) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; if (p.upd) p.upd(p, dt); const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.y = p.land; p.age = p.life; if (p.onLand) p.onLand(p); continue; }
+    const k = clamp(p.age / p.life), rgb = p.rgb || CB;
+    if (p.kind === 'spark') { const sp = Math.hypot(p.vx, p.vy), L = Math.min(p.maxL || 26, sp * .04), a = (1 - k * k) * (p.a || 1); if (L > 1.5) lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.5, a * .8, rgb); lspark(p.x, p.y, p.s * (1 - k * .5), a, rgb); }
+    else if (p.kind === 'ember') lspark(p.x, p.y, p.s, (1 - k) * (.55 + .45 * Math.sin(p.age * 34 + p.tw)) * (p.a || 1), rgb);
+    else if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), sc = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * sc * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5), rgb); }
+    else if (p.kind === 'flash') lglow(p.x, p.y, p.s * (.35 + .65 * eOut(clamp(k * 3))), p.rgb || CW, (1 - k) ** 2 * (p.a || 1)); }
+  ctx.restore(); for (let i = LP.length - 1; i >= 0; i--) if (LP[i].age >= LP[i].life) LP.splice(i, 1); }
+function trailOf(o, key, x, y, n = 8) { const tr = (o.tr ||= {})[key] ||= []; tr.push([x, y]); if (tr.length > n) tr.shift(); return tr; }
+
+// ---------- sound: every node goes through out() so autoLevel can render it offline ----------
+let AC = null, MASTER = null, CUR = null, LEVEL = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; MASTER.connect(comp).connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function out() { if (CUR) return CUR; if (!document.getElementById('snd').checked || (S && S.mute) || window.__mute) return null; const a = ac(); MASTER.gain.value = document.getElementById('boost').checked ? 2 : 1; return { a, dest: MASTER, gain: 1 }; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1, attack = .006) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, osc = o.a.createOscillator(), g = o.a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain * o.gain, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(o.dest); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function noise(dur, gain, freq = 800, q = 1, at = 0, type = 'bandpass') {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, n = Math.ceil(o.a.sampleRate * dur), buf = o.a.createBuffer(1, n, o.a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = o.a.createBufferSource(), bp = o.a.createBiquadFilter(), g = o.a.createGain(); src.buffer = buf; bp.type = type; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain * o.gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(o.dest); src.start(t0); }
+// a bell-like warm ping: a sine, a slightly detuned twin, a soft octave (the addon's chime recipe)
+function bell(f, dur, gain, at = 0) { tone(f, dur, gain, 'sine', at); tone(f * 1.004, dur * .9, gain * .5, 'sine', at); tone(f * 2, dur * .45, gain * .2, 'sine', at); }
+function sndK(name, fn, k) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) * k }; try { fn(); } finally { CUR = prev; } }
+function snd(name, fn, arg) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) }; try { fn(arg); } finally { CUR = prev; } }
+// SOUNDS: name -> [fn, target loudness]. Every option's tiers step up in loudness with rarity.
+const SOUNDS = {};
+async function autoLevel(sounds) { for (const [name, [fn, target]] of Object.entries(sounds)) { const oc = new OfflineAudioContext(1, 44100 * 3, 44100); CUR = { a: oc, dest: oc.destination, gain: 1 }; try { fn(0); } finally { CUR = null; }
+    const d = (await oc.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+    LEVEL[name] = best > 0 ? target / best : 1; } }
+const TIER_LOUD = { 2: .07, 3: .1, 4: .13, 5: .15 };   // Uncommon is heard thousands of times: the quietest
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];   // C major pentatonic: repeats pick a note, never climb
+
+// ---------- the game: a 1280 x 720 screen, your character mid-screen ----------
+const VW = 1280, VH = 720;
+const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], dirt: ['#6a5a44', '#43382a', '#241e16'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
+let GROUND = 'dark';
+let FIT = { s: 1, x: 0, y: 0 };
+function fit() { const s = Math.min(W / VW, H / VH); FIT = { s, x: (W - VW * s) / 2, y: (H - VH * s) / 2 }; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * FIT.x, DPR * FIT.y); }
+function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+const MORPH = 'Georgia, "Palatino Linotype", serif', FRIZ = 'system-ui, sans-serif';   // stand-ins for Morpheus and Friz Quadrata
+function world(lanes) {
+  const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .45, VH * .72, 0, VW * .45, VH * .72, VW * .8); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  if (lanes) { for (let i = 0; i < 4; i++) { const x = LANES[i]; txt(['UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'][i], x, 46, `600 11px ${FRIZ}`, `rgb(${QC[i + 2]})`, 'center', .75, '2px'); if (i) { ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x - 160, 60, 1, VH - 110); } } return; }
+  // the character (a stand-in shape) with the action bars below
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+}
+
+// ---------- the test items (content shared by every option: the game draws the real model and icon) ----------
+const QC = { 2: '30,255,0', 3: '0,112,221', 4: '163,53,238', 5: '255,128,0' };      // the game's quality colors
+const QL = { 2: '160,255,150', 3: '130,195,255', 4: '216,168,255', 5: '255,205,130' }; // the same, lifted (light)
+const QHEX = { 2: '#1eff00', 3: '#0070dd', 4: '#a335ee', 5: '#ff8000' };
+const ITEMS = {
+  2: { name: 'Tarnished Militia Blade', info: 'One-Hand Sword', ilvl: 18 },
+  3: { name: 'Edge of the Quiet Vale', info: 'One-Hand Sword', ilvl: 33 },
+  4: { name: 'Duskforged Greatsword', info: 'Two-Hand Sword', ilvl: 61 },
+  5: { name: 'Emberheart, Oath of Ash', info: 'Two-Hand Sword', ilvl: 80 },
+};
+// the 3D model stand-in: a sword, tip up, drawn about its center, `h` tall; turn = model yaw (squeezes the width)
+const MODELS = {
+  2: { bw: 6.5, steel: [150, 150, 150], guard: '#6b5a44', guardW: 22, grip: '#4a3220', pom: '#7a6a54', gem: null },
+  3: { bw: 7, steel: [170, 182, 200], guard: '#8a96aa', guardW: 26, grip: '#2b3550', pom: '#9aa6ba', gem: '60,140,255' },
+  4: { bw: 9.5, steel: [120, 112, 140], guard: '#3a2c4c', guardW: 34, grip: '#251a30', pom: '#5a4870', gem: '190,90,255' },
+  5: { bw: 10, steel: [190, 170, 150], guard: '#c8902c', guardW: 38, grip: '#3a1c10', pom: '#e0a840', gem: '255,140,30', glow: true },
+};
+function drawModel(q, x, y, h, turn = 0, rot = 0, light = 0) {
+  const M = MODELS[q], k = h / 140, cs = Math.cos(turn), sx = Math.max(.07, Math.abs(cs)), sh = .7 + .3 * sx;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx * k, k);
+  const [r, g, b] = M.steel, bw = M.bw, st = ctx.createLinearGradient(-bw, 0, bw, 0), side = cs >= 0 ? 1 : -1;
+  st.addColorStop(0, `rgb(${r * .55 * sh | 0},${g * .55 * sh | 0},${b * .58 * sh | 0})`); st.addColorStop(.5 - .2 * side * (1 - sx), `rgb(${Math.min(255, r * 1.45 * sh) | 0},${Math.min(255, g * 1.45 * sh) | 0},${Math.min(255, b * 1.4 * sh) | 0})`); st.addColorStop(1, `rgb(${r * .4 * sh | 0},${g * .4 * sh | 0},${b * .45 * sh | 0})`);
+  ctx.fillStyle = st; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-1, -52, 2, 70);   // the fuller
+  if (M.glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const eg = ctx.createLinearGradient(0, -70, 0, 22); eg.addColorStop(0, 'rgba(255,170,60,.85)'); eg.addColorStop(1, 'rgba(255,90,20,.2)'); ctx.fillStyle = eg; ctx.fillRect(-1.6, -60, 3.2, 78); ctx.restore(); }
+  const gw = M.guardW; ctx.fillStyle = M.guard; ctx.beginPath(); ctx.roundRect(-gw / 2, 20, gw, 8, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-gw / 2 + 2, 21, gw - 4, 2);
+  if (M.gem) { lglowF(0, 24, 5, M.gem); }
+  ctx.fillStyle = M.grip; ctx.fillRect(-3.6, 28, 7.2, 30); ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 5; i++) ctx.fillRect(-3.6, 31 + i * 6, 7.2, 1.5);
+  ctx.fillStyle = M.pom; ctx.beginPath(); ctx.arc(0, 63, 6, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(-1.5, 61.5, 2, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(gw / 2, 22); ctx.lineTo(gw / 2, 28); ctx.lineTo(4, 28); ctx.lineTo(4, 69); ctx.lineTo(-4, 69); ctx.lineTo(-4, 28); ctx.lineTo(-gw / 2, 28); ctx.lineTo(-gw / 2, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function lglowF(x, y, r, rgb) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.35, `rgb(${rgb})`); g.addColorStop(1, `rgba(${rgb},.6)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// the icon stand-in (the game's square item icon, its quality border drawn by whoever uses it)
+const ICONS = {};
+function iconCanvas(q, kind = 'sword') {
+  const key = q + kind; if (ICONS[key]) return ICONS[key]; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), keep = ctx;
+  const bg = g.createRadialGradient(54, 50, 4, 64, 64, 96); const hue = { 2: ['#3c4a2e', '#10160c'], 3: ['#2c3e5c', '#0a1020'], 4: ['#3e2a58', '#120a1c'], 5: ['#6a3a14', '#1c0c04'] }[q];
+  bg.addColorStop(0, hue[0]); bg.addColorStop(1, hue[1]); g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  ctx = g; try { if (kind === 'helm') drawHelm(q, 64, 68, 92); else if (kind === 'ring') drawRingItem(q, 64, 60, 78); else drawModel(q, 64, 64, 150, 0, Math.PI / 4); } finally { ctx = keep; }
+  const sh = g.createLinearGradient(0, 0, 0, 128); sh.addColorStop(0, 'rgba(255,255,255,.14)'); sh.addColorStop(.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
+  return (ICONS[key] = c);
+}
+function drawIcon(q, x, y, s, a = 1, border = true, kind = 'sword') {
+  const c = iconCanvas(q, kind); ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, s * .08); ctx.save(); ctx.clip(); ctx.drawImage(c, x - s / 2, y - s / 2, s, s); ctx.restore();
+  if (border) { ctx.lineWidth = Math.max(1.5, s * .05); ctx.strokeStyle = QHEX[q]; ctx.stroke(); }
+  ctx.restore();
+}
+
+// more test items (content, used by B's item-type moments): a helmet and a ring, drawn about their center, `h` tall
+function drawHelm(q, x, y, h, rot = 0, light = 0) {
+  const k = h / 100, M = { 2: ['#8a8f96', '#4a4e54'], 3: ['#9fb0c8', '#46566e'], 4: ['#6a5a86', '#2c2238'], 5: ['#d8a84a', '#6a4414'] }[q];
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  const g = ctx.createLinearGradient(-40, -50, 40, 50); g.addColorStop(0, M[0]); g.addColorStop(.55, M[1]); g.addColorStop(1, '#16141a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-38, 40); ctx.lineTo(-40, -6); ctx.bezierCurveTo(-40, -44, -20, -52, 0, -52); ctx.bezierCurveTo(20, -52, 40, -44, 40, -6); ctx.lineTo(38, 40); ctx.lineTo(16, 50); ctx.lineTo(-16, 50); ctx.closePath(); ctx.fill(); ctx.strokeStyle = `rgba(${QL[q]},.55)`; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(-28, -6, 56, 7); ctx.fillRect(-3, 1, 6, 30);   // the visor slit and nose guard gap
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(-16, -30, 9, 14, -.5, 0, 7); ctx.fill();
+  ctx.fillStyle = M[0]; ctx.fillRect(-4, -60, 8, 14); ctx.fillStyle = `rgb(${QC[q]})`; ctx.beginPath(); ctx.arc(0, -20, 4.5, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-38, 40); ctx.lineTo(-40, -6); ctx.bezierCurveTo(-40, -44, -20, -52, 0, -52); ctx.bezierCurveTo(20, -52, 40, -44, 40, -6); ctx.lineTo(38, 40); ctx.lineTo(16, 50); ctx.lineTo(-16, 50); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
+function drawRingItem(q, x, y, h, rot = 0, light = 0) {
+  const k = h / 60; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  ctx.lineWidth = 7; const g = ctx.createLinearGradient(-24, -24, 24, 24); g.addColorStop(0, '#ffe7a0'); g.addColorStop(.5, '#b8862c'); g.addColorStop(1, '#ffe08a'); ctx.strokeStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 6, 22, 22, 0, 0, 7); ctx.stroke(); lglowF(0, -18, 8, QC[q]);
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 6, 22, 22, 0, 0, 7); ctx.stroke(); }
+  ctx.restore(); }
+
+// ---------- moments: one rarity at the real spot, or the whole ladder side by side ----------
+const SPOT = { x: 860, y: 300 };               // the item's center: right of the character, mid-screen (placement.html)
+const LANES = [170, 485, 800, 1115], LANE_Y = 330;
+const HOLD = { 2: 3.0, 3: 4.0, 4: 5.0, 5: 6.5 };   // time on screen by rarity (today's popup: longer the rarer)
+const MOMENTS = {
+  ladder: { label: 'Ladder', desc: 'All four rarities side by side, a quarter second apart, so the ladder is judged together (lanes are narrower than the real spot).', lanes: true, pops: [[2, 0], [3, .25], [4, .5], [5, .75]] },
+  q2: { label: 'Uncommon', desc: 'One Uncommon at the real spot, right of your character. The most common popup: thousands a week.', pops: [[2, 0]] },
+  q3: { label: 'Rare', desc: 'One Rare at the real spot.', pops: [[3, 0]] },
+  q4: { label: 'Epic', desc: 'One Epic at the real spot.', pops: [[4, 0]] },
+  q5: { label: 'Legendary', desc: 'One Legendary at the real spot: the showpiece.', pops: [[5, 0]] },
+  helm: { label: 'Helmet (Epic)', desc: 'An Epic helmet: armor lands on its base and rocks instead of sticking.', pops: [[4, 0, 'helm']], only: 'B' },
+  ring: { label: 'Ring (Rare)', desc: 'A Rare ring: small items bounce.', pops: [[3, 0, 'ring']], only: 'B' },
+  mixed: { label: 'Mixed loot', desc: 'A sword, a ring, a helmet and a sword side by side: how each kind of item lands, with your settings.', lanes: true, pops: [[2, 0, 'sword'], [3, .25, 'ring'], [4, .5, 'helm'], [5, .75, 'sword']], only: 'B' },
+};
+
+// ---------- the options: each draws its WHOLE popup; make(q, x, y, ctx) returns { update(dt), draw(), done } ----------
+// x, y = the item's resting center; o.room = free space to the right (lanes are narrower than the screen).
+const OPTS = {};
+
+// ===== A. Today in game: the Relic popup with the default arrival per rarity (Arrivals.lua; drawn as in
+// docs/mockups/popup-designs.html, copied unchanged): Uncommon Fireflies, Rare Sapphire flare + ring wave, Epic
+// Implosion + galaxy, Legendary the moment (the screen dims, a comet falls from above the screen, the popup lands)
+// + Supernova. The popup's impact (scale 1.28 -> 0.96 -> 1 in 0.34 s), shake and fade-out are the page's CSS, redrawn.
+(function () {
+  const Q = { 2: ['#1eff00', '#9dff8a', '#0b3a05'], 3: ['#3a8cff', '#9cc8ff', '#0a2650'], 4: ['#a335ee', '#d9a8ff', '#2e0b48'], 5: ['#ff8000', '#ffd08a', '#4a2000'] };
+  const NAMECOLOR = { 2: '#1eff00', 3: '#5aa8ff', 4: '#b75cff', 5: '#ff9a2a' };
+  const R = (a, b) => a + Math.random() * (b - a);
+  const QCA = { 2: [0.12, 1, 0], 3: [0, 0.44, 0.87], 4: [0.64, 0.21, 0.93], 5: [1, 0.5, 0] };
+  function sword(x, y, angle, c, long) { // View.lua's Relic stand-in, as in round 1's A
+    const rgba = (c, a, lift = 0) => `rgba(${Math.round(Math.min(1, c[0] + lift) * 255)},${Math.round(Math.min(1, c[1] + lift) * 255)},${Math.round(Math.min(1, c[2] + lift) * 255)},${a})`;
+    const sx = Math.cos(angle), shade = 0.75 + 0.25 * Math.abs(sx); ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(0.06, Math.abs(sx)), 1); const L = long ? 1.15 : 1;
+    const steel = ctx.createLinearGradient(-9, 0, 9, 0); steel.addColorStop(0, `rgba(${150 * shade},${160 * shade},${175 * shade},1)`); steel.addColorStop(0.5, `rgba(${235 * shade},${240 * shade},${250 * shade},1)`); steel.addColorStop(1, `rgba(${110 * shade},${118 * shade},${130 * shade},1)`);
+    ctx.fillStyle = steel; ctx.beginPath(); ctx.moveTo(0, -62 * L); ctx.lineTo(8, -48 * L); ctx.lineTo(7, 16); ctx.lineTo(-7, 16); ctx.lineTo(-8, -48 * L); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgba(c, 1, 0.15); ctx.fillRect(-26, 16, 52, 7); ctx.fillStyle = '#4a3220'; ctx.fillRect(-4, 23, 8, 24); ctx.fillStyle = rgba(c, 1, 0.3); ctx.beginPath(); ctx.arc(0, 51, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  function star(g, x, y, s, a, c) { if (s <= 0) return; g.save(); g.translate(x, y); g.globalAlpha = a; g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .16 : s, an = i * Math.PI / 4; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); } g.fill(); g.restore(); }
+  function streak(g, x, y, w, h, a, c) { const gr = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); gr.addColorStop(0, 'transparent'); gr.addColorStop(.5, c); gr.addColorStop(1, 'transparent'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - w / 2, y - h / 2, w, h); }
+  function aSound(q) { if (q === 2) { bell(1568, .5, .05); } if (q === 3) { bell(1318.5, 1.1, .3); bell(1975.5, 1, .24, .1); }
+    if (q === 4) { tone(120, .5, .3, 'sine', 0, .42); [1046.5, 1318.5, 1568].forEach((f, i) => bell(f, 1.6, .22, .03 + i * .07)); bell(2093, 1.6, .25, .24); [523.25, 783.99, 1046.5].forEach(f => tone(f, 1.6, .07, 'sine', .3, 1, .25)); }
+    if (q === 5) { tone(140, 1.6, .4, 'sine', 0, .27); tone(70, 1.8, .3, 'sine', 0, .4); noise(.2, .12, 300, .6); [523.25, 659.25, 783.99, 1046.5].forEach(f => bell(f, 2.2, .16, .18)); bell(2093, 1.6, .16, .55); bell(2637, 1.5, .13, .68); } }
+  for (const q of [2, 3, 4, 5]) SOUNDS['A' + q] = [() => aSound(q), TIER_LOUD[q]];
+  OPTS.A = { name: 'Today (Old popups)', desc: '<b>A. Today in game.</b> The Relic popup with the default arrival for each rarity (Arrivals page): Uncommon Fireflies, Rare Sapphire flare with a ring wave, Epic Implosion and galaxy, Legendary the moment (the screen dims, a comet falls from above the screen and the popup lands) then Supernova. Copied unchanged from popup-designs.html as the bar to beat.',
+    make(q, x, y, o) {
+      const st = { age: 0, dead: false, parts: [], rings: [], special: [], galaxy: null, implode: null, timers: [], impactAt: q === 5 ? 9 : 0, shakeAt: -9, dim: 0, flashAt: -9, out: -1, shown: q !== 5, sounded: false };
+      const [c, cl] = Q[q], cx = x, cy = y; // the item's center; center() in the page used 32% down the item: about here
+      const at = (t, fn) => st.timers.push({ t, fn });
+      const burst = (x, y, c, n, speed, o = {}) => { for (let i = 0; i < n; i++) { const a = o.up ? -Math.PI / 2 + R(-(o.fan || 1.4), o.fan || 1.4) : R(0, Math.PI * 2), v = R(.45, 1) * speed;
+        st.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: -R(0, o.delay || 0), life: R(.5, .9) * (o.life || 1), c: o.colors ? o.colors[i % o.colors.length] : c, s: R(1.6, 3.2) * (o.size || 1), g: o.g ?? 160, drag: o.drag ?? 2.6, kind: o.kind || 'dot', ph: R(0, 6), trail: o.trail ? [] : null }); } };
+      const glints = (x, y, n, spread, delay = 0) => { for (let i = 0; i < n; i++) st.parts.push({ x: x + R(-spread, spread), y: y + R(-spread * .8, spread * .9), vx: 0, vy: 0, age: -delay - i * .075, life: .45, c: '#fff', s: R(9, 16), g: 0, drag: 0, kind: 'star' }); };
+      const ring = (x, y, c, r1, delay = 0, life = .6, w = 3) => st.rings.push({ x, y, c, r1, age: -delay, life, w });
+      const shakePop = () => { st.shakeAt = st.age; };
+      const ay = cy - 30;   // the arrivals center: 32% down the item
+      function green(x, y) { for (let i = 0; i < 28; i++) { const a = R(0, 6.28), v = R(180, 320);
+          st.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: -R(0, .1), life: R(2.4, 3), c: [cl, '#e8ff9a', c, '#fff6a0'][i % 4], s: R(1.6, 2.6), g: 0, drag: 0, kind: 'fly', ph: i / 28 * 6.28, home: [x, y + 20], trail: [] }); }
+        ring(x, y, cl, 100, 0, .5, 3); glints(x, y, 2, 30); }
+      function blue(x, y) { ring(x, y, cl, 130, 0, .65, 3.5);
+        st.special.push({ t: 0, life: 1.1, front: true, draw(s) { const u = s.t / 1.1, a = u < .15 ? u / .15 : 1 - (u - .15) / .85, w = 520 * (0.6 + .4 * Math.min(1, s.t / .2));
+          streak(ctx, x, y, w, 6, a, '#fff'); streak(ctx, x, y, w, 28, a, cl); star(ctx, x, y, 46 * (1 + .2 * Math.sin(s.t * 20)) * a, a, '#fff');
+          for (const [dx, rr, al] of [[60, 10, .5], [110, 18, .3], [-80, 7, .4]]) { ctx.globalAlpha = a * al; ctx.strokeStyle = cl; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + dx, y + dx * .15, rr, 0, 7); ctx.stroke(); } } });
+        glints(x, y, 4, 60); }
+      function epic(x, y) { const blast = () => { burst(x, y, cl, 34, 520, { g: 60, drag: 2.4, life: 1.1, size: 1.3 }); ring(x, y, '#fff', 70, 0, .3, 5); ring(x, y, cl, 140, 0, .7, 4); ring(x, y, '#fff', 190, .2, .8, 2); glints(x, y, 12, 105); shakePop();
+          at(st.age + .25, () => { st.galaxy = { t: 0, x, y: y + 20, s: Array.from({ length: 80 }, (_, i) => ({ a: R(0, 6.28), r: R(20, 140), z: R(1, 2.6), c: i % 4 ? cl : '#fff' })) }; }); };
+        st.implode = { t: 0, x, y, c: cl, onBlast: blast, m: Array.from({ length: 26 }, () => { const a = R(0, 6.28), d = R(150, 240); return { x0: x + Math.cos(a) * d, y0: y + Math.sin(a) * d * .8 }; }) }; }
+      function comet(x, y) { st.special.push({ t: 0, life: .62, front: true, draw(s) { const u = Math.min(1, s.t / .55), e = Math.pow(u, 2.2), hy = -60 + (y + 60) * e, len = 80 + 420 * e, a = s.t < .55 ? 1 : 0;
+          const gr = ctx.createLinearGradient(0, hy, 0, hy - len); gr.addColorStop(0, '#fff3c0'); gr.addColorStop(.3, '#ffb040'); gr.addColorStop(1, 'transparent'); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.fillRect(x - 13, hy - len, 26, len);
+          const hd = ctx.createRadialGradient(x, hy, 2, x, hy, 40); hd.addColorStop(0, '#fff'); hd.addColorStop(.4, '#ffc060'); hd.addColorStop(1, 'transparent'); ctx.fillStyle = hd; ctx.beginPath(); ctx.arc(x, hy, 40, 0, 7); ctx.fill(); star(ctx, x, hy, 30, a, '#fff'); } }); }
+      function legendary(x, y) { const gold = ['#ffd100', '#ffb040', '#fff3c0']; st.flashAt = st.age; shakePop();
+        st.special.push({ t: 0, life: 1.4, front: true, draw(s) { const u = s.t / 1.4, a = u < .08 ? u / .08 : Math.pow(1 - (u - .08) / .92, 1.4); streak(ctx, x, y, 1100, 7, a, '#fff'); streak(ctx, x, y, 900, 40, a * .8, '#ffc060'); streak(ctx, x, y, 500, 110, a * .3, c); star(ctx, x, y, 80 * a, a, '#fff'); } });
+        ring(x, y, '#fff', 120, 0, .35, 6); ring(x, y, '#ffd100', 220, .08, .8, 5); ring(x, y, c, 320, .2, 1, 3);
+        burst(x, y, '#ffd100', 70, 640, { g: 120, drag: 2, life: 1.4, size: 1.4, colors: gold }); glints(x, y, 14, 130);
+        st.special.push({ t: -.4, life: 3.2, draw(s) { const a = Math.min(1, s.t / .4) * (1 - Math.max(0, (s.t - 2.4) / .8)), r = 92 + 6 * Math.sin(s.t * 2);
+          ctx.globalAlpha = a * .7; ctx.strokeStyle = '#ffd100'; ctx.lineWidth = 3; ctx.shadowColor = '#ffb040'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
+          if (Math.random() < .4) st.parts.push({ x: x + R(-80, 80), y: y + R(20, 60), vx: R(-10, 10), vy: R(-80, -40), age: 0, life: R(1.2, 2), c: gold[Math.floor(R(0, 3))], s: R(1.4, 2.4), g: -15, drag: .5, kind: 'ember', ph: R(0, 6) }); } }); }
+      if (q === 5) { at(0, () => { st.dimOn = 0; }); at(.2, () => comet(cx, ay)); at(.75, () => { st.shown = true; st.impactAt = st.age; }); at(.81, () => { legendary(cx, ay); }); at(2.6, () => { st.dimOff = st.age; }); }
+      else at(.34, () => (q === 2 ? green : q === 3 ? blue : epic)(cx, ay));
+      const hideAt = q === 5 ? 6.5 : 5.0;
+      return { get done() { return st.dead; },
+        update(dt) { if (st.dead) return; st.age += dt; const t = st.age;
+          if (!st.sounded && t >= (q === 5 ? .75 : .34)) { st.sounded = true; snd('A' + q, () => aSound(q)); }
+          for (let i = st.timers.length - 1; i >= 0; i--) if (t >= st.timers[i].t) { const f = st.timers[i].fn; st.timers.splice(i, 1); f(); }
+          if (st.out < 0 && !STAY() && t >= hideAt) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out >= .7 && !st.parts.length && !st.special.length) st.dead = true; if (st.out > 4) st.dead = true; }
+          for (const s of st.special) s.t += dt; st.special = st.special.filter(s => s.t < s.life);
+          if (st.galaxy) { st.galaxy.t += dt; if (st.galaxy.t >= 2.2) st.galaxy = null; else for (const s of st.galaxy.s) s.a += dt * (2.6 / (s.r / 40 + .4)); }
+          for (const r of st.rings) r.age += dt; st.rings = st.rings.filter(r => r.age < r.life);
+          if (st.implode) { st.implode.t += dt; if (st.implode.t >= .45) { const f = st.implode.onBlast; st.implode = null; f(); } }
+          for (const p of st.parts) { p.age += dt; if (p.age < 0) continue;
+            if (p.home) { const [hx, hy] = p.home, ph = p.age; if (ph > .5 && ph < 1.4) { const an = p.ph + ph * 1.8, tx = hx + Math.cos(an) * 70, ty = hy + Math.sin(an) * 34; p.vx += (tx - p.x) * 14 * dt; p.vy += (ty - p.y) * 14 * dt; p.vx *= Math.exp(-4 * dt); p.vy *= Math.exp(-4 * dt); }
+              else if (ph >= 1.4) { p.vy -= 260 * dt; p.vx += R(-200, 200) * dt; } else { p.vx *= Math.exp(-2.2 * dt); p.vy *= Math.exp(-2.2 * dt); } }
+            else { const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; }
+            if (p.kind === 'ember') p.vx += Math.sin(p.age * 4 + p.ph) * 30 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.trail) { p.trail.unshift([p.x, p.y]); if (p.trail.length > 7) p.trail.pop(); } }
+          st.parts = st.parts.filter(p => p.age < p.life); },
+        draw() { if (st.dead) return; const t = st.age;
+          // the Legendary moment's dim (under the popups), and its white flash
+          if (q === 5) { const on = st.dimOn !== undefined ? clamp(t / .25) : 0, off = st.dimOff !== undefined ? clamp((t - st.dimOff) / .25) : 0, a = .55 * on * (1 - off);   // (the page's #edge: opacity .55 over .25 s)
+            if (a > 0) { ctx.fillStyle = `rgba(4,3,8,${a})`; ctx.fillRect(0, 0, VW, VH); } }
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          if (st.galaxy) { const g = st.galaxy, u = g.t / 2.2; for (const s of g.s) { const grow = Math.min(1, g.t / .5); ctx.globalAlpha = Math.min(1, g.t * 3) * (1 - u) * .95; ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(g.x + Math.cos(s.a) * s.r * grow, g.y + Math.sin(s.a) * s.r * .45 * grow, s.z, 0, 7); ctx.fill(); } }
+          for (const s of st.special) if (!s.front && s.t >= 0) s.draw(s);
+          ctx.restore();
+          // the popup: Relic glow, the item, the plate; impact scale, shake, fade out
+          if (st.shown) { const it = t - st.impactAt, u = clamp(it / .34);
+            let sc = 1, al = 1; if (u < 1) { sc = u < .6 ? lerp(1.28, .96, eOut(u / .6)) : lerp(.96, 1, (u - .6) / .4); al = clamp(u / .12); }
+            let sx = 0, sy = 0; const sk = (t - st.shakeAt) / .25; if (sk >= 0 && sk < 1) { const k = [[0, 0], [-4, 2], [4, -2], [-2, -1], [0, 0]], i = sk * 4, i0 = Math.floor(i), f = i - i0; sx = lerp(k[i0][0], k[i0 + 1][0], f); sy = lerp(k[i0][1], k[i0 + 1][1], f); }
+            let oy = 0; if (st.out >= 0) { const v = clamp(st.out / .7); al *= 1 - eIn(v); oy = -14 * eIn(v); }
+            ctx.save(); ctx.globalAlpha = al; ctx.translate(cx + sx, cy + sy + oy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(cx, cy - 10, 0, cx, cy - 10, 100); gl.addColorStop(0, Q[q][1]); gl.addColorStop(.25 / .66 * .66, Q[q][0]); gl.addColorStop(.66, 'rgba(0,0,0,0)'); ctx.globalAlpha = al * .5; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy - 10, 100, 0, 7); ctx.fill(); ctx.restore();
+            sword(cx, cy, q >= 4 ? (t < 1.4 ? eOut(t / 1.4) * Math.PI * 2 : .3 * Math.sin((t - 1.4) * .9)) : .45 * Math.sin(t * .9), QCA[q], q >= 4);
+            const it2 = ITEMS[q]; txt(it2.name, cx, cy + 104, `19px ${MORPH}`, NAMECOLOR[q], 'center');
+            const rl = ctx.createLinearGradient(cx - 80, 0, cx + 80, 0); rl.addColorStop(0, 'rgba(0,0,0,0)'); rl.addColorStop(.5, Q[q][0]); rl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rl; ctx.fillRect(cx - 80, cy + 110, 160, 1.5);
+            txt(`${it2.info} · Item level ${it2.ilvl}`, cx, cy + 126, `12px ${FRIZ}`, '#ccc2ad', 'center'); ctx.restore(); }
+          // the front layer: rings, the implosion, flares, the comet, the particles
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const s of st.special) if (s.front && s.t >= 0) s.draw(s);
+          for (const r of st.rings) { if (r.age < 0) continue; const u = r.age / r.life, rad = 10 + (r.r1 - 10) * (1 - Math.pow(1 - u, 3)); ctx.globalAlpha = (1 - u) * .9; ctx.strokeStyle = r.c; ctx.lineWidth = r.w * (1 - u * .6); ctx.beginPath(); ctx.arc(r.x, r.y, rad, 0, 7); ctx.stroke(); }
+          if (st.implode) { const m0 = st.implode, u = Math.min(1, m0.t / .45), e = u * u * u; for (const m of m0.m) { ctx.globalAlpha = Math.min(1, m0.t * 4); ctx.fillStyle = m0.c; ctx.beginPath(); ctx.arc(m.x0 + (m0.x - m.x0) * e, m.y0 + (m0.y - m.y0) * e, 2.4 + 1.5 * e, 0, 7); ctx.fill(); } }
+          for (const p of st.parts) { if (p.age < 0) continue; const u = p.age / p.life;
+            if (p.kind === 'star') { star(ctx, p.x, p.y, p.s * Math.sin(Math.PI * u), .95, p.c); continue; }
+            const blink = p.kind === 'fly' ? .35 + .65 * Math.max(0, Math.sin(p.age * 8 + p.ph)) : 1, a = (p.kind === 'ember' ? Math.sin(Math.PI * u) : 1 - u) * blink;
+            if (p.trail) { ctx.strokeStyle = p.c; ctx.lineWidth = p.s; ctx.lineCap = 'round'; ctx.globalAlpha = a * .35; ctx.beginPath(); p.trail.forEach(([tx, ty], i) => i ? ctx.lineTo(tx, ty) : ctx.moveTo(tx, ty)); ctx.stroke(); }
+            ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill(); if (p.kind === 'fly') { ctx.globalAlpha = a * .3; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 3.2, 0, 7); ctx.fill(); } }
+          ctx.restore();
+          if (q === 5) { const f = (t - st.flashAt) / .35; if (f >= 0 && f < 1) { ctx.fillStyle = `rgba(255,255,255,${.5 * (1 - eOut(f))})`; ctx.fillRect(0, 0, VW, VH); } } } };
+    } };
+})();
+
+// ===== B. Drop (round 2: today's impact level). The item falls and bites into a ledge of light; the ledge is the
+// element and every tier's payoff is the ledge answering the weight. Physics: gravity + a throw, no bounce for a
+// weapon (it sticks: damped quiver about the tip), bounces for armor and small items (restitution, rocking), a hit-stop
+// on the heavy tiers, light dust with drag and gravity landing back on the ledge, and from Epic a shock running out
+// along the ledge (heads at constant speed losing strength) that throws sparks up as it passes.
+(function () {
+  const T = {   // h model height, drop (px above the spot; null = from the top of the screen), v0 throw, g gravity, bite,
+                // lw ledge width, flare = the ledge whipping out wide on the hit, stop hit-stop, dust, shock reach, glints
+    2: { h: 76, drop: 120, v0: 0, g: 2600, bite: 5, lw: 300, flare: 380, stop: 0, dust: 16, shock: 0, glints: 2, jolt: 2.5, fs: 18 },
+    3: { h: 104, drop: 260, v0: 300, g: 3000, bite: 9, lw: 260, flare: 520, stop: .04, dust: 28, shock: 0, glints: 4, jolt: 3.5, fs: 20 },
+    4: { h: 124, drop: null, v0: 700, g: 3200, bite: 13, lw: 300, flare: 640, stop: .07, dust: 36, shock: 300, glints: 6, jolt: 5, fs: 21 },
+    5: { h: 140, drop: null, v0: 1000, g: 3400, bite: 17, lw: 340, flare: 1280, stop: .11, dust: 50, shock: 760, glints: 8, jolt: 8, fs: 24 },
+  };
+  // Drop's own settings (round 3): impact per rarity, the item shown, weapon pose, ledge look, size, sound, dim, time
+  window.DS = { compact: true, imp: { 2: 'normal', 3: 'normal', 4: 'normal', 5: 'normal' }, item: 'model', pose: 'point', ledge: 'light', size: 1, sound: 'full', dim: true, time: 'normal' };
+  function tune(q) { const b = T[q], lv = DS.imp[q], P = { ...b };
+    if (lv === 'calm') Object.assign(P, { drop: Math.min(b.drop ?? 999, 110 + 40 * (q - 2)), v0: b.v0 * .3, stop: b.stop * .4, dust: Math.round(b.dust * .45), shock: 0, flare: Math.min(b.flare, b.lw * 1.35), glints: Math.ceil(b.glints / 2), jolt: b.jolt * .4 });
+    if (lv === 'big') Object.assign(P, { drop: q === 2 ? 220 : null, v0: q === 2 ? 200 : Math.max(b.v0, 450) * 1.25, stop: q === 5 ? .18 : q === 2 ? .03 : Math.max(b.stop, .05) * 1.4, dust: Math.round(b.dust * 1.4), shock: q === 2 ? 0 : Math.min(1280, Math.max(b.shock, 260) * 1.35),
+      flare: q === 4 ? 1000 : Math.min(1280, b.flare * 1.35), glints: b.glints + 2, jolt: b.jolt * (q === 5 ? 1.5 : 1.3), shock2: q >= 4 });
+    const k = DS.size; P.h *= k; P.lw *= k; P.fs = Math.round(b.fs * Math.sqrt(k)); if (P.flare < 1280) P.flare *= k; return P; }
+  const LEAD = { 2: 0, 3: 0, 4: 0, 5: .32 };   // Legendary: the moment first (the screen dims, the ledge draws across the screen)
+  function bSound(q, kind, lv = 'normal') { const n = pick(SCALE.slice(0, 4)); if (lv === 'big') { tone(43, 1.1, .32, 'sine', .01, .85); tone(86, .3, .12, 'sine', 0, .6); }
+    if (q === 2) { tone(150, .14, .32, 'sine', 0, .55); tone(300, .05, .05, 'sine', 0, .6); bell(n * 2, .5, .06, .01); }
+    if (q === 3) { tone(130, .24, .36, 'sine', 0, .5); tone(66, .3, .26); bell(n, .9, .12, .01); bell(n * 1.5, .8, .08, .06); bell(n * 2, .6, .04, .03); }
+    if (q === 4) { tone(112, .4, .4, 'sine', 0, .45); tone(56, .6, .34); tone(48, .9, .14, 'sine', .05, .8); [1, 1.25, 1.5].forEach((m, i) => bell(n * m, 1.2, .09, .03 + i * .06)); bell(n * 2, 1, .06, .22); }
+    if (q === 5) { tone(92, 1.2, .44, 'sine', 0, .4); tone(46, 1.5, .36); tone(38, 1.4, .18, 'sine', .08, .85); tone(72, .5, .2, 'sine', .14, .5);
+      [1, 1.25, 1.5, 2].forEach((m, i) => bell(n * m, 2.2, .09, .06 + i * .03)); bell(n * 3, 1.4, .05, .3); bell(n * 4, 1.2, .03, .45); }
+    if (DS.ledge === 'stone') { tone(78 + q * 6, .22, .22, 'sine', 0, .6); tone(420 + q * 30, .05, .04, 'triangle', .01, .8); }
+    if (kind === 'helm') tone(240, .12, .08, 'triangle', 0, .7); if (kind === 'ring') { bell(2093, .4, .05); bell(2637, .3, .03, .21); bell(2349, .25, .02, .36); }
+  }
+  for (const q of [2, 3, 4, 5]) SOUNDS['B' + q] = [() => bSound(q), TIER_LOUD[q]];
+  function ledgeLine(cx, yL, w, a, q, hot = 0) { if (w < 2 || a <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.save(); ctx.translate(cx, yL); ctx.scale(1, .05); lglow(0, 0, w / 2, QC[q], .55 * a); ctx.restore();
+    const g = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); g.addColorStop(0, `rgba(${QC[q]},0)`); g.addColorStop(.25, `rgba(${QC[q]},${.55 * a})`); g.addColorStop(.5, `rgba(${QL[q]},${a})`); g.addColorStop(.75, `rgba(${QC[q]},${.55 * a})`); g.addColorStop(1, `rgba(${QC[q]},0)`);
+    ctx.fillStyle = g; ctx.fillRect(cx - w / 2, yL - 1.2 - hot, w, 2.4 + hot * 2);
+    const c = ctx.createLinearGradient(cx - w * .3, 0, cx + w * .3, 0); c.addColorStop(0, 'rgba(255,255,255,0)'); c.addColorStop(.5, `rgba(255,255,255,${Math.min(1, (.55 + hot) * a)})`); c.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = c; ctx.fillRect(cx - w * .3, yL - .6, w * .6, 1.2);
+    ctx.restore(); }
+  // the stone ledge: a short dark slab with the gold hairline; the hit cracks it and the cracks glow out along it
+  function stoneLedge(cx, yL, w, a, q, st, ht, reach) { if (a <= 0) return; const h = 10 * DS.size;
+    ctx.save(); ctx.globalAlpha *= a; const g = ctx.createLinearGradient(0, yL, 0, yL + h); g.addColorStop(0, '#565046'); g.addColorStop(.35, '#36322c'); g.addColorStop(1, '#141218');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(cx - w / 2, yL, w, h, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,211,106,.55)'; ctx.fillRect(cx - w / 2 + 3, yL, w - 6, 1);
+    if (st.cracks && ht < .4) { const k = 1 - ht / .4; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${QL[q]},${.8 * k})`; ctx.fillRect(cx - w / 2 + 3, yL - .5, w - 6, 2); ctx.fillStyle = `rgba(${QC[q]},${.25 * k})`; ctx.fillRect(cx - w / 2 + 3, yL + 2, w - 6, 8 * DS.size - 3); ctx.restore(); }
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; for (const e of [-1, 1]) { const eg = ctx.createLinearGradient(cx + e * w / 2, 0, cx + e * (w / 2 - 30), 0); eg.addColorStop(0, 'rgba(8,8,11,1)'); eg.addColorStop(1, 'rgba(8,8,11,0)'); ctx.fillStyle = eg; ctx.fillRect(e > 0 ? cx + w / 2 - 30 : cx - w / 2, yL - 1, 30, h + 2); }
+    if (st.cracks) { const hot = .18 + .82 * Math.exp(-ht * 1.6), lit = st.cracks.filter(c => Math.abs(c.x1 - st.cx0) <= reach);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.beginPath(); for (const c of st.cracks) { ctx.moveTo(c.x0, c.y0); ctx.lineTo(c.x1, c.y1); } ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${QL[q]},${.9 * hot})`; ctx.lineWidth = 1.4; ctx.beginPath(); for (const c of lit) { ctx.moveTo(c.x0, c.y0); ctx.lineTo(c.x1, c.y1); } ctx.stroke();
+      for (const c of lit) lglow(c.x1, c.y1, 6, QL[q], .5 * hot); }
+    ctx.restore(); }
+  OPTS.B = { name: 'Drop', desc: '<b>Drop, round 3: with its own settings.</b> Set it up on the Drop settings tab; every change replays here. From round 2: The item falls and bites into a ledge of light; every tier’s payoff is the ledge answering the weight. Uncommon: a short drop, the ledge whips wide, green chips skip along it. Rare: from higher with a trail, a hit-stop, the ledge flares out, dust thrown up and landing back. Epic: thrown down from the top of the screen, a heavier stop, and a shock runs out along the ledge throwing sparks up as it goes. Legendary: the screen dims and the ledge draws across the whole screen; the item comes down burning, the longest stop, the screen jolts down, the shock runs to both screen edges and a band of light lifts off the whole ledge, glints climb the blade, embers. Weapons stick point first and quiver; armor lands on its base and rocks; small items bounce (see the Helmet and Ring buttons).',
+    make(q, x, y, o) {
+      const P = tune(q); if (o.lanes) { P.flare = Math.min(P.flare, 290); P.shock = Math.min(P.shock, 140); P.lw = Math.min(P.lw, 260); } const base = o.kind || 'sword'; const kind = DS.item === 'icon' ? 'icon' : base === 'sword' && DS.pose === 'upright' ? 'swordUp' : base, sc = DS.size;
+      const H = kind === 'icon' ? (q === 2 ? 40 : 46 + 8 * (q - 3)) * sc : kind === 'ring' ? 44 * sc : kind === 'helm' ? P.h * .78 : P.h, compact = q === 2 && DS.compact, mx = compact ? x - 100 : x;
+      const blade = kind === 'sword' || kind === 'swordUp', rocks = kind === 'helm' || kind === 'swordUp' || kind === 'icon';
+      const bite = kind === 'sword' ? P.bite : 0, yL = y + H / 2 - bite, lead = q === 5 && DS.imp[5] !== 'calm' ? LEAD[q] : 0, dim = q === 5 && DS.dim;
+      const y0 = P.drop === null ? -H - 40 : y - P.drop, H0 = y - y0, tf = (-P.v0 + Math.sqrt(P.v0 * P.v0 + 2 * P.g * H0)) / P.g;
+      const st = { age: 0, freeze: 0, hit: false, out: -1, dead: false, emb: 0, later: [], bounce: null, sounded: false };
+      const at = (t, fn) => st.later.push({ at: t, fn }), hold = (HOLD[q] + (q === 5 ? 1 : 0)) * { short: .6, normal: 1, long: 1.6 }[DS.time], it = base === 'helm' ? { ...ITEMS[q], name: 'Duskforged Greathelm' } : base === 'ring' ? { ...ITEMS[q], name: 'Band of the Quiet Vale' } : ITEMS[q];
+      const drawItem = (cx, cy, rot, light, turn) => { if (kind === 'icon') { ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); drawIcon(q, 0, 0, H, 1, true, base); if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,255,255,${light * .6})`; ctx.beginPath(); ctx.roundRect(-H / 2, -H / 2, H, H, H * .08); ctx.fill(); } ctx.restore(); }
+        else if (kind === 'swordUp') drawModel(q, cx, cy, H, turn, rot, light); else if (kind === 'helm') drawHelm(q, cx, cy, H, rot, light); else if (kind === 'ring') drawRingItem(q, cx, cy, H, rot, light); else drawModel(q, cx, cy, H, turn, Math.PI + rot, light); };
+      function impact() { st.hit = true; st.hitAt = st.age; sndK('B' + q, () => bSound(q, kind, DS.imp[q]), DS.imp[q] === 'calm' ? .5 : 1);
+        if (DS.ledge === 'stone') { st.cx0 = mx; st.cracks = []; for (const sd of [-1, 1]) { let cx = mx, cy = yL + 1; const n = 4 + q; for (let i = 0; i < n; i++) { const nx = cx + sd * rnd(8, 22) * sc, ny = clamp(yL + 1 + rnd(0, 8) * sc, yL + 1, yL + 9 * sc); st.cracks.push({ x0: cx, y0: cy, x1: nx, y1: ny }); if (Math.random() < .35) st.cracks.push({ x0: nx, y0: ny, x1: nx + sd * rnd(4, 10), y1: yL + 9 * sc }); cx = nx; cy = ny; } } }
+        const k = q === 5 ? 1.5 : q === 4 ? 1.2 : 1;
+        lp({ kind: 'flash', x: mx, y: yL, s: 60 + 40 * (q - 2), life: .36, rgb: QL[q] }); lp({ kind: 'flash', x: mx, y: yL, s: 24 + 8 * q, life: .16 }); if (q >= 4) lp({ kind: 'flash', x: mx, y: yL - H * (kind === 'swordUp' ? .15 : .4), s: 120 + 60 * (q - 4), life: .45, rgb: QC[q], a: kind === 'swordUp' ? .4 : .7 });
+        for (let i = 0; i < P.dust; i++) { const sd = i % 2 ? 1 : -1;   // dust skidding both ways along the ledge
+          lp({ x: mx + sd * rnd(0, 6), y: yL - 1, vx: sd * rnd(160, 560) * k, vy: -rnd(40, 200) * k, g: 1500, drag: 2.2, s: rnd(1, 2), maxL: 12, life: rnd(.45, .9), rgb: DS.ledge === 'stone' && i % 3 ? '200,186,160' : QL[q], land: yL, onLand: p => { if (Math.random() < .4) lp({ kind: 'flash', x: p.x, y: yL, s: 7, life: .14, rgb: QL[q] }); } }); }
+        if (q >= 3) for (let i = 0; i < 6 + q * 3; i++) { const a = -Math.PI / 2 + rnd(-.55, .55), v = rnd(260, 620) * k;   // debris thrown up, landing back on the ledge
+          lp({ x: mx + rnd(-5, 5), y: yL - 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1700, drag: 1.2, s: rnd(.9, 1.7), life: rnd(.6, 1.1), rgb: QL[q], land: yL, onLand: p => lp({ kind: 'flash', x: p.x, y: yL, s: 9, life: .16, rgb: QL[q] }) }); }
+        for (let i = 0; i < P.glints; i++) { const gy = blade ? y - H / 2 + (i + .5) / P.glints * H * .9 : y + rnd(-H * .45, H * .3);   // climbing the item
+          lp({ kind: 'glint', x: mx + rnd(-10, 10) * (blade ? .5 : 2), y: gy, s: rnd(12, 18) * (q === 5 ? 1.25 : 1), life: .5, delay: .05 + (P.glints - i - 1) * .07, rgb: QL[q] }); }
+        if (q === 2) { for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1; lp({ x: mx + sd * rnd(2, 8), y: yL - 2, vx: sd * rnd(120, 260), vy: -rnd(120, 260), g: 1800, drag: 1.5, s: rnd(1, 1.6), life: rnd(.35, .6), rgb: QL[q], land: yL, onLand: p => lp({ kind: 'flash', x: p.x, y: yL, s: 6, life: .12, rgb: QL[q] }) }); }
+          st.pulseAt = st.age; }
+        if (q === 5) { st.flashAt = st.age; for (let i = 0; i < 6; i++) lp({ kind: 'ember', x: mx + rnd(-30, 30), y: yL - rnd(0, 40), vx: rnd(-40, 40), vy: -rnd(80, 160), s: rnd(1.2, 2), life: rnd(1, 1.6), rgb: '255,180,80' }); }
+        if (rocks) st.bounce = { v: -Math.min(900, P.v0 + P.g * tf) * (kind === 'icon' ? .3 : .2), y: 0, rock: kind === 'icon' ? .1 : kind === 'swordUp' ? .09 : .14 };
+        if (kind === 'ring') st.bounce = { v: -Math.min(900, P.v0 + P.g * tf) * .38, y: 0, rock: .0, spin: 9 };
+      }
+      return { get done() { return st.dead; },
+        update(dt) { if (st.dead) return;
+          if (st.freeze > 0) { st.freeze -= dt; if (st.freeze <= 0) impact(); return; }
+          st.age += dt; const t = st.age - lead;
+          for (let i = st.later.length - 1; i >= 0; i--) if (st.age >= st.later[i].at) { const f = st.later[i].fn; st.later.splice(i, 1); f(); }
+          if (!st.hit && t >= 0 && P.v0 + P.g * Math.min(t, tf) > 0) { const ft = Math.min(t, tf); trailOf(st, 'fall', mx, y0 + P.v0 * ft + P.g * ft * ft / 2, q === 5 ? 7 : 5); }
+          if (!st.hit && t >= tf && st.freeze <= 0) { if (P.stop) { st.freeze = P.stop; st.frozeAt = st.age; } else impact(); }
+          if (st.bounce) { const b = st.bounce; b.v += 2600 * dt; b.y += b.v * dt; if (b.y >= 0) { b.y = 0; if (Math.abs(b.v) > 120) { b.v = -b.v * (kind === 'ring' ? .42 : kind === 'icon' ? .3 : .25); if (kind === 'ring') bell(2349, .2, DS.imp[q] === 'calm' ? .007 : .015); } else b.v = 0; } }
+          // the shock along the ledge (Epic, Legendary): two heads, sparks thrown up behind them as they pass
+          if (st.hit && P.shock) for (const off of P.shock2 ? [0, .15] : [0]) { const ht = st.age - st.hitAt - off, sp = q === 5 ? 1500 : 1100, d = ht * sp;
+            if (ht >= 0 && d < P.shock) { const str = 1 - d / P.shock; for (const sd of [-1, 1]) { const hx = mx + sd * d; if (Math.random() < .9) for (let i = 0; i < (q === 5 ? 3 : 2); i++)
+              lp({ x: hx - sd * rnd(0, 20), y: yL - 1, vx: sd * rnd(20, 140), vy: -rnd(160, 520) * (.35 + .65 * str), g: 1500, drag: 1.4, s: rnd(.9, 1.8), maxL: 14, life: rnd(.5, .9) * (.45 + .55 * str), rgb: QL[q], land: yL }); } } }
+          if (st.hit && q === 5 && st.out < 0) { st.emb += dt * 8; while (st.emb >= 1) { st.emb--; lp({ kind: 'ember', x: mx + rnd(-P.lw * .4, P.lw * .4), y: yL - 2, vx: rnd(-8, 8), vy: -rnd(30, 75), s: rnd(.9, 1.6), life: rnd(1.2, 2.2), rgb: QL[q], a: .85 }); } }
+          if (st.hit && st.out < 0 && !STAY() && st.age > st.hitAt + hold) st.out = 0;
+          if (st.out >= 0) { st.out += dt; if (st.out > .5) st.dead = true; } },
+        draw() { if (st.dead) return; const t = st.age - lead, frozen = st.freeze > 0, falling = !st.hit && !frozen;
+          const ht = st.hit ? st.age - st.hitAt : 0, ex = st.out >= 0 ? eIn(clamp(st.out / .45)) : 0, fade = 1 - ex;
+          // Legendary: the moment (the screen dims, the ledge draws out across the whole screen before the fall)
+          if (dim) { const dimA = .5 * clamp(st.age / .25) * (1 - clamp((st.age - lead - tf - 2.2) / .5)); if (dimA > 0) { ctx.fillStyle = `rgba(4,3,8,${dimA})`; ctx.fillRect(0, 0, VW, VH); } }
+          const ft = clamp(t, 0, tf), cy = t < 0 ? y0 : falling ? y0 + P.v0 * ft + P.g * ft * ft / 2 : y, rem = clamp((y - cy) / H0);
+          const jolt = st.hit ? P.jolt * Math.exp(-15 * ht) * Math.cos(ht * 42) : 0;
+          ctx.save(); ctx.translate(0, jolt); ctx.globalAlpha = fade;
+          // the ledge: gathers as the item nears (Legendary: drawn across the screen first), whips out to the flare width on the hit, settles to its width
+          let lw, la, hot = 0;
+          if (q === 5 && !st.hit) { const u = eOut(clamp(st.age / .3)); lw = P.flare * u; la = .5 + .4 * (1 - rem); }
+          else if (!st.hit && !frozen) { lw = P.lw * .6 * Math.sqrt(1 - rem); la = .25 + .45 * (1 - rem); }
+          else if (frozen) { lw = q === 5 ? P.flare : P.lw; la = 1.2; hot = 1.5; }
+          else { const wh = Math.exp(-ht * (q === 5 ? 2.2 : 4.5)); lw = lerp(P.lw, P.flare, wh) * (1 - .9 * ex); la = .8 + .8 * wh; hot = 1.4 * wh; if (P.shock) { const d = ht * (q === 5 ? 1500 : 1100); if (d < P.shock) { lw = Math.max(lw, d * 2); hot = Math.max(hot, 1 - d / P.shock); } } }
+          const lcx = compact ? x - 10 : x;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(mx, yL); ctx.scale(1, .2); lglow(0, 0, 30 + rem * 60 + (st.hit ? 40 * Math.exp(-ht * 4) : 0), QC[q], falling ? .2 + .5 * (1 - rem) : .55); ctx.restore();
+          if (DS.ledge === 'light') ledgeLine(st.hit && P.shock ? mx : lcx, yL, lw, la * fade, q, hot);
+          else if (DS.ledge === 'stone') { const sw = P.lw * .8, sa = (falling ? .35 + .65 * (1 - rem) : 1) * fade; stoneLedge(lcx, yL, sw, sa, q, st, ht, st.hit && P.shock ? ht * (q === 5 ? 1500 : 1100) + 30 : 999); if (st.hit) { const w2 = Math.exp(-ht * 5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ledgeLine(mx, yL, lerp(sw * .5, Math.min(P.flare, sw * 1.6), w2), .9 * w2 * fade, q, w2); ctx.restore(); } }
+          if (st.pulseAt !== undefined && DS.ledge !== 'none') { const pt = (st.age - st.pulseAt) / .28; if (pt < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const sd of [-1, 1]) lglow(mx + sd * 50 * eOut(pt), yL, 14, QL[q], .7 * (1 - pt)); ctx.restore(); } }
+          if (st.hit && P.shock) for (const off of P.shock2 ? [0, .15] : [0]) { const d = (ht - off) * (q === 5 ? 1500 : 1100); if (d >= 0 && d < P.shock) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const sd of [-1, 1]) { const hx = mx + sd * d; if (DS.ledge !== 'none') lstreak(hx - sd * 90, yL, hx, yL, 4, 1 - d / P.shock * .6, QL[q]); lspark(hx, yL, 3, 1, QL[q]); lglow(hx, yL, 26, QL[q], .5 * (1 - d / P.shock)); } ctx.restore(); } }
+          // the fall's light trail
+          if ((falling && t >= 0 || frozen) && q >= 3) { const vy = P.v0 + P.g * ft, L = vy * (q === 5 ? .1 : q === 4 ? .075 : .05), top = cy - H / 2, col = q === 5 ? '255,160,60' : QL[q];
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; lstreak(mx, top - L, mx, top + 4, q === 5 ? 11 : q === 4 ? 7 : 3.5, 1, col);
+            if (q >= 4) for (const sd of [-1, 1]) lstreak(mx + sd * H * .07, top - L * .6, mx + sd * H * .07, top + H * .3, 3, .55, col);
+            if (q === 5) { lglow(mx, top, 50, '255,140,40', .5); lglow(mx, cy, 100, '255,120,30', .2); if (Math.random() < .8) lp({ kind: 'ember', x: mx + rnd(-10, 10), y: cy + rnd(-H / 2, H / 2), vx: rnd(-40, 40), vy: rnd(-90, -20), s: rnd(1, 1.9), life: rnd(.4, .8), rgb: '255,170,70' }); }
+            ctx.restore(); }
+          // the item
+          if (t >= 0 || q !== 5) { const b = st.bounce, by = b ? b.y : 0, quiv = kind === 'sword' && st.hit ? (.05 + .02 * (q - 2)) * Math.exp(-ht * 4.5) * Math.sin(ht * Math.PI * 18) : 0;
+            const rock = b && rocks ? b.rock * Math.exp(-ht * 5) * Math.sin(ht * 16) : 0, spin = b && kind === 'ring' ? Math.exp(-ht * 3) * Math.sin(ht * 14) * .5 : 0, lift = ex * 16;
+            const sink = kind === 'sword' && st.hit ? 3 * Math.exp(-14 * ht) * Math.cos(ht * 30) : 0, light = frozen ? .3 : st.hit ? .3 * Math.exp(-ht * 8) : 0;
+            ctx.save(); if (kind === 'sword') { ctx.beginPath(); ctx.rect(mx - 300, -600, 600, yL + 600 + .5); ctx.clip(); }
+            const pivY = kind === 'helm' ? yL : yL; ctx.translate(mx, pivY); ctx.rotate(quiv + rock); ctx.translate(-mx, -pivY);
+            drawItem(mx, cy + sink + by - lift, spin, light, compact ? .25 : .3 * Math.sin(st.age * .8) * (st.hit ? 1 : 0)); ctx.restore(); }
+          if (st.hit || frozen) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(mx, yL, 16 + q * 3, QL[q], .4 + .6 * Math.exp(-ht * 4)); lglow(mx, yL, 6, CW, .5 + .5 * Math.exp(-ht * 6)); ctx.restore(); }
+          // the name, pushed out from under the ledge once the flash has dropped
+          if (st.hit) { const u = clamp((ht - .12) / .3), off = (1 - (q >= 4 ? eBack(u) : eOut(u))) * 30 + ex * 30;
+            ctx.save(); ctx.beginPath();
+            const nb = clamp(u * 2) * fade; ctx.save(); ctx.translate(compact ? mx + 36 + 90 : x, compact ? yL - 22 : yL + 34); ctx.scale(1, .22); ctx.fillStyle = 'rgba(0,0,0,0)'; const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, 170); sg.addColorStop(0, `rgba(6,5,10,${.55 * nb})`); sg.addColorStop(1, 'rgba(6,5,10,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, 170, 0, 7); ctx.fill(); ctx.restore();
+            if (compact) { ctx.rect(mx + 26, yL - 52, 400, 50); ctx.clip(); txt(it.name, mx + 36, yL - 17 + off, `${P.fs}px ${MORPH}`, QHEX[q], 'left', u > 0 ? 1 : 0); }
+            else { const ny = DS.ledge === 'stone' ? 8 * sc : 0; ctx.rect(x - 300, yL + 1 + ny, 600, 90); ctx.clip(); txt(it.name, x, yL + 30 + ny - off, `${P.fs}px ${MORPH}`, QHEX[q], 'center', u > 0 ? 1 : 0); txt(`${base === 'helm' ? 'Plate Helm' : base === 'ring' ? 'Finger' : it.info}  ·  item level ${it.ilvl}`, x, yL + 49 + ny - off, `12px ${FRIZ}`, '#ccc2ad', 'center', clamp((ht - .3) / .25)); }
+            ctx.restore(); }
+          ctx.restore();
+          // Legendary: no screen flash; a soft band of light rises off the whole ledge and lifts away
+          if (q === 5 && st.flashAt !== undefined && DS.ledge !== 'none') { const f = (st.age - st.flashAt) / .5; if (f >= 0 && f < 1) { const a = .6 * Math.sin(Math.PI * clamp(f / .6)) * (1 - clamp((f - .6) / .4)), bh = 36, by = yL - 4 - f * 40;
+            const g = ctx.createLinearGradient(0, by - bh, 0, yL); g.addColorStop(0, 'rgba(255,214,120,0)'); g.addColorStop(.7, `rgba(255,214,120,${.5 * a})`); g.addColorStop(1, `rgba(255,240,200,${a * .2})`);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.rect(0, by - bh, VW, yL - by + bh); ctx.clip();
+            const curW = lerp(P.lw, P.flare, Math.exp(-(st.age - st.hitAt) * 2.2)), nB = o.lanes ? 0 : Math.max(0, Math.floor((curW / 2 - 100) / 150)); for (let i = -nB; i <= nB; i++) { const sx = mx + i * 150; ctx.save(); ctx.translate(sx, by); ctx.scale(1, .16); lglow(0, 0, o.lanes ? 150 : 200, '255,200,110', a * .55); ctx.restore(); }
+            ctx.restore(); } } } };
+    } };
+})();
+
+// @@OPTIONS
+
+// ---------- engine ----------
+let S = null, OPT = 'A', MOM = 'ladder', CLOCK = 0, SPEED = 1, timers = [], FROZEN = false;
+const STAY = () => document.getElementById('stay').checked && !(S && S.mute);
+function after(dt, fn) { timers.push({ at: CLOCK + dt, fn }); }
+function begin(opt, mom, mute = false) {
+  OPT = opt; MOM = mom; timers = []; CLOCK = 0; LP.length = 0; S = { t: 0, mute, pops: [] }; const o = OPTS[opt], m = MOMENTS[mom];
+  m.pops.forEach(([q, at, kind], i) => after(at, () => { const x = m.lanes ? LANES[i] : SPOT.x, y = m.lanes ? LANE_Y : SPOT.y; S.pops.push(o.make(q, x, y, { room: m.lanes ? 150 : VW - x, lanes: !!m.lanes, kind })); }));
+}
+function step(dt) {
+  CLOCK += dt; S.t += dt; const due = timers.filter(x => x.at <= CLOCK); timers = timers.filter(x => x.at > CLOCK); due.forEach(x => x.fn());
+  for (const p of S.pops) p.update(dt);
+  S.lpdt = dt;
+  const live = S.pops.some(p => !p.done) || timers.length || LP.length;
+  if (!live && S.t > 1 && document.getElementById('loop').checked && !S.mute) begin(OPT, MOM);
+}
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
+  world(MOMENTS[MOM].lanes); for (const p of S.pops) { ctx.save(); try { p.draw(); } catch (e) { console.error(e); } ctx.restore(); } drawLP(S.lpdt || 0); S.lpdt = 0; ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+let last = performance.now();
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (FROZEN || !S) return; try { step(dt); render(); } catch (e) { console.error(e); ctx.restore(); } }
+
+// ---------- checks: muted stills for a quality review (never untick the page's Sound box) ----------
+function goTo(opt, mom, t, dt = 1 / 60) { begin(opt, mom, true); for (let x = 0; x < t; x += dt) { step(dt); if (x + dt < t) { S.lpdt = 0; drawLPstep(dt); } } render(); }
+function drawLPstep(dt) { ctx.save(); ctx.setTransform(1, 0, 0, 1, -99999, -99999); drawLP(dt); ctx.restore(); }   // advance particles off-screen
+function __stills(rows, cols = 3, scale = 1, crop = null) {
+  FROZEN = true; const sc = document.getElementById('stills'), c = crop || { x: 0, y: 0, w: VW, h: VH }, cw = c.w * scale, ch = c.h * scale, rowsN = Math.ceil(rows.length / cols);
+  sc.width = cw * cols; sc.height = (ch + 18) * rowsN; sc.style.width = Math.min(W, cw * cols) + 'px'; sc.style.height = 'auto'; const g = sc.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, sc.width, sc.height);
+  const DS0 = JSON.stringify(window.DS || {});
+  rows.forEach(([opt, mom, t, patch], i) => { if (window.DS) { Object.assign(DS, JSON.parse(DS0)); if (patch) { if (patch.imp) patch = { ...patch, imp: { ...DS.imp, ...patch.imp } }; Object.assign(DS, patch); } } goTo(opt, mom, t); const x = (i % cols) * cw, y = Math.floor(i / cols) * (ch + 18), s = FIT.s * DPR;
+    g.drawImage(cv, (FIT.x * DPR) + c.x * s, (FIT.y * DPR) + c.y * s, c.w * s, c.h * s, x, y + 18, cw, ch);
+    g.fillStyle = '#ffd36a'; g.font = '12px system-ui'; g.fillText(`${opt} ${mom} t=${t}${patch ? ' ' + JSON.stringify(patch).replace(/["{}]/g, '') : ''}`, x + 4, y + 13); });
+  if (window.DS) Object.assign(DS, JSON.parse(DS0));
+  document.body.classList.add('stills'); return `${rows.length} stills`;
+}
+function __unfreeze() { document.body.classList.remove('stills'); FROZEN = false; begin(OPT, MOM); }
+
+// ---------- the dock ----------
+const fdesc = document.getElementById('fdesc');
+function play(opt, mom) { begin(opt, mom); fdesc.innerHTML = OPTS[opt].desc + '<br><br>' + MOMENTS[mom].desc; }
+function rowHtml(key) { return `<div class="row"><span>${OPTS[key].name}</span><div class="seg">${Object.entries(MOMENTS).filter(([m, v]) => !v.only || v.only === key).map(([m, v]) => `<button class="play ${m}" data-p="${key}:${m}">▶ ${v.label}</button>`).join('')}</div></div>`; }
+document.getElementById('decide').innerHTML = Object.keys(OPTS).map(rowHtml).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { const [o, m] = b.dataset.p.split(':'); play(o, m); } });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); SPEED = +b.dataset.s; });
+document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
+
+// ---------- the Drop settings tab: what the Popups page would hold for Drop; every change replays the preview ----------
+const QN = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' };
+function segH(id, opts, cur, cls = '') { return `<div class="seg" data-set="${id}">${opts.map(([v, l]) => `<button class="${cls}${v === cur ? ' on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>`; }
+const IMP = [['calm', 'Calm'], ['normal', 'Normal'], ['big', 'Big']];
+function setHtml() { return `<div class="sgrid">
+  <h3>How hard it lands</h3>
+  ${[2, 3, 4, 5].map(q => `<div class="row"><span class="q${q}" style="color:${QHEX[q]}">${QN[q]}</span><div class="seg">${segH('imp' + q, IMP, DS.imp[q]).replace(/^<div class="seg"/, '<div class="seg" style="display:contents"')}<button class="play" data-p="B:q${q}" title="Test">▶</button></div></div>`).join('')}
+  <h3>Look</h3>
+  <div class="row"><span>Item</span>${segH('item', [['model', '3D model'], ['icon', 'Icon']], DS.item)}</div>
+  <div class="row"><span>Weapons</span>${segH('pose', [['point', 'Point first'], ['upright', 'Upright']], DS.pose)}</div>
+  <div class="row"><span>Ledge</span>${segH('ledge', [['light', 'Light'], ['stone', 'Stone']], DS.ledge)}</div>
+  <div class="row"><span>Legendary</span><div class="toggles"><label><input type="checkbox" id="ddim"${DS.dim ? ' checked' : ''}> Dim the screen</label></div></div>
+  <div class="row"><span>Uncommon</span><div class="toggles"><label><input type="checkbox" id="dcomp"${DS.compact ? ' checked' : ''}> Compact (one line)</label></div></div>
+  <div class="row"><span>Size</span><div><input type="range" id="dsize" min="80" max="130" step="5" value="${Math.round(DS.size * 100)}"><span class="val" id="dsizev">${Math.round(DS.size * 100)}%</span></div></div>
+  <h3>Timing</h3>
+  <div class="row"><span>Time on screen</span>${segH('time', [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']], DS.time)}</div>
+  <div class="row"><span></span><div class="seg"><button data-preset="default">Reset to default</button></div></div>
+  <div class="row" style="grid-column:1/-1"><span></span><div style="color:var(--muted);font-size:12px">Which rarities show, where the popup sits and its volume stay on their own pages (Popups, Move frames, Sounds).</div></div>
+  <h3>Preview</h3>
+  <div class="row" style="grid-column:1/-1"><span>Play</span><div class="seg">${Object.entries(MOMENTS).filter(([m, v]) => !v.only || v.only === 'B').map(([m, v]) => `<button class="play" data-p="B:${m}">▶ ${v.label}</button>`).join('')}<button data-p="A:ladder">▶ Today (Old popups)</button></div></div>
+</div>`; }
+const setTab = document.getElementById('setTab');
+function preview(mom) { play('B', mom || (OPT === 'B' ? MOM : 'ladder')); }
+function drawSet() { setTab.innerHTML = setHtml(); }
+drawSet();
+setTab.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.preset) { const v = b.dataset.preset; Object.assign(DS, { imp: { 2: v === 'default' ? 'normal' : v, 3: v === 'default' ? 'normal' : v, 4: v === 'default' ? 'normal' : v, 5: v === 'default' ? 'normal' : v } }); if (v === 'default') Object.assign(DS, { item: 'model', pose: 'point', ledge: 'light', size: 1, sound: 'full', dim: true, time: 'normal', compact: true }); drawSet(); preview('ladder'); return; }
+  const g = b.closest('[data-set]'); if (!g) return; const id = g.dataset.set, v = b.dataset.v;
+  if (id.startsWith('imp')) { const q = +id.slice(3); DS.imp[q] = v; drawSet(); preview('q' + q); return; }
+  DS[id] = v; drawSet(); preview(id === 'pose' ? (OPT === 'B' && ['q3', 'q4', 'q5', 'ladder'].includes(MOM) ? MOM : 'q4') : id === 'item' ? (OPT === 'B' ? MOM : 'mixed') : undefined); });
+setTab.addEventListener('input', e => { if (e.target.id === 'dsize') { DS.size = +e.target.value / 100; document.getElementById('dsizev').textContent = e.target.value + '%'; } });
+setTab.addEventListener('change', e => { if (e.target.id === 'dsize') preview(); if (e.target.id === 'ddim') { DS.dim = e.target.checked; preview('q5'); } if (e.target.id === 'dcomp') { DS.compact = e.target.checked; preview('q2'); } });
+
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+fdesc.innerHTML = '<b>Round 3: Drop, with its own settings.</b> Nothing from today is lost: the current styles and arrivals stay as they are behind an <b>Old popups</b> switch (▶ Today plays them). Drop gets a short list of its own choices, each changing its own fall rather than adding effects on top. Change any setting on the left and the preview replays with it.<br><br><b>Impact</b>: Calm drops from just above (no hit-stop or shock), Normal is round 2, Big throws it down harder: a longer stop, the screen jolts, and on Epic and Legendary the shock runs out along the ledge twice (Uncommon stays modest).<br><b>Item</b>: the 3D model, or the game icon (it lands flat and rocks).<br><b>Weapons</b>: stick in point first, or land upright on the pommel and rock.<br><b>Ledge</b>: light (round 2), or a stone slab that cracks and glows along the cracks.<br>Each impact level has its own sound too: Calm is softer, Big adds a deep hit.<br><br>' + OPTS.B.desc;
+autoLevel(SOUNDS).catch(() => {});
+begin('B', 'ladder', true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -113,3 +113,15 @@ side by side, 0.25 s apart) and each rarity alone at the real spot (860, 300 on 
   so shading stays, names wait for the light to drop, Uncommon payoffs added to all three, D's track softer, tinted
   and gone by 1.5 s, ladder lanes contained.
 - Open questions: point-down swords in Drop? 3D model or icon in the centre? Customization inside the new design?
+
+## Round 2 verdict and round 3 (docs/mockups/popup-r3.html)
+
+- User, 2026-12-21: **Drop** is the pick. Worry: losing today's customization. Answer: nothing is lost (the old styles
+  and arrivals stay behind the Old popups switch with their settings); Drop gets a short list of its own choices.
+- Round 3 = Drop with a Drop settings tab driving the live preview: how hard it lands per rarity (Calm / Normal / Big,
+  each with its own sound weight), item (3D model / icon), weapons (point first / upright), ledge (light / stone slab
+  that cracks), Legendary screen dim, Uncommon compact, size 80-130%, time on screen, reset. Rarity filter, position
+  and volume stay on their own pages. A Mixed loot moment shows sword, ring, helmet, sword. A = today for reference.
+- Critic: cut Ledge "None" (sparks ran along nothing) and the separate sound choice (sound follows impact); Big made
+  visibly bigger (longer stop, jolt, a second shock on Epic/Legendary; Uncommon Big capped at 220 px); names get a
+  dark backing; Legendary band follows the ledge width; helmet rim light; upright blade not washed white.
