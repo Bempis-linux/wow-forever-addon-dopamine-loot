@@ -276,6 +276,94 @@ const OPTS = {};
     } };
 })();
 
+// ===== B. Drop: the item falls and bites into a ledge of light. Weight = height, speed, how deep it bites, how hard
+// the ledge answers. Physics: constant gravity (+ a throw for Epic/Legendary), no bounce (the blade sticks), a damped
+// quiver about the tip (9 Hz), a hit-stop on the heavy tiers, light dust skidding along the ledge with drag and gravity.
+(function () {
+  const T = {   // per rarity: model height, fall height, throw speed, gravity, bite, ledge width, quiver, jolt, hit-stop, dust
+    2: { h: 58, drop: 44, v0: 0, g: 2200, bite: 4, lw: 250, qv: .05, jolt: 1.2, stop: 0, dust: 6, flash: 34 },
+    3: { h: 100, drop: 170, v0: 200, g: 2600, bite: 8, lw: 210, qv: .075, jolt: 2.2, stop: 0, dust: 16, flash: 74 },
+    4: { h: 120, drop: 270, v0: 420, g: 2800, bite: 12, lw: 250, qv: .09, jolt: 3.6, stop: .06, dust: 26, flash: 115 },
+    5: { h: 136, drop: 0, v0: 950, g: 3000, bite: 16, lw: 300, qv: .1, jolt: 6, stop: .09, dust: 42, flash: 175 },
+  };
+  function bSound(q) { const n = pick(SCALE), n2 = pick(SCALE);
+    if (q === 2) { tone(150, .13, .3, 'sine', 0, .55); noise(.05, .07, 900, 1.2); bell(n, .35, .05, .01); }
+    if (q === 3) { tone(130, .2, .32, 'sine', 0, .5); tone(66, .24, .2); noise(.07, .1, 700, 1); bell(n, .7, .12, .01); bell(n * 2, .5, .035, .03); }
+    if (q === 4) { tone(112, .32, .36, 'sine', 0, .45); tone(56, .42, .3); noise(.1, .12, 520, .8); bell(n, 1, .12, .02); bell(n2 * 1.5, .9, .08, .07); bell(1568, .8, .04, .03); }
+    if (q === 5) { tone(92, 1, .42, 'sine', 0, .4); tone(46, 1.2, .32); noise(.22, .14, 320, .7); tone(72, .4, .22, 'sine', .12, .5); noise(.1, .08, 420, .8, .12);
+      [523.25, 659.25, 783.99].forEach((f, i) => bell(f, 1.8, .1, .05 + i * .02)); bell(2093, 1.3, .05, .1); }
+  }
+  for (const q of [2, 3, 4, 5]) SOUNDS['B' + q] = [() => bSound(q), TIER_LOUD[q]];
+  function drawLedge(cx, yL, w, a, q) { if (w < 2 || a <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); g.addColorStop(0, `rgba(${QC[q]},0)`); g.addColorStop(.3, `rgba(${QC[q]},${.5 * a})`); g.addColorStop(.5, `rgba(${QL[q]},${.85 * a})`); g.addColorStop(.7, `rgba(${QC[q]},${.5 * a})`); g.addColorStop(1, `rgba(${QC[q]},0)`);
+    ctx.fillStyle = g; ctx.fillRect(cx - w / 2, yL - 1, w, 2);
+        const c = ctx.createLinearGradient(cx - w * .3, 0, cx + w * .3, 0); c.addColorStop(0, 'rgba(255,255,255,0)'); c.addColorStop(.5, `rgba(255,255,255,${.55 * a})`); c.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = c; ctx.fillRect(cx - w * .3, yL - .5, w * .6, 1);
+    ctx.restore(); }
+  function pool(cx, yL, r, a, rgb) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, yL); ctx.scale(1, .2); lglow(0, 0, r, rgb, a); ctx.restore(); }
+  OPTS.B = { name: 'B. Drop', desc: '<b>B. Drop.</b> The item falls into place and bites into a ledge of light in its quality color; a weapon sticks point first and quivers (armor and other items land on their base). The impact pushes the name out from under the ledge. <b>The ladder is the fall:</b> Uncommon a short compact drop beside its name; Rare falls from higher, dust skids along the ledge; Epic is thrown down, a hit-stop, glints on the hilt; Legendary comes down from the top of the screen trailing fire, the ledge answers with a second burst, embers rise while it stays. Sound: a thud and one warm note, heavier and fuller each tier.',
+    make(q, x, y, o) {
+      const P = T[q], compact = q === 2, mx = compact ? x - 96 : x, yL = y + P.h / 2 - P.bite;
+      const y0 = q === 5 ? -P.h : y - P.drop, H0 = y - y0;
+      const tf = (-P.v0 + Math.sqrt(P.v0 * P.v0 + 2 * P.g * H0)) / P.g;   // time to fall: v0 t + g t^2 / 2 = H0
+      const st = { age: 0, freeze: 0, hit: false, out: -1, dead: false, sounded: false, emb: 0 };
+      const hold = HOLD[q], it = ITEMS[q];
+      function impact() { st.hit = true; st.hitAt = st.age; snd('B' + q, () => bSound(q));
+        lp({ kind: 'flash', x: mx, y: yL, s: P.flash, life: .32, rgb: QL[q] }); lp({ kind: 'flash', x: mx, y: yL, s: P.flash * .3, life: .16 });
+        for (let i = 0; i < P.dust; i++) { const sd = i % 2 ? 1 : -1, k = q === 5 ? 1.25 : 1;
+          lp({ x: mx + sd * rnd(0, 6), y: yL - 1, vx: sd * rnd(140, 520) * k, vy: -rnd(20, 190) * k, g: 1500, drag: 2.6, s: rnd(.9, 1.9), life: rnd(.4, .85), rgb: QL[q], land: yL,
+            onLand: p => { if (q >= 4 && Math.random() < .5) lp({ kind: 'flash', x: p.x, y: yL, s: 7, life: .14, rgb: QL[q] }); } }); }
+        if (q >= 3) for (let i = 0; i < q * 2 - 2; i++) lp({ x: mx + rnd(-4, 4), y: yL - 2, vx: rnd(-90, 90), vy: -rnd(260, 560), g: 1700, drag: 1.5, s: rnd(.8, 1.4), life: rnd(.35, .6), rgb: QL[q], land: yL });
+        if (q >= 4) { const top = y - P.h / 2; [[mx, top + 6], [mx - MODELS[q].guardW * P.h / 280, y + P.h * .14], [mx + MODELS[q].guardW * P.h / 280, y + P.h * .14], [mx, y - P.h * .1], [mx, top - 10]].slice(0, q === 5 ? 5 : 3)
+          .forEach(([gx, gy], i) => lp({ kind: 'glint', x: gx, y: gy, s: rnd(12, 17) * (q === 5 ? 1.2 : 1), life: .45, delay: .04 + i * .07, rgb: QL[q] })); }
+        if (q === 5) setTimeout0(.12, () => { for (const sd of [-1, 1]) { const ex = mx + sd * P.lw * .42; lp({ kind: "flash", x: ex, y: yL, s: 30, life: .22, rgb: QL[q] }); lp({ kind: "flash", x: ex, y: yL, s: 10, life: .12 });
+          for (let i = 0; i < 16; i++) lp({ x: ex, y: yL - 1, vx: -sd * rnd(40, 260), vy: -rnd(150, 420), g: 1400, drag: 1.8, s: rnd(.9, 1.7), life: rnd(.45, .8), rgb: QL[q], land: yL }); } });
+      }
+      const later = []; function setTimeout0(t, fn) { later.push({ at: st.age + t, fn }); }
+      return { get done() { return st.dead; },
+        update(dt) { if (st.dead) return; if (st.freeze > 0) { st.freeze -= dt; if (st.freeze <= 0) impact(); return; }
+          st.age += dt; for (let i = later.length - 1; i >= 0; i--) if (st.age >= later[i].at) { later[i].fn(); later.splice(i, 1); }
+          if (!st.hit && q >= 3) { const ft = Math.min(st.age, tf); trailOf(st, "fall", mx, y0 + P.v0 * ft + P.g * ft * ft / 2 + P.h / 2, q === 5 ? 6 : 4); }
+          if (!st.hit && st.age >= tf && st.freeze <= 0) { if (P.stop) { st.freeze = P.stop; st.flashOn = true; } else impact(); }
+          if (st.hit && q === 5 && st.out < 0) { st.emb += dt * 7; while (st.emb >= 1) { st.emb--; lp({ kind: 'ember', x: mx + rnd(-P.lw * .3, P.lw * .3), y: yL - 2, vx: rnd(-8, 8), vy: -rnd(30, 70), s: rnd(.9, 1.5), life: rnd(1.2, 2), rgb: QL[q], a: .8 }); } }
+          if (st.hit && st.out < 0 && !STAY() && st.age > st.hitAt + hold) st.out = 0;
+          if (st.out >= 0) { st.out += dt; if (st.out > .5) st.dead = true; } },
+        draw() { if (st.dead) return; const t = st.age, falling = !st.hit && st.freeze <= 0, frozen = st.freeze > 0;
+          const ft = Math.min(t, tf), cy = falling ? y0 + P.v0 * ft + P.g * ft * ft / 2 : y, rem = clamp((y - cy) / H0);
+          const ht = st.hit ? t - st.hitAt : 0, jolt = st.hit ? P.jolt * Math.exp(-16 * ht) * Math.cos(ht * 42) : 0, ox = 0, oy = jolt;
+          const ex = st.out >= 0 ? eIn(clamp(st.out / .45)) : 0, fade = 1 - ex;
+          ctx.save(); ctx.translate(ox, oy); ctx.globalAlpha = fade;
+          // the ledge and the light pool: they gather as the item nears, flash on the hit, retract on the way out
+          const lw = st.hit || frozen ? P.lw * (st.hit ? 1 - .9 * ex : 1) * (st.hit ? .6 + .4 * eOut(clamp(ht / .14)) : .6) : P.lw * .6 * Math.sqrt(1 - rem);
+          const la = st.hit || frozen ? .75 + .6 * Math.exp(-ht * 6) : .25 + .4 * (1 - rem);
+          const lcx = compact ? x - 10 : x;
+          pool(mx, yL, 26 + rem * 50 + (st.hit ? 20 * Math.exp(-ht * 5) : 0), (falling ? .2 + .45 * (1 - rem) : .55) * (q === 2 ? .7 : 1), QC[q]);
+          drawLedge(lcx, yL, lw, la * fade, q);
+          // the fall's light trail (Rare a faint one, Legendary a burning comet)
+          if (q >= 3 && (falling || frozen)) { const tr = (st.tr && st.tr.fall) || []; if (tr.length > 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+              const vy = P.v0 + P.g * Math.min(t, tf), L = vy * (q === 5 ? .09 : .05), top = cy - P.h / 2, col = q === 5 ? "255,150,50" : QL[q];
+              lstreak(mx, top - L, mx, top + 4, q === 5 ? 9 : q === 4 ? 6 : 3, q === 5 ? 1 : .75, col); if (q >= 4) for (const sd of [-1, 1]) lstreak(mx + sd * MODELS[q].bw * P.h / 140, top - L * .6, mx + sd * MODELS[q].bw * P.h / 140, top + P.h * .3, 3, .5, col);
+              if (q === 5) { lglow(mx, top, 46, "255,140,40", .45); lglow(mx, cy, 90, "255,120,30", .18); if (Math.random() < .7) lp({ kind: 'ember', x: mx + rnd(-8, 8), y: cy + rnd(-P.h / 2, P.h / 2), vx: rnd(-30, 30), vy: rnd(-80, -20), s: rnd(1, 1.8), life: rnd(.4, .8), rgb: '255,160,60' }); }
+              ctx.restore(); } }
+          // the model: tip down; clipped at the ledge so it bites in; a quiver about the tip once stuck
+          const qa = st.hit ? P.qv * Math.exp(-ht * 5) * Math.sin(ht * Math.PI * 18) : 0, lift = ex * 16;
+          const sink = st.hit ? 3 * Math.exp(-14 * ht) * Math.cos(ht * 30) : 0;
+          ctx.save(); ctx.beginPath(); ctx.rect(mx - 200, -400, 400, yL + 400 + .5); ctx.clip();
+          ctx.translate(mx, yL); ctx.rotate(qa); ctx.translate(-mx, -yL);
+          drawModel(q, mx, cy + sink - lift, P.h, compact ? .25 : .32 * Math.sin(t * .8) * (st.hit ? 1 : 0), Math.PI, frozen ? 1 : st.hit ? .9 * Math.exp(-ht * 9) : 0);
+          ctx.restore();
+          // where it bites in: a hot slot of light at the tip, fading to a glow while it stays
+          if (st.hit || frozen) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(mx, yL, 14 + q * 2, QL[q], .4 + .6 * Math.exp(-ht * 4)); lglow(mx, yL, 5, CW, .5 + .5 * Math.exp(-ht * 6)); ctx.restore(); }
+          // the name: pushed out from under the ledge (below it; the compact one rises beside the item)
+          if (st.hit) { const u = clamp((ht - .03) / .3), off = (1 - eBack(u)) * 26 + ex * 26;
+            ctx.save(); ctx.beginPath();
+            if (compact) { ctx.rect(mx + 20, yL - 40, 400, 40); ctx.clip(); txt(it.name, mx + 30, yL - 8 + off, `17px ${MORPH}`, QHEX[q], 'left', u > 0 ? 1 : 0); }
+            else { ctx.rect(x - 260, yL + 1, 520, 80); ctx.clip(); txt(it.name, x, yL + 27 - off, `${q === 5 ? 22 : q === 4 ? 20 : 19}px ${MORPH}`, QHEX[q], 'center', u > 0 ? 1 : 0);
+              txt(`${it.info}  ·  item level ${it.ilvl}`, x, yL + 45 - off, `12px ${FRIZ}`, '#ccc2ad', 'center', clamp((ht - .22) / .25)); }
+            ctx.restore(); }
+          ctx.restore(); } };
+    } };
+})();
+
 // @@OPTIONS
 
 // ---------- engine ----------
