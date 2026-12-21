@@ -90,3 +90,26 @@ side by side, 0.25 s apart) and each rarity alone at the real spot (860, 300 on 
 - Open questions for the user (checkboxes): the feeling (landing with weight / unveiling / a trophy placed / momentum);
   is a point-down sword OK (weapons stand upright today); show one non-weapon item next round; model vs icon at the
   centre (D uses the icon).
+
+## Round 1 verdicts (user, 2026-12-21)
+
+- Liked: **Drop** (the fall and its trail; but it read as made for swords only), **Seam** (the item rising), **Skid**
+  (very satisfying, the skid sound, clean frame). Mount not mentioned: dropped.
+- All three had less impact than today's popups, which by default play big arrivals per rarity. Round 1's reference
+  A (Relic + plain sparks) understated that.
+
+## Round 2 (docs/mockups/popup-r2.html)
+
+- A = today's real defaults (Relic + Fireflies / Sapphire flare / Implosion + galaxy / the Legendary moment with the
+  comet and supernova), ported from popup-designs.html: the bar to match.
+- B Drop v2: drop height and weight per rarity (Epic and Legendary from the top of the screen), hit-stops, the ledge
+  whips wide, shock heads run along it throwing sparks; weapons stick, armor lands on its base and rocks, small items
+  bounce (Helmet and Ring moments). Legendary: dim, the ledge across the screen, a band of light lifts off it.
+- C Seam v2: everything vertical: a pillar of streaks while open, the seal's pulse climbs the item and bursts from the
+  tip (Epic: a halo of glints). Legendary: the tear rips down from the top of the screen, a beam back up, gold rain.
+- D Skid v2: scrape ticks kept; payoffs are momentum: a flare on ahead from the front corner (Rare, Epic), a wave
+  through the panel blowing out of the rear (Epic 320 px, Legendary to the screen edge), a cooling scorch track.
+- Critic fixes: no option copies A's full-screen white flash (each has its own Legendary beat), item lighting capped
+  so shading stays, names wait for the light to drop, Uncommon payoffs added to all three, D's track softer, tinted
+  and gone by 1.5 s, ladder lanes contained.
+- Open questions: point-down swords in Drop? 3D model or icon in the centre? Customization inside the new design?
