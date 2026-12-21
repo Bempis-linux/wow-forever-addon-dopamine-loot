@@ -5,7 +5,7 @@ CLAUDE.md. Kit plugin now 0.11.0 (kickoff, critic, animation-craft load on their
 still shows 0.9.8). Older STATE detail: leveling.md "STATE.md archive (2026-12-20)"._
 
 ## NOW (2026-12-21): 1.6.0 released (the level-up: 2b bars + stat sheet, LevelUp.lua; tested in game over four rounds, notes in leveling.md "2b build (1.6.0)")
-- **Next release 1.7.0 = player requests, bugs and additions** (user, 2026-12-21): open issues #1 pickpocketing, #2 appearances, #5 XP effect size/position, plus new reports (docs/issues.md). Reputation and the dungeon recap wait. The tenth-level moment was dropped. CurseForge "What's new"/"Coming next" updated in docs/curseforge.md (the user pastes it in); the GitHub milestones (1.6.0 close, issues to 1.7.0) need the user's OK.
+- **Next release 1.7.0 = player requests, bugs and additions** (user, 2026-12-21): open issues #1 pickpocketing, #2 appearances, #5 XP effect size/position, plus new reports (docs/issues.md). Reputation and the dungeon recap wait. The tenth-level moment was dropped. CurseForge "What's new"/"Coming next" updated in docs/curseforge.md (the user pastes it in); GitHub: milestone 1.6.0 closed, 1.7.0 opened with #1 #2 #5 (2026-12-21). CurseForge "What's new" covers 1.5 and 1.6 together (user).
 - Unchecked: the Move frames box only follows the sheet-size slider after a drag (a one-frame-late refit was tried and pulled before release, untested).
 
 ## Earlier asks (2026-12-20; both done or dropped, kept for history)

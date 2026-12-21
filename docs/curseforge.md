@@ -25,24 +25,29 @@ ground as a rain of loot and coins.
 
 ## Description
 
-Paste with the editor in Markdown mode. The "What's new" block at the top is replaced on each minor release (1.x.0) with that release's highlights; patch releases (1.x.y) leave it. The "Coming next" block below it is updated whenever the focus changes (keep it in step with the 1.x milestones on GitHub).
+Paste with the editor in Markdown mode. The "What's new" block at the top is replaced on each minor release (1.x.0) with that release's highlights (small minor releases may share one: 1.5 and 1.6 do); patch releases (1.x.y) leave it. The "Coming next" block below it is updated whenever the focus changes (keep it in step with the 1.x milestones on GitHub).
 
 ```markdown
 # ✨ Loot that feels like loot ✨
 
-Every drop gets its moment. Items pop up beside you **turning in 3D**, big hauls **burst out of the ground** as a rain of loot and coins, your professions get their own little shows, and your **XP lands on the game's own XP bar** with a hit you can feel.
+Every drop gets its moment. Items pop up beside you **turning in 3D**, big hauls **burst out of the ground** as a rain of loot and coins, your professions get their own little shows, and your **XP and level-ups land on the game's own UI** with a hit you can feel.
 
 ---
 
-## 🆕 What's new in 1.6: level-ups
+## 🆕 What's new in 1.5 and 1.6: leveling
 
-Every level now pays out on your player frame (Blizzard's own, with light and sound added on top).
+Your XP and your level-ups now land on the game's own UI. Nothing is replaced: it's Blizzard's XP bar and player frame, with light and sound added on top.
 
-- ⚡ **The ding:** your frame charges up and blows, your new level pops in, and gold strikes the edges of your bars in three pulses.
-- 📋 **Your gains, counted:** a sheet grows under your bars with your new health and mana filling up, each stat counting up point by point, your biggest gain lit up, and your talent point stamped in. Hover to keep it open; click your level number to see it again.
-- 🧩 **Other unit frame addons:** the sheet plays on its own at a spot you choose, at the size you choose.
+- 🆙 **Level-ups (new in 1.6):** your player frame charges up and blows, your new level pops in, and gold strikes the edges of your bars. A sheet grows under them with your new health and mana filling up, each stat counting up point by point, and your talent point stamped in. Hover it to keep it open; click your level number to see it again. With another unit frame addon, the sheet plays on its own at a spot and size you choose.
+- ⚔️ **Kills:** each kill's XP strikes the end of the XP bar as a shooting star. A big pull comes as one volley, and the sound gets softer while you grind.
+- 📜 **Quest turn-ins:** light blasts out of the end of your XP, hangs over the bar, and gets pulled back in. Big quests burst along the bar first.
+- 📊 **Every 10%:** crossing a tenth of a level throws up a wall of sparks off the bar.
+- 🗺️ **Discovering an area:** the bar takes a soft breath of light.
+- 🔄 **The bar on a new level:** a shine runs over the full bar, it rewinds, and your new level fills in.
+- 💤 **Rested XP:** rested kills flare up to the rested marker, the bar turns blue as you gain rested, breathes slowly while you rest in an inn or a city, and lets go of a blue ghost when rested runs out.
+- Also: loot rains that follow each other join into one, chest loot no longer lands in the herbs pocket, and every herb you gather gets its own pop.
 
-One switch on the first settings page turns it off. Full notes in the changelog.
+"XP bar effects" and "Level-up" on the first settings page turn them off. Full notes in the changelog.
 
 ---
 
