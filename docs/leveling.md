@@ -2578,3 +2578,918 @@ Rounds are logged here per part (newest last); move old detail to a rounds file 
   offer the lock as A on every page (they kept it twice).
 - 2026-12-17, the user: walking in and out of an inn took several tries before the sound played (the shared 30 s door limit, and no sound when coming back in during the fade). Picked **every time**: the enter (XRI) and leave (XRL) sounds play on every enter and leave, also back in during the fade.
 - 2026-12-17, the user (screenshot): the rested discovery mist **was** pixelated after all (8 px columns of different heights; I had reverted my fix when they first said it looked fine). Now one HGrad over XPFadeUp/Dn (Dn when flipped), up to 48 stops carrying the drift and the end fades; height even. Not seen in game.
+- **Round 5 (2026-12-17), restart from scratch, "power-up moments"**: the user likes numbers that really count up and
+  an effect on the health/mana bars because their max went up (round 1 B's huge spike). Only on Blizzard's own player
+  frame: detect it (PlayerFrame_GetHealthBar/GetManaBar, PlayerFrame:IsVisible, parent UIParent, known unit-frame addons;
+  draw on our own frame, read rects only; bar values can be secret in combat; unverified on Forever). No odometers or
+  slot-style counters (memory no-lottery-designs). Pages: `levelup-2b-r5a.html` P Spike and snap (row under the frame),
+  Q Heartbeat (frame grows taller, stats inside), R Bars stand up (upright gauges + row under them), S Ignition chain
+  (row to the right of the frame); `levelup-2b-r5b.html` T Sums that land (top-centre panel), U Pieces lock on (column
+  under the portrait), V Overcharge (staircase down-right). XP bar shows the shipped Rewind. Checks: no draw errors at
+  three frame steps on both pages; page 1 filmstrips fixed (P spike made fat, Q edge flare off the portrait, R bars no
+  longer cross). **Not done yet: page 2 filmstrips, the mockup-critic pass, a sound listen.**
+- **Round 5 verdict (2026-12-17)**: "I really like overcharge but dont like the stats this one has": keep V's charge-up on
+  the frame (edge + bars whitening, sparks, tremble, the blow), new designs for the rest. Heartbeat "kind of cool but would
+  prefer to see numbers ticking up". Spike and snap "cool but dont like how its done here": variations. Also: no
+  odometers/slot counters (memory no-lottery-designs).
+- **Round 6 (2026-12-17)**, picked from checkbox pitches: `levelup-2b-r6a.html` (Overcharge family, shared charge-up
+  `chargeOf/chargeLight/chargeBeats`, BLOW .5 s): W Charge pays out (the frame stays lit; a column under the frame; 11
+  beads of stored charge drop one point each, the glow dimming per pulse), X Vent jet (the charge vents out the right edge;
+  stats ride the jet ticking and drop into a row beside the frame), Y Bars overload (bars burst wider/taller white-hot, stats
+  tick inside them, cool to green/blue, shrink back). `levelup-2b-r6b.html`: Q Heartbeat, ticking (5 beats, max numbers
+  count through every value on beat 2, stats +1 per beat from beat 3), Z Rubber band (both bars spike, then an elastic
+  wobble thin/long and short/thick; every inward swing ticks the max a step and each stat +1; a row under the frame jiggles
+  with them), AA Charge and spike (the charge releases as one spike of both bars; the snap is the hit; a 2x3 grid slides
+  out from behind the frame's right edge, ticking). Not built: Level core; Tip drops stats, Number rides tip.
+  Checks: no draw errors at three frame steps on both pages; filmstrips: X jet and Y overload toned down for readability,
+  W beads enlarged, Z row and AA grid spaced wider.
+  Critic (round 6): fixed Z's wobble (bigger rebounds, -60 px squash, brighter head), Q's "+n" bigger, AA's hit flash
+  smaller, X's row tied to the frame with hairlines, Y's max numbers bigger. Raised, not changed: the stats to the
+  right of the frame (X, AA) sit where the default target frame is; under the frame (W, Z) is party-frame space.
+- **Round 6 verdict (2026-12-17)**: Z Rubber band "way too goofy" (drop). AA "definitely the thought i had in my head" but
+  not the spike animation itself: variations of how it jets out and comes back. X "really like", not how the stats are
+  placed or the little connecting line. Y "pretty cool" but feasibility and readability worries. W "kind of what i had in
+  my head" but not the payout; wants numbers ticking. **Numbers**: every stat's number rolls upward one value at a time,
+  quickly, all at once; no slot/casino theme, only that motion.
+- **Round 7 (2026-12-17)**, `levelup-2b-r7.html`: only the release differs (the user: variations of how AA "jets out and
+  comes back"). Shared on purpose: the Overcharge charge-up and the end, a **stat tray** docked under the player frame and
+  styled as part of it (the user: "inside the frame" if feasible, else under it "designed to look like it is a part of the
+  frame like our craft all window"; our own panel, since Blizzard's frame can't grow), where all six stats roll upward one
+  value at a time (0.14 s a step, columns 0.04 s apart). A Lance (one tapered lance out .12 s, straight back .16 s, one
+  heavy hit), B Pulse jet (three shrinking bursts, a dim thread left out there, one pull back = the hit), C Thrust and draw
+  (fast thrust as two strands, green and blue; slow draw back pouring light into the bars; soft settle), D Twin bolts
+  (health bolt out/back with a hit, then mana). Critic fixes applied (timing, pull size, C strands and fill, bolt size,
+  tray pace, noise moved to 650-700 Hz). Open: the jet reaches over the target frame (right of the player frame).
+- **Round 7 verdict (2026-12-17)**: "of them all i like C the most but dont like the animation quite just yet". Sounds:
+  the app's browser pane plays no audio on the user's PC (a test tone was silent twice); pages now also open in the
+  default browser (memory pane-no-sound).
+- **Round 8 (2026-12-17), the user's concept**, `levelup-2b-r8.html` E Sparkler vent (C kept on the page for comparison):
+  "the health/mana pulse or power in some way, not jetting out; we use the vent jet animation, kind of like a celebratory
+  sparkler; while its going the numbers are ticking up; instead of all at once it goes left to right ticking each number".
+  Built: the Overcharge charge-up; at the blow a power surge (no jet), a bright wave runs left to right along both bars and
+  repeats each time a stat finishes; the frame's right edge vents a short jet (70-110 px) throwing sparks (140-300 px/s,
+  gravity 460) that kicks harder on every finished stat, then sputters out; the docked tray ticks LEFT TO RIGHT (0.12 s a
+  point, 0.22 s between stats, the live stat lit gold). Critic fixes applied (wave under the bar text, the pause, flash
+  size, shorter spray, bigger +N). Open: the spray still reaches ~80 px right, toward the target frame.
+  2026-12-17, the user: "why doesnt the vent match what was previously on X i wanted it to look the same". I had read
+  "kind of like a celebratory sparkler" as a new spark spray; it meant X's jet itself. **E's vent is now X's jet copied
+  unchanged** (390 px cone, 24 px, streaming light, sputter on drying up); a finished stat shoots a burst of light down it.
+  Lesson: when the user names an earlier option's piece, copy that piece as it was (memory: copy-named-pieces).
+- **Round 8b (2026-12-17)**, the user: "I want cooler animations for the health/mana bar"; "for the numbers ticking i dont
+  want a delay inbetween each number and maybe a smoother tick with less pause". Ticks now 0.085 s a point, no pause
+  between stats. Pitched four bar effects (checkboxes); picked three, built as E1-E3 on one factory (makeE / BAR_FX):
+  E1 Charging cells (a cell per stat point lights with its tick, full-bar flash at the end), E2 Bulge ripple (a pulse
+  swells the bars 3 px as it runs, one per point; critic: near the rejected weighted hits, so it is the user's call),
+  E3 Ember aura (bars glow hot in a halo, big embers rise, flare per point). Not picked: Circuit loop. Critic fixes
+  applied (E1 dim cells 0.18 + slower flash, E2 swell clipped + softer wash, E3 bigger embers + stronger halo). Bar text
+  now drawn last with a shadow. The pane plays no sound on the user's PC; pages open there anyway (user's call).
+- **Round 8b verdict (2026-12-17)**: "charging cells looks the most put together"; Ember aura liked "because it makes it
+  look like loot" but not its look; "i dont like the sparkler" (the vent is dropped); wants "variations of the bars coming
+  out and back again or just more animations in general on the bar that 'change' the shape" (our art added onto and
+  around Blizzard's, which can't change); the counting is "much better", wants ideas for other ways the numbers tick.
+- **Round 9 (2026-12-17)**, `levelup-2b-r9.html` (makeF, no vent; E1 kept for reference): picked from a checkbox pitch,
+  F Telescope (three nested sections slide out right, 4/3 px thinner each, click and lock with a gold collar, the new
+  length fills as points tick, collapse back one by one, the bar flashes home) and G Loot rim (item-quality border
+  green -> blue after stat 2 -> purple after stat 4, ring off the rim, corner glints, shine sweep, motes, fades after).
+  Not picked: Cells spill out, Ghost lift. Number ticks are a page switch: Roll (round 8), Push up (new value pushes in
+  from below, ghosts fade up 6 px), Light wipe (one sweep per stat, >= 0.3 s, the value counting behind the line).
+  Not picked: Punch count, Gains fly in. Critic fixes applied (section beds, collar, fill glow, rim off "Hero" and the
+  portrait, brighter shine, wipe per stat). Shown on the phone (/view mobile).
+- **Round 9 verdict (2026-12-17)**: "lets work on the nameplate/healthbars first and then well mockup entire designs for the
+  popup stats" (the tray/stats are a later, separate part); charging cells "look pretty nice"; Telescope out; loot rim
+  liked "quite a bit", around the whole nameplate or just the bars undecided.
+- **Round 10 (2026-12-17)**, `levelup-2b-r10.html` (E1 and G kept; a Rim switch: just the bars / whole nameplate): picked
+  all four of a checkbox pitch: H Rim of cells (a segmented border, 3 short cells per stat point lighting round from the
+  top left, green/blue/purple thirds, the loop closes with a flash and ring), I Rarity cells (cells light white, green,
+  blue, purple, orange; hold; settle back left to right), J Quality meter (E1's cells in a rim that thickens per cell and
+  steps a quality each third), K Loot beam (a pillar behind the frame, steps a quality each third with a bar flash, a
+  1-2 px jolt and a thud). Critic fixes applied (H gaps and cells, I no grey + outlined bar text, J rings, K motes and
+  the step hits). Critic favourite: H. Sent to the phone.
+- **Round 10 verdict (2026-12-17)**: "these combinations dont look that great"; around the bars beats the whole frame;
+  they don't combine with the cells; go "the loot aura direction": the GOLD ember aura of E3 ("it looks more like loot
+  rarities than the gold loot aura that i liked"), variations of the aura, and variations of the bars coming out and
+  back in like the charge/spike. Rarity colours are out.
+- **Round 11 (2026-12-17)**, `levelup-2b-r11.html` (makeL; around the bars only): picked all of a checkbox pitch. Options
+  = the out-and-back motion: L Spike redone (gold spearhead out 0.09 s, back 0.12 s, hit + jolt), M Stretch and snap (a
+  gold copy of the bars stretches 230 px, holds, snaps back in 0.08 s, its own hit at the left end), N Pour back (jets
+  out, liquid gold pours back right to left filling the bars, soft splash), O Flare and fall (a burst up off the bars,
+  embers fall back and land with sparks, a small jolt). A switch = the gold aura: Ember aura redone (E3 strength: a
+  halo on each bar, embers 0.9-1.4 s), Gold glitter, Molten edge (hot outline, one seam of heat, rising heat), Gold
+  flare (soft tongues of light, kept below the name). Critic fixes applied; critic favourite L + the ember aura.
+- **Round 11 verdict + round 12 (2026-12-17)**: the user: "some more variations, i like the ember aura though. Lets do
+  new designs suggested by you from scratch no restrictions other than one using ember aura, just use the existing stat
+  climb as a placeholder". Pitched eight as checkboxes; picked six (not
+  picked: Current race, Crack and seal), built as two pages of three (deep, not wide), all on makeR + `FX` (each option
+  its own whole scene, the Overcharge charge-up kept, the stat tray unchanged as a placeholder):
+  - `levelup-2b-r12a.html`: **P Ember stoke** (the ember aura as a fire: every stat point stokes a puff of embers that
+    climbs higher, the glow over the bars grows; a roar of 42 embers on the last point, then a warm glow that fades),
+    **Q Slam down** (a gold copy of the bars drops 72 px in 0.2 s and slams on: flash, sparks off both ends, the frame
+    jolts down, a flat ring of light kicks out along the bottom edge; each stat lands a small tap), **R Shockwave rings**
+    (three pumps: the release, the 3rd stat, the last; pressure glows up between them; each pushes a bar-shaped ring out,
+    the last biggest with a thud and sparks all round).
+  - `levelup-2b-r12b.html`: **S Gold pulled in** (40 motes from the screen around the frame curve into the bars over the
+    ticks; the bars swell with light; a flash full with a hit off the right end), **T Overflow spill** (gold fills the
+    bars left to right, bulges past the right end and drips; on the last stat the drips are pulled back in, flash and
+    thump), **U Shatter and reform** (a glass pane of light forms in the charge, shatters into 24 straight-cut shards
+    that hang; they click back one by one with the ticks; whole again: a bright ring of sparks, then it fades).
+  - Checks: 0 draw errors for all six at three frame rates; P toned down (the roar washed the bars white), T's spill
+    made longer and its drips bigger (they hid under the tray).
+  - Critic fixes applied: cream flashes capped at 0.3 (S, T, Q, U washed the bars), sparks s 2.4 for the phone; Q ring
+    rx 30+110, drop 40 px from alpha 0.6; P fire kept below the name (glow 14 px, short embers), halo steps every 3
+    points, a top-edge beat + 1 px jolt per point, roar jolt 3 px; T holds at full 0.15 s, bulge 40 px, ends on the pop
+    alone, drips stop near the frame, dull knocks instead of bent bloops; U shards home without outlines (the mesh read
+    as a zig-zag), off the portrait, slower burst, break noise 700 Hz, clicks under 1 kHz; S motes from close around
+    the frame; R rings spread 30 px as a soft band, a bump on every point. Critic ranking: Q, P, T, U, S, R (S echoes
+    the XP pull-in; R near the rejected whole-frame rim).
+- **Round 12 verdict + round 13 (2026-12-17)**: the user: "I like ember strokes still, and I like shockwave rings, but
+  they're a little too low impact. So maybe they can be added as an effect to S gold pulled in, which is my favorite ...
+  more evenly grabbing gold from around ... a little more impactful ... the shockwaves could be added to that ... at the
+  end it could finish with the ember or stoke." Built `levelup-2b-r13.html` (gatherFX: evenMotes golden-angle spacing on
+  a 178 x 74 px ellipse round the bars, every arrival a flash + 3 sparks + a small kick; ringPump soft band rings + rim
+  sparks; emberFinish = P's roar + warm glow): S (round 12, reference), **W Steady pull** (40 motes one at a time, 3
+  pumps), **X Three waves** (3 waves of 13 close in at once, each a pump, growing), **Y A volley per stat** (6 volleys
+  of 6, a small pump each, the last big). 0 draw errors; the finish glows toned down (the bars washed cream).
+  - Critic fixes applied: the gather runs on its own clock (~1.8 s, not squeezed into the placeholder tray's 0.8 s),
+    so W = 24 motes over 1.6 s (tink every 2nd, kick 0.3), X = waves of 10/14/18 landing at +0.45/+1.05/+1.75 (each
+    lands before the next sets off; one shared flash per wave), **Y replaced: One big slam** (36 motes appear all round
+    and tighten in one accelerating spiral of 1.2 s, land together, the biggest pump). Rings: 4+38 x size px wide, kept
+    low (vertical x0.25), big-pump flash 0.45, jolt 1.2+2.6 x size. The ember finish comes 0.18 s after the last hit
+    (its own beat, small flash); E.done dropped here. Motes bigger (spark 3.5, streak 8); spawn spots skip the panel and
+    the top edge. 0 draw errors.
+- **Round 13 verdict + round 14 (2026-12-17)**: the user: "Not quite but keep the shockwaves. I want to see it coming from
+  all directions and hitting the edges of the bar instead of the middle ... the amount and speed of the gold from the
+  first mockup [S] ... going straight in instead of curving ... more spread out"; "keep the embers at the end. But the
+  embers seem to be more centered rather than spread out". Built `levelup-2b-r14.html`: S (reference) and **Z Edge
+  strikes** (S's 40 motes and timing; start spots golden-angle on a 250 x 120 px ellipse x0.85-1.3, the top of the
+  screen too; straight, speeding up; each strikes the bars' outline where it was heading (edgeHit): flash, a short piece
+  of that edge lit, sparks bouncing back off it; three pumps; the ember finish 0.18 s after the last stat, 46 embers
+  from the whole length of both bars, fanning out). 0 draw errors.
+  - Critic fix (the first build still read as converging on the middle: starts and hits on rays through the centre):
+    hits chosen first, evenly along the outline (top 50%, bottom 30%, right end 20%, left end skipped by the portrait),
+    each mote launched from 140-260 px outside its spot along the edge's normal turned up to ±50°, in shuffled order;
+    motes clipped off the portrait; lit edge pieces 4 px, 24/12 long with a glow; embers from the top edge only over
+    the whole length (+12 px each side), drifting ±15, six small flashes along the bars instead of one in the centre;
+    the ember roar 0.25 s after the last hit. 0 draw errors.
+- **Round 14 feedback (2026-12-17)**: "I think i like it but they spawn in weird i was expecting similar to the original
+  gold coins. Show me in the original way except the coins go straight instead of curve and hit the edges again". Z now
+  uses S's spawn spots exactly (x from the frame's left +20 to 560, y 8-164, at least 95 px from the bars, the same
+  pop-in, 40 coins, S's timing); each flies straight to a random spot on the edge facing it (right end if level with the
+  bars and right of them, else the top or bottom edge). S's field sits mostly right of the frame, so many hit the right
+  end. 0 draw errors.
+  - "Its still spawning weird they are spawning mostly right of the bar instead of around it": spawns now spread evenly
+    by angle all round the bars (165 x 68 px ellipse x0.9-1.25 from the bars' centre, y 8-164, re-rolled off the panel
+    and tray), shuffled in time; coins level with the bars on the left hit the left end; no portrait clip on the coins.
+    0 draw errors.
+  - The user: "There we go much better. But i dont like when the coins cross over each other". Each coin now takes the
+    outline spot in the same clockwise order as its place round the frame (spots spaced evenly along the outline), then
+    an untangle pass swaps the targets of any two crossing paths until none cross: 0 crossings in 20 random runs.
+- **2026-12-17: 2b bars LOCKED: Z Edge strikes** (page `docs/mockups/levelup-2b-r14.html`, option Z; the user: "There we
+  go lock and now stat popup"). The bars' part of the every-level-up moment:
+  - Opens with the **Overcharge charge-up** on the player frame (chargeOf/chargeSparks/chargeLight; DING .55, BLOW .5).
+  - **40 gold coins** pop in evenly all round the frame (angle slots on a 165 x 68 px ellipse x0.9-1.25 round the bars'
+    centre, y 8-164, re-rolled off the panel and tray; 0.25 s glow-in), arriving one after another from BLOW+0.4 to the
+    last stat, flights 0.45-0.6 s, **straight in, speeding up** (eIn), streak 7 px + spark 3.
+  - Each strikes **the edge of the bars** (barsR outline) at the spot in the same clockwise order as its place round the
+    frame (evenly spaced along the outline), untangled so **no two paths cross**: flash 26, a lit piece of that edge
+    (4 px, 24/12 long, three glows), 4 sparks bouncing back off it, a 0.3 px kick; a tink every 3rd coin. The bars
+    swell with the light that has arrived (gold fill up to 0.25).
+  - **Three shockwave pumps** (ringPump: bars flash, a soft bar-shaped band ring 4+38 x size px wide, vertical x0.25,
+    rim sparks; R.pump) at BLOW+0.4 (0.7), the 3rd stat (0.95), the last stat (1.5, flash 0.45, jolt ~5 px).
+  - **The ember finish** 0.25 s after the last stat (emberFinish, round 14 version): 46 embers off the whole length of
+    the top edge (bx-12 to the right end +12, drift ±15), six small flashes along the bars, then the ember-aura glow
+    sinks and fades over ~2 s; P.roar. E.done dropped.
+  - The stat tray under the frame is still the placeholder: **next = the stat popup, designed as whole designs**.
+
+### 2b stat popup (2026-12-17)
+- **Kickoff** (wow-design-kickoff): framing answers: placement "let each design choose"; feeling "a reward being
+  counted"; "only new ideas" (nothing from earlier stat rounds). Brief: the stats moment that plays with the locked bars
+  (Z) on every level-up; what carries it = the numbers climbing point by point; neighbours not to echo = Z's coins,
+  rings and embers (share the gold, not the shapes); bar = the skill-up and gathering pages.
+- Pitch 1 (checkboxes): picked Character sheet, Stat meters, Growing columns, Old to new, Compact summary line (not:
+  Ledger with a total, Tally strikes, Spotlight one at a time); the user: "Youve pitched these other ideas before let me
+  see some more unique ideas". Pitch 2: picked Combat text rise, Typewriter strikes, Light-traced digits, Born from the
+  level, Hot numbers cool (not: Quest reward panel, Digits crash in, Climbing numbers).
+- **Round 1**, three pages (`levelup-2b-stats-r1a/b/c.html`, makeT = the locked bars + one stat design T1-T10, each its
+  own drawing and sounds): a: A Character sheet (game-pane list drops under the frame, rows count top to bottom, finish
+  green with an up arrow), B Stat meters (segmented meters slide out right of the frame, a cell per point), C Growing
+  columns (a column chart under the frame, a springy step per point), D Old to new (a comparison tooltip right of the
+  frame, rows arrive, old struck, new counts in green); b: E Compact summary line (one line beside the level: +10 stats
+  +59 health +35 mana +1 talent; a hover opens details), F Combat text rise (gains pop off the frame as floating combat
+  text and stack beside it), G Typewriter strikes (typed key by key, each point struck over the value, a bell at the
+  end); c: H Light-traced digits (a point of light writes each number in straight strokes, once per point), I Born from
+  the level (a big 24 beside the frame cracks and pours light into six counters), J Hot numbers cool (white-hot while
+  counting, cooling to gold). 0 draw errors on all.
+- Round 1 critic fixes applied: text sizes for the phone (labels >= 10-11 px, gains 11-12, values 13; A's arrow 6);
+  coins re-rolled off each right-side panel (makeT `avoid`, AVOID in Z's spawn check); the bell (G) and the light-trace
+  finish (H) dropped so the ember roar is the one finish; A rows 15 px; B a to-scale track + big cells for the points
+  gained; C columns all start level and grow 11 px per point; D a 2 px strike, bigger arrow, a quiet settle at the end;
+  E shorter ("HP", "MP"), talent shown only when it arrives, warmer ticks; F one text every 0.5 s, each lands with a
+  bump, flash and note; G in the game font, cursor gone at the end; H one slanted light trace per stat ending in a stamp
+  (thump), a 3x2 grid (no longer J's layout); I a real split with a flash, each stat's gain drops out of the number
+  into its counter with a flash (no stream); J a contact beat (drop + flash) as each number goes white-hot.
+  Critic's ranking: J, D, A, G, F, I, E, H, C, B. Open questions it raised: placement (under = party frames, right =
+  the target frame), what to show (only stats or also HP/MP/talent), one sound per stat or per point.
+- **Round 1 verdict** (user): "character sheet is the best informationally and i like the green numbers"; typewriter
+  "i like the sound effects of the numbers but its too slow"; light-traced digits least favourite; born from the level
+  "dont like it almost seems like its leaning towards cinematic". Asked for new ideas with that in mind, "dont just mash
+  up the ideas. Atleast not yet" (so: full list readable, green gains, quick snappy per-number sounds, nothing big).
+- Round 2 pitch (checkboxes, all show the full list with green gains and snappy per-number sounds): picked Quest tracker
+  ticks, Talent ranks, Needle gauges, Bag stack counts, Point pool, Combo counter (not: Abacus beads, Embossed plate).
+- **Round 2** (`levelup-2b-stats-r2a/b.html`, T11-T16, 0.085 s a point, ~1 s for all): a: K Quest tracker ticks (bare
+  outlined objective lines beside the frame, "x/y" while counting, a flash + blip per point, green with a chord when
+  done), L Talent ranks (six talent-style buttons under the frame, each point clicks the button and steps "+N" in the
+  rank box, the total under it), M Needle gauges (six dials under the frame, the needle kicks a notch per point over a
+  0-4 range and wobbles, the gained arc lights green), N Bag stack counts (a 3x2 bag beside the frame, each point hops
+  the slot and pops its corner count green); b: A Character sheet kept for comparison, O Point pool (a pool of 11 under
+  the frame, green "+1"s hop to their stats, the pool shrinks away at 0), P Combo counter (a "+N points" streak count
+  beside the frame with a climbing pitch, each stat's line snaps in as it finishes). Critic: K strongest, then L; L and N
+  look alike (tiles with a corner number; icons would separate them: we have none in the mockup), K/O/P all end as A's
+  list. Fixes applied: K nudge 5 px and x/y only while counting; L/M/N a chord per finished stat; L gain in the rank
+  box; M bigger (R 21, 3-5 px strokes, 11 px labels, fixed range); N 42 px slots, 8 px hop, gain under the slot; O lift
+  ticks, the pool shrinks away; P moved clear of the level number. Not done: sparks still cross the text at the start.
+- **Round 2 verdict** (user): "let's just work on character sheet" (all of K-P dropped). Notes: no "Level 24" and no
+  "Character" in the header (removed, unless a fun header idea); make it come out of the nameplate (the player frame)
+  like a drawer, "doesn't have to literally be a drawer". Next: polish/changes/additions to A, pitched as checkboxes.
+- Character sheet refinement pitch (checkboxes): opening = Frame grows down, Drawer slide, Pull tab (built as three
+  versions; not: rows drop one by one); header = Health and mana row; additions = Typewriter number sounds (at the
+  sheet's speed), Moving row highlight, Green row finish, Talent row set apart. The user on the talent point: "talents
+  feel a little more impactful than a few extra points in some stats. So maybe some ideas on what to do for talent
+  point gain."
+- Talent pitch: picked Stamped in, Talent button lights, Points to the talents (not: Side tab sticks out).
+- **Round 3** (`levelup-2b-stats-r3.html`, r17: sheetBody + makeSheet(open, talent)): A round 1 sheet; B Frame grows
+  down (the frame's edge stretches down, a glowing edge leading, 6 px bump) + talent Stamped in (gold row drops 20 px,
+  squash, 1.5 px shake, deep chord); C Drawer slide (gold-edged front lip, a shadow under the frame, thunk + rebound,
+  slides back in) + Talent button lights (26 px button clicks and lights gold, rank box 1, "ready to spend", row
+  flash); D Pull tab (a 40x12 tab peeks 0.4 s, then leads, the sheet follows 0.07 s behind) + Points to the talents
+  (own hit + row flash, a gold line to the menu bar's talent button which keeps pulsing; the menu bar is shown close,
+  in game it is bottom right). Shared: sheet under the bars (x bx-8 to the frame's right edge), no header; top row
+  "+59 Health +35 Mana" counting with the bars; one gold highlight stepping down the rows; a typewriter strike per point;
+  green sweep + soft chime per finished row; the talent row under a hairline, its beat 0.28 s after Spirit. Critic
+  fixes applied (talent beat moved off Spirit's finish, quieter row chimes, louder talent sounds, distinct openings,
+  bigger tab/button). Open: does the game already pulse the talent micro button on level-up (then D echoes it); the
+  ember roar comes ~0.05 s after the talent beat.
+- **Round 3 verdict** (user): "I like B" (frame grows down + talent stamped in). Changes asked: the grey "Talent point"
+  placeholder replaced by the stamp is awkward; health/mana numbers to the right of the words, in the health/mana
+  colors (green, blue); classes without mana (rogues, warriors) must be handled. Asked for add-on ideas and changes.
+- Round 4 pitch: talent slot "I'm not sure, maybe some mock-up design ideas. It doesn't have to be a stamp"; add-ons
+  picked: rows light as the edge passes, finish glint, hover holds it open, tucks back with a thunk, biggest gain
+  marked, arrow pop (not: unspent talent pip, trainer reminder row). The user: "I was also talking about the look of
+  it too". Look picked: stat icons, faint row stripes, class-colored accent, health/mana chips (not: old -> new
+  numbers, wider full frame, larger type).
+- **Round 4** (`levelup-2b-stats-r4.html`, r18 makeSheet4): A = round 3 B; all others share the polish (chips with the
+  word then the gain in bar green/blue, icon stand-ins, stripes .06, a class-color 2 px top strip with the border kept
+  gold, rows light as the edge passes, one gold highlight, biggest gain 15 px + green tint + double arrow, arrow hop
+  3 px, a thin glint down the numbers, closes with a thunk; hover holding it open is in-game only). Talent arrivals
+  (all with the ember finish, T = DONE + .25): B frame stretches one more row + stamp; C a dark gold-edged "+1 Talent"
+  tab slides out of the sheet's right edge and latches; D frame stretches, Talent points strikes 0->1 and the row fills
+  gold; E a "+1 Talent" badge stamps onto the frame's top edge by the level (replaced the hanging tab: it looked like
+  B finished); F = B for a warrior (Health chip only, warrior tan). Critic fixes applied (class color off the border,
+  C off the solid gold slab, D without a waiting row, own sounds for C and E, thinner glint, readable biggest gain).
+- **Round 4 verdict** (user, phone screenshot of B): talent arrival **B (stretch + stamp) kept**. Drop: icons, faint
+  row stripes, class identifier strip, rows lighting as the edge passes ("or maybe do it differently like a glint
+  border quickly shines or the number itself shines"), the biggest-gain mark ("not in this way... the double arrows
+  makes it look off"). Unsure about the health/mana pills: wants other ideas to compare.
+- Round 5 pitch, first try: health/mana "Kind of lame... i was expecting more since this is a pretty simple window";
+  opening shines "Toggleable. Why not more suggestions?"; and "when i give you feedback its to help define a direction
+  for new ideas im not giving a strict guideline you mostly just spat back the ideas i gave you" (memory
+  likes-steer-not-variants updated). Second pitch (my own ideas): health/mana picked Filling gauges, Heart and droplet
+  (with the pills and one plain line); opening switches picked Typed reveal, Frame light flows in, Drawer catch (with
+  Border glint, Numbers shine); biggest gain picked Heavier last strike, Lingering pulse; extras picked Click level to
+  reopen (in game). Not picked: bars hand it over, tags off the bar ends, rows unfold, drawn underline, hover old
+  values, drop shadow, click to dismiss.
+- **Round 5** (`levelup-2b-stats-r5.html`, r19 makeSheet5 + switches under the option buttons): A = round 4 B;
+  B pills, C one plain line, D filling gauges (thin 5 px gauges under the word/number, filling from the old max's share
+  to full), E heart and droplet (21 px shapes filling the same way). All: icons, stripes, class strip, rows-lit and the
+  biggest-gain mark removed; health/mana get a finish chime + glow; no mana = one centred 130 px item. Switches: border
+  glint (own note) or frame light flows in; numbers shine (staggered after the sheet lands); typed reveal (0.075 s a
+  key); drawer catch (frame dips 5.5 px instead of the bump, own latch); heavier last strike (120 Hz body, 1.5 pop) or
+  lingering pulse (one 0.5 s pulse after the last row); no-mana class. Finish glint now a slanted shine across the
+  numbers column. Defaults on: border glint, drawer catch, heavier strike. Critic ranked B, C, E, D (gauges read as a
+  second pair of bars).
+- Round 5 feedback: "I don't see any of the addons changing anything" (the switches worked but the effects were too
+  faint) and the green swipe across finished rows is disliked (removed from B-E; A keeps it as the old reference).
+  Switches made bold: border glint 0.45 s with a 50 px lit trail, 16 px glow, closing along the bottom edge; frame
+  light flow 14-spot trail; numbers shine = glow 30 + a slanted streak across each number, 0.09 s apart after the
+  landing; typed reveal types the names too (0.03 s a letter, a cursor block, a clack every 3rd letter) then the
+  values (0.075 s a key); drawer catch dip 8 px; heavier last strike adds a green flash on the number; pulse 0.7 s.
+- **Round 5 verdict**: health/mana = **Filling gauges** (D) picked. The switches "arent very noticable so lets scrap
+  these addons and focus on some brand new actual noticable/impactful addons"; focus: signify the highest stat ("the
+  highest stat or its row is pulsing or glowing until the window goes away, etc.").
+- Round 6 pitch (top stat, my ideas): picked Breathing glow, Pointer on the edge, Champion number (not: Raised row);
+  impact add-ons picked Gains slam in, Rows snap in, Final total stamp (not: Gauges pour into the bars).
+- **Round 6** (`levelup-2b-stats-r6.html`, r20 = r19 + TOPM/topPost; health/mana gauges; switches: gains slam in, rows
+  snap in): A no mark; B breathing glow (a flat green band with 2 px lines, breathing every 1.5 s from the last stat
+  until close); C tab on the edge (critic: a chevron repeats the "double arrows" dislike, so a gold tab grows out of
+  the right border at that row, with a faint gold band on the row, tapping outward ~0.7 Hz); D champion number (13 ->
+  22 px with an overshoot and a beat, an 8 px shine every 1.5 s). Critic fixes: snaps after the sheet lands (0.06 s
+  apart, 30 px, overshoot, fade), slam 1.8x with the thud replacing the row chime and a 3 px jolt of that row, the
+  arrow after the slam. The total stamp was dropped (it echoed the talent stamp and hung off the corner). Open: "highest
+  stat" = biggest gain or highest total? ties (all +1 at low levels)?
+- **2b STAT SHEET LOCKED (2026-12-17): B breathing glow + gains slam in + rows snap in** ("Good lock B, gain slams, row
+  snap"), with the note: a class without mana gets one Health gauge as wide as both together. Locked page:
+  `levelup-2b-stats-final.html` (A = locked, B = no-mana class; code r20 in the page: makeSheet5('gauge') with TOPM
+  'breath', SW.slam, SW.snap). Recipe:
+  - Place: under the player frame's bars (x = bars' left - 8 to the frame's right edge, 190 px), joined to the frame
+    (no top border; the frame's bottom hairline is covered where the sheet joins). Dark panel .94, gold hairline .35,
+    bottom corners r 8.
+  - Open at the bars' gather start - 0.15 s: the height grows over 0.28 s (eOut) with a glowing 2 px gold edge leading,
+    then a 6 px spring bump (40 rad/s, decay 16); sound T17.grow. Close at the end - 1.0 s: shrinks over 0.3 s (eIn),
+    the edge glowing, then T17.thunk.
+  - Top: filling gauges: word (11 px #e2dac6) left, gain right (12 px bold; health #36d24a, mana #7fb2ff), a 5 px
+    gauge under them filling from the old max's share to full as the gains count (0.5 s with the bars, a white front
+    line + glow); a chime (T19.hm) and a glow when they finish. No mana: one Health gauge at full width. A gold .28
+    hairline under it.
+  - Rows (Strength..Spirit, 17 px apart, names 11 px, values 13 px right at w-48): after the sheet lands each row snaps
+    in from -30 px (eBack, 0.12 s, fading in over the first 40%), 0.06 s apart, a tick (T20.tick) each. One gold
+    highlight bar (fading gradient + 2 px edge) steps down to the counting row. Each point = a typewriter strike
+    (T7b.strike) and a 1.3 pop; values white while counting, green #1eff00 when done.
+  - Each finished gain "+N" slams in: 1.8x to 1 over 0.12 s (eIn), then a thud (T20.thud, replaces the row chime) and a
+    3 px jolt of that row; then the up arrow fades in and hops 3 px.
+  - Biggest gain (here Intellect +3): **lit hairlines** (round 7 D, locked 2026-12-17, replaces the breathing glow):
+    from the last stat + 0.1 s (fade in 0.2 s) until close, the sheet's two side borders light gold (rgba 255,225,140,
+    alpha .55-1) beside that row: 4 px x 28 px bars, a 34 px gold light falling inward from each side (.35-.65), an
+    additive glow r 26-36 (.6-1) at each border; all breathing every 1.5 s. The row's text stays as it is.
+  - Talent point: with the ember finish (DONE + 0.25) the frame grows one more row (28 px, 0.2 s + bump; T18.grow2)
+    and a gold-edged "+1 Talent point" row drops 20 px, squashes and stamps in (T17.stamp, deep chord, glow).
+  - Finish: a slanted 4 px shine crosses the numbers column at T + 0.5 (T18.glint).
+  - In game: clicking the frame's level number reopens the sheet for the last level-up; hovering keeps it open (up to
+    10 s, like the popups).
+  - Top stat = the biggest gain this level. Ties (decided 2026-12-17): mark the class's main stat when it is among the
+    tied (warrior/paladin Strength, rogue/hunter Agility, mage/priest/warlock Intellect, druid/shaman by spec, else
+    the first tied in sheet order).
+- Top-stat mark reopened (2026-12-17): "Breathing glow is the best of these but i dont fully like it but i like the
+  idea some different ideas like this". Diagnosis ticked: flat band (reads as a selected list row), wrong colour (the
+  green blends with the green numbers). Picked to build: Glowing text, Heartbeat number, Lit hairlines, Twinkling
+  glints, Light from the left, Gold-to-green shift (not: too subtle, breathing speed, underline, running outline).
+- **Round 7** (`levelup-2b-stats-r7a.html` A breath, B glowing text, C heartbeat number, D lit hairlines;
+  `-r7b.html` A breath, E twinkling glints, F light from the left, G gold-to-green shift; code r22, TOPM modes text/
+  heart/hair/glints/lamp/shift, all from the last stat + 0.1 s until close, on the locked sheet with slam + snap).
+  Strengthened after phone-size stills (text glow blur 10-22 + gold light behind the words, heartbeat 1.55x/1.3x,
+  hairlines 4 px x 28 with 34 px inner light, glints 18 px).
+- **Round 7 verdict: LOCK D Lit hairlines** ("Lock lit hairlines"); the locked page and the recipe above are updated.
+
+### 2c Cinematic: framing (2026-12-17)
+- Kickoff from the kit source (taste + habits re-read). Quality bar: STATE's list (alchemy, tailoring, skillup-p2,
+  gathering-p2, xp-kills-p2, xp-quests-r17); the 2b locks (`levelup-2b-r14.html`, `levelup-2b-stats-final.html`).
+- Framing answers: **replaces 2b** on tenth levels ("unless theres something you highly recommend it joins 2b in some
+  way"). Feeling: "Every 10 levels is usually a pretty big milestone: 10 talents, 20 cool class abilities like cat form,
+  ghost wolf, etc, 30 usually more cool abilities, 40 mount and capstone talent ... it should feel: refreshing,
+  accomplished, rewarding". Space: each design chooses. Content: **the unlock + the stats** ("only the level" only if
+  the design uses 2b for the stats). A journey recap is "pretty cool but it would need to record data" (answer: the
+  addon can record it per character from now on; /played gives time this level via TIME_PLAYED_MSG).
+- Brief: who = a player hitting 10/20/30/40/50/60 (six times per character); feeling = refreshed, accomplished,
+  rewarded; carries = new level, this level's unlock (talents, class abilities with their real icons, riding, the XP
+  bar retiring at 60), stat gains; limits = a few seconds, may be big, nothing circles the character, no stars theme,
+  impact over spectacle; sound = a full rare milestone.
+- Pitch 1 (my eight): picked Ten-level ring, The frame's number takes off, Drop from above, 2b supercharged, The bars
+  pour into it, Fresh reset (not: The ability lands, Stamped in a row). "Im kind of tired of seeing stamped ideas. And
+  before we start mockups would like to see more unique or themed ideas."
+- Pitch 2 (themed): picked all of Beacon chain, Trainer's call, Padlock snaps open, Class crest surge, New dawn, Planted
+  banner, A scene per milestone (not: Fresh water rinse). **13 to build: four pages of four** (deep, not wide);
+  page 1 = the themed four (Beacon chain, Trainer's call, Padlock, Class crest).
+- **Round 1 built (2c), three pages** (`levelup-2c.html` A-D, `-p2.html` E-H, `-p3.html` I-L; scratchpad sources
+  c2-common.js + c2-p1/p2/p3.js, build script build2c.sh; 19 -> 20 druid, Cat Form as the unlock):
+  A Beacon chain, B Trainer's call, C Padlock snaps open, D Class crest surge; E New dawn, F Planted banner, G Ten-level
+  ring, H Drop from above; I The frame's number takes off, J The bars pour into it, K Fresh reset, L 2b supercharged.
+  Page 4 = A scene per milestone (not built yet). Critic on page 1: C and D shared a three-beat build and A/C/D shared
+  one end layout (Level 20 / icon / stat row) and the bigHit sound; stamps on "Level 20". Fixed: every option has its
+  own end layout (A beacon row + fire line, B "!" of light with side columns, C the lock face becomes a strongbox
+  holding the list, D one bolt from the frame's level into the crest, stats in side arcs), own climax sounds
+  (unlock, surge, clear, plant, ring, slam, arrive, set, fresh), particles s 3+, no scale stamps. Page 1 sent; pages 2-3
+  with the critic.
+- Critic on pages 2-3, fixed: H/I/J ended on one picture (big "20", stats one side, icon the other): I now flies home
+  after 1.3 s and its details unfold in a column under the player frame; J keeps its green/blue/purple layers (only a
+  gold rim + glint on the set), gauges 10 px; H has no squash (the bars take the hit), its foot clears the XP bar, one
+  arc for the icon. E's sun is light (no solid disc). F's stats are written on the cloth (no side panel), cloth wider.
+  G moved up 44 px (off the character), smaller burst, ability + talent stacked on its right. K lifts 16 px with 3.5 px
+  rims and the band lands on the last clunk with its own hit. L got a gold ring burst off the frame on the release and
+  its own wing chime. Open for the user: F is a drawn object (pole + cloth); K in combat can only show overlay rims
+  (the UI can't move in combat); replace (A-K) vs join (L).
+- **Page 4 built** (`levelup-2c-p4.html`, scratchpad c2-p4.js): A scene per milestone, one family layout (Level N on
+  top, the milestone's scene, a caption, one stat line): 10 a talent emblem lands, three lines of light grow to the
+  three tree icons; 20/30 the ability rises out of an empty action-bar slot and lands mid-screen (30 = 20's scene with
+  Tranquility); 40 a horseshoe of light strikes a ground line twice (riding + capstone caption); 50 columns of light
+  grow to each stat (nothing unlocks at 50; no stat line there); 60 the XP bar's light lifts out and becomes the title's
+  underline, the empty bar sinks away (stats under the title). Critic fixed: 10 had no sounds ('2c.seg' was missing)
+  and a fan that read as a share icon; 20/30 now show the action bar; sparks 6-7, lines 4-5; 50's gains were 1.5 px
+  (now from a floor, at least 12 px, light only); 60's stats sat on the character's head. Open: 30 shares 20's scene;
+  60 moves the game's XP bar (combat: fall back to a fade?).
+- **Round 1 verdict (user, 2026-12-17):** none of the directions; "scrap the idea of using what you unlock as the
+  highlight and more the level itself". All mockups "a little low quality". **E New dawn is the favourite**: build on
+  it or new ideas like it. So: the level number is the hero; the unlock/stats are secondary at most; a quality bar like
+  the professions/XP pages, not 13 quick options.
+- **Round 2 pitch (level is the hero, like the dawn):** dawn likes = the fresh cool palette + the horizon line. Picked
+  six: Dawn deeper, Above the clouds, Still lake, After the storm (page 1); Forest light, Waterfall (page 2).
+- **Round 2 built** (`levelup-2c-r2.html` D Dawn, C Above the clouds, L Still lake, S After the storm; `-r2b.html` F Forest
+  light, W Waterfall; scratchpad c2-r2.js / c2-r2b.js): the big "20" (gold, 104-108 px) is the hero; a quiet one-line
+  stat footer after. Critic: D/C/L all "rose through a surface" -> C now drops onto the cloud sea (dent + puff out),
+  clouds got lit tops; D's 19 shatters into shards, thicker glowing horizon, warm sweep on the 20; L's reflection read
+  as "50" -> fades within 50 px with light lines, shiver under 0.6 s; S keeps the 19 until the middle shaft lands on it,
+  torn clouds stay, shafts from the gaps; rain and splash sounds pitched (no hiss). W's gap edge softened (still an
+  oval window: watch the verdict).
+- **Round 2 verdict (user, 2026-12-18):** Forest light "is cool" (reminded them of a classic adventure game's forest);
+  **Dawn "is probably the way to go"** but not round 2's sun: the turning rays out, go back to round 1's sun (a tight
+  ball of warm light). Asked for "a version where instead of stats written have stat bars on the horizon". Ticked three
+  bar ideas: line breaks into bars, bars rise like a skyline, health/mana as the horizon.
+- **Round 3 built** (`levelup-2c-r3.html`, scratchpad c2-r3.js on top of c2-r2h.js; sounds R2C7): one Dawn base
+  (`dawnScene`: night to morning, grey 19 shatters at the clear, round 1's sun 1.35x with LEVEL 20 at 84 px, the 20
+  shows from the clear only). A written line (reference); B the horizon snaps into 7 segments (Health, Mana, five
+  stats) that thicken to 14 px bars and fill centre-out, stat fill = gain / biggest gain, "+N" above, talent in gold
+  under; C upright bars stand out of the horizon (4 each side of the sun, lit on the sun side, height by gain, gold
+  talent bar); D the horizon is two long bars (Health green over Mana blue) filled by the running light from the
+  centre, the five stats + talent hang under as ticks of light (length by gain).
+- Critic on round 3, fixed: Health/Mana bars were always full next to gain-scaled stats (read as decoration) -> B/C
+  scale Mana against Health, C puts them wider on the outer ends with the stats capped lower, D fills them to the old
+  value (dim) and the dawn light adds the gain as a bright piece at both ends; B bars 19 px with a gold talent piece
+  (no text line), a low tone in the split chime; C names 14 px, longer hold; D bars 10 px with a 2 px gap, labels on
+  one row (no ragged zig-zag), a flare and a low knock as each tick drops, both bar labels above the ends.
+- **Round 3 verdict (user, 2026-12-18):** nothing locked ("the dawn is cool" but no keeper). **Restart from scratch**:
+  entirely new ideas, the level is the hero, few restrictions ("I want to see your ideas"). New no's: **no punch, no
+  ledger, no slot/casino**.
+- **Round 4 pitch (restart, 2026-12-18):** picked Film title card, Ember gathering, Written in sand, Thaw; then (asked for
+  "more ideas not in theme of a profession": Bloom = herb, Molten pour = smithing were out) Summit, Wind through grass,
+  Lighthouse sweep. Not picked: Prism, Stone monument, Misted glass.
+- **Round 4 built** (`levelup-2c-r4.html` T/E/W/I, `-r4b.html` M/G/H; scratchpad c2-r4.js, c2-r4b.js, c2-r4foot.js;
+  sounds R2C8/R2C9): T letterbox bars, a grey "Level 19" title flickers and cuts to black, the 20 slams in (bars jolt,
+  5 px gold underline, 16 px lens streak), credits line; E 110 embers rise from the bottom corners and leave coals that
+  build the 20 left to right, it catches into a flickering coal-orange 20 with a heat column; W a stroke traces the 20
+  into the sand (dashed stroke along the glyph), a wave reaching furthest over the number, the grooves left full of
+  bright sky-water; I the 19 in a rough frosted ice block, three cracks, chunks tumble and slide on the ground, the 20
+  warms from icy blue to gold with an ice rim on the shaded side, drips; M mountains in parallax, the view climbs, the
+  20 on a snow-capped summit with a low note and a snow puff; G a gust across a field of grass, the stalks inside the
+  20 stay pressed and glow gold; H dusk, a lighthouse beam sweeps over a dark 20 (gold where it lies), returns and
+  locks on. Stat line now 18 px on a soft dark band (phone). Critic page 1 fixed: same gold ending everywhere -> each 20
+  keeps its material; film had no contact; embers too small, crossing trails, rising through the character; sand
+  "writing" was a wipe and the wave a straight fog line (now one broad reach, no scallops); ice block a UI rectangle,
+  hard light rod, high crack pings.
+- Critic on page 2, fixed: the same gold ending again -> Summit's 20 is snow-ice white (warm on the sun side) seated
+  on the snow cap, the range jolts at the stop, bigger snow puff, ridge strokes only near the cap, stats lower; Grass
+  got a warm sky, horizon line and low sun, 3-3.6 px blades, the whole 20 flattens at once (dark) with a chaff puff on
+  the press thump, then turns gold; Lighthouse: warm violet dusk over a sea (no starry night), a plain tower at the
+  source, warm lamp beam, dust only in the beam (7 px), the lock clamps with a jolt and the light cracks out of the
+  20 from its centre (lamp-white). Open: the turning beam is near the disliked turning rays (ask).
+- **Round 4 verdict (user, 2026-12-18):** "these don't read very good, they would need A LOT of work to be final
+  products"; best were Film title card and Ember gathering. **Cinematics feel "a little overboard"**: the user is
+  not feeling a separate cinematic any more; idea instead: "crank up the level up moments" (2b) on tenth levels.
+- **New direction (user, 2026-12-18): "2b, but bigger" on tenth levels** instead of a separate cinematic scene ("it
+  doesn't necessarily have to be more effects, the whole moment can be changed and/or added on to"; the stat sheet
+  "depends on the mockup"). Pitch picks to build (six = two pages): **Ember strike** (embers instead of coins strike
+  the bars' edges, the frame's level burns orange into 20 then cools to gold), **Title strike** (after the pumps a big
+  LEVEL 20 strikes onto a thin band beside the frame with a deep hit, then slides into the frame's level), **Decade
+  pips** (six pips 10-60 under the frame, earlier ones light, the new decade strikes in on the last pump),
+  **Overflow** (health/mana fill past their ends on the last pump and the overflow draws the stat sheet's sides in
+  light), **Frame tier-up** (the frame border cracks and re-forms brighter/thicker for a few seconds), **Afterglow**
+  (the frame keeps a warm ember glow + thin gold edge ~30 s after). Not picked: Screen-wide wave, Second wave.
+  Base for every option: the locked Z Edge strikes (`levelup-2b-r14.html`) + the locked stat sheet
+  (`levelup-2b-stats-final.html`), copied unchanged; each option changes or adds to it.
+- **Tenth level, round 1 built (2026-12-18):** `levelup-2b-tenth.html` (A locked, B Ember strike, C Title strike,
+  D Decade pips, E Overflow) and `levelup-2b-tenth2.html` (A, F Frame tier-up, G Afterglow); source scratchpad
+  `t10.js` (makeX = makeT with hooks: M bars part, lv, inner on the frame, post over the sheet; sounds R30S),
+  `buildt10.sh <out> <page>` splices it into a copy of levelup-2b-stats-final.html with the level as 19 -> 20.
+  Critic fixes: B embers in two tight streams next to the frame, bigger orange hit flares, the burning 20 at ~1.75x;
+  C band fades as the 20 leaves, the 20 stays big until 70% of its flight; D wider glowing 10->20 line, labels
+  moved left, gap to the sheet; E thicker streams and drops, own ending (the talent row lights blue/green, streams
+  fade; no gold border); F pieces jump 15-25 px and turn, then snap back; G no gold edge, a warm ember bed under the
+  frame + 1-2 big embers, a flare on the sheet's thunk. Critic's favourite: C, then F. Open questions: C's band
+  spot (right of the frame is where the target frame sits), G as a tail for any winner, sheet changes.
+- **Tenth level, round 1 verdict (2026-12-18):** no keeper; "the past few mockups were playing a little too safe as
+  addons rather than dramaticizing the lvl up moment". Ember strike: the IDEA is liked (the gold coins change), not
+  how it's done; on tenth levels make it dramatic, e.g. the bars get **pelted with meteors** instead of coins, with
+  much bigger impact effects on the health/mana bars' borders. Decade pips: the idea liked, but "too detached"
+  (a column under the portrait); it must attach to the moment. Not commented: C, E, F, G. Next: bold whole-moment
+  pitches (checkboxes), Meteor strike built as named.
+- **Tenth level round 2 picks (2026-12-18):** big moments **Meteor strike** (named: meteors pelt the bars instead of
+  coins, heavy impacts on the bars' borders), **Collapse & blast** (the frame crushes toward the portrait, then blasts
+  back out with a shockwave and debris off the bar borders), **Eruption** (the bars boil, cracks split their borders,
+  they burst spewing molten chunks that rain back and fuse them whole). Not picked: Level crash, Hammer blows.
+  Decade pips joined to the frame: **Sheet's top edge**, **Rivets on the rim** (pips in the frame's bottom border,
+  the new one driven in, the sheet hangs from them), **Sheet hinge** (the sheet swings open from the pip row),
+  **Top crest** (pips along the frame's top edge, the new one drops in on the last hit). Not picked: on the bars,
+  pips are the hits, on the level badge, pips form the number.
+- **Tenth level round 2 built (2026-12-18):** `levelup-2b-tenth-r2.html` (A, B Meteor strike, C Collapse & blast,
+  D Eruption) and `levelup-2b-tenth-r2b.html` (A, E sheet-edge track, F rivets on the rim, G sheet hinge, H top crest);
+  source scratchpad `t10r2.js`, built by `buildt10r2.sh`. makeX hooks added: pf (frame props), xf (scale frame + sheet),
+  sxf/sover (sheet transform/overlay), under, jolt. Critic fixes: B heavier hits (7 px down, 14 for the last), some on
+  the seam above the mana bar and both right ends, the last flash capped so the 20 stays readable; C squeeze cut to
+  0.8 s with every 4th streak a hit, a blast of its own (the bars' light flies off sideways + a flat shockwave), stats
+  count after; D bars drop only to ~60%, a lighter wash, cracks kept off the centre text with dark edges; pips r 12
+  with 11 px numbers, F's 20 driven in sideways along the rim (not dropped like H) and the sheet hanging 22 px lower on
+  8 px struts, H's crest above the edge clear of the name. Critic's pick: B; pips: H then E. Pips still play on the
+  coin moment (open question: pair them with the picked big moment).
+- **Tenth level round 2 verdict (2026-12-18):** "the meteors are cool", wants variations on them. Eruption: "VERY
+  interesting... not the erupting gold parts but the health and mana exploding out and then re-filling the bar", but a
+  concern: with non-default bar art (other unit-frame addons) it "would probably not work at all". C and the pips
+  (E-H) not commented.
+- **Round 3 picks + frames (2026-12-18):** meteor variations to build: **Meteors burst bars** (each hit knocks a piece of
+  health/mana out, the last one blows the bars apart, the pieces rain back and refill) and **Volleys** (3, 5, 8, each wave
+  with a pump). Not picked: One colossal meteor, Lodge & detonate. Custom frames: our own copy of the bars over the
+  game's during the moment, a fixed-spot fallback "probably best", but players can move/resize the frame and bars, so
+  the effect must follow the frame's real place and size; effects that rely on the default Blizzard frame may simply
+  be switched off when it can't be done ("the trade off for someone using many addons"). Next: eruption ideas (the
+  health/mana bursting out and refilling, without the gold parts) pitched as whole designs.
+- **Round 3 picks, continued (2026-12-18):** eruption ideas: **Shatter & rebuild**, **Geysers**, **Spill & pour back**
+  (not picked: Inflate & pop). And the user liked how D Eruption's burst works (chunks out, rain back, the bars refill),
+  only not its lead-in (the boil and cracks): new lead-ins to build before that same burst: **Coins overcharge** (the
+  locked coins pack the bars until the last bursts them), **Heartbeat** (beats faster and harder, the last bursts),
+  **Level slam** (the 20 rises and slams onto the bars). Not picked: Overfill. Meteors burst bars is the fourth lead-in.
+- **Tenth level round 3 built (2026-12-18):** `levelup-2b-tenth-r3.html` (A, B Meteors burst the bars, C Volleys,
+  D Coins overcharge, E Heartbeat) and `levelup-2b-tenth-r3b.html` (A, F Shatter & rebuild, G Geysers, H Spill & pour
+  back, I Level slam); source scratchpad `t10r3.js` (r3snd.js + r3head.js + t10r3body.js), `buildt10r3.sh`. Shared
+  `eruBurst` = round 2's liked burst (30 chunks, the bars drop and refill as they land, fuse chord, ember finish);
+  `meteorGen(plan)` = the meteor kit. Critic fixes: meteor flashes capped (.55, white .45, 150 ms) so the bar text
+  shows; volleys from three sides (upper right, above, upper left); D swell at most 2.5 px; E four beats, the frame
+  punch is the beat (no swell, no red disc); F uneven glass triangles thrown sideways, no hang (back after 0.3 s);
+  G no boiling spots in the lead-in, taller wider fountains; H pools moved right of the sheet; I rise 0.22 s. Critic's
+  pick: B, then D. Open: a short white-out at the burst ok?
+- **Tenth level round 3 verdict (2026-12-18):** "try meteors again but without the breaking" (no notches), and the last
+  meteor knocks the health/mana out; "retextured to only health for no mana classes"; "the whole bar get knocked out
+  not just half of it" (the burst empties the bars fully, then they refill). Other options not commented.
+- **Tenth level round 4 built (2026-12-18):** `levelup-2b-tenth-r4.html`: A, B Meteors knock it out (12 meteors, no
+  notches; the last, 2.2x, knocks the whole fill out: the full-width fill lifts off as one slab for 0.4 s and breaks
+  into 36 solid bar-coloured chunks, the bars at zero with "0 / 1,101", the numbers counting back up as the chunks land),
+  C the same for a class without mana (health only, green chunks, the second bar left at "0 / 100", the sheet without
+  mana). Source scratchpad `t10r4.js` (r4head/r4kit/r4body), `buildt10r4.sh`. Open: hide the rage/energy bar during
+  the moment, or leave it?
+- **Round 4 fix (2026-12-18):** the chunks had been changed to solid rectangles on the critic's advice; the user hadn't
+  asked ("i didnt ask to change those"): round 2's glowing chunks with trails are back. The rest of round 4 stays.
+- **Tenth level, rethink (2026-12-18):** no "since level 10" recap (time/kills/quests): it fails for players who install
+  mid-way. The user is torn between a bigger every-level moment and a cinematic; leaning "meet halfway": the level-up
+  upsized halfway to a cinematic, or a slightly downsized cinematic; "the 10th lvl moment to feel special, like a big
+  accomplishment, and lots of dopamine"; "most down for the highest dopamine effects". On round 4's meteors: "i do
+  really like it" but "not really different enough for a big 10th lvl gain ... not big/different enough for a player
+  to remember it and expect it for the next 10th lvl milestone. Overall what we have feels forgettable". Rarity argues
+  for a big moment (days between milestones after 30).
+- **Tenth level, cinematic first (2026-12-18):** "lets focus on the cinematic moment FIRST then we can focus on the
+  presentation of stats/info". A signature halfway-to-cinematic moment (whole screen a few seconds, lands on the frame).
+  Picked to build: **Screen-wide meteor**, **Gold downpour**; wants more ideas. Not picked: The number lands, Milestone
+  ladder (as a design). Framing OK: dim the world, waits for combat (the screen part), grows per milestone; fanfare
+  depends on the moment.
+- **Cinematic round 1 built (2026-12-18):** `levelup-tenth-c1.html` (whole game screen, no stat sheet yet; source
+  scratchpad `c10body.js` + r3snd/r4head/r4kit, `buildc10.sh`): B Screen-wide meteor (world dims, a colossal meteor
+  crosses the top of the screen from the top right corner, crashes into the frame: screen shake, a shockwave past every
+  edge, debris across the screen, the bars knocked out and refilled with round 2's glowing chunks), C Gold downpour (a
+  gold band along the top, ~190 coins pour down over 2.3 s and swoop into the bars, the bars swell, then burst empty and
+  refill), D Supernova (light streaks in from every edge, the frame crushes to half size, a white point, then a blast:
+  screen flash, two rings past the edges, the bars sweep full), E Coin geyser (the bars erupt ~170 coins for 1.6 s that
+  arc over the screen and bounce along the bottom). Checked in motion and stills; the mockup-critic agent was not
+  available this time (own review: meteor made bigger on approach, ring halos lighter).
+- **Tenth level, ideas not tied to the frame (2026-12-18):** the user asked for ideas not tied to the player frame/bars.
+  Not picked: Fireworks, Lightning storm, Edge firestorm, Confetti cannons, Screen shatter, War banner drop, Medal slam,
+  Bonfire rise ("more ideas"); Camera orbit, Chapter card, You cheer, Milestone unlock, Game's achievement, Mega level
+  number. **Picked to build: Hero portrait (a big 3D model of your character rises mid-screen and cheers), The UI
+  celebrates (a wave of light over the whole UI: buttons hop, bags, minimap, bars, ending on the XP bar), Gold flood
+  (liquid gold surges up from the bottom, drains into the XP bar), Treasure hoard (gold pours into a growing pile at
+  the bottom middle).** ("normal UI ideas" meant normal mockup ideas, not UI-based ones.)
+- **Round 2 built (2026-12-18):** `levelup-tenth-c2.html` (scratchpad `d10body.js` on c10lib, `buildd10.sh`), whole
+  screen with a minimap and bag slots added: F Hero portrait (stand-in figure for the PlayerModel: rises, turns, cheers,
+  ring + sparks, "Level 20"), G The UI celebrates (frame hop, minimap pulse, 12 action buttons pop left to right, bags
+  jingle, XP bar flashes gold all at once + "Level 20"), H Gold flood (gold surges to 36% of the screen, rocks, drains
+  into the XP bar), I Treasure hoard (140 coins pour from a gap at the top into a growing pile, a huge coin crowns it),
+  **J Ten levels of loot (the user's idea, 2026-12-18): a loot rain of everything picked up since the last tenth level
+  (fountain from the ground, "Level 10 → 20: 47 items" counting up, items stream into the bag one by one, the best drop
+  last at 3x with its rarity arrival and name).** Install mid-way = a smaller rain; evens out by the next milestone.
+- **J parked (user, 2026-12-18):** "maybe we can add this as an option later once we rework loot rain". J is not a
+  candidate for this round; it comes back as a tenth-level option with the loot rain rework (the remaster, STATE.md
+  Priorities). Round 2 is judged on F-I; round 1 (B-E) still has no verdict.
+- **Heartbeat supernova (the user's idea, 2026-12-18):** "a 'heartbeat' supernova and with the added health/mana getting
+  shot out and back in". Checkboxes: heartbeat = beats before the blast; bars = blasted out as glowing chunks AND bars
+  stay / only light flies ("ticked multiple just to see how it would work"), so two variants. Page
+  `levelup-tenth-heart.html` (scratchpad `h10body.js` on c10, `buildh10.sh`): D Supernova unchanged for comparison;
+  three lub-dub beats at BLOW+.3/.85/1.32 (frame squeezes to .84/.68/.52, bars whiter, the dark lifts on each beat, a
+  thin ring out per beat, deep thump sounds X.lub/X.dub), the blast at BLOW+1.75 as D. **K chunks**: 64 glowing chunks
+  (the round 2 look) flung across the screen, hang and shimmer, stream back from +1.0 to +2.2 s, bars refill and count
+  up. **L light**: bars stay full; 38 green/blue ribbons loop out across the screen and curve home, a chime climbing a
+  scale, each landing raises max health/mana (1,042 → 1,101).
+- **Heartbeat on the XP bar (user, 2026-12-18):** "Lets do K on the XP bar instead... since the bar is now empty they can
+  continue to fade off or some other interaction... to afterwards display the stats and level info". Checkboxes: chunks
+  after = Fade off, Rain onto the action bar; info = Mid-screen title, Locked stat sheet on the frame. Page
+  `levelup-tenth-xpheart.html` (scratchpad `x10body.js`, `buildx10.sh`): the full XP bar beats three times (fill crushes
+  to the middle, swells per beat, flat ellipse rings), blasts at HT; its fill flies out as purple chunks, the bar stays
+  empty until the info, then the new level's XP grows in. M fade + title, N fade + stat sheet, O action bar rain + title,
+  P rain + stat sheet. Title = "Level 20" slam (serif) + four gain lines (talent in gold); sheet = 2b option A started at
+  HT+1.5. Note: on tenth levels this replaces the Rewind turnover.
+- **Tenth-level title screen, pitch 1 (2026-12-18):** the user wants "a very satisfying stat TITLE sheet... like we did
+  with the small stat sheet"; the XP bar animation is undecided ("gonna think on it"). Pitched Hammer stamps, Odometer
+  drums, Combo counter, Equalizer pillars, Shockwave push, Tile slam grid, Big typewriter, Glass break. Verdict: only
+  **Big typewriter** ticked; "Most of these are options ive turned down and stop suggestion odometer and hammer", "Not
+  very impressed with the above suggestions". Framing: no opinion. Next pitch: new mechanisms grown from the locked
+  small sheet, none of the rejected ones (memory no-repeat-rejected-pitches).
+- **Title screen, pitch 2 (2026-12-18):** picked **Hairline columns** (two tall gold light columns frame the title, each
+  slammed gain flares both at its row's height, the biggest widest and breathing), **Snap cascade** (letters of Level 20
+  snap in one by one, then rows as a fast wave, ticks climbing a scale, gains slam last), **Edge gauges** (health up the
+  left screen edge, mana up the right, thin and tall; their fronts strike as each stat counts), **Sheet drops from the
+  20** (the 20's underline becomes the glowing gold edge pulling a dark panel down; the small sheet's opening at title
+  size). Not picked: Gauge sweep, Chunks become numbers, Gains feed the 20, Champion first. With Big typewriter: five
+  options = two pages.
+- **Title screen, round 1 built (2026-12-18):** `levelup-tenth-title.html` (T Big typewriter, H Hairline columns,
+  S Snap cascade, D Sheet drops from the 20) and `levelup-tenth-title2.html` (E Edge gauges, R the XP-heart page's title
+  for comparison). All play after big moment M (chunks fade off); a "Skip to the title" box (on) starts at the title.
+  Sources kept in `docs/mockups/src/` (titles.js + buildtitle.sh, which splices them into a copy of
+  levelup-tenth-xpheart.html): no more scratchpad-only sources. Own checks (muted stills, 0 draw errors); fixed: H's
+  inward title light lingered as a line through the 20, T's talent row on the sheet edge, S's health/mana row crowded,
+  E's left gauge under the player frame. The mockup-critic agent isn't available in this session.
+- **Title round 1 verdict (2026-12-18):** wrong direction: "I was expecting new design and animations for a different
+  cinematic stat screen / stats presented not reusing assets". So: the tenth-level stats get their OWN cinematic look
+  and motion, nothing from the small sheet (no dark panel with rows, no typewriter strikes, no slam-in gains, no lit
+  hairlines, no gauges as on the sheet). Next: a fresh checkbox pitch of cinematic stat presentations.
+- **Cinematic stat screen pitch (2026-12-18):** picked **Montage cuts** (letterbox, a hard cut per stat, pull back to
+  a credits layout), **Ember script** (embers from the bottom corners gather into each line, it catches coal-orange and
+  cools), **Dawn sweep** (horizon, a rising sun's light lights each line from the bottom up, Level 20 last),
+  **Heartbeat reveal** (beats speed up, each ring from the 20 reveals the next stat), **Depth fly-through** (each stat
+  rushes out of the distance past you and settles around the 20), **Kinetic type** (trailer motion graphics: giant
+  words slide and lock, numbers drop, all compact into a block). Not picked: Focus pull, Radial bloom. Two pages.
+- **Cinematic stat screens built (2026-12-18):** `levelup-tenth-cine.html` (A Montage cuts, B Ember script, C Dawn sweep,
+  D Heartbeat reveal) and `levelup-tenth-cine2.html` (E Depth fly-through, F Kinetic type); source
+  `docs/mockups/src/cine.js`, built by `bash src/buildcine.sh <out> <keys> <h1>` (splices into a copy of
+  levelup-tenth-xpheart.html, after big moment M). Each takes the whole screen with its own backdrop, type and sounds
+  (CNS); nothing from the small sheet. Own muted checks, 0 draw errors; fixed: montage credits and the kinetic/depth
+  final layouts too small for the phone, kinetic columns touching, the dawn sun washing out the bottom lines, the
+  heartbeat talent point on top of Stamina.
+
+#### Tenth level, direction check (2026-12-19)
+- Verdict on every tenth-level page so far: "none of them are really speaking to me"; nothing kept.
+- Framing answers: feeling = earned milestone + quiet pride (weighty, understated). Screen size and length: unsure,
+  decide once something is in game. Way forward: leaning to build the locked 2b and move on, curious what can be built
+  up later. A future tenth-level round should start from that feeling, not from the old pages.
+- References the user picked (2026-12-19): Souls "Victory achieved", Zelda heart container, WoW's own gold column, plus
+  Persona 5 (flashy but not loud), Pokémon level-ups (satisfying, low-key) and above all **Pokémon evolution** (the long
+  grind, a sudden "Oh?", the fanfare). Nothing that stays on screen. "Ideas could come from other games."
+- **Quiet pride round built** (all six picked): `levelup-tenth-quiet.html` A Evolution "Oh?", B Victory line,
+  C Held aloft, D Gold column; `levelup-tenth-quiet2.html` E Persona cut-in, F Approach glow. Each is the whole moment
+  (no stat sheet). Source `docs/mockups/src/quiet.js`, built by `bash src/buildquiet.sh <out> <keys> "<h1>"` (copies
+  levelup-tenth-xpheart.html, replaces OPTS and the world's XP bar per option, adds the QS sounds). Muted checks,
+  0 draw errors. Fixes from stills: the evolution's inward dots read as a starfield (now soft rings closing in), the
+  flash and the number's flight arc toned down, Souls line in a lining-figure serif, emblem and captions bigger for the
+  phone, the column softer, the Persona gold band no longer leaves a block on exit, the approach wave stronger.
+
+Quiet pride verdict (2026-12-19): **B Victory line (Souls) liked best**; E Persona "cool but pretty off theme". Overall
+these lose satisfaction against the every-level 2b (Edge strikes + stat sheet), which is more satisfying in animation
+and sound. Lesson: the tenth level must not drop the contact, weight and hit sounds that make 2b work.
+Next (user): **a new tenth-level round built from 2b** (keep its contact and hit sounds, scale them up, each option a
+different mechanism), **one option mixed with the Souls Victory line**. Why 2b works (user): the hit sounds, it shows real
+gains, and it is "not short but snappy and nice impacts".
+- **2b-built tenth round, picks (2026-12-19):** all four: **Ten heavy strikes** (after the coins, ten big gold bolts
+  each a deep hit + pump, each lights a notch on the frame's rim, the tenth lights the 20), **Ricochet to sheet** (coins
+  bounce off the bars down into the sheet; every stat point lands as its own hit, a note higher each), **Struck chord**
+  (sound-led: every strike the next note of a rising scale, pumps add harmony, the last hit a full chord + bigger flash),
+  **Gains strike back** (after the sheet counts, each gain flies up as a gold bolt and slams into the bars, biggest
+  last). Souls mix: my recommendation taken, **Gains fill the line** (the band + LEVEL 20 mid-screen, the sheet's gains
+  fly up and slam into the line under it).
+- **2b-built tenth round built (2026-12-19):** `levelup-tenth-2b5.html` (A locked, B Ten heavy strikes, C Ricochet to
+  sheet, D Struck chord, E Gains strike back) + `levelup-tenth-2b5b.html` (A, F Souls line, gains fill it; whole
+  screen). Source `docs/mockups/src/t10b.js` + `buildt10b.sh <out> <keys> "<h1>"` (copies levelup-2b-tenth.html; adds to
+  makeX: o.gap (slower counting), o.jolt (extra frame kick), o.mute (silence locked sounds an option replaces)).
+  Fixes from stills: B thicker bolts and notches; C smaller landing flash (it hid the number); D softer last flash and
+  ring (it whited out the bars); E the "+N" lifts from the real gain spot, bigger; F the gains fly down the left and
+  sweep in under the title (they crossed it), bigger line. Checked muted at 3 dt, no errors; no critic pass, sound
+  not heard.
+- **Super-dopamine tenth level, picks (2026-12-19)** (user: "What if we have a super dopamine option for every 10 lvls?";
+  the 2b5 round's verdict not given yet). Picked all but Legendary level: **Overload** (2b's charge past full, the frame
+  erupts, three waves of hundreds of coins from every screen edge, each a heavier pump, a double-size sheet where every gain
+  hits), **Hit-stop** (the last wave lands on a freeze-frame, colors drained for a quarter second, snaps back gold with the
+  biggest hit; the gains blast out of the frame), **UI drum roll** (every Blizzard frame on screen takes a gold hit in a
+  fast run toward the player frame, a drum hit each, building into 2b at full size), **Gold fever** (about 20 s after the
+  ding where kill/XP/loot effects go gold and hit harder, a fever timer burning down on the XP bar), **Chain bolts** (each
+  gain a gold bolt chaining across the action buttons, then slamming into its row), **Fanfare riff** (sound-led: rising
+  fast hits, each a screen-edge flash landing one gain, a held chord on the talent point), **Unlocks slam in** (what the
+  level unlocks: talent point, spell ranks to train, the mount at 40/60, as icons slamming in). Not picked: Legendary
+  level. User note: **"not just some more effects on the stat sheet but a super cracked out version"**: each option is a
+  wild whole-screen version, not the 2b sheet with extras.
+- **Super-dopamine round built (2026-12-19):** `levelup-tenth-super.html` (A locked, B Overload, C Hit-stop, D UI drum
+  roll, E Chain bolts) + `levelup-tenth-super2.html` (A, F Gold fever, G Fanfare riff, H Unlocks slam in), all on the
+  whole game screen. Source `docs/mockups/src/t10s.js` + `buildt10s.sh <out> <keys> "<h1>"` (copies levelup-2b-tenth.html;
+  adds to makeX: o.pre (extra game UI drawn under the frame: minimap, chat, bags, target frame in D), o.warp (remaps the
+  locked moment's time: the hit-stop freeze, the drum roll's 1.5 s lead-in), o.noSheet (B C D E G draw their own big gains
+  instead of the 2b sheet), o.mute, o.jolt). Fixes from stills: B and D/G value and +N spread apart (they touched on the
+  pop), C's gains as two lines on a wider arc (they overlapped), E's sheet and bolts bigger (read small on the whole
+  screen), F's nameplates, coin pops, orbs and timer bigger, G's last edge flash softer, H's icons bigger and higher (the
+  labels hit the XP bar). Checked muted at 3 dt, no errors; sound not heard, no critic pass.
+
+- **Super-dopamine verdict (2026-12-19): Overload is the direction**, but the stat screen must be "just as polished and
+  satisfying as the normal version" (the super round's double-size rows weren't). Picks from the checkbox pitch:
+  build-ups Coin storm (the built one), Overflow, Collapsing rings (UI surge not picked); stat screens Grand sheet, Gauge
+  sheet, Coin-fed rows, Before and after (all four).
+- **Overload round built (2026-12-19)**: `levelup-tenth-ovl.html` (page 1, the build-ups: B Coin storm, C Overflow,
+  D Collapsing rings, all ending in the Grand sheet) + `levelup-tenth-ovl2.html` (page 2, the stat screens after the
+  Coin storm: E Grand sheet, F Gauge sheet, G Coin-fed rows, H Before and after). Source `src/t10o.js` (on t10s.js lines
+  1-40) + `src/buildt10o.sh`. The stat screen is one panel mid-screen (560 wide): a "Level 20" header opening from its
+  center, the body growing down with the locked sheet's glowing edge and bump, health/mana gauges, rows 44 px, lit side
+  hairlines on the biggest gain, the talent row stamped in after one more grow. Fixes from stills: the rings started
+  off screen (r0 1300, u^2), the talent row dropped across Spirit (clipped, 26 px drop), sheet widened. Muted checks ok
+  on both pages; sound not heard, no critic pass (agent unavailable).
+
+- **Overload round verdict (2026-12-20)**: still iffy on the stat sheet (diagnosis checkbox: "Not hitting hard": the
+  gains don't land as hard as the build-up; not menu-like, not slow, not the place). The coins are cool; the user wants
+  different coin variations, "your ideas, no restrictions" (e.g. coins pulled in, ember exploding, a few pulses and
+  fading). Picks: Gravity pull, Ember burst, Blow out snap back, Ribbon streams (not: Fading pulses, Fountain, Spin-up,
+  Molten pour).
+- **Coin variations built (2026-12-20)**: `levelup-tenth-coins.html` (A locked, B Coin storm for comparison, C Gravity
+  pull, D Ember burst, E Blow out snap back, F Ribbon streams; each keeps the locked every-level sheet, the stat screen
+  is its own round). Source `src/t10c.js` (on t10s.js 1-40 + t10o.js minus OPTS) + `src/buildt10c.sh`. Fixes from
+  stills: E's coins bunched near the frame (now spread evenly round the screen edge), F's streams too thin (rate x2.3,
+  wider, from top-mid/top-right/bottom-right/bottom-left), D's last burst too small. Note: `__film` times are page
+  time (lt + .55). Muted checks ok; sound not heard.
+- Next for the sheet: make the gains hit as hard as the build-up (pitch as checkboxes after the coin pick).
+
+### Tenth level: whole-scene rounds (2026-12-20)
+- **Coin variations verdict**: Gravity pull and Ribbon streams cool, but "nothing's quite landed because everything has
+  been variations of each other". The user wants the charge-up redesigned per scene too (not 2b's coins + a new finale;
+  not always charge-then-explode) and a differently designed show of the level and stats. **These may be the last
+  rounds: if no direction lands, ship the level-up as is and circle back or cancel.** Go all out: whole cohesive
+  scenes, full polish, add-ons, flair (memory whole-scene-pitches).
+- **Rules agreed (checkboxes)**: tenth level only (every level keeps 2b); touch only the player frame, the XP bar and
+  free screen space (no action bar etc.: each needs guards for other addons); stats: every gain + health/mana + talent,
+  highlights-first allowed; length whatever fits; dimming depends on the scene; where the gains settle: the scene
+  decides; each scene one material, the level and stats shown in it (cohesive, not effect after effect); process:
+  every scene built finished (flair + sound), then named refinement/add-on menus on the picks. The user wants 8+ scenes.
+- Rejected in the pitches: Spotlight stage (a lighthouse-like scene looked bad and uncohesive before), Golden tree (wants
+  a mythical world tree), Still water (too much screen; wants compact water), Circuit, Fuse line, Victory band, and the
+  first-set one-liners not picked (Pillar, Arc lightning, Prism, Coin mosaic, Forge pour, Ladder, Echo levels, Rising
+  tide, Pulse echoes, Engrave).
+- **The 11 picked scenes** (beat sheets as pitched, in the session's AskUserQuestion previews; summary here):
+  1. Loom of light: shuttle sparks string taut threads to the screen edges, the weave frames a panel, LEVEL 20 in thick
+     thread, taut thrum; rows woven, +N = a knot cinched; talent knot; unravels into the frame. Plucked strings.
+  2. Gravity well: a dark lens on the bars, 19 sucked in, the screen's light/motes/coins pulled in (slow then fast),
+     silence, release boom; 20 flung out then slotted; rows thrown out on arcs, catch beside the frame; pulled back.
+  3. Magnet sweep: gold dust over the screen, a vertical line sweeps right to left gathering a crest, crashes into the
+     frame, splash coins form 20 and rain into rows (a breaking wave); a return sweep wipes them.
+  4. War drum cadence: boom . boom . boom-boom . BOOM, each beat a drum-skin ring + a gain landing on the beat; a roll
+     on the XP bar notches; LEVEL 20 drops on the final strike; talent on the echo beat; taps out.
+  5. Lantern rise: eight lights lift off the XP bar notches, float up, burst open with weight into gains; LEVEL 20
+     highest; drift back into the frame. The calm one.
+  6. Unchained: seven light chains latch onto the frame, strain (heat, vibration), snap one by one freeing gains; the
+     thickest frees LEVEL 20; links bounce and dissolve.
+  7. Victory slashes: six fast slashes leave seams that split open with **embers and effects leaking out** (user note),
+     a gain inside each; a big X reveals LEVEL 20; a last cut drops the talent; seams heal shut.
+  8. Ribbon rivers: four ribbons anchor the frame to the corners, coins flow in to a flood, snap; ribbons spring out and
+     lay down as rows (coins tumbling off the ends); retract like tape measures.
+  9. World tree: roots grip the XP bar, an ancient trunk surges up, a glowing canopy; one great branch reaches the frame
+     and feeds it (health/mana, seed-lights per stat); the canopy heart opens LEVEL 20; a golden seed rolls down for
+     the talent; gold autumn, sinks back.
+  10. Wellspring (compact, under the frame): a pool, the spring bursts; surges carry each gain up, crown, it floats on
+      the pool; the tallest surge carries LEVEL 20; calms and closes.
+  11. Water orb (compact, beside the frame): droplets merge into a wobbling sphere; gains rise inside, refracted; it
+      swells and bursts; LEVEL 20 left in the air, gains drop as rows; evaporate into the frame.
+- Pages: 1 = 1-4, 2 = 5-8, 3 = 9-11 (`levelup-tenth-scene1/2/3.html`), each scene drawn from scratch on a bare frame
+  (no 2b coins/charge), sources `src/t10w*.js` + `src/buildt10w.sh`.
+- **Built 2026-12-20, all three pages sent, verdict waiting.** Build: `bash src/buildt10w.sh levelup-tenth-sceneN.html t10wN.js "<h1>"` (inc = t10s.js 1-40 + t10w.js, the bare-frame harness makeW with gainRow/thr/qb, + the page; sound maps T6S base, T7S page 1, T8S page 2, T9S page 3 merged as TPS). All `__checkAll` ok at 3 dt. Fixes from stills: Loom warps dim after the thrum and the rows get a dark backing; Gravity well 20 hangs at (760,170); Magnet sweep crest glow; War drum rows bigger, notches brighter; Victory slashes seams have dark cores with hot rims (gains readable), seams spread so none overlap, LEVEL 20 drawn over the talent cut; World tree branch thicker, LEVEL 20 on a dark halo; Wellspring bigger rows, the level jet beside them; Water orb bigger, rows land bottom-first. Names that clashed with the base: pop, sq, run (now bmp, sqz, lrun); thr and qb live in t10w.js.
+- **Whole-scene verdict (2026-12-20): Gravity well and Wellspring liked best; all felt "a little sloppy".** Wanted: Gravity
+  well heavily cleaned up and polished, a really polished stat sheet (every sheet so far was rows or text), a better pull,
+  and a much better interaction with the health/mana bars: real hits like the every-level coins pelting the bar edges
+  (impacts, shockwaves, the ember finale).
+- **Gravity polish round, picks via checkboxes:** pulls Space bends, Three yanks, Clean up the current; bars Drained then
+  slammed, Squash and kick, plus hits Infall strikes, Ricochet gains, Yank pounds; sheets Character card, Growth bars,
+  Stat medallions; add-ons Shockwave warp, Stats sucked back. Combined as three whole scenes (recommended, picked).
+- **Built `levelup-tenth-gravity.html`** (src `t10g.js`, `buildt10w.sh`; sounds T10S): B Space bends (a real tile warp of
+  the world toward the well + bent grid lines, bars drained from the ends into the well, slammed full from the middle
+  with overshoot and end hits) -> Character card (crest the 20 slots into, gauges fed by +59/+35 flying from the bars,
+  flipping stat tiles with old > new and gain pills, a gold talent medallion); C Three yanks (fixed-speed lurches, the
+  bars pounded each time: flash, ring, embers, the frame squashing; the release kicks it out) -> Growth bars (twenty
+  level pips, gain blocks fired out of the well and slammed onto each bar's end, values counting); D cleaned pull
+  (spinning coins, strikers hitting the bar edges with bulges into the well, bars heating) + ricochet pieces striking the
+  frame's edge -> Stat medallions (LEVEL 20 title, health/mana bows, five medallions in a smile, talent medallion). All:
+  shockwave warp on the release (shared warpWorld, ~4 ms/frame), the sheet sucked back into a reopened well at the end.
+  makeW got an `xf(t)` hook (a transform around the frame). Verdict waiting.
+- **2026-12-20: Gravity polish verdict.** Sheets: B Character card and C Growth bars both good, polish both (B: numbers
+  count up from 0 and "burn/grind" up; C: really cool bar animations, stats not green, e.g. yellow). Animation: no black
+  hole on the bars, no spinning coins, no bending space; go toward B's siphon (draining), e.g. an implosion where sparks
+  blow out, hold, then are sucked back in. **The bar impacts are not as satisfying as the every-level moment.**
+  Picks (checkboxes): siphons Breath in + Siphon from the screen; hits every-level recipe bigger, crescendo barrage,
+  heavy strikes; card: heat count, burned-in borders, forged crest, card shine and weight; bars: charged fill, molten
+  bars, bar pulse and ripple.
+- **2026-12-20: Siphon round BUILT: `levelup-tenth-siphon.html`** (src `t10h.js` on top of `t10g.js`; buildt10w.sh now
+  takes `a.js+b.js`, dropping OPTS/TPS from all but the last). Hits reuse the locked edge-strike recipe (hitAt /
+  strikeFly / edgeLights: flash, lit edge piece, bounce sparks, tink, bars swelling gold); heavy strikes (w>1.5) add a
+  ringPump each and a frame kick away from the hit. Release at 3.0: bars flash white, double shockwave, ember finish;
+  the 20 flies out of the bars to the sheet. Sheets flow back into the bars (no well).
+  B Breath in (80 sparks blown out, hang, pulled back farthest first, every-level hits x80, pumps) -> card;
+  C Breath in, heavy (cloud gathered into ten clumps, ten heavy bolts on a beat) -> growth bars;
+  D screen-edge streams, crescendo (drumroll of ticks rising in pitch, then three heavy slams) -> card;
+  E screen-edge streams, 80 every-level hits -> growth bars.
+  Card: drops in with weight, crest heats from iron to white then gold, numbers grind up from 0 hot orange with embers
+  and a clink then cool to white, tile borders burn in like fuses, talent medallion in the sixth tile slot, a slow
+  glint. Growth bars: stats gold, charged fill from 0 with a white-hot front, molten gain blocks cooling to a lighter
+  tint, a pulse back along the bar, neighbours shiver, the biggest jolts the panel. Checked (all ok at dt 1/60 and .05,
+  LP 0), stills fixed (cloud kept off the top edge, talent out of the tiles' way, gain tint). Verdict waiting.
+- **2026-12-20: Siphon round verdict.** "Getting closer": the stat sheets (card, growth bars) are a good direction; the
+  sparks/power animation went backwards: busy, not punchy; hits weaker than 2b; a smaller moment/area. Wanted: new
+  scenes (not necessarily sparks or embers) with effects spanning the screen (the frame stays put). Rejected pitches:
+  Center stage, Ten echoes, Bars reach, Camera punch-in, XP bar overflow, Meet in the middle, Frame dive, Molten flood,
+  Closing frame, Perimeter run, Corner flare. Picked: Light tide, Three beams, Wellspring bigger, Bank shot, Chain
+  eruption, Burst rays, Pulse cannon, Crossfire.
+- **2026-12-20: High-impact round BUILT: `levelup-tenth-impact1.html` (B Light tide -> card, C Three beams -> growth,
+  D Wellspring bigger -> card, E Bank shot -> growth) + `-impact2.html` (B Chain eruption -> card, C Burst rays ->
+  growth, D Pulse cannon -> card, E Crossfire -> growth)**; src `t10i.js` (shared heavyHits + page 1) and `t10j.js`.
+  Every bar hit (heavyHits): the contact holds HS 0.07 s (white flash, the screen lit), then a burst back off the struck
+  side, a shockwave pump, ringSparks, the struck side lit end to end, the bars' fill stepping up per hit, the frame
+  shaken and shoved away from the side (side 'c' = struck from inside: whole outline). Release at 3.0 (release2, or
+  releaseWater for the Wellspring), the 20 flies to the sheet, the sheet flows back into the bars. Checks ok (dt 1/60,
+  .05, LP 0); fixed from stills: tide wall banding and stepped fade, beam halo hard edge, jet trail beads, thin jets,
+  grey haze from many hits (washK), small cannon orbs, the last rays over the panel. Verdict waiting.
+- **2026-12-20: High-impact verdict.** Ricochet (Bank shot) and Crossfire liked as ideas but "still kind of low impact";
+  scenes don't read as scenes ("a scene means all parts interact", not things popping up one after another). Ricochet:
+  faster and faster to blindingly fast, after-image lines, a freeze, start from the level number, end slamming the
+  nameplate with echoing shockwaves. Crossfire: slow shots building into heavy gunfire. Impact = sound, impact
+  animations, impact frames, and not being afraid to change the animation (stop reusing the same assets).
+  Picked (all): Ricochet Light-speed freeze, Bullet time, Multiball, Echo replay; Crossfire Barrage, Overheat,
+  Four-side drumline, Return fire.
+- **2026-12-20: Ricochet & Crossfire round BUILT: `levelup-tenth-rico.html` + `levelup-tenth-cross.html`** (src
+  `t10k.js` = the new impact kit + Ricochet, `t10l.js` = Crossfire; built on t10g/h/i). A new kit, none of the 2b pieces:
+  anime hit spikes (straight white spikes, gone in 0.2 s), black/white impact frames with radial lines and the frame as a
+  silhouette, a shock band racing through the bars' fill and back, the frame squashing (xf) and shoved away, chromatic
+  echo rings (red/white/cyan), speed lines, capsule bolts with after-images, whole-screen shake (the canvas copied onto
+  itself), tracers + muzzle spikes + gun-line edge glows + bars heating gold/orange/white + smoke for gunfire, IK.* sounds
+  (slam with echoes, bounces climbing in pitch). Each scene builds its sheet: its projectiles (bolts, echo rings, tracers,
+  arcs) land each stat at the sheet's own reveal times (sheetTargets; NOFLY turns off the growth panel's own flights,
+  except Overheat). Checks ok (dt 1/60, .05, LP 0); fixed: card showing before the slam, oversized bounce spikes, thin
+  gunfire (now both sides every ~0.03 s). Verdict waiting.
+- **2026-12-20: Ricochet & Crossfire verdict: worse.** The animation quality dropped on both pages. Impact frames
+  rejected (removed from t10k.js, impactFrame now returns at once). The nameplate hit (flat spikes, thin ellipse
+  shockwave) looks cheap. The ricochet doesn't move like a ricochet: random hops between edge points, not reflections.
+  Causes (my diagnosis): eight scenes in one pass instead of a few deep ones; a brand-new kit swapped in wholesale
+  instead of improving the 14-round-tuned hit; judged only on small stills, never in motion; no physics model.
+
+### STATE.md archive (moved here at the 2026-12-20 stop point)
+## Priorities (user, 2026-12-18)
+- **Now:** level-up moments (2b + tenth level) and player requests (#1 pickpocketing, #2 appearances, #5 XP effect size/position). Also in 1.6.0: reputation, dungeon recap (may be pushed off for a full rework).
+- **Later, the remaster idea:** take every part made before 1.4.0 (1.3.0 and older: popups, loot rain, bag, loot window, settings...) through the current mockup process (kickoff, checkbox pitches, four whole options, critic), to see how much they improve. The loot rain is a candidate. **Option J (a tenth-level loot rain of every drop since the last tenth level, round 2) is parked until that rework**: add it then as a tenth-level option (user, 2026-12-18).
+
+## Tenth level, NEXT (stop point 2026-12-18)
+- **2026-12-19 verdict: none of the tenth-level pages speak to the user** (xpheart, heart, c1/c2, cine, title: nothing kept). Wanted feeling: **earned milestone + quiet pride** (weighty, understated; not a loud celebration). Size/length undecided until one is seen in game. **Quiet pride verdict (2026-12-19): B Victory line (Souls) liked best; Persona cool but off theme; overall these lose satisfaction vs. the every-level 2b (bars + sheet), which is more satisfying in animation and sound.** **Ricochet & Crossfire round BUILT (2026-12-20), verdict waiting: `levelup-tenth-rico.html` (Light-speed freeze, Bullet time, Multiball, Echo replay) + `-cross.html` (Barrage, Overheat, Four-side drumline, Return fire); src `t10k.js` (new impact kit) + `t10l.js`. The user wants real scenes (all parts interact), escalation, impact frames, no reused assets. High-impact round before it: `levelup-tenth-impact1.html` (Light tide, Three beams, Wellspring bigger, Bank shot) + `-impact2.html` (Chain eruption, Burst rays, Pulse cannon, Crossfire); src `t10i.js` + `t10j.js`. Siphon verdict before it: sheets good, the animation went backwards (busy, weak hits, small area); scenes should span the screen with few punchy hits. Siphon round (2026-12-20): `levelup-tenth-siphon.html` (B Breath in -> card, C Breath in heavy -> growth bars, D screen siphon crescendo -> card, E screen siphon -> growth bars; src `t10h.js` + `t10g.js`). Gravity verdict before it: no black hole, spinning coins or bent space; siphon direction; bar hits must match the every-level moment; polish card + growth bars. Gravity well polish round (2026-12-20): `levelup-tenth-gravity.html` (B Space bends + Character card, C Three yanks + Growth bars, D Stat medallions; src `t10g.js`). The user liked Gravity well and Wellspring best of the whole scenes (all "a little sloppy"); Wellspring is not polished yet.** Whole-scene round before it: 11 scenes on `levelup-tenth-scene1/2/3.html` (1: Loom, Gravity well, Magnet sweep, War drum; 2: Lantern rise, Unchained, Victory slashes, Ribbon rivers; 3: World tree, Wellspring, Water orb; next: named refinement/add-on menus on the picks) (see leveling.md "Tenth level: whole-scene rounds": the rules agreed and every beat sheet). Possibly the last rounds: if nothing lands, ship the level-up as is.** Before it, coin variations: `levelup-tenth-coins.html` (C Gravity pull, D Ember burst, E Blow out snap back, F Ribbon streams; src `t10c.js` + `buildt10c.sh`). Sheet verdict: still iffy, "not hitting hard" (next: make the gains hit as hard as the build-up). Before it, the **Overload round:** `levelup-tenth-ovl.html` (build-ups B Coin storm, C Overflow, D Collapsing rings, all into the Grand sheet) + `-ovl2.html` (stat screens after the Coin storm: E Grand sheet, F Gauge sheet, G Coin-fed rows, H Before and after); source `src/t10o.js` + `buildt10o.sh`. Verdict on the super round before it: **Overload is the direction; the stat screen must be as polished as the every-level sheet.** Super-dopamine round: `levelup-tenth-super.html` (B Overload, C Hit-stop, D UI drum roll, E Chain bolts) + `-super2.html` (F Gold fever, G Fanfare riff, H Unlocks slam in); source `src/t10s.js` + `buildt10s.sh`; user note: not the 2b sheet with extras but a "super cracked out version". The 2b-built round before it (verdict not given yet): `levelup-tenth-2b5.html` (B Ten heavy strikes, C Ricochet to sheet, D Struck chord, E Gains strike back) + `-2b5b.html` (F Souls line, gains fill it); source `src/t10b.js` + `buildt10b.sh`. The quiet round was: `levelup-tenth-quiet.html` (A Evolution "Oh?", B Victory line, C Held aloft, D Gold column) + `-quiet2.html` (E Persona cut-in, F Approach glow); source `src/quiet.js` + `src/buildquiet.sh`. If none lands, build 2b and park the tenth level. Older notes:
+- **Cinematic stat screens** (2026-12-18): `levelup-tenth-cine.html` (A Montage cuts,
+  B Ember script, C Dawn sweep, D Heartbeat reveal) + `levelup-tenth-cine2.html` (E Depth fly-through, F Kinetic type).
+  The earlier title round (`levelup-tenth-title*.html`, grown from the small sheet) was the wrong direction: the user
+  wants new cinematic looks that reuse nothing from the small sheet. Sources live in `docs/mockups/src/` (cine.js +
+  buildcine.sh), not the scratchpad. Log: leveling.md "Cinematic stat screens built". Rejected-list rules still apply (never odometers, hammers/stamps, combo counters,
+  equalizer pillars, tile slams, shockwave push, glass break).
+- **The big moment, undecided** ("unsure on the xp bar animation, gonna think on it"). Latest pages, newest first:
+  `levelup-tenth-xpheart.html` (heartbeat supernova on the XP bar: three heartbeats, the fill blasts out as purple
+  chunks; M/N chunks fade off, O/P rain onto the action bar; M/O mid-screen title, N/P the locked sheet),
+  `levelup-tenth-heart.html` (heartbeat supernova on the player frame: K chunks, L light, D old Supernova),
+  `levelup-tenth-c2.html` (F-I; J parked), `levelup-tenth-c1.html` (B-E), `levelup-2b-tenth-r4.html` (meteors). All
+  logged at the end of leveling.md. The user rejected time/kill recaps (fail for mid-way installs). Sources in the
+  session scratchpad (gone on reboot): pages rebuild only from the HTML now.
+- All levelup-tenth*.html pages are uncommitted (commit with the 2b work, only when asked).
+
+## Where to pick up: 2b Ascension (the every-level-up moment), designing
+- The design log is leveling.md "### 2b Ascension: framing (2026-12-16)" down to "Round 4 (player frame), picked".
+  Rounds 1-2 had no keeper (round 1 `levelup-2b` + `-r2` read as cinematic; round 2 `-r3` + `-r4` too plain). Round 3:
+  the fixed-spot page `levelup-2b-spot.html` (F Gathering light, G Stat pips, H Compact drop, I Block stack) was "much
+  better", **parked** for the user to come back to; its player-frame page was restarted as round 4.
+- **2026-12-17: the bars part is LOCKED: Z Edge strikes** (`levelup-2b-r14.html`; full recipe in leveling.md "2b bars
+  LOCKED"): Overcharge charge-up, 40 gold coins from all round flying straight into the bars' edges (no crossings),
+  three shockwave pumps, an ember finish. Rounds 5-14 led there (all logged).
+- **2026-12-17: the stat sheet is LOCKED too** (`levelup-2b-stats-final.html`, recipe in leveling.md "2b STAT SHEET LOCKED"): the frame grows down into a sheet (health/mana filling gauges, rows snap in, typewriter strikes, gains slam in, the biggest gain gets lit gold side hairlines, the talent point stamps into one more row). Rounds 1-6 of the stat popup are logged. Top stat = biggest gain; ties go to the class main stat.
+- **2c (2026-12-18): no separate cinematic scene**; the "2b, but bigger" picks were built (tenth rounds 1-4) and found "forgettable", so the tenth level became a whole-screen big moment (see "Tenth level, NEXT").
+- All levelup-2c*.html pages are uncommitted too.
+- All `docs/mockups/levelup-2b*.html` pages are **uncommitted**: commit them with the next 2b commit.
+- What changed around 2b in the main session (2026-12-17), so the design fits:
+  - **The 1h level-up finales are gone** (set aside in `deprecated/xp-finales/`). The bar now does a calm **Rewind** on
+    every level-up (a shine runs over the full bar, the fill rewinds to empty, the new level's XP fills in; XPBar.lua).
+    2b plays alongside it: the info moment (new level + what you gained) must not echo the Rewind (no light sweeping the
+    XP bar) and the bar's turnover stays calm; the show belongs to 2b/2c. Memory levelup-outscale-10pct (superseded).
+  - **The XP bar settings page is gone** (it was only tests; code in `deprecated/xp-test-page/`). 2b/2c tests need a home
+    when built: ask (the first page's quick tests, or bring a test page back).
+  - 2b + 2c (Cinematic, every tenth level) **ship together in 1.6.0**. GitHub milestone **1.6.0** (opened 2026-12-17)
+    lists level-ups (in the works now), reputation, dungeon recap, pickpocketing #1, appearances #2: "keep everything
+    together for now" (the user isn't sure of the split yet). CurseForge "Coming next" says the same.
+  - Still to ask on the user's next real ding: the two `/run` lines in leveling.md (does Forever show a level-up toast;
+    the PLAYER_LEVEL_UP payload). Real level-ups work in game (Rewind tested).
+- Rules for these rounds: nothing circles the character (not feasible); anchors = the game's level-up toast (if Forever
+  has one), the player frame, a fixed screen spot; deep, not wide (four full options, no shared quick base, no shared end
+  layouts); kickoff from the kit source (memory kit-source-path).
+
+## Done today (2026-12-17, main session)
+- XP fixes from in-game tests: soft glows (small textures, D.px), no kill rim embers, rested art in the wipe, the inn
+  stretch grows, soft quest notches lined up with the game's (1 px right of i/20), Pinpoint-spark quest orbs (bigger,
+  no glints), the Rewind level-up, a smooth rested discovery mist, inn enter/leave sounds every time, resting silent,
+  the loot window's "Worth from" double tooltip (label too long for the dropdown).
+- 1e 10% energy round (side session): pages `xp-tenth-energy/curtain/sparks.html`; **the Spark curtain stays**.
+- Released 1.5.1; issues #3 #4 closed with release comments; milestone 1.5.0 renamed 1.5.1 and closed.
+- XP checks still open in real play: only **turning blue** (rested from 0 in an inn); fine in tests.
+- **Release rule** (memory release-whole-sections): no bump, dated changelog or tag until the user says "release new
+  version". Commit only when asked.
+
+## Locked designs
+All XP locks and their pages are in leveling.md (parts table + recipes): 1a kills (xp-kills-p2), 1b quests
+(xp-quests-r17; orbs xp-quests-orbs B Pinpoint sparks), 1e 10% (xp-tenth), 1f discovery (xp-discover), level transition
+Rewind (xp-levelup E; the 1h finales are set aside), 1d rested (xp-rested*.html), 1g sound levels (xp-levels.html).
+
+## How design rounds go well (keep doing it)
+- Checkbox pitches (AskUserQuestion) for options, refinements and diagnoses; four whole options a round.
+- Check each option in motion (every moment × dt), silent sound runs, stills; **mockup-critic** before showing.
+- Size effects for the viewing size (phone); judge at full screen.
+
+## View and tools
+- View mode **pc** (memory view-mode.md): open pages in the browser pane; on the phone, send them with SendUserFile.
+- Browser pane: pages from the "mockups" preview server (`.claude/launch.json`, port 8765, **never commit it**:
+  preflight's 2 errors are only that file).
+- Sounds: `tools/render-media.ps1` (background) + `renderAll('XR')` in the pane + `bash tools/convert-media.sh`;
+  the finale and rested level fixes were ffmpeg passes on the OGGs (chains in leveling.md): re-renders need them again.
+- No node or python: perl/sed or the Edit tool. In-game data: `DopamineLootDB.xpFillDiag` (fill/mask diag),
+  BugGrabber in the account SavedVariables (CLAUDE.local.md).
+
+## Open error (not reproduced)
+- 2026-12-03 BugGrabber: `Blizzard_Menu/Menu.lua:2023` secret values "tainted by 'DopamineLoot'" in a menu with a
+  submenu; our only Menu use is `ns.UI.Dropdown` (`Settings.lua`).
+

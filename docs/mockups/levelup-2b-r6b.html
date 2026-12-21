@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2b level-up, round 6 (page 2 of 2): Heartbeat and Spike</title>
+<!-- From the wow-addon-kit mockup template + the light kit (wow-animation-craft). Each option draws its own scene, timing
+     and sound; the only shared parts are the engine, the light kit, the audio helpers and the game's own UI (the player
+     frame, XP bar, action bars), which the options act on. -->
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 236px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#hint { position: absolute; right: 10px; top: 8px; color: rgba(255,255,255,.5); font-size: 12px; pointer-events: none; z-index: 5; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+body.full #panel { display: none; } body.full #screen { inset: 0 !important; border: 0; border-radius: 0; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.95); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 9px 12px; font-size: 14px; }
+  #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Level-up: round 6, Heartbeat and Spike (page 2 of 2)</h1><button id="infoBtn">ⓘ About</button><small>Every level-up: the new level and your stats going up.</small></div>
+<div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="decide" id="decide"></div>
+<div class="tab" data-tab="final" id="final"><div class="row"><span>Nothing locked yet</span><div></div></div></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost" checked> Phone boost</label></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>View</span><div class="toggles"><label><input type="checkbox" id="whole"> Whole game screen (off: zoomed on the frame)</label><label><input type="checkbox" id="loop"> Loop</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><canvas id="stills"></canvas><div id="hint">tap: full screen</div></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let PW = 0, PH = 0; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); PW = r.width; PH = r.height; cv.width = PW * DPR; cv.height = PH * DPR; cv.style.width = PW + 'px'; cv.style.height = PH + 'px'; }
+addEventListener('resize', resize); resize();
+
+// ---------- math ----------
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2), eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const spring = (t, f = 28, k = 7) => t < 0 ? 0 : Math.exp(-t * k) * Math.sin(t * f);   // a damped jolt
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+// ---------- the light kit (wow-animation-craft), in the level-up gold ----------
+const LP = [], CB = '255,190,80', CW = '255,255,255', CL = '255,228,160';
+function lglow(x, y, r, rgb, a) { if (a <= 0 || r <= .2) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.4, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function lspark(x, y, s, a, rgb = CB) { lglow(x, y, s * 3.4, rgb, a * .5); lglow(x, y, s * 1.2, CW, a); }
+function lglint(x, y, s, rot, a) { if (a <= 0 || s <= .5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lglow(0, 0, s * .7, CB, a * .6); ctx.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[s * .08, s], [s, s * .08]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function lstreak(x0, y0, x1, y1, w, a, rgb = CB) { if (a <= 0) return; ctx.lineCap = 'round'; for (const [ww, col, aa] of [[w, rgb, a * .55], [w * .38, CW, a]]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${aa})`); ctx.strokeStyle = g; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } }
+function lp(o) { LP.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, delay: 0, life: .6, s: 2, kind: 'spark', tw: rnd(0, 6.28), rot: rnd(-.4, .4) }, o)); }
+function drawLP(dt) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of LP) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; if (p.upd) p.upd(p, dt); const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.y = p.land; p.age = p.life; if (p.onLand) p.onLand(p); continue; }
+    const k = clamp(p.age / p.life), rgb = p.rgb || CB;
+    if (p.kind === 'spark') { const sp = Math.hypot(p.vx, p.vy), L = Math.min(p.maxL || 26, sp * .04), a = 1 - k * k; if (L > 1.5) lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.5, a * .8, rgb); lspark(p.x, p.y, p.s * (1 - k * .5), a, rgb); }
+    else if (p.kind === 'ember') lspark(p.x, p.y, p.s, (1 - k) * (.55 + .45 * Math.sin(p.age * 34 + p.tw)), rgb);
+    else if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), sc = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * sc * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5)); }
+    else if (p.kind === 'flash') lglow(p.x, p.y, p.s * (.35 + .65 * eOut(clamp(k * 3))), p.rgb || CW, (1 - k) ** 2 * (p.a || 1)); }
+  ctx.restore(); for (let i = LP.length - 1; i >= 0; i--) if (LP[i].age >= LP[i].life) LP.splice(i, 1); }
+function trailOf(st, key, x, y, n = 8) { const tr = (st.tr ||= {})[key] ||= []; tr.push([x, y]); if (tr.length > n) tr.shift(); return tr[0]; }
+
+// ---------- sound: every node goes through out() so autoLevel can render it offline ----------
+let AC = null, MASTER = null, CUR = null, LEVEL = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; MASTER.connect(comp).connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function out() { if (CUR) return CUR; if (!document.getElementById('snd').checked || (S && S.mute) || window.__mute) return null; const a = ac(); MASTER.gain.value = document.getElementById('boost').checked ? 2 : 1; return { a, dest: MASTER, gain: 1 }; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, osc = o.a.createOscillator(), g = o.a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain * o.gain, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(o.dest); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function noise(dur, gain, freq = 800, q = 1, at = 0) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, n = Math.ceil(o.a.sampleRate * dur), buf = o.a.createBuffer(1, n, o.a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = o.a.createBufferSource(), bp = o.a.createBiquadFilter(), g = o.a.createGain(); src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain * o.gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(o.dest); src.start(t0); }
+function snd(name, fn) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) }; try { fn(); } finally { CUR = prev; } }
+// SOUNDS: name -> [fn, target loudness]; hits ~.13, supporting ticks lower
+async function autoLevel(sounds) { for (const [name, [fn, target]] of Object.entries(sounds)) { const oc = new OfflineAudioContext(1, 44100 * 2, 44100); CUR = { a: oc, dest: oc.destination, gain: 1 }; try { fn(0); } finally { CUR = null; }
+    const d = (await oc.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+    LEVEL[name] = best > 0 ? target / best : 1; } }
+
+// ---------- the game: a 1280 x 720 screen, the player frame, XP bar, action bars, your character ----------
+const VW = 1280, VH = 720, DING = .55;   // the level-up happens DING s after play (the XP bar fills, then rolls over)
+const STATS = [['Strength', 'STR', 48, 50], ['Agility', 'AGI', 41, 42], ['Stamina', 'STA', 52, 54], ['Intellect', 'INT', 70, 73], ['Spirit', 'SPI', 66, 68], ['Talent', 'TAL', 0, 1]];
+const HP = [1042, 1101], MP = [890, 925];
+const PF = { x: 22, y: 26, w: 270, h: 76, px: 64, py: 64, pr: 36, bx: 110, bw: 168, hy: 58, hh: 16, my: 78, mh: 12, lvx: 278, lvy: 46 };
+const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
+let GROUND = 'dark';
+function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+// a number whose changed digits roll up (as the game's own counters don't, but ours may)
+function rollNum(key, s, x, y, size, col, align = 'left', weight = 700, font = 'system-ui') { const n = S.nums[key] || (S.nums[key] = { v: s, prev: s, t: -9 }); if (n.v !== s) { n.prev = n.v; n.v = s; n.t = S.t; }
+  const u = eOut(clamp((S.t - n.t) / .22)), f = `${weight} ${size}px ${font}`, w = tw(s, f), pp = n.prev.padStart(s.length, ' '); let sx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.save(); ctx.beginPath(); ctx.rect(sx - 2, y - size * 1.05, w + 4, size * 1.35); ctx.clip();
+  for (let i = 0; i < s.length; i++) { const cw = tw(s[i], f); if (pp[i] !== s[i] && u < 1) { txt(pp[i], sx, y - u * size, f, col); txt(s[i], sx, y + (1 - u) * size, f, col); } else txt(s[i], sx, y, f, col); sx += cw; }
+  ctx.restore(); return w; }
+function world() { const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .4, VH * .7, 0, VW * .4, VH * .7, VW * .75); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  const b = { x: 260, y: VH - 44, w: 760, h: 11 }; for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+  const t = S.t - DING, xp = t < 0 ? .93 + .07 * eOut(clamp(S.t / DING)) : t < .3 ? 1 : .03; ctx.fillStyle = '#0a0a0a'; ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.fillStyle = '#1a1424'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  const xg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); xg.addColorStop(0, '#b070f0'); xg.addColorStop(1, '#5a22a0'); ctx.fillStyle = xg; ctx.fillRect(b.x, b.y, b.w * xp, b.h);
+  if (t >= 0 && t < .4) { ctx.fillStyle = `rgba(255,255,255,${.8 * (1 - t / .4)})`; ctx.fillRect(b.x, b.y, b.w, b.h); } ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, b.y, 1, b.h); }
+// the game's player frame; o: { jx, jy, lv, lvHide, lvScale, lvCol, hp, mp (shown numbers), hpMax, mpMax, hpFill, mpFill, portrait(fn) }
+function playerFrame(o = {}) { ctx.save(); ctx.translate(o.jx || 0, o.jy || 0);
+  ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30, PF.h - 14, 8); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  const pg = ctx.createRadialGradient(PF.px - 8, PF.py - 10, 4, PF.px, PF.py, PF.pr); pg.addColorStop(0, '#8a6e50'); pg.addColorStop(1, '#3b2f22'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.fill();
+  if (o.portrait) o.portrait(); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.stroke();
+  txt('Hero', PF.bx, PF.hy - 7, '600 14px system-ui', '#ffd100');
+  if (!o.lvHide) { ctx.save(); ctx.translate(PF.lvx, PF.lvy + 5); const s = o.lvScale || 1; ctx.scale(s, s); rollNum('lv', String(o.lv ?? 23), 0, 0, 15, o.lvCol || '#ffd100', 'right'); ctx.restore(); }
+  bar(PF.bx, PF.hy, PF.bw, PF.hh, ['#36d24a', '#0f7a22'], o.hpFill ?? 1, `${fmt(o.hp ?? HP[0])} / ${fmt(o.hpMax ?? HP[0])}`, 'hp');
+  bar(PF.bx, PF.my, PF.bw, PF.mh, ['#4a8cff', '#1a46b0'], o.mpFill ?? 1, `${fmt(o.mp ?? MP[0])} / ${fmt(o.mpMax ?? MP[0])}`, 'mp');
+  ctx.restore(); }
+function bar(x, y, w, h, cols, f, label, key) { ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#101010'; ctx.fillRect(x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w * clamp(f), h);
+  txt(label, x + w / 2, y + h - (h > 13 ? 4 : 2.5), `600 ${h > 13 ? 11 : 9}px system-ui`, '#fff', 'center'); }
+// a dark panel in the style guide (rounded, gold hairline)
+function panel(x, y, w, h, a = 1, r = 7) { ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(10,10,14,.92)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.32)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+// once per run: at(k, t, fn) fires when the level-up clock passes t
+function at(k, t, fn) { if (S.lt >= t && !S.fired[k]) { S.fired[k] = true; fn(); } }
+
+// ---------- the options: each draws its whole scene ----------
+// the game's player frame, able to stretch (ext: wider, extH: taller) and to hand its bars to an option
+function playerFrame(o = {}) { const ext = o.ext || 0, extH = o.extH || 0; ctx.save(); ctx.translate(o.jx || 0, o.jy || 0);
+  ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30 + ext, PF.h - 14 + extH, 8); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  const pg = ctx.createRadialGradient(PF.px - 8, PF.py - 10, 4, PF.px, PF.py, PF.pr); pg.addColorStop(0, '#8a6e50'); pg.addColorStop(1, '#3b2f22'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.fill();
+  if (o.portrait) o.portrait(); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.stroke();
+  txt('Hero', PF.bx, PF.hy - 7, '600 14px system-ui', '#ffd100');
+  if (!o.lvHide) { ctx.save(); ctx.translate(PF.lvx + (o.lvExt ?? ext), PF.lvy + 5); const s = o.lvScale || 1; ctx.scale(s, s); rollNum('lv', String(o.lv ?? 23), 0, 0, 15, o.lvCol || '#ffd100', 'right'); ctx.restore(); }
+  if (!o.noBars) { const bw = PF.bw + (o.barExt || 0), hh = o.hh || PF.hh, mh = o.mh || PF.mh, my = PF.hy + hh + 4;
+    bar(PF.bx, PF.hy, bw, hh, ['#36d24a', '#0f7a22'], o.hpFill ?? 1, o.hpLabel ?? `${fmt(o.hp ?? HP[0])} / ${fmt(o.hpMax ?? HP[0])}`);
+    bar(PF.bx, my, bw, mh, ['#4a8cff', '#1a46b0'], o.mpFill ?? 1, o.mpLabel ?? `${fmt(o.mp ?? MP[0])} / ${fmt(o.mpMax ?? MP[0])}`); }
+  if (o.inner) o.inner(); ctx.restore(); }
+function bar(x, y, w, h, cols, f, label) { ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#101010'; ctx.fillRect(x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w * clamp(f), h);
+  if (label) txt(label, x + w / 2, y + h / 2 + (h > 13 ? 4 : 3), `600 ${h > 13 ? 11 : 9}px system-ui`, '#fff', 'center'); }
+const before = t => t < 0, lvNow = t => t >= 0 ? 24 : 23;
+// ---------- round 5: the XP bar does the shipped Rewind (1.5.1) on the ding: a shine over the full bar (0.35 s),
+// the fill runs back to empty with a bright front (0.45 s, speeding up), then the new level's XP grows in (0.4 s) ----------
+function world() { const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .4, VH * .7, 0, VW * .4, VH * .7, VW * .75); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  const b = { x: 260, y: VH - 44, w: 760, h: 11 }; for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+  const t = S.t - DING; let xp; if (t < 0) xp = .93 + .07 * eOut(clamp(S.t / DING)); else if (t < .35) xp = 1; else if (t < .8) { const u = (t - .35) / .45; xp = 1 - u * u * u; } else xp = .03 * eOut(clamp((t - .8) / .4));
+  ctx.fillStyle = '#0a0a0a'; ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.fillStyle = '#1a1424'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  const xg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); xg.addColorStop(0, '#b070f0'); xg.addColorStop(1, '#5a22a0'); ctx.fillStyle = xg; ctx.fillRect(b.x, b.y, b.w * Math.max(0, xp), b.h);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (t >= 0 && t < .45) { const x = b.x + b.w * (t / .35) * 1.1 - 30, sg = ctx.createLinearGradient(x - 40, 0, x + 40, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(b.x, b.y, b.w, b.h); }
+  if (t >= .35 && t < .85) { const x = b.x + b.w * Math.max(0, xp), a = 1 - clamp((t - .8) / .05); ctx.fillStyle = `rgba(255,255,255,${.8 * a})`; ctx.fillRect(x - 2, b.y - 2, 4, b.h + 4); lglow(x, b.y + b.h / 2, 12, CB, .55 * a); }
+  ctx.restore(); ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, b.y, 1, b.h); }
+
+// point-by-point counting: the value at t, and the seconds since its last step
+const ptsAt = (o, n, t0, gap, t) => t < t0 ? o : Math.min(n, o + 1 + Math.floor((t - t0) / gap));
+const ptsSince = (o, n, t0, gap, t) => { if (t < t0) return 9; const k = Math.min(n - o - 1, Math.floor((t - t0) / gap)); return t - (t0 + k * gap); };
+const GREEN = '120,255,140', BLUE = '130,175,255', WARM = '255,150,90';
+const F = 'system-ui';
+
+// ---------- the Overcharge charge-up (round 5 V; the part the user kept): the frame's gold edge and both bars
+// brighten towards white, sparks jump off the edge faster and faster, the frame trembles; at BLOW it blows ----------
+const BLOW = .5;
+const chargeOf = t => t < 0 || t >= BLOW ? 0 : Math.pow(t / BLOW, 1.6);
+function chargeShake(t) { const j = chargeOf(t) * 1.8; return [rnd(-j, j) + 4 * spring(t - BLOW, 30, 8), rnd(-j, j) * .6]; }
+function chargeSparks(t) { const ch = chargeOf(t); if (ch <= 0 || S.dt <= 0 || Math.random() > .25 + 1.4 * ch) return; const x = PF.x + 30 + Math.random() * (PF.w - 30), top = Math.random() < .5; lp({ x, y: top ? PF.y + 8 : PF.y + PF.h - 6, vx: rnd(-60, 60), vy: (top ? -1 : 1) * rnd(60, 180), drag: 6, life: rnd(.12, .22), s: 1.1 }); }
+// inside playerFrame's inner(): the lit edge (around the portrait, not over it) and the whitened bars
+function chargeLight(a, o = {}) { if (a < .01) return; ctx.save(); ctx.beginPath(); ctx.rect(-50, -50, 1200, 500); ctx.arc(PF.px, PF.py, PF.pr + 1.5, 0, 7); ctx.clip('evenodd'); ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = `rgba(255,220,150,${clamp(a)})`; ctx.lineWidth = 1 + 2 * clamp(a); ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30 + (o.ext || 0), PF.h - 14 + (o.extH || 0), 8); ctx.stroke();
+  if (!o.noBars) { const hh = o.hh || PF.hh, mh = o.mh || PF.mh, bw = PF.bw + (o.barExt || 0); ctx.fillStyle = `rgba(255,255,255,${.45 * clamp(a)})`; ctx.fillRect(PF.bx, PF.hy, bw, hh); ctx.fillRect(PF.bx, PF.hy + hh + 4, bw, mh); }
+  lglow(PF.lvx - 8 + (o.ext || 0), PF.lvy, 20, CB, .5 * clamp(a)); ctx.restore(); }
+// the charge sound at the ding and the blow (flash, sparks, glints, the blow sound)
+function chargeBeats(key, fx = {}) { at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+  at(key + '.b', BLOW, () => { snd('O.blow', () => SOUNDS['O.blow'][0]()); lp({ kind: 'flash', x: PF.x + PF.w / 2 + 15, y: PF.y + PF.h / 2, s: 160, life: .4, rgb: CL, a: .75 });
+    for (let k = 0; k < 22; k++) { const a = rnd(0, 6.28); lp({ x: PF.x + 30 + rnd(0, PF.w - 30), y: PF.y + 8 + rnd(0, PF.h - 14), vx: Math.cos(a) * rnd(120, 340), vy: Math.sin(a) * rnd(120, 340), drag: 4, life: rnd(.3, .55), s: 1.4 }); }
+    [[PF.lvx - 6, PF.lvy - 6], [PF.bx + PF.bw, PF.hy]].forEach(([x, y]) => lp({ kind: 'glint', x, y, s: 11, life: .55 })); if (fx.blow) fx.blow(); }); }
+const kickOf = t => t > BLOW ? 1 + .07 * Math.exp(-(t - BLOW) * 10) : 1;
+function scaled(k, fn) { const cx = PF.x + PF.w / 2 + 15, cy = PF.y + PF.h / 2; ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
+const CHARGE_SOUNDS = {
+  'O.charge': [() => { tone(73, .55, .18); [0, .14, .25, .33, .39, .43, .46].forEach((d, k) => noise(.025, .06 + .03 * k, 850, 1.3, d)); tone(147, .5, .05, 'triangle', .1); }, .07],
+  'O.blow': [() => { tone(50, .5, .7); tone(100, .25, .35, 'triangle'); noise(.08, .35, 450, 1); tone(523, .7, .14, 'triangle', .01); tone(784, .5, .06, 'sine', .01); }, .15],
+};
+const OPTS = {
+  // ======================= Q. Heartbeat, ticking =======================
+  Q: { name: 'Q. Heartbeat, ticking', length: 6.0, view: [0, 0, 420, 200],
+    desc: `<b>Q. Heartbeat, ticking</b> (player frame; round 5’s Heartbeat with numbers that tick up). The frame thumps like a heartbeat, a lub-dub each time, with a warm glow pulsing from your portrait and the gold edge flaring. Beat 1: the level jumps to 24. Beat 2: both bars swell and their max numbers count up through every value. Beat 3: the frame grows taller and your stats appear inside it, and from then on each beat ticks every stat up by one point until it reaches its new value (Intellect takes three beats). The later beats are softer. At the end one last soft beat folds the frame back.`,
+    draw(S) { const t = S.lt, D = this.length, B = [0, .62, 1.24, 1.86, 2.48], AMP = [1, 1.1, 1.2, .85, .7], CL0 = D - 1.0;
+      const thump = u => u < 0 ? 0 : u < .05 ? u / .05 : Math.exp(-(u - .05) * 9);
+      let p = 0; B.forEach((b, i) => { p += AMP[i] * (thump(t - b) + .45 * thump(t - b - .17)); }); p += .2 * thump(t - 3.1) + .55 * thump(t - CL0);
+      B.forEach((b, i) => at('Q.b' + i, b, () => { snd('Q.beat', () => SOUNDS['Q.beat'][0](i)); lp({ kind: 'flash', x: PF.px, y: PF.py, s: 70, life: .35, rgb: WARM, a: .55 * AMP[i] }); }));
+      at('Q.lv', 0, () => { lp({ kind: 'flash', x: PF.lvx - 8, y: PF.lvy, s: 30, life: .3, rgb: CL }); lp({ kind: 'glint', x: PF.lvx, y: PF.lvy - 8, s: 9, life: .5 }); });
+      at('Q.close', CL0, () => snd('Q.close', () => SOUNDS['Q.close'][0]()));
+      const sw2 = thump(t - B[1]) + .45 * thump(t - B[1] - .17), grow = t < B[2] ? 0 : t < CL0 ? eBack(clamp((t - B[2]) / .3)) : 1 - eInOut(clamp((t - CL0) / .35)), extH = 46 * grow;
+      // health and mana count through every value over the second beat
+      const cnt = (a, b) => t < B[1] ? a : Math.round(lerp(a, b, clamp((t - B[1]) / .55))), hp = cnt(HP[0], HP[1]), mp = cnt(MP[0], MP[1]), counting = t > B[1] && t < B[1] + .55;
+      const sc = 1 + .045 * p, cx = PF.x + PF.w / 2 + 15, cy = PF.y + PF.h / 2 + extH / 2;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+      playerFrame({ extH, lv: lvNow(t), lvScale: t < 0 ? 1 : 1 + .8 * thump(t), lvCol: t >= 0 && t < .2 ? '#fff' : '#ffd100', hh: PF.hh + 9 * sw2, mh: PF.mh + 7 * sw2, hp, hpMax: hp, mp, mpMax: mp,
+        portrait() { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(PF.px, PF.py, PF.pr * (1 + .25 * p), WARM, clamp(.12 + .45 * p, 0, .7)); ctx.restore(); },
+        inner() { ctx.save(); ctx.beginPath(); ctx.rect(-50, -50, 900, 400); ctx.arc(PF.px, PF.py, PF.pr + 1.5, 0, 7); ctx.clip('evenodd'); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,190,110,${clamp(.75 * p)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30, PF.h - 14 + extH, 8); ctx.stroke(); ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (sw2 > .02 || counting) { const hh = PF.hh + 9 * sw2, k = Math.max(sw2, counting ? .35 : 0); ctx.fillStyle = `rgba(200,255,210,${.35 * k})`; ctx.fillRect(PF.bx, PF.hy, PF.bw, hh); ctx.fillStyle = `rgba(200,220,255,${.35 * k})`; ctx.fillRect(PF.bx, PF.hy + hh + 4, PF.bw, PF.mh + 7 * sw2); } ctx.restore();
+          // beat 3 on: the stats inside the grown frame, one point per beat
+          if (grow > .05) { const a = clamp((grow - .3) / .7) * (t < CL0 ? 1 : 1 - clamp((t - CL0) / .2)), y0 = PF.y + PF.h - 2;
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; lstreak(PF.x + 44, y0 - 4, PF.x + PF.w - 10, y0 - 4, 1.2, .35 * a); ctx.restore();
+            STATS.forEach(([, ab, o, n], i) => { const x = PF.x + 52 + i * 37.5; let v = o, last = -9; for (let b = 2; b < B.length && v < n; b++) if (t >= B[b]) { v++; last = B[b]; } const u = t - last, jump = 7 * thump(u) + 3 * thump(u - .17), hot = u < .25;
+              txt(ab, x, y0 + 9, `600 9px ${F}`, '#c8bfa8', 'center', a); ctx.save(); ctx.translate(x, y0 + 27 - jump); const s2 = 1 + .3 * thump(u); ctx.scale(s2, s2); txt(String(v), 0, 0, `700 15px ${F}`, hot ? '#fff6d0' : '#fff', 'center', a); ctx.restore();
+              if (v === n) txt('+' + (n - o), x, y0 + 40, `800 10px ${F}`, '#ffd36a', 'center', a * clamp((u - .2) / .2)); }); } } });
+      ctx.restore(); } },
+
+  // ======================= Z. Rubber band =======================
+  Z: { name: 'Z. Rubber band', length: 5.6, view: [0, 0, 600, 200],
+    desc: `<b>Z. Rubber band</b> (player frame). Both bars spike out together, thinning as they stretch like a rubber band, then snap back and overshoot: they wobble out and in a few times, squashing short and thick, then long and thin, each time smaller. Every wobble ticks their max numbers up a step and pulls your stats (in a short row under the frame, which jiggles with the bars) up by one point. Then they settle at their new values.`,
+    draw(S) { const t = S.lt, D = this.length, T0 = .08, OUT = .12, A = [310, 270], F1 = 1.9, K = 2.2, R0 = T0 + OUT, OUTT = D - 1.0;
+      const ext = i => { const u = t - T0; if (u < 0) return 0; if (u < OUT) return A[i] * eOut(u / OUT); const w = t - R0; return Math.max(-60, A[i] * Math.exp(-K * w) * Math.cos(2 * Math.PI * F1 * w)); };
+      const TK = [0, 1, 2, 3].map(k => R0 + (k + .25) / F1), steps = (a, b) => { let c = 0; TK.forEach(tk => { if (t >= tk) c++; }); return Math.round(a + (b - a) * c / 4); };
+      const lastTk = (() => { let l = -9; TK.forEach(tk => { if (t >= tk) l = tk; }); return l; })(), age = t - lastTk;
+      at('Z.go', T0, () => snd('Z.spike', () => SOUNDS['Z.spike'][0]()));
+      TK.forEach((tk, k) => at('Z.t' + k, tk, () => { snd(k ? 'Z.tick' : 'Z.snap', () => SOUNDS[k ? 'Z.tick' : 'Z.snap'][0](k)); const xe = PF.bx + PF.bw; lp({ kind: 'flash', x: xe, y: PF.hy + 14, s: 60 * Math.pow(.7, k), life: .25, rgb: CL, a: .8 }); for (let q = 0; q < 8 - 2 * k; q++) lp({ x: xe, y: PF.hy + rnd(0, 34), vx: rnd(40, 220), vy: rnd(-120, 120), drag: 6, life: .25, s: 1.2 }); }));
+      const hp = steps(HP[0], HP[1]), mp = steps(MP[0], MP[1]), jx = -.02 * ext(0);
+      // the row under the frame, jiggling with the bars
+      const ra = t < R0 ? 0 : t < OUTT ? eBack(clamp((t - R0) / .3)) : 1 - eIn(clamp((t - OUTT) / .35)), sx = 1 + .03 * ext(0) / A[0];
+      if (ra > 0) { ctx.save(); ctx.beginPath(); ctx.rect(0, 97, VW, 200); ctx.clip(); ctx.translate(PF.x + 30, 0); ctx.scale(sx, 1); ctx.translate(-(PF.x + 30), -(1 - clamp(ra)) * 40); panel(PF.x + 30, 100, 6 * 50 + 8, 36, clamp(ra * 1.3));
+        STATS.forEach(([, ab, o, n], i) => { const x = PF.x + 56 + i * 50, v = Math.min(n, o + TK.filter(tk => t >= tk).length), done = v === n, pop = v > o && v <= n && age < .2 && TK.filter(tk => t >= tk).length <= n - o;
+          txt(ab, x, 112, `600 9px ${F}`, '#c8bfa8', 'center'); ctx.save(); ctx.translate(x, 129); const s2 = pop ? 1 + .35 * Math.exp(-age * 14) : 1; ctx.scale(s2, s2); txt(String(v), 0, 0, `700 14px ${F}`, pop ? '#fff6d0' : '#fff', 'center'); ctx.restore();
+          if (done && v > o) { const doneAt = TK[n - o - 1]; txt('+' + (n - o), x + 9, 121, `700 9px ${F}`, '#ffd36a', 'left', clamp((t - doneAt) / .2)); } }); ctx.restore(); }
+      playerFrame({ jx, lv: lvNow(t), lvScale: t < 0 ? 1 : 1 + .6 * Math.exp(-t * 9), lvCol: t >= 0 && t < .2 ? '#fff' : '#ffd100', noBars: true,
+        inner() { const cols = [['#36d24a', '#0f7a22'], ['#4a8cff', '#1a46b0']], rgbs = [GREEN, BLUE], vals = [hp, mp], ys = [PF.hy, PF.my], hs = [PF.hh, PF.mh];
+          [0, 1].forEach(i => { const e = ext(i), str = clamp(e / A[i]), cmp = clamp(-e / 60), h = hs[i] * (1 - .3 * str + .5 * cmp), y = ys[i] + (hs[i] - h) / 2, L = PF.bw + e;
+            ctx.fillStyle = '#000'; ctx.fillRect(PF.bx - 1, ys[i] - 1, PF.bw + 2, hs[i] + 2); ctx.fillStyle = '#101010'; ctx.fillRect(PF.bx, ys[i], PF.bw, hs[i]);
+            const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cols[i][0]); g.addColorStop(1, cols[i][1]); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(PF.bx, y, L, h, e > 4 ? [0, h / 2, h / 2, 0] : 0); ctx.fill();
+            if (e > 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = ctx.createLinearGradient(PF.bx + PF.bw, 0, PF.bx + L, 0); lg.addColorStop(0, `rgba(${rgbs[i]},.2)`); lg.addColorStop(1, 'rgba(255,255,255,.7)'); ctx.fillStyle = lg; ctx.fillRect(PF.bx + PF.bw, y, e, h); lglow(PF.bx + L, y + h / 2, 18 + 14 * str, rgbs[i], .7 * str + .25); lspark(PF.bx + L, y + h / 2, 2 + 1.5 * str, .9 * str); ctx.restore(); }
+            if (cmp > .05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,255,255,${.25 * cmp})`; ctx.fillRect(PF.bx, y, L, h); ctx.restore(); }
+            const hot = age < .2 && t > TK[0]; txt(`${fmt(vals[i])} / ${fmt(vals[i])}`, PF.bx + PF.bw / 2, ys[i] + hs[i] / 2 + (hs[i] > 13 ? 4 : 3), `600 ${hs[i] > 13 ? 11 : 9}px ${F}`, hot ? '#fff6d0' : '#fff', 'center'); }); } }); } },
+
+  // ======================= AA. Charge and spike =======================
+  AA: { name: 'AA. Charge and spike', length: 5.8, view: [0, 0, 720, 200],
+    desc: `<b>AA. Charge and spike</b> (player frame). The Overcharge charge-up (edge and bars brightening, sparks, the tremble), but nothing blows: the charge releases as one huge spike of both bars together, far out past the frame. It snaps back, and that is the hit: a flash, a heavy thud, the frame knocked back. The bars settle with a small wobble while their max numbers count up, and a grid of your stats slides out from behind the frame’s right edge, every stat ticking up point by point. At the end the grid slides back in.`,
+    draw(S) { const t = S.lt, D = this.length, OUT = .11, HOLD = .06, BACK = .09, L = 470, HIT = BLOW + OUT + HOLD + BACK, OUTT = D - 1.0, xe = PF.bx + PF.bw, y0 = PF.hy, y1 = PF.my + PF.mh, yc = (y0 + y1) / 2;
+      const u = t - BLOW, e = u < 0 ? 0 : u < OUT ? L * eOut(u / OUT) : u < OUT + HOLD ? L * (1 + .012 * Math.sin((u - OUT) * 140)) : u < OUT + HOLD + BACK ? L * (1 - eIn((u - OUT - HOLD) / BACK)) : 0;
+      at('AA.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+      at('AA.r', BLOW, () => { snd('AA.release', () => SOUNDS['AA.release'][0]()); lp({ kind: 'flash', x: xe, y: yc, s: 60, life: .25, rgb: CL, a: .8 }); });
+      at('AA.h', HIT, () => { snd('O.blow', () => SOUNDS['O.blow'][0]()); lp({ kind: 'flash', x: xe, y: yc, s: 100, life: .34, rgb: CL, a: .75 }); for (let k = 0; k < 18; k++) { const a = rnd(-1.5, 1.5); lp({ x: xe, y: yc, vx: Math.cos(a) * rnd(160, 420), vy: Math.sin(a) * rnd(160, 420), drag: 5, life: rnd(.3, .5), s: 1.5 }); } lp({ kind: 'glint', x: xe + 6, y: y0 - 6, s: 13, life: .6 }); });
+      chargeSparks(t); const ch = chargeOf(t), j = ch * 1.8, jx = rnd(-j, j) - 6 * spring(t - HIT, 30, 8), jy = rnd(-j, j) * .6, wob = 3 * spring(t - HIT, 22, 5);
+      const hp = t < HIT ? HP[0] : Math.round(lerp(HP[0], HP[1], eOut(clamp((t - HIT) / .6)))), mp = t < HIT ? MP[0] : Math.round(lerp(MP[0], MP[1], eOut(clamp((t - HIT) / .6))));
+      // the grid, sliding out from behind the frame's right edge
+      const GT = HIT + .12, gs = t < GT ? 0 : t < OUTT ? eBack(clamp((t - GT) / .3)) : 1 - eIn(clamp((t - OUTT) / .35)), GX = PF.x + PF.w + 12, GW = 3 * 60 + 12, GY = PF.y + 6;
+      if (gs > 0) { ctx.save(); ctx.beginPath(); ctx.rect(PF.x + PF.w + 1, 0, 800, 300); ctx.clip(); ctx.translate(-(1 - clamp(gs)) * (GW + 14), 0); panel(GX, GY, GW, 66, 1);
+        STATS.forEach(([, ab, o, n], i) => { const x = GX + 36 + (i % 3) * 60, y = GY + 28 + Math.floor(i / 3) * 31, ti = GT + .3, gap = .13, v = ptsAt(o, n, ti, gap, t), since = ptsSince(o, n, ti, gap, t);
+          at('AA.s' + i, ti + (n - o - 1) * gap, () => { if (i % 2 === 0) snd('AA.tick', () => SOUNDS['AA.tick'][0](i / 2)); });
+          txt(ab, x - 27, y - 1, `600 9px ${F}`, '#c8bfa8', 'left'); ctx.save(); ctx.translate(x + 13, y); const s2 = 1 + .3 * Math.exp(-since * 14); ctx.scale(s2, s2); txt(String(v), 0, 0, `700 14px ${F}`, since < .1 ? '#fff6d0' : '#fff', 'right'); ctx.restore();
+          if (v === n && t >= ti) txt('+' + (n - o), x + 16, y - 1, `700 9px ${F}`, '#ffd36a', 'left', clamp(since / .2)); }); ctx.restore(); }
+      scaled(t > HIT ? 1 + .05 * Math.exp(-(t - HIT) * 10) : 1, () => playerFrame({ jx, jy, lv: t < HIT ? 23 : 24, lvScale: t < HIT ? 1 + .15 * ch : 1 + .7 * Math.exp(-(t - HIT) * 8), lvCol: ch > .5 ? '#fff6d0' : '#ffd100', hp, hpMax: hp, mp, mpMax: mp, barExt: wob,
+        inner() { chargeLight(ch * 1.1, { barExt: wob });
+          if (e > 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(xe, 0, xe + e, 0); g.addColorStop(0, 'rgba(160,230,200,.85)'); g.addColorStop(.7, 'rgba(255,230,170,.6)'); g.addColorStop(1, 'rgba(255,255,255,.95)'); ctx.fillStyle = g; const fat = (y1 - y0) * .9 * Math.min(1, e / 200);
+            ctx.beginPath(); ctx.moveTo(xe, y0); ctx.quadraticCurveTo(xe + e * .2, yc - fat, xe + e * .45, yc - fat * .8); ctx.lineTo(xe + e, yc); ctx.lineTo(xe + e * .45, yc + fat * .8); ctx.quadraticCurveTo(xe + e * .2, yc + fat, xe, y1); ctx.closePath(); ctx.fill();
+            lstreak(xe, PF.hy + PF.hh / 2, xe + e * .9, yc, 6, .8, GREEN); lstreak(xe, PF.my + PF.mh / 2, xe + e * .9, yc, 5, .8, BLUE); lglow(xe + e, yc, 40, CB, .9); lspark(xe + e, yc, 4, 1); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(PF.bx, y0, PF.bw, y1 - y0); ctx.restore();
+            if (S.dt > 0) lp({ x: xe + rnd(.3, .95) * e, y: yc + rnd(-12, 12), vx: rnd(80, 240), vy: rnd(-100, 100), drag: 6, life: rnd(.15, .3), s: 1.2 }); }
+          const fl = t > HIT ? Math.exp(-(t - HIT) * 7) : 0; if (fl > .01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,250,220,${.6 * fl})`; ctx.fillRect(PF.bx, y0, PF.bw + wob, y1 - y0); ctx.restore(); } } })); } },
+};
+const BIG = 'Georgia, "Times New Roman", serif';
+const PENT = [262, 294, 330, 392, 440, 523, 587, 659];
+const SOUNDS = Object.assign({
+  'Q.beat': [(i = 0) => { const k = [1, 1, 1, .7, .55][i]; tone(52, .22, .7 * k); tone(78, .16, .3 * k, 'triangle'); noise(.03, .12 * k, 260, 1); tone(48, .2, .45 * k, 'sine', .17); tone(72, .14, .2 * k, 'triangle', .17); const f = [262, 330, 392, 330, 392][i]; tone(f, .5, .11 * k, 'triangle', .02); }, .12],
+  'Q.close': [() => { tone(48, .2, .35); tone(262, .5, .08, 'triangle'); }, .06],
+  'Z.spike': [() => { noise(.04, .3, 1500, .9); tone(330, .2, .14, 'triangle'); tone(110, .12, .25); }, .08],
+  'Z.snap': [() => { tone(54, .4, .6); tone(108, .18, .35, 'triangle'); noise(.06, .3, 400, 1); tone(523, .5, .12, 'triangle', .01); }, .14],
+  'Z.tick': [(k = 1) => { const f = [523, 440, 392, 330][k]; tone(f, .2, .12 * Math.pow(.8, k), 'triangle'); tone(70, .12, .3 * Math.pow(.8, k)); }, .06],
+  'AA.release': [() => { noise(.05, .35, 1400, .9); tone(392, .25, .14, 'triangle'); tone(98, .15, .3); }, .09],
+  'AA.tick': [(i = 0) => { const f = PENT[[3, 4, 5][i]]; tone(f, .14, .12, 'triangle'); tone(f / 2, .08, .05); }, .04],
+}, CHARGE_SOUNDS);
+// ---------- engine ----------
+let S = null, OPT = 'Q', SPEED = 1, FROZEN = false, FIT = { k: 1, x: 0, y: 0 };
+function begin(opt, mute = false) { OPT = opt; LP.length = 0; S = { t: 0, lt: -DING, dt: 0, mute, nums: {}, fired: {}, end: DING + OPTS[opt].length }; }
+function step(dt) { S.t += dt; S.dt = dt; S.lt = S.t - DING; if (S.t > S.end + .6 && document.getElementById('loop').checked && !S.mute) begin(OPT); }
+function fit() { const v = document.getElementById('whole').checked ? [0, 0, VW, VH] : OPTS[OPT].view, vw = v[2] - v[0], vh = v[3] - v[1], k = Math.min(PW / vw, PH / vh); FIT = { k, x: (PW - vw * k) / 2 - v[0] * k, y: (PH - vh * k) / 2 - v[1] * k }; }
+function render(dt) { fit(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, PW, PH); ctx.setTransform(DPR * FIT.k, 0, 0, DPR * FIT.k, DPR * FIT.x, DPR * FIT.y);
+  world(); try { OPTS[OPT].draw(S); } catch (e) { window.__errs = (window.__errs || 0) + 1; console.error(e); } drawLP(dt);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.font = '600 13px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = 'rgba(255,211,106,.85)'; ctx.fillText(OPTS[OPT].name, 12, PH - 12); }
+let last = performance.now();
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!FROZEN && S) { step(dt); render(dt); } }
+
+// ---------- checks: muted stills / filmstrips (never untick the page's Sound box) ----------
+function goTo(opt, t, dt = 1 / 60) { begin(opt, true); for (let x = 0; x < t; x += dt) { step(dt); render(dt); } }
+window.__film = (rows, cols = 3, crop = null) => { FROZEN = true; const sc = document.getElementById('stills'); fit(); const c = crop || OPTS[rows[0][0]].view, k = 1.4, cw = (c[2] - c[0]) * k, chh = (c[3] - c[1]) * k, n = rows.length;
+  sc.width = cw * cols; sc.height = (chh + 16) * Math.ceil(n / cols); sc.style.width = Math.min(PW, cw * cols / DPR) + 'px'; sc.style.height = 'auto'; const g = sc.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, sc.width, sc.height);
+  rows.forEach(([o, t], i) => { goTo(o, t); const x = (i % cols) * cw, y = Math.floor(i / cols) * (chh + 16); g.drawImage(cv, FIT.x * DPR + c[0] * FIT.k * DPR, FIT.y * DPR + c[1] * FIT.k * DPR, (c[2] - c[0]) * FIT.k * DPR, (c[3] - c[1]) * FIT.k * DPR, x, y + 16, cw, chh);
+    g.fillStyle = '#ffd36a'; g.font = '13px system-ui'; g.fillText(`${o} t=${(t - DING).toFixed(2)}`, x + 4, y + 12); }); document.body.classList.add('stills'); return n + ' frames'; };
+window.__unfreeze = () => { document.body.classList.remove('stills'); FROZEN = false; begin(OPT); };
+window.__checkAll = () => { const r = {}; for (const k of Object.keys(OPTS)) for (const dt of [1 / 240, 1 / 60, .05]) { window.__errs = 0; try { goTo(k, DING + OPTS[k].length + .8, dt); r[k + "@" + dt.toFixed(3)] = window.__errs ? "draw errors: " + window.__errs : LP.length ? "LP left: " + LP.length : "ok"; } catch (e) { r[k + '@' + dt.toFixed(3)] = e.message; } } return r; };
+
+// ---------- the dock ----------
+const fdesc = document.getElementById('fdesc');
+function play(opt) { begin(opt); fdesc.innerHTML = OPTS[opt].desc; document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === opt)); }
+document.getElementById('decide').innerHTML = '<div class="row"><span>Level up (23 → 24)</span><div class="seg">' + Object.keys(OPTS).map(k => `<button class="play" data-p="${k}">▶ ${OPTS[k].name}</button>`).join('') + '</div></div>'
+  + '<div class="row"><span>On a phone</span><div style="color:var(--muted)">Tap the game screen for full screen (it replays), tap again to come back. ⓘ About shows what each option does.</div></div>';
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) play(b.dataset.p); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); SPEED = +b.dataset.s; });
+document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+screenEl.onclick = () => { if (FROZEN) return; document.body.classList.toggle('full'); resize(); document.getElementById('hint').textContent = document.body.classList.contains('full') ? 'tap: back' : 'tap: full screen'; begin(OPT); };
+fdesc.innerHTML = '<b>Press ▶ on an option.</b> Each plays one level-up on the game’s player frame (top left), zoomed in; “Whole game screen” in Sound &amp; view shows its real size.<br><br>' + Object.values(OPTS).map(o => o.desc).join('<br><br>');
+autoLevel(SOUNDS).catch(() => {});
+begin('Q', true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

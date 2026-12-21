@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level-up 2c Cinematic, round 3: Dawn with stat bars</title>
+<!-- From the wow-addon-kit mockup template + the light kit (wow-animation-craft). Each option draws its own scene, timing
+     and sound; the only shared parts are the engine, the light kit, the audio helpers and the game's own UI (the player
+     frame, XP bar, action bars), which the options act on. -->
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 236px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#hint { position: absolute; right: 10px; top: 8px; color: rgba(255,255,255,.5); font-size: 12px; pointer-events: none; z-index: 5; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+body.full #panel { display: none; } body.full #screen { inset: 0 !important; border: 0; border-radius: 0; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.95); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 9px 12px; font-size: 14px; }
+  #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>2c Cinematic (every tenth level): round 3: Dawn, the stats as bars on the horizon</h1><button id="infoBtn">ⓘ About</button><small>Every tenth level (here 19 → 20): Dawn with round 1’s sun; A writes the gains, B-D draw them as bars on the horizon. Replaces 2b on those levels.</small></div>
+<div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="decide" id="decide"></div>
+<div class="tab" data-tab="final" id="final"><div class="row"><span>Nothing locked yet</span><div></div></div></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost" checked> Phone boost</label></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>View</span><div class="toggles"><label><input type="checkbox" id="whole"> Whole game screen (off: zoomed on the frame)</label><label><input type="checkbox" id="loop"> Loop</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><canvas id="stills"></canvas><div id="hint">tap: full screen</div></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let PW = 0, PH = 0; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); PW = r.width; PH = r.height; cv.width = PW * DPR; cv.height = PH * DPR; cv.style.width = PW + 'px'; cv.style.height = PH + 'px'; }
+addEventListener('resize', resize); resize();
+
+// ---------- math ----------
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2), eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const spring = (t, f = 28, k = 7) => t < 0 ? 0 : Math.exp(-t * k) * Math.sin(t * f);   // a damped jolt
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+// ---------- the light kit (wow-animation-craft), in the level-up gold ----------
+const LP = [], CB = '255,190,80', CW = '255,255,255', CL = '255,228,160';
+function lglow(x, y, r, rgb, a) { if (a <= 0 || r <= .2) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.4, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function lspark(x, y, s, a, rgb = CB) { lglow(x, y, s * 3.4, rgb, a * .5); lglow(x, y, s * 1.2, CW, a); }
+function lglint(x, y, s, rot, a) { if (a <= 0 || s <= .5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lglow(0, 0, s * .7, CB, a * .6); ctx.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[s * .08, s], [s, s * .08]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function lstreak(x0, y0, x1, y1, w, a, rgb = CB) { if (a <= 0) return; ctx.lineCap = 'round'; for (const [ww, col, aa] of [[w, rgb, a * .55], [w * .38, CW, a]]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${aa})`); ctx.strokeStyle = g; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } }
+function lp(o) { LP.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, delay: 0, life: .6, s: 2, kind: 'spark', tw: rnd(0, 6.28), rot: rnd(-.4, .4) }, o)); }
+function drawLP(dt) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of LP) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; if (p.upd) p.upd(p, dt); const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.y = p.land; p.age = p.life; if (p.onLand) p.onLand(p); continue; }
+    const k = clamp(p.age / p.life), rgb = p.rgb || CB;
+    if (p.kind === 'spark') { const sp = Math.hypot(p.vx, p.vy), L = Math.min(p.maxL || 26, sp * .04), a = 1 - k * k; if (L > 1.5) lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.5, a * .8, rgb); lspark(p.x, p.y, p.s * (1 - k * .5), a, rgb); }
+    else if (p.kind === 'ember') lspark(p.x, p.y, p.s, (1 - k) * (.55 + .45 * Math.sin(p.age * 34 + p.tw)), rgb);
+    else if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), sc = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * sc * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5)); }
+    else if (p.kind === 'flash') lglow(p.x, p.y, p.s * (.35 + .65 * eOut(clamp(k * 3))), p.rgb || CW, (1 - k) ** 2 * (p.a || 1)); }
+  ctx.restore(); for (let i = LP.length - 1; i >= 0; i--) if (LP[i].age >= LP[i].life) LP.splice(i, 1); }
+function trailOf(st, key, x, y, n = 8) { const tr = (st.tr ||= {})[key] ||= []; tr.push([x, y]); if (tr.length > n) tr.shift(); return tr[0]; }
+
+// ---------- sound: every node goes through out() so autoLevel can render it offline ----------
+let AC = null, MASTER = null, CUR = null, LEVEL = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; MASTER.connect(comp).connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function out() { if (CUR) return CUR; if (!document.getElementById('snd').checked || (S && S.mute) || window.__mute) return null; const a = ac(); MASTER.gain.value = document.getElementById('boost').checked ? 2 : 1; return { a, dest: MASTER, gain: 1 }; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, osc = o.a.createOscillator(), g = o.a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain * o.gain, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(o.dest); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function noise(dur, gain, freq = 800, q = 1, at = 0) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, n = Math.ceil(o.a.sampleRate * dur), buf = o.a.createBuffer(1, n, o.a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = o.a.createBufferSource(), bp = o.a.createBiquadFilter(), g = o.a.createGain(); src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain * o.gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(o.dest); src.start(t0); }
+function snd(name, fn) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) }; try { fn(); } finally { CUR = prev; } }
+// SOUNDS: name -> [fn, target loudness]; hits ~.13, supporting ticks lower
+async function autoLevel(sounds) { for (const [name, [fn, target]] of Object.entries(sounds)) { const oc = new OfflineAudioContext(1, 44100 * 2, 44100); CUR = { a: oc, dest: oc.destination, gain: 1 }; try { fn(0); } finally { CUR = null; }
+    const d = (await oc.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+    LEVEL[name] = best > 0 ? target / best : 1; } }
+
+// ---------- the game: a 1280 x 720 screen, the player frame, XP bar, action bars, your character ----------
+const VW = 1280, VH = 720, DING = .55;   // the level-up happens DING s after play (the XP bar fills, then rolls over)
+const STATS = [['Strength', 'STR', 48, 50], ['Agility', 'AGI', 41, 42], ['Stamina', 'STA', 52, 54], ['Intellect', 'INT', 70, 73], ['Spirit', 'SPI', 66, 68], ['Talent', 'TAL', 0, 1]];
+const HP = [1042, 1101], MP = [890, 925];
+const PF = { x: 22, y: 26, w: 270, h: 76, px: 64, py: 64, pr: 36, bx: 110, bw: 168, hy: 58, hh: 16, my: 78, mh: 12, lvx: 278, lvy: 46 };
+const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
+let GROUND = 'dark';
+function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+// a number whose changed digits roll up (as the game's own counters don't, but ours may)
+function rollNum(key, s, x, y, size, col, align = 'left', weight = 700, font = 'system-ui') { const n = S.nums[key] || (S.nums[key] = { v: s, prev: s, t: -9 }); if (n.v !== s) { n.prev = n.v; n.v = s; n.t = S.t; }
+  const u = eOut(clamp((S.t - n.t) / .22)), f = `${weight} ${size}px ${font}`, w = tw(s, f), pp = n.prev.padStart(s.length, ' '); let sx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.save(); ctx.beginPath(); ctx.rect(sx - 2, y - size * 1.05, w + 4, size * 1.35); ctx.clip();
+  for (let i = 0; i < s.length; i++) { const cw = tw(s[i], f); if (pp[i] !== s[i] && u < 1) { txt(pp[i], sx, y - u * size, f, col); txt(s[i], sx, y + (1 - u) * size, f, col); } else txt(s[i], sx, y, f, col); sx += cw; }
+  ctx.restore(); return w; }
+function world() { const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .4, VH * .7, 0, VW * .4, VH * .7, VW * .75); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  const b = { x: 260, y: VH - 44, w: 760, h: 11 }; for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+  const t = S.t - DING, xp = t < 0 ? .93 + .07 * eOut(clamp(S.t / DING)) : t < .3 ? 1 : .03; ctx.fillStyle = '#0a0a0a'; ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.fillStyle = '#1a1424'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  const xg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); xg.addColorStop(0, '#b070f0'); xg.addColorStop(1, '#5a22a0'); ctx.fillStyle = xg; ctx.fillRect(b.x, b.y, b.w * xp, b.h);
+  if (t >= 0 && t < .4) { ctx.fillStyle = `rgba(255,255,255,${.8 * (1 - t / .4)})`; ctx.fillRect(b.x, b.y, b.w, b.h); } ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, b.y, 1, b.h); }
+// the game's player frame; o: { jx, jy, lv, lvHide, lvScale, lvCol, hp, mp (shown numbers), hpMax, mpMax, hpFill, mpFill, portrait(fn) }
+function playerFrame(o = {}) { ctx.save(); ctx.translate(o.jx || 0, o.jy || 0);
+  ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30, PF.h - 14, 8); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  const pg = ctx.createRadialGradient(PF.px - 8, PF.py - 10, 4, PF.px, PF.py, PF.pr); pg.addColorStop(0, '#8a6e50'); pg.addColorStop(1, '#3b2f22'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.fill();
+  if (o.portrait) o.portrait(); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.stroke();
+  txt('Hero', PF.bx, PF.hy - 7, '600 14px system-ui', '#ffd100');
+  if (!o.lvHide) { ctx.save(); ctx.translate(PF.lvx, PF.lvy + 5); const s = o.lvScale || 1; ctx.scale(s, s); rollNum('lv', String(o.lv ?? 23), 0, 0, 15, o.lvCol || '#ffd100', 'right'); ctx.restore(); }
+  bar(PF.bx, PF.hy, PF.bw, PF.hh, ['#36d24a', '#0f7a22'], o.hpFill ?? 1, `${fmt(o.hp ?? HP[0])} / ${fmt(o.hpMax ?? HP[0])}`, 'hp');
+  bar(PF.bx, PF.my, PF.bw, PF.mh, ['#4a8cff', '#1a46b0'], o.mpFill ?? 1, `${fmt(o.mp ?? MP[0])} / ${fmt(o.mpMax ?? MP[0])}`, 'mp');
+  ctx.restore(); }
+function bar(x, y, w, h, cols, f, label, key) { ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#101010'; ctx.fillRect(x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w * clamp(f), h);
+  txt(label, x + w / 2, y + h - (h > 13 ? 4 : 2.5), `600 ${h > 13 ? 11 : 9}px system-ui`, '#fff', 'center'); }
+// a dark panel in the style guide (rounded, gold hairline)
+function panel(x, y, w, h, a = 1, r = 7) { ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(10,10,14,.92)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.32)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+// once per run: at(k, t, fn) fires when the level-up clock passes t
+function at(k, t, fn) { if (S.lt >= t && !S.fired[k]) { S.fired[k] = true; fn(); } }
+
+// ---------- the options: each draws its whole scene ----------
+// the game's player frame, able to stretch (ext: wider, extH: taller) and to hand its bars to an option
+function playerFrame(o = {}) { const ext = o.ext || 0, extH = o.extH || 0; ctx.save(); ctx.translate(o.jx || 0, o.jy || 0);
+  ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30 + ext, PF.h - 14 + extH, 8); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  const pg = ctx.createRadialGradient(PF.px - 8, PF.py - 10, 4, PF.px, PF.py, PF.pr); pg.addColorStop(0, '#8a6e50'); pg.addColorStop(1, '#3b2f22'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.fill();
+  if (o.portrait) o.portrait(); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.stroke();
+  txt('Hero', PF.bx, PF.hy - 7, '600 14px system-ui', '#ffd100');
+  if (!o.lvHide) { ctx.save(); ctx.translate(PF.lvx + (o.lvExt ?? ext), PF.lvy + 5); const s = o.lvScale || 1; ctx.scale(s, s); rollNum('lv', String(o.lv ?? 23), 0, 0, 15, o.lvCol || '#ffd100', 'right'); ctx.restore(); }
+  if (!o.noBars) { const bw = PF.bw + (o.barExt || 0), hh = o.hh || PF.hh, mh = o.mh || PF.mh, my = PF.hy + hh + 4;
+    bar(PF.bx, PF.hy, bw, hh, ['#36d24a', '#0f7a22'], o.hpFill ?? 1, o.hpLabel ?? `${fmt(o.hp ?? HP[0])} / ${fmt(o.hpMax ?? HP[0])}`);
+    bar(PF.bx, my, bw, mh, ['#4a8cff', '#1a46b0'], o.mpFill ?? 1, o.mpLabel ?? `${fmt(o.mp ?? MP[0])} / ${fmt(o.mpMax ?? MP[0])}`); }
+  if (o.inner) o.inner(); ctx.restore(); }
+function bar(x, y, w, h, cols, f, label) { ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#101010'; ctx.fillRect(x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w * clamp(f), h);
+  if (label) txt(label, x + w / 2, y + h / 2 + (h > 13 ? 4 : 3), `600 ${h > 13 ? 11 : 9}px system-ui`, '#fff', 'center'); }
+const before = t => t < 0, lvNow = t => t >= 0 ? 24 : 23;
+// ---------- round 5: the XP bar does the shipped Rewind (1.5.1) on the ding: a shine over the full bar (0.35 s),
+// the fill runs back to empty with a bright front (0.45 s, speeding up), then the new level's XP grows in (0.4 s) ----------
+function world() { const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .4, VH * .7, 0, VW * .4, VH * .7, VW * .75); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  const b = { x: 260, y: VH - 44, w: 760, h: 11 }; for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+  const t = S.t - DING; let xp; if (t < 0) xp = .93 + .07 * eOut(clamp(S.t / DING)); else if (t < .35) xp = 1; else if (t < .8) { const u = (t - .35) / .45; xp = 1 - u * u * u; } else xp = .03 * eOut(clamp((t - .8) / .4));
+  ctx.fillStyle = '#0a0a0a'; ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.fillStyle = '#1a1424'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  const xg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); xg.addColorStop(0, '#b070f0'); xg.addColorStop(1, '#5a22a0'); ctx.fillStyle = xg; ctx.fillRect(b.x, b.y, b.w * Math.max(0, xp), b.h);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (t >= 0 && t < .45) { const x = b.x + b.w * (t / .35) * 1.1 - 30, sg = ctx.createLinearGradient(x - 40, 0, x + 40, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(b.x, b.y, b.w, b.h); }
+  if (t >= .35 && t < .85) { const x = b.x + b.w * Math.max(0, xp), a = 1 - clamp((t - .8) / .05); ctx.fillStyle = `rgba(255,255,255,${.8 * a})`; ctx.fillRect(x - 2, b.y - 2, 4, b.h + 4); lglow(x, b.y + b.h / 2, 12, CB, .55 * a); }
+  ctx.restore(); ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, b.y, 1, b.h); }
+
+// point-by-point counting: the value at t, and the seconds since its last step
+const ptsAt = (o, n, t0, gap, t) => t < t0 ? o : Math.min(n, o + 1 + Math.floor((t - t0) / gap));
+const ptsSince = (o, n, t0, gap, t) => { if (t < t0) return 9; const k = Math.min(n - o - 1, Math.floor((t - t0) / gap)); return t - (t0 + k * gap); };
+const GREEN = '120,255,140', BLUE = '130,175,255', WARM = '255,150,90';
+const F = 'system-ui';
+
+// ---------- the Overcharge charge-up (round 5 V; the part the user kept): the frame's gold edge and both bars
+// brighten towards white, sparks jump off the edge faster and faster, the frame trembles; at BLOW it blows ----------
+const BLOW = .5;
+const chargeOf = t => t < 0 || t >= BLOW ? 0 : Math.pow(t / BLOW, 1.6);
+function chargeShake(t) { const j = chargeOf(t) * 1.8; return [rnd(-j, j) + 4 * spring(t - BLOW, 30, 8), rnd(-j, j) * .6]; }
+function chargeSparks(t) { const ch = chargeOf(t); if (ch <= 0 || S.dt <= 0 || Math.random() > .25 + 1.4 * ch) return; const x = PF.x + 30 + Math.random() * (PF.w - 30), top = Math.random() < .5; lp({ x, y: top ? PF.y + 8 : PF.y + PF.h - 6, vx: rnd(-60, 60), vy: (top ? -1 : 1) * rnd(60, 180), drag: 6, life: rnd(.12, .22), s: 1.1 }); }
+// inside playerFrame's inner(): the lit edge (around the portrait, not over it) and the whitened bars
+function chargeLight(a, o = {}) { if (a < .01) return; ctx.save(); ctx.beginPath(); ctx.rect(-50, -50, 1200, 500); ctx.arc(PF.px, PF.py, PF.pr + 1.5, 0, 7); ctx.clip('evenodd'); ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = `rgba(255,220,150,${clamp(a)})`; ctx.lineWidth = 1 + 2 * clamp(a); ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30 + (o.ext || 0), PF.h - 14 + (o.extH || 0), 8); ctx.stroke();
+  if (!o.noBars) { const hh = o.hh || PF.hh, mh = o.mh || PF.mh, bw = PF.bw + (o.barExt || 0); ctx.fillStyle = `rgba(255,255,255,${.45 * clamp(a)})`; ctx.fillRect(PF.bx, PF.hy, bw, hh); ctx.fillRect(PF.bx, PF.hy + hh + 4, bw, mh); }
+  lglow(PF.lvx - 8 + (o.ext || 0), PF.lvy, 20, CB, .5 * clamp(a)); ctx.restore(); }
+// the charge sound at the ding and the blow (flash, sparks, glints, the blow sound)
+function chargeBeats(key, fx = {}) { at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+  at(key + '.b', BLOW, () => { snd('O.blow', () => SOUNDS['O.blow'][0]()); lp({ kind: 'flash', x: PF.x + PF.w / 2 + 15, y: PF.y + PF.h / 2, s: 160, life: .4, rgb: CL, a: .75 });
+    for (let k = 0; k < 22; k++) { const a = rnd(0, 6.28); lp({ x: PF.x + 30 + rnd(0, PF.w - 30), y: PF.y + 8 + rnd(0, PF.h - 14), vx: Math.cos(a) * rnd(120, 340), vy: Math.sin(a) * rnd(120, 340), drag: 4, life: rnd(.3, .55), s: 1.4 }); }
+    [[PF.lvx - 6, PF.lvy - 6], [PF.bx + PF.bw, PF.hy]].forEach(([x, y]) => lp({ kind: 'glint', x, y, s: 11, life: .55 })); if (fx.blow) fx.blow(); }); }
+const kickOf = t => t > BLOW ? 1 + .07 * Math.exp(-(t - BLOW) * 10) : 1;
+function scaled(k, fn) { const cx = PF.x + PF.w / 2 + 15, cy = PF.y + PF.h / 2; ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
+const CHARGE_SOUNDS = {
+  'O.charge': [() => { tone(73, .55, .18); [0, .14, .25, .33, .39, .43, .46].forEach((d, k) => noise(.025, .06 + .03 * k, 850, 1.3, d)); tone(147, .5, .05, 'triangle', .1); }, .07],
+  'O.blow': [() => { tone(50, .5, .7); tone(100, .25, .35, 'triangle'); noise(.08, .35, 450, 1); tone(523, .7, .14, 'triangle', .01); tone(784, .5, .06, 'sine', .01); }, .15],
+};
+// ---------- the stat tray (shared on purpose this round: only the release differs). It is our own panel docked to the
+// bottom of the player frame and styled as part of it (like the Create All tray under the crafting window): it slides out
+// from behind the frame's bottom edge; every stat rolls upward one value at a time, all at once ----------
+const TRAY = { x: PF.x + 30, w: PF.w - 30, y: PF.y + PF.h - 8, h: 54 };
+function rollVal(o, n, t0, gap, t, x, y, size, col) { const f = `700 ${size}px ${F}`;
+  if (t < t0) { txt(String(o), x, y, f, col, 'center'); return o; }
+  const s = Math.min(n - o, Math.floor((t - t0) / gap) + 1), u = s >= n - o && t - t0 > (n - o) * gap ? 1 : eOut(clamp(((t - t0) - (s - 1) * gap) / (gap * .9)));
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 22, y - size * 1.05, 44, size * 1.4); ctx.clip();
+  if (u < 1) txt(String(o + s - 1), x, y - u * size * 1.1, f, col, 'center', 1 - u); txt(String(o + s), x, y + (1 - u) * size * 1.1, f, u < 1 ? '#fff6d0' : col, 'center'); ctx.restore(); return o + s; }
+// open: when it starts sliding out; roll: when the numbers start rolling; close: when it slides back
+function tray(t, open, roll, close, key) { const k = t < open ? 0 : t < close ? eBack(clamp((t - open) / .3)) : 1 - eIn(clamp((t - close) / .32)); if (k <= 0) return;
+  at(key + '.tr', open, () => snd('T7.open', () => SOUNDS['T7.open'][0]())); at(key + '.rl', roll, () => snd('T7.roll', () => SOUNDS['T7.roll'][0]())); at(key + '.cl', close, () => snd('T7.close', () => SOUNDS['T7.close'][0]()));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, PF.y + PF.h - 7, VW, 200); ctx.clip(); ctx.translate(0, -(1 - clamp(k)) * TRAY.h);
+  const { x, y, w, h } = TRAY; ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, [0, 0, 8, 8]); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x + .5, y); ctx.lineTo(x + .5, y + h - 8); ctx.arcTo(x + .5, y + h - .5, x + 8, y + h - .5, 8); ctx.lineTo(x + w - 8, y + h - .5); ctx.arcTo(x + w - .5, y + h - .5, x + w - .5, y + h - 8, 8); ctx.lineTo(x + w - .5, y); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,211,106,.12)'; ctx.fillRect(x + 10, y + 7, w - 20, 1);
+  STATS.forEach(([, ab, o, n], i) => { const cx = x + 22 + i * (w - 44) / 5; txt(ab, cx, y + 19, `600 9px ${F}`, '#c8bfa8', 'center'); const v = rollVal(o, n, roll + i * .04, .14, t, cx, y + 36, 15, "#fff");
+    if (v === n && t > roll) txt("+" + (n - o), cx, y + 48, `800 9px ${F}`, "#ffd36a", "center", clamp((t - roll - i * .04 - (n - o) * .14) / .2)); });
+  ctx.restore(); }
+const cntTo = (a, b, t0, t, d = .45) => t < t0 ? a : Math.round(lerp(a, b, eOut(clamp((t - t0) / d))));
+function hitFx(x, y, big = 1) { lp({ kind: 'flash', x, y, s: 90 * big, life: .32, rgb: CL, a: .8 }); for (let k = 0; k < 14 * big; k++) { const a = rnd(-1.5, 1.5); lp({ x, y, vx: Math.cos(a) * rnd(140, 380), vy: Math.sin(a) * rnd(140, 380), drag: 5, life: rnd(.25, .45), s: 1.4 }); } lp({ kind: 'glint', x: x + 6, y: y - 14, s: 11 * big, life: .55 }); }
+const XE = PF.bx + PF.bw, Y0 = PF.hy, Y1 = PF.my + PF.mh, YC = (Y0 + Y1) / 2;
+
+// the tray ticking left to right (E): each stat rolls point by point from starts[i], the one rolling now is lit
+function trayLR(t, open, starts, gap, close, key) { const k = t < open ? 0 : t < close ? eBack(clamp((t - open) / .3)) : 1 - eIn(clamp((t - close) / .32)); if (k <= 0) return;
+  at(key + '.tr', open, () => snd('T7.open', () => SOUNDS['T7.open'][0]())); at(key + '.cl', close, () => snd('T7.close', () => SOUNDS['T7.close'][0]()));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, PF.y + PF.h - 7, VW, 200); ctx.clip(); ctx.translate(0, -(1 - clamp(k)) * TRAY.h);
+  const { x, y, w, h } = TRAY; ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, [0, 0, 8, 8]); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x + .5, y); ctx.lineTo(x + .5, y + h - 8); ctx.arcTo(x + .5, y + h - .5, x + 8, y + h - .5, 8); ctx.lineTo(x + w - 8, y + h - .5); ctx.arcTo(x + w - .5, y + h - .5, x + w - .5, y + h - 8, 8); ctx.lineTo(x + w - .5, y); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,211,106,.12)'; ctx.fillRect(x + 10, y + 7, w - 20, 1);
+  STATS.forEach(([, ab, o, n], i) => { const cx = x + 22 + i * (w - 44) / 5, s0 = starts[i], s1 = s0 + (n - o) * gap, live = t >= s0 - .04 && t < s1 + .25;
+    for (let p = 1; p <= n - o; p++) at(key + '.k' + i + '.' + p, s0 + (p - 1) * gap, () => snd('E.tick', () => SOUNDS['E.tick'][0](p + i)));
+    if (live) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(cx, y + 30, 20, CB, .35); lstreak(cx - 14, y + 41.5, cx + 14, y + 41.5, 1.4, .8); ctx.restore(); }
+    at(key + '.f' + i, s1, () => lp({ kind: 'flash', x: cx, y: y + 30 - (1 - clamp(k)) * TRAY.h, s: 45, life: .35, rgb: CL, a: .8 }));
+    txt(ab, cx, y + 19, `600 9px ${F}`, live ? '#ffe9a0' : '#c8bfa8', 'center'); const v = rollVal(o, n, s0, gap, t, cx, y + 36, 15, '#fff');
+    if (v === n && t > s1) txt('+' + (n - o), cx, y + 49, `800 11px ${F}`, '#ffd36a', 'center', clamp((t - s1) / .2)); });
+  ctx.restore(); }
+// ---------- E (the user's concept) as a factory: the bars' effect is the only thing that changes between E1-E3 ----------
+const BARS = [{ y: () => PF.hy, h: () => PF.hh, rgb: GREEN, col: ['#36d24a', '#0f7a22'] }, { y: () => PF.my, h: () => PF.mh, rgb: BLUE, col: ['#4a8cff', '#1a46b0'] }];
+const BAR_FX = {
+  // a power meter: a cell lights per stat point, the full bar flashes when the last one lights
+  cells(t, P) { const N = P.points.length, cw = PF.bw / N, lit = P.points.filter(p => t >= p).length, done = P.points[N - 1], fade = t < done ? 1 : 1 - clamp((t - done - .25) / .35);
+    if (t < BLOW || fade <= 0) return; const on = clamp((t - BLOW) / .2) * fade;
+    BARS.forEach(b => { const y = b.y(), h = b.h(); ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(0,0,0,${.18 * on * (t < done ? 1 : 0)})`; ctx.fillRect(PF.bx + lit * cw, y, PF.bw - lit * cw, h);
+      ctx.fillStyle = `rgba(0,0,0,${.85 * on})`; for (let i = 1; i < N; i++) ctx.fillRect(PF.bx + i * cw - .75, y, 1.5, h); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; P.points.forEach((p, i) => { const age = t - p; if (age < 0) return; const a = Math.exp(-age * 4); if (a > .02) { ctx.fillStyle = `rgba(255,255,235,${.45 * a})`; ctx.fillRect(PF.bx + i * cw + 1, y, cw - 2, h); lglow(PF.bx + (i + .5) * cw, y + h / 2, 16, b.rgb, .6 * a); } });
+      const fa = t > done ? Math.exp(-(t - done) * 6) : 0; if (fa > .02) { ctx.fillStyle = `rgba(255,255,245,${.4 * fa})`; ctx.fillRect(PF.bx, y, PF.bw, h); lglow(PF.bx + PF.bw, y + h / 2, 30, b.rgb, .7 * fa); } ctx.restore(); }); },
+  // a pulse that makes the bar swell as it travels along it
+  bulge(t, P) { const list = [[BLOW, 1, .5], ...P.points.map(p => [p, .55, .38])]; ctx.save();
+    BARS.forEach(b => { const y = b.y(), h = b.h(); list.forEach(([p, amp, dur]) => { const u = (t - p) / dur; if (u < 0 || u > 1) return; const cx = PF.bx + 14 + (PF.bw - 28) * eInOut(u), sg = 26, A = amp * 3 * Math.sin(Math.PI * Math.min(1, u * 1.3));
+        const bump = x => A * Math.exp(-((x - cx) ** 2) / (2 * sg * sg)); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createLinearGradient(0, y - A, 0, y + h + A); g.addColorStop(0, b.col[0]); g.addColorStop(1, b.col[1]); ctx.fillStyle = g;
+        ctx.beginPath(); for (let x = PF.bx; x <= PF.bx + PF.bw; x += 3) ctx.lineTo(x, y - bump(x)); for (let x = PF.bx + PF.bw; x >= PF.bx; x -= 3) ctx.lineTo(x, y + h + bump(x)); ctx.closePath(); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter'; const lg = ctx.createLinearGradient(cx - 40, 0, cx + 40, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, `rgba(255,255,240,${.3 * amp})`); lg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = lg; ctx.fill(); lglow(cx, y + h / 2, 10 + 8 * amp, b.rgb, .5 * amp); }); });
+    ctx.restore(); },
+  // white-hot bars in a soft halo, embers rising, flaring on every point
+  ember(t, P) { if (t < BLOW) return; const done = P.points[P.points.length - 1], cool = t < done ? 1 : 1 - clamp((t - done) / .7); let flare = 0; P.points.forEach(p => { if (t >= p) flare += Math.exp(-(t - p) * 9); }); flare += 1.2 * Math.exp(-(t - BLOW) * 5);
+    const heat = clamp(.5 * cool + .6 * Math.min(1, flare) * cool + .4 * Math.exp(-(t - BLOW) * 4)); if (heat <= .01) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    BARS.forEach(b => { const y = b.y(), h = b.h(); for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, y + h / 2, h * 1.6, '255,200,120', .3 * heat); ctx.fillStyle = `rgba(255,200,120,${.22 * heat})`; ctx.fillRect(PF.bx, y, PF.bw, h); ctx.strokeStyle = `rgba(255,225,160,${.85 * heat})`; ctx.lineWidth = 1.2; ctx.strokeRect(PF.bx - .5, y - .5, PF.bw + 1, h + 1);
+      if (S.dt > 0) for (let q = 0, n = Math.round(1.5 * heat * (S.dt / (1 / 60)) + Math.random()); q < n; q++) lp({ kind: 'ember', x: PF.bx + rnd(0, PF.bw), y: y - 1, vx: rnd(-12, 12), vy: -rnd(30, 80), drag: 1.2, life: rnd(.9, 1.4), s: rnd(2.5, 3.5), rgb: '255,180,90' }); });
+    ctx.restore(); },
+};
+function makeE(key, name, barsDesc, fx) {
+  return { name, length: 6.2, view: [0, 0, 700, 170],
+    desc: `<b>${name}</b> (your idea). The Overcharge charge-up builds on the frame, but nothing jets out: the power goes into your bars while the level, health and mana roll up. ${barsDesc} At the same moment the frame’s right edge vents round 6 X’s jet of light. The stat tray slides out under the frame and the stats tick up <b>left to right</b>, point by point, with no pause between stats; each finished stat sends a burst of light down the jet. After the last one the jet dries up and sputters out. The tray slides back at the end.`,
+    draw(S) { const t = S.lt, D = this.length, GAP = .085, R0 = BLOW + .45, starts = [], points = []; let c = R0;
+      STATS.forEach(([, , o, n]) => { starts.push(c); for (let p = 0; p < n - o; p++) points.push(c + p * GAP); c += (n - o) * GAP; });
+      const ends = STATS.map(([, , o, n], i) => starts[i] + (n - o) * GAP), DONE = ends[5], V1 = DONE + .25, P = { points };
+      at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+      at(key + '.p', BLOW, () => { snd('E.power', () => SOUNDS['E.power'][0]()); lp({ kind: 'flash', x: PF.bx + PF.bw / 2, y: YC, s: 120, life: .35, rgb: CL, a: .55 }); lp({ kind: 'glint', x: PF.lvx - 4, y: PF.lvy - 8, s: 11, life: .55 }); });
+      ends.forEach((e, i) => at(key + '.s' + i, e, () => { snd('E.stat', () => SOUNDS['E.stat'][0](i)); for (let q = 0; q < 6; q++) lp({ x: PF.x + PF.w + 2, y: PF.y + PF.h / 2 - 2 + rnd(-6, 6), vx: rnd(600, 1000), vy: rnd(-30, 30), drag: 2.2, life: rnd(.3, .5), s: 1.4 }); }));
+      at(key + '.d', DONE + .05, () => snd('E.done', () => SOUNDS['E.done'][0]()));
+      if (BAR_FX[fx].pre) BAR_FX[fx].pre(t, P);
+      trayLR(t, BLOW + .2, starts, GAP, D - 1.0, key);
+      const ch = chargeOf(t), j = ch * 1.8, jx = rnd(-j, j) + (P.jolt || 0), jy = rnd(-j, j) * .6, hp = cntTo(HP[0], HP[1], BLOW, t, .5), mp = cntTo(MP[0], MP[1], BLOW, t, .5);
+      chargeSparks(t);
+      playerFrame({ jx, jy, lv: t < BLOW ? 23 : 24, lvScale: t < BLOW ? 1 + .15 * ch : 1 + .6 * Math.exp(-(t - BLOW) * 8), lvCol: ch > .5 ? '#fff6d0' : '#ffd100', hp, hpMax: hp, mp, mpMax: mp, hpLabel: '', mpLabel: '',
+        inner() { chargeLight(ch * 1.1); BAR_FX[fx](t, P);
+          // the bars' own text, kept on top of every effect
+          [['#000', 1, 1], ['#000', -1, 1], ['#000', 1, -1], ['#000', -1, -1], ['#fff', 0, 0]].forEach(([c, d, e]) => { txt(`${fmt(hp)} / ${fmt(hp)}`, PF.bx + PF.bw / 2 + d, PF.hy + PF.hh / 2 + 4 + e, `700 11px ${F}`, c, 'center'); txt(`${fmt(mp)} / ${fmt(mp)}`, PF.bx + PF.bw / 2 + d, PF.my + PF.mh / 2 + 3 + e, `700 9px ${F}`, c, 'center'); }); } });
+      // the vent jet, exactly as round 6's X
+      { const XR = PF.x + PF.w, YR = PF.y + PF.h / 2 - 2, JL = 390, grow = t < BLOW ? 0 : eOut(clamp((t - BLOW) / .15)), dry = clamp((t - V1) / .35), sput = dry > 0 && dry < 1 ? .6 + .4 * Math.sin(t * 70) : 1, W = 24 * grow * (1 - eIn(dry)) * sput;
+        if (W > .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const L = JL * grow, g = ctx.createLinearGradient(XR, 0, XR + L, 0); g.addColorStop(0, 'rgba(255,240,200,.55)'); g.addColorStop(.6, 'rgba(255,200,110,.18)'); g.addColorStop(1, 'rgba(255,190,80,0)'); ctx.fillStyle = g;
+          ctx.beginPath(); ctx.moveTo(XR, YR - W * .35); ctx.lineTo(XR + L, YR - W * .75); ctx.lineTo(XR + L, YR + W * .75); ctx.lineTo(XR, YR + W * .35); ctx.closePath(); ctx.fill(); lstreak(XR, YR, XR + L * .85, YR, W * .18, .6); lglow(XR, YR, W * 1.1, CB, .7); ctx.restore();
+          if (S.dt > 0) for (let q = 0; q < 2; q++) lp({ x: XR + 2, y: YR + rnd(-W * .3, W * .3), vx: rnd(500, 900), vy: rnd(-30, 30), drag: 2.2, life: rnd(.25, .45), s: 1.1 }); } } } };
+}
+// ---------- round 9: number tick styles (a switch on the page), two new bar shapes, no vent ----------
+let TICK = 'roll';
+// the stat number for value o -> n, one point every `gap` from t0, in the chosen tick style
+function rollVal(o, n, t0, gap, t, x, y, size, col) { const f = `700 ${size}px ${F}`;
+  if (t < t0) { txt(String(o), x, y, f, col, 'center'); return o; }
+  const s = Math.min(n - o, Math.floor((t - t0) / gap) + 1), fin = s >= n - o && t - t0 > (n - o) * gap, ts = t0 + (s - 1) * gap;
+  if (TICK === 'push') { const u = fin ? 1 : eOut(clamp((t - ts) / (gap * .8)));
+    // ghosts of the values already pushed out drift up and fade
+    for (let j = 0; j < s; j++) { const age = t - (t0 + j * gap), a = .55 * Math.exp(-age * 8); if (a > .03) txt(String(o + j), x, y - size * 1.05 - Math.min(6, age * 30), `700 ${Math.round(size * .72)}px ${F}`, '#ffe9a0', 'center', a); }
+    if (u < 1) txt(String(o + s - 1), x, y - u * size * .9, f, col, 'center', 1 - u);
+    const sq = fin ? 1 : 1 + .12 * Math.sin(Math.PI * u); ctx.save(); ctx.translate(x, y + (1 - u) * size * .9); ctx.scale(1, sq); txt(String(o + s), 0, 0, f, u < 1 ? '#fff6d0' : col, 'center'); ctx.restore(); return o + s; }
+  if (TICK === 'wipe') { // one sweep per stat (at least 0.3 s), the value counting up in the lit part behind the line
+    const dur = Math.max(.3, (n - o) * gap), w = clamp((t - t0) / dur), hw = size * .95, lx = x - hw + 2 * hw * eInOut(w);
+    ctx.save(); ctx.beginPath(); ctx.rect(lx, y - size * 1.2, 200, size * 1.6); ctx.clip(); txt(String(o), x, y, f, col, 'center', .55); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 100, y - size * 1.2, lx - x + 100, size * 1.6); ctx.clip(); txt(String(o + s), x, y, f, w < 1 ? '#fff6d0' : col, 'center'); ctx.restore();
+    if (w < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lstreak(lx, y - size * 1.1, lx, y + 4, 2.6, 1); lglow(lx, y - size * .4, 12, CB, .7); ctx.restore(); } return o + s; }
+  const u = fin ? 1 : eOut(clamp((t - ts) / (gap * .9)));
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 22, y - size * 1.05, 44, size * 1.4); ctx.clip();
+  if (u < 1) txt(String(o + s - 1), x, y - u * size * 1.1, f, col, 'center', 1 - u); txt(String(o + s), x, y + (1 - u) * size * 1.1, f, u < 1 ? '#fff6d0' : col, 'center'); ctx.restore(); return o + s; }
+
+// F. Telescope: each bar slides out to the right in three nested sections that lock with a soft click; the new length
+// fills as the points tick; after the last stat the sections collapse back in, one after another, and the bar flashes
+const TELE = { SL: 40, out: k => BLOW + .05 + k * .11, back: (P, k) => P.DONE + .25 + (2 - k) * .09 };
+BAR_FX.telescope = function (t, P) { const E = PF.bx + PF.bw, ext = [0, 1, 2].map(k => eBack(clamp((t - TELE.out(k)) / .16)) * (1 - eIn(clamp((t - TELE.back(P, k)) / .12))));
+  [0, 1, 2].forEach(k => { at('F.o' + k, TELE.out(k) + .1, () => { snd('F.click', () => SOUNDS['F.click'][0](k)); }); at('F.b' + k, TELE.back(P, k) + .1, () => snd('F.clack', () => SOUNDS['F.clack'][0](k))); });
+  at('F.fin', TELE.back(P, 0) + .12, () => snd('F.home', () => SOUNDS['F.home'][0]()));
+  const total = TELE.SL * 3, lit = P.points.filter(p => t >= p).length / P.points.length, home = TELE.back(P, 0) + .12, flash = t > home ? Math.exp(-(t - home) * 6) : 0;
+  ctx.save(); ctx.beginPath(); ctx.rect(E, 0, 400, VH); ctx.clip();
+  BARS.forEach((b, bi) => { const y0 = b.y(), h0 = b.h(); let right = E;
+    const rights = ext.map(e => (right += TELE.SL * e)); const fillX = E + total * lit;
+    for (let k = 2; k >= 0; k--) { if (ext[k] < .01) continue; const hk = h0 - k * (bi ? 3 : 4), y = y0 + (h0 - hk) / 2, x1 = rights[k], x0 = x1 - TELE.SL - 6;
+      ctx.fillStyle = '#000'; ctx.fillRect(x0 - 1, y - 1, x1 - x0 + 2, hk + 2); ctx.fillStyle = '#101010'; ctx.fillRect(x0, y, x1 - x0, hk); ctx.fillStyle = `rgba(${b.rgb},.24)`; ctx.fillRect(x0, y, x1 - x0, hk);
+      const g = ctx.createLinearGradient(0, y, 0, y + hk); g.addColorStop(0, b.col[0]); g.addColorStop(1, b.col[1]); ctx.fillStyle = g; ctx.fillRect(x0, y, Math.max(0, Math.min(x1, fillX) - x0), hk);
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x0, y, x1 - x0, 1);
+      ctx.fillStyle = 'rgba(255,211,106,.7)'; ctx.fillRect(x1 - 3, y - 1, 3, hk + 2); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    [0, 1, 2].forEach(k => { const lk = TELE.out(k) + .1, a = t > lk ? Math.exp(-(t - lk) * 7) : 0; if (a > .02 && ext[k] > .5) { lglow(rights[k], y0 + h0 / 2, 14, b.rgb, .8 * a); lglint(rights[k], y0 + h0 / 2, 7, 0, a); } });
+    if (fillX > E + 2 && fillX < right - 1) lglow(fillX, y0 + h0 / 2, 12, b.rgb, .8);
+    ctx.restore(); });
+  ctx.restore();
+  if (flash > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; BARS.forEach(b => { ctx.fillStyle = `rgba(255,255,245,${.35 * flash})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); lglow(E, b.y() + b.h() / 2, 26, b.rgb, .8 * flash); }); ctx.restore(); } };
+
+// G. Loot rim: the bars get an item-quality border and a fresh-loot shine; the border steps up a tier as stats finish
+const TIERS = [['30,255,0', 'Uncommon'], ['40,140,255', 'Rare'], ['190,90,255', 'Epic']];
+BAR_FX.lootrim = function (t, P) { if (t < BLOW) return; const steps = [BLOW, P.ends[1], P.ends[3]], tier = steps.filter(s => t >= s).length - 1, ts = steps[tier], u = t - ts, fade = 1 - clamp((t - P.DONE - .5) / .6);
+  if (fade <= 0) return; steps.forEach((s, i) => at('G.t' + i, s, () => snd('G.tier', () => SOUNDS['G.tier'][0](i))));
+  const rgb = TIERS[tier][0], [x, y, w, h] = rimRect(), th = 1.5 + tier, pop = Math.exp(-u * 6);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  clipLeftOfPortrait(); ctx.strokeStyle = `rgba(${rgb},${.2 * fade})`; ctx.lineWidth = th + 3; ctx.strokeRect(x - 1, y - 1, w + 2, h + 2);
+  ctx.strokeStyle = `rgba(${rgb},${.95 * fade})`; ctx.lineWidth = th; ctx.strokeRect(x, y, w, h);
+  // the step-up: a ring of the new colour leaves the rim, corner glints
+  if (u < .45) { const r = eOut(u / .45) * 12; ctx.strokeStyle = `rgba(${rgb},${.8 * (1 - u / .45) * fade})`; ctx.lineWidth = 2; ctx.strokeRect(x - r, y - r, w + 2 * r, h + 2 * r); }
+  [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([cx, cy]) => lglint(cx, cy, 9 * pop, Math.PI / 4, pop * fade));
+  for (let i = 0; i <= 4; i++) lglow(x + w * i / 4, y + h, 12, rgb, (.18 + .3 * pop) * fade);
+  // the fresh-loot shine: a slanted band sweeps across both bars after each step
+  const su = u / .45; if (su < 1) { ctx.save(); ctx.beginPath(); BARS.forEach(b => ctx.rect(PF.bx, b.y(), PF.bw, b.h())); ctx.clip(); const sx = PF.bx - 40 + (PF.bw + 80) * eInOut(su);
+    ctx.translate(sx, PF.hy); ctx.transform(1, 0, -.5, 1, 0, 0); const g = ctx.createLinearGradient(-14, 0, 14, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.85 * fade})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(-14, -4, 28, 50); ctx.restore(); }
+  // loot motes in the tier's colour drift up off the rim
+  if (S.dt > 0 && Math.random() < (.5 + 1.5 * pop) * fade * (S.dt / (1 / 60))) lp({ kind: 'spark', x: x + rnd(0, w), y: y + rnd(-1, 2), vx: rnd(-8, 8), vy: -rnd(20, 45), drag: 1, life: rnd(.6, 1), s: rnd(1.2, 2), rgb });
+  ctx.restore(); };
+
+// the round 9 scene: E1's charge-up and tray, the bars' effect, no vent
+function makeF(key, name, barsDesc, fx) {
+  return { name, length: 6.0, view: [0, 0, 560, 170],
+    desc: `<b>${name}</b>. The Overcharge charge-up builds on the frame, then the level, health and mana roll up. ${barsDesc} The stat tray slides out under the frame and the stats tick up left to right, point by point. The tray slides back at the end.`,
+    draw(S) { const t = S.lt, D = this.length, GAP = .085, R0 = BLOW + .45, starts = [], points = []; let c = R0;
+      STATS.forEach(([, , o, n]) => { starts.push(c); for (let p = 0; p < n - o; p++) points.push(c + p * GAP); c += (n - o) * GAP; });
+      const ends = STATS.map(([, , o, n], i) => starts[i] + (n - o) * GAP), DONE = ends[5], P = { points, ends, DONE };
+      at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+      at(key + '.p', BLOW, () => { snd('E.power', () => SOUNDS['E.power'][0]()); lp({ kind: 'flash', x: PF.bx + PF.bw / 2, y: YC, s: 120, life: .35, rgb: CL, a: .55 }); lp({ kind: 'glint', x: PF.lvx - 4, y: PF.lvy - 8, s: 11, life: .55 }); });
+      ends.forEach((e, i) => at(key + '.s' + i, e, () => snd('E.stat', () => SOUNDS['E.stat'][0](i))));
+      at(key + '.d', DONE + .05, () => snd('E.done', () => SOUNDS['E.done'][0]()));
+      if (BAR_FX[fx].pre) BAR_FX[fx].pre(t, P);
+      trayLR(t, BLOW + .2, starts, GAP, D - 1.0, key);
+      const ch = chargeOf(t), j = ch * 1.8, jx = rnd(-j, j) + (P.jolt || 0), jy = rnd(-j, j) * .6, hp = cntTo(HP[0], HP[1], BLOW, t, .5), mp = cntTo(MP[0], MP[1], BLOW, t, .5);
+      chargeSparks(t);
+      playerFrame({ jx, jy, lv: t < BLOW ? 23 : 24, lvScale: t < BLOW ? 1 + .15 * ch : 1 + .6 * Math.exp(-(t - BLOW) * 8), lvCol: ch > .5 ? '#fff6d0' : '#ffd100', hp, hpMax: hp, mp, mpMax: mp, hpLabel: '', mpLabel: '',
+        inner() { chargeLight(ch * 1.1); BAR_FX[fx](t, P);
+          [['#000', 1, 1], ['#000', -1, 1], ['#000', 1, -1], ['#000', -1, -1], ['#fff', 0, 0]].forEach(([c, d, e]) => { txt(`${fmt(hp)} / ${fmt(hp)}`, PF.bx + PF.bw / 2 + d, PF.hy + PF.hh / 2 + 4 + e, `700 11px ${F}`, c, 'center'); txt(`${fmt(mp)} / ${fmt(mp)}`, PF.bx + PF.bw / 2 + d, PF.my + PF.mh / 2 + 3 + e, `700 9px ${F}`, c, 'center'); }); } }); } };
+}
+// ---------- round 10: designs from the charging cells + the loot rim; the rim goes around the bars or the whole frame ----------
+let RIM = 'bars';
+function rimRect() { return RIM === 'whole' ? [PF.x - 2, PF.y - 2, PF.w + 4, PF.h + 4] : [PF.bx - 3, PF.hy - 3, PF.bw + 6, PF.my + PF.mh - PF.hy + 6]; }
+const tierAt = (i, N) => Math.min(2, Math.floor(i * 3 / N));
+function rimPt(R, d) { const [x, y, w, h] = R, L = 2 * (w + h); d = ((d % L) + L) % L; if (d < w) return [x + d, y]; d -= w; if (d < h) return [x + w, y + d]; d -= h; if (d < w) return [x + w - d, y + h]; d -= w; return [x, y + h - d]; }
+function rimPath(R, d0, d1) { ctx.beginPath(); for (let d = d0; d < d1; d += 3) { const [px, py] = rimPt(R, d); d === d0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } const [ex, ey] = rimPt(R, d1); ctx.lineTo(ex, ey); }
+function rimRing(R, rgb, u, a) { if (u < 0 || u > 1) return; const [x, y, w, h] = R, r = eOut(u) * 12; ctx.strokeStyle = `rgba(${rgb},${.8 * (1 - u) * a})`; ctx.lineWidth = 2; ctx.strokeRect(x - r, y - r, w + 2 * r, h + 2 * r); }
+function barShine(u, a) { if (u < 0 || u > 1) return; ctx.save(); ctx.beginPath(); BARS.forEach(b => ctx.rect(PF.bx, b.y(), PF.bw, b.h())); ctx.clip(); const sx = PF.bx - 40 + (PF.bw + 80) * eInOut(u);
+  ctx.translate(sx, PF.hy); ctx.transform(1, 0, -.5, 1, 0, 0); const g = ctx.createLinearGradient(-14, 0, 14, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.85 * a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(-14, -4, 28, 50); ctx.restore(); }
+function clipLeftOfPortrait() { ctx.beginPath(); ctx.rect(RIM === 'whole' ? 0 : PF.bx - 8, 0, 700, VH); ctx.clip(); }
+
+// H. Rim of cells: a segmented border lights one segment per stat point, going round; the colour steps up as it goes
+BAR_FX.rimcells = function (t, P) { if (t < BLOW) return; const R = rimRect(), L = 2 * (R[2] + R[3]), N = P.points.length, NC = N * 3, seg = L / NC, GP = 5, litAt = j => P.points[Math.floor(j / 3)] + (j % 3) * .025, done = P.points[N - 1], fade = 1 - clamp((t - done - .9) / .5), on = clamp((t - BLOW) / .2) * fade; if (on <= 0) return;
+  [0, 1, 2].forEach(k => at('H.t' + k, P.points[Math.ceil(k * N / 3)], () => snd('G.tier', () => SOUNDS['G.tier'][0](k))));
+  ctx.save(); clipLeftOfPortrait(); ctx.lineCap = 'round';
+  ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = `rgba(0,0,0,${.7 * on})`; ctx.lineWidth = 7; ctx.lineCap = "butt"; ctx.strokeRect(R[0], R[1], R[2], R[3]); ctx.lineCap = "round";
+  for (let i = 0; i < NC; i++) { const d0 = i * seg + GP / 2 - R[2] * .02, d1 = d0 + seg - GP; rimPath(R, d0, d1); ctx.strokeStyle = `rgba(255,255,255,${.16 * on})`; ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < NC; i++) { const age = t - litAt(i); if (age < 0) continue; const rgb = TIERS[tierAt(Math.floor(i / 3), N)][0], d0 = i * seg + GP / 2 - R[2] * .02, d1 = d0 + seg - GP, pop = Math.exp(-age * 6);
+    rimPath(R, d0, d1); ctx.strokeStyle = `rgba(${rgb},${.3 * fade})`; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = `rgba(${rgb},${.95 * fade})`; ctx.lineWidth = 4; ctx.stroke();
+    if (pop > .02) { const [mx, my] = rimPt(R, (d0 + d1) / 2); lglow(mx, my, 16, rgb, .8 * pop * fade); lglint(mx, my, 8 * pop, Math.PI / 4, pop * fade); } }
+  // the loop closes: the whole rim flashes and throws a ring
+  const cu = (t - done - .05) / .5; if (cu > 0 && cu < 1) { rimRing(R, TIERS[2][0], cu, fade); ctx.strokeStyle = `rgba(255,255,255,${.7 * (1 - cu) * fade})`; ctx.lineWidth = 3; ctx.strokeRect(R[0], R[1], R[2], R[3]); }
+  ctx.restore(); };
+
+// I. Rarity cells: the cells light in rising rarity colours, ending as a run of loot tiers, then settle back
+const RARITY = ['255,255,255', '30,255,0', '40,140,255', '190,90,255', '255,128,0'];
+BAR_FX.rarity = function (t, P) { if (t < BLOW) return; const N = P.points.length, cw = PF.bw / N, done = P.points[N - 1], back = done + .55, on = clamp((t - BLOW) / .2);
+  if (t > back + N * .035 + .25) return; at('I.top', done, () => snd('I.top', () => SOUNDS['I.top'][0]()));
+  BARS.forEach(b => { const y = b.y(), h = b.h();
+    for (let i = 0; i < N; i++) { const rest = 1 - clamp((t - back - i * .035) / .2), rgb = RARITY[Math.floor(i * RARITY.length / N)], x = PF.bx + i * cw;
+      ctx.save(); ctx.globalCompositeOperation = 'source-over';
+      if (t >= P.points[i]) { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, `rgba(${rgb},${.95 * rest})`); g.addColorStop(1, `rgba(${rgb.split(',').map(v => Math.round(v * .55)).join(',')},${.95 * rest})`); ctx.fillStyle = g; ctx.fillRect(x, y, cw, h); }
+      else { ctx.fillStyle = `rgba(0,0,0,${.18 * on})`; ctx.fillRect(x, y, cw, h); }
+      ctx.fillStyle = `rgba(0,0,0,${.85 * on * rest})`; if (i) ctx.fillRect(x - .75, y, 1.5, h); ctx.restore();
+      const age = t - P.points[i], a = age >= 0 ? Math.exp(-age * 4) : 0; if (a > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,255,235,${.45 * a})`; ctx.fillRect(x + 1, y, cw - 2, h); lglow(x + cw / 2, y + h / 2, 16, rgb, .7 * a); ctx.restore(); } } });
+  // the last cell is the orange one: a bigger burst
+  const la = t > done ? Math.exp(-(t - done) * 4) : 0; if (la > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lx = PF.bx + PF.bw - cw / 2; lglow(lx, YC, 34, RARITY[RARITY.length - 1], .8 * la); lglint(lx, PF.hy - 2, 12 * la, Math.PI / 4, la); lglint(lx, PF.my + PF.mh + 2, 8 * la, 0, la); ctx.restore(); } };
+
+// J. Quality meter: E1's cells; a rim around them brightens with every lit cell and steps up a quality each third
+BAR_FX.meter = function (t, P) { BAR_FX.cells(t, P); if (t < BLOW) return; const N = P.points.length, lit = P.points.filter(p => t >= p).length, cut = [Math.ceil(N / 3), Math.ceil(2 * N / 3), N], steps = cut.map(c => P.points[c - 1]);
+  const tier = Math.min(2, cut.filter(c => lit >= c).length), lo = tier ? cut[tier - 1] : 0, frac = tier >= 2 && lit >= N ? 1 : clamp((lit - lo) / (cut[tier] - lo)), done = P.points[N - 1], fade = 1 - clamp((t - done - .8) / .5);
+  steps.forEach((s, k) => at('J.t' + k, s, () => snd('G.tier', () => SOUNDS['G.tier'][0](k))));
+  const R = rimRect(), rgb = TIERS[tier][0]; ctx.save(); clipLeftOfPortrait(); ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = `rgba(${rgb},${(.12 + .2 * frac) * fade})`; ctx.lineWidth = 6; ctx.strokeRect(R[0], R[1], R[2], R[3]);
+  ctx.strokeStyle = `rgba(${rgb},${(.25 + .7 * frac) * fade})`; ctx.lineWidth = 1.5 + tier + 2 * frac; ctx.strokeRect(R[0], R[1], R[2], R[3]);
+  steps.forEach((s, k) => { const u = (t - s) / .3; rimRing(R, TIERS[Math.min(2, k + 1)][0], u, fade); barShine((t - s) / .45, fade); if (u >= 0 && u < 1) [[R[0], R[1]], [R[0] + R[2], R[1]], [R[0], R[1] + R[3]], [R[0] + R[2], R[1] + R[3]]].forEach(([cx, cy]) => lglint(cx, cy, 9 * (1 - u), Math.PI / 4, (1 - u) * fade)); });
+  ctx.restore(); };
+
+// K. Loot beam: a pillar of quality-coloured light stands behind the frame like a beam over a rare drop
+BAR_FX.beam = function (t, P) { if (t < BLOW) return; const tier = Math.min(2, Math.floor(P.points.filter(p => t >= p).length * 3 / (P.points.length + 1))), done = P.points[P.points.length - 1], fade = 1 - clamp((t - done - .5) / .7); if (fade <= 0) return;
+  const rgb = TIERS[tier][0], flare = Math.exp(-(t - BLOW) * 5); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  BARS.forEach(b => { ctx.fillStyle = `rgba(${rgb},${(.18 + .3 * flare) * fade})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); ctx.fillStyle = `rgba(255,255,245,${.45 * Math.min(1, P.hit || 0) * fade})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); });
+  // the beam also shines through the frame, faintly, so it reads as one pillar
+  const cx = PF.bx + PF.bw / 2, W = 80, g = ctx.createLinearGradient(cx - W, 0, cx + W, 0); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.5, `rgba(${rgb},${(.16 + .2 * flare) * fade})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(cx - W, PF.y, 2 * W, PF.h); ctx.restore(); };
+BAR_FX.beam.pre = function (t, P) { if (t < BLOW) return; const N = P.points.length, steps = [BLOW, P.points[Math.ceil(N / 3)], P.points[Math.ceil(2 * N / 3)]], tier = steps.filter(s => t >= s).length - 1, done = P.points[N - 1], fade = 1 - clamp((t - done - .5) / .7); if (fade <= 0) return;
+  steps.forEach((s, k) => at('K.t' + k, s, () => { snd('G.tier', () => SOUNDS['G.tier'][0](k)); if (k) snd('K.hit', () => SOUNDS['K.hit'][0]()); }));
+  P.jolt = steps.slice(1).reduce((v, s) => v + (t >= s ? 2 * Math.exp(-(t - s) * 14) * Math.sin((t - s) * 60) : 0), 0); P.hit = steps.slice(1).reduce((v, s) => v + (t >= s ? Math.exp(-(t - s) * 7) : 0), 0);
+  const rgb = TIERS[tier][0], grow = eOut(clamp((t - BLOW) / .3)), kick = Math.exp(-(t - steps[tier]) * 5), cx = PF.bx + PF.bw / 2, top = 0, bot = PF.y + PF.h + 110 * grow, W = (70 + 40 * kick) * grow;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 12; i++) { const y0 = top + (bot - top) * i / 12, y1 = top + (bot - top) * (i + 1) / 12, v = 1 - Math.pow(i / 12, 2), w = W * (1 - .35 * i / 12), g = ctx.createLinearGradient(cx - w, 0, cx + w, 0);
+    g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.35, `rgba(${rgb},${.22 * v * fade})`); g.addColorStop(.5, `rgba(255,255,255,${.35 * v * fade})`); g.addColorStop(.65, `rgba(${rgb},${.22 * v * fade})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(cx - w, y0, 2 * w, y1 - y0 + .5); }
+  lglow(cx, PF.y + PF.h, 60 + 30 * kick, rgb, .35 * fade);
+  if (S.dt > 0 && Math.random() < (.8 + 2 * kick) * fade * (S.dt / (1 / 60))) lp({ kind: "spark", x: cx + rnd(-W * .4, W * .4), y: PF.y + PF.h - rnd(0, 30), vx: rnd(-6, 6), vy: -rnd(50, 100), drag: .4, life: rnd(.9, 1.4), s: rnd(1.2, 2), rgb });
+  ctx.restore(); };
+// ---------- round 11: the gold loot aura around the bars (a switch) + the bars coming out and back in (the options) ----------
+let AURA = 'ember';
+const GOLD = '255,196,80', GOLDW = '255,236,180';
+const barsR = () => [PF.bx - 2, PF.hy - 2, PF.bw + 4, PF.my + PF.mh - PF.hy + 4];
+// the aura's strength: on from the release, a flare on every stat point, gone after the last one
+function auraI(t, P) { if (t < P.R0) return 0; const done = P.points[P.points.length - 1], fade = 1 - clamp((t - done - .3) / .7); if (fade <= 0) return 0;
+  let fl = 0; P.points.forEach(p => { if (t >= p) fl += Math.exp(-(t - p) * 8); }); return { on: clamp((t - P.R0) / .25) * fade, fl: Math.min(1.2, fl) }; }
+const AURAS = {
+  // warm gold halo hugging the bars, embers rising off the top edges
+  ember(t, P) { const A = auraI(t, P); if (!A) return; const I = A.on * (.7 + .5 * A.fl), [x, y, w, h] = barsR();
+    BARS.forEach(b => { for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, b.y() + b.h() / 2, b.h() * 1.6, GOLD, .3 * I); ctx.strokeStyle = `rgba(255,225,160,${.85 * I})`; ctx.lineWidth = 1.2; ctx.strokeRect(PF.bx - .5, b.y() - .5, PF.bw + 1, b.h() + 1); });
+    ctx.fillStyle = `rgba(255,215,150,${.22 * I})`; ctx.fillRect(PF.bx, PF.hy, PF.bw, PF.hh); ctx.fillRect(PF.bx, PF.my, PF.bw, PF.mh);
+    if (S.dt > 0) for (let q = 0, n = Math.round((.6 + 1.4 * A.fl) * A.on * (S.dt / (1 / 60)) + Math.random() - .3); q < n; q++) lp({ kind: 'ember', x: x + rnd(0, w), y: y + rnd(-1, 2), vx: rnd(-10, 10), vy: -rnd(30, 70), drag: 1.2, life: rnd(.9, 1.4), s: rnd(2.5, 3.5), rgb: GOLD }); },
+  // a soft halo full of fine twinkling glitter that drifts along the bars, bursting on each point
+  glitter(t, P) { const A = auraI(t, P); if (!A) return; const I = A.on * (.6 + .5 * A.fl), [x, y, w, h] = barsR();
+    for (let i = 0; i <= 8; i++) lglow(x + w * i / 8, y + h / 2, 20, GOLD, .12 * I);
+    if (S.dt > 0) { const n = Math.round((.6 + 1.2 * A.fl) * A.on * (S.dt / (1 / 60)) + Math.random() - .3); for (let q = 0; q < n; q++) lp({ kind: 'glint', x: x + rnd(-6, w + 6), y: y + rnd(-8, h + 8), vx: rnd(20, 60), vy: rnd(-12, 6), drag: .8, life: rnd(.3, .6), s: rnd(3, 6.5) }); }
+    P.points.forEach((p, i) => at('Ag' + i, p, () => { for (let q = 0; q < 6; q++) lp({ kind: 'glint', x: x + rnd(0, w), y: y + rnd(-4, h + 4), vx: rnd(-30, 30), vy: rnd(-30, 10), drag: 1, life: rnd(.35, .6), s: rnd(5, 8) }); })); },
+  // the outline glows like hot gold metal: a bright seam of heat runs round it, a slow breathing pulse, heat rising
+  molten(t, P) { const A = auraI(t, P); if (!A) return; const R = barsR(), L = 2 * (R[2] + R[3]), breathe = .75 + .25 * Math.sin((t - P.R0) * 5), I = A.on * breathe * (.8 + .4 * A.fl);
+    ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(${GOLD},${.35 * I})`; ctx.lineWidth = 6; ctx.strokeRect(R[0], R[1], R[2], R[3]); ctx.strokeStyle = `rgba(${GOLDW},${.85 * I})`; ctx.lineWidth = 2; ctx.strokeRect(R[0], R[1], R[2], R[3]);
+    const d = (t - P.R0) * 260; for (const off of [0]) { rimPath(R, d + off - 60, d + off); ctx.strokeStyle = `rgba(255,255,255,${.9 * A.on})`; ctx.lineWidth = 2.5; ctx.stroke(); const [hx, hy] = rimPt(R, d + off); lglow(hx, hy, 14, GOLDW, .8 * A.on); }
+    for (let i = 0; i <= 6; i++) lglow(R[0] + R[2] * i / 6, R[1] - 6, 18, GOLD, .14 * I);
+    if (S.dt > 0 && Math.random() < .9 * A.on * (S.dt / (1 / 60))) lp({ kind: 'ember', x: R[0] + rnd(0, R[2]), y: R[1] - 2, vx: rnd(-6, 6), vy: -rnd(25, 50), drag: 1.4, life: rnd(.6, .9), s: rnd(2.5, 3), rgb: GOLDW }); },
+  // soft gold flames of light lick up off the bars' top edge, taller on each point
+  flare(t, P) { const A = auraI(t, P); if (!A) return; const [x, y, w] = barsR(), n = 9;
+    // soft tongues of light: stacked glows that sway and flicker, no hard edges
+    for (let i = 0; i < n; i++) { const fx = x + w * (i + .5) / n, fl = .6 + .4 * Math.sin(t * (7 + i % 3) + i * 1.9), H = (4 + 4 * A.fl) * fl * A.on;
+      for (let k = 0; k < 4; k++) { const u = k / 3; lglow(fx + Math.sin(t * 5 + i + k) * 2 * u, y - H * u, (w / n) * (.75 - .4 * u), u < .5 ? GOLDW : GOLD, (.5 - .3 * u) * A.on); } }
+    ctx.fillStyle = `rgba(${GOLD},${.14 * A.on})`; ctx.fillRect(PF.bx, PF.hy, PF.bw, PF.hh); ctx.fillRect(PF.bx, PF.my, PF.bw, PF.mh); },
+};
+
+// the motions: each returns { jolt, hit } and draws itself; `over` runs after the frame, `under` before it
+const XE2 = PF.x + PF.w, BYC = (PF.hy + PF.my + PF.mh) / 2, BTOP = PF.hy, BBOT = PF.my + PF.mh;
+function goldHit(x, y, big = 1) { lp({ kind: 'flash', x, y, s: 80 * big, life: .3, rgb: CL, a: .85 }); for (let k = 0; k < 12 * big; k++) { const a = rnd(-1.3, 1.3); lp({ x, y, vx: Math.cos(a) * rnd(120, 300), vy: Math.sin(a) * rnd(120, 300), drag: 3, life: rnd(.25, .45), s: 1.3, rgb: GOLDW }); } }
+const MOTIONS = {
+  // L. Spike, redone: a gold spearhead over both bars leaps out of their right end and snaps straight back
+  spike: { R0: BLOW + .3, over(t, key) { const OUT = .09, HOLD = .03, BACK = .12, u = t - BLOW; at(key + '.o', BLOW, () => snd('A.out', () => SOUNDS['A.out'][0]())); at(key + '.h', BLOW + OUT + HOLD + BACK, () => { snd('A.hit', () => SOUNDS['A.hit'][0]()); goldHit(XE2, BYC, 1); });
+      if (u < 0 || u > OUT + HOLD + BACK) return; const k = u < OUT ? eOut(u / OUT) : u < OUT + HOLD ? 1 : 1 - eIn((u - OUT - HOLD) / BACK), Lx = 250 * k, tip = XE2 + Lx, hh = (BBOT - BTOP) / 2 + 3;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      [[1, GOLD, .55], [.55, GOLDW, .8], [.22, '255,255,255', 1]].forEach(([s, c, a]) => { ctx.fillStyle = `rgba(${c},${a})`; ctx.beginPath(); ctx.moveTo(XE2 - 14, BYC - hh * s); ctx.lineTo(tip - Lx * .28, BYC - hh * s * .9); ctx.quadraticCurveTo(tip - Lx * .1, BYC - hh * s * .4, tip, BYC); ctx.quadraticCurveTo(tip - Lx * .1, BYC + hh * s * .4, tip - Lx * .28, BYC + hh * s * .9); ctx.lineTo(XE2 - 14, BYC + hh * s); ctx.closePath(); ctx.fill(); });
+      lglow(tip, BYC, 18, GOLDW, .9); lspark(tip, BYC, 3, 1); ctx.restore();
+      if (S.dt > 0) for (let q = 0; q < 3; q++) lp({ x: XE2 + rnd(0, Lx), y: BYC + rnd(-hh, hh) * .6, vx: rnd(-60, 60), vy: rnd(-40, 40), drag: 3, life: .3, s: 1.1, rgb: GOLDW }); },
+    jolt(t) { const u = t - BLOW - .24; return u > 0 ? 3 * Math.exp(-u * 14) * Math.sin(u * 70) : 0; } },
+  // M. Stretch and snap: a glowing gold copy of both bars stretches out long, holds, then snaps back onto them
+  stretch: { R0: BLOW + .55, over(t, key) { const OUT = .26, HOLD = .16, BACK = .08, u = t - BLOW, T = OUT + HOLD + BACK; at(key + '.o', BLOW, () => snd('M.stretch', () => SOUNDS['M.stretch'][0]())); at(key + '.h', BLOW + T, () => { snd('M.snap', () => SOUNDS['M.snap'][0]()); goldHit(PF.bx + 4, BYC, .8); });
+      const flash = u > T ? Math.exp(-(u - T) * 7) : 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      if (flash > .02) BARS.forEach(b => { ctx.fillStyle = `rgba(255,245,210,${.5 * flash})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); });
+      if (u >= 0 && u <= T) { const k = u < OUT ? eOut(u / OUT) : u < OUT + HOLD ? 1 + .015 * Math.sin((u - OUT) * 40) : 1 - eIn((u - OUT - HOLD) / BACK), ext = 230 * k, wob = u > OUT && u < OUT + HOLD ? 1 : 0;
+        BARS.forEach(b => { const y = b.y() - 1, h = b.h() + 2, x0 = PF.bx, x1 = PF.bx + PF.bw + ext, g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, `rgba(${GOLD},.18)`); g.addColorStop(.75, `rgba(${GOLD},.45)`); g.addColorStop(1, `rgba(${GOLDW},.9)`);
+          ctx.fillStyle = g; ctx.fillRect(x0, y, x1 - x0, h); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x1 - 2, y, 2, h); lglow(x1, y + h / 2, 14 + 4 * wob, GOLDW, .8); }); }
+      ctx.restore(); },
+    jolt(t) { const u = t - BLOW - .5; return u > 0 ? 2.5 * Math.exp(-u * 14) * Math.sin(u * 70) : 0; } },
+  // N. Pour back: the charge jets out, then flows back as liquid gold that pours along the bars right to left and fills them
+  pour: { R0: BLOW + .75, over(t, key) { const OUT = .12, POUR = .6, u = t - BLOW, JL = 230; at(key + '.o', BLOW, () => snd('C.thrust', () => SOUNDS['C.thrust'][0]())); at(key + '.p', BLOW + OUT + .02, () => snd('C.draw', () => SOUNDS['C.draw'][0]())); at(key + '.s', BLOW + OUT + POUR, () => { snd('C.settle', () => SOUNDS['C.settle'][0]()); goldHit(PF.bx + 6, BYC, .6); });
+      if (u < 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      if (u < OUT) { const L = JL * eOut(u / OUT); BARS.forEach(b => { const y = b.y() + b.h() / 2; lstreak(XE2 - 6, y, XE2 + L, y, b.h() * .8, .9, GOLD); }); lglow(XE2 + L, BYC, 16, GOLDW, .9); }
+      else if (u < OUT + POUR + .5) { const p = clamp((u - OUT) / POUR), front = XE2 + JL - (XE2 + JL - PF.bx) * eInOut(p), tail = XE2 + JL - (JL + 8) * clamp(p * 1.6);
+        BARS.forEach(b => { const y = b.y(), h = b.h();
+          if (tail > front && p < 1) { const g = ctx.createLinearGradient(front, 0, tail, 0); g.addColorStop(0, `rgba(${GOLDW},.95)`); g.addColorStop(1, `rgba(${GOLD},.25)`); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(front, y - 1, Math.min(tail, XE2 + JL) - front, h + 2, (h + 2) / 2); ctx.fill(); }
+          // the gold it leaves inside the bar, cooling after the pour
+          const cool = u > OUT + POUR ? 1 - clamp((u - OUT - POUR) / .5) : 1, x0 = Math.max(PF.bx, front); if (x0 < PF.bx + PF.bw) { ctx.fillStyle = `rgba(${GOLD},${.45 * cool})`; ctx.fillRect(x0, y, PF.bx + PF.bw - x0, h); }
+          if (p < 1) { lglow(front, y + h / 2, h * 1.3, GOLDW, .9); if (S.dt > 0 && Math.random() < .6) lp({ x: front, y: y + rnd(0, h), vx: rnd(-90, -20), vy: rnd(-60, 20), g: 400, drag: 1, life: .35, s: 1.2, rgb: GOLDW }); } }); }
+      ctx.restore(); },
+    jolt(t) { const u = t - BLOW - .72; return u > 0 ? 1.5 * Math.exp(-u * 14) * Math.sin(u * 70) : 0; } },
+  // O. Flare and fall: the aura erupts up off the bars in a burst of gold, then falls back down as embers that land on them
+  fall: { R0: BLOW + .55, over(t, key) { const u = t - BLOW; at(key + '.o', BLOW, () => { snd('E.power', () => SOUNDS['E.power'][0]()); S.ff = []; for (let q = 0; q < 34; q++) S.ff.push({ x: PF.bx + rnd(4, PF.bw - 4), y: BTOP, vx: rnd(-30, 30), vy: -rnd(160, 230), land: 0 }); });
+      if (u < 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const bu = u / .25; if (bu < 1) { const H = 70 * eOut(bu), a = 1 - bu, g = ctx.createLinearGradient(0, BTOP, 0, BTOP - H); g.addColorStop(0, `rgba(${GOLDW},${.8 * a})`); g.addColorStop(1, `rgba(${GOLD},0)`); ctx.fillStyle = g; ctx.fillRect(PF.bx, BTOP - H, PF.bw, H); lglow(PF.bx + PF.bw / 2, BTOP, 80, GOLD, .5 * a); }
+      (S.ff || []).forEach((f, i) => { if (f.land) return; if (S.dt > 0) { f.vy += 900 * S.dt; f.x += f.vx * S.dt; f.y += f.vy * S.dt; }
+        if (f.vy > 0 && f.y >= BTOP) { f.land = 1; if (!S.ffT) S.ffT = S.lt; lp({ kind: 'flash', x: f.x, y: BTOP, s: 16, life: .18, rgb: CL, a: .8 }); for (let k = 0; k < 3; k++) lp({ x: f.x, y: BTOP, vx: rnd(-60, 60), vy: -rnd(20, 70), g: 300, life: .25, s: 1, rgb: GOLDW }); if (i % 4 === 0) snd('O.land', () => SOUNDS['O.land'][0](i)); return; }
+        lglow(f.x, f.y, 6, GOLD, .7); lspark(f.x, f.y, 1.8, 1, GOLDW); });
+      ctx.restore(); },
+    jolt(t) { const u = S.ffT ? t - S.ffT : -1; return u > 0 ? 1.5 * Math.exp(-u * 14) * Math.sin(u * 70) : 0; } },
+};
+function makeL(key, name, desc, motion) { const M = MOTIONS[motion];
+  return { name, length: 6.2, view: [0, 0, 600, 170],
+    desc: `<b>${name}</b>. The Overcharge charge-up builds on the frame, then ${desc} The gold loot aura (the switch under the buttons) wraps the bars while the level, health and mana roll up and the stats tick in the tray, flaring on each point; it fades after the last one.`,
+    draw(S) { const t = S.lt, D = this.length, GAP = .085, R0 = M.R0 + .15, starts = [], points = []; let c = R0;
+      STATS.forEach(([, , o, n]) => { starts.push(c); for (let p = 0; p < n - o; p++) points.push(c + p * GAP); c += (n - o) * GAP; });
+      const ends = STATS.map(([, , o, n], i) => starts[i] + (n - o) * GAP), DONE = ends[5], P = { points, ends, DONE, R0: M.R0 };
+      at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+      at(key + '.p', BLOW, () => { lp({ kind: 'glint', x: PF.lvx - 4, y: PF.lvy - 8, s: 11, life: .55 }); });
+      ends.forEach((e, i) => at(key + '.s' + i, e, () => snd('E.stat', () => SOUNDS['E.stat'][0](i))));
+      at(key + '.d', DONE + .05, () => snd('E.done', () => SOUNDS['E.done'][0]()));
+      trayLR(t, M.R0, starts, GAP, D - 1.0, key);
+      const ch = chargeOf(t), j = ch * 1.8, jx = rnd(-j, j) + M.jolt(t), jy = rnd(-j, j) * .6, hp = cntTo(HP[0], HP[1], M.R0, t, .5), mp = cntTo(MP[0], MP[1], M.R0, t, .5);
+      chargeSparks(t);
+      playerFrame({ jx, jy, lv: t < BLOW ? 23 : 24, lvScale: t < BLOW ? 1 + .15 * ch : 1 + .6 * Math.exp(-(t - BLOW) * 8), lvCol: ch > .5 ? '#fff6d0' : '#ffd100', hp, hpMax: hp, mp, mpMax: mp, hpLabel: '', mpLabel: '',
+        inner() { chargeLight(ch * 1.1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; AURAS[AURA](t, P); ctx.restore(); M.over(t, key);
+          [['#000', 1, 1], ['#000', -1, 1], ['#000', 1, -1], ['#000', -1, -1], ['#fff', 0, 0]].forEach(([c, d, e]) => { txt(`${fmt(hp)} / ${fmt(hp)}`, PF.bx + PF.bw / 2 + d, PF.hy + PF.hh / 2 + 4 + e, `700 11px ${F}`, c, 'center'); txt(`${fmt(mp)} / ${fmt(mp)}`, PF.bx + PF.bw / 2 + d, PF.my + PF.mh / 2 + 3 + e, `700 9px ${F}`, c, 'center'); }); } }); } };
+}
+// ---------- round 12: six new bar designs, each its own whole scene around the bars (the stat tray stays a placeholder) ----------
+function noPortrait() { ctx.beginPath(); ctx.rect(-50, -50, 1200, 500); ctx.arc(PF.px, PF.py, PF.pr + 1.5, 0, 7); ctx.clip('evenodd'); }
+const shake = (u, a, f = 70, d = 14) => u > 0 ? a * Math.exp(-u * d) * Math.sin(u * f) : 0;
+const passed = (t, P) => P.points.filter(p => t >= p).length;
+const XR = PF.bx + PF.bw;
+const FX = {
+  // P. Ember stoke: the ember aura as a fire; every stat point stokes it higher, a roar on the last one, then a warm glow
+  stoke: { R0: BLOW + .2, draw(t, P, key) { const N = P.points.length, done = P.DONE;
+      P.points.forEach((p, i) => at(key + '.xf' + i, p, () => { const pr = (i + 1) / N; for (let q = 0; q < 3 + 5 * pr; q++) lp({ kind: 'ember', x: PF.bx + rnd(4, PF.bw - 4), y: BTOP + rnd(-1, 2), vx: rnd(-14, 14), vy: -rnd(50, 80) * (.6 + .5 * pr), drag: 1.5, life: rnd(.5, .75), s: rnd(2.6, 3.6), rgb: GOLD }); }));
+      at(key + '.xr', done, () => { snd('P.roar', () => SOUNDS['P.roar'][0]()); for (let q = 0; q < 42; q++) lp({ kind: 'ember', x: PF.bx + rnd(60, PF.bw - 30), y: BTOP + rnd(-2, 6), vx: rnd(-22, 22), vy: -rnd(110, 170), drag: 1.8, life: rnd(.6, .9), s: rnd(3, 4.6), rgb: q % 3 ? GOLD : GOLDW }); lp({ kind: 'flash', x: PF.bx + PF.bw / 2, y: BYC, s: 130, life: .35, rgb: GOLD, a: .45 }); });
+      if (t < P.R0) return; let fl = 0; P.points.forEach(p => { if (t >= p) fl += Math.exp(-(t - p) * 7); }); fl = Math.min(1.3, fl);
+      const prog = passed(t, P) / N, roar = t >= done && t < done + 1.6 ? Math.exp(-(t - done) * 2.4) : 0, on = clamp((t - P.R0) / .25), I = t < done ? on * (.45 + .5 * prog + .35 * fl) : .55 * (1 - clamp((t - done - .7) / 1.3)) + roar;
+      if (I <= .03) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      BARS.forEach(b => { for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, b.y() + b.h() / 2, b.h() * (1.3 + .35 * Math.floor(passed(t, P) / 3) + .6 * roar), GOLD, Math.min(.32, .3 * I)); ctx.strokeStyle = `rgba(255,225,160,${Math.min(1, .85 * I)})`; ctx.lineWidth = 1.2; ctx.strokeRect(PF.bx - .5, b.y() - .5, PF.bw + 1, b.h() + 1); });
+      ctx.strokeStyle = `rgba(255,250,225,${Math.min(1, fl)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(PF.bx, PF.hy); ctx.lineTo(XR, PF.hy); ctx.stroke(); ctx.fillStyle = `rgba(255,215,150,${Math.min(.26, .2 * I)})`; ctx.fillRect(PF.bx, PF.hy, PF.bw, PF.hh); ctx.fillRect(PF.bx, PF.my, PF.bw, PF.mh);
+      // the fire's body: a warm glow standing over the bars, taller as it's stoked, a column on the roar
+      const H = Math.min(14, 6 + 8 * prog + 8 * roar), g = ctx.createLinearGradient(0, BTOP, 0, BTOP - H); g.addColorStop(0, `rgba(${GOLD},${Math.min(.3, .2 * I + .2 * roar)})`); g.addColorStop(1, `rgba(${GOLD},0)`); ctx.fillStyle = g; ctx.fillRect(PF.bx, BTOP - H, PF.bw, H);
+      if (S.dt > 0) for (let q = 0, n = Math.round((.5 + 1.2 * prog + 1.6 * fl) * (t < done ? on : .4 * I) * (S.dt / (1 / 60)) + Math.random() - .3); q < n; q++) lp({ kind: 'ember', x: PF.bx + rnd(0, PF.bw), y: BTOP + rnd(-1, 2), vx: rnd(-10, 10), vy: -rnd(25, 45) * (1 + .4 * prog), drag: 1.4, life: rnd(.5, .8), s: rnd(2.5, 3.5), rgb: GOLD });
+      ctx.restore(); },
+    jolt(t, P) { let y = shake(t - P.DONE, 3, 60, 12); P.points.forEach(p => y += shake(t - p, 1, 70, 20)); return [shake(t - P.DONE, 3), y]; } },
+
+  // Q. Slam down: a gold copy of the bars drops from above and slams onto them; each stat lands a small tap after
+  slam: { R0: BLOW + .35, draw(t, P, key) { const DROP = .2, HT = BLOW + DROP, cx = PF.bx + PF.bw / 2;
+      at(key + '.xh', HT, () => { snd('Q.slam', () => SOUNDS['Q.slam'][0]()); lp({ kind: 'flash', x: cx, y: BYC, s: 150, life: .3, rgb: CL, a: .4 });
+        [[PF.bx, Math.PI], [XR, 0]].forEach(([x, a0]) => { for (let k = 0; k < 16; k++) { const a = a0 + rnd(-.9, .5) * (a0 ? -1 : 1); lp({ x, y: BYC + rnd(-8, 8), vx: Math.cos(a) * rnd(140, 320), vy: Math.sin(a) * rnd(60, 220) - 60, g: 500, drag: 2, life: rnd(.3, .55), s: 2.4, rgb: GOLDW }); } }); });
+      P.ends.forEach((e, i) => at(key + '.xt' + i, e, () => { snd('Q.tap', () => SOUNDS['Q.tap'][0](i)); [PF.bx + 3, XR - 3].forEach(x => { for (let k = 0; k < 4; k++) lp({ x, y: BTOP, vx: rnd(-80, 80), vy: -rnd(40, 110), g: 500, life: .3, s: 2.4, rgb: GOLDW }); }); }));
+      const u = t - BLOW; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const copy = (dy, a, w = 1) => BARS.forEach(b => { const y = b.y() + dy, g = ctx.createLinearGradient(0, y, 0, y + b.h()); g.addColorStop(0, `rgba(${GOLDW},${.9 * a})`); g.addColorStop(1, `rgba(${GOLD},${.45 * a})`); ctx.fillStyle = g; ctx.fillRect(PF.bx, y, PF.bw, b.h()); ctx.strokeStyle = `rgba(255,255,255,${.8 * a})`; ctx.lineWidth = w; ctx.strokeRect(PF.bx - .5, y - .5, PF.bw + 1, b.h() + 1); });
+      if (u >= 0 && u < DROP) { const k = eIn(u / DROP), dy = -40 * (1 - k); copy(dy, .6 + .3 * k); for (let i = 0; i < 7; i++) { const x = PF.bx + PF.bw * (i + .5) / 7; lstreak(x, BTOP + dy - 30 * k, x, BTOP + dy, 6, .5 * k, GOLD); } }
+      if (t >= HT) { const v = (t - HT) / .5, f = Math.exp(-(t - HT) * 6);
+        if (f > .02) BARS.forEach(b => { ctx.fillStyle = `rgba(255,240,200,${.3 * f})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); });
+        // the dust ring: a flat ring of light kicked out along the bottom edge
+        if (v < 1) { const rx = 30 + 110 * eOut(v), ry = 3 + 5 * eOut(v), a = (1 - v) * (1 - v); ctx.save(); noPortrait(); ctx.lineWidth = 6 * (1 - v) + 1.5; ctx.strokeStyle = `rgba(${GOLD},${.5 * a})`; ctx.beginPath(); ctx.ellipse(cx, BBOT + 2, rx, ry, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${GOLDW},${.9 * a})`; ctx.stroke(); ctx.restore(); }
+        // the gold it leaves on the bars, relit by each tap
+        let tap = 0; P.ends.forEach(e => { if (t >= e) tap += Math.exp(-(t - e) * 9); }); const glow = .35 * Math.exp(-(t - HT) * 1.2) + .4 * Math.min(1, tap);
+        if (t < P.DONE + 1) BARS.forEach(b => { ctx.fillStyle = `rgba(${GOLD},${.3 * glow})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); for (let i = 0; i <= 5; i++) lglow(PF.bx + PF.bw * i / 5, b.y() + b.h() / 2, b.h() * 1.4, GOLD, .25 * glow); });
+        // the small tap: a thin copy drops a few pixels onto the bars on each stat
+        P.ends.forEach(e => { const w = t - e + .07; if (w >= 0 && w < .07) copy(-10 * (1 - eIn(w / .07)), .45); }); }
+      ctx.restore(); },
+    jolt(t, P) { let y = shake(t - BLOW - .2, 3.2, 60, 12); P.ends.forEach(e => y += shake(t - e, .8, 70, 18)); return [0, y]; } },
+
+  // R. Shockwave rings: the bars pump three times with the ticks, each pump pushes out a bar-shaped ring of light
+  rings: { R0: BLOW + .15, draw(t, P, key) { const pumps = [BLOW, P.ends[2], P.DONE], BIG = [.7, .85, 1.35];
+      pumps.forEach((p, k) => at(key + '.xp' + k, p, () => { snd('R.pump', () => SOUNDS['R.pump'][0](k)); if (k === 2) { const R = barsR(), L = 2 * (R[2] + R[3]); for (let q = 0; q < 26; q++) { const [x, y] = rimPt(R, L * q / 26), dx = x - (R[0] + R[2] / 2), dy = (y - (R[1] + R[3] / 2)) * 4, m = Math.hypot(dx, dy) || 1; lp({ x, y, vx: dx / m * rnd(140, 240), vy: dy / m * rnd(140, 240), drag: 3, life: rnd(.35, .55), s: 2.4, rgb: GOLDW }); } } }));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; noPortrait();
+      // the pressure building toward the next pump
+      const prev = [...pumps].reverse().find(p => p <= t), next = pumps.find(p => p > t);
+      if (prev !== undefined && next !== undefined) { const b = clamp((t - prev) / (next - prev)); BARS.forEach(bb => { ctx.fillStyle = `rgba(${GOLD},${.28 * b * b})`; ctx.fillRect(PF.bx, bb.y(), PF.bw, bb.h()); }); ctx.strokeStyle = `rgba(${GOLDW},${.6 * b * b})`; ctx.lineWidth = 1; const R = barsR(); ctx.strokeRect(R[0], R[1], R[2], R[3]); }
+      P.points.forEach(p => { const e = t >= p ? Math.exp(-(t - p) * 16) : 0; if (e > .03) BARS.forEach(bb => { ctx.fillStyle = `rgba(255,240,200,${.2 * e})`; ctx.fillRect(PF.bx, bb.y(), PF.bw, bb.h()); }); }); pumps.forEach((p, k) => { const u = t - p; if (u < 0 || u > 1) return; const big = BIG[k], v = u / (.55 + .2 * k), sw = Math.exp(-u * 10), R = barsR();
+        if (sw > .02) { BARS.forEach(b => { ctx.fillStyle = `rgba(255,240,200,${Math.min(.3, .4 * sw * big)})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); }); ctx.strokeStyle = `rgba(255,255,255,${.9 * sw})`; ctx.lineWidth = 2; ctx.strokeRect(R[0] - 2 * sw, R[1] - 2 * sw, R[2] + 4 * sw, R[3] + 4 * sw); }
+        if (v < 1) { const d = (4 + 22 * big) * eOut(v), a = (1 - v) * (1 - v); ctx.beginPath(); ctx.roundRect(R[0] - d, R[1] - d * .55, R[2] + 2 * d, R[3] + d * 1.1, 4 + d * .5);
+          ctx.lineWidth = 8; ctx.strokeStyle = `rgba(${GOLD},${.4 * a * Math.min(1, big)})`; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(${GOLDW},${.8 * a})`; ctx.stroke(); } });
+      ctx.restore(); },
+    jolt(t, P) { const pumps = [BLOW, P.ends[2], P.DONE], A = [1.3, 1.6, 3.2]; return [pumps.reduce((s, p, k) => s + shake(t - p, A[k]), 0), 0]; } },
+
+  // S. Gold pulled in: gold motes from the screen around the frame are pulled into the bars, which swell with light, then flash full
+  pull: { R0: BLOW + .1, draw(t, P, key) { const N = 40, done = P.DONE, cx = PF.bx + PF.bw / 2;
+      at(key + '.xi', BLOW, () => { S.mo = []; for (let i = 0; i < N; i++) { let x, y; do { x = rnd(PF.x - 10, XR + 110); y = rnd(4, 150); } while (Math.hypot((x - cx) * .6, y - BYC) < 70); const b = BARS[i % 2], tx = PF.bx + rnd(8, PF.bw - 8), ty = b.y() + b.h() / 2, mx = (x + tx) / 2, my = (y + ty) / 2, nx = -(ty - y), ny = tx - x, nm = Math.hypot(nx, ny) || 1, bend = rnd(-.35, .35);
+          S.mo.push({ x, y, tx, ty, cx: mx + nx * bend, cy: my + ny * bend, ta: BLOW + .4 + (done - BLOW - .4) * i / (N - 1), fl: rnd(.45, .6) }); } });
+      at(key + '.xf', done + .05, () => { snd('S.full', () => SOUNDS['S.full'][0]()); lp({ kind: 'flash', x: cx, y: BYC, s: 140, life: .35, rgb: GOLD, a: .45 }); goldHit(XR, BYC, .7); });
+      const mo = S.mo || []; let arr = 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const pos = (m, u) => { const e = eIn(u), a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, c = e * e; return [a * m.x + b * m.cx + c * m.tx, a * m.y + b * m.cy + c * m.ty]; };
+      mo.forEach((m, i) => { if (t >= m.ta) { arr++; at(key + '.xa' + i, m.ta, () => { lp({ kind: 'flash', x: m.tx, y: m.ty, s: 16, life: .2, rgb: CL, a: .8 }); if (i % 3 === 0) snd('S.tink', () => SOUNDS['S.tink'][0](i / 3)); }); return; }
+        const u = (t - (m.ta - m.fl)) / m.fl; if (u < -.25) return; if (u < 0) { lglow(m.x, m.y, 5, GOLD, .5 * (1 + u * 4)); return; }
+        const [x, y] = pos(m, u), [px, py] = pos(m, Math.max(0, u - .12)); lstreak(px, py, x, y, 4, .8, GOLD); lspark(x, y, 1.6, 1, GOLDW); });
+      // the bars swell with the light that has arrived, flash full, then cool
+      const prog = arr / N, full = t >= done + .05 ? Math.exp(-(t - done - .05) * 4) : 0, after = 1 - clamp((t - done - .3) / .8), I = Math.max(0, (.12 + .45 * prog) * after) + .8 * full;
+      if (t >= BLOW && I > .01) BARS.forEach(b => { ctx.fillStyle = `rgba(${GOLD},${Math.min(.35, .45 * I)})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); if (full > .02) { ctx.fillStyle = `rgba(255,245,215,${.3 * full})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); } for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, b.y() + b.h() / 2, b.h() * (1.2 + .8 * prog), GOLD, Math.min(.45, .3 * I)); ctx.strokeStyle = `rgba(${GOLDW},${Math.min(.9, .7 * I)})`; ctx.lineWidth = 1; ctx.strokeRect(PF.bx - .5, b.y() - .5, PF.bw + 1, b.h() + 1); });
+      ctx.restore(); },
+    jolt(t, P) { return [shake(t - P.DONE - .05, 2.2), 0]; } },
+
+  // T. Overflow spill: gold light fills the bars, runs over their right end and drips down, then is sucked back in on the last tick
+  spill: { R0: BLOW + .1, draw(t, P, key) { const done = P.DONE, BACK = .28;
+      at(key + '.xi', BLOW, () => { S.dr = []; S.drT = 0; S.drN = 0; });
+      at(key + '.xs', done + .15, () => { snd('T.suck', () => SOUNDS['T.suck'][0]()); (S.dr || []).forEach(d => d.back = 1); });
+      at(key + '.xf', done + .15 + BACK, () => { snd('T.full', () => SOUNDS['T.full'][0]()); lp({ kind: 'flash', x: XR, y: BYC, s: 90, life: .35, rgb: CL, a: .8 }); });
+      if (t < BLOW) return; const f = clamp((t - BLOW) / (done - BLOW)) * 1.6, ov0 = clamp((f - 1) / .6), ov = t < done ? ov0 : 1 - eIn(clamp((t - done - .15) / BACK)), lvl = Math.min(1, f), cool = 1 - clamp((t - done - .15 - BACK - .1) / .9);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      BARS.forEach(b => { const y = b.y(), h = b.h(), w = PF.bw * lvl, front = PF.bx + w, sh = (t * 90) % (PF.bw + 60) - 30;
+        if (cool > 0) { const g = ctx.createLinearGradient(PF.bx, 0, front, 0); g.addColorStop(0, `rgba(${GOLD},${.45 * cool})`); g.addColorStop(1, `rgba(${GOLDW},${.8 * cool})`); ctx.fillStyle = g; ctx.fillRect(PF.bx, y, w, h);
+          ctx.fillStyle = `rgba(255,255,255,${.25 * cool})`; ctx.fillRect(PF.bx, y + 1, w, 1.5); if (lvl < 1) { ctx.fillStyle = `rgba(255,255,255,${.85 * cool})`; ctx.fillRect(front - 1.5, y, 1.5, h); lglow(front, y + h / 2, h, GOLDW, .6 * cool); } }
+        
+        // the bulge over the right end
+        if (ov > 0) { const ext = 6 + 34 * ov, r = (h + 2) / 2; ctx.fillStyle = `rgba(${GOLDW},${.75})`; ctx.beginPath(); ctx.roundRect(XR - 4, y - 1, ext + 4, h + 2, [0, r, r, 0]); ctx.fill(); lglow(XR + ext, y + h / 2, h * 1.2, GOLD, .7);
+          // a thin run down the outside of the end while it spills
+          if (t < done) { const run = 8 + 10 * ov; lstreak(XR + ext - 4, y + h, XR + ext - 4, y + h + run, 3, .7, GOLD); } } });
+      // drips: fall from the bulge while it spills; on the last tick they are pulled back up into it
+      const dr = S.dr || []; if (S.dt > 0 && t < done && ov0 > .05) { S.drT -= S.dt; if (S.drT <= 0) { S.drT = rnd(.07, .13); const b = BARS[S.drN % 2], ext = 6 + 34 * ov0; dr.push({ x: XR + ext - 4 + rnd(-2, 1), y: b.y() + b.h() + 10, vy: 30, a: 1 }); if (S.drN % 2 === 0) snd('T.drip', () => SOUNDS['T.drip'][0](S.drN / 2)); S.drN++; } }
+      for (let i = dr.length - 1; i >= 0; i--) { const d = dr[i];
+        if (S.dt > 0) { if (d.back) { const tx = XR + 6, ty = BYC, k = Math.min(1, 16 * S.dt); d.x += (tx - d.x) * k; d.y += (ty - d.y) * k; if (Math.hypot(tx - d.x, ty - d.y) < 4) { lp({ kind: 'flash', x: tx, y: ty, s: 14, life: .15, rgb: CL, a: .7 }); dr.splice(i, 1); continue; } } else { d.vy += 520 * S.dt; d.y += d.vy * S.dt; if (d.y > PF.y + PF.h + 10) { d.a -= S.dt * 8; if (d.a <= 0) { dr.splice(i, 1); continue; } } } }
+        const L = d.back ? 8 : Math.min(20, 4 + d.vy * .04); lstreak(d.x, d.y - L, d.x, d.y, 6, .9 * d.a, GOLD); lglow(d.x, d.y, 8, GOLDW, .9 * d.a); lspark(d.x, d.y, 1.6, d.a, GOLDW); }
+      ctx.restore(); },
+    jolt(t, P) { return [shake(t - P.DONE - .43, 2.5), 0]; } },
+
+  // U. Shatter and reform: a glass layer of light over the bars shatters, the shards hang, then fly back one by one with the ticks
+  shatter: { R0: BLOW + .15, draw(t, P, key) { const R0 = barsR(), R = [R0[0] - 2, R0[1] - 2, R0[2] + 4, R0[3] + 4], N = P.points.length, C = 6, ROWS = 2;
+      at(key + '.xb', BLOW, () => { snd('U.break', () => SOUNDS['U.break'][0]()); const V = []; for (let r = 0; r <= ROWS; r++) { V.push([]); for (let c = 0; c <= C; c++) { const inner = r > 0 && r < ROWS && c > 0 && c < C, edgeX = c > 0 && c < C; V[r].push([R[0] + R[2] * c / C + (edgeX ? rnd(-.25, .25) * R[2] / C : 0), R[1] + R[3] * r / ROWS + (inner ? rnd(-.2, .2) * R[3] / ROWS : 0)]); } }
+        const sh = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < C; c++) { const a = V[r][c], b = V[r][c + 1], d = V[r + 1][c], e = V[r + 1][c + 1]; ((r + c) % 2 ? [[a, b, e], [a, e, d]] : [[a, b, d], [b, e, d]]).forEach(tri => sh.push(tri)); }
+        const ox = R[0] + R[2] / 2, oy = R[1] + R[3] / 2, order = sh.map((_, i) => i).sort(() => Math.random() - .5);
+        S.sh = sh.map((tri, i) => { const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3, dx = (cx - ox) / R[2] * 2, dy = (cy - oy) / R[3] * 2 + rnd(-.4, .4), m = Math.hypot(dx, dy) || 1, sp = rnd(90, 150);
+          return { pts: tri.map(([x, y]) => [x - cx, y - cy]), cx, cy, vx: dx / m * sp, vy: dy / m * sp * .7 - 30, w: rnd(-7, 7), tr: P.points[Math.min(N - 1, Math.floor(order.indexOf(i) * N / sh.length))] + order.indexOf(i) % 2 * .04 }; });
+        S.shT = Math.max(...S.sh.map(s => s.tr)) + .16; });
+      const ch = chargeOf(t); ctx.save(); ctx.globalCompositeOperation = 'lighter'; noPortrait();
+      const pane = a => { if (a <= .01) return; ctx.fillStyle = `rgba(${GOLD},${.22 * a})`; ctx.fillRect(R[0], R[1], R[2], R[3]); ctx.strokeStyle = `rgba(${GOLDW},${.8 * a})`; ctx.lineWidth = 1.2; ctx.strokeRect(R[0], R[1], R[2], R[3]); const g = ctx.createLinearGradient(R[0], R[1], R[0] + 60, R[1] + R[3]); g.addColorStop(0, `rgba(255,255,255,${.25 * a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(R[0], R[1], 60, R[3]); };
+      if (t < BLOW) { pane(Math.min(1, ch * 1.2)); ctx.restore(); return; }
+      const sh = S.sh || [], Tf = S.shT || 99;
+      sh.forEach((s, i) => { const u = Math.min(t, s.tr) - BLOW, D = 6, o = (1 - Math.exp(-D * u)) / D, hx = s.vx * o, hy = s.vy * o + 8 * u * u, hr = s.w * o; let x = hx, y = hy, rot = hr, home = 0;
+        if (t >= s.tr) { const k = eIn(clamp((t - s.tr) / .16)); x = hx * (1 - k); y = hy * (1 - k); rot = hr * (1 - k); home = k >= 1; }
+        at(key + '.xk' + i, s.tr + .16, () => { lp({ kind: 'flash', x: s.cx, y: s.cy, s: 14, life: .16, rgb: CL, a: .7 }); if (i % 2 === 0) snd('U.click', () => SOUNDS['U.click'][0](i / 2)); });
+        if (t >= Tf + .02) return; ctx.save(); ctx.translate(s.cx + x, s.cy + y); ctx.rotate(rot); ctx.beginPath(); s.pts.forEach(([px, py], k) => k ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath();
+        ctx.fillStyle = `rgba(${GOLD},${home ? .2 : .3})`; ctx.fill(); ctx.strokeStyle = `rgba(${GOLDW},${home ? 0 : .9})`; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); if (!home) lglow(s.cx + x, s.cy + y, 7, GOLDW, .35); });
+      // whole again: the pane rings bright, sparks all round its edge, then it fades
+      at(key + '.xw', Tf, () => { snd('U.whole', () => SOUNDS['U.whole'][0]()); const L = 2 * (R[2] + R[3]); for (let q = 0; q < 28; q++) { const [x, y] = rimPt(R, L * q / 28), dx = x - (R[0] + R[2] / 2), dy = (y - (R[1] + R[3] / 2)) * 4, m = Math.hypot(dx, dy) || 1; lp({ x, y, vx: dx / m * rnd(120, 220), vy: dy / m * rnd(120, 220), drag: 3, life: rnd(.3, .5), s: 2.4, rgb: GOLDW }); } });
+      if (t >= Tf) { const f = Math.exp(-(t - Tf) * 5), fade = 1 - clamp((t - Tf - .2) / .6); pane(fade * 1.2); if (f > .02) { ctx.fillStyle = `rgba(255,245,215,${.3 * f})`; ctx.fillRect(R[0], R[1], R[2], R[3]); } }
+      ctx.restore(); },
+    jolt(t, P) { return [shake(t - BLOW, 2.2) + shake(t - (S.shT || 99), 2), 0]; } },
+};
+function makeR(key, name, desc, fx) { const M = FX[fx];
+  return { name, length: 6.2, view: [0, 0, 600, 170],
+    desc: `<b>${name}</b>. The Overcharge charge-up builds on the frame, then ${desc} The level, health and mana roll up and the stats tick in the tray as before (a placeholder until the stats get their own designs).`,
+    draw(S) { const t = S.lt, D = this.length, GAP = .085, R0 = M.R0 + .15, starts = [], points = []; let c = R0;
+      STATS.forEach(([, , o, n]) => { starts.push(c); for (let p = 0; p < n - o; p++) points.push(c + p * GAP); c += (n - o) * GAP; });
+      const ends = STATS.map(([, , o, n], i) => starts[i] + (n - o) * GAP), DONE = ends[5], P = { points, ends, DONE, R0: M.R0 };
+      at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+      at(key + '.p', BLOW, () => { lp({ kind: 'glint', x: PF.lvx - 4, y: PF.lvy - 8, s: 11, life: .55 }); });
+      ends.forEach((e, i) => at(key + '.s' + i, e, () => snd('E.stat', () => SOUNDS['E.stat'][0](i))));
+      if (!M.noDone) at(key + '.d', DONE + .05, () => snd('E.done', () => SOUNDS['E.done'][0]()));
+      trayLR(t, M.R0, starts, GAP, D - 1.0, key);
+      const ch = chargeOf(t), j = ch * 1.8, J = M.jolt(t, P), jx = rnd(-j, j) + J[0], jy = rnd(-j, j) * .6 + J[1], hp = cntTo(HP[0], HP[1], M.R0, t, .5), mp = cntTo(MP[0], MP[1], M.R0, t, .5);
+      chargeSparks(t);
+      playerFrame({ jx, jy, lv: t < BLOW ? 23 : 24, lvScale: t < BLOW ? 1 + .15 * ch : 1 + .6 * Math.exp(-(t - BLOW) * 8), lvCol: ch > .5 ? '#fff6d0' : '#ffd100', hp, hpMax: hp, mp, mpMax: mp, hpLabel: '', mpLabel: '',
+        inner() { chargeLight(ch * 1.1); M.draw(t, P, key);
+          [['#000', 1, 1], ['#000', -1, 1], ['#000', 1, -1], ['#000', -1, -1], ['#fff', 0, 0]].forEach(([c, d, e]) => { txt(`${fmt(hp)} / ${fmt(hp)}`, PF.bx + PF.bw / 2 + d, PF.hy + PF.hh / 2 + 4 + e, `700 11px ${F}`, c, 'center'); txt(`${fmt(mp)} / ${fmt(mp)}`, PF.bx + PF.bw / 2 + d, PF.my + PF.mh / 2 + 3 + e, `700 9px ${F}`, c, 'center'); }); } }); } };
+}
+const R12S = {
+  'P.roar': [() => { tone(55, .7, .5); tone(110, .5, .22, 'triangle'); [392, 494, 587, 784].forEach((f, k) => tone(f, .8, .07, 'triangle', .03 * k)); }, .12],
+  'Q.slam': [() => { tone(46, .55, .75); tone(92, .25, .4, 'triangle'); noise(.08, .35, 420, 1); tone(523, .7, .12, 'triangle', .01); tone(659, .6, .07, 'triangle', .02); }, .15],
+  'Q.tap': [(i = 0) => { tone(70, .15, .25); tone([523, 587, 659, 698, 784, 880][i % 6], .25, .05, 'triangle'); }, .05],
+  'R.pump': [(k = 0) => { const g = [.5, .6, .85][k]; tone(48 - 4 * k, .45 + .15 * k, g); tone(96, .2, .25 * g, 'triangle'); tone([392, 440, 523][k], .5, .08, 'triangle', .01); if (k === 2) tone(784, .7, .06, 'triangle', .03); }, .14],
+  'S.tink': [(i = 0) => { tone(PENT[Math.floor(i) % 8] * 1.5, .18, .035, 'triangle'); }, .025],
+  'S.full': [() => { tone(58, .4, .55); [523, 659, 784].forEach((f, k) => tone(f, .7, .07, 'triangle', .03 * k)); }, .12],
+  'T.drip': [(i = 0) => { tone([180, 165, 150, 165][Math.floor(i) % 4], .08, .06, 'triangle'); tone(90, .06, .08); }, .03],
+  'T.suck': [() => { tone(70, .2, .3); tone(140, .15, .08, 'triangle'); }, .07],
+  'T.full': [() => { tone(55, .45, .6); tone(110, .2, .3, 'triangle'); tone(523, .6, .1, 'triangle', .01); tone(784, .5, .06, 'triangle', .03); }, .13],
+  'U.break': [() => { tone(52, .4, .55); noise(.06, .3, 700, 1); [784, 659, 880].forEach((f, k) => tone(f, .25, .04, 'triangle', .015 * k)); }, .12],
+  'U.click': [(i = 0) => { tone([523, 587, 659, 698, 784, 880][Math.floor(i) % 6], .12, .04, 'triangle'); }, .025],
+  'U.whole': [() => { tone(60, .4, .5); [523, 659, 784, 1047].forEach((f, k) => tone(f, .8, .06, 'triangle', .025 * k)); }, .12],
+};
+// ---------- round 13: S Gold pulled in as the base + the shockwave rings + an ember-stoke finish (the gather runs on its own clock) ----------
+// motes start evenly all round the bars (golden-angle spacing on an ellipse), skipping spots on the panel or off the top
+function evenSpots(n) { const cx = PF.bx + PF.bw / 2, off = rnd(0, 6.28), out = []; for (let i = 0; out.length < n && i < n * 6; i++) { const a = off + i * 2.39996, r = rnd(.9, 1.06), x = cx + Math.cos(a) * 190 * r, y = BYC + Math.sin(a) * 80 * r;
+    if (y < 6 || x < 4 || (x > PF.x - 4 && x < PF.x + PF.w + 4 && y > PF.y - 4 && y < PF.y + PF.h + 52)) continue; out.push([x, y, a]); } return out; }
+function evenMotes(times, fl = [.42, .52], spiral = 0) { const sp = evenSpots(times.length);
+  return times.map((ta, i) => { const [x, y, a] = sp[i % sp.length], b = BARS[i % 2], tx = PF.bx + rnd(8, PF.bw - 8), ty = b.y() + b.h() / 2, mx = (x + tx) / 2, my = (y + ty) / 2, bend = rnd(-.2, .2);
+    return { x, y, a, tx, ty, cx: mx - (ty - y) * bend, cy: my + (tx - x) * bend, ta, fl: typeof fl === 'number' ? fl : rnd(fl[0], fl[1]), spiral }; }); }
+// one shockwave pump: the bars flash, a soft bar-shaped ring of light pushes out (wide, kept low)
+function ringPump(t, p, big) { const u = t - p; if (u < 0 || u > 1.1) return; const v = u / (.55 + .15 * big), sw = Math.exp(-u * 10), R = barsR();
+  if (sw > .02) { BARS.forEach(b => { ctx.fillStyle = `rgba(255,240,200,${Math.min(big >= 1.3 ? .45 : .25, .4 * sw * big)})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); }); ctx.strokeStyle = `rgba(255,255,255,${.9 * sw})`; ctx.lineWidth = 2; ctx.strokeRect(R[0] - 2 * sw, R[1] - 2 * sw, R[2] + 4 * sw, R[3] + 4 * sw); }
+  if (v < 1) { const d = (4 + 38 * big) * eOut(v), a = (1 - v) * (1 - v); ctx.beginPath(); ctx.roundRect(R[0] - d, R[1] - d * .25, R[2] + 2 * d, R[3] + d * .5, 4 + d * .3);
+    ctx.lineWidth = 8 + 5 * big; ctx.strokeStyle = `rgba(${GOLD},${.45 * a * Math.min(1, big)})`; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(${GOLDW},${.9 * a})`; ctx.stroke(); } }
+function ringSparks(big) { const R = barsR(), L = 2 * (R[2] + R[3]), n = Math.round(8 + 18 * big); for (let q = 0; q < n; q++) { const [x, y] = rimPt(R, L * (q + rnd(0, .5)) / n), dx = x - (R[0] + R[2] / 2), dy = (y - (R[1] + R[3] / 2)) * 4, m = Math.hypot(dx, dy) || 1; lp({ x, y, vx: dx / m * rnd(110, 200) * (.6 + .4 * big), vy: dy / m * rnd(80, 140) * (.6 + .4 * big), drag: 3, life: rnd(.3, .5), s: 2.4, rgb: GOLDW }); } }
+// the ember-stoke finish: a beat after the last hit, a roar of embers off the bars (kept below the name), then a warm glow that sinks and fades
+function emberFinish(t, T0, key) {
+  at(key + '.xr', T0, () => { snd('P.roar', () => SOUNDS['P.roar'][0]()); lp({ kind: 'flash', x: PF.bx + PF.bw / 2, y: BYC, s: 90, life: .35, rgb: GOLD, a: .3 }); for (let q = 0; q < 42; q++) lp({ kind: 'ember', x: PF.bx + rnd(60, PF.bw - 30), y: BTOP + rnd(-2, 6), vx: rnd(-22, 22), vy: -rnd(110, 170), drag: 1.8, life: rnd(.6, .9), s: rnd(3, 4.6), rgb: q % 3 ? GOLD : GOLDW }); });
+  if (t < T0) return; const roar = t < T0 + 1.6 ? Math.exp(-(t - T0) * 2.4) : 0, I = .55 * (1 - clamp((t - T0 - .7) / 1.3)) + roar; if (I <= .03) return;
+  BARS.forEach(b => { for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, b.y() + b.h() / 2, b.h() * (1.6 + .5 * roar), GOLD, Math.min(.18, .16 * I)); ctx.strokeStyle = `rgba(255,225,160,${Math.min(1, .85 * I)})`; ctx.lineWidth = 1.2; ctx.strokeRect(PF.bx - .5, b.y() - .5, PF.bw + 1, b.h() + 1); });
+  ctx.fillStyle = `rgba(255,215,150,${Math.min(.14, .12 * I)})`; ctx.fillRect(PF.bx, PF.hy, PF.bw, PF.hh); ctx.fillRect(PF.bx, PF.my, PF.bw, PF.mh);
+  const g = ctx.createLinearGradient(0, BTOP, 0, BTOP - 14); g.addColorStop(0, `rgba(${GOLD},${Math.min(.3, .2 * I + .2 * roar)})`); g.addColorStop(1, `rgba(${GOLD},0)`); ctx.fillStyle = g; ctx.fillRect(PF.bx, BTOP - 14, PF.bw, 14);
+  if (S.dt > 0) for (let q = 0, n = Math.round(1.7 * .4 * I * (S.dt / (1 / 60)) + Math.random() - .3); q < n; q++) lp({ kind: 'ember', x: PF.bx + rnd(0, PF.bw), y: BTOP + rnd(-1, 2), vx: rnd(-10, 10), vy: -rnd(25, 45) * 1.4, drag: 1.4, life: rnd(.5, .8), s: rnd(2.5, 3.5), rgb: GOLD }); }
+// plan() -> { motes: [...] (made once at the start), pumps: [[time, size]], tink: every Nth arrival sounds (0 = none), kick }
+function gatherFX(plan) { const FIN = .18; let PL = null;
+  return { R0: BLOW + .1, noDone: true,
+  draw(t, P, key) { at(key + '.xi', 0, () => { PL = plan(); S.mo = PL.motes; }); if (!PL || !S.mo) return; const pl = PL, GD = pl.pumps[pl.pumps.length - 1][0], N = S.mo.length;
+    if (t < BLOW) return;
+    pl.pumps.forEach(([p, big], k) => at(key + '.xp' + k, p, () => { snd('R.pump', () => SOUNDS['R.pump'][0](big < .9 ? 0 : big < 1.3 ? 1 : 2)); ringSparks(big); if (pl.shared) lp({ kind: 'flash', x: PF.bx + PF.bw / 2, y: BYC, s: 60 + 30 * big, life: .25, rgb: CL, a: .7 }); }));
+    let arr = 0; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const pos = (m, u) => { const e = eIn(u); if (m.spiral) { const ang = m.a + m.spiral * e, rr = 1 - e, k = e * e; const sx = PF.bx + PF.bw / 2 + Math.cos(ang) * 190 * rr, sy = BYC + Math.sin(ang) * 80 * rr; return [sx + (m.tx - sx) * k, sy + (m.ty - sy) * k]; }
+      const a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, c = e * e; return [a * m.x + b * m.cx + c * m.tx, a * m.y + b * m.cy + c * m.ty]; };
+    S.mo.forEach((m, i) => { if (t >= m.ta) { arr++; at(key + '.xa' + i, m.ta, () => { if (!pl.shared) lp({ kind: 'flash', x: m.tx, y: m.ty, s: 26, life: .2, rgb: CL, a: .85 }); for (let q = 0; q < 3; q++) lp({ x: m.tx, y: m.ty, vx: rnd(-90, 90), vy: -rnd(40, 120), g: 400, life: .28, s: 2.4, rgb: GOLDW }); if (pl.tink && i % pl.tink === 0) snd('S.tink', () => SOUNDS['S.tink'][0](i / pl.tink)); }); return; }
+      const u = (t - (m.ta - m.fl)) / m.fl; if (u < -.3) return; if (u < 0) { const k = 1 + u / .3; lglow(m.x, m.y, 10, GOLD, .6 * k); lspark(m.x, m.y, 1.8, k * .8, GOLDW); return; }
+      const [x, y] = pos(m, u), [px, py] = pos(m, Math.max(0, u - .15)); lstreak(px, py, x, y, 8, .9, GOLD); lspark(x, y, 3.5, 1, GOLDW); });
+    // the bars swell with the light that has arrived; the ember finish takes over after the last hit
+    const prog = arr / Math.max(1, N), I = t < GD + FIN ? .12 + .4 * prog : 0;
+    if (I > .01) BARS.forEach(b => { ctx.fillStyle = `rgba(${GOLD},${Math.min(.25, .4 * I)})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, b.y() + b.h() / 2, b.h() * (1.2 + .8 * prog), GOLD, Math.min(.22, .25 * I)); ctx.strokeStyle = `rgba(${GOLDW},${Math.min(.9, .7 * I)})`; ctx.lineWidth = 1; ctx.strokeRect(PF.bx - .5, b.y() - .5, PF.bw + 1, b.h() + 1); });
+    ctx.save(); noPortrait(); pl.pumps.forEach(([p, big]) => ringPump(t, p, big)); ctx.restore();
+    emberFinish(t, GD + FIN, key); ctx.restore(); },
+  jolt(t, P) { if (!PL) return [0, 0]; let x = PL.pumps.reduce((s, [p, big]) => s + shake(t - p, 1.2 + 2.6 * big), 0); (S.mo || []).forEach(m => x += shake(t - m.ta, PL.kick, 80, 26)); const GD = PL.pumps[PL.pumps.length - 1][0]; return [x, shake(t - GD - FIN, 2, 60, 12)]; } }; }
+const spread = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+// W: 24 motes one at a time over 1.6 s, three pumps on the way
+FX.gatherW = gatherFX(() => ({ motes: evenMotes(spread(BLOW + .45, BLOW + 2.05, 24)), pumps: [[BLOW + .45, .7], [BLOW + 1.25, .95], [BLOW + 2.05, 1.5]], tink: 2, kick: .3 }));
+// X: three waves (10, 14, 18) that close in together, each landing before the next sets off
+FX.gatherX = gatherFX(() => { const w = [[BLOW + .45, 10, .8], [BLOW + 1.05, 14, 1.1], [BLOW + 1.75, 18, 1.5]]; return { motes: w.flatMap(([p, n]) => evenMotes(spread(p - .04, p, n), .42)), pumps: w.map(([p, , b]) => [p, b]), tink: 0, kick: .15, shared: 1 }; });
+// Y: one big slam: 36 motes appear all round at once, tighten in one accelerating spiral and land together
+FX.gatherY = gatherFX(() => ({ motes: evenMotes(spread(BLOW + 1.55, BLOW + 1.6, 36), 1.2, 2.4), pumps: [[BLOW + 1.6, 1.7]], tink: 0, kick: .08, shared: 1 }));
+// ---------- round 14: S's amount and speed, gold from every direction flying straight in and hitting the bars' edges; shockwaves; embers spread along the bars ----------
+// the ember finish, spread out: the roar comes off the whole length of both bars, fanning a little sideways
+function emberFinish(t, T0, key) {
+  at(key + '.xr', T0, () => { snd('P.roar', () => SOUNDS['P.roar'][0]()); for (let k = 0; k < 6; k++) lp({ kind: 'flash', x: PF.bx + PF.bw * (k + .5) / 6, y: BTOP, s: 30, life: .3, rgb: GOLD, a: .4 });
+    for (let q = 0; q < 46; q++) { const x = PF.bx - 12 + (PF.bw + 24) * (q + rnd(0, 1)) / 46; lp({ kind: 'ember', x, y: BTOP + rnd(-2, 2), vx: rnd(-15, 15), vy: -rnd(80, 150), drag: 1.8, life: rnd(.6, .9), s: rnd(3, 4.6), rgb: q % 3 ? GOLD : GOLDW }); } });
+  if (t < T0) return; const roar = t < T0 + 1.6 ? Math.exp(-(t - T0) * 2.4) : 0, I = .55 * (1 - clamp((t - T0 - .7) / 1.3)) + roar; if (I <= .03) return;
+  BARS.forEach(b => { for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, b.y() + b.h() / 2, b.h() * (1.6 + .5 * roar), GOLD, Math.min(.18, .16 * I)); ctx.strokeStyle = `rgba(255,225,160,${Math.min(1, .85 * I)})`; ctx.lineWidth = 1.2; ctx.strokeRect(PF.bx - .5, b.y() - .5, PF.bw + 1, b.h() + 1); });
+  ctx.fillStyle = `rgba(255,215,150,${Math.min(.14, .12 * I)})`; ctx.fillRect(PF.bx, PF.hy, PF.bw, PF.hh); ctx.fillRect(PF.bx, PF.my, PF.bw, PF.mh);
+  const g = ctx.createLinearGradient(0, BTOP, 0, BTOP - 14); g.addColorStop(0, `rgba(${GOLD},${Math.min(.3, .2 * I + .2 * roar)})`); g.addColorStop(1, `rgba(${GOLD},0)`); ctx.fillStyle = g; ctx.fillRect(PF.bx, BTOP - 14, PF.bw, 14);
+  if (S.dt > 0) for (let q = 0, n = Math.round(1.7 * .4 * I * (S.dt / (1 / 60)) + Math.random() - .3); q < n; q++) { const x = PF.bx + rnd(0, PF.bw); lp({ kind: 'ember', x, y: BTOP + rnd(-1, 2), vx: rnd(-15, 15), vy: -rnd(25, 45) * 1.4, drag: 1.4, life: rnd(.5, .8), s: rnd(2.5, 3.5), rgb: GOLD }); } }
+// the spot on the bars' outline in the direction of (x, y), plus which side it's on
+function edgeHit(x, y) { const R = barsR(), cx = R[0] + R[2] / 2, cy = R[1] + R[3] / 2, dx = x - cx, dy = y - cy, k = Math.min(R[2] / 2 / (Math.abs(dx) || 1e-6), R[3] / 2 / (Math.abs(dy) || 1e-6)), hx = cx + dx * k, hy = cy + dy * k;
+  const side = Math.abs(hx - R[0]) < .5 ? 'l' : Math.abs(hx - R[0] - R[2]) < .5 ? 'r' : hy < cy ? 't' : 'b'; return [hx, hy, side]; }
+FX.gatherZ = (() => { const FIN = .25, PUMPS = P => [[BLOW + .4, .7], [P.ends[2], .95], [P.DONE, 1.5]];
+  return { R0: BLOW + .1, noDone: true,
+  draw(t, P, key) { const done = P.DONE, N = 40, R = barsR();
+    at(key + '.xi', 0, () => { S.mo = []; S.eh = []; const cx = PF.bx + PF.bw / 2, off = rnd(0, 6.28), order = [...Array(N).keys()].sort(() => Math.random() - .5);
+        for (let i = 0; i < N; i++) { let x, y, tries = 0; do { const a = off + 6.2832 * (order[i] + rnd(0, 1)) / N, r = rnd(.9, 1.25); x = cx + Math.cos(a) * 165 * r; y = clamp(BYC + Math.sin(a) * 68 * r, 8, 164); tries++; } while (tries < 20 && (x < 4 || (x > PF.x - 6 && x < PF.x + PF.w + 6 && y > PF.y - 6 && y < PF.y + PF.h + 50)));
+        // evenly all round the bars; each coin flies straight to a spot on the edge that faces it
+        const PL = 2 * (R[2] + R[3]), [hx, hy] = edgeHit(cx + Math.cos(off) * 100, BYC + Math.sin(off) * 100), d0 = hy <= R[1] + .5 ? hx - R[0] : hx >= R[0] + R[2] - .5 ? R[2] + hy - R[1] : hy >= R[1] + R[3] - .5 ? R[2] + R[3] + (R[0] + R[2] - hx) : 2 * R[2] + R[3] + (R[1] + R[3] - hy);
+        // the outline spot in the same clockwise order as the coin's place round the frame, so paths never cross
+        const d = (((d0 + PL * (order[i] + .5) / N) % PL) + PL) % PL, [tx, ty] = rimPt(R, d), side = d < R[2] ? 't' : d < R[2] + R[3] ? 'r' : d < 2 * R[2] + R[3] ? 'b' : 'l';
+        S.mo.push({ x, y, tx, ty, side, ta: BLOW + .4 + (done - BLOW - .4) * i / (N - 1), fl: rnd(.45, .6) }); }
+        // untangle: swap the targets of any two coins whose paths cross, until none do
+        const o = (p, q, s) => Math.sign((q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0])), X = (a, b) => o([a.x, a.y], [a.tx, a.ty], [b.x, b.y]) * o([a.x, a.y], [a.tx, a.ty], [b.tx, b.ty]) < 0 && o([b.x, b.y], [b.tx, b.ty], [a.x, a.y]) * o([b.x, b.y], [b.tx, b.ty], [a.tx, a.ty]) < 0;
+        for (let pass = 0, any = 1; any && pass < 60; pass++) { any = 0; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const a = S.mo[i], b = S.mo[j]; if (X(a, b)) { [a.tx, b.tx] = [b.tx, a.tx]; [a.ty, b.ty] = [b.ty, a.ty]; [a.side, b.side] = [b.side, a.side]; any = 1; } } } });
+    if (!S.mo || t < BLOW) return; const pumps = PUMPS(P), GD = done;
+    pumps.forEach(([p, big], k) => at(key + '.xp' + k, p, () => { snd('R.pump', () => SOUNDS['R.pump'][0](big < .9 ? 0 : big < 1.3 ? 1 : 2)); ringSparks(big); }));
+    let arr = 0; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save();
+    S.mo.forEach((m, i) => { if (t >= m.ta) { arr++; at(key + '.xa' + i, m.ta, () => { S.eh.push({ x: m.tx, y: m.ty, side: m.side, t: m.ta }); lp({ kind: 'flash', x: m.tx, y: m.ty, s: 26, life: .2, rgb: CL, a: .85 });
+          // sparks bounce back off the edge it hit
+          const [nx, ny] = { t: [0, -1], b: [0, 1], l: [-1, 0], r: [1, 0] }[m.side]; for (let q = 0; q < 4; q++) lp({ x: m.tx, y: m.ty, vx: nx * rnd(60, 140) + rnd(-70, 70) * (nx ? .4 : 1), vy: ny * rnd(60, 140) + rnd(-70, 70) * (ny ? .4 : 1), drag: 3, life: .3, s: 2.4, rgb: GOLDW });
+          if (i % 3 === 0) snd('S.tink', () => SOUNDS['S.tink'][0](i / 3)); }); return; }
+      const u = (t - (m.ta - m.fl)) / m.fl; if (u < -.25) return; if (u < 0) { const k = 1 + u / .25; lglow(m.x, m.y, 9, GOLD, .6 * k); return; }
+      // straight in, speeding up
+      const e = eIn(u), e0 = eIn(Math.max(0, u - .15)), x = m.x + (m.tx - m.x) * e, y = m.y + (m.ty - m.y) * e, px = m.x + (m.tx - m.x) * e0, py = m.y + (m.ty - m.y) * e0; lstreak(px, py, x, y, 7, .9, GOLD); lspark(x, y, 3, 1, GOLDW); }); ctx.restore();
+    // each hit lights a short piece of the edge it struck
+    (S.eh || []).forEach(h => { const a = 1 - (t - h.t) / .35; if (a <= 0) return; const L = h.side === 't' || h.side === 'b' ? 24 : 12, hz = h.side === 't' || h.side === 'b';
+      const x0 = hz ? h.x - L : h.x, y0 = hz ? h.y : h.y - L, x1 = hz ? h.x + L : h.x, y1 = hz ? h.y : h.y + L, g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${GOLDW},0)`); g.addColorStop(.5, `rgba(255,255,255,${.95 * a})`); g.addColorStop(1, `rgba(${GOLDW},0)`);
+      ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); for (let k = -1; k <= 1; k++) lglow(hz ? h.x + k * L * .5 : h.x, hz ? h.y : h.y + k * L * .5, 8, GOLD, .45 * a); });
+    // the bars swell with the light that has arrived; the ember finish takes over after the last hit
+    const prog = arr / N, I = t < GD + FIN ? .12 + .4 * prog : 0;
+    if (I > .01) BARS.forEach(b => { ctx.fillStyle = `rgba(${GOLD},${Math.min(.25, .4 * I)})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, b.y() + b.h() / 2, b.h() * (1.2 + .8 * prog), GOLD, Math.min(.22, .25 * I)); ctx.strokeStyle = `rgba(${GOLDW},${Math.min(.9, .7 * I)})`; ctx.lineWidth = 1; ctx.strokeRect(PF.bx - .5, b.y() - .5, PF.bw + 1, b.h() + 1); });
+    ctx.save(); noPortrait(); pumps.forEach(([p, big]) => ringPump(t, p, big)); ctx.restore();
+    emberFinish(t, GD + FIN, key); ctx.restore(); },
+  jolt(t, P) { let x = PUMPS(P).reduce((s, [p, big]) => s + shake(t - p, 1.2 + 2.6 * big), 0); (S.mo || []).forEach(m => x += shake(t - m.ta, .3, 80, 26)); return [x, shake(t - P.DONE - FIN, 2, 60, 12)]; } }; })();
+// ---------- 2c Cinematic, round 1 page 1 (themed): every tenth level (19 -> 20), replaces 2b ----------
+// shared by the options: the game's own UI (frame, minimap), the real icon tiles, the text pieces; each scene is its own
+const CC = '255,125,10', CCH = '#ff7d0a';              // druid class colour (each class its own in game)
+const s2 = (name, ...a) => snd(name, () => SOUNDS[name][0](...a));
+const arcP = (x0, y0, x1, y1, u, h) => [lerp(x0, x1, u), lerp(y0, y1, u) - h * 4 * u * (1 - u)];
+const MM = { x: 1190, y: 100, r: 70 };
+function minimap(dy = 0) { ctx.save(); ctx.translate(0, dy); const g = ctx.createRadialGradient(MM.x - 20, MM.y - 20, 5, MM.x, MM.y, MM.r); g.addColorStop(0, '#4c5a3a'); g.addColorStop(1, '#232a1c'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(MM.x, MM.y, MM.r, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#a08850'; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(MM.x, MM.y - 7); ctx.lineTo(MM.x + 5, MM.y + 6); ctx.lineTo(MM.x - 5, MM.y + 6); ctx.closePath(); ctx.fill(); ctx.restore(); }
+// the player frame takes the new level at the moment's hit; health and mana count up
+function frame2c(t, tHit, o = {}) { const hp = cntTo(HP[0], HP[1], tHit, t, .6), mp = cntTo(MP[0], MP[1], tHit, t, .6);
+  at('fr' + OPT, tHit, () => lp({ kind: 'glint', x: PF.lvx - 4, y: PF.lvy - 8, s: 12, life: .6 }));
+  playerFrame(Object.assign({ lv: t < tHit ? 19 : 20, lvScale: t >= tHit ? 1 + .6 * Math.exp(-(t - tHit) * 8) : 1, hp, hpMax: hp, mp, mpMax: mp }, o)); minimap(o.mmy || 0); }
+// the unlock's icon (in game: the ability's real icon, here Cat Form) and the talent point
+function iconTile(x, y, s, a, glyph = 'paw') { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y);
+  ctx.fillStyle = '#000'; ctx.fillRect(-s / 2 - 3, -s / 2 - 3, s + 6, s + 6);
+  const g = ctx.createLinearGradient(0, -s / 2, 0, s / 2); g.addColorStop(0, glyph === 'paw' ? '#6a4420' : '#3a2c10'); g.addColorStop(1, glyph === 'paw' ? '#24160a' : '#141008'); ctx.fillStyle = g; ctx.fillRect(-s / 2, -s / 2, s, s);
+  ctx.strokeStyle = '#8c8c8c'; ctx.lineWidth = 2; ctx.strokeRect(-s / 2 - 1, -s / 2 - 1, s + 2, s + 2); const k = s / 64;
+  if (glyph === 'paw') { ctx.fillStyle = '#f2dcb2'; ctx.beginPath(); ctx.ellipse(0, 9 * k, 15 * k, 12 * k, 0, 0, 7); ctx.fill(); [[-16, -7], [-6, -15], [6, -15], [16, -7]].forEach(([px, py]) => { ctx.beginPath(); ctx.ellipse(px * k, py * k, 5.5 * k, 6.5 * k, px * .02, 0, 7); ctx.fill(); }); }
+  else if (glyph === 'bal') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(0, 0, 26 * k, '140,190,255', .8); ctx.restore(); ctx.strokeStyle = '#bcd8ff'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.arc(0, 0, 14 * k, 0, 7); ctx.stroke(); ctx.fillStyle = '#e8f2ff'; ctx.beginPath(); ctx.arc(0, 0, 6 * k, 0, 7); ctx.fill(); }
+  else if (glyph === 'tranq') { ctx.fillStyle = '#9fe08a'; [[0, -6, 0, 1], [-14, 8, -.9, .7], [14, 8, .9, .7]].forEach(([lx, ly, r, s]) => { ctx.save(); ctx.translate(lx * k, ly * k); ctx.rotate(r); ctx.scale(s * k, s * k); ctx.beginPath(); ctx.moveTo(0, -20); ctx.quadraticCurveTo(14, -2, 0, 16); ctx.quadraticCurveTo(-14, -2, 0, -20); ctx.fill(); ctx.restore(); }); }
+  else { ctx.fillStyle = '#ffd100'; ctx.beginPath(); ctx.moveTo(0, -20 * k); ctx.lineTo(18 * k, 0); ctx.lineTo(0, 20 * k); ctx.lineTo(-18 * k, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#7a5200'; ctx.beginPath(); ctx.moveTo(0, -9 * k); ctx.lineTo(8 * k, 0); ctx.lineTo(0, 9 * k); ctx.lineTo(-8 * k, 0); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
+function lvl20(x, y, size, a, sc = 1) { if (a <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.globalCompositeOperation = 'lighter'; lglow(0, -size * .3, size * 2.2, '255,200,90', .25 * a); ctx.globalCompositeOperation = 'source-over';
+  txt('Level 20', 0, 0, `700 ${size}px ${BIG}`, '#ffd100', 'center', a); ctx.restore(); }
+// one stat: the name above, the gain big under it (Talent in gold)
+function statCell(x, y, i, a, sc = 1) { if (a <= 0) return; const [nm, , o, n] = STATS[i], tal = i === 5; ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  txt(tal ? 'Talent point' : nm, 0, 0, `600 14px ${F}`, tal ? '#ffd36a' : '#e2dac6', 'center', a); txt('+' + (n - o), 0, 25, `800 23px ${F}`, tal ? '#ffd100' : '#1eff00', 'center', a); ctx.restore(); }
+const SLOT = (i, y, gap = 108) => [640 + (i - 2.5) * gap, y];
+const fadeOf = (t, f0) => 1 - clamp((t - f0) / .6);
+const shk = (t, t0, a, f = 60, d = 10) => t > t0 ? a * Math.exp(-(t - t0) * d) * Math.sin((t - t0) * f) : 0;
+function abilityName(x, y, a) { txt('Cat Form', x, y, `700 21px ${BIG}`, '#fff3c8', 'center', a); txt('New ability: visit your trainer', x, y + 21, `500 13px ${F}`, '#c8bfa8', 'center', a); }
+
+function rollDigits(x, y, size, u, col) { // "19" rolling over to "20" (u 0..1), clipped to one line
+  ctx.save(); ctx.font = `700 ${size}px ${BIG}`; ctx.textAlign = 'center'; const h = size * 1.05; ctx.beginPath(); ctx.rect(x - size * 1.2, y - size * .95, size * 2.4, size * 1.15); ctx.clip();
+  const off = eInOut(clamp(u)) * h; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1a1006'; ctx.lineWidth = Math.max(2, size / 18); [['19', 0], ['20', h]].forEach(([s, d]) => { ctx.strokeText(s, x, y + off - d); ctx.fillStyle = col; ctx.fillText(s, x, y + off - d); }); ctx.restore(); }
+const R2C = {
+  '2c.spark': [() => { tone(392, .4, .05, 'triangle', 0, 1.5); tone(196, .3, .03, 'sine', 0, 1.5); }, .03],
+  '2c.ignite': [() => { tone(44, .9, .8); tone(88, .45, .35, 'triangle'); noise(.14, .25, 300, .8); [262, 330, 392, 523].forEach((f, k) => tone(f, 1.3, .08, 'triangle', .02 + k * .045)); for (let k = 0; k < 6; k++) noise(.03, .1, 420 + k * 40, 2, .12 + k * .09); }, .18],
+  '2c.bigHit': [() => { tone(42, .9, .9); tone(84, .45, .4, 'triangle'); noise(.1, .3, 380, .9); tone(523, 1.1, .12, 'triangle', .02); tone(659, 1, .09, 'triangle', .06); tone(784, .9, .07, 'triangle', .1); }, .18],
+  '2c.thud': [(k = 0) => { tone(70 - 5 * (k % 4), .25, .4); tone([392, 440, 330, 494, 349, 392, 440][k % 7], .3, .07, 'triangle', .01); }, .08],
+  '2c.tick': [(i = 0) => { const f = [523, 587, 659, 784, 880, 1046][i % 6], g = 1 - i * .08; tone(f, .22, .08 * g, 'triangle'); tone(f / 2, .1, .05 * g); }, .04],
+  '2c.pop': [(k = 0) => { tone([294, 330, 392, 440, 349, 392, 330][k % 7], .14, .08, 'triangle'); tone(110, .06, .1); }, .04],
+  '2c.home': [() => { tone(98, .14, .25); tone(784, .45, .06, 'triangle', .01); tone(1046, .4, .04, 'triangle', .05); }, .07],
+  '2c.knock': [(k = 0) => { tone(62 - 5 * k, .3, .5); noise(.04, .2, 500, 1.2); tone([440, 494, 587][k], .5, .09, 'triangle', .005); tone([660, 740, 880][k], .25, .04, 'triangle', .005); }, .12],
+  '2c.clank': [() => { tone(740, .3, .1, 'triangle'); tone(988, .22, .05, 'triangle', .012); tone(80, .2, .35); noise(.03, .2, 900, 2); }, .1],
+  '2c.pulse': [(k = 0) => { tone(56 - 4 * k, .4, .6); tone([196, 220, 247][k], .45, .08, 'triangle'); }, .11],
+  '2c.unlock': [() => { tone(740, .35, .1, 'triangle'); tone(988, .3, .06, 'triangle', .012); tone(1480, .25, .03, 'sine', .02); tone(52, .6, .7); noise(.06, .25, 380, 1); [392, 523, 659].forEach((f, k) => tone(f, 1, .06, 'triangle', .08 + k * .04)); }, .17],
+  '2c.slide': [() => { tone(82, .3, .35); noise(.08, .12, 420, 1.2); tone(247, .25, .05, 'triangle', .05); }, .07],
+  '2c.surge': [() => { tone(50, .9, .8); tone(100, .5, .35, 'triangle'); [294, 370, 440, 587].forEach((f, k) => tone(f, 1.2, .07, 'triangle', .02 + k * .05)); noise(.08, .2, 420, 1); }, .18],
+  '2c.drop': [() => { tone(55, .32, .6); noise(.05, .25, 350, 1); tone(196, .25, .06, 'triangle'); }, .1],
+};
+// ---------- 2c round 2, page 1: the level is the hero (Dawn, Above the clouds, Still lake, After the storm) ----------
+// each scene is its own; shared only: the big level number's lettering, cloud puffs, the quiet stat line at the end
+const hsh = (i, k = 0) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+function bigLv(x, y, a, o = {}) { if (a <= 0) return; const size = o.size || 104, s = o.s || '20'; ctx.save(); ctx.globalAlpha *= a;
+  if (o.glow !== 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(x, y - size * .35, size * 1.4, o.grgb || '255,210,120', .22 * (o.glow === undefined ? 1 : o.glow)); ctx.restore(); }
+  if (o.label) txt('LEVEL', x, y - size * .82, `700 ${Math.round(size * .15)}px ${F}`, '#fff3c8', 'center', o.label, '5px');
+  ctx.textBaseline = 'alphabetic'; ctx.font = `700 ${size}px ${BIG}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = o.edge || 'rgba(16,10,4,.8)'; ctx.lineWidth = size / 14; ctx.strokeText(s, x, y);
+  const g = ctx.createLinearGradient(0, y - size * .72, 0, y); const C = o.cols || ['#fff8d8', '#ffd100', '#e89c00']; C.forEach((c, k) => g.addColorStop(k / (C.length - 1), c)); ctx.fillStyle = g; ctx.fillText(s, x, y); ctx.restore(); }
+// light laid over the number: a band at p (0..1 across it), or a steady wash from one side (side -1 left, 1 right)
+function lvLight(x, y, size, rgb, a, p, side = 0) { if (a <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.textBaseline = 'alphabetic'; ctx.font = `700 ${size}px ${BIG}`; ctx.textAlign = 'center';
+  const g = ctx.createLinearGradient(x - size * .75, 0, x + size * .75, 0);
+  if (side) { g.addColorStop(0, `rgba(${rgb},${side < 0 ? a : 0})`); g.addColorStop(.55, `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},${side > 0 ? a : 0})`); }
+  else { const c = clamp(p); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(Math.max(0, c - .14), `rgba(${rgb},0)`); g.addColorStop(c, `rgba(${rgb},${a})`); g.addColorStop(Math.min(1, c + .14), `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},0)`); }
+  ctx.fillStyle = g; ctx.fillText('20', x, y); ctx.restore(); }
+function puff(x, y, r, rgb, a) { if (a <= 0) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.55, `rgba(${rgb},${a * .6})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+const CLOUD = (n, y0, y1, r0, r1, sd) => Array.from({ length: n }, (_, i) => [hsh(i, sd) * 900 + 190, lerp(y0, y1, hsh(i, sd + 1)), lerp(r0, r1, hsh(i, sd + 2)), hsh(i, sd + 3)]);
+const wrapX = (x, t, sp) => { const v = x + (t + 1) * 6 * (.4 + sp); return 190 + ((v - 190) % 900 + 900) % 900; };
+// the stats, quietly, in one line once the moment has landed
+function footStats(t, t0, y, key) { if (t < t0) return; at(key + '.ft', t0, () => s2('2c.tick', 2)); const f1 = `600 15px ${F}`, f2 = `800 15px ${F}`, parts = STATS.map(([nm, , o, n], i) => [i === 5 ? 'Talent point ' : nm + ' ', '+' + (n - o), i === 5]);
+  let w = 0; parts.forEach(([s, g]) => w += tw(s, f1) + tw(g, f2) + 18); let x = 640 - (w - 18) / 2;
+  parts.forEach(([s, g, tal], i) => { const a = clamp((t - t0 - i * .06) / .3), dy = 6 * (1 - eOut(a)); txt(s, x, y + dy, f1, tal ? '#ffd36a' : '#dfe6ee', 'left', a); x += tw(s, f1); txt(g, x, y + dy, f2, tal ? '#ffd100' : '#1eff00', 'left', a); x += tw(g, f2) + 18; }); }
+const V2 = [260, 20, 1020, 440];
+
+// ---------- Dawn ----------
+const OPT_D = { name: 'Dawn', length: 7, view: V2,
+  desc: '<b>Dawn.</b> A deep blue night sky settles over the top of the screen with a horizon line of cool light; your old level, 19, waits on the line in grey. The sun’s glow swells up behind it, and when the sun clears the line there is a hit: the 19 breaks apart into light, light runs out along the horizon both ways and the sky turns to a fresh morning blue, pale and warm at the line. The sun rises with “20” in it, its rays turning slowly. Your gains show quietly in one line under the horizon.',
+  draw(S) { const t = S.lt, D = this.length, X = 640, HY = 250, CLR = 1.0, fo = fadeOf(t, D - 1.1);
+    at('D.n', 0, () => s2('2c.night')); at('D.c', CLR, () => { s2('2c.dawn'); lp({ kind: 'flash', x: X, y: HY, s: 340, life: .6, rgb: '235,245,255', a: .9 });
+      for (let q = 0; q < 30; q++) { const s = q % 2 ? 1 : -1; lp({ x: X + s * rnd(0, 80), y: HY, vx: s * rnd(240, 620), vy: -rnd(0, 40), drag: 2.5, life: rnd(.4, .7), s: 7, rgb: '255,240,215' }); }
+      for (let q = 0; q < 12; q++) lp({ x: X + rnd(-55, 55), y: HY - 14 - rnd(5, 65), vx: rnd(-140, 140), vy: -rnd(80, 260), g: 300, drag: 1.2, life: rnd(.35, .5), s: rnd(8, 10), rgb: '190,210,240' });
+      for (let q = 0; q < 40; q++) lp({ x: X + rnd(-60, 60), y: HY - 14 - rnd(0, 68), vx: rnd(-70, 70), vy: -rnd(40, 170), drag: 1.5, life: rnd(.5, .9), s: 4, rgb: '180,205,240' }); });
+    frame2c(t, CLR); ctx.save(); ctx.globalAlpha *= fo; ctx.translate(shk(t, CLR, 3, 50, 9), 0);
+    const m = t < CLR ? 0 : eOut(clamp((t - CLR) / 1.2)), na = clamp((t + .5) / .5), L = (a, b) => Math.round(lerp(a, b, m));
+    // the sky: night blue turning to morning (cool at the top, pale and warm at the line); a haze under the line
+    const g = ctx.createLinearGradient(0, HY - 230, 0, HY); g.addColorStop(0, 'rgba(30,60,120,0)'); g.addColorStop(.5, `rgba(${L(26, 80)},${L(48, 140)},${L(110, 215)},${.42 * na})`); g.addColorStop(1, `rgba(${L(50, 255)},${L(80, 214)},${L(150, 178)},${(.45 + .1 * m) * na})`); ctx.fillStyle = g; ctx.fillRect(-VW, HY - 230, VW * 3, 230);
+    const g2 = ctx.createLinearGradient(0, HY, 0, HY + 70); g2.addColorStop(0, `rgba(${L(50, 255)},${L(80, 210)},${L(150, 170)},${.28 * na})`); g2.addColorStop(1, 'rgba(60,90,150,0)'); ctx.fillStyle = g2; ctx.fillRect(-VW, HY, VW * 3, 70);
+    // the sun (light only), rising; its rays above the line
+    const sunY = t < 0 ? HY + 95 : t < CLR ? lerp(HY + 95, HY, eIn(t / CLR)) : lerp(HY, 146, eOut(clamp((t - CLR) / .8)));
+    ctx.save(); ctx.beginPath(); ctx.rect(-VW, -VH, VW * 3, VH + HY); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+    if (m > 0) for (let k = 0; k < 14; k++) { const an = k / 14 * Math.PI * 2 + t * .07, R = 330 * m; lstreak(X + Math.cos(an) * R, sunY + Math.sin(an) * R, X + Math.cos(an) * 70, sunY + Math.sin(an) * 70, 30, .09 * m, '255,225,180'); }
+    lglow(X, sunY, 300, '255,215,160', (.2 + .15 * m) * na); lglow(X, sunY, 150, '255,235,200', .4 * na); lglow(X, sunY, 78, '255,250,235', .45 * na); ctx.restore();
+    // the horizon line flares at the clear; light runs out both ways
+    const fl = t > CLR ? Math.exp(-(t - CLR) * 3) : 0, la = clamp((t + .4) / .4); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(235,245,255,${(.5 + .5 * fl) * la})`; ctx.fillRect(-VW, HY - 2.5, VW * 3, 5 + 3 * fl); const hg = ctx.createLinearGradient(0, HY - 26, 0, HY + 26); hg.addColorStop(0, 'rgba(200,225,255,0)'); hg.addColorStop(.5, `rgba(200,225,255,${.18 * la})`); hg.addColorStop(1, 'rgba(200,225,255,0)'); ctx.fillStyle = hg; ctx.fillRect(-VW, HY - 26, VW * 3, 52);
+    if (t > CLR && t < CLR + 1) { const d = (t - CLR) * 700, a = 1 - (t - CLR); [X - d, X + d].forEach(x => { lglow(x, HY, 60, '255,240,215', .8 * a); lstreak(x - Math.sign(x - X) * 130, HY, x, HY, 7, a, '255,240,215'); }); } ctx.restore();
+    // the old level waits on the line; the new one rides the sun up
+    if (t < CLR) bigLv(X, HY - 14, .5 * na, { s: '19', size: 96, glow: 0, cols: ['#d0dcf0', '#8fa2c0', '#6d7f9e'] });
+    if (t >= CLR) { ctx.save(); ctx.beginPath(); ctx.rect(-VW, -VH, VW * 3, VH + HY); ctx.clip(); bigLv(X, sunY + 42, clamp((t - CLR) / .12), { size: 106, glow: .5, label: clamp((t - CLR - .5) / .4) }); lvLight(X, sunY + 42, 106, '255,225,170', .8 * (1 - clamp((t - CLR - .9) / .3)), (t - CLR) / .9 * 1.2 - .1); ctx.restore(); }
+    footStats(t, CLR + 1.3, HY + 40, 'D'); ctx.restore(); } };
+
+// ---------- Above the clouds ----------
+const CL_BACK = CLOUD(28, 236, 268, 42, 72, 1), CL_FRONT = CLOUD(24, 262, 296, 34, 56, 7);
+const OPT_C = { name: 'Above the clouds', length: 7, view: V2,
+  desc: '<b>Above the clouds.</b> A bank of soft clouds drifts across the screen under a pale morning sky. Your new level drops from high above in a trail of light and lands on the cloud sea with a deep boom: the clouds dent under it and burst outward, then swell back, and the “20” rocks and settles standing on top. Then the first light of the sun, low on the left, sweeps across the number and leaves its left edge warm. Your gains show quietly in one line under the clouds.',
+  draw(S) { const t = S.lt, D = this.length, X = 640, CT = 246, HIT = 1.0, fo = fadeOf(t, D - 1.1), na = clamp((t + .5) / .5);
+    at('C.r', 0, () => s2('2c.fallin')); at('C.l', HIT + .4, () => s2('2c.rimlight'));
+    at('C.h', HIT, () => { s2('2c.boom'); lp({ kind: 'flash', x: X, y: CT, s: 300, life: .5, rgb: '230,240,255', a: .8 }); for (let q = 0; q < 28; q++) { const an = Math.PI + rnd(.1, Math.PI - .1); lp({ x: X + rnd(-50, 50), y: CT + rnd(-6, 10), vx: Math.cos(an) * rnd(120, 400), vy: Math.sin(an) * rnd(30, 170), drag: 2.2, life: rnd(.6, 1), s: rnd(7, 12), rgb: '225,235,250' }); } });
+    frame2c(t, HIT); ctx.save(); ctx.globalAlpha *= fo; ctx.translate(shk(t, HIT, 4, 40, 8), 0);
+    const m = t < HIT ? 0 : eOut(clamp((t - HIT) / 1));
+    const g = ctx.createLinearGradient(0, 40, 0, CT + 80); g.addColorStop(0, 'rgba(110,160,230,0)'); g.addColorStop(.55, `rgba(120,170,235,${.3 * na})`); g.addColorStop(.8, `rgba(195,218,246,${.42 * na})`); g.addColorStop(1, 'rgba(195,218,246,0)'); ctx.fillStyle = g; ctx.fillRect(-VW, 40, VW * 3, CT + 40);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(330, 170, 280, '255,200,140', .35 * m); ctx.restore();
+    const dent = t < HIT ? 0 : 34 * Math.exp(-(t - HIT) * 2.2);
+    const push = x => { if (t < HIT) return 0; const d = x - X; return Math.sign(d) * 130 * eOut(clamp((t - HIT) / .6)) * (1 - .5 * clamp((t - HIT - .6) / 1.5)) * Math.exp(-Math.abs(d) / 220); };
+    CL_BACK.forEach(([x, y, r, sp]) => { const xx = wrapX(x, t, sp); const dy = dent * Math.exp(-Math.abs(xx - X) / 160); puff(xx + push(xx) * .6, y + dy, r, '150,168,196', .5 * na); puff(xx + push(xx) * .6 - r * .2, y + dy - r * .3, r * .6, '235,240,250', .3 * na); });
+    // the number climbs through the cloud, breaks the top, overshoots and settles on it
+    const by = t < HIT ? lerp(-60, CT - 14, eIn(clamp(t / HIT))) : CT - 14 + 22 * Math.exp(-(t - HIT) * 4.5) * Math.sin((t - HIT) * 10);
+    if (t < HIT) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lstreak(X, by - 200, X, by - 60, 40, .35 * clamp(t / .3), '255,235,190'); ctx.restore(); } bigLv(X, by, clamp((t + .1) / .2), { size: 108, glow: .8, label: clamp((t - HIT - .3) / .4) });
+    if (t > HIT) { lvLight(X, by, 108, '255,215,160', .9 * (1 - clamp((t - HIT - 1.1) / .3)), (t - HIT - .35) / .7 * 1.2 - .1); lvLight(X, by, 108, '255,190,130', .45 * clamp((t - HIT - .7) / .5), 0, -1); }
+    CL_FRONT.forEach(([x, y, r, sp]) => { const xx = wrapX(x, t, sp + 1); const dy = dent * Math.exp(-Math.abs(xx - X) / 160); puff(xx + push(xx), y + dy, r, '190,202,224', .55 * na); puff(xx + push(xx) - r * .25, y + dy - r * .35, r * .55, '255,246,232', .35 * na); });
+        footStats(t, HIT + 1.4, 336, 'C'); ctx.restore(); } };
+
+// ---------- Still lake ----------
+const GLINTS = Array.from({ length: 18 }, (_, i) => [280 + hsh(i, 3) * 720, 12 + hsh(i, 4) * 88, 18 + hsh(i, 5) * 40]);
+const OPT_L = { name: 'Still lake', length: 7.4, view: V2,
+  desc: '<b>Still lake.</b> A calm lake fills the lower part of the scene under a faint cool sky, glints drifting on it. A shape rises under the water and your new level surfaces with a splash: drops fly up and fall back, ripples race out across the water, and the “20” bobs and settles just above the surface. Its reflection shivers in the ripples, then goes perfectly still. A last drop falls from the number into its reflection with a soft plink. Your gains show quietly in one line on the water.',
+  draw(S) { const t = S.lt, D = this.length, X = 640, WL = 236, SURF = .85, DRIP = SURF + 2.1, fo = fadeOf(t, D - 1.1), na = clamp((t + .5) / .5);
+    at('L.u', 0, () => s2('2c.under')); at('L.p', DRIP + .3, () => s2('2c.plink'));
+    at('L.s', SURF, () => { s2('2c.splash'); lp({ kind: 'flash', x: X, y: WL, s: 260, life: .4, rgb: '220,238,255', a: .8 }); for (let q = 0; q < 46; q++) lp({ x: X + rnd(-75, 75), y: WL - rnd(0, 10), vx: rnd(-260, 260), vy: -rnd(220, 560), g: 1100, drag: .4, life: rnd(.6, 1), s: rnd(6, 9), rgb: '215,235,255', land: WL + rnd(2, 20) }); });
+    frame2c(t, SURF); ctx.save(); ctx.globalAlpha *= fo;
+    const g = ctx.createLinearGradient(0, WL - 200, 0, WL); g.addColorStop(0, 'rgba(100,150,220,0)'); g.addColorStop(1, `rgba(150,190,240,${.24 * na})`); ctx.fillStyle = g; ctx.fillRect(-VW, WL - 200, VW * 3, 200);
+    const w = ctx.createLinearGradient(0, WL, 0, WL + 150); w.addColorStop(0, `rgba(44,86,150,${.55 * na})`); w.addColorStop(1, 'rgba(20,40,80,0)'); ctx.fillStyle = w; ctx.fillRect(-VW, WL, VW * 3, 150);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 2; GLINTS.forEach(([x, dy, l], i) => { ctx.strokeStyle = `rgba(200,225,255,${.28 * na * (.5 + .5 * Math.sin(t * 1.6 + i * 1.7))})`; const xx = x + Math.sin(t * .5 + i) * 14; ctx.beginPath(); ctx.moveTo(xx, WL + dy); ctx.lineTo(xx + l, WL + dy); ctx.stroke(); });
+    ctx.fillStyle = `rgba(220,236,255,${.65 * na})`; ctx.fillRect(-VW, WL - 1, VW * 3, 2.5); ctx.restore();
+    // the number: rises under the water, surfaces, bobs and settles
+    const by = t < SURF ? lerp(WL + 115, WL - 18, eIn(clamp(t / SURF))) : WL - 28 + 10 * Math.exp(-(t - SURF) * 3) * Math.cos((t - SURF) * 9) - 0;
+    ctx.save(); ctx.beginPath(); ctx.rect(-VW, WL, VW * 3, VH); ctx.clip(); bigLv(X, by, .35 * clamp((t + .3) / .3), { size: 104, glow: 0, cols: ['#c8e0f8', '#7aa6d2', '#4d78a8'], edge: 'rgba(10,20,40,.5)' }); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(-VW, -VH, VW * 3, VH + WL); ctx.clip(); bigLv(X, by, clamp(t / .1), { size: 104, glow: t < SURF ? .2 : .7, grgb: '200,225,255', label: clamp((t - SURF - .5) / .4) }); ctx.restore();
+    // its reflection: shivering in strips, settling still (a drip shivers it once more)
+    if (t > SURF) { const amp = 10 * Math.exp(-(t - SURF) * 5) + (t > DRIP + .3 ? 3 * Math.exp(-(t - DRIP - .3) * 6) : 0);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; [10, 22, 36].forEach((d, k) => { ctx.fillStyle = `rgba(220,236,255,${.35 - k * .08})`; ctx.fillRect(X - 70 + k * 10, WL + d, 140 - k * 20, 2); }); ctx.restore();
+      for (let yy = WL; yy < WL + 56; yy += 4) { const off = amp * Math.sin(yy * .13 + t * 9); ctx.save(); ctx.beginPath(); ctx.rect(-VW, yy, VW * 3, 4); ctx.clip(); ctx.translate(off, 2 * WL); ctx.scale(1, -1); bigLv(X, by, .5 * Math.max(0, 1 - (yy - WL) / 50) * clamp((t - SURF) / .3), { size: 104, glow: 0, cols: ['#fff6d8', '#ffd860', '#e0b040'], edge: 'rgba(20,40,70,.35)' }); ctx.restore(); } }
+    // ripples on the water
+    ctx.save(); ctx.beginPath(); ctx.rect(-VW, WL, VW * 3, VH); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+    [[SURF, 1], [SURF + .22, 1], [SURF + .44, 1], [DRIP + .3, .4]].forEach(([r0, sc]) => { const u = (t - r0) / 1.8; if (u <= 0 || u >= 1) return; const rx = (40 + 540 * eOut(u)) * sc; ctx.strokeStyle = `rgba(210,230,255,${.6 * (1 - u)})`; ctx.lineWidth = 3.5 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(X, WL + 2, rx, rx * .11, 0, 0, 7); ctx.stroke(); }); ctx.restore();
+    // a last drop falls from the number into its reflection
+    if (t > DRIP && t < DRIP + .3) { const u = (t - DRIP) / .3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(X + 6, lerp(WL - 30, WL, u * u), 7, '220,240,255', .95); ctx.restore(); }
+    footStats(t, SURF + 1.5, WL + 116, 'L'); ctx.restore(); } };
+
+// ---------- After the storm ----------
+const CL_STORM = CLOUD(34, 34, 118, 40, 76, 13), RAIN = Array.from({ length: 90 }, (_, i) => [hsh(i, 21), hsh(i, 22), .8 + .4 * hsh(i, 23)]);
+const OPT_S = { name: 'After the storm', length: 7.2, view: V2,
+  desc: '<b>After the storm.</b> Dark clouds hang over the top of the screen and rain streaks down with a low rumble; your old level, 19, stands grey in it. A thunderclap: a white flash, and the rain stops dead. The clouds tear open and pull back onto a clear blue sky, and shafts of sunlight slam down through the gaps one by one onto the wet ground line: left, right, then the middle one onto the 19, which breaks apart and leaves the new “20” standing lit. Your gains show quietly in one line under the ground line.',
+  draw(S) { const t = S.lt, D = this.length, X = 640, GL = 262, CLAP = 1.0, SH = [CLAP + .5, CLAP + .78, CLAP + 1.06], SX = [470, 810, 640], fo = fadeOf(t, D - 1.1), na = clamp((t + .5) / .5);
+    at('S.r', 0, () => s2('2c.rain')); at('S.t', CLAP, () => { s2('2c.thunder'); lp({ kind: 'flash', x: X, y: 160, s: 900, life: .35, rgb: '220,235,255', a: 1 }); for (let q = 0; q < 18; q++) lp({ x: rnd(300, 980), y: GL, vx: rnd(-30, 30), vy: -rnd(60, 160), g: 700, life: rnd(.25, .4), s: 4, rgb: '190,210,240' }); });
+    at('S.x', SH[2], () => { for (let q = 0; q < 12; q++) lp({ x: X + rnd(-55, 55), y: GL - 14 - rnd(5, 65), vx: rnd(-160, 160), vy: -rnd(60, 220), g: 300, drag: 1.2, life: rnd(.35, .5), s: rnd(8, 10), rgb: '200,214,238' }); });
+    SH.forEach((s, k) => at('S.s' + k, s, () => { s2('2c.shaft', k); lp({ kind: 'flash', x: SX[k], y: GL, s: k === 2 ? 220 : 140, life: .4, rgb: '255,230,180', a: .9 }); for (let q = 0; q < (k === 2 ? 22 : 12); q++) { const sd = q % 2 ? 1 : -1; lp({ x: SX[k] + sd * rnd(0, 30), y: GL, vx: sd * rnd(120, 360), vy: -rnd(20, 120), drag: 2.5, life: rnd(.35, .6), s: 5, rgb: '255,230,180' }); } }));
+    frame2c(t, SH[2]); ctx.save(); ctx.globalAlpha *= fo;
+    const tear = t < CLAP + .1 ? 0 : eOut(clamp((t - CLAP - .1) / 1.1));
+    const g = ctx.createLinearGradient(0, 30, 0, GL); g.addColorStop(0, `rgba(110,165,235,${.32 * tear})`); g.addColorStop(1, `rgba(200,222,248,${.2 * tear})`); ctx.fillStyle = g; ctx.fillRect(-VW, 30, VW * 3, GL - 30);
+    CL_STORM.forEach(([x, y, r, sp]) => { const xx = wrapX(x, t * .5, sp), s = Math.sign(xx - X) || 1; const d = Math.min(1, Math.abs(xx - X) / 380); puff(xx + s * 260 * tear * (1.2 - d * .6), y - 14 * tear, r, '36,44,58', .88 * na * (1 - .35 * tear)); if (tear > 0) puff(xx + s * 260 * tear * (1.2 - d * .6), y + r * .3, r * .5, '255,225,180', .12 * tear); });
+    if (t < CLAP) { ctx.strokeStyle = `rgba(175,198,232,${.55 * na})`; ctx.lineWidth = 3; ctx.beginPath(); RAIN.forEach(([a, b, sp]) => { const y = 70 + ((b * 170 + (t + 1) * 640 * sp) % 166), x = 270 + a * 760 - (y - 70) * .25; ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 26); }); ctx.stroke(); }
+    // the wet ground line; it gleams where the light lands
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(200,215,238,${.5 * na})`; ctx.fillRect(-VW, GL - 1, VW * 3, 2.5);
+    SH.forEach((s, k) => { if (t > s) lglow(SX[k], GL, 90, '255,225,170', .15 + .45 * Math.exp(-(t - s) * 4)); }); ctx.restore();
+    if (t < SH[2]) bigLv(X, GL - 14, .45 * na, { s: '19', size: 96, glow: 0, cols: ['#c0cce0', '#8494ac', '#606d84'] });
+    // shafts of sunlight slam down one by one
+    SH.forEach((s, k) => { if (t < s - .1) return; const u = clamp((t - s + .1) / .1), x = SX[k], wt = k === 2 ? 70 : 44, wb = k === 2 ? 160 : 100, yb = lerp(70, GL, u), wbb = lerp(wt, wb, u), a = (k === 2 ? .36 : .26) + .3 * (t > s ? Math.exp(-(t - s) * 4) : 1);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const sg = ctx.createLinearGradient(0, 70, 0, GL); sg.addColorStop(0, 'rgba(255,230,180,0)'); sg.addColorStop(.35, `rgba(255,230,180,${a * .6})`); sg.addColorStop(1, `rgba(255,238,205,${a})`); ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(x - wt / 2, 70); ctx.lineTo(x + wt / 2, 70); ctx.lineTo(x + wbb / 2, yb); ctx.lineTo(x - wbb / 2, yb); ctx.closePath(); ctx.fill(); ctx.restore(); });
+    // the new level stands in the middle shaft
+    if (t >= SH[2] - .02) { const u = clamp((t - SH[2] + .02) / .14); bigLv(X, GL - 14 - 16 * (1 - eOut(u)), u, { size: 108, glow: 1, label: clamp((t - SH[2] - .4) / .4) }); }
+    footStats(t, SH[2] + 1.0, GL + 42, 'S'); ctx.restore(); } };
+
+const R2C5 = {
+  '2c.night': [() => { [196, 247, 294].forEach((f, k) => tone(f, 1.3, .035, 'sine', k * .22)); tone(98, 1.2, .08); }, .04],
+  '2c.dawn': [() => { tone(52, 1.2, .6); tone(80, .35, .35, 'triangle'); [262, 330, 392, 494, 587].forEach((f, k) => tone(f, 2.4, .065, 'sine', .02 + k * .07)); tone(988, 1.8, .03, 'sine', .4); tone(1318, 1.4, .018, 'sine', .55); }, .17],
+  '2c.climb': [() => { [147, 165, 196, 220].forEach((f, k) => tone(f, .5, .05, 'triangle', k * .22)); tone(55, 1, .2); }, .06],
+  '2c.boom': [() => { tone(36, 1.5, .95); tone(54, 1, .45, 'triangle'); noise(.35, .32, 170, .7); [330, 440, 554].forEach((f, k) => tone(f, 1.8, .055, 'sine', .15 + k * .09)); }, .2],
+  '2c.rimlight': [() => { tone(1175, 1, .035, 'sine'); tone(1568, .8, .022, 'sine', .07); tone(784, 1.1, .03, 'sine', .02); }, .03],
+  '2c.under': [() => { tone(65, 1, .3); tone(130, .8, .06, 'sine', .1, 1.4); }, .05],
+  '2c.splash': [() => { noise(.08, .1, 900, .7); tone(58, .5, .6); [880, 1046, 1318, 988].forEach((f, k) => tone(f, .18, .04, 'sine', .03 + k * .05)); tone(784, .3, .06, 'sine', .02); tone(1175, .25, .035, 'sine', .06); noise(.12, .12, 1400, 1.2, .25); }, .16],
+  '2c.plink': [() => { tone(1318, .6, .07, 'sine'); tone(1976, .4, .03, 'sine', .01); tone(659, .7, .03, 'sine', .02); }, .05],
+  '2c.rain': [() => { tone(42, 1.3, .28); for (let k = 0; k < 14; k++) tone([1046, 1175, 1318, 1568, 1760][k % 5] * (k % 3 ? 1 : .5), .12, .02, 'sine', k * .07 + (k % 2) * .03); }, .06],
+  '2c.fallin': [() => { tone(1318, .9, .03, 'sine', 0, .5); tone(659, .9, .03, 'sine', .05, .5); tone(55, 1, .15, 'sine', .4); }, .05],
+  '2c.thunder': [() => { noise(1, .55, 110, .6); tone(32, 1.6, .9); noise(.14, .35, 520, .8); tone(48, .9, .4, 'triangle', .05); }, .22],
+  '2c.shaft': [(k = 0) => { tone(70 - 6 * k, .4, .5); const f = [523, 659, 784][k]; tone(f, 1.3, .08, 'triangle'); tone(f * 1.5, 1.1, .04, 'sine', .03); if (k === 2) [988, 1318].forEach((h, q) => tone(h, 1.5, .035, 'sine', .08 + q * .06)); }, .14],
+};
+// ---------- 2c round 3: Dawn is the base (round 1's sun, no rays); the stats as bars on the horizon ----------
+// one picked scene (Dawn) with four ways to show the gains; A keeps the written line for reference
+const DW = { X: 640, HY: 250, CLR: 1.0 };
+const GAIN = i => STATS[i][3] - STATS[i][2];
+const MAXG = Math.max(...[0, 1, 2, 3, 4].map(GAIN));
+const HPG = HP[1] - HP[0], MPG = MP[1] - MP[0];
+// the dawn: night sky to morning, the horizon line, the grey 19 that shatters, round 1's sun carrying the 20
+// o.cut = [x0, x1, t]: from time t the option draws the horizon itself between x0 and x1
+function dawnScene(t, key, o = {}) { const { X, HY, CLR } = DW;
+  at(key + '.n', 0, () => s2('2c.night')); at(key + '.c', CLR, () => { s2('2c.dawn'); lp({ kind: 'flash', x: X, y: HY, s: 340, life: .6, rgb: '235,245,255', a: .9 });
+    for (let q = 0; q < 30; q++) { const s = q % 2 ? 1 : -1; lp({ x: X + s * rnd(0, 80), y: HY, vx: s * rnd(240, 620), vy: -rnd(0, 40), drag: 2.5, life: rnd(.4, .7), s: 7, rgb: '255,240,215' }); }
+    for (let q = 0; q < 12; q++) lp({ x: X + rnd(-55, 55), y: HY - 14 - rnd(5, 65), vx: rnd(-140, 140), vy: -rnd(80, 260), g: 300, drag: 1.2, life: rnd(.35, .5), s: rnd(8, 10), rgb: '190,210,240' });
+    for (let q = 0; q < 40; q++) lp({ x: X + rnd(-60, 60), y: HY - 14 - rnd(0, 68), vx: rnd(-70, 70), vy: -rnd(40, 170), drag: 1.5, life: rnd(.5, .9), s: 4, rgb: '180,205,240' }); });
+  const m = t < CLR ? 0 : eOut(clamp((t - CLR) / 1.2)), na = clamp((t + .5) / .5), L = (a, b) => Math.round(lerp(a, b, m));
+  const g = ctx.createLinearGradient(0, HY - 230, 0, HY); g.addColorStop(0, 'rgba(30,60,120,0)'); g.addColorStop(.5, `rgba(${L(26, 80)},${L(48, 140)},${L(110, 215)},${.42 * na})`); g.addColorStop(1, `rgba(${L(50, 255)},${L(80, 214)},${L(150, 178)},${(.45 + .1 * m) * na})`); ctx.fillStyle = g; ctx.fillRect(-VW, HY - 230, VW * 3, 230);
+  const g2 = ctx.createLinearGradient(0, HY, 0, HY + 70); g2.addColorStop(0, `rgba(${L(50, 255)},${L(80, 210)},${L(150, 170)},${.28 * na})`); g2.addColorStop(1, 'rgba(60,90,150,0)'); ctx.fillStyle = g2; ctx.fillRect(-VW, HY, VW * 3, 70);
+  // round 1's sun: a tight ball of warm light, rising; it clears the line with the hit and settles high with a small bounce
+  const cy = t < 0 ? HY + 90 : t < CLR ? lerp(HY + 90, HY - 64, eIn(t / CLR)) : lerp(HY - 64, 128, eOut(clamp((t - CLR) / .55))) + 5 * spring(t - CLR - .55, 22, 7);
+  ctx.save(); if (t < CLR + .02) { ctx.beginPath(); ctx.rect(-VW, -VH, VW * 3, VH + HY); ctx.clip(); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const k = 1.35; lglow(X, cy, 190 * k, '255,230,180', .35 * na); lglow(X, cy, 100 * k, '255,250,235', .45 * na);
+  lglow(X, cy, 80 * k, '255,200,120', .55 * na); lglow(X, cy, 55 * k, '255,235,190', .5 * na); lglow(X, cy, 30 * k, '255,255,240', .35 * na); ctx.restore();
+  if (t >= CLR) { const a = clamp((t - CLR) / .12); bigLv(X, cy + 30, a, { size: 84, glow: 0, label: clamp((t - CLR - .3) / .4) }); if (t > CLR) lvLight(X, cy + 30, 84, '255,245,225', .8 * (1 - clamp((t - CLR - .9) / .3)), (t - CLR) / .9 * 1.2 - .1); }
+  ctx.restore();
+  // the horizon line flares at the clear; light runs out both ways
+  const fl = t > CLR ? Math.exp(-(t - CLR) * 3) : 0, la = clamp((t + .4) / .4); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const band = (x0, x1) => { ctx.fillStyle = `rgba(235,245,255,${(.5 + .5 * fl) * la})`; ctx.fillRect(x0, HY - 2.5, x1 - x0, 5 + 3 * fl); };
+  if (o.cut && t >= o.cut[2]) { band(-VW, o.cut[0]); band(o.cut[1], VW * 2); } else band(-VW, VW * 2);
+  const hg = ctx.createLinearGradient(0, HY - 26, 0, HY + 26); hg.addColorStop(0, 'rgba(200,225,255,0)'); hg.addColorStop(.5, `rgba(200,225,255,${.18 * la})`); hg.addColorStop(1, 'rgba(200,225,255,0)'); ctx.fillStyle = hg; ctx.fillRect(-VW, HY - 26, VW * 3, 52);
+  if (t > CLR && t < CLR + 1) { const d = (t - CLR) * 700, a = 1 - (t - CLR); [X - d, X + d].forEach(x => { lglow(x, HY, 60, '255,240,215', .8 * a); lstreak(x - Math.sign(x - X) * 130, HY, x, HY, 7, a, '255,240,215'); }); } ctx.restore();
+  // the old level waits on the line, grey
+  if (t < CLR) bigLv(X, HY - 14, .5 * na, { s: '19', size: 96, glow: 0, cols: ['#d0dcf0', '#8fa2c0', '#6d7f9e'] });
+  return m; }
+// a bar: dark track, light fill to u, a bright tip while filling
+function hBar(x, y, w, h, u, rgb, a = 1, tip = 1) { if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(8,16,34,.62)'; ctx.fillRect(x, y - h / 2, w, h);
+  ctx.strokeStyle = 'rgba(200,225,255,.35)'; ctx.lineWidth = 1; ctx.strokeRect(x - .5, y - h / 2 - .5, w + 1, h + 1);
+  const fw = w * clamp(u); if (fw > 0) { const g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},.7)`); ctx.fillStyle = g; ctx.fillRect(x, y - h / 2, fw, h);
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x, y - h / 2, fw, Math.max(1, h * .3)); if (tip > 0 && u < 1) lglow(x + fw, y, h * 2.4, rgb, .9 * tip); }
+  ctx.restore(); }
+const BAR_RGB = ['90,230,100', '90,160,255', '255,225,150', '255,209,0'];
+const statRows = () => [['Health', HPG, 1, 0], ['Mana', MPG, MPG / HPG, 1], ...[0, 1, 2, 3, 4].map(i => [STATS[i][0], GAIN(i), Math.max(.3, GAIN(i) / MAXG), 2])];
+
+// ---------- A. Dawn (round 1's sun), the gains written ----------
+const OPT_A3 = { name: 'A. Dawn, written', length: 7, view: V2,
+  desc: '<b>A. Dawn, written (for reference).</b> Round 2’s Dawn with round 1’s sun back: a tight ball of warm light, no rays. The grey 19 waits on the horizon, the sun clears the line with a hit, the 19 breaks apart, light runs along the horizon and the sky turns to morning. The sun settles high with the 20 in it. Your gains show quietly in one written line under the horizon.',
+  draw(S) { const t = S.lt, fo = fadeOf(t, this.length - 1.1); frame2c(t, DW.CLR); ctx.save(); ctx.globalAlpha *= fo; ctx.translate(shk(t, DW.CLR, 3, 50, 9), 0);
+    dawnScene(t, 'A'); footStats(t, DW.CLR + 1.3, DW.HY + 40, 'A'); ctx.restore(); } };
+
+// ---------- B. The line breaks into bars ----------
+const BX0 = 300, BX1 = 980, BGAP = 12, BN = 8, BW = (BX1 - BX0 - BGAP * (BN - 1)) / BN;
+const OPT_B3 = { name: 'B. Line breaks into bars', length: 7.6, view: V2,
+  desc: '<b>B. The line breaks into bars.</b> The Dawn as in A. When the light has run out along the horizon, the line snaps into eight pieces with a bright chime: little gaps open and each piece thickens into a bar (Health, Mana, the five stats and a gold one for the talent point). Centre-out, each bar fills with your gain and its “+N” pops at the tip; Health and Mana fill against each other, a stat bar is as full as its gain against your biggest one, so the stat that grew most fills all the way and glints. The names sit under the line.',
+  draw(S) { const t = S.lt, fo = fadeOf(t, this.length - 1.1), { HY, CLR } = DW, T0 = CLR + 1.05; frame2c(t, CLR); ctx.save(); ctx.globalAlpha *= fo; ctx.translate(shk(t, CLR, 3, 50, 9), 0);
+    dawnScene(t, 'B', { cut: [BX0, BX1, T0] });
+    at('B.sp', T0, () => { s2('2c.split'); for (let k = 1; k < BN; k++) { const gx = BX0 + k * (BW + BGAP) - BGAP / 2; lp({ kind: 'flash', x: gx, y: HY, s: 40, life: .3, rgb: '235,245,255', a: .9 }); for (let q = 0; q < 4; q++) lp({ x: gx, y: HY, vx: rnd(-60, 60), vy: rnd(-140, -40), g: 260, drag: 1.5, life: rnd(.35, .55), s: 4, rgb: '235,245,255' }); } });
+    if (t >= T0) { const u = eOut(clamp((t - T0) / .3)), h = lerp(5, 19, u), rows = [...statRows(), ['Talent', 1, 1, 3]], ORD = [3, 4, 2, 5, 1, 6, 0, 7];
+      rows.forEach(([nm, gn, fr, c], i) => { const x = BX0 + i * (BW + BGAP) + BGAP / 2 * (1 - u), w = BW + BGAP * (1 - u), k = ORD.indexOf(i), f0 = T0 + .35 + k * .14, fu = eOut(clamp((t - f0) / .45)) * fr;
+        at('B.f' + i, f0 + .45, () => { s2('2c.fill', k); if (fr >= 1 && c === 2) lp({ kind: 'glint', x: x + w, y: HY - 2, s: 14, life: .7 }); });
+        hBar(x, HY, w, h, t < f0 ? 0 : fu, BAR_RGB[c], 1, 1); const la = clamp((t - T0 - .2) / .3);
+        txt(nm, x + w / 2, HY + 30, `600 14px ${F}`, c === 3 ? '#ffd36a' : '#dfe6ee', 'center', la);
+        if (t > f0 + .3) { const pa = clamp((t - f0 - .3) / .2); txt('+' + gn, x + w / 2, HY - 16 - 6 * (1 - pa), `800 16px ${F}`, c === 3 ? '#ffd100' : '#1eff00', 'center', pa); } }); }
+    ctx.restore(); } };
+
+// ---------- C. Bars rise like a skyline ----------
+const SKX = [350, 930, 412, 474, 536, 744, 806, 868];
+const OPT_C3 = { name: 'C. A skyline of bars', length: 8.2, view: V2,
+  desc: '<b>C. A skyline of bars.</b> The Dawn as in A. Once the sky has turned, short upright bars stand up out of the horizon one by one, centre-out, each with a soft knock: four on each side of the sun, like a skyline catching the morning light. Health and Mana stand widest at the outer ends, as tall as their gains against each other; each stat is as tall as its gain against your biggest one (smaller than Health and Mana); the talent point is a gold one at the end. Each bar’s side facing the sun is lit, its top catches a glint and its “+N” shows above it; the names sit under the line.',
+  draw(S) { const t = S.lt, fo = fadeOf(t, this.length - 1.1), { X, HY, CLR } = DW, T0 = CLR + .95; frame2c(t, CLR); ctx.save(); ctx.globalAlpha *= fo; ctx.translate(shk(t, CLR, 3, 50, 9), 0);
+    const m = dawnScene(t, 'C'); const rows = [...statRows(), ['Talent', 1, .7, 3]], ORD = [4, 5, 3, 6, 2, 7, 0, 1];
+    rows.forEach(([nm, gn, fr, c], i) => { const x = SKX[i], k = ORD.indexOf(i), s0 = T0 + k * .13; if (t < s0) return; const H = c < 2 ? 50 + 34 * fr : c === 3 ? 34 : 18 + 42 * fr, u = clamp((t - s0) / .32), h = H * eOut(u) + 7 * spring(t - s0 - .32, 26, 8) * (u >= 1 ? 1 : 0), w = c < 2 ? 38 : 30;
+      at('C.s' + i, s0 + .32, () => { s2('2c.stand', k); lp({ kind: 'flash', x, y: HY - H, s: 34, life: .3, rgb: '255,240,215', a: .8 }); });
+      const rgb = c === 3 ? '255,209,0' : BAR_RGB[c], side = Math.sign(X - x);
+      ctx.save(); const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0); const lit = `rgba(${rgb},.95)`, dim = `rgba(${rgb},.42)`; g.addColorStop(0, side < 0 ? lit : dim); g.addColorStop(1, side > 0 ? lit : dim);
+      ctx.fillStyle = 'rgba(8,16,34,.55)'; ctx.fillRect(x - w / 2 - 2, HY - h - 2, w + 4, h + 2); ctx.fillStyle = g; ctx.fillRect(x - w / 2, HY - h, w, h);
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,250,235,.55)'; ctx.fillRect(x - w / 2, HY - h, w, 3); lglow(x, HY - h, 26, '255,240,215', .35 * m); ctx.restore();
+      if (u >= 1) { const pa = clamp((t - s0 - .35) / .25); txt('+' + gn, x, HY - h - 10 - 5 * (1 - pa), `800 16px ${F}`, c === 3 ? '#ffd100' : '#1eff00', 'center', pa); }
+      txt(c === 3 ? 'Talent' : nm, x, HY + 26, c === 3 ? `600 13px ${F}` : `600 14px ${F}`, c === 3 ? '#ffd36a' : '#dfe6ee', 'center', clamp((t - s0) / .3)); });
+    ctx.restore(); } };
+
+// ---------- D. Health and mana are the horizon ----------
+const TKX = [390, 490, 590, 690, 790, 890];
+const OPT_D3 = { name: 'D. Health & mana horizon', length: 7.6, view: V2,
+  desc: '<b>D. Health and mana are the horizon.</b> The Dawn as in A, but the horizon is two long bars lying on top of each other: Health (green) and Mana (blue), dim through the night and filled to your old values. When the sun clears the line, the light running out both ways lights them from the centre and adds your gain as a bright piece at both ends, Mana a beat after Health, with “Health +59” and “Mana +35” above the ends. Then the five stats and the talent point drop down under the line as ticks of light with a soft knock, each as long as its gain against your biggest one; the names and “+N” sit in one row below.',
+  draw(S) { const t = S.lt, fo = fadeOf(t, this.length - 1.1), { X, HY, CLR } = DW, x0 = 300, x1 = 980; frame2c(t, CLR); ctx.save(); ctx.globalAlpha *= fo; ctx.translate(shk(t, CLR, 3, 50, 9), 0);
+    dawnScene(t, 'D', { cut: [x0, x1, -9] }); const na = clamp((t + .4) / .4);
+    at('D.h', CLR + .02, () => s2('2c.double', 0)); at('D.m', CLR + .27, () => s2('2c.double', 1));
+    // two bars, 10 px with a 2 px gap: dim to the level-19 value through the night; the running light lights them and adds the gain at both ends
+    [[HY - 6, 0, 0, HP], [HY + 6, 1, .25, MP]].forEach(([y, c, dl, V]) => { const d = t < CLR + dl ? 0 : (t - CLR - dl) * 700, half = (x1 - x0) / 2, u = clamp(d / half), ho = half * V[0] / V[1], rgb = BAR_RGB[c];
+      ctx.save(); ctx.globalAlpha *= na; ctx.fillStyle = 'rgba(8,16,34,.7)'; ctx.fillRect(x0, y - 5, x1 - x0, 10); ctx.fillStyle = `rgba(${rgb},.3)`; ctx.fillRect(X - ho, y - 5, 2 * ho, 10);
+      if (u > 0) { const r = half * u, ro = Math.min(r, ho); ctx.fillStyle = `rgba(${rgb},.95)`; ctx.fillRect(X - ro, y - 5, 2 * ro, 10);
+        if (r > ho) { ctx.fillStyle = 'rgba(235,255,235,1)'; [[X - r, r - ho], [X + ho, r - ho]].forEach(([gx, gw]) => ctx.fillRect(gx, y - 5, gw, 10)); }
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(X - r, y - 5, 2 * r, 3);
+        if (u < 1) [X - r, X + r].forEach(px => lglow(px, y, 26, rgb, .9)); else { const ga = Math.exp(-(t - CLR - dl - half / 700) * 2); [x0, x1].forEach(px => lglow(px, y, 30, rgb, .8 * ga)); } } ctx.restore();
+      const la = clamp((t - CLR - dl - .75) / .3); if (la > 0) { const s = c ? 'Mana ' : 'Health ', g = '+' + (c ? MPG : HPG), fx = c ? x1 : x0, f1 = `600 14px ${F}`, f2 = `800 15px ${F}`, w = tw(s, f1) + tw(g, f2);
+        const lx = c ? fx - w : fx, ly = HY - 20; txt(s, lx, ly, f1, '#dfe6ee', 'left', la); txt(g, lx + tw(s, f1), ly, f2, '#1eff00', 'left', la); } });
+    const T0 = CLR + 1.25, rows = [0, 1, 2, 3, 4].map(i => [STATS[i][0], GAIN(i), Math.max(.3, GAIN(i) / MAXG), 2]).concat([['Talent', 1, .6, 3]]), ORD = [2, 3, 1, 4, 0, 5];
+    rows.forEach(([nm, gn, fr, c], i) => { const x = TKX[i], k = ORD.indexOf(i), s0 = T0 + k * .12; if (t < s0) return; const L = 14 + 30 * fr, u = eOut(clamp((t - s0) / .28)), ly = HY + 12 + L * u + 3 * spring(t - s0 - .28, 24, 8) * (u >= 1 ? 1 : 0), rgb = c === 3 ? '255,209,0' : '255,225,150';
+      at('D.t0' + i, s0, () => lp({ kind: 'flash', x, y: HY + 11, s: 26, life: .25, rgb, a: .9 })); at('D.t' + i, s0 + .28, () => s2('2c.drip', k)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lstreak(x, HY + 11, x, ly, 5, .95, rgb); lglow(x, ly, 13, rgb, .8); ctx.restore();
+      const pa = clamp((t - s0 - .25) / .25); txt(c === 3 ? 'Talent' : nm, x, HY + 78, `600 14px ${F}`, c === 3 ? '#ffd36a' : '#dfe6ee', 'center', pa); txt('+' + gn, x, HY + 97, `800 16px ${F}`, c === 3 ? '#ffd100' : '#1eff00', 'center', pa); });
+    ctx.restore(); } };
+
+const OPTS = { A: OPT_A3, B: OPT_B3, C: OPT_C3, D: OPT_D3 };
+const R2C7 = {
+  '2c.split': [() => { [1318, 1568, 1760, 2093].forEach((f, k) => tone(f, .5, .03, 'sine', k * .03)); tone(659, .7, .05, 'triangle'); tone(82, .3, .25); tone(66, .45, .5); }, .06],
+  '2c.fill': [(k = 0) => { const f = [392, 440, 494, 523, 587, 659, 784][k % 7]; tone(f, .35, .07, 'triangle'); tone(f * 2, .25, .025, 'sine', .02); }, .05],
+  '2c.stand': [(k = 0) => { tone(66 - 3 * (k % 4), .28, .45); tone([294, 330, 392, 440, 494, 523, 587, 659][k % 8], .4, .07, 'triangle', .01); }, .08],
+  '2c.double': [(k = 0) => { [[392, 494, 587], [330, 415, 494]][k].forEach((f, q) => tone(f, 1.1, .05, 'sine', q * .05)); tone(k ? 98 : 110, .5, .2); }, .08],
+  '2c.drip': [(k = 0) => { const f = [784, 880, 988, 1046, 1175, 1318][k % 6]; tone(f, .35, .05, 'sine'); tone(f / 2, .2, .03, 'triangle'); tone(72 - 3 * (k % 3), .22, .38); }, .04],
+};
+const BIG = 'Georgia, "Times New Roman", serif';
+const PENT = [262, 294, 330, 392, 440, 523, 587, 659];
+const SOUNDS = Object.assign({
+  'T7.open': [() => { tone(110, .15, .3); tone(330, .2, .06, 'triangle'); }, .035],
+  'T7.roll': [() => { [0, .07, .14].forEach((d, k) => tone([392, 494, 587][k], .12, .1, 'triangle', d)); }, .045],
+  'T7.close': [() => { tone(294, .2, .07, 'triangle'); tone(80, .12, .15); }, .035],
+  'A.out': [() => { noise(.04, .3, 700, .9); tone(392, .2, .12, 'triangle'); tone(98, .12, .25); }, .08],
+  'A.hit': [() => { tone(50, .5, .7); tone(100, .25, .35, 'triangle'); noise(.08, .35, 450, 1); tone(523, .7, .14, 'triangle', .01); tone(784, .5, .06, 'sine', .01); }, .15],
+  'B.burst': [(k = 0) => { tone([392, 349, 330][k], .14, .12, 'triangle'); noise(.03, .25, 650, 1.1); tone(90 - 8 * k, .12, .3); }, .08],
+  'B.hit': [() => { tone(52, .45, .65); tone(104, .22, .32, 'triangle'); noise(.07, .3, 480, 1); tone(587, .6, .12, 'triangle', .01); }, .14],
+  'C.thrust': [() => { noise(.05, .32, 700, .9); tone(110, .18, .35); tone(440, .25, .12, 'triangle'); }, .1],
+  'C.draw': [() => { [0, .18, .36].forEach((d, k) => tone([262, 330, 392][k], .45, .07, 'triangle', d)); tone(65, .7, .12, 'sine', 0); }, .06],
+  'C.settle': [() => { tone(60, .3, .45); tone(523, .5, .1, 'triangle', .01); noise(.04, .15, 600, 1.2); }, .1],
+  'D.out': [(i = 0) => { noise(.03, .25, 700, 1); tone(i ? 349 : 392, .15, .1, 'triangle'); }, .06],
+  'D.hit': [(i = 0) => { const m = i ? .89 : 1; tone(58 * m, .4, .55); tone(116 * m, .2, .3, 'triangle'); noise(.06, .26, 480, 1); tone((i ? 440 : 523), .5, .12, 'triangle', .01); }, .12],
+  'E.power': [() => { tone(65, .35, .45); tone(262, .5, .1, 'triangle'); tone(392, .45, .07, 'triangle', .03); noise(.04, .12, 600, 1.2); }, .1],
+  'E.tick': [(k = 0) => { tone([523, 440, 494][k % 3], .06, .06, 'triangle'); }, .022],
+  'E.stat': [(i = 0) => { const f = [392, 440, 392, 494, 440, 523][i]; tone(f, .22, .12, 'triangle'); tone(f / 2, .1, .05); }, .05],
+  'E.done': [() => { [392, 494, 587].forEach((f, k) => tone(f, .55, .08, 'triangle', k * .03)); tone(98, .2, .2); }, .07],
+  'F.click': [(k = 0) => { tone([392, 440, 523][k], .09, .08, 'triangle'); tone(98, .07, .14); }, .05],
+  'F.clack': [(k = 0) => { tone([330, 294, 262][k], .08, .07, 'triangle'); tone(82, .08, .12); }, .04],
+  'F.home': [() => { tone(60, .28, .4); tone(392, .45, .08, 'triangle', .01); tone(587, .4, .05, 'triangle', .03); }, .09],
+  'I.top': [() => { tone(784, .6, .08, 'triangle'); tone(988, .55, .06, 'triangle', .04); tone(1175, .5, .05, 'triangle', .08); tone(98, .25, .2); }, .08],
+  'K.hit': [() => { tone(58, .3, .45); noise(.05, .12, 650, 1.1); tone(196, .25, .06, 'triangle'); }, .09],
+  'M.stretch': [() => { tone(220, .3, .1, 'triangle', 0, 1.5); tone(110, .3, .12, 'sine', 0, 1.3); }, .07],
+  'M.snap': [() => { tone(64, .35, .55); tone(330, .3, .09, 'triangle'); tone(659, .5, .06, 'triangle', .02); noise(.05, .2, 650, 1.1); }, .1],
+  'O.land': [(i = 0) => { tone([523, 587, 659, 784, 880][i % 5], .12, .045, 'triangle'); }, .03],
+  'G.tier': [(i = 0) => { const b = [392, 494, 587][i]; [0, .06, .12].forEach((d, k) => tone(b * [1, 1.25, 1.5][k], .5, .06 + .01 * i, 'triangle', d)); tone(b / 4, .2, .12); }, .07],
+}, CHARGE_SOUNDS);
+// ---------- engine ----------
+let S = null, OPT = 'A', SPEED = 1, FROZEN = false, FIT = { k: 1, x: 0, y: 0 };
+function begin(opt, mute = false) { OPT = opt; LP.length = 0; S = { t: 0, lt: -DING, dt: 0, mute, nums: {}, fired: {}, end: DING + OPTS[opt].length }; }
+function step(dt) { S.t += dt; S.dt = dt; S.lt = S.t - DING; if (S.t > S.end + .6 && document.getElementById('loop').checked && !S.mute) begin(OPT); }
+function fit() { const v = document.getElementById('whole').checked ? [0, 0, VW, VH] : OPTS[OPT].view, vw = v[2] - v[0], vh = v[3] - v[1], k = Math.min(PW / vw, PH / vh); FIT = { k, x: (PW - vw * k) / 2 - v[0] * k, y: (PH - vh * k) / 2 - v[1] * k }; }
+function render(dt) { fit(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, PW, PH); ctx.setTransform(DPR * FIT.k, 0, 0, DPR * FIT.k, DPR * FIT.x, DPR * FIT.y);
+  world(); try { OPTS[OPT].draw(S); } catch (e) { window.__errs = (window.__errs || 0) + 1; console.error(e); } drawLP(dt);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.font = '600 13px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = 'rgba(255,211,106,.85)'; ctx.fillText(OPTS[OPT].name, 12, PH - 12); }
+let last = performance.now();
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!FROZEN && S) { step(dt); render(dt); } }
+
+// ---------- checks: muted stills / filmstrips (never untick the page's Sound box) ----------
+function goTo(opt, t, dt = 1 / 60) { begin(opt, true); for (let x = 0; x < t; x += dt) { step(dt); render(dt); } }
+window.__film = (rows, cols = 3, crop = null) => { FROZEN = true; const sc = document.getElementById('stills'); fit(); const c = crop || OPTS[rows[0][0]].view, k = 1.4, cw = (c[2] - c[0]) * k, chh = (c[3] - c[1]) * k, n = rows.length;
+  sc.width = cw * cols; sc.height = (chh + 16) * Math.ceil(n / cols); sc.style.width = Math.min(PW, cw * cols / DPR) + 'px'; sc.style.height = 'auto'; const g = sc.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, sc.width, sc.height);
+  rows.forEach(([o, t], i) => { goTo(o, t); const x = (i % cols) * cw, y = Math.floor(i / cols) * (chh + 16); g.drawImage(cv, FIT.x * DPR + c[0] * FIT.k * DPR, FIT.y * DPR + c[1] * FIT.k * DPR, (c[2] - c[0]) * FIT.k * DPR, (c[3] - c[1]) * FIT.k * DPR, x, y + 16, cw, chh);
+    g.fillStyle = '#ffd36a'; g.font = '13px system-ui'; g.fillText(`${o} t=${(t - DING).toFixed(2)}`, x + 4, y + 12); }); document.body.classList.add('stills'); return n + ' frames'; };
+window.__unfreeze = () => { document.body.classList.remove('stills'); FROZEN = false; begin(OPT); };
+window.__checkAll = () => { const r = {}; for (const k of Object.keys(OPTS)) for (const dt of [1 / 240, 1 / 60, .05]) { window.__errs = 0; try { goTo(k, DING + OPTS[k].length + .8, dt); r[k + "@" + dt.toFixed(3)] = window.__errs ? "draw errors: " + window.__errs : LP.length ? "LP left: " + LP.length : "ok"; } catch (e) { r[k + '@' + dt.toFixed(3)] = e.message; } } return r; };
+
+// ---------- the dock ----------
+const fdesc = document.getElementById('fdesc');
+function play(opt) { begin(opt); fdesc.innerHTML = OPTS[opt].desc; document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === opt)); }
+document.getElementById('decide').innerHTML = '<div class="row"><span>Level up (19 → 20)</span><div class="seg">' + Object.keys(OPTS).map(k => `<button class="play" data-p="${k}">▶ ${OPTS[k].name}</button>`).join('') + '</div></div>'
+  + '<div class="row"><span>On a phone</span><div style="color:var(--muted)">Tap the game screen for full screen (it replays), tap again to come back. ⓘ About shows what each option does.</div></div>';
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) play(b.dataset.p); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); SPEED = +b.dataset.s; });
+document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+screenEl.onclick = () => { if (FROZEN) return; document.body.classList.toggle('full'); resize(); document.getElementById('hint').textContent = document.body.classList.contains('full') ? 'tap: back' : 'tap: full screen'; begin(OPT); };
+fdesc.innerHTML = '<b>Press ▶ on an option.</b> Each plays one tenth level, zoomed on where it plays; “Whole game screen” in Sound &amp; view shows its real size.<br><br>' + Object.values(OPTS).map(o => o.desc).join('<br><br>');
+Object.assign(SOUNDS, R12S, R2C, R2C5, R2C7);
+autoLevel(SOUNDS).catch(() => {});
+begin('A', true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

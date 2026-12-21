@@ -1,88 +1,94 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-17, **stop point**. **1.5.1 is RELEASED** (tag v1.5.1, commit fd43fa0: the whole XP section
-+ the 1.4.1 fixes; GitHub zip checked, CurseForge upload by the packager, CurseForge description pasted by the user).
-**Current work: 2b Ascension (level-ups) for 1.6.0.** Read this first, then CLAUDE.md and `docs/leveling.md` (open the
-"2b Ascension: framing" section to its end, not the whole file)._
+_Last checkpoint: 2026-12-20 (stop point). 1.5.2 released (8598d42); working on 1.6.0 level-ups. Read this first, then
+CLAUDE.md. Kit plugin now 0.11.0 (kickoff, critic, animation-craft load on their own; restart the app if a session
+still shows 0.9.8). Older STATE detail: leveling.md "STATE.md archive (2026-12-20)"._
 
-## Where to pick up: 2b Ascension (the every-level-up moment), designing
-- The design log is leveling.md "### 2b Ascension: framing (2026-12-16)" down to "Round 4 (player frame), picked".
-  Rounds 1-2 had no keeper (round 1 `levelup-2b` + `-r2` read as cinematic; round 2 `-r3` + `-r4` too plain). Round 3:
-  the fixed-spot page `levelup-2b-spot.html` (F Gathering light, G Stat pips, H Compact drop, I Block stack) was "much
-  better", **parked** for the user to come back to; its player-frame page was restarted as round 4.
-- **Round 4 is built and waiting for the user's verdict**: `levelup-2b-frame.html` (J Bars stretch, K Bars morph,
-  L Level badge) and `levelup-2b-frame2.html` (M Frame widens, N Bars overflow); one end layout each, critic pass done.
-- Those pages (all `docs/mockups/levelup-2b*.html`, 7 files) are **uncommitted**: commit them with the next 2b commit.
-- What changed around 2b in the main session (2026-12-17), so the design fits:
-  - **The 1h level-up finales are gone** (set aside in `deprecated/xp-finales/`). The bar now does a calm **Rewind** on
-    every level-up (a shine runs over the full bar, the fill rewinds to empty, the new level's XP fills in; XPBar.lua).
-    2b plays alongside it: the info moment (new level + what you gained) must not echo the Rewind (no light sweeping the
-    XP bar) and the bar's turnover stays calm; the show belongs to 2b/2c. Memory levelup-outscale-10pct (superseded).
-  - **The XP bar settings page is gone** (it was only tests; code in `deprecated/xp-test-page/`). 2b/2c tests need a home
-    when built: ask (the first page's quick tests, or bring a test page back).
-  - 2b + 2c (Cinematic, every tenth level) **ship together in 1.6.0**. GitHub milestone **1.6.0** (opened 2026-12-17)
-    lists level-ups (in the works now), reputation, dungeon recap, pickpocketing #1, appearances #2: "keep everything
-    together for now" (the user isn't sure of the split yet). CurseForge "Coming next" says the same.
-  - Still to ask on the user's next real ding: the two `/run` lines in leveling.md (does Forever show a level-up toast;
-    the PLAYER_LEVEL_UP payload). Real level-ups work in game (Rewind tested).
-- Rules for these rounds: nothing circles the character (not feasible); anchors = the game's level-up toast (if Forever
-  has one), the player frame, a fixed screen spot; deep, not wide (four full options, no shared quick base, no shared end
-  layouts); kickoff from the kit source (memory kit-source-path).
+## NEXT SESSION: the user's asks, in order (2026-12-20)
+The user: "We need a new session. Make a stop point to pitch new ideas and 1 recreation of richochet. I think it would be
+worth revisiting our normal lvl up moments too to see how much better they could be if at all we can do whatever order
+is recommended." Recommended order (tell the user, they may flip it):
+1. **Revisit the every-level moment (2b) first, one round.** Why first: it plays every level, and the tenth level must
+   out-hit it without echoing it, so its quality sets the tenth level's bar. Kickoff (framing checkboxes: what to
+   improve, bars, sheet or both), then four whole options with the locked 2b as A (`levelup-2b-r14.html` bars +
+   `levelup-2b-stats-final.html` sheet, copied unchanged). If none beats the lock in that round, keep the lock, move on.
+   State: not started.
+2. **Tenth level from scratch:** pitch new whole-scene ideas (checkboxes with beat sheets) **plus one faithful
+   recreation of the user's Ricochet concept** (below), built at full quality. State: not started; all earlier tenth
+   pages are history, not bases.
+Fresh session from this file (kit section 12: three rounds without a keeper = restart in a new session).
 
-## Done today (2026-12-17, main session)
-- XP fixes from in-game tests: soft glows (small textures, D.px), no kill rim embers, rested art in the wipe, the inn
-  stretch grows, soft quest notches lined up with the game's (1 px right of i/20), Pinpoint-spark quest orbs (bigger,
-  no glints), the Rewind level-up, a smooth rested discovery mist, inn enter/leave sounds every time, resting silent,
-  the loot window's "Worth from" double tooltip (label too long for the dropdown).
-- 1e 10% energy round (side session): pages `xp-tenth-energy/curtain/sparks.html`; **the Spark curtain stays**.
-- Released 1.5.1; issues #3 #4 closed with release comments; milestone 1.5.0 renamed 1.5.1 and closed.
-- XP checks still open in real play: only **turning blue** (rested from 0 in an inn); fine in tests.
-- **Release rule** (memory release-whole-sections): no bump, dated changelog or tag until the user says "release new
-  version". Commit only when asked.
+## Mockup contract (read before ANY mockup work; user + Claude, 2026-12-20)
+Why: 1.5.x and 1.6.0 rounds ran long. The installed kit was 0.9.8, so the kickoff, critic, taste and animation-craft
+lessons (0.9.9-0.11.0) never loaded, and the tenth-level session didn't read them from source. Every round:
+1. Run `wow-design-kickoff`; read wow-design-ideas (section 13 + taste.md) and `wow-animation-craft` before pitching.
+2. Quality bar = the locked 2b hit (`levelup-2b-r14.html`), the popup Epic arrival (`popups.html`), plus alchemy.html,
+   tailoring.html, skillup-p2.html, gathering-p2.html, xp-kills-p2.html, xp-quests-r17.html: layered additive light,
+   hot cores in blooms, glints, streaks, springs. Never flat spike triangles, thin single-line rings or ellipses,
+   impact frames, or ray fans as plain strokes.
+3. Four options max, built one at a time, each its own drawing, payoff and sound (no shared kit options plug into).
+4. Motion copies real physics (reflection, momentum, drag); write the model before drawing.
+5. Filmstrips at play speed and full screen beside the quality bar; `mockup-critic` agent on them; fix all, then show.
+6. "Don't reuse assets" = not the every-level moment's coins/strikes; never lower the craft. An ambiguous direction
+   word gets one checkbox question before building.
+
+## Tenth level: the brief for the restart
+- **Fixed:** the every-level 2b (Edge strikes + stat sheet) is locked unless step 1 replaces it. The tenth level
+  touches only the player frame, the XP bar and free screen space; shows every gain, health/mana and the talent point;
+  hits at least as hard as 2b (contact, weight, hit sounds; "not short but snappy and nice impacts"). A scene = all
+  parts interact (what flies is what lands the stats), escalating to a finale (design-ideas section 4).
+- **The user's Ricochet (build faithfully):** a bolt shoots out of the level number, ricochets with real reflections,
+  speeds up until blindingly fast, after-image lines on the screen / a "freeze", then slams hard into the nameplate with
+  shockwaves that echo; the stats come out of that.
+- **Liked over the rounds (direction, not bases):** meteors pelting the bars; health/mana exploding out and refilling
+  (Eruption; worry: other unit-frame addons); Souls "Victory achieved" line; Gravity well; Wellspring; the stat sheets'
+  direction (a card whose numbers grind up from 0; growth bars, stats yellow not green); Crossfire as an idea (slow shots
+  building to heavy gunfire). Wanted feeling once: earned milestone + quiet pride; references: Souls, Zelda heart
+  container, WoW's gold column, Persona 5, Pokémon evolution.
+- **Rejected (never again):** impact frames; flat spike stars, thin ellipse shockwaves; random-hop ricochets; black
+  hole, spinning coins, bent space; busy spark/ember swarms, small-area moments; odometers, hammers/stamps, combo
+  counters, equalizer pillars, tile slams, glass break, blinds/shutters, stars/constellations, lottery, characters,
+  gilded, zig-zags, time/kill recaps, anything around the character, any other game UI.
+- History: leveling.md "Tenth level" sections (read the verdicts only). Last pages: `levelup-tenth-rico.html`,
+  `-cross.html` (src t10k.js/t10l.js; verdict: worse, impact frames removed).
+
+## Priorities (user, 2026-12-18)
+- 1.6.0 (GitHub milestone): level-ups (2b + tenth), reputation, dungeon recap (may move), pickpocketing #1,
+  appearances #2, XP effect size/position #5. "Keep everything together for now."
+- Later, the remaster: run every pre-1.4.0 part (popups, loot rain, bag, loot window, settings) through the current
+  process. Option J (a tenth-level loot rain of every drop since the last tenth level) waits for the loot rain rework.
+
+## Not yet verified in game
+- 2b/tenth are mockups only. XP: only **turning blue** (rested from 0 in an inn) unchecked in real play.
+- On the next real ding, the two `/run` lines in leveling.md (Forever level-up toast? PLAYER_LEVEL_UP payload).
+- When 2b is built, its tests need a home (the first page's quick tests or a test page): ask.
 
 ## Locked designs
-All XP locks and their pages are in leveling.md (parts table + recipes): 1a kills (xp-kills-p2), 1b quests
-(xp-quests-r17; orbs xp-quests-orbs B Pinpoint sparks), 1e 10% (xp-tenth), 1f discovery (xp-discover), level transition
-Rewind (xp-levelup E; the 1h finales are set aside), 1d rested (xp-rested*.html), 1g sound levels (xp-levels.html).
-
-## How design rounds go well (keep doing it)
-- Checkbox pitches (AskUserQuestion) for options, refinements and diagnoses; four whole options a round.
-- Check each option in motion (every moment × dt), silent sound runs, stills; **mockup-critic** before showing.
-- Size effects for the viewing size (phone); judge at full screen.
+XP locks and pages: leveling.md (1a kills xp-kills-p2, 1b quests xp-quests-r17, 1e 10% xp-tenth, 1f xp-discover,
+Rewind xp-levelup E, 1d rested, 1g sound levels). 2b bars "Z Edge strikes" + 2b stat sheet: leveling.md "2b bars
+LOCKED", "2b STAT SHEET LOCKED". The bar does a calm Rewind every level; 2b must not echo it.
 
 ## View and tools
-- View mode **pc** (memory view-mode.md): open pages in the browser pane; on the phone, send them with SendUserFile.
-- Browser pane: pages from the "mockups" preview server (`.claude/launch.json`, port 8765, **never commit it**:
-  preflight's 2 errors are only that file).
-- Sounds: `tools/render-media.ps1` (background) + `renderAll('XR')` in the pane + `bash tools/convert-media.sh`;
-  the finale and rested level fixes were ffmpeg passes on the OGGs (chains in leveling.md): re-renders need them again.
-- No node or python: perl/sed or the Edit tool. In-game data: `DopamineLootDB.xpFillDiag` (fill/mask diag),
-  BugGrabber in the account SavedVariables (CLAUDE.local.md).
-
-## Open error (not reproduced)
-- 2026-12-03 BugGrabber: `Blizzard_Menu/Menu.lua:2023` secret values "tainted by 'DopamineLoot'" in a menu with a
-  submenu; our only Menu use is `ns.UI.Dropdown` (`Settings.lua`).
-
-## Design quality bar (match on round 1)
-- `docs/mockups/alchemy.html`, `tailoring.html`, `skillup-p2.html`, `gathering-p2.html`; XP: `xp-kills-p2.html`,
-  `xp-quests-r17.html`.
+- The user is often on the phone (Remote Control): send pages with SendUserFile (display render); `view-mockup` skill.
+- Preview server "mockups" (`.claude/launch.json`, port 8765, root docs/mockups, **never commit it**). The pane plays
+  no sound; checks muted (`window.__mute`), reload after.
+- Tenth-level pages build from `docs/mockups/src/` (`buildt10w.sh out.html a.js+b.js "h1"`); a fresh round starts from
+  the kit template instead.
+- No node or python: perl/sed or Edit. Sounds: `tools/render-media.ps1` + `bash tools/convert-media.sh`.
 
 ## User preferences (beyond CLAUDE.md and memory)
-- Privacy: the only public identity is **Bempis**. Never `--no-verify`. Tag/publish only with the user's OK. Only `/dl`.
-- Bundle steps. Answers concise. The user voice-types: when a phrase doesn't parse, ask which part they mean
-  (2026-12-16: "the glow looked square" was read as the fill).
+- Privacy: only **Bempis**. Never `--no-verify`. No bump/changelog/tag until "release new version". Commit only when asked.
+- Answers concise; voice-typed, so ask when a phrase doesn't parse. Tokens matter: no wasted rounds.
 
 ## Gotchas
 - Lua with backslashes: Write/Edit, never bash heredocs. LootPack.lua is near 200 main-chunk locals.
-- The XP fill uses the game's own texcoords as they are (tested 2026-12-07 and again 2026-12-16): don't remap them.
-- Forever: no `MouseIsOver`; `SetRotation` only reliable on square textures; models after `Show()`; no AnimationGroups.
+- The XP fill uses the game's texcoords as they are (tested twice): don't remap them.
+- Forever: no `MouseIsOver`; `SetRotation` only on square textures; models after `Show()`; no AnimationGroups.
 - Never delete the AddOns junction with `rm -rf`. The game is on the **DEV files**.
+- Open error (not reproduced): 2026-12-03 `Blizzard_Menu/Menu.lua:2023` taint in a submenu menu (`ns.UI.Dropdown`).
 
 ## Recent history (newest first)
-- 2026-12-17: XP fixes from in-game tests, 1e energy round (Spark curtain kept), **1.5.1 released**, GitHub tidied; stop point.
-- 2026-12-16: in-game fixes to the XP build; 2b rounds 1-4 (side session).
-- 2026-12-15/16: built 1h finales, 1d rested (+38 sounds), the kill flip; two reviewer passes fixed.
-- 2026-12-15: 1.5.0 published by mistake, taken down (release deleted, CurseForge file archived; tag stays).
-- 2026-12-14: 1g sound rounds + levelling pass done. 2026-12-13/14: 1d Rested design done.
-- 2026-12-12/13: 1b, 1e, 1f, 1h designs done. 2026-12-07/08: 1a built and tested.
-- Earlier: leveling.md, skillup.md, gathering.md, pile.md, rain-chain.md; git log.
+- 2026-12-20: tenth-level rounds (gravity, siphon, high impact, ricochet/crossfire): no keeper; process diagnosed, kit
+  updated to 0.11.0, restart planned. Stop point.
+- 2026-12-18: 1.5.2 (herb pops once, #6). 2026-12-17: 2b bars + sheet locked; 1.5.1 released.
+- 2026-12-16: 2b rounds 1-4. 2026-12-15/16: 1h finales, 1d rested. Earlier: leveling.md, skillup.md, git log.

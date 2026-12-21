@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2b level-up, round 9: bar shapes and number ticks</title>
+<!-- From the wow-addon-kit mockup template + the light kit (wow-animation-craft). Each option draws its own scene, timing
+     and sound; the only shared parts are the engine, the light kit, the audio helpers and the game's own UI (the player
+     frame, XP bar, action bars), which the options act on. -->
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 236px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#hint { position: absolute; right: 10px; top: 8px; color: rgba(255,255,255,.5); font-size: 12px; pointer-events: none; z-index: 5; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+body.full #panel { display: none; } body.full #screen { inset: 0 !important; border: 0; border-radius: 0; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.95); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 9px 12px; font-size: 14px; }
+  #head small { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Level-up: round 9, bar shapes and number ticks</h1><button id="infoBtn">ⓘ About</button><small>Every level-up: the new level and your stats going up.</small></div>
+<div id="tabs"><button data-tab="decide" class="on">Deciding now</button><button data-tab="final">Final</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="decide" id="decide"></div>
+<div class="tab" data-tab="final" id="final"><div class="row"><span>Nothing locked yet</span><div></div></div></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost" checked> Phone boost</label></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>View</span><div class="toggles"><label><input type="checkbox" id="whole"> Whole game screen (off: zoomed on the frame)</label><label><input type="checkbox" id="loop"> Loop</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><canvas id="stills"></canvas><div id="hint">tap: full screen</div></div>
+<script>
+'use strict';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let PW = 0, PH = 0; const DPR = window.devicePixelRatio || 1;
+function resize() { const r = screenEl.getBoundingClientRect(); PW = r.width; PH = r.height; cv.width = PW * DPR; cv.height = PH * DPR; cv.style.width = PW + 'px'; cv.style.height = PH + 'px'; }
+addEventListener('resize', resize); resize();
+
+// ---------- math ----------
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2), eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const spring = (t, f = 28, k = 7) => t < 0 ? 0 : Math.exp(-t * k) * Math.sin(t * f);   // a damped jolt
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+// ---------- the light kit (wow-animation-craft), in the level-up gold ----------
+const LP = [], CB = '255,190,80', CW = '255,255,255', CL = '255,228,160';
+function lglow(x, y, r, rgb, a) { if (a <= 0 || r <= .2) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.4, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function lspark(x, y, s, a, rgb = CB) { lglow(x, y, s * 3.4, rgb, a * .5); lglow(x, y, s * 1.2, CW, a); }
+function lglint(x, y, s, rot, a) { if (a <= 0 || s <= .5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lglow(0, 0, s * .7, CB, a * .6); ctx.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[s * .08, s], [s, s * .08]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function lstreak(x0, y0, x1, y1, w, a, rgb = CB) { if (a <= 0) return; ctx.lineCap = 'round'; for (const [ww, col, aa] of [[w, rgb, a * .55], [w * .38, CW, a]]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${aa})`); ctx.strokeStyle = g; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } }
+function lp(o) { LP.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, delay: 0, life: .6, s: 2, kind: 'spark', tw: rnd(0, 6.28), rot: rnd(-.4, .4) }, o)); }
+function drawLP(dt) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of LP) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; if (p.upd) p.upd(p, dt); const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.y = p.land; p.age = p.life; if (p.onLand) p.onLand(p); continue; }
+    const k = clamp(p.age / p.life), rgb = p.rgb || CB;
+    if (p.kind === 'spark') { const sp = Math.hypot(p.vx, p.vy), L = Math.min(p.maxL || 26, sp * .04), a = 1 - k * k; if (L > 1.5) lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.5, a * .8, rgb); lspark(p.x, p.y, p.s * (1 - k * .5), a, rgb); }
+    else if (p.kind === 'ember') lspark(p.x, p.y, p.s, (1 - k) * (.55 + .45 * Math.sin(p.age * 34 + p.tw)), rgb);
+    else if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), sc = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * sc * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5)); }
+    else if (p.kind === 'flash') lglow(p.x, p.y, p.s * (.35 + .65 * eOut(clamp(k * 3))), p.rgb || CW, (1 - k) ** 2 * (p.a || 1)); }
+  ctx.restore(); for (let i = LP.length - 1; i >= 0; i--) if (LP[i].age >= LP[i].life) LP.splice(i, 1); }
+function trailOf(st, key, x, y, n = 8) { const tr = (st.tr ||= {})[key] ||= []; tr.push([x, y]); if (tr.length > n) tr.shift(); return tr[0]; }
+
+// ---------- sound: every node goes through out() so autoLevel can render it offline ----------
+let AC = null, MASTER = null, CUR = null, LEVEL = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; MASTER.connect(comp).connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function out() { if (CUR) return CUR; if (!document.getElementById('snd').checked || (S && S.mute) || window.__mute) return null; const a = ac(); MASTER.gain.value = document.getElementById('boost').checked ? 2 : 1; return { a, dest: MASTER, gain: 1 }; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, osc = o.a.createOscillator(), g = o.a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain * o.gain, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(o.dest); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function noise(dur, gain, freq = 800, q = 1, at = 0) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, n = Math.ceil(o.a.sampleRate * dur), buf = o.a.createBuffer(1, n, o.a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = o.a.createBufferSource(), bp = o.a.createBiquadFilter(), g = o.a.createGain(); src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain * o.gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(o.dest); src.start(t0); }
+function snd(name, fn) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) }; try { fn(); } finally { CUR = prev; } }
+// SOUNDS: name -> [fn, target loudness]; hits ~.13, supporting ticks lower
+async function autoLevel(sounds) { for (const [name, [fn, target]] of Object.entries(sounds)) { const oc = new OfflineAudioContext(1, 44100 * 2, 44100); CUR = { a: oc, dest: oc.destination, gain: 1 }; try { fn(0); } finally { CUR = null; }
+    const d = (await oc.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+    LEVEL[name] = best > 0 ? target / best : 1; } }
+
+// ---------- the game: a 1280 x 720 screen, the player frame, XP bar, action bars, your character ----------
+const VW = 1280, VH = 720, DING = .55;   // the level-up happens DING s after play (the XP bar fills, then rolls over)
+const STATS = [['Strength', 'STR', 48, 50], ['Agility', 'AGI', 41, 42], ['Stamina', 'STA', 52, 54], ['Intellect', 'INT', 70, 73], ['Spirit', 'SPI', 66, 68], ['Talent', 'TAL', 0, 1]];
+const HP = [1042, 1101], MP = [890, 925];
+const PF = { x: 22, y: 26, w: 270, h: 76, px: 64, py: 64, pr: 36, bx: 110, bw: 168, hy: 58, hh: 16, my: 78, mh: 12, lvx: 278, lvy: 46 };
+const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
+let GROUND = 'dark';
+function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+// a number whose changed digits roll up (as the game's own counters don't, but ours may)
+function rollNum(key, s, x, y, size, col, align = 'left', weight = 700, font = 'system-ui') { const n = S.nums[key] || (S.nums[key] = { v: s, prev: s, t: -9 }); if (n.v !== s) { n.prev = n.v; n.v = s; n.t = S.t; }
+  const u = eOut(clamp((S.t - n.t) / .22)), f = `${weight} ${size}px ${font}`, w = tw(s, f), pp = n.prev.padStart(s.length, ' '); let sx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.save(); ctx.beginPath(); ctx.rect(sx - 2, y - size * 1.05, w + 4, size * 1.35); ctx.clip();
+  for (let i = 0; i < s.length; i++) { const cw = tw(s[i], f); if (pp[i] !== s[i] && u < 1) { txt(pp[i], sx, y - u * size, f, col); txt(s[i], sx, y + (1 - u) * size, f, col); } else txt(s[i], sx, y, f, col); sx += cw; }
+  ctx.restore(); return w; }
+function world() { const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .4, VH * .7, 0, VW * .4, VH * .7, VW * .75); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  const b = { x: 260, y: VH - 44, w: 760, h: 11 }; for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+  const t = S.t - DING, xp = t < 0 ? .93 + .07 * eOut(clamp(S.t / DING)) : t < .3 ? 1 : .03; ctx.fillStyle = '#0a0a0a'; ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.fillStyle = '#1a1424'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  const xg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); xg.addColorStop(0, '#b070f0'); xg.addColorStop(1, '#5a22a0'); ctx.fillStyle = xg; ctx.fillRect(b.x, b.y, b.w * xp, b.h);
+  if (t >= 0 && t < .4) { ctx.fillStyle = `rgba(255,255,255,${.8 * (1 - t / .4)})`; ctx.fillRect(b.x, b.y, b.w, b.h); } ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, b.y, 1, b.h); }
+// the game's player frame; o: { jx, jy, lv, lvHide, lvScale, lvCol, hp, mp (shown numbers), hpMax, mpMax, hpFill, mpFill, portrait(fn) }
+function playerFrame(o = {}) { ctx.save(); ctx.translate(o.jx || 0, o.jy || 0);
+  ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30, PF.h - 14, 8); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  const pg = ctx.createRadialGradient(PF.px - 8, PF.py - 10, 4, PF.px, PF.py, PF.pr); pg.addColorStop(0, '#8a6e50'); pg.addColorStop(1, '#3b2f22'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.fill();
+  if (o.portrait) o.portrait(); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.stroke();
+  txt('Hero', PF.bx, PF.hy - 7, '600 14px system-ui', '#ffd100');
+  if (!o.lvHide) { ctx.save(); ctx.translate(PF.lvx, PF.lvy + 5); const s = o.lvScale || 1; ctx.scale(s, s); rollNum('lv', String(o.lv ?? 23), 0, 0, 15, o.lvCol || '#ffd100', 'right'); ctx.restore(); }
+  bar(PF.bx, PF.hy, PF.bw, PF.hh, ['#36d24a', '#0f7a22'], o.hpFill ?? 1, `${fmt(o.hp ?? HP[0])} / ${fmt(o.hpMax ?? HP[0])}`, 'hp');
+  bar(PF.bx, PF.my, PF.bw, PF.mh, ['#4a8cff', '#1a46b0'], o.mpFill ?? 1, `${fmt(o.mp ?? MP[0])} / ${fmt(o.mpMax ?? MP[0])}`, 'mp');
+  ctx.restore(); }
+function bar(x, y, w, h, cols, f, label, key) { ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#101010'; ctx.fillRect(x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w * clamp(f), h);
+  txt(label, x + w / 2, y + h - (h > 13 ? 4 : 2.5), `600 ${h > 13 ? 11 : 9}px system-ui`, '#fff', 'center'); }
+// a dark panel in the style guide (rounded, gold hairline)
+function panel(x, y, w, h, a = 1, r = 7) { ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(10,10,14,.92)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.32)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+// once per run: at(k, t, fn) fires when the level-up clock passes t
+function at(k, t, fn) { if (S.lt >= t && !S.fired[k]) { S.fired[k] = true; fn(); } }
+
+// ---------- the options: each draws its whole scene ----------
+// the game's player frame, able to stretch (ext: wider, extH: taller) and to hand its bars to an option
+function playerFrame(o = {}) { const ext = o.ext || 0, extH = o.extH || 0; ctx.save(); ctx.translate(o.jx || 0, o.jy || 0);
+  ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30 + ext, PF.h - 14 + extH, 8); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  const pg = ctx.createRadialGradient(PF.px - 8, PF.py - 10, 4, PF.px, PF.py, PF.pr); pg.addColorStop(0, '#8a6e50'); pg.addColorStop(1, '#3b2f22'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.fill();
+  if (o.portrait) o.portrait(); ctx.strokeStyle = '#a08850'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.stroke();
+  txt('Hero', PF.bx, PF.hy - 7, '600 14px system-ui', '#ffd100');
+  if (!o.lvHide) { ctx.save(); ctx.translate(PF.lvx + (o.lvExt ?? ext), PF.lvy + 5); const s = o.lvScale || 1; ctx.scale(s, s); rollNum('lv', String(o.lv ?? 23), 0, 0, 15, o.lvCol || '#ffd100', 'right'); ctx.restore(); }
+  if (!o.noBars) { const bw = PF.bw + (o.barExt || 0), hh = o.hh || PF.hh, mh = o.mh || PF.mh, my = PF.hy + hh + 4;
+    bar(PF.bx, PF.hy, bw, hh, ['#36d24a', '#0f7a22'], o.hpFill ?? 1, o.hpLabel ?? `${fmt(o.hp ?? HP[0])} / ${fmt(o.hpMax ?? HP[0])}`);
+    bar(PF.bx, my, bw, mh, ['#4a8cff', '#1a46b0'], o.mpFill ?? 1, o.mpLabel ?? `${fmt(o.mp ?? MP[0])} / ${fmt(o.mpMax ?? MP[0])}`); }
+  if (o.inner) o.inner(); ctx.restore(); }
+function bar(x, y, w, h, cols, f, label) { ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#101010'; ctx.fillRect(x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w * clamp(f), h);
+  if (label) txt(label, x + w / 2, y + h / 2 + (h > 13 ? 4 : 3), `600 ${h > 13 ? 11 : 9}px system-ui`, '#fff', 'center'); }
+const before = t => t < 0, lvNow = t => t >= 0 ? 24 : 23;
+// ---------- round 5: the XP bar does the shipped Rewind (1.5.1) on the ding: a shine over the full bar (0.35 s),
+// the fill runs back to empty with a bright front (0.45 s, speeding up), then the new level's XP grows in (0.4 s) ----------
+function world() { const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .4, VH * .7, 0, VW * .4, VH * .7, VW * .75); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  const b = { x: 260, y: VH - 44, w: 760, h: 11 }; for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+  const t = S.t - DING; let xp; if (t < 0) xp = .93 + .07 * eOut(clamp(S.t / DING)); else if (t < .35) xp = 1; else if (t < .8) { const u = (t - .35) / .45; xp = 1 - u * u * u; } else xp = .03 * eOut(clamp((t - .8) / .4));
+  ctx.fillStyle = '#0a0a0a'; ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.fillStyle = '#1a1424'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  const xg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); xg.addColorStop(0, '#b070f0'); xg.addColorStop(1, '#5a22a0'); ctx.fillStyle = xg; ctx.fillRect(b.x, b.y, b.w * Math.max(0, xp), b.h);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (t >= 0 && t < .45) { const x = b.x + b.w * (t / .35) * 1.1 - 30, sg = ctx.createLinearGradient(x - 40, 0, x + 40, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(b.x, b.y, b.w, b.h); }
+  if (t >= .35 && t < .85) { const x = b.x + b.w * Math.max(0, xp), a = 1 - clamp((t - .8) / .05); ctx.fillStyle = `rgba(255,255,255,${.8 * a})`; ctx.fillRect(x - 2, b.y - 2, 4, b.h + 4); lglow(x, b.y + b.h / 2, 12, CB, .55 * a); }
+  ctx.restore(); ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, b.y, 1, b.h); }
+
+// point-by-point counting: the value at t, and the seconds since its last step
+const ptsAt = (o, n, t0, gap, t) => t < t0 ? o : Math.min(n, o + 1 + Math.floor((t - t0) / gap));
+const ptsSince = (o, n, t0, gap, t) => { if (t < t0) return 9; const k = Math.min(n - o - 1, Math.floor((t - t0) / gap)); return t - (t0 + k * gap); };
+const GREEN = '120,255,140', BLUE = '130,175,255', WARM = '255,150,90';
+const F = 'system-ui';
+
+// ---------- the Overcharge charge-up (round 5 V; the part the user kept): the frame's gold edge and both bars
+// brighten towards white, sparks jump off the edge faster and faster, the frame trembles; at BLOW it blows ----------
+const BLOW = .5;
+const chargeOf = t => t < 0 || t >= BLOW ? 0 : Math.pow(t / BLOW, 1.6);
+function chargeShake(t) { const j = chargeOf(t) * 1.8; return [rnd(-j, j) + 4 * spring(t - BLOW, 30, 8), rnd(-j, j) * .6]; }
+function chargeSparks(t) { const ch = chargeOf(t); if (ch <= 0 || S.dt <= 0 || Math.random() > .25 + 1.4 * ch) return; const x = PF.x + 30 + Math.random() * (PF.w - 30), top = Math.random() < .5; lp({ x, y: top ? PF.y + 8 : PF.y + PF.h - 6, vx: rnd(-60, 60), vy: (top ? -1 : 1) * rnd(60, 180), drag: 6, life: rnd(.12, .22), s: 1.1 }); }
+// inside playerFrame's inner(): the lit edge (around the portrait, not over it) and the whitened bars
+function chargeLight(a, o = {}) { if (a < .01) return; ctx.save(); ctx.beginPath(); ctx.rect(-50, -50, 1200, 500); ctx.arc(PF.px, PF.py, PF.pr + 1.5, 0, 7); ctx.clip('evenodd'); ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = `rgba(255,220,150,${clamp(a)})`; ctx.lineWidth = 1 + 2 * clamp(a); ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30 + (o.ext || 0), PF.h - 14 + (o.extH || 0), 8); ctx.stroke();
+  if (!o.noBars) { const hh = o.hh || PF.hh, mh = o.mh || PF.mh, bw = PF.bw + (o.barExt || 0); ctx.fillStyle = `rgba(255,255,255,${.45 * clamp(a)})`; ctx.fillRect(PF.bx, PF.hy, bw, hh); ctx.fillRect(PF.bx, PF.hy + hh + 4, bw, mh); }
+  lglow(PF.lvx - 8 + (o.ext || 0), PF.lvy, 20, CB, .5 * clamp(a)); ctx.restore(); }
+// the charge sound at the ding and the blow (flash, sparks, glints, the blow sound)
+function chargeBeats(key, fx = {}) { at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+  at(key + '.b', BLOW, () => { snd('O.blow', () => SOUNDS['O.blow'][0]()); lp({ kind: 'flash', x: PF.x + PF.w / 2 + 15, y: PF.y + PF.h / 2, s: 160, life: .4, rgb: CL, a: .75 });
+    for (let k = 0; k < 22; k++) { const a = rnd(0, 6.28); lp({ x: PF.x + 30 + rnd(0, PF.w - 30), y: PF.y + 8 + rnd(0, PF.h - 14), vx: Math.cos(a) * rnd(120, 340), vy: Math.sin(a) * rnd(120, 340), drag: 4, life: rnd(.3, .55), s: 1.4 }); }
+    [[PF.lvx - 6, PF.lvy - 6], [PF.bx + PF.bw, PF.hy]].forEach(([x, y]) => lp({ kind: 'glint', x, y, s: 11, life: .55 })); if (fx.blow) fx.blow(); }); }
+const kickOf = t => t > BLOW ? 1 + .07 * Math.exp(-(t - BLOW) * 10) : 1;
+function scaled(k, fn) { const cx = PF.x + PF.w / 2 + 15, cy = PF.y + PF.h / 2; ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
+const CHARGE_SOUNDS = {
+  'O.charge': [() => { tone(73, .55, .18); [0, .14, .25, .33, .39, .43, .46].forEach((d, k) => noise(.025, .06 + .03 * k, 850, 1.3, d)); tone(147, .5, .05, 'triangle', .1); }, .07],
+  'O.blow': [() => { tone(50, .5, .7); tone(100, .25, .35, 'triangle'); noise(.08, .35, 450, 1); tone(523, .7, .14, 'triangle', .01); tone(784, .5, .06, 'sine', .01); }, .15],
+};
+// ---------- the stat tray (shared on purpose this round: only the release differs). It is our own panel docked to the
+// bottom of the player frame and styled as part of it (like the Create All tray under the crafting window): it slides out
+// from behind the frame's bottom edge; every stat rolls upward one value at a time, all at once ----------
+const TRAY = { x: PF.x + 30, w: PF.w - 30, y: PF.y + PF.h - 8, h: 54 };
+function rollVal(o, n, t0, gap, t, x, y, size, col) { const f = `700 ${size}px ${F}`;
+  if (t < t0) { txt(String(o), x, y, f, col, 'center'); return o; }
+  const s = Math.min(n - o, Math.floor((t - t0) / gap) + 1), u = s >= n - o && t - t0 > (n - o) * gap ? 1 : eOut(clamp(((t - t0) - (s - 1) * gap) / (gap * .9)));
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 22, y - size * 1.05, 44, size * 1.4); ctx.clip();
+  if (u < 1) txt(String(o + s - 1), x, y - u * size * 1.1, f, col, 'center', 1 - u); txt(String(o + s), x, y + (1 - u) * size * 1.1, f, u < 1 ? '#fff6d0' : col, 'center'); ctx.restore(); return o + s; }
+// open: when it starts sliding out; roll: when the numbers start rolling; close: when it slides back
+function tray(t, open, roll, close, key) { const k = t < open ? 0 : t < close ? eBack(clamp((t - open) / .3)) : 1 - eIn(clamp((t - close) / .32)); if (k <= 0) return;
+  at(key + '.tr', open, () => snd('T7.open', () => SOUNDS['T7.open'][0]())); at(key + '.rl', roll, () => snd('T7.roll', () => SOUNDS['T7.roll'][0]())); at(key + '.cl', close, () => snd('T7.close', () => SOUNDS['T7.close'][0]()));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, PF.y + PF.h - 7, VW, 200); ctx.clip(); ctx.translate(0, -(1 - clamp(k)) * TRAY.h);
+  const { x, y, w, h } = TRAY; ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, [0, 0, 8, 8]); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x + .5, y); ctx.lineTo(x + .5, y + h - 8); ctx.arcTo(x + .5, y + h - .5, x + 8, y + h - .5, 8); ctx.lineTo(x + w - 8, y + h - .5); ctx.arcTo(x + w - .5, y + h - .5, x + w - .5, y + h - 8, 8); ctx.lineTo(x + w - .5, y); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,211,106,.12)'; ctx.fillRect(x + 10, y + 7, w - 20, 1);
+  STATS.forEach(([, ab, o, n], i) => { const cx = x + 22 + i * (w - 44) / 5; txt(ab, cx, y + 19, `600 9px ${F}`, '#c8bfa8', 'center'); const v = rollVal(o, n, roll + i * .04, .14, t, cx, y + 36, 15, "#fff");
+    if (v === n && t > roll) txt("+" + (n - o), cx, y + 48, `800 9px ${F}`, "#ffd36a", "center", clamp((t - roll - i * .04 - (n - o) * .14) / .2)); });
+  ctx.restore(); }
+const cntTo = (a, b, t0, t, d = .45) => t < t0 ? a : Math.round(lerp(a, b, eOut(clamp((t - t0) / d))));
+function hitFx(x, y, big = 1) { lp({ kind: 'flash', x, y, s: 90 * big, life: .32, rgb: CL, a: .8 }); for (let k = 0; k < 14 * big; k++) { const a = rnd(-1.5, 1.5); lp({ x, y, vx: Math.cos(a) * rnd(140, 380), vy: Math.sin(a) * rnd(140, 380), drag: 5, life: rnd(.25, .45), s: 1.4 }); } lp({ kind: 'glint', x: x + 6, y: y - 14, s: 11 * big, life: .55 }); }
+const XE = PF.bx + PF.bw, Y0 = PF.hy, Y1 = PF.my + PF.mh, YC = (Y0 + Y1) / 2;
+
+// the tray ticking left to right (E): each stat rolls point by point from starts[i], the one rolling now is lit
+function trayLR(t, open, starts, gap, close, key) { const k = t < open ? 0 : t < close ? eBack(clamp((t - open) / .3)) : 1 - eIn(clamp((t - close) / .32)); if (k <= 0) return;
+  at(key + '.tr', open, () => snd('T7.open', () => SOUNDS['T7.open'][0]())); at(key + '.cl', close, () => snd('T7.close', () => SOUNDS['T7.close'][0]()));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, PF.y + PF.h - 7, VW, 200); ctx.clip(); ctx.translate(0, -(1 - clamp(k)) * TRAY.h);
+  const { x, y, w, h } = TRAY; ctx.fillStyle = 'rgba(10,10,14,.9)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, [0, 0, 8, 8]); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x + .5, y); ctx.lineTo(x + .5, y + h - 8); ctx.arcTo(x + .5, y + h - .5, x + 8, y + h - .5, 8); ctx.lineTo(x + w - 8, y + h - .5); ctx.arcTo(x + w - .5, y + h - .5, x + w - .5, y + h - 8, 8); ctx.lineTo(x + w - .5, y); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,211,106,.12)'; ctx.fillRect(x + 10, y + 7, w - 20, 1);
+  STATS.forEach(([, ab, o, n], i) => { const cx = x + 22 + i * (w - 44) / 5, s0 = starts[i], s1 = s0 + (n - o) * gap, live = t >= s0 - .04 && t < s1 + .25;
+    for (let p = 1; p <= n - o; p++) at(key + '.k' + i + '.' + p, s0 + (p - 1) * gap, () => snd('E.tick', () => SOUNDS['E.tick'][0](p + i)));
+    if (live) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(cx, y + 30, 20, CB, .35); lstreak(cx - 14, y + 41.5, cx + 14, y + 41.5, 1.4, .8); ctx.restore(); }
+    at(key + '.f' + i, s1, () => lp({ kind: 'flash', x: cx, y: y + 30 - (1 - clamp(k)) * TRAY.h, s: 45, life: .35, rgb: CL, a: .8 }));
+    txt(ab, cx, y + 19, `600 9px ${F}`, live ? '#ffe9a0' : '#c8bfa8', 'center'); const v = rollVal(o, n, s0, gap, t, cx, y + 36, 15, '#fff');
+    if (v === n && t > s1) txt('+' + (n - o), cx, y + 49, `800 11px ${F}`, '#ffd36a', 'center', clamp((t - s1) / .2)); });
+  ctx.restore(); }
+// ---------- E (the user's concept) as a factory: the bars' effect is the only thing that changes between E1-E3 ----------
+const BARS = [{ y: () => PF.hy, h: () => PF.hh, rgb: GREEN, col: ['#36d24a', '#0f7a22'] }, { y: () => PF.my, h: () => PF.mh, rgb: BLUE, col: ['#4a8cff', '#1a46b0'] }];
+const BAR_FX = {
+  // a power meter: a cell lights per stat point, the full bar flashes when the last one lights
+  cells(t, P) { const N = P.points.length, cw = PF.bw / N, lit = P.points.filter(p => t >= p).length, done = P.points[N - 1], fade = t < done ? 1 : 1 - clamp((t - done - .25) / .35);
+    if (t < BLOW || fade <= 0) return; const on = clamp((t - BLOW) / .2) * fade;
+    BARS.forEach(b => { const y = b.y(), h = b.h(); ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(0,0,0,${.18 * on * (t < done ? 1 : 0)})`; ctx.fillRect(PF.bx + lit * cw, y, PF.bw - lit * cw, h);
+      ctx.fillStyle = `rgba(0,0,0,${.85 * on})`; for (let i = 1; i < N; i++) ctx.fillRect(PF.bx + i * cw - .75, y, 1.5, h); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; P.points.forEach((p, i) => { const age = t - p; if (age < 0) return; const a = Math.exp(-age * 4); if (a > .02) { ctx.fillStyle = `rgba(255,255,235,${.45 * a})`; ctx.fillRect(PF.bx + i * cw + 1, y, cw - 2, h); lglow(PF.bx + (i + .5) * cw, y + h / 2, 16, b.rgb, .6 * a); } });
+      const fa = t > done ? Math.exp(-(t - done) * 6) : 0; if (fa > .02) { ctx.fillStyle = `rgba(255,255,245,${.4 * fa})`; ctx.fillRect(PF.bx, y, PF.bw, h); lglow(PF.bx + PF.bw, y + h / 2, 30, b.rgb, .7 * fa); } ctx.restore(); }); },
+  // a pulse that makes the bar swell as it travels along it
+  bulge(t, P) { const list = [[BLOW, 1, .5], ...P.points.map(p => [p, .55, .38])]; ctx.save();
+    BARS.forEach(b => { const y = b.y(), h = b.h(); list.forEach(([p, amp, dur]) => { const u = (t - p) / dur; if (u < 0 || u > 1) return; const cx = PF.bx + 14 + (PF.bw - 28) * eInOut(u), sg = 26, A = amp * 3 * Math.sin(Math.PI * Math.min(1, u * 1.3));
+        const bump = x => A * Math.exp(-((x - cx) ** 2) / (2 * sg * sg)); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createLinearGradient(0, y - A, 0, y + h + A); g.addColorStop(0, b.col[0]); g.addColorStop(1, b.col[1]); ctx.fillStyle = g;
+        ctx.beginPath(); for (let x = PF.bx; x <= PF.bx + PF.bw; x += 3) ctx.lineTo(x, y - bump(x)); for (let x = PF.bx + PF.bw; x >= PF.bx; x -= 3) ctx.lineTo(x, y + h + bump(x)); ctx.closePath(); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter'; const lg = ctx.createLinearGradient(cx - 40, 0, cx + 40, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, `rgba(255,255,240,${.3 * amp})`); lg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = lg; ctx.fill(); lglow(cx, y + h / 2, 10 + 8 * amp, b.rgb, .5 * amp); }); });
+    ctx.restore(); },
+  // white-hot bars in a soft halo, embers rising, flaring on every point
+  ember(t, P) { if (t < BLOW) return; const done = P.points[P.points.length - 1], cool = t < done ? 1 : 1 - clamp((t - done) / .7); let flare = 0; P.points.forEach(p => { if (t >= p) flare += Math.exp(-(t - p) * 9); }); flare += 1.2 * Math.exp(-(t - BLOW) * 5);
+    const heat = clamp(.5 * cool + .6 * Math.min(1, flare) * cool + .4 * Math.exp(-(t - BLOW) * 4)); if (heat <= .01) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    BARS.forEach(b => { const y = b.y(), h = b.h(); for (let i = 0; i <= 6; i++) lglow(PF.bx + PF.bw * i / 6, y + h / 2, h * 1.6, '255,200,120', .3 * heat); ctx.fillStyle = `rgba(255,200,120,${.22 * heat})`; ctx.fillRect(PF.bx, y, PF.bw, h); ctx.strokeStyle = `rgba(255,225,160,${.85 * heat})`; ctx.lineWidth = 1.2; ctx.strokeRect(PF.bx - .5, y - .5, PF.bw + 1, h + 1);
+      if (S.dt > 0) for (let q = 0, n = Math.round(1.5 * heat * (S.dt / (1 / 60)) + Math.random()); q < n; q++) lp({ kind: 'ember', x: PF.bx + rnd(0, PF.bw), y: y - 1, vx: rnd(-12, 12), vy: -rnd(30, 80), drag: 1.2, life: rnd(.9, 1.4), s: rnd(2.5, 3.5), rgb: '255,180,90' }); });
+    ctx.restore(); },
+};
+function makeE(key, name, barsDesc, fx) {
+  return { name, length: 6.2, view: [0, 0, 700, 170],
+    desc: `<b>${name}</b> (your idea). The Overcharge charge-up builds on the frame, but nothing jets out: the power goes into your bars while the level, health and mana roll up. ${barsDesc} At the same moment the frame’s right edge vents round 6 X’s jet of light. The stat tray slides out under the frame and the stats tick up <b>left to right</b>, point by point, with no pause between stats; each finished stat sends a burst of light down the jet. After the last one the jet dries up and sputters out. The tray slides back at the end.`,
+    draw(S) { const t = S.lt, D = this.length, GAP = .085, R0 = BLOW + .45, starts = [], points = []; let c = R0;
+      STATS.forEach(([, , o, n]) => { starts.push(c); for (let p = 0; p < n - o; p++) points.push(c + p * GAP); c += (n - o) * GAP; });
+      const ends = STATS.map(([, , o, n], i) => starts[i] + (n - o) * GAP), DONE = ends[5], V1 = DONE + .25, P = { points };
+      at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+      at(key + '.p', BLOW, () => { snd('E.power', () => SOUNDS['E.power'][0]()); lp({ kind: 'flash', x: PF.bx + PF.bw / 2, y: YC, s: 120, life: .35, rgb: CL, a: .55 }); lp({ kind: 'glint', x: PF.lvx - 4, y: PF.lvy - 8, s: 11, life: .55 }); });
+      ends.forEach((e, i) => at(key + '.s' + i, e, () => { snd('E.stat', () => SOUNDS['E.stat'][0](i)); for (let q = 0; q < 6; q++) lp({ x: PF.x + PF.w + 2, y: PF.y + PF.h / 2 - 2 + rnd(-6, 6), vx: rnd(600, 1000), vy: rnd(-30, 30), drag: 2.2, life: rnd(.3, .5), s: 1.4 }); }));
+      at(key + '.d', DONE + .05, () => snd('E.done', () => SOUNDS['E.done'][0]()));
+      trayLR(t, BLOW + .2, starts, GAP, D - 1.0, key);
+      const ch = chargeOf(t), j = ch * 1.8, jx = rnd(-j, j), jy = rnd(-j, j) * .6, hp = cntTo(HP[0], HP[1], BLOW, t, .5), mp = cntTo(MP[0], MP[1], BLOW, t, .5);
+      chargeSparks(t);
+      playerFrame({ jx, jy, lv: t < BLOW ? 23 : 24, lvScale: t < BLOW ? 1 + .15 * ch : 1 + .6 * Math.exp(-(t - BLOW) * 8), lvCol: ch > .5 ? '#fff6d0' : '#ffd100', hp, hpMax: hp, mp, mpMax: mp, hpLabel: '', mpLabel: '',
+        inner() { chargeLight(ch * 1.1); BAR_FX[fx](t, P);
+          // the bars' own text, kept on top of every effect
+          [['#000', 1], ['#fff', 0]].forEach(([c, d]) => { txt(`${fmt(hp)} / ${fmt(hp)}`, PF.bx + PF.bw / 2 + d, PF.hy + PF.hh / 2 + 4 + d, `700 11px ${F}`, c, 'center'); txt(`${fmt(mp)} / ${fmt(mp)}`, PF.bx + PF.bw / 2 + d, PF.my + PF.mh / 2 + 3 + d, `700 9px ${F}`, c, 'center'); }); } });
+      // the vent jet, exactly as round 6's X
+      { const XR = PF.x + PF.w, YR = PF.y + PF.h / 2 - 2, JL = 390, grow = t < BLOW ? 0 : eOut(clamp((t - BLOW) / .15)), dry = clamp((t - V1) / .35), sput = dry > 0 && dry < 1 ? .6 + .4 * Math.sin(t * 70) : 1, W = 24 * grow * (1 - eIn(dry)) * sput;
+        if (W > .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const L = JL * grow, g = ctx.createLinearGradient(XR, 0, XR + L, 0); g.addColorStop(0, 'rgba(255,240,200,.55)'); g.addColorStop(.6, 'rgba(255,200,110,.18)'); g.addColorStop(1, 'rgba(255,190,80,0)'); ctx.fillStyle = g;
+          ctx.beginPath(); ctx.moveTo(XR, YR - W * .35); ctx.lineTo(XR + L, YR - W * .75); ctx.lineTo(XR + L, YR + W * .75); ctx.lineTo(XR, YR + W * .35); ctx.closePath(); ctx.fill(); lstreak(XR, YR, XR + L * .85, YR, W * .18, .6); lglow(XR, YR, W * 1.1, CB, .7); ctx.restore();
+          if (S.dt > 0) for (let q = 0; q < 2; q++) lp({ x: XR + 2, y: YR + rnd(-W * .3, W * .3), vx: rnd(500, 900), vy: rnd(-30, 30), drag: 2.2, life: rnd(.25, .45), s: 1.1 }); } } } };
+}
+// ---------- round 9: number tick styles (a switch on the page), two new bar shapes, no vent ----------
+let TICK = 'roll';
+// the stat number for value o -> n, one point every `gap` from t0, in the chosen tick style
+function rollVal(o, n, t0, gap, t, x, y, size, col) { const f = `700 ${size}px ${F}`;
+  if (t < t0) { txt(String(o), x, y, f, col, 'center'); return o; }
+  const s = Math.min(n - o, Math.floor((t - t0) / gap) + 1), fin = s >= n - o && t - t0 > (n - o) * gap, ts = t0 + (s - 1) * gap;
+  if (TICK === 'push') { const u = fin ? 1 : eOut(clamp((t - ts) / (gap * .8)));
+    // ghosts of the values already pushed out drift up and fade
+    for (let j = 0; j < s; j++) { const age = t - (t0 + j * gap), a = .55 * Math.exp(-age * 8); if (a > .03) txt(String(o + j), x, y - size * 1.05 - Math.min(6, age * 30), `700 ${Math.round(size * .72)}px ${F}`, '#ffe9a0', 'center', a); }
+    if (u < 1) txt(String(o + s - 1), x, y - u * size * .9, f, col, 'center', 1 - u);
+    const sq = fin ? 1 : 1 + .12 * Math.sin(Math.PI * u); ctx.save(); ctx.translate(x, y + (1 - u) * size * .9); ctx.scale(1, sq); txt(String(o + s), 0, 0, f, u < 1 ? '#fff6d0' : col, 'center'); ctx.restore(); return o + s; }
+  if (TICK === 'wipe') { // one sweep per stat (at least 0.3 s), the value counting up in the lit part behind the line
+    const dur = Math.max(.3, (n - o) * gap), w = clamp((t - t0) / dur), hw = size * .95, lx = x - hw + 2 * hw * eInOut(w);
+    ctx.save(); ctx.beginPath(); ctx.rect(lx, y - size * 1.2, 200, size * 1.6); ctx.clip(); txt(String(o), x, y, f, col, 'center', .55); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 100, y - size * 1.2, lx - x + 100, size * 1.6); ctx.clip(); txt(String(o + s), x, y, f, w < 1 ? '#fff6d0' : col, 'center'); ctx.restore();
+    if (w < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lstreak(lx, y - size * 1.1, lx, y + 4, 2.6, 1); lglow(lx, y - size * .4, 12, CB, .7); ctx.restore(); } return o + s; }
+  const u = fin ? 1 : eOut(clamp((t - ts) / (gap * .9)));
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 22, y - size * 1.05, 44, size * 1.4); ctx.clip();
+  if (u < 1) txt(String(o + s - 1), x, y - u * size * 1.1, f, col, 'center', 1 - u); txt(String(o + s), x, y + (1 - u) * size * 1.1, f, u < 1 ? '#fff6d0' : col, 'center'); ctx.restore(); return o + s; }
+
+// F. Telescope: each bar slides out to the right in three nested sections that lock with a soft click; the new length
+// fills as the points tick; after the last stat the sections collapse back in, one after another, and the bar flashes
+const TELE = { SL: 40, out: k => BLOW + .05 + k * .11, back: (P, k) => P.DONE + .25 + (2 - k) * .09 };
+BAR_FX.telescope = function (t, P) { const E = PF.bx + PF.bw, ext = [0, 1, 2].map(k => eBack(clamp((t - TELE.out(k)) / .16)) * (1 - eIn(clamp((t - TELE.back(P, k)) / .12))));
+  [0, 1, 2].forEach(k => { at('F.o' + k, TELE.out(k) + .1, () => { snd('F.click', () => SOUNDS['F.click'][0](k)); }); at('F.b' + k, TELE.back(P, k) + .1, () => snd('F.clack', () => SOUNDS['F.clack'][0](k))); });
+  at('F.fin', TELE.back(P, 0) + .12, () => snd('F.home', () => SOUNDS['F.home'][0]()));
+  const total = TELE.SL * 3, lit = P.points.filter(p => t >= p).length / P.points.length, home = TELE.back(P, 0) + .12, flash = t > home ? Math.exp(-(t - home) * 6) : 0;
+  ctx.save(); ctx.beginPath(); ctx.rect(E, 0, 400, VH); ctx.clip();
+  BARS.forEach((b, bi) => { const y0 = b.y(), h0 = b.h(); let right = E;
+    const rights = ext.map(e => (right += TELE.SL * e)); const fillX = E + total * lit;
+    for (let k = 2; k >= 0; k--) { if (ext[k] < .01) continue; const hk = h0 - k * (bi ? 3 : 4), y = y0 + (h0 - hk) / 2, x1 = rights[k], x0 = x1 - TELE.SL - 6;
+      ctx.fillStyle = '#000'; ctx.fillRect(x0 - 1, y - 1, x1 - x0 + 2, hk + 2); ctx.fillStyle = '#101010'; ctx.fillRect(x0, y, x1 - x0, hk); ctx.fillStyle = `rgba(${b.rgb},.24)`; ctx.fillRect(x0, y, x1 - x0, hk);
+      const g = ctx.createLinearGradient(0, y, 0, y + hk); g.addColorStop(0, b.col[0]); g.addColorStop(1, b.col[1]); ctx.fillStyle = g; ctx.fillRect(x0, y, Math.max(0, Math.min(x1, fillX) - x0), hk);
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x0, y, x1 - x0, 1);
+      ctx.fillStyle = 'rgba(255,211,106,.7)'; ctx.fillRect(x1 - 3, y - 1, 3, hk + 2); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    [0, 1, 2].forEach(k => { const lk = TELE.out(k) + .1, a = t > lk ? Math.exp(-(t - lk) * 7) : 0; if (a > .02 && ext[k] > .5) { lglow(rights[k], y0 + h0 / 2, 14, b.rgb, .8 * a); lglint(rights[k], y0 + h0 / 2, 7, 0, a); } });
+    if (fillX > E + 2 && fillX < right - 1) lglow(fillX, y0 + h0 / 2, 12, b.rgb, .8);
+    ctx.restore(); });
+  ctx.restore();
+  if (flash > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; BARS.forEach(b => { ctx.fillStyle = `rgba(255,255,245,${.35 * flash})`; ctx.fillRect(PF.bx, b.y(), PF.bw, b.h()); lglow(E, b.y() + b.h() / 2, 26, b.rgb, .8 * flash); }); ctx.restore(); } };
+
+// G. Loot rim: the bars get an item-quality border and a fresh-loot shine; the border steps up a tier as stats finish
+const TIERS = [['30,255,0', 'Uncommon'], ['40,140,255', 'Rare'], ['190,90,255', 'Epic']];
+BAR_FX.lootrim = function (t, P) { if (t < BLOW) return; const steps = [BLOW, P.ends[1], P.ends[3]], tier = steps.filter(s => t >= s).length - 1, ts = steps[tier], u = t - ts, fade = 1 - clamp((t - P.DONE - .5) / .6);
+  if (fade <= 0) return; steps.forEach((s, i) => at('G.t' + i, s, () => snd('G.tier', () => SOUNDS['G.tier'][0](i))));
+  const rgb = TIERS[tier][0], x = PF.bx - 3, y = PF.hy - 3, w = PF.bw + 6, h = PF.my + PF.mh - PF.hy + 6, th = 1.5 + tier, pop = Math.exp(-u * 6);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.beginPath(); ctx.rect(PF.bx - 8, 0, 600, VH); ctx.clip(); ctx.strokeStyle = `rgba(${rgb},${.2 * fade})`; ctx.lineWidth = th + 3; ctx.strokeRect(x - 1, y - 1, w + 2, h + 2);
+  ctx.strokeStyle = `rgba(${rgb},${.95 * fade})`; ctx.lineWidth = th; ctx.strokeRect(x, y, w, h);
+  // the step-up: a ring of the new colour leaves the rim, corner glints
+  if (u < .45) { const r = eOut(u / .45) * 12; ctx.strokeStyle = `rgba(${rgb},${.8 * (1 - u / .45) * fade})`; ctx.lineWidth = 2; ctx.strokeRect(x - r, y - r, w + 2 * r, h + 2 * r); }
+  [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([cx, cy]) => lglint(cx, cy, 9 * pop, Math.PI / 4, pop * fade));
+  for (let i = 0; i <= 4; i++) lglow(x + w * i / 4, y + h, 12, rgb, (.18 + .3 * pop) * fade);
+  // the fresh-loot shine: a slanted band sweeps across both bars after each step
+  const su = u / .45; if (su < 1) { ctx.save(); ctx.beginPath(); BARS.forEach(b => ctx.rect(PF.bx, b.y(), PF.bw, b.h())); ctx.clip(); const sx = PF.bx - 40 + (PF.bw + 80) * eInOut(su);
+    ctx.translate(sx, PF.hy); ctx.transform(1, 0, -.5, 1, 0, 0); const g = ctx.createLinearGradient(-14, 0, 14, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.85 * fade})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(-14, -4, 28, 50); ctx.restore(); }
+  // loot motes in the tier's colour drift up off the rim
+  if (S.dt > 0 && Math.random() < (.5 + 1.5 * pop) * fade * (S.dt / (1 / 60))) lp({ kind: 'spark', x: x + rnd(0, w), y: y + rnd(-1, 2), vx: rnd(-8, 8), vy: -rnd(20, 45), drag: 1, life: rnd(.6, 1), s: rnd(1.2, 2), rgb });
+  ctx.restore(); };
+
+// the round 9 scene: E1's charge-up and tray, the bars' effect, no vent
+function makeF(key, name, barsDesc, fx) {
+  return { name, length: 6.0, view: [0, 0, 560, 170],
+    desc: `<b>${name}</b>. The Overcharge charge-up builds on the frame, then the level, health and mana roll up. ${barsDesc} The stat tray slides out under the frame and the stats tick up left to right, point by point (the tick style is the switch under the buttons). The tray slides back at the end.`,
+    draw(S) { const t = S.lt, D = this.length, GAP = .085, R0 = BLOW + .45, starts = [], points = []; let c = R0;
+      STATS.forEach(([, , o, n]) => { starts.push(c); for (let p = 0; p < n - o; p++) points.push(c + p * GAP); c += (n - o) * GAP; });
+      const ends = STATS.map(([, , o, n], i) => starts[i] + (n - o) * GAP), DONE = ends[5], P = { points, ends, DONE };
+      at(key + '.c', 0, () => snd('O.charge', () => SOUNDS['O.charge'][0]()));
+      at(key + '.p', BLOW, () => { snd('E.power', () => SOUNDS['E.power'][0]()); lp({ kind: 'flash', x: PF.bx + PF.bw / 2, y: YC, s: 120, life: .35, rgb: CL, a: .55 }); lp({ kind: 'glint', x: PF.lvx - 4, y: PF.lvy - 8, s: 11, life: .55 }); });
+      ends.forEach((e, i) => at(key + '.s' + i, e, () => snd('E.stat', () => SOUNDS['E.stat'][0](i))));
+      at(key + '.d', DONE + .05, () => snd('E.done', () => SOUNDS['E.done'][0]()));
+      trayLR(t, BLOW + .2, starts, GAP, D - 1.0, key);
+      const ch = chargeOf(t), j = ch * 1.8, jx = rnd(-j, j), jy = rnd(-j, j) * .6, hp = cntTo(HP[0], HP[1], BLOW, t, .5), mp = cntTo(MP[0], MP[1], BLOW, t, .5);
+      chargeSparks(t);
+      playerFrame({ jx, jy, lv: t < BLOW ? 23 : 24, lvScale: t < BLOW ? 1 + .15 * ch : 1 + .6 * Math.exp(-(t - BLOW) * 8), lvCol: ch > .5 ? '#fff6d0' : '#ffd100', hp, hpMax: hp, mp, mpMax: mp, hpLabel: '', mpLabel: '',
+        inner() { chargeLight(ch * 1.1); BAR_FX[fx](t, P);
+          [['#000', 1], ['#fff', 0]].forEach(([c, d]) => { txt(`${fmt(hp)} / ${fmt(hp)}`, PF.bx + PF.bw / 2 + d, PF.hy + PF.hh / 2 + 4 + d, `700 11px ${F}`, c, 'center'); txt(`${fmt(mp)} / ${fmt(mp)}`, PF.bx + PF.bw / 2 + d, PF.my + PF.mh / 2 + 3 + d, `700 9px ${F}`, c, 'center'); }); } }); } };
+}
+const OPTS = {
+  E1: makeF('E1', 'E1. Charging cells (round 8)', 'For reference, round 8’s pick without the vent: the bars become a power meter, one cell lights per stat point that ticks, and the whole bar flashes when the last one lights.', 'cells'),
+  F: makeF('F', 'F. Telescope', 'Each bar slides out to the right past the frame in three nested sections, each thinner than the last, locking with a soft click and a glint. The new length fills with the bar’s colour as the stat points tick. After the last stat the sections collapse back in, one after another, and the bar flashes as the last one goes home.', 'telescope'),
+  G: makeF('G', 'G. Loot rim', 'The bars get an item-quality border, like a freshly looted item: green on the ding, stepping up to blue after the second stat and purple after the fourth. Each step throws a ring of the new colour off the rim, glints the corners and sweeps a shine across the bars, and the rim grows a little thicker. Motes in the tier’s colour drift up the whole time; the border fades after the last stat.', 'lootrim'),
+};
+const BIG = 'Georgia, "Times New Roman", serif';
+const PENT = [262, 294, 330, 392, 440, 523, 587, 659];
+const SOUNDS = Object.assign({
+  'T7.open': [() => { tone(110, .15, .3); tone(330, .2, .06, 'triangle'); }, .035],
+  'T7.roll': [() => { [0, .07, .14].forEach((d, k) => tone([392, 494, 587][k], .12, .1, 'triangle', d)); }, .045],
+  'T7.close': [() => { tone(294, .2, .07, 'triangle'); tone(80, .12, .15); }, .035],
+  'A.out': [() => { noise(.04, .3, 700, .9); tone(392, .2, .12, 'triangle'); tone(98, .12, .25); }, .08],
+  'A.hit': [() => { tone(50, .5, .7); tone(100, .25, .35, 'triangle'); noise(.08, .35, 450, 1); tone(523, .7, .14, 'triangle', .01); tone(784, .5, .06, 'sine', .01); }, .15],
+  'B.burst': [(k = 0) => { tone([392, 349, 330][k], .14, .12, 'triangle'); noise(.03, .25, 650, 1.1); tone(90 - 8 * k, .12, .3); }, .08],
+  'B.hit': [() => { tone(52, .45, .65); tone(104, .22, .32, 'triangle'); noise(.07, .3, 480, 1); tone(587, .6, .12, 'triangle', .01); }, .14],
+  'C.thrust': [() => { noise(.05, .32, 700, .9); tone(110, .18, .35); tone(440, .25, .12, 'triangle'); }, .1],
+  'C.draw': [() => { [0, .18, .36].forEach((d, k) => tone([262, 330, 392][k], .45, .07, 'triangle', d)); tone(65, .7, .12, 'sine', 0); }, .06],
+  'C.settle': [() => { tone(60, .3, .45); tone(523, .5, .1, 'triangle', .01); noise(.04, .15, 600, 1.2); }, .1],
+  'D.out': [(i = 0) => { noise(.03, .25, 700, 1); tone(i ? 349 : 392, .15, .1, 'triangle'); }, .06],
+  'D.hit': [(i = 0) => { const m = i ? .89 : 1; tone(58 * m, .4, .55); tone(116 * m, .2, .3, 'triangle'); noise(.06, .26, 480, 1); tone((i ? 440 : 523), .5, .12, 'triangle', .01); }, .12],
+  'E.power': [() => { tone(65, .35, .45); tone(262, .5, .1, 'triangle'); tone(392, .45, .07, 'triangle', .03); noise(.04, .12, 600, 1.2); }, .1],
+  'E.tick': [(k = 0) => { tone([523, 440, 494][k % 3], .06, .06, 'triangle'); }, .022],
+  'E.stat': [(i = 0) => { const f = [392, 440, 392, 494, 440, 523][i]; tone(f, .22, .12, 'triangle'); tone(f / 2, .1, .05); }, .05],
+  'E.done': [() => { [392, 494, 587].forEach((f, k) => tone(f, .55, .08, 'triangle', k * .03)); tone(98, .2, .2); }, .07],
+  'F.click': [(k = 0) => { tone([392, 440, 523][k], .09, .08, 'triangle'); tone(98, .07, .14); }, .05],
+  'F.clack': [(k = 0) => { tone([330, 294, 262][k], .08, .07, 'triangle'); tone(82, .08, .12); }, .04],
+  'F.home': [() => { tone(60, .28, .4); tone(392, .45, .08, 'triangle', .01); tone(587, .4, .05, 'triangle', .03); }, .09],
+  'G.tier': [(i = 0) => { const b = [392, 494, 587][i]; [0, .06, .12].forEach((d, k) => tone(b * [1, 1.25, 1.5][k], .5, .06 + .01 * i, 'triangle', d)); tone(b / 4, .2, .12); }, .07],
+}, CHARGE_SOUNDS);
+// ---------- engine ----------
+let S = null, OPT = 'E1', SPEED = 1, FROZEN = false, FIT = { k: 1, x: 0, y: 0 };
+function begin(opt, mute = false) { OPT = opt; LP.length = 0; S = { t: 0, lt: -DING, dt: 0, mute, nums: {}, fired: {}, end: DING + OPTS[opt].length }; }
+function step(dt) { S.t += dt; S.dt = dt; S.lt = S.t - DING; if (S.t > S.end + .6 && document.getElementById('loop').checked && !S.mute) begin(OPT); }
+function fit() { const v = document.getElementById('whole').checked ? [0, 0, VW, VH] : OPTS[OPT].view, vw = v[2] - v[0], vh = v[3] - v[1], k = Math.min(PW / vw, PH / vh); FIT = { k, x: (PW - vw * k) / 2 - v[0] * k, y: (PH - vh * k) / 2 - v[1] * k }; }
+function render(dt) { fit(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, PW, PH); ctx.setTransform(DPR * FIT.k, 0, 0, DPR * FIT.k, DPR * FIT.x, DPR * FIT.y);
+  world(); try { OPTS[OPT].draw(S); } catch (e) { window.__errs = (window.__errs || 0) + 1; console.error(e); } drawLP(dt);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.font = '600 13px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = 'rgba(255,211,106,.85)'; ctx.fillText(OPTS[OPT].name, 12, PH - 12); }
+let last = performance.now();
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!FROZEN && S) { step(dt); render(dt); } }
+
+// ---------- checks: muted stills / filmstrips (never untick the page's Sound box) ----------
+function goTo(opt, t, dt = 1 / 60) { begin(opt, true); for (let x = 0; x < t; x += dt) { step(dt); render(dt); } }
+window.__film = (rows, cols = 3, crop = null) => { FROZEN = true; const sc = document.getElementById('stills'); fit(); const c = crop || OPTS[rows[0][0]].view, k = 1.4, cw = (c[2] - c[0]) * k, chh = (c[3] - c[1]) * k, n = rows.length;
+  sc.width = cw * cols; sc.height = (chh + 16) * Math.ceil(n / cols); sc.style.width = Math.min(PW, cw * cols / DPR) + 'px'; sc.style.height = 'auto'; const g = sc.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, sc.width, sc.height);
+  rows.forEach(([o, t], i) => { goTo(o, t); const x = (i % cols) * cw, y = Math.floor(i / cols) * (chh + 16); g.drawImage(cv, FIT.x * DPR + c[0] * FIT.k * DPR, FIT.y * DPR + c[1] * FIT.k * DPR, (c[2] - c[0]) * FIT.k * DPR, (c[3] - c[1]) * FIT.k * DPR, x, y + 16, cw, chh);
+    g.fillStyle = '#ffd36a'; g.font = '13px system-ui'; g.fillText(`${o} t=${(t - DING).toFixed(2)}`, x + 4, y + 12); }); document.body.classList.add('stills'); return n + ' frames'; };
+window.__unfreeze = () => { document.body.classList.remove('stills'); FROZEN = false; begin(OPT); };
+window.__checkAll = () => { const r = {}; for (const k of Object.keys(OPTS)) for (const dt of [1 / 240, 1 / 60, .05]) { window.__errs = 0; try { goTo(k, DING + OPTS[k].length + .8, dt); r[k + "@" + dt.toFixed(3)] = window.__errs ? "draw errors: " + window.__errs : LP.length ? "LP left: " + LP.length : "ok"; } catch (e) { r[k + '@' + dt.toFixed(3)] = e.message; } } return r; };
+
+// ---------- the dock ----------
+const fdesc = document.getElementById('fdesc');
+function play(opt) { begin(opt); fdesc.innerHTML = OPTS[opt].desc; document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === opt)); }
+document.getElementById('decide').innerHTML = '<div class="row"><span>Level up (23 → 24)</span><div class="seg">' + Object.keys(OPTS).map(k => `<button class="play" data-p="${k}">▶ ${OPTS[k].name}</button>`).join('') + '</div></div>'
+  + '<div class="row"><span>On a phone</span><div style="color:var(--muted)">Tap the game screen for full screen (it replays), tap again to come back. ⓘ About shows what each option does.</div></div>';
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) play(b.dataset.p); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); SPEED = +b.dataset.s; });
+document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+screenEl.onclick = () => { if (FROZEN) return; document.body.classList.toggle('full'); resize(); document.getElementById('hint').textContent = document.body.classList.contains('full') ? 'tap: back' : 'tap: full screen'; begin(OPT); };
+fdesc.innerHTML = '<b>Press ▶ on an option.</b> Each plays one level-up on the game’s player frame (top left), zoomed in; “Whole game screen” in Sound &amp; view shows its real size.<br><br>' + Object.values(OPTS).map(o => o.desc).join('<br><br>');
+document.getElementById('decide').insertAdjacentHTML('beforeend', '<div class="row"><span>Number ticks</span><div class="seg" id="ticks"><button class="on" data-tick="roll">Roll (round 8)</button><button data-tick="push">Push up</button><button data-tick="wipe">Light wipe</button></div></div>');
+document.querySelectorAll('#ticks button').forEach(b => b.onclick = () => { document.querySelectorAll('#ticks button').forEach(q => q.classList.toggle('on', q === b)); TICK = b.dataset.tick; begin(OPT); });
+autoLevel(SOUNDS).catch(() => {});
+begin('E1', true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

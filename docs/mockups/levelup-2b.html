@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2b Ascension, round 1</title>
+<style>
+  :root { --panel: rgba(12, 12, 18, 0.95); --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; }
+  html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #panel { position: fixed; top: 10px; left: 10px; width: 300px; bottom: 10px; overflow: auto; z-index: 10;
+    background: var(--panel); border: 1px solid #3a3426; border-radius: 6px; padding: 10px 12px; box-sizing: border-box; }
+  #panel h1 { font-size: 14px; margin: 0 0 6px; color: var(--gold); font-weight: 600; }
+  #panel h2 { font-size: 11px; margin: 12px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  small { color: var(--muted); display: block; }
+  button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 4px; padding: 6px 10px; cursor: pointer; font: inherit; margin: 2px 2px 0 0; }
+  button:hover { background: #3a3020; }
+  button.on { background: #4a3c1c; border-color: #b08a3a; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tabs button { flex: 1; }
+  .tab { display: none; } .tab.on { display: block; }
+  .opt { display: grid; grid-template-columns: 1fr; padding: 6px 0; border-top: 1px solid #2a2418; }
+  .opt button { text-align: left; }
+  label.fx { display: grid; grid-template-columns: 18px 1fr; gap: 1px 4px; padding: 3px 0; cursor: pointer; }
+  label.fx small { grid-column: 2; }
+  #screen { position: fixed; left: 320px; top: 10px; right: 10px; bottom: 10px; border: 1px solid #3a3426; border-radius: 6px; overflow: hidden; background: #000; }
+  canvas { position: absolute; inset: 0; }
+  body.full #panel { display: none; } body.full #screen { inset: 0 !important; height: auto !important; border: 0; border-radius: 0; }
+  #hint { position: absolute; right: 8px; top: 6px; color: rgba(255,255,255,.45); font-size: 11px; pointer-events: none; }
+  @media (max-width: 760px) {
+    #screen { left: 0; right: 0; top: 0; bottom: auto; height: 60vh; border-radius: 0; border: 0; }
+    #panel { left: 0; right: 0; width: auto; top: calc(60vh + 4px); bottom: 0; border-radius: 10px 10px 0 0; }
+  }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>2b Ascension, round 1</h1>
+  <div class="tabs"><button data-tab="now" class="on">Deciding now</button><button data-tab="view">Sound &amp; view</button></div>
+  <div class="tab on" id="tab-now">
+    <small>Every level-up: your stats go up to what they are now, and the new level lands. Each option is a whole
+    scene. The XP bar just rolls over (the 1h finale is off here), and the game's own golden light and ding play too.
+    Tap an option to play it; tap again or press Space to replay. <b>On a phone: tap the game screen for full screen (tap again to come back) and turn the phone sideways.</b></small>
+    <div id="opts"></div>
+    <small style="margin-top:8px">Numbers are a level 24 caster's. In game they come from your real stats before and after the ding.</small>
+  </div>
+  <div class="tab" id="tab-view">
+    <h2>Sound</h2>
+    <label class="fx"><input type="checkbox" id="snd" checked><b>Sound</b><small>Each option's own sounds (the game's ding isn't in the mockup).</small></label>
+    <label class="fx"><input type="checkbox" id="boost" checked><b>Phone boost</b><small>About twice as loud, with a gentle compressor.</small></label>
+    <h2>Speed</h2>
+    <button data-sp="1" class="on">Normal</button><button data-sp=".5">Half</button><button data-sp=".25">Quarter</button>
+    <h2>Ground</h2>
+    <button data-g="dark" class="on">Dark</button><button data-g="dirt">Dirt</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button>
+    <label class="fx"><input type="checkbox" id="zoom" checked><b>Zoom to the action</b><small>On: the screen zooms to where each option plays (best on a phone). Off: the whole game screen.</small></label>
+    <label class="fx"><input type="checkbox" id="loop"><b>Loop</b><small>Replay when it ends.</small></label>
+  </div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><div id="hint">tap: full screen + replay</div></div>
+<script>
+'use strict';
+// ---------- a fixed 1280 x 720 game screen, fitted into the pane ----------
+const W = 1280, H = 720;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), screenEl = document.getElementById('screen');
+let DPR = window.devicePixelRatio || 1, FIT = { k: 1, x: 0, y: 0 }, PW = 0, PH = 0;
+function resize() { const r = screenEl.getBoundingClientRect(); PW = r.width; PH = r.height; cv.width = PW * DPR; cv.height = PH * DPR; cv.style.width = PW + 'px'; cv.style.height = PH + 'px';
+  const k = Math.min(PW / W, PH / H); FIT = { k, x: (PW - W * k) / 2, y: (PH - H * k) / 2 }; }
+addEventListener('resize', resize); resize();
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, eBack = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+function star4(x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? s * .22 : s; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+function text(str, x, y, font, col, align = 'left', o = {}) { ctx.save(); ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = o.ls || '0px'; if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha; if (o.base) ctx.textBaseline = o.base;
+  ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(str, x, y); const w = ctx.measureText(str).width; ctx.restore(); return w; }
+function measure(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function emoji(x, y, s, e, a = 1) { ctx.save(); ctx.globalAlpha *= a; ctx.font = `${Math.round(s)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y + 1); ctx.restore(); }
+const XP = '#a35cf0', XPL = '#dcb8ff', GOLD = '#ffd36a', SERIF = 'Georgia, serif';
+const CH = { cx: 640, top: 374, bottom: 494 };   // the character (r4's spot)
+
+// ---------- sound (WebAudio; warm, under ~1.5 kHz) ----------
+let AC = null, MASTER = null, NOISE = null;
+function ac() { if (!AC) { AC = new AudioContext(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .004; comp.release.value = .2;
+    MASTER = AC.createGain(); MASTER.connect(comp).connect(AC.destination); NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  MASTER.gain.value = (window.__mute || !document.getElementById('snd').checked) ? 0 : document.getElementById('boost').checked ? 1.1 : .55; return AC; }
+function env(g, T, a, peak, dec) { g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(peak, T + a); g.gain.exponentialRampToValueAtTime(.0001, T + a + dec); }
+function tone(f, vol, dec, type = 'sine', delay = 0) { const A = ac(), T = A.currentTime + delay, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = f; env(g, T, .004, vol, dec); o.connect(g).connect(MASTER); o.start(T); o.stop(T + dec + .1); }
+function noise(cut, vol, dec, delay = 0) { const A = ac(), T = A.currentTime + delay, s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = NOISE; f.type = 'lowpass'; f.frequency.value = cut; env(g, T, .003, vol, dec); s.connect(f).connect(g).connect(MASTER); s.start(T); s.stop(T + dec + .1); }
+function knock(f, vol) { tone(f, vol, .2, 'triangle'); tone(f / 2, vol * .8, .28); noise(f * 3, vol * .3, .05); }
+function bowl(f, vol, dec = 1.4) { [1, 2.76, 5.4].forEach((m, i) => tone(f * m, vol * [1, .4, .15][i], dec * [1, .7, .4][i])); }
+function impact(vol) { tone(58, vol, .6); knock(150, vol * .7); noise(900, vol * .5, .12); bowl(196, vol * .3, 1.3); }
+function pluck(f, vol) { tone(f, vol, .4, 'triangle'); tone(f * 2, vol * .2, .22); }
+function whum(dur, vol) { const A = ac(), T = A.currentTime, s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), o = A.createOscillator(), og = A.createGain();
+  s.buffer = NOISE; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(180, T); f.frequency.linearRampToValueAtTime(420, T + dur); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + dur); g.gain.linearRampToValueAtTime(0, T + dur + .03);
+  o.frequency.value = 110; og.gain.setValueAtTime(0, T); og.gain.linearRampToValueAtTime(vol * .5, T + dur); og.gain.linearRampToValueAtTime(0, T + dur + .03);
+  s.connect(f).connect(g).connect(MASTER); o.connect(og).connect(MASTER); s.start(T); o.start(T); s.stop(T + dur + .1); o.stop(T + dur + .1); }
+const PENT = [196, 220, 262, 294, 330, 392, 440, 523];
+
+// ---------- particles (r4's, plus streaks) ----------
+let P = [];
+function spawn(o) { P.push(Object.assign({ vx: 0, vy: 0, age: 0, life: 1, size: 2, shape: 'dot', rot: 0, damp: .3 }, o)); }
+function stepP(dt) { for (const p of P) if (p.home) { p.age += dt; const u = eInOut(clamp(p.age / p.life)); p.x = (1 - u) ** 2 * p.x0 + 2 * (1 - u) * u * p.cx + u * u * p.tx; p.y = (1 - u) ** 2 * p.y0 + 2 * (1 - u) * u * p.cy + u * u * p.ty; p.age -= dt; }
+  for (const p of P) { p.age += dt; if (p.home) continue; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(p.damp, dt); p.vy *= Math.pow(p.damp, dt); p.vy += (p.g || 0) * dt; p.rot += (p.vr || 0) * dt; } P = P.filter(p => p.age < p.life); }
+function drawP() { for (const p of P) { const a = p.home ? .95 : 1 - p.age / p.life; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = p.col; ctx.strokeStyle = p.col;
+    if (p.shape === 'dot') { ctx.shadowColor = p.col; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 7); ctx.fill(); }
+    else if (p.shape === 'star') { ctx.shadowColor = p.col; ctx.shadowBlur = 8; star4(p.x, p.y, p.size * (.5 + a * .6), p.rot); }
+    else if (p.shape === 'streak') { const sp = Math.hypot(p.vx, p.vy) || 1, L = Math.min(p.len || 60, sp * .06); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineWidth = p.size;
+      const g = ctx.createLinearGradient(p.x, p.y, p.x - p.vx / sp * L, p.y - p.vy / sp * L); g.addColorStop(0, p.col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx / sp * L, p.y - p.vy / sp * L); ctx.stroke(); }
+    else if (p.shape === 'ellipse') { ctx.lineWidth = 2.5 * a; ctx.beginPath(); const r = p.size + (1 - a) * p.grow; ctx.ellipse(p.x, p.y, r, r * p.flat, 0, 0, 7); ctx.stroke(); }
+    else { ctx.lineWidth = 2.5 * a; ctx.beginPath(); ctx.arc(p.x, p.y, p.size + (1 - a) * p.grow, 0, 7); ctx.stroke(); } ctx.restore(); } }
+function shock(x, y, r, big) { spawn({ x, y, size: r, shape: 'ring', grow: big ? 120 : 80, life: .8, col: '#fff' }); spawn({ x, y, size: r, shape: 'ring', grow: big ? 70 : 45, life: 1, col: XPL });
+  for (let i = 0; i < (big ? 26 : 16); i++) { const an = rnd(0, 7), sp = rnd(80, 200); spawn({ x: x + Math.cos(an) * r, y: y + Math.sin(an) * r, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: rnd(.6, 1.1), size: i % 3 ? 1.8 : 3.5, shape: i % 3 ? 'dot' : 'star', vr: 3, col: i % 2 ? '#fff' : XPL }); } }
+
+// ---------- r4's pieces (copied) ----------
+function ring(cx, cy, r, f, w, age) { ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+  ctx.strokeStyle = XP; ctx.shadowColor = XP; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = Math.max(1, w * .2); ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke();
+  for (let k = 0; k < 12; k++) { const s = ((k / 12 + age * .05) % 1) * f, an = -Math.PI / 2 + s * Math.PI * 2; ctx.fillStyle = '#fff'; ctx.globalAlpha = .3 + .4 * Math.sin(age * 6 + k); ctx.beginPath(); ctx.arc(cx + Math.cos(an) * r, cy + Math.sin(an) * r, 1, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; if (f > 0 && f < 1) { const an = -Math.PI / 2 + Math.PI * 2 * f; ctx.fillStyle = '#fff'; ctx.shadowColor = XPL; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(cx + Math.cos(an) * r, cy + Math.sin(an) * r, w * .6, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function roll(key, s, x, y, size, col, align, font = 'system-ui', weight = 700) { const n = S.nums[key] || (S.nums[key] = { v: s, prev: s, t: -9 }); if (n.v !== s) { n.prev = n.v; n.v = s; n.t = S.age; }
+  const t = eOut(clamp((S.age - n.t) / .3)), f = `${weight} ${size}px ${font}`, w = measure(s, f), pp = n.prev.padStart(s.length, ' '); let sx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  if (key[0] === 's' && S.spots) S.spots.push({ x: align === 'right' ? x - w / 2 : align === 'center' ? x : x + w / 2, y: y - size / 2 });
+  ctx.save(); ctx.beginPath(); ctx.rect(sx - 3, y - size, w + 6, size * 1.3); ctx.clip();
+  for (let i = 0; i < s.length; i++) { const cw = measure(s[i], f); if (pp[i] !== s[i] && t < 1) { text(pp[i], sx, y - t * size, f, col); text(s[i], sx, y + (1 - t) * size, f, '#fff'); } else text(s[i], sx, y, f, col); sx += cw; }
+  ctx.restore(); return w; }
+const LV = [23, 24];
+const STATS = [['Health', 'HP', 1042, 1101], ['Mana', 'MP', 890, 925], ['Strength', 'STR', 48, 50], ['Agility', 'AGI', 41, 42], ['Stamina', 'STA', 52, 54], ['Intellect', 'INT', 70, 73], ['Spirit', 'SPI', 66, 68], ['Talent points', 'TP', 0, 1]];
+const UNLOCKS = [['✨', 'New spells at your trainer']];
+const stats = () => STATS, unlocks = () => UNLOCKS;
+// at(key, time, fn): fires once when the option's clock passes time
+function at(t, k, time, fn) { if (t >= time) once(k, fn); }
+function once(k, fn) { if (!S.fired[k]) { S.fired[k] = true; fn(); } }
+// a soft dark pool behind text, so it reads on bright ground
+function pool(cx, cy, rx, ry, a) { ctx.save(); ctx.translate(cx, cy); ctx.scale(1, ry / rx); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(6,8,12,${.78 * a})`); g.addColorStop(.6, `rgba(6,8,12,${.6 * a})`); g.addColorStop(1, 'rgba(6,8,12,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore(); }
+
+// ---------- the game's player frame (top left) ----------
+const PF = { x: 22, y: 26, w: 270, h: 76, px: 64, py: 64, pr: 36, bx: 110, bw: 168, hy: 58, hh: 16, my: 78, mh: 12 };
+// o: { lv, lvScale, shake, hp, mp, hpL, mpL, hpFlash, mpFlash }
+function playerFrame(o = {}) { const sx = o.shake || 0; ctx.save(); ctx.translate(sx, 0);
+  ctx.fillStyle = 'rgba(10,10,14,.88)'; ctx.beginPath(); ctx.roundRect(PF.x + 30, PF.y + 8, PF.w - 30, PF.h - 14, 8); ctx.fill(); ctx.strokeStyle = 'rgba(255,211,106,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  const pg = ctx.createRadialGradient(PF.px - 8, PF.py - 10, 4, PF.px, PF.py, PF.pr); pg.addColorStop(0, '#8a6e50'); pg.addColorStop(1, '#3b2f22'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(PF.px, PF.py, PF.pr, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#a08850'; ctx.lineWidth = 3; ctx.stroke();
+  text('Hero', PF.bx, PF.hy - 7, '600 14px system-ui', '#ffd100');
+  const lvs = o.lvScale || 1; ctx.save(); ctx.translate(PF.bx + PF.bw, PF.hy - 12); ctx.scale(lvs, lvs); text(String(o.lv ?? S.lv[0]), 0, 5, '700 15px system-ui', o.lvCol || '#ffd100', 'right'); ctx.restore();
+  bar(PF.bx, PF.hy, PF.bw, PF.hh, ['#36d24a', '#0f7a22'], o.hpL || 0, o.hp || '1,042 / 1,042', o.hpFlash || 0, '#7dff8e');
+  bar(PF.bx, PF.my, PF.bw, PF.mh, ['#4a8cff', '#1a46b0'], o.mpL || 0, o.mp || '890 / 890', o.mpFlash || 0, '#9cc4ff');
+  ctx.restore(); }
+// a status bar; L: how far a light copy of the fill stretches past the end
+function bar(x, y, w, h, cols, L, label, flash, lit) { ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  if (L > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const end = x + w + L, g2 = ctx.createLinearGradient(x, 0, end, 0); g2.addColorStop(0, lit + '66'); g2.addColorStop(.75, lit + 'cc'); g2.addColorStop(1, '#ffffff');
+    // the band swells as it stretches (up to ~3x the bar's height), thinning towards its far end
+    const cy = y + h / 2, hb = h * (1 + 2.2 * clamp(L / 560)) / 2, he = hb * .45; ctx.shadowColor = lit; ctx.shadowBlur = 22;
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(x, cy - h / 2); ctx.lineTo(x + w, cy - hb); ctx.lineTo(end, cy - he); ctx.lineTo(end, cy + he); ctx.lineTo(x + w, cy + hb); ctx.lineTo(x, cy + h / 2); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x, cy - 1.5, w + L, 3); ctx.shadowColor = lit; ctx.shadowBlur = 18; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(end, cy, he * 1.3, 0, 7); ctx.fill();
+    if (Math.random() < .7) spawn({ x: end - rnd(0, L * .6), y: cy + rnd(-hb, hb), vx: rnd(-40, 40), vy: rnd(-60, 60), life: .4, size: 1.8, col: lit }); ctx.restore(); }
+  if (flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,255,255,${.6 * flash})`; ctx.fillRect(x, y, w, h); ctx.restore(); }
+  text(label, x + w / 2, y + h - 3, `600 ${h > 13 ? 11 : 9}px system-ui`, '#fff', 'center'); }
+
+// ---------- the game's bottom: action bars and the XP bar (r4) ----------
+function xpBar() { const w = 760; return { x: (W - w) / 2, y: H - 44, w, h: 11 }; }
+function gameUI() { const b = xpBar(); ctx.save(); for (let i = 0; i < 12; i++) { const s = 34, x = W / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, H - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, H - 29.5, s - 1, 25); }
+  ctx.fillStyle = '#0a0a0a'; ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.fillStyle = '#1a1424'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  const gr = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); gr.addColorStop(0, '#b070f0'); gr.addColorStop(1, '#5a22a0'); ctx.fillStyle = gr; ctx.fillRect(b.x, b.y, b.w * clamp(S.xpShown), b.h);
+  if (S.fullAt !== undefined) { const t = S.age - S.fullAt; ctx.fillStyle = `rgba(255,255,255,${clamp(1 - t / .5)})`; ctx.fillRect(b.x, b.y, b.w, b.h); }
+  ctx.fillStyle = '#0a0a0a'; for (let i = 1; i < 20; i++) ctx.fillRect(b.x + b.w * i / 20 - .5, b.y, 1, b.h); ctx.restore(); }
+function xpIn() { const b = xpBar(), x0 = CH.cx, y0 = CH.top + 30;
+  if (!S.motes) { S.motes = []; for (let i = 0; i < 26; i++) S.motes.push({ t: .15 - .3 * i / 26, j: rnd(-1, 1), share: (i + 1) / 26 }); }
+  for (const m of S.motes) { if (m.done) continue; m.t += S.dt; if (m.t < 0) continue; const u = eInOut(clamp(m.t / .45)), tx = b.x + b.w * Math.min(1, S.xpShown), ty = b.y + 5, cx = x0 - 90, cy = y0 - 70, w = Math.sin(Math.PI * u) * 10 * m.j;
+    m.x = (1 - u) ** 2 * x0 + 2 * (1 - u) * u * cx + u * u * tx + w; m.y = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * cy + u * u * ty; if (u >= 1) { m.done = true; S.xpShown = .955 + .065 * m.share; } }
+  if (S.xpShown >= 1 && S.fullAt === undefined) S.fullAt = S.age; if (S.fullAt !== undefined && S.age - S.fullAt > .35) S.xpShown = .02 * eOut(clamp((S.age - S.fullAt - .35) / .4)); }
+function drawMotes() { for (const m of S.motes || []) { if (m.done || m.t < 0 || m.x === undefined) continue; ctx.save(); ctx.fillStyle = XPL; ctx.shadowColor = XP; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(m.x, m.y, 1.8, 0, 7); ctx.fill(); ctx.restore(); } }
+function character() { const g = ctx.createLinearGradient(0, CH.top, 0, CH.bottom); g.addColorStop(0, '#6d5a44'); g.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(CH.cx - 28, CH.top, 56, CH.bottom - CH.top, [28, 28, 8, 8]); ctx.fill(); ctx.restore(); }
+
+// ---------- the options (t: seconds since the level-up began) ----------
+const OPT = {
+  // A: r4's Ascension (layout G), copied; its exit (stats fly into you) is r4's 'gather'. Sound added: a struck bowl as the halo closes, a soft pluck as each stat settles.
+  A: { name: 'A  Ascension (r4 pick)', dur: 7.5, view: [290, 170, 730, 520], gather: true,
+    desc: 'Around your character: a column of light and a halo rise from your feet to above your head, the halo turns to face you and closes on the new level; then each stat floats up off you and settles in a column beside the halo, rolling to its new value. At the end the numbers break into motes that stream back into you.',
+    draw(t) { const cx = CH.cx, feet = CH.bottom, head = CH.top, chest = head + 40;
+      const rise = eOut(clamp(t / .8)), hy = lerp(feet - 6, head - 70, rise), sy = lerp(.28, 1, eInOut(clamp((t - .65) / .4))), r = 42;
+      if (t < 1.6) { const pa = clamp(1 - (t - .9) / .7) * clamp(t / .15), g = ctx.createLinearGradient(0, hy, 0, feet); g.addColorStop(0, `rgba(220,184,255,0)`); g.addColorStop(.3, `rgba(220,184,255,${.35 * pa})`); g.addColorStop(1, `rgba(163,92,240,${.5 * pa})`);
+        ctx.fillStyle = g; ctx.fillRect(cx - 26, hy, 52, feet - hy); ctx.fillStyle = `rgba(255,255,255,${.25 * pa})`; ctx.fillRect(cx - 4, hy, 8, feet - hy); }
+      ctx.save(); ctx.translate(cx, hy); ctx.scale(1, sy); ctx.fillStyle = `rgba(6,8,12,${.9 * clamp((t - .7) / .3)})`; ctx.beginPath(); ctx.arc(0, 0, r + 12, 0, 7); ctx.fill(); const f = eInOut(clamp(t / 1.05)); ring(0, 0, r, f, 7, t); ctx.restore();
+      if (f >= 1) once('close', () => { shock(cx, hy, r, false); bowl(262, .22); tone(65, .2, .5); });
+      if (sy > .8) { text('LEVEL', cx, hy - 16, '700 10px system-ui', '#cfc6b0', 'center', { ls: '3px' }); roll('lv', String(f >= 1 ? S.lv[1] : S.lv[0]), cx, hy + 16, 32, XPL, 'center'); }
+      const st = stats(), colX = Math.max(24, cx - 78 - 218), top = hy - 74, rowH = 20, show = clamp((t - 1.1) / .3);
+      ctx.fillStyle = `rgba(6,8,12,${.78 * show})`; ctx.beginPath(); ctx.roundRect(colX - 12, top - 16, 230, st.length * rowH + 22 + unlocks().length * 17, 10); ctx.fill();
+      st.forEach(([lab, , v0, v1], i) => { const rt = t - 1.2 - i * .15; if (rt < 0) return; const fly = eOut(clamp(rt / .45)), sx = lerp(cx, colX, fly), sy2 = lerp(chest, top + i * rowH, fly), p = eOut(clamp((rt - .4) / .45));
+        at(t, 'ap' + i, 1.2 + i * .15 + .45, () => pluck(PENT[[2, 3, 4, 5, 4, 3, 2, 5][i]], .09 * (1 - i * .06)));
+        ctx.save(); ctx.globalAlpha *= clamp(rt / .15); text(lab, sx, sy2, '500 12px system-ui', '#cfc6b0', 'left'); roll('s' + i, fmt(lerp(v0, v1, p)), sx + 150, sy2, 13, '#fff', 'right');
+        if (p >= 1) text('+' + (v1 - v0), sx + 160, sy2, '700 11px system-ui', XPL, 'left', { alpha: clamp((rt - .85) / .2) }); ctx.restore(); });
+      unlocks().forEach(([e, s2], i) => { const ua = clamp((t - 2.8 - i * .2) / .3), y = top + st.length * rowH + 4 + i * 17; emoji(colX + 4, y - 4, 12, e, ua); text(s2, colX + 16, y, '500 11px system-ui', GOLD, 'left', { alpha: ua }); }); } },
+
+  // B: the game's player frame does it: the level is struck, the health and mana bars stretch far past the frame and snap back, the stats drop out from under it
+  B: { name: 'B  Bars stretch', dur: 6.4, view: [0, 0, 860, 330], frame: true,
+    desc: 'On your player frame (top left, the game\'s): a strike of light hits the level number and it rolls over with a shudder. Your health bar then stretches far out past the frame like a band of light, holds, and snaps back to full with a thwack, its numbers at the new max; the mana bar follows. Your stats drop out from under the frame as tiles, each landing with a soft note; at the end they slide back under it.',
+    tiles() { const st = STATS.slice(2), cols = 3, w = 122, h = 54, gap = 8; return st.map((s, i) => ({ s, x: PF.x + 34 + (i % cols) * (w + gap), y: PF.y + PF.h + 10 + Math.floor(i / cols) * (h + gap), w, h, i })); },
+    stretch(t, t0) { const u = t - t0; if (u < 0) return 0; if (u < .32) return 560 * eOut(u / .32); if (u < .42) return 560 + 8 * Math.sin((u - .32) * 60); if (u < .52) return 560 * (1 - eIn((u - .42) / .1)); return 0; },
+    draw(t) { const hit = .16, sh = t > hit && t < hit + .28 ? Math.sin((t - hit) * 95) * 3 * (1 - (t - hit) / .28) : 0;
+      // the strike: a slash of light falls onto the level number
+      const lx = PF.bx + PF.bw - 8, ly = PF.hy - 17;
+      if (t < hit) { const u = eIn(t / hit); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const y1 = lerp(-40, ly, u); const g = ctx.createLinearGradient(0, y1 - 120, 0, y1); g.addColorStop(0, 'rgba(255,211,106,0)'); g.addColorStop(1, 'rgba(255,240,200,.95)'); ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx + 60 * (1 - u), y1 - 120); ctx.lineTo(lx, y1); ctx.stroke(); ctx.restore(); }
+      at(t, 'hit', hit, () => { shock(lx, ly, 10, false); spawn({ x: lx, y: ly, size: 14, shape: 'ring', grow: 150, life: .7, col: GOLD }); for (let i = 0; i < 10; i++) { const an = rnd(0, 7); spawn({ x: lx, y: ly, vx: Math.cos(an) * 220, vy: Math.sin(an) * 220, life: .6, size: 4, shape: 'star', vr: 4, col: i % 2 ? '#fff' : GOLD }); } knock(196, .3); tone(62, .32, .45); noise(1100, .18, .08); });
+      const lvPop = t > hit ? 1 + 1.3 * (1 - eOut(clamp((t - hit) / .4))) : 1;
+      const hpL = this.stretch(t, .55), mpL = this.stretch(t, .9);
+      at(t, 'hpPull', .55, () => whum(.32, .1)); at(t, 'mpPull', .9, () => whum(.32, .07));
+      at(t, 'hpSnap', .55 + .52, () => { snap(PF.bx + PF.bw, PF.hy + PF.hh / 2, '#7dff8e'); knock(262, .3); tone(88, .26, .3); }); at(t, 'mpSnap', .9 + .52, () => { snap(PF.bx + PF.bw, PF.my + PF.mh / 2, '#9cc4ff'); knock(330, .24); tone(98, .2, .3); });
+      const hpDone = t > 1.07, mpDone = t > 1.42, fl = (d) => clamp(1 - (t - d) / .4);
+      // the tiles drop out from under the frame (drawn first: the frame covers them as they come out)
+      const tl = this.tiles();
+      tl.forEach(o => { const ti = 1.7 + o.i * .14, u = t - ti; if (u < 0) return; const out = t > this.dur - .9 ? eIn(clamp((t - (this.dur - .9) - (5 - o.i) * .05) / .25)) : 0;
+        const y = lerp(PF.y + PF.h - o.h - 4, o.y, eBack(clamp(u / .32))) - (o.y - PF.y - PF.h + o.h + 4) * out;
+        at(t, 'tile' + o.i, ti + .2, () => pluck(PENT[[4, 3, 2, 5, 4, 6][o.i]], .1 * (1 - o.i * .07)));
+        const [lab, ab, v0, v1] = o.s, p = eOut(clamp((u - .2) / .45)), tp = ab === 'TP';
+        ctx.save(); ctx.globalAlpha *= clamp(u / .12) * (1 - out); ctx.fillStyle = 'rgba(10,10,14,.92)'; ctx.beginPath(); ctx.roundRect(o.x, y, o.w, o.h, 7); ctx.fill(); ctx.strokeStyle = tp ? 'rgba(255,211,106,.7)' : 'rgba(255,211,106,.3)'; ctx.lineWidth = 1; ctx.stroke();
+        text(tp ? "TALENT" : ab, o.x + 10, y + 17, "700 12px system-ui", tp ? GOLD : '#9a927e', 'left', { ls: '1.5px' }); roll("s" + o.i, fmt(lerp(v0, v1, p)), o.x + 10, y + 44, 24, '#fff', 'left');
+        if (p >= 1) text("+" + (v1 - v0), o.x + o.w - 10, y + 44, "700 17px system-ui", tp ? GOLD : XPL, 'right', { alpha: clamp((u - .65) / .2) }); ctx.restore(); });
+      const ua = clamp((t - 2.9) / .3) * clamp((this.dur - .5 - t) / .3), uy = tl[tl.length - 1].y + 54 + 24; emoji(PF.x + 44, uy - 5, 14, '✨', ua); text("New spells at your trainer", PF.x + 60, uy, "500 16px system-ui", GOLD, 'left', { alpha: ua });
+      playerFrame({ lv: t > hit ? S.lv[1] : S.lv[0], lvScale: lvPop, lvCol: t > hit && t < hit + .5 ? '#fff' : '#ffd100', shake: sh,
+        hpL, mpL, hp: hpDone ? '1,101 / 1,101' : '1,042 / 1,042', mp: mpDone ? '925 / 925' : '890 / 890', hpFlash: hpDone ? fl(1.07) : 0, mpFlash: mpDone ? fl(1.42) : 0 }); } },
+
+  // D: the level slams down mid-screen; a floor shockwave rolls out and knocks each stat up out of it
+  D: { name: 'D  Shockwave read-out', dur: 6.4, view: [110, 40, 1170, 430],
+    desc: 'The new level falls from above and slams down in the middle of the screen. A shockwave rolls out along the ground from it, and as it passes each spot it knocks a stat up out of the ground; the stat hops, rolls to its new value in the air and lands in a row with its +N. A second, smaller wave knocks up the trainer line. At the end everything lifts away.',
+    slots() { return STATS.map((s, i) => ({ s, x: 640 + (i - 3.5) * 132, i })); },
+    draw(t) { const cx = 640, ny = 170, fl = 300, hit = .3, D = this.dur, out = clamp((t - (D - .7)) / .55);
+      pool(cx, 250, 720, 230, clamp(t / .3) * (1 - out));
+      // the number falls and slams; a damped squash after
+      let y = ny, sx = 1, sy = 1; if (t < hit) { const u = t / hit; y = lerp(-90, ny, u * u); sx = sy = lerp(1.35, 1, u); } else { const v = t - hit, k = Math.exp(-v * 7) * Math.cos(v * 32); sx = 1 + .2 * k; sy = 1 - .2 * k; }
+      at(t, 'slam', hit, () => { impact(.42); spawn({ x: cx, y: fl - 30, size: 30, shape: 'ellipse', flat: .2, grow: 240, life: .6, col: '#fff' }); for (let i = 0; i < 46; i++) { const an = rnd(0, 7), sp = rnd(160, 520); spawn({ x: cx + Math.cos(an) * 40, y: fl - 30 + Math.sin(an) * 8, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * .2 - rnd(0, 40), life: rnd(.5, 1), size: rnd(1.2, 2.6), col: i % 3 ? XPL : '#fff', damp: .15 }); } });
+      ctx.save(); ctx.globalAlpha *= 1 - out; ctx.translate(cx, y - 70 * eIn(out)); ctx.scale(sx, sy);
+      text('L E V E L', 0, -92, '600 15px ' + SERIF, '#cfc6b0', 'center', { alpha: clamp((t - hit) / .3) }); text(String(S.lv[1]), 0, 36, '400 128px ' + SERIF, XPL, 'center');
+      if (t > hit && t < hit + .25) text(String(S.lv[1]), 0, 36, '400 128px ' + SERIF, `rgba(255,255,255,${1 - (t - hit) / .25})`, 'center'); ctx.restore();
+      // the shockwave on the ground
+      const wave = (t0, max, dur, yy, a) => { const u = clamp((t - t0) / dur); if (u <= 0 || u >= 1) return; const rx = max * eOut(u); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * (1 - u);
+        ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(cx, yy, rx, rx * .16, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = XP; ctx.beginPath(); ctx.ellipse(cx, yy, rx * .93, rx * .93 * .16, 0, 0, 7); ctx.stroke(); ctx.restore(); };
+      wave(hit, 640, 1.2, fl - 10, 1); wave(1.75, 330, .8, fl + 56, .7);
+      at(t, 'wave2', 1.75, () => { tone(62, .18, .35); knock(147, .14); });
+      // each stat is knocked up when the wave reaches its spot
+      this.slots().forEach(o => { const d = Math.abs(o.x - cx), tk = hit + 1.2 * (1 - Math.cbrt(1 - d / 640)), v = t - tk; if (v < 0) return; const [lab, ab, v0, v1] = o.s, hop = clamp(v / .5), p = eOut(clamp(v / .45));
+        at(t, 'land' + o.i, tk + .5, () => { knock(PENT[[5, 4, 6, 3, 7, 2, 5, 1][o.i]], .14 * (1 - o.i * .04)); spawn({ x: o.x, y: fl + 4, size: 12, shape: 'ellipse', flat: .25, grow: 26, life: .4, col: XPL }); });
+        const yy = fl - 64 * Math.sin(Math.PI * hop) * (1 - hop * .35) - 60 * eIn(out), land = v > .5 ? Math.exp(-(v - .5) * 12) * Math.cos((v - .5) * 40) : 0, tp = ab === 'TP';
+        ctx.save(); ctx.globalAlpha *= clamp(v / .1) * (1 - out); ctx.translate(o.x, yy); ctx.scale(1 + .12 * land, 1 - .12 * land);
+        text(tp ? 'TALENT' : ab, 0, -34, '700 12px system-ui', tp ? GOLD : '#9a927e', 'center', { ls: '2px' }); roll('s' + o.i, fmt(lerp(v0, v1, p)), 0, 0, 28, '#fff', 'center', SERIF, 400);
+        if (v > .5) text('+' + (v1 - v0), 0, 24, '700 15px system-ui', tp ? GOLD : XPL, 'center', { alpha: clamp((v - .5) / .2) }); ctx.restore(); });
+      // the trainer line, knocked up by the second wave
+      const uv = t - 2.05; if (uv > 0) { const hop = clamp(uv / .45), yy = fl + 62 - 40 * Math.sin(Math.PI * hop) * (1 - hop * .4) - 60 * eIn(out); at(t, 'ul', 2.5, () => pluck(392, .1));
+        ctx.save(); ctx.globalAlpha *= clamp(uv / .1) * (1 - out); emoji(cx - 118, yy - 6, 17, '✨'); text('New spells at your trainer', cx + 10, yy, '500 17px system-ui', GOLD, 'center'); ctx.restore(); }
+      at(t, 'lift', D - .7, () => { this.slots().forEach(o => { for (let k = 0; k < 4; k++) spawn({ x: o.x + rnd(-20, 20), y: fl - 10 + rnd(-10, 10), vx: 0, vy: -rnd(60, 140), life: rnd(.5, .8), size: 1.6, col: k % 2 ? '#fff' : XPL, damp: .6 }); }); }); } },
+
+  // I: depth: the level rushes from a speck to huge and hits the screen like glass, then the stats fly in after it
+  I: { name: 'I  Zoom punch', dur: 6.4, view: [180, 50, 1100, 450],
+    desc: 'Depth: the new level rushes at you from a speck in the distance, grows huge and hits the screen like glass (a hard ring, a burst of light streaks), then settles to size. Each stat flies in from the same far point after it and stops hard in its slot with a thud, then rolls to its new value. At the end everything falls back into the distance.',
+    slots() { return STATS.map((s, i) => ({ s, x: 640 + ((i % 4) - 1.5) * 176, y: 296 + Math.floor(i / 4) * 66, i })); },
+    draw(t) { const VP = { x: 640, y: 172 }, hit = .5, D = this.dur, back = (k) => clamp((t - (D - .75) - k * .045) / .4);
+      pool(640, 280, 640, 230, clamp(t / .4) * (1 - back(0)));
+      // speed lines while it rushes
+      if (t < hit) { const n = Math.floor(rnd(1, 4) + t * 6); for (let i = 0; i < n; i++) { const an = rnd(0, 7), r = rnd(30, 120), sp = rnd(700, 1400); spawn({ x: VP.x + Math.cos(an) * r, y: VP.y + Math.sin(an) * r * .7, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * .7, life: .35, size: 2, shape: 'streak', len: 90, col: XPL, damp: 1.8 }); } }
+      at(t, 'rush', 0, () => whum(hit - .06, .16));
+      at(t, 'hit', hit, () => { impact(.4); bowl(330, .12, 1); spawn({ x: VP.x, y: VP.y, size: 230, shape: 'ring', grow: 260, life: .55, col: '#fff' }); spawn({ x: VP.x, y: VP.y, size: 190, shape: 'ring', grow: 170, life: .8, col: XPL });
+        for (let i = 0; i < 44; i++) { const an = rnd(0, 7), sp = rnd(900, 1700); spawn({ x: VP.x + Math.cos(an) * 160, y: VP.y + Math.sin(an) * 120, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: rnd(.3, .55), size: rnd(2, 4), shape: 'streak', len: 140, col: i % 3 ? '#fff' : XPL, damp: .5 }); } });
+      // the level: speck -> huge (hit) -> held -> settles to size
+      let s; if (t < hit) s = .03 * Math.pow(3.3 / .03, Math.pow(t / hit, 1.7)); else if (t < hit + .08) s = 3.3; else s = lerp(3.3, 1, eBack(clamp((t - hit - .08) / .5)));
+      const b0 = back(8); s *= 1 - b0;
+      ctx.save(); ctx.globalAlpha *= clamp(t / .08) * (1 - b0 * b0); ctx.translate(VP.x, VP.y); ctx.scale(s, s); text(String(S.lv[1]), 0, 0, '400 120px ' + SERIF, XPL, 'center', { base: 'middle' });
+      if (t > hit && t < hit + .3) text(String(S.lv[1]), 0, 0, '400 120px ' + SERIF, `rgba(255,255,255,${1 - (t - hit) / .3})`, 'center', { base: 'middle' }); ctx.restore();
+      text('L E V E L', VP.x, VP.y - 78, '600 15px ' + SERIF, '#cfc6b0', 'center', { alpha: clamp((t - hit - .4) / .3) * (1 - back(8)) });
+      // the stats fly in from the same far point, overshoot a little and stop hard
+      const sl = this.slots(); sl.forEach(o => { const ti = 1.15 + o.i * .17, u = t - ti; if (u < 0) return; const fly = clamp(u / .3), bk = back(7 - o.i);
+        let k = fly < 1 ? .05 + 1.17 * Math.pow(fly, 2.2) : 1.22 - .22 * eOut(clamp((u - .3) / .1)); k *= 1 - bk;
+        at(t, 'land' + o.i, ti + .3, () => { knock(PENT[[2, 3, 1, 4, 2, 3, 1, 5][o.i]], .15 * (1 - o.i * .05)); spawn({ x: o.x, y: o.y, size: 60, shape: 'ring', grow: 30, life: .35, col: XPL }); });
+        const x = lerp(VP.x, o.x, Math.min(1, k)), y = lerp(VP.y, o.y, Math.min(1, k)), [lab, ab, v0, v1] = o.s, p = eOut(clamp((u - .35) / .45)), tp = ab === 'TP';
+        ctx.save(); ctx.globalAlpha *= clamp(fly * 3) * (1 - bk * bk); ctx.translate(x, y); ctx.scale(k, k);
+        ctx.fillStyle = 'rgba(10,10,14,.92)'; ctx.beginPath(); ctx.roundRect(-78, -28, 156, 56, 9); ctx.fill(); ctx.strokeStyle = tp ? 'rgba(255,211,106,.7)' : 'rgba(255,211,106,.3)'; ctx.lineWidth = 1; ctx.stroke();
+        text(tp ? 'TALENT' : ab, -64, -6, '700 11px system-ui', tp ? GOLD : '#9a927e', 'left', { ls: '1.5px' }); roll('s' + o.i, fmt(lerp(v0, v1, p)), -64, 18, 22, '#fff', 'left');
+        if (u > .7) text('+' + (v1 - v0), 66, 18, '700 15px system-ui', tp ? GOLD : XPL, 'right', { alpha: clamp((u - .7) / .2) }); ctx.restore(); });
+      const ut = t - 2.65; if (ut > 0) { const k = Math.min(1.1, .05 + 1.05 * Math.pow(clamp(ut / .3), 2)) * (1 - back(-1)), y = lerp(VP.y, 420, Math.min(1, k)); at(t, 'ul', 2.95, () => pluck(392, .1));
+        ctx.save(); ctx.globalAlpha *= clamp(ut / .1) * (1 - back(-1)); ctx.translate(640, y); ctx.scale(k, k); emoji(-118, -6, 17, '✨'); text('New spells at your trainer', 10, 0, '500 17px system-ui', GOLD, 'center'); ctx.restore(); } } },
+};
+// B's snap-back: a flash at the frame end and sparks thrown back along the bar
+function snap(x, y, col) { spawn({ x, y, size: 6, shape: 'ring', grow: 46, life: .45, col: '#fff' }); for (let i = 0; i < 14; i++) { const an = rnd(-1.2, 1.2), sp = rnd(160, 420); spawn({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: rnd(.3, .6), size: 2.2, shape: 'streak', len: 30, col: i % 2 ? '#fff' : col, damp: .2 }); } }
+
+// ---------- scene ----------
+let S = null, cur = 'A', speed = 1;
+function play() { S = { age: 0, fired: {}, nums: {}, lv: LV, xpShown: .955, motes: null }; P = []; }
+// one simulation step (also used for stills)
+function step(dt) { if (!S) return; S.age += dt; S.dt = dt; const o = OPT[cur], start = S.fullAt !== undefined ? S.fullAt + .4 : 99, t = S.age - start;
+  xpIn(); stepP(dt); S.t = t; }
+function fitView() { const v = (document.getElementById("zoom").checked && OPT[cur].view) || [0, 0, W, H], vw = v[2] - v[0], vh = v[3] - v[1], k = Math.min(PW / vw, PH / vh);
+  FIT = { k, x: (PW - vw * k) / 2 - v[0] * k, y: (PH - vh * k) / 2 - v[1] * k }; }
+function render() { fitView(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, PW, PH); ctx.setTransform(DPR * FIT.k, 0, 0, DPR * FIT.k, DPR * FIT.x, DPR * FIT.y);
+  ctx.fillStyle = GROUND[ground](); ctx.fillRect(-W, -H, W * 3, H * 3); if (!S) return; const o = OPT[cur], t = S.t;
+  character(); gameUI(); drawMotes();
+  if (!o.frame || t < 0) playerFrame({ lv: t >= 0 ? S.lv[1] : S.lv[0] });
+  S.spots = []; if (t >= 0 && t < o.dur) { const outA = o.gather ? clamp((o.dur - t) / .3) : 1; ctx.save(); ctx.globalAlpha = (o.frame ? 1 : clamp(t / .2)) * outA; o.draw(t); ctx.restore(); }
+  else if (o.frame && t >= o.dur) playerFrame({ lv: S.lv[1], hp: '1,101 / 1,101', mp: '925 / 925' });
+  if (o.gather && t > o.dur - .3) once('gather', () => { const tx = CH.cx, ty = CH.top + 50;
+    S.spots.forEach((p, i) => { for (let k = 0; k < 5; k++) spawn({ home: true, x0: p.x + rnd(-14, 14), y0: p.y + rnd(-5, 5), cx: lerp(p.x, tx, .5) + rnd(-80, 80), cy: Math.min(p.y, ty) - rnd(10, 60), tx, ty, x: p.x, y: p.y, life: rnd(.55, .8) + i * .025, size: 1.7, col: k % 2 ? '#fff' : XPL }); });
+    S.gatherAt = S.age + .75; });
+  if (S.gatherAt && S.age >= S.gatherAt) { S.gatherAt = 0; spawn({ x: CH.cx, y: CH.top + 50, size: 10, shape: 'ring', grow: 40, life: .6, col: XPL }); spawn({ x: CH.cx, y: CH.top + 40, size: 24, shape: 'ring', grow: 30, life: .8, col: '#fff' }); }
+  drawP(); }
+const GROUND = { dark: () => bg('#26262e', '#121218', '#08080b'), dirt: () => bg('#6b5236', '#4a3822', '#2c2114'), grass: () => bg('#4f7a3a', '#2f4f24', '#1b2c15'), bright: () => bg('#e6dcc0', '#c9bb96', '#9c8e6a') };
+function bg(a, b, c) { const g = ctx.createRadialGradient(W * .4, H * .7, 0, W * .4, H * .7, W * .75); g.addColorStop(0, a); g.addColorStop(.6, b); g.addColorStop(1, c); return g; }
+let ground = 'dark', last = performance.now();
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000) * speed; last = now;
+  if (!window.__freeze) { step(dt); render(); if (S && S.t > OPT[cur].dur + .8 && document.getElementById('loop').checked) play(); }
+  requestAnimationFrame(frame); }
+// stills for checking: __still('D', 1.2) runs the scene muted to that moment and draws it
+window.__still = (k, tt) => { const m = window.__mute; window.__mute = true; window.__freeze = true; cur = k; play(); let g = 0; while ((S.fullAt === undefined || S.t < tt) && g++ < 4000) { step(1 / 60); render(); } window.__mute = m; return S.t; };
+
+// ---------- panel ----------
+const optsEl = document.getElementById('opts');
+for (const k of Object.keys(OPT)) { const d = document.createElement('div'); d.className = 'opt'; d.innerHTML = `<button data-o="${k}">${OPT[k].name}</button><small>${OPT[k].desc}</small>`; optsEl.appendChild(d); }
+function sync() { document.querySelectorAll('[data-o]').forEach(b => b.classList.toggle('on', b.dataset.o === cur)); }
+document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { cur = b.dataset.o; window.__freeze = false; ac(); if (AC.state === 'suspended') AC.resume(); sync(); play(); });
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + b.dataset.tab)); });
+document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { speed = +b.dataset.sp; document.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x === b)); });
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { ground = b.dataset.g; document.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
+screenEl.onclick = () => { document.body.classList.toggle("full"); document.getElementById("hint").textContent = document.body.classList.contains("full") ? "tap: back + replay" : "tap: full screen + replay"; resize(); window.__freeze = false; ac(); if (AC.state === "suspended") AC.resume(); play(); };
+addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); window.__freeze = false; play(); } });
+sync(); play(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
