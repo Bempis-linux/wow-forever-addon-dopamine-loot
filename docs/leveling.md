@@ -3518,6 +3518,56 @@ in a badge at its bottom-left, the name banner above slim health/mana bars in a 
 - **To check in game**: the PLAYER_LEVEL_UP payload (spirit? talents?), whether UnitStat has updated 0.4 s after the
   ding, the sheet's join under the box, sizes at real scale, sound levels.
 
+### STATE.md archive (moved here at the 2026-12-21 stop point: the 2b revisit and tenth-level asks)
+## Earlier asks (2026-12-20; both done or dropped, kept for history)
+The user: "We need a new session. Make a stop point to pitch new ideas and 1 recreation of richochet. I think it would be
+worth revisiting our normal lvl up moments too to see how much better they could be if at all we can do whatever order
+is recommended." Recommended order (tell the user, they may flip it):
+1. **DONE 2026-12-20: 2b revisit round (`levelup-2b-rev.html`): the lock stays.** (Was: revisit the every-level moment (2b) first, one round.) Why first: it plays every level, and the tenth level must
+   out-hit it without echoing it, so its quality sets the tenth level's bar. Kickoff (framing checkboxes: what to
+   improve, bars, sheet or both), then four whole options with the locked 2b as A (`levelup-2b-r14.html` bars +
+   `levelup-2b-stats-final.html` sheet, copied unchanged). If none beats the lock in that round, keep the lock, move on.
+   
+2. **DROPPED for 1.6.0 (user, 2026-12-21: "This isnt working out"). Tenth level from scratch (was: round 1 built 2026-12-21: `levelup-tenth-n1.html` R Ricochet + G Barrage, `-n2.html` K Gold column + U Surge + M Meteor; src `src/t10n.js`, `buildt10n.sh`; waiting for the verdict, log in leveling.md "Tenth level from scratch"):** pitch new whole-scene ideas (checkboxes with beat sheets) **plus one faithful
+   recreation of the user's Ricochet concept** (below), built at full quality. State: not started; all earlier tenth
+   pages are history, not bases.
+Fresh session from this file (kit section 12: three rounds without a keeper = restart in a new session).
+
+## Mockup contract (read before ANY mockup work; user + Claude, 2026-12-20)
+Why: 1.5.x and 1.6.0 rounds ran long. The installed kit was 0.9.8, so the kickoff, critic, taste and animation-craft
+lessons (0.9.9-0.11.0) never loaded, and the tenth-level session didn't read them from source. Every round:
+1. Run `wow-design-kickoff`; read wow-design-ideas (section 13 + taste.md) and `wow-animation-craft` before pitching.
+2. Quality bar = the locked 2b hit (`levelup-2b-r14.html`), the popup Epic arrival (`popups.html`), plus alchemy.html,
+   tailoring.html, skillup-p2.html, gathering-p2.html, xp-kills-p2.html, xp-quests-r17.html: layered additive light,
+   hot cores in blooms, glints, streaks, springs. Never flat spike triangles, thin single-line rings or ellipses,
+   impact frames, or ray fans as plain strokes.
+3. Four options max, built one at a time, each its own drawing, payoff and sound (no shared kit options plug into).
+4. Motion copies real physics (reflection, momentum, drag); write the model before drawing.
+5. Filmstrips at play speed and full screen beside the quality bar; `mockup-critic` agent on them; fix all, then show.
+6. "Don't reuse assets" = not the every-level moment's coins/strikes; never lower the craft. An ambiguous direction
+   word gets one checkbox question before building.
+
+## Tenth level: the brief for the restart
+- **Fixed:** the every-level 2b (Edge strikes + stat sheet) is locked unless step 1 replaces it. The tenth level
+  touches only the player frame, the XP bar and free screen space; shows every gain, health/mana and the talent point;
+  hits at least as hard as 2b (contact, weight, hit sounds; "not short but snappy and nice impacts"). A scene = all
+  parts interact (what flies is what lands the stats), escalating to a finale (design-ideas section 4).
+- **The user's Ricochet (build faithfully):** a bolt shoots out of the level number, ricochets with real reflections,
+  speeds up until blindingly fast, after-image lines on the screen / a "freeze", then slams hard into the nameplate with
+  shockwaves that echo; the stats come out of that.
+- **Liked over the rounds (direction, not bases):** meteors pelting the bars; health/mana exploding out and refilling
+  (Eruption; worry: other unit-frame addons); Souls "Victory achieved" line; Gravity well; Wellspring; the stat sheets'
+  direction (a card whose numbers grind up from 0; growth bars, stats yellow not green); Crossfire as an idea (slow shots
+  building to heavy gunfire). Wanted feeling once: earned milestone + quiet pride; references: Souls, Zelda heart
+  container, WoW's gold column, Persona 5, Pokémon evolution.
+- **Rejected (never again):** impact frames; flat spike stars, thin ellipse shockwaves; random-hop ricochets; black
+  hole, spinning coins, bent space; busy spark/ember swarms, small-area moments; odometers, hammers/stamps, combo
+  counters, equalizer pillars, tile slams, glass break, blinds/shutters, stars/constellations, lottery, characters,
+  gilded, zig-zags, time/kill recaps, anything around the character, any other game UI.
+- History: leveling.md "Tenth level" sections (read the verdicts only). Last pages: `levelup-tenth-rico.html`,
+  `-cross.html` (src t10k.js/t10l.js; verdict: worse, impact frames removed).
+
+
 ### STATE.md archive (moved here at the 2026-12-20 stop point)
 ## Priorities (user, 2026-12-18)
 - **Now:** level-up moments (2b + tenth level) and player requests (#1 pickpocketing, #2 appearances, #5 XP effect size/position). Also in 1.6.0: reputation, dungeon recap (may be pushed off for a full rework).
