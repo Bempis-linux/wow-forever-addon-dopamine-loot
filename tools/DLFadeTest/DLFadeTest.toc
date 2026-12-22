@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: DL Fade Test
+## Notes: A one-time check for Dopamine Loot: can the Options panel fade out and back without errors? Saves nothing. Delete it afterwards.
+## Author: Bempis
+## Version: 1
+
+DLFadeTest.lua

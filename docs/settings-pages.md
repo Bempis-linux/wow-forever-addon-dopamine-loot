@@ -1,6 +1,22 @@
 # Settings pages (inside the game's Options panel)
 
-Where this stands, newest first. The page: `docs/mockups/settings-pages-r2.html`.
+Where this stands, newest first. The page: `docs/mockups/settings-pages-r3.html`.
+
+## Round 3 (2026-12-22): no play buttons on the first page
+
+User on round 2: "settings looks good but i dont like the repeated "play button" on the main settings page, lets just leave the
+play buttons to their respective pages". The first page is switches, Move frames, reset positions and sound. Not locked in so
+many words yet: no build before the lock and the fade test.
+
+**Hard requirement for the build** (user, twice): "users should not loose their selected settings". Same keys, same defaults, no
+migration that drops a value. Check with the user's real saved file from before the window (project files,
+`backups/2026-12-22-settings-before-window/`, never commit it): load the new pages, open every one, close, and compare every
+value; nothing may differ.
+
+**The fade test**: `tools/DLFadeTest/`, a separate addon with its own page (no saved data; not part of a release). It fades the
+panel with `SetAlpha` only, moves its bar or slider to the top edge meanwhile, and counts blocked actions. It also shows the real
+panel, page and screen sizes: copy them here. What to look for: errors in BugSack, a drag cut off when the slider moves, the
+panel coming back when a fight starts. Delete it from the AddOns folder afterwards.
 
 ## Round 2 (2026-12-22): one set of play controls
 
