@@ -469,3 +469,17 @@ User on round 21: "the lightning looks worse"; and the page should show only wha
 
 Round 22 verdict: the impact frame added nothing; **no impact frames in any rarity** (user rule). New ideas for
 Lightning get pitched in words first (additions and polish around the liked strike), then only the picks are built.
+
+## Round 23: Lightning, three new ideas (2026-12-22)
+
+From six pitches the user picked 1 Thunder after the light, 5 Double strike and (curious) 2 Lightning scar, built as
+three separate options on the strike they like (no shake, no impact frame), plus that strike as the reference. The
+page shows only these four.
+- **1 Thunder after the light (XLt):** the strike, half a beat of quiet, then the thunder at +.45 s: a deep boom, a
+  violet light pulse, lopsided puffs of lit air rolling out along the ground at their own speeds (faster to one side),
+  uneven dust and lifted embers.
+- **2 Double strike (XLd):** a thin violet bolt straight down first (no screen flash), .3 s of a charge flickering on
+  the ground, then the real strike, its bolt 1.7x thicker.
+- **3 Lightning scar (XLc):** violet cracks race out from the sword (branches staggered by distance), burn white-hot,
+  then cool tips first through deep violet to a dim glow; violet embers.
+- The old thin oval ring is off all three (it read as a wire). Jumps ~150 (the strike's own flash).

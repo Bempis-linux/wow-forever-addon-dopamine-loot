@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loot popup: Lightning without screen shake</title>
+<title>Loot popup: Lightning, three new ideas</title>
 <meta name="claude:search" content="A mockup of a loot popup set for a game addon where every rarity arrives from the sky: a drop or shooting star, a comet or falling star shards, a lightning strike and a beam of light.">
 <!--
   1.7.0 popup remaster, stage 1, round 5 (docs/popups.md): themes. Each theme is one idea through all four rarities,
@@ -621,14 +621,19 @@ defSound('XM', 5, () => { const hits = [.3, .6, .82, .98], big = 1.0 + .22 / .3 
 // gone, embers rising.
 function boltPath(x0, y0, x1, y1, rough, n = 5) { let pts = [[x0, y0], [x1, y1]];
   for (let k = 0; k < n; k++) { const np = []; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], len = Math.hypot(bx - ax, by - ay); np.push([ax, ay], [(ax + bx) / 2 + rnd(-1, 1) * len * rough, (ay + by) / 2 + rnd(-.15, .15) * len * rough]); } np.push(pts[pts.length - 1]); pts = np; } return pts; }
-function lightningOpt(soft, mode = 'shake') { return { q: 4, name: mode === 'bold' ? 'C. Shake out, an impact frame instead' : mode === 'none' ? 'B. The same, shake taken out' : 'A. As you liked it (with its shake)', desc: (mode === 'bold' ? '<b>C. Shake out, one bold change to the hit:</b> an impact frame. For the first instant of the strike the whole picture cuts to black with only the bolt and the sword in pure white, then the white flash and the re-strikes as before. Nothing else is added.<br><br>' : mode === 'none' ? '<b>B. The same strike with only the screen shake and the camera kick taken out,</b> to see what is lost.<br><br>' : '<b>A. The reference:</b> the Lightning you liked (full strength, clouds removed), with its screen shake. The game can’t shake the screen, so this one can’t ship as is.<br><br>') + (false ? '<b>Softened for the Epic.</b> The same bolt, timing and charged sword, with the hit a step below Sky beam: a lighter flash, one re-strike instead of two, about half the shake.<br><br>' : '<b>Full strength,</b> as you saw it last round, now on the Epic sword.<br><br>') + '<b>Lightning strike.</b> No meteor. The sky goes dark and cold, sheet lightning flickers somewhere above the screen, and blue static crawls on the ground. Time slows while a thin leader of lightning steps down from above and a short spark reaches up from the ground. When they meet, the bolt strikes: a white flash, two flickering re-strikes, the shake, and the sword is standing where it hit, charged blue-white with sparks crawling on the blade, cooling to gold. It settles on a branching scar burnt into the ground.',
+const LDESC = {
+  none: '<b>Reference:</b> the Lightning you like (full strength, clouds removed) with only the screen shake taken out, since the game can’t shake the screen. The three ideas below each start from this.<br><br>',
+  thunder: '<b>1. Thunder after the light.</b> The strike lands as before, then half a beat of quiet, then the thunder arrives: a deep boom with a visible wave of air bursting out from the sword along the ground, uneven dust thrown out with it and the embers lifted. A second punch in place of the shake.<br><br>',
+  double: '<b>2. Double strike.</b> A thin violet bolt hits first, then for a moment only a charge flickers on the ground, then the real one lands much bigger in the same spot.<br><br>',
+  scar: '<b>3. Lightning scar.</b> The strike lands as before, and glowing violet cracks race out from the sword in a jagged, branching pattern, burn white-hot, then cool, tips first, through deep violet to a dim glow while the item is shown.<br><br>' };
+function lightningOpt(soft, mode = 'shake') { return { q: 4, name: { thunder: '1. Thunder after the light', double: '2. Double strike', scar: '3. Lightning scar', bold: 'Impact frame (dropped)', none: 'Reference: the strike you like, shake taken out' }[mode] || 'As you liked it (with its shake)', desc: (LDESC[mode] || '') + (mode === 'bold' ? '<b>C. Shake out, one bold change to the hit:</b> an impact frame. For the first instant of the strike the whole picture cuts to black with only the bolt and the sword in pure white, then the white flash and the re-strikes as before. Nothing else is added.<br><br>' : mode === 'none' ? '<b>B. The same strike with only the screen shake and the camera kick taken out,</b> to see what is lost.<br><br>' : '<b>A. The reference:</b> the Lightning you liked (full strength, clouds removed), with its screen shake. The game can’t shake the screen, so this one can’t ship as is.<br><br>') + (false ? '<b>Softened for the Epic.</b> The same bolt, timing and charged sword, with the hit a step below Sky beam: a lighter flash, one re-strike instead of two, about half the shake.<br><br>' : '<b>Full strength,</b> as you saw it last round, now on the Epic sword.<br><br>') + '<b>Lightning strike.</b> No meteor. The sky goes dark and cold, sheet lightning flickers somewhere above the screen, and blue static crawls on the ground. Time slows while a thin leader of lightning steps down from above and a short spark reaches up from the ground. When they meet, the bolt strikes: a white flash, two flickering re-strikes, the shake, and the sword is standing where it hit, charged blue-white with sparks crawling on the blade, cooling to gold. It settles on a branching scar burnt into the ground.',
   make(q, x, y, o) {
     const sc = o.lanes ? .8 : 1, h = HQ[q] * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
-    const PS = R10parts(), FY = .24, CB0 = 70 * sc, ELEC = '190,220,255';
-    const T = { slowA: .62, slowB: .9 }; T.hit = T.slowB + .04;
+    const PS = R10parts(), FY = .24, CB0 = 70 * sc, ELEC = '190,220,255', VIO = '176,112,255';
+    const T = { slowA: .62, slowB: .9 }; T.hit = T.slowB + .04; if (mode === 'double') { T.pre = T.hit; T.hit = T.pre + .3; } const TH = .45, PUFF = Array.from({ length: 22 }, () => { const a = rnd(0, 6.283); return { a, r: rnd(.6, 1.05), h: rnd(0, .3), s: rnd(16, 38), b: rnd(.45, 1), sp: (Math.cos(a) < 0 ? 1.25 : .8) * rnd(.8, 1.15) }; });
     const slowNow = t => st.hit === undefined && t >= T.slowA && t < T.slowB ? .3 : 1;
     const main = boltPath(tx + rnd(-40, 40) * sc * side, -30 * sc, tx, yL - 30 * sc, .32);
-    main.push([tx, yL]);
+    main.push([tx, yL]); const pre = boltPath(tx + rnd(-25, 25) * sc * side, -30 * sc, tx + rnd(-4, 4) * sc, yL - 24 * sc, .3); pre.push([tx, yL]);
     const branches = [.25, .4, .55].map(fr => { const i = Math.floor(main.length * fr), [bx, by] = main[i], dir = Math.random() < .5 ? -1 : 1; return { from: fr, pts: boltPath(bx, by, bx + dir * rnd(60, 120) * sc * side, by + rnd(60, 110) * sc, .4, 4) }; });
     const _unused = Array.from({ length: 18 }, (_, i) => ({ x: tx + (i / 17 - .5) * 680 * sc * side + rnd(-20, 20), y: rnd(10, CB0 + 10 * sc), r: rnd(70, 120) * sc, ph: rnd(0, 6), d: rnd(.7, 1) }));
     // the scar: a branching fern on the ground plane (unit coordinates, then flattened)
@@ -648,8 +653,10 @@ function lightningOpt(soft, mode = 'shake') { return { q: 4, name: mode === 'bol
       update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
         if (st.hit === undefined && t > .35) { st.stc = (st.stc || 0) + dt * (t > T.slowA ? 30 : 12); while (st.stc >= 1) { st.stc--; const a = rnd(0, 6.28), r = rnd(10, 60) * sc; PS.add({ x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-30, 30), vy: -rnd(20, 90), drag: 3, s: rnd(.9, 1.5) * sc, life: rnd(.12, .25), rgb: ELEC }); } }
         if (st.hit === undefined && t >= T.hit) strike();
+        if (mode === 'thunder' && st.hit !== undefined && !st.thr && t - st.hit >= TH) { st.thr = true; for (let i = 0; i < 34; i++) { const an = rnd(0, 6.28), v = rnd(160, 380) * sc * side ** .5, big = Math.random() < .3; PS.add({ kind: 'dust', x: tx + Math.cos(an) * 26 * sc, y: yL + Math.sin(an) * 26 * sc * FY, vx: Math.cos(an) * v, vy: Math.sin(an) * v * FY - rnd(10, 50), drag: 2.6, s: (big ? rnd(26, 40) : rnd(12, 22)) * sc, life: rnd(.8, 1.4), a: big ? .5 : .4, rgb: Math.random() < .5 ? '92,84,100' : '120,110,130' }); }
+          for (let i = 0; i < 18; i++) { const an = rnd(0, 6.28), r = rnd(10, 60) * sc; PS.add({ kind: 'ember', x: tx + Math.cos(an) * r, y: yL + Math.sin(an) * r * FY, vx: Math.cos(an) * rnd(20, 70), vy: -rnd(60, 150), drag: 1, g: -10, wob: 20, s: rnd(1.2, 2.2) * sc, life: rnd(.9, 1.6), rgb: Math.random() < .5 ? VIO : '255,200,130' }); } }
         if (st.hit !== undefined) { st.arcT = (st.arcT || 0) + dt; if (t - st.hit < 2.6 && st.arcT > .07) { st.arcT = 0; st.arcs = Math.random() < .75 ? arcsOn() : null; } else if (t - st.hit >= 2.6) st.arcs = null; }
-        if (st.hit !== undefined && st.out < 0) { st.em = (st.em || 0) + dt * 20; while (st.em >= 1) { st.em--; const sg = pick(scar), k = Math.random(); PS.add({ kind: 'ember', x: tx + lerp(sg[0], sg[2], k), y: yL + lerp(sg[1], sg[3], k) * FY, vx: rnd(-8, 8), vy: -rnd(35, 85), drag: .6, g: -12, wob: 30, s: rnd(1, 1.8) * sc, life: rnd(1.6, 3), heat: rnd(.55, .8), cool: .9 }); }
+        if (st.hit !== undefined && st.out < 0) { st.em = (st.em || 0) + dt * 20; while (st.em >= 1) { st.em--; const sg = pick(scar), k = Math.random(); PS.add({ kind: 'ember', x: tx + lerp(sg[0], sg[2], k), y: yL + lerp(sg[1], sg[3], k) * FY, vx: rnd(-8, 8), vy: -rnd(35, 85), drag: .6, g: -12, wob: 30, s: rnd(1, 1.8) * sc, life: rnd(1.6, 3), heat: rnd(.55, .8), cool: .9, rgb: mode === 'scar' ? (Math.random() < .5 ? VIO : '220,190,255') : undefined }); }
           st.gl = (st.gl || 0) + dt; if (t - st.hit > 1 && st.gl > 1.5) { st.gl = 0; PS.add({ kind: 'glint', x: tx + rnd(-5, 5) * sc, y: yL - HR * rnd(.55, .9), life: .7, s: rnd(14, 20) * sc, rot: rnd(-.4, .4) }); } }
         PS.step(dt);
         if (st.hit !== undefined && st.out < 0 && !STAY() && t > st.hit + .8 + HOLD[5] + 1) st.out = 0;
@@ -667,11 +674,25 @@ function lightningOpt(soft, mode = 'shake') { return { q: 4, name: mode === 'bol
         if (ht >= 0) { const cool = Math.exp(-ht * .9), blaze = Math.exp(-ht * 5); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.lineCap = 'round';
           ctx.strokeStyle = 'rgba(8,4,3,.7)'; for (const [x0, y0, x1, y1, w] of scar) { ctx.lineWidth = (w + 2) * sc; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
           const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, 60 * sc); sg.addColorStop(0, 'rgba(8,4,2,.6)'); sg.addColorStop(1, 'rgba(8,4,2,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, 60 * sc, 0, 7); ctx.fill();
+          if (mode === 'scar') { const reach = 175 * sc * side ** .4 * eOut(clamp(ht / .42)); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+            for (const sg2 of scar) { const [x0, y0, x1, y1, w, d] = sg2, r1 = Math.hypot(x1, y1), r0 = Math.hypot(x0, y0); if (r0 > reach) continue; const part = r1 <= reach ? 1 : clamp((reach - r0) / Math.max(1, r1 - r0)), ex = x0 + (x1 - x0) * part, ey = y0 + (y1 - y0) * part;
+              const age = ht - (r0 / (175 * sc)) * .42, hot = Math.exp(-Math.max(0, age) * 3), cr = .55 + .45 * d, wk = Math.exp(-Math.max(0, age) * cr), warm = .1 + .9 * wk, fl = .8 + .2 * Math.sin(t * 19 + x0 * .3), BODY = wk > .45 ? VIO : wk > .2 ? '120,60,200' : '70,35,120';
+              for (const [ww, col, aa] of [[w * 4 + 5, VIO, .14 * warm], [w * 1.5 + .8, BODY, .75 * warm * fl], [w * .6, '245,235,255', .9 * hot * fl]]) { if (aa < .01) continue; ctx.strokeStyle = `rgba(${col},${aa})`; ctx.lineWidth = ww * sc; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ex, ey); ctx.stroke(); }
+              if (part < 1) lglow(ex, ey, (8 + w * 3) * sc, '235,220,255', .9); }
+            lglow(0, 0, 55 * sc, VIO, .15 + .6 * Math.exp(-ht * 1.2)); ctx.restore(); }
+          else {
           ctx.globalCompositeOperation = 'lighter'; for (const [x0, y0, x1, y1, w, d] of scar) { const a = (.4 + .6 * cool) * (1 - d * .15) * (.85 + .15 * Math.sin(t * 6 + x0)); ctx.strokeStyle = `rgba(${ht < 2.2 ? ELEC : heatRGB(.3 + .6 * cool)},${a * (ht < 2.2 ? 1 : clamp((ht - 2.2) / .5))})`; if (ht >= 2.2 && ht < 2.7) { ctx.save(); ctx.strokeStyle = `rgba(${ELEC},${a * (1 - (ht - 2.2) / .5)})`; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w * sc * 1.3; ctx.stroke(); ctx.restore(); } ctx.lineWidth = w * sc * (1.3 + blaze); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
-          lglow(0, 0, 50 * sc, heatRGB(.35 + .55 * cool), .8 * (.4 + .6 * cool)); ctx.restore();
-          ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(x, y - h * .1, 130 * sc, '255,140,60', .22 + .25 * cool); if (ht < .6) { const u = ht / .6; ellipseRing(tx, yL, 40 * sc + 300 * sc * side * eOut(u), (40 * sc + 300 * sc * side * eOut(u)) * FY, 5 * (1 - u), .9 * (1 - u), ELEC); } ctx.restore(); }
+          lglow(0, 0, 50 * sc, heatRGB(.35 + .55 * cool), .8 * (.4 + .6 * cool)); ctx.restore(); }
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(x, y - h * .1, 130 * sc, '255,140,60', .22 + .25 * cool); if (ht < .6) { const u = ht / .6; if (mode === 'shake' || mode === 'none' || mode === 'bold') { const RW = 300; ellipseRing(tx, yL, 40 * sc + RW * sc * side * eOut(u), (40 * sc + RW * sc * side * eOut(u)) * FY, 5 * (1 - u), .9 * (1 - u), ELEC); } } ctx.restore(); }
+        if (mode === 'thunder' && ht >= TH && ht < TH + .75) { const k = (ht - TH) / .75, rr = 26 * sc + 175 * sc * side ** .5 * eOut(k), band = (34 - 20 * k) * sc, a = (1 - k) * (k < .06 ? k / .06 : 1);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 90 * sc, '150,120,190', .3 * a); ctx.restore();
+          // the air itself: uneven puffs of lit air pushed out with the wave (no clean shell)
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of PUFF) { const r3 = (26 * sc + 175 * sc * side ** .5 * eOut(Math.min(1, k * p.sp))) * p.r, px = tx + Math.cos(p.a) * r3, py = yL + Math.sin(p.a) * r3 * FY - p.h * HR * eOut(k); lglow(px, py, p.s * sc * (1 + 1.5 * k), '205,185,255', .5 * a * p.b); } ctx.restore();
+          if (k < .12) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, yL - HR * .3, 200 * sc, VIO, .85 * (1 - k / .12)); ctx.restore(); } }
+        // the double strike: a thin bolt hits first, everything goes quiet, then the real one lands much bigger
+        if (mode === 'double' && T.pre !== undefined && t >= T.pre && ht < 0) { const k = t - T.pre, on = k < .04 ? 1 : k < .06 ? .1 : k < .1 ? .7 : Math.max(0, .7 * (1 - (k - .1) / .08)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (on > 0) { drawBolt(pre, 1.6 * sc, .8 * on, 1, VIO); lglow(tx, yL, 50 * sc, VIO, .6 * on); } const ch = clamp((k - .1) / .2), pu = .6 + .4 * Math.sin(k * (30 + 60 * ch)) * Math.sin(k * 17); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (30 + 40 * ch) * sc, VIO, (.2 + .5 * ch) * pu); ctx.restore(); }
         // the leader and the streamer, in the slow beat
-        if (ht < 0 && t >= T.slowA - .05) { const u = clamp((t - T.slowA + .05) / (T.slowB - T.slowA + .05)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawBolt(main, 1.3 * sc, .55 + .3 * Math.sin(t * 60), .12 + .78 * u);
+        if (ht < 0 && t >= T.slowA - .05 && !(mode === 'double' && t >= T.pre)) { const u = clamp((t - T.slowA + .05) / (T.slowB - T.slowA + .05)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawBolt(main, 1.3 * sc, .55 + .3 * Math.sin(t * 60), .12 + .78 * u);
             for (const b of branches) if (u > b.from) drawBolt(b.pts, .9 * sc, .4, clamp((u - b.from) / .4)); const sy = 34 * sc * u; drawBolt([[tx, yL], [tx + 3, yL - sy * .5], [tx - 2, yL - sy]], 1.2 * sc, .7 * u); lglow(tx, yL, 40 * sc, ELEC, .4 * u); ctx.restore(); }
         PS.draw(f);
         // the sword: there at the strike, charged blue-white, cooling to gold
@@ -680,7 +701,7 @@ function lightningOpt(soft, mode = 'shake') { return { q: 4, name: mode === 'bol
           if (st.arcs) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const a of st.arcs) drawBolt(a, .8 * sc, .8 * Math.exp(-ht * .5)); ctx.restore(); }
           const ag = clamp((ht - .9) / 1) * f; if (ag > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[70, .1], [26, .12]]) { ctx.save(); ctx.translate(tx, yL - 160 * sc); ctx.scale(w / 160, 1); lglow(0, 0, 160 * sc, q === 4 ? '185,130,255' : '255,170,90', a * ag); ctx.restore(); } ctx.restore(); } }
         // the return stroke and its re-strikes
-        if (ht >= 0 && ht < .4) { const on = soft ? (ht < .05 ? 1 : ht < .07 ? 0 : ht < .11 ? .85 : .85 * (1 - clamp((ht - .11) / .25))) : ht < .05 ? 1 : ht < .07 ? 0 : ht < .11 ? .85 : ht < .15 ? 0 : ht < .2 ? .6 : .6 * (1 - (ht - .2) / .2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawBolt(main, 5 * sc, on); for (const b of branches) drawBolt(b.pts, 2.4 * sc, on * .8); lglow(tx, yL, 120 * sc, ELEC, on * .8); ctx.restore(); }
+        if (ht >= 0 && ht < .4) { const on = soft ? (ht < .05 ? 1 : ht < .07 ? 0 : ht < .11 ? .85 : .85 * (1 - clamp((ht - .11) / .25))) : ht < .05 ? 1 : ht < .07 ? 0 : ht < .11 ? .85 : ht < .15 ? 0 : ht < .2 ? .6 : .6 * (1 - (ht - .2) / .2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const BG = mode === 'double' ? 1.7 : 1; drawBolt(main, 5 * sc * BG, on); for (const b of branches) drawBolt(b.pts, 2.4 * sc * BG, on * .8); lglow(tx, yL, 120 * sc * BG, ELEC, on * .8); ctx.restore(); }
         ctx.restore();
         if (ht >= 0 && ht < .45) { const on = soft ? (ht < .05 ? 1 : ht < .07 ? .25 : ht < .11 ? .7 : 1 - eOut(clamp((ht - .11) / .3))) : ht < .05 ? 1 : ht < .07 ? .25 : ht < .11 ? .8 : ht < .15 ? .2 : 1 - eOut(clamp((ht - .15) / .3)) * 1; fullFlash((soft ? .55 : .78) * on * (ht < (soft ? .11 : .15) ? 1 : .55), '235,242,255'); }
         if (mode === 'bold' && ht >= .06 && ht < .2) fullFlash(.85 * (1 - eOut((ht - .06) / .14)), '235,242,255');
@@ -689,14 +710,22 @@ function lightningOpt(soft, mode = 'shake') { return { q: 4, name: mode === 'bol
         if (ht >= 0) R10name(x, yL + 52 * sc, sc, clamp((ht - .7) / .35), f, st.out, q); } };
   } }; }
 OPTS.XL = lightningOpt(false); OPTS.XLs = lightningOpt(true);
-OPTS.XLn = lightningOpt(false, 'none'); OPTS.XLb = lightningOpt(false, 'bold');
+OPTS.XLn = lightningOpt(false, 'none'); OPTS.XLb = lightningOpt(false, 'bold'); OPTS.XLt = lightningOpt(false, 'thunder'); OPTS.XLd = lightningOpt(false, 'double'); OPTS.XLc = lightningOpt(false, 'scar');
 function lightSound(soft) { return () => { const hit = .62 + .28 / .3 + .04;
   tone(45, hit, .1, 'sine', 0, 1, .5); tone(47.5, hit, .06, 'sine', 0, 1, .5);   // the storm's low rumble rolling in
   tone(1568, .25, .006, 'sine', .45); tone(1975, .25, .005, 'sine', .62);   // faint static glints
   tone(60, .6, .03, 'sine', .62, 1.6, .5);   // the charge building in the slow beat
   const k = soft ? .7 : 1; tone(110, .18, .3 * k, 'sine', hit, .4); tone(55, 2.2, .4 * k, 'sine', hit, .7); tone(38, 2.6, .3, 'sine', hit + .08, .8); tone(70, 1.6, .16, 'sine', hit + .22, .7);   // the crack and the thunder rolling off
   [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[2] * m, 2.2, .075, hit + .1 + i * .04)); bell(SCALE[2] * 3, 1.4, .04, hit + .4); }; }
-SOUNDS.XL = [lightSound(false), TIER_LOUD[4]]; SOUNDS.XLs = [lightSound(true), TIER_LOUD[4]]; SOUNDS.XLn = [lightSound(false), TIER_LOUD[4]]; SOUNDS.XLb = [lightSound(false), TIER_LOUD[4]];
+SOUNDS.XL = [lightSound(false), TIER_LOUD[4]]; SOUNDS.XLs = [lightSound(true), TIER_LOUD[4]]; SOUNDS.XLn = [lightSound(false), TIER_LOUD[4]]; SOUNDS.XLb = [lightSound(false), TIER_LOUD[4]]; SOUNDS.XLc = [lightSound(false), TIER_LOUD[4]];
+SOUNDS.XLt = [() => { const hit = .62 + .28 / .3 + .04; tone(45, hit, .1, 'sine', 0, 1, .5); tone(47.5, hit, .06, 'sine', 0, 1, .5); tone(60, .6, .03, 'sine', .62, 1.6, .5);
+  tone(110, .18, .3, 'sine', hit, .4); tone(220, .08, .08, 'sine', hit, .5);   // the crack of the light
+  const th = hit + .45; tone(48, 2.6, .55, 'sine', th, .7); tone(32, 3, .4, 'sine', th + .04, .8); tone(70, 1.4, .2, 'sine', th + .2, .7);   // the thunder, half a beat later
+  [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[2] * m, 2.2, .07, hit + .1 + i * .04)); }, TIER_LOUD[4]];
+SOUNDS.XLd = [() => { const pre = .62 + .28 / .3 + .04, hit = pre + .3; tone(45, hit, .1, 'sine', 0, 1, .5); tone(60, .6, .03, 'sine', .62, 1.6, .5);
+  tone(140, .1, .14, 'sine', pre, .4); tone(70, .5, .12, 'sine', pre, .7);   // the first, thin strike
+  tone(110, .2, .36, 'sine', hit, .4); tone(55, 2.4, .48, 'sine', hit, .7); tone(38, 2.8, .36, 'sine', hit + .08, .8); tone(70, 1.6, .18, 'sine', hit + .22, .7);
+  [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[2] * m, 2.2, .075, hit + .1 + i * .04)); }, TIER_LOUD[4]];
 
 // ---------- 7. Sky beam ----------
 // No meteor. A ring of golden light draws itself on the ground around the spot and starts to tighten; motes on the
@@ -1419,8 +1448,8 @@ const QN = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' };
 function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.dataset.p === opt + ':' + mom));
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
-const FOCUS = ['XL', 'XLn', 'XLb'];
-pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All three in order</button></span></div></div>`;
+const FOCUS = ['XLn', 'XLt', 'XLd', 'XLc'];
+pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All four in order</button></span></div></div>`;
 function markSet(id) { fdesc.innerHTML = OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { play(FOCUS[0], 'spot'); SEQ = FOCUS.slice(1); markSet(FOCUS[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
 
@@ -1430,9 +1459,9 @@ document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { doc
 document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
 
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-fdesc.innerHTML = '<b>Lightning without screen shake.</b> Three versions of the same strike: the one you liked, with its shake, as the reference; the same with only the shake taken out; and one where a single bold change to the hit makes up for the shake.';
+fdesc.innerHTML = '<b>Lightning: three new ideas.</b> Each starts from the strike you like (no shake, no impact frame) and adds one idea, fully finished: 1 Thunder after the light, 2 Double strike, 3 Lightning scar. The reference is the plain strike without shake.';
 autoLevel(SOUNDS).catch(() => {});
-begin('XL', 'spot', true);
+begin('XLn', 'spot', true);
 requestAnimationFrame(frame);
 </script>
 </body>
