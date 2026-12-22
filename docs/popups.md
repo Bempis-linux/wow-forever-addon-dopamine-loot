@@ -509,3 +509,13 @@ Page: a frozen copy of the liked Sky beam (XBo, c1a9679 verbatim, shake included
   a clumped front of hot bodies, sparks with tails thrown out; the sword is revealed in the blast.
 - **Settle:** the burnt ring, up to 11 uneven sunlight rays turning slowly behind the sword, embers drifting up.
 Flashes kept light (0.25 at the slam, 0.45 at the blast) after the critic flagged full washes.
+
+## Round 26: Sky beam without the shake; all four together (2026-12-22)
+
+The user preferred the original Sky beam over round 25's additions ("the original is better"). Orange = the liked
+Sky beam (frozen copy) with only the shake and camera kick taken out (XBn); round 25's XBx set aside. Filmstrips of
+both side by side: identical except the slam's first ~0.2 s, where the original pushes the view down ~20 px with an 8%
+zoom kick; the no-shake one loses some weight there. Possible single fix, pitched in words only.
+Then the user asked to see all four for the progression. Page: XU1 Drop, XRs2 shower (implode-explode), XLp Plasma
+burst, XBn Sky beam without shake, one button each and one that plays all four with a 0.8 s pause. Measured jump:
+0 / 82 / 151 / 142 (Epic is brighter at the hit than Legendary).
