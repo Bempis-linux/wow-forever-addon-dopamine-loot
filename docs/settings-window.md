@@ -1,8 +1,8 @@
 # Our own settings window
 
 Status 2026-12-21: **direction picked: the wall of tiles (round 1's D) with a compact mode.** The user finds the window "pretty
-good"; round 3 simplifies compact and waits for the lock. Nothing in the addon has changed.
-Pages: `docs/mockups/settings-window-r3.html` (current), `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
+good"; round 3 simplified compact ("looks good"); round 4 redraws the play buttons and waits for the lock. Nothing in the addon has changed.
+Pages: `docs/mockups/settings-window-r4.html` (current), `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
 
 ## Why
 
@@ -105,7 +105,7 @@ arrow rolls it up to the icons (70). The eye turns "show changes on screen" off.
 | Loot popups | Show one, In combat, Show a pair; rarity | Style, Size, Position |
 | Loot rain | Rain items, Rain money, Quest reward; rarity | Animation, Landing height |
 | Loot window | Fill it, At night | Size, Picked up rows |
-| Gathering | Gather one, Five in a row, Something rare; profession | none |
+| Gathering | Gather one, Five in a row, A rare one; profession | none |
 | Crafting | Craft one, Create All, Sixty quickly; profession | Create All pile |
 | Skill-ups | One skill-up, Fill the bar, Next unlock; profession | Bar look |
 | Bulging bag | Fill it up | Slots-left number |
@@ -118,9 +118,23 @@ The popup row follows today's popups; it changes with the popup remaster (`docs/
 **Critic:** pass with small fixes, all made: options that don't apply yet are hidden, "Profession" became "Test with", at most
 three tests, and every panel ends with a way to the full window. **Checked:** as in round 2, all ten features in compact.
 
+## Round 4: play buttons
+
+**User (2026-12-22):** "Settings page looks good but i want the play buttons to look more like play buttons visually they dont
+look interactable."
+
+Every test is now a **play key**: a raised bronze key with a gold disc and a dark triangle. Hover lights the key and the disc, a
+press sinks it 3 px, and while the test plays the key stays lit and a ring runs around the disc. In compact the disc (28) sits
+above the label, in equal columns (one row at every width); in the full window it sits beside the label (24, or 22 when the
+window is small). "Show" (item ID) and "Play all" (popup sounds) use a small one. Only things that play use this look: other
+buttons ("Move frames", "Reset") stay flat. Compact is now about 205 to 330 tall. Nothing else changed.
+
+**Critic:** pass; its fixes are in (a stronger playing state, "Something rare" shortened to "A rare one", bigger small triangles).
+**Checked:** hover, press and playing with a real mouse, all ten features in compact, the full window, narrow and phone sizes.
+
 ## Open questions
 
-- Round 3: lock it, or what to change.
+- Round 4: lock it, or what to change.
 - The switch sits next to a feature's details. That replaces the CLAUDE.md rule "Main on/off switches
   live on the first page only"; change the rule when the user locks the design.
 - "A kill" and "A quest" under XP bar aren't tests in the addon today (the XP test page was set aside in 1.5.1).
