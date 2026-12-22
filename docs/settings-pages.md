@@ -1,0 +1,40 @@
+# Settings pages (inside the game's Options panel)
+
+Where this stands, newest first. The page: `docs/mockups/settings-pages-r1.html`.
+
+## Round 1 (2026-12-22): one finished design
+
+Our own movable window (`docs/settings-window.md`) was built, tested in game and **dropped by the user the same day**:
+the game's own panel "was easier to go through and navigate". So the settings stay in Options > AddOns, remade.
+
+User's picks out of the pitched ideas:
+1. One page per feature: its switch, settings and tests together. The first page is the list of switches and Move frames.
+2. The test bar stays put while the settings scroll.
+3. One "By rarity" table: arrival, sound, chime and play per rarity. Replaces the Arrivals page and most of Sounds.
+5. Explanations you can see: a short gray line under every setting, saying what it does right now.
+6. A live preview on more pages, because the panel can't be moved and hides what a test shows.
+
+Not picked: folded fine-tuning, "changed" marks. Never again: a one-click reset of settings.
+
+Added by us for the reason behind 6: **a test clears the way**. The panel fades out, the test bar slides to the top edge
+of the screen, and all of it comes back when the effect ends (or Back to settings / Escape). Holding a size slider
+(popup size, landing height, loot window size, XP bar width and height, stat sheet size) does the same with that one row.
+
+## What the panel allows
+
+- 920 x 724 units of a 768 high screen (from memory, check in game), always in the middle. We can't move or resize it.
+- Can't be opened in combat (`/dl` waits for the fight to end). Our pages aren't found by its search box.
+- The list on the left shows our category and one level under it.
+- Fading: `SettingsPanel:SetAlpha()` isn't protected and writes no fields, so it shouldn't taint. **Unproven: check in game
+  first, before building the pages.** The bar is our own frame, moved to `UIParent` while the panel is faded. Never
+  `HideUIPanel` and reopen. Put the alpha back on page hide, panel hide, combat start and errors. A faded panel still
+  catches clicks where it is.
+- The lists of choices must be our own frames (`K.OpenList` in `WindowKit.lua` on this branch): the game's dropdowns run
+  through the shared `Blizzard_Menu` and gave "tainted by DopamineLoot" errors (2026-12-04, still open on main).
+
+## Build notes
+
+- Base the build on `main`, not on this branch (it holds the dropped window). Same setting keys, same defaults: updates
+  never change anyone's settings.
+- Previews host the real drawing in a box on the page. Popups do that today; rain, gathering, the ring, the bars, the bag
+  and the sheet need to accept a parent and a scale.

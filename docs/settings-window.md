@@ -1,5 +1,8 @@
 # Our own settings window
 
+**DROPPED by the user 2026-12-22 after the first in-game test**: the game's own panel "was easier to go through and navigate".
+What replaces it: `docs/settings-pages.md`. The rest of this file is history.
+
 **SETTINGS WINDOW LOCKED (2026-12-22): round 8** ("Lock it and build"), `docs/mockups/settings-window-r8.html`. It replaces the
 round 6 lock. Earlier rounds: `settings-window-r1.html` (A = today, B to E) to `settings-window-r7.html`.
 
