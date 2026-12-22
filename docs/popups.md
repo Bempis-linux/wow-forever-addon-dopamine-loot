@@ -483,3 +483,15 @@ page shows only these four.
 - **3 Lightning scar (XLc):** violet cracks race out from the sword (branches staggered by distance), burn white-hot,
   then cool tips first through deep violet to a dim glow; violet embers.
 - The old thin oval ring is off all three (it read as a wire). Jumps ~150 (the strike's own flash).
+
+## Round 24: Lightning, the hit as an explosion (2026-12-22)
+
+User: the three ideas didn't change the effect enough; try an explosion at the strike; asked whether the reference was
+changed (a small arc rises from the ground before the strike). Checked: that arc (the streamer reaching up to the
+leader) is in round 10's Lightning (commit 35deee5) and in the "much better" version (c1a9679), so it was there from the
+start. The reference is now a verbatim copy of c1a9679's Lightning (XLo; only id, name and rarity colour changed), so
+edits to the shared lightning code can't touch it.
+- **1 Plasma burst (XLp):** no rising arc, no shake. At the strike a violent burst of white-hot plasma blows out:
+  46 uneven blobs, cooling white to violet as they fly (about 165 px), crackling arcs snapping through, a violet glow.
+- **2 Eruption (XLe):** no rising arc, no shake. Tongues of violet plasma burst up out of the ground around the sword
+  (13, uneven heights up to 2.3x the sword, white-hot at the root), then tear apart from the top into rising embers.
