@@ -247,6 +247,7 @@ const LANES = [170, 485, 800, 1115], LANE_Y = 330;
 const HOLD = { 2: 3.0, 3: 4.0, 4: 5.0, 5: 6.5 };   // time on screen by rarity (today's popup: longer the rarer)
 const MOMENTS = {
   spot: { label: 'At the real spot', desc: 'At the real spot, right of your character.' },
+  trio: { label: 'Beside the Epic and Legendary', desc: 'This piece (left), the softened Lightning (middle) and Sky beam (right), each in its own third.', wide: true, trio: true },
   side: { label: 'Side by side', desc: 'The new Meteor (left) and today’s Legendary (right) at the same moment, each in its own half of the screen.', wide: true },
 };
 
@@ -757,7 +758,7 @@ defSound('XB', 5, () => { const close = .62, hit = close + .22 / .3 + .04;
 // ===== Round 11: the rest of the "From the sky" set. Uncommon (short and light, no screen flash: it shows most often)
 // and Rare (a clear step up: a short slow beat, a small flash), building toward Lightning (Epic) and Sky beam
 // (Legendary). No ice or frost anywhere (the user dislikes ice animations: they read as a mage spell).
-function skyBase(q, x, y, o) { const sc = o.lanes ? .8 : 1, h = HQ[q] * sc, bite = (q >= 4 ? 17 : 11) * sc, yL = y + h / 2 - bite; return { sc, h, bite, yL, tx: x, ty: yL + bite, side: o.side ? .6 : 1, PS: R10parts(), FY: .24, st: { age: 0, out: -1, dead: false } }; }
+function skyBase(q, x, y, o) { const sc = o.lanes ? .8 : 1, h = HQ[q] * sc, bite = (q >= 4 ? 17 : 11) * sc, yL = y + h / 2 - bite; return { sc, h, bite, yL, tx: x, ty: yL + bite, side: o.third ? .42 : o.side ? .6 : 1, PS: R10parts(), FY: .24, st: { age: 0, out: -1, dead: false } }; }
 function skyLife(B, dt0, hit, q) { const st = B.st; if (hit !== undefined && st.out < 0 && !STAY() && st.age > hit + .5 + HOLD[q]) st.out = 0; if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !B.PS.P.length) || st.out > 3) st.dead = true; } }
 const skyFade = st => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
 
@@ -786,78 +787,137 @@ OPTS.XU1 = { q: 2, name: 'Drop', desc: '<b>Drop (Uncommon).</b> The item drops f
         if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .15) / .3), f, st.out, q); } }; } };
 defSound('XU1', 2, () => { const land = .25; tone(130, .16, .14, 'sine', land, .5); tone(65, .22, .1, 'sine', land); bell(pick(SCALE) * 2, .5, .035, land + .02); });
 
-// ---------- U2 Shooting star ----------
-// A small green-white star streaks down at an angle, its tail drawn from its own path, and pings into the spot: a
-// little spray of sparks fanning up, a small ring, and the item is standing there. A twinkle now and then while it stays.
-OPTS.XU2 = { q: 2, name: 'Shooting star', desc: '<b>Shooting star (Uncommon).</b> A small green-white star streaks down at an angle and pings into the spot: a little spray of sparks fans up, a small ring spreads, and the item is standing there. It twinkles now and then while it stays. Short and light, no flash over the screen.',
-  make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st, side } = B, G = '130,255,120', GL = '215,255,190';
-    const T = { t0: .05, fly: .32 }; T.hit = T.t0 + T.fly; const S0 = [tx - 280 * sc * side, yL - 270 * sc], S1 = [tx, yL - 4];
-    const at = u => { const e = u * .4 + eIn(u) * .6; return [lerp(S0[0], S1[0], e), lerp(S0[1], S1[1], e) - Math.sin(Math.PI * e) * 30 * sc]; };
+// ---------- U2 Shooting star (rebuilt to the set's craft, round 12) ----------
+// Short and light (about a second, no screen flash), but a whole scene:
+//   the sky reacts   a light dim (.2) and a few faint stars twinkle out
+//   suspense         a green-white star arcs in from the upper left; its light reaches the ground first, a small green
+//                    pool sliding in under it and tightening on the spot
+//   one event        it pings in: a short green column of light up out of the spot, a local bloom, a soft green wave
+//                    across the ground with a little dust, sparks fanning up
+//   the item         revealed in the ping, lit green-white, cooling to its own colours
+//   settled          a small star pressed into the ground (four soft rays of green light, fading to a glow), green
+//                    motes drifting up, a soft pulse of light on the blade now and then
+OPTS.XU2 = { q: 2, name: 'Shooting star', desc: '<b>Shooting star (Uncommon).</b> The screen dims a little and a few stars come out. A green-white star arcs in from the upper left, its light reaching the ground first as a small pool that tightens on the spot. It pings in: a short column of green light, a soft wave across the ground with a little dust, sparks fanning up, and the item is standing there, lit green-white. It settles on a small star of light pressed into the ground, green motes drifting up. About a second, no flash over the screen.',
+  make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st, side } = B, G = '120,255,120', GL = '215,255,195';
+    const T = { t0: .1, fly: .42 }; T.hit = T.t0 + T.fly; const S0 = [tx - 300 * sc * side, yL - 300 * sc], S1 = [tx, yL - 5];
+    const at = u => { const e = u * .35 + eIn(u) * .65; return [lerp(S0[0], S1[0], e), lerp(S0[1], S1[1], e) - Math.sin(Math.PI * e) * 46 * sc]; };
+    const stars = Array.from({ length: 12 }, () => ({ x: tx + rnd(-360, 360) * sc * side, y: rnd(10, yL - 130 * sc), s: rnd(.8, 1.4), ph: rnd(0, 6), d: rnd(0, .25) }));
+    function ping() { const t = st.age; st.hit = t; st.sh = { t, a: 2.5 * sc, k: 14 };
+      for (let i = 0; i < 24; i++) { const a = -Math.PI / 2 + rnd(-1.15, 1.15), v = rnd(140, 360) * sc; PS.add({ x: tx, y: yL - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 700, drag: 1.5, s: rnd(1.2, 2.1) * sc, life: rnd(.35, .65), rgb: i % 3 ? G : '255,255,255', land: yL + 3 }); }
+      for (let i = 0; i < 7; i++) { const a = rnd(0, 6.28); PS.add({ kind: 'dust', x: tx + Math.cos(a) * 8 * sc, y: yL - 3, vx: Math.cos(a) * rnd(70, 140) * sc, vy: -rnd(8, 30), drag: 2, s: rnd(12, 20) * sc, life: rnd(.7, 1), a: .28 }); }
+      for (let i = 0; i < 6; i++) PS.add({ kind: 'ember', x: tx + rnd(-18, 18) * sc, y: yL - rnd(5, 40) * sc, vx: rnd(-15, 15), vy: -rnd(20, 50), drag: 1, wob: 15, s: rnd(1.4, 2) * sc, life: rnd(.7, 1.1), rgb: GL }); }
     return { get done() { return st.dead; },
+      cam() { if (st.hit === undefined) return null; const [sx, sy] = shakeOf(st.sh, st.age); return { cx: tx, cy: yL, z: 1, x: sx, y: sy }; },
       update(dt0) { st.age += dt0; const t = st.age;
-        if (st.hit === undefined && t >= T.hit) { st.hit = t; for (let i = 0; i < 18; i++) { const a = -Math.PI / 2 + rnd(-1.1, 1.1), v = rnd(140, 340) * sc; PS.add({ x: tx, y: yL - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 700, drag: 1.5, s: rnd(1.2, 2) * sc, life: rnd(.35, .6), rgb: i % 3 ? G : '255,255,255', land: yL + 3 }); }
-          for (let i = 0; i < 6; i++) PS.add({ kind: 'ember', x: tx + rnd(-20, 20) * sc, y: yL - rnd(5, 40) * sc, vx: rnd(-15, 15), vy: -rnd(20, 50), drag: 1, wob: 15, s: rnd(1.4, 2) * sc, life: rnd(.7, 1.1), rgb: GL }); }
-        if (st.hit === undefined && t >= T.t0 && Math.random() < .6) { const [px, py] = at(clamp((t - T.t0) / T.fly)); PS.add({ kind: 'ember', x: px, y: py, vx: rnd(-15, 15), vy: rnd(-10, 25), drag: 2, s: rnd(.9, 1.4) * sc, life: rnd(.25, .4), rgb: GL }); }
-        if (st.hit !== undefined && st.out < 0) { st.m = (st.m || 0) + dt0 * 2; while (st.m >= 1) { st.m--; PS.add({ kind: 'ember', x: tx + rnd(-14, 14) * sc, y: yL + rnd(-2, 3), vx: rnd(-6, 6), vy: -rnd(18, 40), drag: .5, g: -6, wob: 16, s: rnd(1, 1.5) * sc, life: rnd(1.6, 2.4), rgb: GL }); }
-          st.gl = (st.gl || 0) + dt0; if (t - st.hit > .8 && st.gl > 1.3) { st.gl = 0; PS.add({ kind: 'glint', x: tx + rnd(-4, 4) * sc, y: ty - h * rnd(.5, .9), life: .6, s: rnd(10, 14) * sc, rot: rnd(-.4, .4), rgb: GL }); } }
+        if (st.hit === undefined && t >= T.hit) ping();
+        if (st.hit === undefined && t >= T.t0) { const [px, py] = at(clamp((t - T.t0) / T.fly)); st.e = (st.e || 0) + dt0 * 70; while (st.e >= 1) { st.e--; PS.add({ kind: 'ember', x: px + rnd(-4, 4) * sc, y: py + rnd(-4, 4) * sc, vx: rnd(-15, 15), vy: rnd(-10, 25), drag: 2, s: rnd(.9, 1.5) * sc, life: rnd(.25, .45), rgb: Math.random() < .3 ? GL : G }); } }
+        if (st.hit !== undefined && st.out < 0) { st.m = (st.m || 0) + dt0 * 3.5; while (st.m >= 1) { st.m--; const a = rnd(0, 6.28), r = rnd(4, 30) * sc; PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-6, 6), vy: -rnd(18, 40), drag: .5, g: -6, wob: 16, s: rnd(1, 1.6) * sc, life: rnd(1.6, 2.4), rgb: Math.random() < .3 ? GL : G }); } }
         PS.step(dt0); skyLife(B, dt0, st.hit, q); },
-      draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1; ctx.save(); ctx.globalAlpha = f;
-        if (ht >= 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 55 * sc, G, .22 + .3 * Math.exp(-ht * 3)); ctx.restore();
-          if (ht < .25) lglow(tx, yL - 6, 70 * sc, GL, .8 * (1 - ht / .25)); if (ht < .45) { const u = ht / .45; ellipseRing(tx, yL, 8 * sc + 55 * sc * eOut(u), (8 * sc + 55 * sc * eOut(u)) * FY, 2.5 * (1 - u), .8 * (1 - u), G); } lglow(tx, yL - h * .5, 55 * sc, G, .1); ctx.restore(); }
-        if (ht < 0 && t >= T.t0) { const u = clamp((t - T.t0) / T.fly), [hx, hy] = at(u); ctx.save(); ctx.globalCompositeOperation = 'lighter';
-          for (let j = 22; j >= 1; j--) { const k = j / 22, [qx, qy] = at(Math.max(0, u - .4 * k)); lglow(qx, qy, (3 + 12 * (1 - k)) * sc, k < .3 ? GL : G, .22 * (1 - k)); }
-          lglow(hx, hy, 26 * sc, G, .55); lglow(hx, hy, 8 * sc, '255,255,255', .95); lglint(hx, hy, 15 * sc, t * 5, .9, GL); ctx.restore(); }
-        PS.draw(f);
-        if (ht >= 0) { const hp = h * popIn(ht), turn = .3 * Math.sin(ht * .8); stuck(q, tx, ty, hp, 0, 0, 0, turn);
-          if (ht < .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, GL, .9, 0, .8 * (1 - ht / .3)); ctx.restore(); } }
-        ctx.restore();
-        if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .15) / .3), f, st.out, q); } }; } };
-defSound('XU2', 2, () => { const hit = .37; bell(pick(SCALE) * 2, .7, .045, hit); tone(95, .14, .08, 'sine', hit, .6); });
-
-// ---------- R1 Comet ----------
-// A sapphire comet comes down from the upper right, a long tail from its own path (warm white core, sapphire, deep
-// blue: no frost), and hangs for a moment just above the ground (time at .3); then the last stretch in a blink and a
-// crisp hit: a short blue-white flash, two rings, a fan of sparks, a little shake, and the item is revealed. Settled: a
-// small scorch with a sapphire bed cooling, blue motes rising.
-OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> A sapphire comet with a long tail comes down from the upper right and hangs for a moment just above the ground. Then it covers the rest in a blink and hits: a short blue-white flash, two rings, a fan of sparks and a little shake, and the item is revealed in a small scorch with a sapphire glow cooling under it.',
-  make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st, side } = B, BL = '110,160,255', BW = '210,225,255', DB = '40,70,190';
-    const S0 = [tx + 330 * sc * side, -40], S1 = [tx, yL - 6];
-    const T = { lead: .08, a: .42, slow: .1, last: .05 }; T.tSlow = T.lead + T.a; T.tLast = T.tSlow + T.slow; T.hit = T.tLast + T.last;
-    const prog = t => t < T.lead ? 0 : t < T.tSlow ? .82 * ((t - T.lead) / T.a * .3 + eOut((t - T.lead) / T.a) * .7) : t < T.tLast ? .82 + .05 * (t - T.tSlow) / T.slow : .87 + .13 * clamp((t - T.tLast) / T.last);
-    const at = p => [lerp(S0[0], S1[0], p), lerp(S0[1], S1[1], p)];
-    const slowNow = t => st.hit === undefined && t >= T.tSlow && t < T.tLast ? .3 : 1;
-    return { get done() { return st.dead; },
-      cam() { if (st.hit === undefined) return null; const k = st.age - st.hit, [sx, sy] = shakeOf(st.sh, st.age), e = Math.exp(-k * 10); return { cx: tx, cy: yL, z: 1 + .03 * e, x: sx, y: sy + 6 * e }; },
-      update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
-        if (st.hit === undefined && t >= T.hit) { st.hit = t; st.sh = { t, a: 6 * sc, k: 10 };
-          for (let i = 0; i < 40; i++) { const a = -Math.PI / 2 + rnd(-1.2, 1.2), v = rnd(200, 520) * sc; PS.add({ x: tx, y: yL - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, drag: 1.4, s: rnd(1.3, 2.3) * sc, life: rnd(.4, .75), rgb: i % 4 ? BL : '255,255,255', land: yL + rnd(-2, 8) * sc }); }
-          for (let i = 0; i < 12; i++) { const a = rnd(0, 6.28); PS.add({ kind: 'dust', x: tx + Math.cos(a) * 10 * sc, y: yL - 4, vx: Math.cos(a) * rnd(80, 180) * sc, vy: -rnd(10, 50), drag: 1.8, s: rnd(18, 30) * sc, life: rnd(.9, 1.4), a: .34 }); }
-          for (let i = 0; i < 5; i++) PS.add({ kind: 'glint', x: tx + rnd(-50, 50) * sc, y: yL - rnd(20, 110) * sc, life: .45, delay: .05 + i * .07, s: rnd(11, 16) * sc, rot: rnd(-.4, .4), rgb: BW }); }
-        if (st.hit === undefined && t >= T.lead) { const [rx, ry] = at(prog(t)); st.em = (st.em || 0) + dt * (t >= T.tLast ? 300 : 70); while (st.em >= 1) { st.em--; PS.add({ kind: 'ember', x: rx + rnd(-6, 6) * sc, y: ry + rnd(-6, 6) * sc, vx: rnd(-20, 20) + 30, vy: rnd(-30, 10), drag: 2, s: rnd(1, 1.7) * sc, life: rnd(.2, .35), rgb: BL }); } }
-        if (st.hit !== undefined && st.out < 0) { st.m = (st.m || 0) + dt * 5; while (st.m >= 1) { st.m--; PS.add({ kind: 'ember', x: tx + rnd(-22, 22) * sc, y: yL + rnd(-3, 4), vx: rnd(-6, 6), vy: -rnd(25, 55), drag: .5, g: -8, wob: 18, s: rnd(1, 1.6) * sc, life: rnd(1.6, 2.6), rgb: BL }); }
-          st.gl = (st.gl || 0) + dt; if (t - st.hit > .8 && st.gl > 1.4) { st.gl = 0; PS.add({ kind: 'glint', x: tx + rnd(-4, 4) * sc, y: ty - h * rnd(.5, .9), life: .6, s: rnd(11, 15) * sc, rot: rnd(-.4, .4), rgb: BW }); } }
-        PS.step(dt); skyLife(B, dt0, st.hit, q); },
-      draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1, slow = slowNow(t) < 1;
-        dimAll((.3 * clamp(t / .25) + (slow ? .12 : 0)) * (ht >= 0 ? 1 - clamp((ht - 1.2) / .4) : 1) * f);
+      draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1, u = st.hit === undefined ? clamp((t - T.t0) / T.fly) : 1;
+        dimAll(.2 * clamp(t / .2) * (ht >= 0 ? 1 - clamp((ht - 1) / .5) * .5 : 1) * f);
         ctx.save(); ctx.globalAlpha = f;
-        if (ht >= 0) { const cool = Math.exp(-ht * .8); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, 80 * sc); sg.addColorStop(0, 'rgba(6,6,12,.5)'); sg.addColorStop(1, 'rgba(6,6,12,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, 80 * sc, 0, 7); ctx.fill(); ctx.restore();
-          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (50 + 60 * Math.exp(-ht * 4)) * sc, BL, .3 + .45 * cool); lglow(0, 0, 18 * sc, BW, .3 + .5 * cool); ctx.restore();
-          
-          if (ht > .06 && ht < .7) { const u = (ht - .06) / .64; ellipseRing(tx, yL, 10 * sc + 170 * sc * side ** .5 * eOut(u), (10 * sc + 170 * sc * side ** .5 * eOut(u)) * FY, 3 * (1 - u), .8 * (1 - u), BL); }
-          lglow(tx, yL - h * .5, 80 * sc, BL, .12 + .12 * cool); ctx.restore(); }
-        if (ht < 0 && t >= T.lead) { const p = prog(t), [hx, hy] = at(p), last = t >= T.tLast; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-          for (let j = 26; j >= 1; j--) { const k = j / 26, [qx, qy] = at(Math.max(0, p - (last ? .45 : .32) * k)); lglow(qx, qy, (4 + 26 * (1 - k)) * sc, k < .25 ? BW : k < .6 ? BL : DB, .2 * (1 - k)); lglow(qx, qy, (2 + 6 * (1 - k)) * sc, BW, .35 * (1 - k) ** 2); }
-          if (last) { const [bx, by] = at(Math.max(0, p - .3)); lstreak(bx, by, hx, hy, 18 * sc, .9, BL); }
-          lglow(hx, hy, (slow ? 46 : 36) * sc, BL, .6); lglow(hx, hy, 12 * sc, '255,250,240', 1); if (slow) lglint(hx, hy, 22 * sc, t * 6, .9, BW);
-          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 90 * sc, BL, .4 * p * p); ctx.restore(); ctx.restore(); }
-        PS.draw(f);
-        if (ht >= 0) { const hp = h * popIn(ht), turn = .3 * Math.sin(ht * .8); stuck(q, tx, ty, hp, 0, 0, 0, turn);
-          if (ht < .5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, BW, .9, 0, .85 * (1 - ht / .5)); ctx.restore(); } }
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const sk = clamp(t / .3) * (ht >= 0 ? 1 - clamp((ht - .5) / .8) : 1);
+        for (const s of stars) { const a = sk * clamp((t - s.d) / .25) * (.45 + .35 * Math.sin(t * 3 + s.ph)); lglow(s.x, s.y, s.s * 3.2 * sc, '200,255,210', a * .45); lglow(s.x, s.y, s.s * sc, '255,255,255', a * .9); }
+        if (ht < 0 && t >= T.t0) { const [px] = at(u), gx = lerp(px, tx, .4 + .6 * u), r = (130 - 80 * u) * sc; ctx.save(); ctx.translate(gx, yL); ctx.scale(1, FY); lglow(0, 0, r, G, .1 + .45 * u * u); ctx.restore(); }
         ctx.restore();
-        if (ht >= 0 && ht < .25) fullFlash(.12 * (ht < .03 ? 1 : 1 - eOut((ht - .03) / .22)), '220,232,255'); if (ht >= 0 && ht < .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, yL - h * .4, h * 1.5, '200,220,255', .85 * (1 - eOut(ht / .3))); ctx.restore(); }
-        if (ht >= 0) R10name(x, yL + 46 * sc, sc, clamp((ht - .3) / .3), f, st.out, q); } }; } };
-defSound('XR1', 3, () => { const hit = .08 + .42 + .1 / .3 + .05; tone(520, .45, .018, 'sine', .1, .7, .2); tone(70, .34, .06, 'sine', .5, 1.3, .2);
-  tone(100, .6, .24, 'sine', hit, .5); tone(50, .9, .16, 'sine', hit); bell(SCALE[3] * 2, 1.1, .06, hit + .03); bell(SCALE[5] * 2, .9, .04, hit + .11); });
+        // the star pressed into the ground
+        if (ht >= 0) { const cool = Math.exp(-ht * .6), bed = .55 + .45 * cool, pulse = .85 + .15 * Math.sin(t * 4); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY);
+          lglow(0, 0, (54 + 40 * Math.exp(-ht * 5)) * sc, G, .55 * bed * pulse); lglow(0, 0, 18 * sc, '255,255,240', .8 * bed); ctx.restore();
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, .45); lglint(0, 0, 30 * sc * (.9 + .1 * pulse), 0, .7 * bed, GL); ctx.restore();   // the star resting at its foot, its rays laid on the ground
+          if (ht < .5) { const w = ht / .5, rr = 14 * sc + 110 * sc * side ** .5 * eOut(w); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = `rgba(${G},${.3 * (1 - w)})`; ctx.lineWidth = 14 * sc * (1 - w * .5); ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.strokeStyle = `rgba(${GL},${.4 * (1 - w)})`; ctx.lineWidth = 2 * sc; ctx.stroke(); ctx.restore(); }
+          lglow(tx, yL - h * .45, 60 * sc, G, .1 + .1 * cool); ctx.restore(); }
+        // the shooting star
+        if (ht < 0 && t >= T.t0) { const [hx, hy] = at(u); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (let j = 26; j >= 1; j--) { const k = j / 26, [qx, qy] = at(Math.max(0, u - .42 * k)); lglow(qx, qy, (3 + 16 * (1 - k)) * sc, k < .3 ? GL : G, .2 * (1 - k)); lglow(qx, qy, (1.5 + 4 * (1 - k)) * sc, '255,255,245', .3 * (1 - k) ** 2); }
+          lglow(hx, hy, 28 * sc, G, .55); lglow(hx, hy, 8 * sc, '255,255,255', .95); lglint(hx, hy, 16 * sc, t * 5, .9, GL); ctx.restore(); }
+        PS.draw(f);
+        if (ht >= 0) { const hp = h * popIn(ht), turn = .3 * Math.sin(ht * .8), heat = Math.exp(-ht * 1.2); stuck(q, tx, ty, hp, 0, 0, 0, turn);
+          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, GL, .9, 0, .85 * heat); ctx.restore(); }
+          const pb = Math.max(0, Math.sin((ht - .8) * 1.6)) ** 6; if (ht > .8 && pb > .01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, ty - hp * .7, 22 * sc, GL, .5 * pb * f); ctx.restore(); } }
+        // the column and the bloom
+        if (ht >= 0 && ht < .25) { const w0 = ht / .25, a = 1 - eOut(w0), w = (28 - 18 * w0) * sc, Hh = 90 * sc; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const [ww, col, aa] of [[w * 2.2, G, .28], [w, GL, .55], [w * .3, '255,255,255', .9]]) { const g = ctx.createLinearGradient(0, yL, 0, yL - Hh); g.addColorStop(0, `rgba(${col},${aa * a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(tx - ww / 2, yL - Hh, ww, Hh); }
+          lglow(tx, yL - h * .4, h * .8, GL, .65 * a); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .2) / .3), f, st.out, q); } }; } };
+defSound('XU2', 2, () => { const hit = .52, n = pick(SCALE); tone(880, .35, .006, 'sine', .12, .7, .2); bell(n * 2, .8, .045, hit); bell(n * 3, .5, .015, hit + .06); tone(110, .14, .09, 'sine', hit, .6); tone(55, .2, .05, 'sine', hit); });
+
+// ---------- R1 Comet (rebuilt to Sky beam and Lightning's craft, round 12) ----------
+// The whole scene, smaller and shorter than the Epic and Legendary but as finished:
+//   the sky reacts   the screen dims (.35) and a scatter of faint stars comes out; where the comet enters, the top of
+//                    the frame takes a sapphire glow
+//   suspense         its light reaches the ground before it does: a pool of blue light slides in under its path and
+//                    tightens on the spot, and loose motes on the ground lift toward it; just above the ground it hangs
+//                    (time .3 for about .35 s), its head swelling and pulsing, the tail bunching up behind it
+//   one event        the last stretch in a blink, then the hit: a short column of blue-white light up out of the
+//                    impact (a third of the beam's height, gone in .3 s), a local bloom about 1.5x the item, a small
+//                    flash (.12), the ground ringing out in a soft sapphire wave with dust thrown out under it, sparks
+//                    fanning up, a few hot chunks, a little shake and kick
+//   the item         revealed in the hit, white-blue hot, cooling to its own colours; a thin blue afterglow above it
+//   settled          a small crater: a dark scorch, a sapphire bed with flickering star-fire beads cooling around its
+//                    rim, blue motes rising from it, a twinkle on the blade; the stars fade out
+// Ladder: about 1.6 s to the hit; brightness jump well under the softened Lightning.
+OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> The screen dims and faint stars come out. A sapphire comet enters from the upper right, and its light reaches the ground first: a pool of blue light slides in under it and tightens on the spot while loose motes lift toward it. Just above the ground it hangs for a moment, swelling and pulsing. Then it hits: a short column of blue-white light, a soft wave across the ground with dust thrown out, sparks and a few hot chunks, and the item is revealed white-hot, cooling in a small crater with star-fire flickering around its rim.',
+  make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st, side } = B, BL = '110,160,255', BW = '215,230,255', DB = '40,70,190', CR = 62 * sc;
+    const S0 = [tx + 360 * sc * side, -60], S1 = [tx, yL - 8];
+    const T = { lead: .12, a: .55, slow: .11, last: .05 }; T.tSlow = T.lead + T.a; T.tLast = T.tSlow + T.slow; T.hit = T.tLast + T.last;
+    const prog = t => t < T.lead ? 0 : t < T.tSlow ? .8 * ((t - T.lead) / T.a * .25 + eOut((t - T.lead) / T.a) * .75) : t < T.tLast ? .8 + .06 * (t - T.tSlow) / T.slow : .86 + .14 * clamp((t - T.tLast) / T.last);
+    const at = p => [lerp(S0[0], S1[0], p), lerp(S0[1], S1[1], p) - Math.sin(Math.PI * p) * 40 * sc];
+    const slowNow = t => st.hit === undefined && t >= T.tSlow && t < T.tLast ? .3 : 1;
+    const stars = Array.from({ length: 26 }, () => ({ x: tx + rnd(-420, 420) * sc * side, y: rnd(10, yL - 120 * sc), s: rnd(.8, 1.6), ph: rnd(0, 6), d: rnd(0, .3) }));
+    const rim = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.28 + rnd(-.15, .15); return { a, r: CR * rnd(.75, 1), s: rnd(1.3, 2.4), ph: rnd(0, 6) }; });
+    function hit() { const t = st.age; st.hit = t; st.sh = { t, a: 6 * sc, k: 10 };
+      for (let i = 0; i < 46; i++) { const a = -Math.PI / 2 + rnd(-1.25, 1.25), v = rnd(200, 560) * sc; PS.add({ x: tx, y: yL - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, drag: 1.4, s: rnd(1.3, 2.4) * sc, life: rnd(.45, .8), rgb: i % 4 ? BL : '255,255,255', land: yL + rnd(-2, 8) * sc }); }
+      for (let i = 0; i < 5; i++) PS.add({ kind: 'chunk', x: tx, y: yL - 3, vx: rnd(-220, 220) * sc, vy: -rnd(180, 340), g: 1400, drag: .5, s: rnd(2.2, 3.6) * sc, life: rnd(.8, 1.2), vr: rnd(-10, 10), land: yL + rnd(-3, 8) * sc, hot: true });
+      for (let i = 0; i < 14; i++) { const a = rnd(0, 6.28); PS.add({ kind: 'dust', x: tx + Math.cos(a) * 14 * sc, y: yL + Math.sin(a) * 4 - 3, vx: Math.cos(a) * rnd(110, 220) * sc, vy: Math.sin(a) * 20 - rnd(10, 40), drag: 2, s: rnd(18, 30) * sc, life: rnd(1, 1.5), a: .34, rgb: '30,30,42' }); }
+      for (let i = 0; i < 8; i++) PS.add({ kind: 'ember', x: tx + rnd(-40, 40) * sc, y: yL - rnd(10, 90) * sc, vx: rnd(-15, 15), vy: -rnd(20, 50), drag: 1, wob: 15, s: rnd(1.5, 2.2) * sc, life: rnd(.7, 1.1), rgb: BW }); }
+    return { get done() { return st.dead; },
+      cam() { if (st.hit === undefined) return null; const k = st.age - st.hit, [sx, sy] = shakeOf(st.sh, st.age), e = Math.exp(-k * 10); return { cx: tx, cy: yL, z: 1 + .035 * e, x: sx, y: sy + 7 * e }; },
+      update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
+        if (st.hit === undefined && t >= T.hit) hit();
+        if (st.hit === undefined && t >= T.lead) { const p = prog(t), [rx, ry] = at(p); st.em = (st.em || 0) + dt * (t >= T.tLast ? 320 : 90); while (st.em >= 1) { st.em--; PS.add({ kind: 'ember', x: rx + rnd(-7, 7) * sc, y: ry + rnd(-7, 7) * sc, vx: rnd(-20, 20) + 40, vy: rnd(-40, 5), drag: 2, s: rnd(1, 1.8) * sc, life: rnd(.2, .4), rgb: Math.random() < .3 ? BW : BL }); }
+          if (p > .35) { st.mo = (st.mo || 0) + dt * 18 * p; while (st.mo >= 1) { st.mo--; const a = rnd(0, 6.28), r = rnd(20, 90) * sc; PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: (rx - tx) * .05, vy: -rnd(30, 70), drag: 1, s: rnd(.9, 1.4) * sc, life: rnd(.4, .7), rgb: BL }); } } }
+        if (st.hit !== undefined && st.out < 0) { st.m = (st.m || 0) + dt * 7; while (st.m >= 1) { st.m--; const c = pick(rim); PS.add({ kind: 'ember', x: tx + Math.cos(c.a) * c.r, y: yL + Math.sin(c.a) * c.r * FY, vx: rnd(-6, 6), vy: -rnd(25, 60), drag: .5, g: -8, wob: 18, s: rnd(1, 1.7) * sc, life: rnd(1.6, 2.6), rgb: Math.random() < .25 ? BW : BL }); }
+          }
+        PS.step(dt); skyLife(B, dt0, st.hit, q); },
+      draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1, slow = slowNow(t) < 1, p = st.hit === undefined ? prog(t) : 1;
+        const dim = (.35 * clamp(t / .3) + (slow ? .12 : 0)) * (ht >= 0 ? 1 - clamp((ht - 1.4) / .5) * .55 : 1); dimAll(dim * f);
+        ctx.save(); ctx.globalAlpha = f;
+        // the sky: faint stars come out, a sapphire glow where it enters
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const sk = clamp((t - .05) / .4) * (ht >= 0 ? 1 - clamp((ht - .8) / 1) : 1);
+        for (const s of stars) { const a = sk * clamp((t - s.d) / .3) * (.45 + .35 * Math.sin(t * 3 + s.ph)); lglow(s.x, s.y, s.s * 3.2 * sc, '190,210,255', a * .5); lglow(s.x, s.y, s.s * sc, '255,255,255', a); }
+        if (ht < 0) lglow(S0[0] - 60 * sc, -20, 260 * sc, BL, .22 * clamp(t / .3) * (1 - p * .6)); ctx.restore();
+        // the light pool on the ground, sliding in under the comet and tightening on the spot
+        if (ht < 0 && t >= T.lead) { const [rx] = at(p), px = lerp(rx, tx, .4 + .6 * p), r = (200 - 130 * p) * sc; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(px, yL); ctx.scale(1, FY); lglow(0, 0, r, BL, .12 + .5 * p * p + (slow ? .15 * (.6 + .4 * Math.sin(t * 40)) : 0)); lglow(0, 0, r * .35, BW, .3 * p * p); ctx.restore(); ctx.restore(); }
+        // the crater
+        if (ht >= 0) { const cool = Math.exp(-ht * .75), bed = .35 + .65 * cool, fl = .9 + .1 * Math.sin(t * 13) * Math.sin(t * 7.3);
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, CR * 1.6); sg.addColorStop(0, 'rgba(4,4,8,.75)'); sg.addColorStop(.6, 'rgba(5,5,10,.6)'); sg.addColorStop(1, 'rgba(6,7,14,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, CR * 1.6, 0, 7); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (CR * 1.2 + 70 * sc * Math.exp(-ht * 4)), BL, .7 * bed * fl); lglow(0, 0, 26 * sc, BW, .75 * bed * fl); ctx.restore();
+          for (const c of rim) { const fk = .55 + .45 * Math.sin(t * 5 + c.ph); lglow(tx + Math.cos(c.a) * c.r, yL + Math.sin(c.a) * c.r * FY, c.s * 6 * sc, BL, .6 * fk * (.5 + .5 * bed)); lglow(tx + Math.cos(c.a) * c.r, yL + Math.sin(c.a) * c.r * FY, c.s * 2 * sc, BW, .9 * fk * (.5 + .5 * bed)); }
+          if (ht < .5) { const u = ht / .5, rr = CR * .6 + 70 * sc * side ** .5 * eOut(u); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = `rgba(170,175,190,${.3 * (1 - u)})`; ctx.lineWidth = 26 * sc * (1 - u * .4); ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.restore(); }
+          lglow(x, y - h * .05, 95 * sc, BL, .14 + .16 * cool); ctx.restore(); }
+        // the comet
+        if (ht < 0 && t >= T.lead) { const [hx, hy] = at(p), last = t >= T.tLast, pulse = slow ? 1 + .18 * Math.sin((t - T.tSlow) / T.slow * Math.PI * 3) : 1; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const back = last ? .5 : slow ? .14 : .34; for (let j = 30; j >= 1; j--) { const k = j / 30, [qx, qy] = at(Math.max(0, p - back * k)); lglow(qx, qy, (4 + 30 * (1 - k)) * sc, k < .2 ? BW : k < .55 ? BL : DB, .2 * (1 - k)); lglow(qx, qy, (2 + 7 * (1 - k)) * sc, BW, .35 * (1 - k) ** 2); }
+          if (last) { const [bx, by] = at(Math.max(0, p - .3)); lstreak(bx, by, hx, hy, 22 * sc, .95, BL); }
+          lglow(hx, hy, (slow ? 60 : 40) * sc * pulse, BL, .6); lglow(hx, hy, 14 * sc * pulse, '255,252,245', 1); if (slow || last) lglow(hx, hy, 24 * sc * pulse, BW, .5); ctx.restore(); }
+        PS.draw(f);
+        // the item: revealed in the hit, white-blue hot, cooling; a thin afterglow above
+        if (ht >= 0) { const hp = h * popIn(ht), turn = .3 * Math.sin(ht * .8), heat = Math.exp(-ht * 1.6); stuck(q, tx, ty, hp, 0, 0, 0, turn);
+          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, BW, .9, 0, .9 * heat); ctx.restore(); }
+          const ag = clamp((ht - .6) / .8) * f; if (ag > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[50, .08], [18, .1]]) { ctx.save(); ctx.translate(tx, yL - 110 * sc); ctx.scale(w / 110, 1); lglow(0, 0, 110 * sc, BL, a * ag); ctx.restore(); } ctx.restore(); } }
+        // the column of light out of the impact, and the bloom
+        if (ht >= 0 && ht < .35) { const u = ht / .35, a = 1 - eOut(u), w = (70 - 44 * u) * sc, Hh = 300 * sc; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const [ww, col, aa] of [[w * 2.2, BL, .3], [w, BW, .6], [w * .3, '255,255,255', .95]]) { const g = ctx.createLinearGradient(0, yL, 0, yL - Hh); g.addColorStop(0, `rgba(${col},${aa * a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(tx - ww / 2, yL - Hh, ww, Hh); }
+          lglow(tx, yL - h * .4, h * 1.2, '200,220,255', .75 * a); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0 && ht < .25) fullFlash(.12 * (ht < .03 ? 1 : 1 - eOut((ht - .03) / .22)), '220,232,255');
+        if (ht >= 0) R10name(x, yL + 46 * sc, sc, clamp((ht - .35) / .3), f, st.out, q); } }; } };
+defSound('XR1', 3, () => { const hit = .12 + .55 + .11 / .3 + .05;
+  tone(620, .5, .014, 'sine', .15, .62, .25); tone(310, .55, .01, 'sine', .2, .7, .3);   // it comes in: a soft falling glow of sound
+  tone(82, hit - .67, .05, 'sine', .67, 1.2, .2); tone(164, hit - .67, .015, 'sine', .67, 1.2, .2);   // the hang: a low hum swelling
+  tone(110, .55, .22, 'sine', hit, .5); tone(55, .9, .16, 'sine', hit); tone(220, .1, .05, 'sine', hit, .5);   // the hit
+  [1, 1.5, 2].forEach((m, i) => bell(SCALE[3] * m, 1.3, .045 - i * .008, hit + .04 + i * .04)); });
 
 // ---------- R2 Falling shards: pieces of a broken star ----------
 // Three slivers of a broken star (dark metal, glowing blue edges, a white-hot tip; heavy and hot, nothing frosty or
@@ -930,8 +990,8 @@ const STAY = () => document.getElementById('stay').checked && !(S && S.mute);
 function after(dt, fn) { timers.push({ at: CLOCK + dt, fn }); }
 function begin(opt, mom, mute = false) {
   OPT = opt; MOM = mom; timers = []; CLOCK = 0; LP.length = 0; S = { t: 0, mute, pops: [] }; const m = MOMENTS[mom];
-  const list = m.wide ? [[opt, 320, 0, 640], ['T' + (OPTS[opt].q || 5), 960, 640, 640]] : [[opt, SPOT.x, 0, 0]];
-  list.forEach(([id, x, cx, cw]) => after(0, () => { const p = OPTS[id].make(OPTS[id].q || 5, x, SPOT.y, { room: m.wide ? 300 : VW - x, side: !!m.wide }); p.clip = cw ? [cx, cw] : null; S.pops.push(p); }));
+  const list = m.trio ? [[opt, 213, 0, 427], ['XLs', 640, 427, 426], ['XB', 1067, 853, 427]] : m.wide ? [[opt, 320, 0, 640], ['T' + (OPTS[opt].q || 5), 960, 640, 640]] : [[opt, SPOT.x, 0, 0]];
+  list.forEach(([id, x, cx, cw]) => after(0, () => { const p = OPTS[id].make(OPTS[id].q || 5, x, SPOT.y, { room: m.wide ? 300 : VW - x, side: !!m.wide, third: !!m.trio }); p.clip = cw ? [cx, cw] : null; S.pops.push(p); }));
 }
 function step(dt) {
   CLOCK += dt; S.t += dt; const due = timers.filter(x => x.at <= CLOCK); timers = timers.filter(x => x.at > CLOCK); due.forEach(x => x.fn());
@@ -943,10 +1003,10 @@ function step(dt) {
 }
 function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();
   const camOf = p => { const c = p && p.cam && p.cam(); if (c) { ctx.translate(c.cx, c.cy); ctx.scale(c.z, c.z); ctx.translate(-c.cx + c.x, -c.cy + c.y); } };
-  if (MOMENTS[MOM].wide) { for (const p of S.pops) { ctx.save(); if (p.clip) { ctx.beginPath(); ctx.rect(p.clip[0], 0, p.clip[1], VH); ctx.clip(); } camOf(p); world(false); try { p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.fillStyle = 'rgba(255,211,106,.18)'; ctx.fillRect(639.5, 0, 1, VH); }
+  if (MOMENTS[MOM].wide) { for (const p of S.pops) { ctx.save(); if (p.clip) { ctx.beginPath(); ctx.rect(p.clip[0], 0, p.clip[1], VH); ctx.clip(); } camOf(p); world(false); try { p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.fillStyle = 'rgba(255,211,106,.18)'; if (MOMENTS[MOM].trio) { ctx.fillRect(426.5, 0, 1, VH); ctx.fillRect(852.5, 0, 1, VH); } else ctx.fillRect(639.5, 0, 1, VH); }
   else { ctx.save(); camOf(S.pops[0]); world(false); for (const p of S.pops) { ctx.save(); try { p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore(); }
   drawLP(S.lpdt || 0); S.lpdt = 0; ctx.restore();
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(MOMENTS[MOM].wide ? OPTS[OPT].name + '  |  Today' : OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(MOMENTS[MOM].trio ? OPTS[OPT].name + '  |  Lightning  |  Sky beam' : MOMENTS[MOM].wide ? OPTS[OPT].name + '  |  Today' : OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
 let last = performance.now();
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (FROZEN || !S) return; try { step(dt); render(); } catch (e) { console.error(e); ctx.restore(); } }
 
@@ -975,7 +1035,7 @@ const QN2 = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' }, TODAYN = { 
 const ROWS = [[2, ['XU1', 'XU2']], [3, ['XR1', 'XR2']], [4, ['XLs', 'XL']], [5, ['XB']]];
 const sel = (id, q, opts) => `<select id="${id}" style="background:#1a1712;color:${QHEX[q]};border:1px solid #4a3f2a;border-radius:6px;padding:4px 6px;font:inherit">${opts.map(o => `<option value="${o}">${OPTS[o].name}</option>`).join('')}</select>`;
 pickTab.innerHTML = `<div class="prow"><b>Play the set</b><div class="opts" style="flex-wrap:wrap;gap:6px">${sel('setU', 2, ['XU1', 'XU2'])}${sel('setR', 3, ['XR1', 'XR2'])}${sel('setE', 4, ['XLs', 'XL'])}<span class="opt"><button class="pbtn" id="setPlay" style="color:${QHEX[5]}">▶ Uncommon to Legendary</button></span></div></div>` +
-  ROWS.map(([q, ids]) => `<div class="prow"><b style="color:${QHEX[q]}">${QN2[q]}</b></div>` + ids.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[q]}">Alone</button></span><span class="opt"><button class="pbtn" data-p="${id}:side">Beside today</button></span></div></div>`).join('') + `<div class="prow"><b>Today</b><div class="opts"><span class="opt today"><button class="pbtn" data-p="T${q}:spot">${TODAYN[q]}</button></span></div></div>`).join('');
+  ROWS.map(([q, ids]) => `<div class="prow"><b style="color:${QHEX[q]}">${QN2[q]}</b></div>` + ids.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[q]}">Alone</button></span><span class="opt"><button class="pbtn" data-p="${id}:side">Beside today</button></span>${q < 4 ? `<span class="opt"><button class="pbtn" data-p="${id}:trio">Beside Lightning + Sky beam</button></span>` : ''}</div></div>`).join('') + `<div class="prow"><b>Today</b><div class="opts"><span class="opt today"><button class="pbtn" data-p="T${q}:spot">${TODAYN[q]}</button></span></div></div>`).join('');
 function markSet(id) { fdesc.innerHTML = '<b>The set, in order.</b> Now: ' + OPTS[id].name + '.<br><br>' + OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { const ids = ['setU', 'setR', 'setE'].map(i => document.getElementById(i).value).concat('XB'); play(ids[0], 'spot'); SEQ = ids.slice(1); markSet(ids[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { const [o, m] = b.dataset.p.split(':'); play(o, m); } });

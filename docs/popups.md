@@ -294,3 +294,19 @@ Epic: Lightning softened (flash .55, one re-strike, shake 9, kick 1.04, violet a
 the Epic sword. A "Play the set" row plays Uncommon to Legendary in order with a choice per rarity.
 Measured jump at the hit: Uncommon 0 (no screen flash), Comet 25, Shards 30, Epic softened 108 (full 151), Legendary
 Sky beam 143; today's Legendary 100.
+
+## Round 12: Uncommon and Rare rebuilt to the set's craft (popup-r11.html, same page)
+
+User: "not really feeling the same level of quality on uncommon and rare as the other 2". Frame-by-frame against Sky
+beam and Lightning, the round 11 lower tiers were made by taking things away and lost the scene with the size. Missing:
+a sky that reacts (Sky beam's opening glow, Lightning's dark sky and sheet light); suspense the ground shows first (the
+tightening ring, the static and the streamer); light joining sky and ground at the hit (the beam, the bolt); the ground
+answering (a wave, dust blown out, a mark); the item lit by the event and cooling; a settled mark worth looking at
+(burnt ring, scar) with an afterglow above the item; a sound with an approach, a hold and a hit.
+Rebuilt Comet (Rare) and Shooting star (Uncommon) with all of these, smaller and shorter: faint stars come out, the
+comet's or star's light reaches the ground first as a pool tightening on the spot, a short column of light at the hit
+(Comet 300 px, Star 90 px), a soft ground wave and dust, the item lit and cooling, settled marks (Comet: a scorched
+crater with flickering star-fire beads; Star: a star of light resting at its foot). Critic fixes: no thin blue-white
+ring (frost nova) and no four-point sparkles on the Comet; the Star's settled mark visible to the end. Measured jump:
+Star 0, Comet 26, softened Lightning 108. New "Beside Lightning + Sky beam" button (thirds). Drop and Falling shards
+not rebuilt (still on the page).
