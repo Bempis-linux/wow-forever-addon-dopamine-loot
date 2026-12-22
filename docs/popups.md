@@ -378,3 +378,19 @@ ending doesn't have to be a mark, e.g. an aura on the loot.
 - **Settle:** no ground mark (chosen over glitter in the ground): the item keeps the star's light, a blue aura that
   breathes, motes drifting up.
 - Colours moved from pale white-blue to the Rare blue; white only on the heads and the core.
+
+## Round 16: the shower straight down, a comet finale, no shake (2026-12-22)
+
+User on round 15: "pretty cool", but not angled; **no screen shake** (the game can't move the screen, so no shake and
+no camera kick or zoom in any piece); no dust after the last impact; the last impact more of a comet, bigger. Next,
+after blue: more for purple (Lightning, liked as it is: replace what the shake gave it, don't redo the strike) and
+orange (Sky beam), then green last (Drop gets a small crisp hit of its own so the ladder climbs evenly).
+
+- Meteors fall straight down from mid-height above the spot (nothing at the top of the screen); thicker tapered tails
+  stepping up 1, 1.3, 1.7, 2.2; no ground rings for them, just a spark splash.
+- The fifth is a comet (4.2x): a big flickering head with a halo and coma, stretching along its fall in the last
+  100 ms, shedding sparks, then the hit.
+- No shake, no camera move, no dust or chunks. The hit is carried by light: an additive flash from the item outward
+  (it only brightens, never greys), a white core with a deep blue rim, a narrow upward spray, a quick ring.
+- The item keeps its colours (only a thin white heat), then the breathing blue aura. Measured jump 81.5 (Epic 108,
+  which gets more in the purple pass).
