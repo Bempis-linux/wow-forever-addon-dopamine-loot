@@ -238,3 +238,18 @@ hit out):
   plants with a second hit.
 Critic: A passes (cleanest punch); fixed the tan wash after the hit, B's dotted ring and uniform sparks, C's long
 pause, long column and flat white blade. Open: keep C's spinning throw (close to the removed turn)?
+
+## Round 8: two new falls and landings (docs/mockups/popup-r8.html)
+
+Verdict on round 7 (user, 2026-12-22): none of the three; the way it comes in and the way it lands must change, the
+weapon must not appear until it lands, some bullet time can stay for suspense; the settled look stays. Two versions
+(the motion checked against rounds 5-7: no diagonal strike, no fountain-and-flare hit), what falls is only a molten
+rock (molten pores, a hot leading side, a fire aura):
+- **Plow (XP)**: skims in low from the right, skips once, plows a glowing trench toward the spot throwing sparks
+  ahead, slows into bullet time, sits trembling while it heats (about 0.9 s), swells white-hot and bursts: shards,
+  shake, zoom kick, the sword revealed standing in the crater.
+- **Splash (XS)**: falls from deep in the sky toward you (a star that grows to a 90 px rock on a closing spiral),
+  slows near the ground, hits with a hard flash and liquefies: an uneven crown of molten drops, ripples, and the sword
+  rises out of the pool hilt first, dripping, and plants.
+Critic fixes applied: Plow's split frame before the sword, a longer building hold, the trench gone by the settle;
+Splash bigger and wider, a hard contact flash, an uneven crown, short ripples.
