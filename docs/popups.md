@@ -159,3 +159,16 @@ style. Drop is not locked. One thing at a time, building up:
   3. Cost: one DressUpModel per popup; with 2 popups at once, any frame drop?
   4. Whose body: the player's own race (`SetUnit("player")`, undressed) vs a neutral one (no `SetCustomRace`, so
      only the player's).
+
+## Stage 1, round 4 (docs/mockups/popup-r4.html; live page https://claude.ai/artifact/MY5RzNFaXToYnReRGzLFfy)
+
+Three new arrivals per rarity, each its own mechanism, next to today's default (grey); star one per rarity, "Your
+picks side by side". Uncommon: Drop (short fall, bite, chips), Bubble (floats up in a bubble that pops), Pendulum
+(swings in on a thread that dissolves). Rare: Skipping stone (three skips with ripples, stands up), Rise (round 2's
+Seam), Frost lock (flies in spinning, frost locks it, shatters). Epic: Rift (a tear opens, item pushed out, snaps
+shut), Summoning (ground circle, six runes, beams draw the item top-down), Orbit (sweeps in on a tightening orbit,
+echoes snap in, ring of glints). Legendary: Forge (hot metal, three hammer strikes cool it), Sunrise (silhouette
+against a rising sun, flare, corona), Geode (crystal falls, cracks, splits open like a book).
+Critic fixes: soft edges in place of hard dashes and zig-zags, glint bursts kept only in Skipping stone, Orbit and
+Forge (each other option has its own ending), shells/columns/rings no longer shared, Uncommons kept short, the phone
+view frames the spot. Open: a rarity glow at rest (here or stage 2)?
