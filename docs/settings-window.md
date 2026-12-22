@@ -164,7 +164,8 @@ favourite of round 5. The other reading, A's solid gold at round 3's size, was n
 
 User, before any build: "I want to work on polishing the settings window so its functional, sleek, and presents
 information". One polished version of round 6, same structure (wall, compact, switches on tiles, slim play buttons).
-Page: `docs/mockups/settings-window-r7.html`. Awaiting the verdict; **the addon build is on hold until then**.
+Page: `docs/mockups/settings-window-r7.html`. User: "I like it", with two changes (made on the same
+page, below); **the addon build is on hold until the user locks it**.
 
 - **One line per setting**: name, what it does *as set now* (the chosen option's own explanation), control in one right-hand
   column. Replaces the uneven cards. Under 620 px wide the control goes below the text.
@@ -178,6 +179,10 @@ Page: `docs/mockups/settings-window-r7.html`. Awaiting the verdict; **the addon 
 - Each tile has a line saying how it's set. One flat switch everywhere. Up to 3 choices are side by side, longer ones a stepper
   whose name opens the full list with explanations and the default marked. Search also finds choices ("vacuum").
 - **Move frames** works in the mockup: the window steps aside, boxes named after the features, Undo and Done.
+
+- **Top bar** (user's follow-up): icons only. A Move frames icon in both forms, Compact as just its icon again, and our own
+  hover labels (name, plus a short line where needed) on every icon. No sound icon there: sound is switched only on Sound and
+  places, so it isn't muted by accident.
 
 Renamed labels (the settings themselves are unchanged): Compact popups = One-line popups (compact is now the window's word);
 Smart = Automatic; In combat Compact = One line; Pass through / Popups catch clicks = Click through / Click popups; Rain from = Items
