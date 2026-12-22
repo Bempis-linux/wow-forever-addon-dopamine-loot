@@ -495,3 +495,5 @@ edits to the shared lightning code can't touch it.
   46 uneven blobs, cooling white to violet as they fly (about 165 px), crackling arcs snapping through, a violet glow.
 - **2 Eruption (XLe):** no rising arc, no shake. Tongues of violet plasma burst up out of the ground around the sword
   (13, uneven heights up to 2.3x the sword, white-hot at the root), then tear apart from the top into rising embers.
+- **Verdict (2026-12-22):** the user likes **Plasma burst** (XLp): chosen for purple (Epic), open to touch-ups once all
+  four tiers play together. Eruption set aside. Next: orange (Sky beam), ideas pitched first.
