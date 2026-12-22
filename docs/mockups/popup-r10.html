@@ -611,25 +611,25 @@ defSound('XM', 5, () => { const hits = [.3, .6, .82, .98], big = 1.0 + .22 / .3 
   [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[0] * m, 2.2, .085, big + .06 + i * .035)); bell(SCALE[0] * 3, 1.4, .045, big + .34); });
 
 // ---------- 6. Lightning strike ----------
-// No meteor. Storm clouds roll in over the spot and the screen darkens; light flickers inside the clouds and blue
+// No meteor. The sky goes cold and dark (no clouds drawn: the user disliked them, 2026-12-22); sheet lightning flickers above the frame; blue
 // static crawls on the ground. Time slows to .3: a thin leader steps down from the cloud, branching, while a short
 // streamer reaches up from the ground. When they meet: the return stroke, the sharp instant (a white-blue flash over
 // the screen, the bolt at full width, two flickering re-strikes, the shake), and the sword stands where it struck,
 // charged blue-white with arcs crawling on the blade, cooling to gold and then steel. Settled: a branching burn mark
-// burnt into the ground (a lightning scar, glowing gold at first, then dark lines with a few live embers), the clouds
+// burnt into the ground (a lightning scar, glowing gold at first, then dark lines with a few live embers), the storm
 // gone, embers rising.
 function boltPath(x0, y0, x1, y1, rough, n = 5) { let pts = [[x0, y0], [x1, y1]];
   for (let k = 0; k < n; k++) { const np = []; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], len = Math.hypot(bx - ax, by - ay); np.push([ax, ay], [(ax + bx) / 2 + rnd(-1, 1) * len * rough, (ay + by) / 2 + rnd(-.15, .15) * len * rough]); } np.push(pts[pts.length - 1]); pts = np; } return pts; }
-OPTS.XL = { q: 5, name: 'Lightning strike', desc: '<b>Lightning strike.</b> No meteor. Storm clouds roll in over the spot and the screen darkens; light flickers inside the clouds and blue static crawls on the ground. Time slows while a thin leader of lightning steps down from the cloud and a short spark reaches up from the ground. When they meet, the bolt strikes: a white flash, two flickering re-strikes, the shake, and the sword is standing where it hit, charged blue-white with sparks crawling on the blade, cooling to gold. It settles on a branching scar burnt into the ground.',
+OPTS.XL = { q: 5, name: 'Lightning strike', desc: '<b>Lightning strike.</b> No meteor. The sky goes dark and cold, sheet lightning flickers somewhere above the screen, and blue static crawls on the ground. Time slows while a thin leader of lightning steps down from above and a short spark reaches up from the ground. When they meet, the bolt strikes: a white flash, two flickering re-strikes, the shake, and the sword is standing where it hit, charged blue-white with sparks crawling on the blade, cooling to gold. It settles on a branching scar burnt into the ground.',
   make(q, x, y, o) {
     const sc = o.lanes ? .8 : 1, h = 140 * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
     const PS = R10parts(), FY = .24, CB0 = 70 * sc, ELEC = '190,220,255';
     const T = { slowA: .62, slowB: .9 }; T.hit = T.slowB + .04;
     const slowNow = t => st.hit === undefined && t >= T.slowA && t < T.slowB ? .3 : 1;
-    const main = boltPath(tx + rnd(-40, 40) * sc * side, CB0 + 20 * sc, tx, yL - 30 * sc, .32);
+    const main = boltPath(tx + rnd(-40, 40) * sc * side, -30 * sc, tx, yL - 30 * sc, .32);
     main.push([tx, yL]);
     const branches = [.25, .4, .55].map(fr => { const i = Math.floor(main.length * fr), [bx, by] = main[i], dir = Math.random() < .5 ? -1 : 1; return { from: fr, pts: boltPath(bx, by, bx + dir * rnd(60, 120) * sc * side, by + rnd(60, 110) * sc, .4, 4) }; });
-    const clouds = Array.from({ length: 18 }, (_, i) => ({ x: tx + (i / 17 - .5) * 680 * sc * side + rnd(-20, 20), y: rnd(10, CB0 + 10 * sc), r: rnd(70, 120) * sc, ph: rnd(0, 6), d: rnd(.7, 1) }));
+    const _unused = Array.from({ length: 18 }, (_, i) => ({ x: tx + (i / 17 - .5) * 680 * sc * side + rnd(-20, 20), y: rnd(10, CB0 + 10 * sc), r: rnd(70, 120) * sc, ph: rnd(0, 6), d: rnd(.7, 1) }));
     // the scar: a branching fern on the ground plane (unit coordinates, then flattened)
     const scar = []; (function grow(x0, y0, a, len, w, depth) { if (depth > 4 || len < 6) return; const n = 4; let px = x0, py = y0; for (let i = 0; i < n; i++) { a += rnd(-.45, .45); const nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n; scar.push([px, py, nx, ny, w, depth]); px = nx; py = ny; if (Math.random() < .45) grow(px, py, a + rnd(.5, 1.1) * (Math.random() < .5 ? -1 : 1), len * .55, w * .6, depth + 1); } })(0, 0, 0, 0, 0, 9);
     for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28 + rnd(-.3, .3); (function grow(x0, y0, a, len, w, depth) { if (depth > 3 || len < 8) return; const n = 4; let px = x0, py = y0; for (let i = 0; i < n; i++) { a += rnd(-.4, .4); const nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n; scar.push([px, py, nx, ny, w, depth]); px = nx; py = ny; if (Math.random() < .5) grow(px, py, a + rnd(.5, 1) * (Math.random() < .5 ? -1 : 1), len * .5, w * .6, depth + 1); } })(0, 0, a, rnd(90, 150) * sc * Math.max(.75, side), 3.2, 0); }
@@ -657,10 +657,11 @@ OPTS.XL = { q: 5, name: 'Lightning strike', desc: '<b>Lightning strike.</b> No m
         const storm = clamp(t / .4) * (ht >= 0 ? 1 - clamp((ht - .5) / 1.2) : 1);
         dimAll((.45 + .25 * storm + (slow ? .1 : 0)) * (ht >= 0 ? 1 - clamp((ht - 1.8) / .4) * .45 / (.45 + .25 * storm + .001) : 1) * f);
         ctx.save(); ctx.globalAlpha = f;
-        // the clouds: dark soft masses rolling in from both sides, lit from inside
+        // the storm, with no clouds drawn: the sky above the frame darkens to a cold blue-black and sheet lightning
+        // flickers out of sight above the top edge, lighting the top of the frame in wide soft pulses
         if (storm > 0) { const flick = (ht < 0 ? Math.max(0, Math.sin(t * 23) * Math.sin(t * 7)) * (t > .3 ? 1 : 0) : 0) + (ht >= 0 && ht < .25 ? 1 - ht / .25 : 0);
-          for (const c of clouds) { const cx = lerp(c.x + (c.x - tx) * .6, c.x, eOut(clamp(t / .5))) + Math.sin(t * .8 + c.ph) * 8, g = ctx.createRadialGradient(cx, c.y, 0, cx, c.y, c.r); g.addColorStop(0, `rgba(46,48,64,${.9 * storm * c.d})`); g.addColorStop(.55, `rgba(30,31,44,${.6 * storm * c.d})`); g.addColorStop(1, 'rgba(22,22,32,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, c.y, c.r, 0, 7); ctx.fill(); }
-          ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const c of clouds) { const cx = lerp(c.x + (c.x - tx) * .6, c.x, eOut(clamp(t / .5))); lglow(cx, c.y + c.r * .35, c.r * .7, '90,100,140', .12 * storm * c.d); if (Math.abs(c.x - tx) < 200 * sc) lglow(cx, c.y + 10 * sc, c.r * .9, '160,185,240', .45 * flick * storm * c.d); } ctx.restore(); }
+          const g = ctx.createLinearGradient(0, -VH, 0, yL * .8); g.addColorStop(0, `rgba(3,4,10,${.85 * storm})`); g.addColorStop(.55, `rgba(6,8,18,${.55 * storm})`); g.addColorStop(1, 'rgba(6,8,18,0)'); ctx.fillStyle = g; ctx.fillRect(-VW, -VH, VW * 3, VH + yL * .8);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [dx, r, k] of [[-.18, 380, 1], [.22, 300, .7], [0, 460, .5]]) { ctx.save(); ctx.translate(tx + dx * 600 * sc * side, -40 * sc); ctx.scale(1.6, .55); lglow(0, 0, r * sc, '150,175,235', .32 * flick * storm * k * (.6 + .4 * Math.sin(t * 11 + dx * 30))); ctx.restore(); } ctx.restore(); }
         // the scar
         if (ht >= 0) { const cool = Math.exp(-ht * .9), blaze = Math.exp(-ht * 5); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.lineCap = 'round';
           ctx.strokeStyle = 'rgba(8,4,3,.7)'; for (const [x0, y0, x1, y1, w] of scar) { ctx.lineWidth = (w + 2) * sc; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
@@ -804,16 +805,16 @@ const QN = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' };
 function play(opt, mom) { begin(opt, mom); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.dataset.p === opt + ':' + mom));
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
-pickTab.innerHTML = ['XG', 'XM', 'XL', 'XB'].map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[5]}">Alone</button></span><span class="opt"><button class="pbtn" data-p="${id}:side">Beside today</button></span></div></div>`).join('') + `<div class="prow"><b>Today</b><div class="opts"><span class="opt today"><button class="pbtn" data-p="T5:spot">Comet + Supernova</button></span></div></div>`;
+pickTab.innerHTML = ['XB', 'XL'].map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[5]}">Alone</button></span><span class="opt"><button class="pbtn" data-p="${id}:side">Beside today</button></span></div></div>`).join('') + `<div class="prow"><b>Today</b><div class="opts"><span class="opt today"><button class="pbtn" data-p="T5:spot">Comet + Supernova</button></span></div></div>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { const [o, m] = b.dataset.p.split(':'); play(o, m); } });
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(q => q.classList.toggle('on', q === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab)); });
 document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { document.querySelectorAll('#speeds button').forEach(q => q.classList.toggle('on', q === b)); SPEED = +b.dataset.s; });
 document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
 
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-fdesc.innerHTML = '<b>The four Legendary moments you picked.</b> Each is its own scene: <b>Ground buckles</b>, <b>Meteor shower</b>, <b>Lightning strike</b> and <b>Sky beam</b>. In every one the sword stays hidden until the hit, a short slow-motion beat builds it up, and the hit is one sharp instant at least as strong as today’s. Play each <b>Alone</b> or <b>Beside today</b>.';
+fdesc.innerHTML = '<b>The two you kept.</b> <b>Sky beam</b> as it was, and <b>Lightning strike</b> with the clouds taken out: the sky goes dark and cold and sheet lightning flickers above the screen instead; the bolt, its timing and the charged sword are unchanged. (Ground buckles and Meteor shower are set aside.) Play each <b>Alone</b> or <b>Beside today</b>.';
 autoLevel(SOUNDS).catch(() => {});
-begin('XG', 'side', true);
+begin('XB', 'side', true);
 requestAnimationFrame(frame);
 </script>
 </body>

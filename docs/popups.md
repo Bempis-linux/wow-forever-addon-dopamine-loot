@@ -275,3 +275,11 @@ Measured (mean luma jump at the hit / screen over luma 150 at the peak / contact
 0 ms with a 4 px shake: Ground buckles 145 / 82% / 0, Meteor shower 140 / 82% / 0, Lightning 149 / 82% / 0, Sky beam
 143 / 82% / 0; shakes 16-18 px with a zoom kick of 1.08-1.09. Critic: Lightning strongest; Sky beam closest to today's
 look; settled frames could each carry a bigger lasting mark.
+
+### Round 10 verdict (user, 2026-12-22): a "falling from the sky" theme
+
+"Very impressed." Kept: **Sky beam** (reads most as Legendary; unchanged) and **Lightning strike** (the animation is
+liked, the clouds weren't: they are gone, the sky darkens and sheet lightning flickers above the frame; bolt, timing
+and charged sword unchanged). Set aside (code kept in popup-r10.html, off the dock): Ground buckles, Meteor shower.
+Set: **From the sky**, Lightning strike = Epic, Sky beam = Legendary; Uncommon and Rare pitched next. One or two more
+themes come after this set is done (user: "would like to think up another theme or 2"); not started.
