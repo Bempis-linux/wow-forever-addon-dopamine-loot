@@ -1,8 +1,9 @@
 # Our own settings window
 
 Status 2026-12-21: **direction picked: the wall of tiles (round 1's D) with a compact mode.** The user finds the window "pretty
-good"; round 3 simplified compact ("looks good"); round 4 redraws the play buttons and waits for the lock. Nothing in the addon has changed.
-Pages: `docs/mockups/settings-window-r4.html` (current), `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
+good"; round 3 simplified compact ("looks good"); round 4's raised play buttons were rejected; round 5 offers four
+modern ones and waits for a pick. The window itself is liked, not locked yet. Nothing in the addon has changed.
+Pages: `docs/mockups/settings-window-r5.html` (current), `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
 
 ## Why
 
@@ -132,9 +133,27 @@ buttons ("Move frames", "Reset") stay flat. Compact is now about 205 to 330 tall
 **Critic:** pass; its fixes are in (a stronger playing state, "Something rare" shortened to "A rare one", bigger small triangles).
 **Checked:** hover, press and playing with a real mouse, all ten features in compact, the full window, narrow and phone sizes.
 
+## Round 5: four modern play buttons
+
+**User (2026-12-22), on round 4:** "i dont like how they turned out it looks like early 2000s windows". So: no bevels, raised
+edges or bronze gradients; flat and modern, and still clearly pressable. Each option is in the real window, in both forms:
+
+| | Idea | Playing |
+|---|---|---|
+| A Gold | A flat, solid gold button with a dark play sign beside the name | stays bright, a dark line crosses its bottom edge |
+| B Circles | No box: a round play button (40) with the name under it; fills with gold when pointed at | the ring around it counts along |
+| C Little screens | A small picture of each test with a gold play badge; it moves when pointed at | a gold time line under the picture |
+| D Player | One player: a big play button, the test's name, arrows that skip to the next test and play it | a gold line along the bottom |
+
+Notes for the build: C needs a small live scene per test (the most work, and the tallest at about 350); D shows one test at a time
+but all of them fit in compact, so nothing is cut to three. The small "Show" and "Play all" buttons follow the pick (C uses B's).
+
+**Critic:** B and D pass; its fixes for A (bigger sign, no drained look, capped width) and C (smaller badge, fuller pictures, a
+night picture) are in. **Checked:** as in round 4, for each option.
+
 ## Open questions
 
-- Round 4: lock it, or what to change.
+- Round 5: which play button (A to D), and does that lock the window?
 - The switch sits next to a feature's details. That replaces the CLAUDE.md rule "Main on/off switches
   live on the first page only"; change the rule when the user locks the design.
 - "A kill" and "A quest" under XP bar aren't tests in the addon today (the XP test page was set aside in 1.5.1).
