@@ -417,3 +417,15 @@ start and fall (shared on purpose so only the ending differs):
   and thin with a local glow only, the third big, thick and slow with the full flash, a ray burst, a short wall of
   light rising off the ring and a pillar behind the item; then the aura.
 - Both: jump ~82 (Epic 108), endings last about .8 s instead of .36; the critic read implode-then-explode as stronger.
+
+## Round 19: implode-then-explode picked, sparks made irregular (2026-12-22)
+
+User on round 18: implode-then-explode has the better reveal and drama (triple shockwave set aside, off the dock); the
+sparks coming in and going out looked "perfect" (too even, a drawn pattern). Now:
+- Pieces sucked in: clumps and gaps (5 clumps plus strays), sizes .45-1.9, brightness .55-1, staggered starts and
+  arrivals with the big pieces leading, curved paths. The clean shrinking ring is gone (it read as a drawn shape); a
+  soft contracting glow instead.
+- Rays out: clumped angles, lengths 45-175, widths .35-1.7, per-ray delay and speed, a slight bend, brightness mixed;
+  the biggest get a bright tip; the second wave only uses the thicker ones.
+- Same reveal, timing and strength (jump 82).
+Lesson for every piece: nothing evenly spaced or uniform; vary count, size, speed, timing and path.
