@@ -394,3 +394,13 @@ orange (Sky beam), then green last (Drop gets a small crisp hit of its own so th
   (it only brightens, never greys), a white core with a deep blue rim, a narrow upward spray, a quick ring.
 - The item keeps its colours (only a thin white heat), then the breathing blue aura. Measured jump 81.5 (Epic 108,
   which gets more in the purple pass).
+
+## Round 17: the shower's impact as an implosion (2026-12-22)
+
+User on round 16: "pretty cool on blue"; the sparks falling after the impact read as rain. Picked "Pulled back in" as an
+implosion. Also: no options like a shell cracking open or an actual rock/meteor (the comet stays light, not stone).
+- The spray and the falling pieces are gone: nothing falls after the comet.
+- At the hit the comet's light bursts out in a tight ring of 18 star pieces round the item (out in .1 s), they hang
+  and flicker for a blink (.14 s), then snap back into the item (.12 s) with streaks; their arrival is a pulse of
+  light that lights the aura (the aura's first breath is bigger). The name comes in after that.
+- The star flare (a four-point star) was not added: the hit didn't need it. Measured jump 81.4.

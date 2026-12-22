@@ -1254,7 +1254,7 @@ defSound('XRw', 3, () => { const hit = .81; for (let i = 0; i < 7; i++) tone(100
 // skid scorches leads to the crater, embers rise from each and dim one by one. `low` = the pitch's angle (racing in
 // low from the side) instead of steep.
 function showerOpt(low) { return { q: 3, name: 'Shooting-star shower',
-  desc: `<b>Shooting-star shower (Rare).</b> The spot stirs and a glimmer opens straight above it. Five meteors with white-hot heads and blue tails fall straight down one after another. The first four land close around the spot, each harder than the last, each leaving glittering bits of star and knocking a blue glow on the spot one step brighter. The fifth is a comet, a big flickering head and a thick tail shedding sparks, and lands right on it: a white-hot flash along the ground, sparks in a ring, and the item is revealed white-hot, cooling to blue, while pieces of the star thrown up fall back around it and glitter a moment before they fade. No ground mark at the end: the item keeps the star's light, a soft blue aura that breathes around it, motes of it drifting up.`,
+  desc: `<b>Shooting-star shower (Rare).</b> The spot stirs and a glimmer opens straight above it. Five meteors with white-hot heads and blue tails fall straight down one after another. The first four land close around the spot, each harder than the last, each leaving glittering bits of star and knocking a blue glow on the spot one step brighter. The fifth is a comet, a big flickering head and a thick tail shedding sparks, and lands right on it: a white-hot flash along the ground, sparks in a ring, and the item is revealed white-hot, cooling to blue, while the comet's light bursts out in a tight ring of star pieces round it, hangs for a blink and snaps back into the item. That lights it: no ground mark at the end, the item keeps the star's light, a soft blue aura that breathes around it, motes of it drifting up.`,
   make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st, side } = B, N = 5, sw = Math.max(.6, side), sp = 46 * sc * sw;
     const RAD = [tx, yL - 250 * sc];   // where the glimmer opens: straight above the spot, below the top of the screen   // the radiant: where the shower comes from
     const gaps = [0, .1, .19, .27, .38], t0 = .24, M = [1, 1.3, 1.7, 2.2, 4.2];
@@ -1266,10 +1266,11 @@ function showerOpt(low) { return { q: 3, name: 'Shooting-star shower',
     const shards = Array.from({ length: 16 }, () => { const a = rnd(0, 6.28), r = rnd(30, 95) * sc * sw, dx = Math.cos(a) * r, dy = Math.sin(a) * r * FY, T = rnd(.55, .95); return { dx, dy, T, up: rnd(170, 260) * sc, ph: rnd(0, 6), sp: rnd(3, 7) }; });
     const motes = Array.from({ length: 10 }, () => ({ x: tx + rnd(-30, 30) * sc, ph: rnd(0, 1), sp: rnd(.6, 1) }));
     const shardAt = (d, k) => { const u = clamp(k / d.T); return [tx + d.dx * u, yL + d.dy * u - d.up * 4 * u * (1 - u) - 6 * sc * (1 - u)]; };
+    const IMP = { out: .1, hang: .24, end: .36 }, ring = Array.from({ length: 18 }, (_, i) => ({ a: i / 18 * 6.283 + rnd(-.1, .1), r: rnd(62, 80) * sc * Math.max(.75, side), s: rnd(.8, 1.2), ph: rnd(0, 6) }));
     const glints = Array.from({ length: 6 }, (_, i) => ({ a: i / 6 * 6.28, ph: rnd(0, 1), sp: rnd(.25, .4) }));
-    const ITEM = ht => { const hp = h * popIn(ht), turn = .3 * Math.sin(ht * .8), white = Math.exp(-ht * 2.2), blue = Math.exp(-ht * .7), au = clamp((ht - .3) / .8), br = .5 + .5 * Math.sin(ht * 2.2);
+    const ITEM = ht => { const hp = h * popIn(ht), turn = .3 * Math.sin(ht * .8), white = Math.exp(-ht * 2.2), blue = Math.exp(-ht * .7), au = clamp((ht - .36) / .35), br = .5 + .5 * Math.sin(ht * 2.2);
       // the aura: the item keeps the star's light, a soft blue around it that breathes, motes of it drifting up
-      if (au > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, ty - hp * .5, hp * .8 * (.92 + .16 * br), '40,120,255', (.35 + .25 * br) * au); lglow(tx, ty - 6 * sc, 30 * sc, '90,160,255', (.3 + .15 * br) * au); ctx.restore(); }
+      if (au > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ig = Math.exp(-Math.max(0, ht - .36) * 5) * (ht >= .36 ? 1 : 0); lglow(tx, ty - hp * .5, hp * .8 * (.92 + .16 * br + .3 * ig), '40,120,255', (.35 + .25 * br + .3 * ig) * au); lglow(tx, ty - 6 * sc, 30 * sc, '90,160,255', (.3 + .15 * br) * au); ctx.restore(); }
       stuck(q, tx, ty, hp, 0, 0, 0, turn);
       if (au > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '90,160,255', .9, 0, (.3 + .15 * br) * au);
         for (const g of glints) { const k = (ht * g.sp + g.ph) % 1, a = g.a + ht * .5, gx = tx + Math.cos(a) * 24 * sc * (1 - k * .4), gy = ty - 8 * sc - k * hp * .95; lglow(gx, gy, 4.5 * sc, '60,140,255', .8 * Math.sin(k * Math.PI) * au); lglow(gx, gy, 1.2 * sc, '255,255,255', .8 * Math.sin(k * Math.PI) * au); } ctx.restore(); }
@@ -1282,8 +1283,6 @@ function showerOpt(low) { return { q: 3, name: 'Shooting-star shower',
         if (false) PS.add({ kind: 'chunk', x: s.ex, y: s.ey - 2, vx: fx * rnd(120, 260) * sc, vy: -rnd(120, 240), g: 1400, drag: .6, s: rnd(1.8, 3) * sc, life: rnd(.7, 1), vr: rnd(-12, 12), land: s.ey + rnd(0, 5), c: '#2a2622' });
         return; }
       st.hit = st.age;
-      for (let i = 0; i < 70; i++) { const a = rnd(0, 6.28), v = rnd(160, 320) * sc; PS.add({ x: tx + Math.cos(a) * 10 * sc, y: yL + Math.sin(a) * 3 * sc, vx: Math.cos(a) * v, vy: Math.sin(a) * v * FY - rnd(20, 90), g: 700, drag: 2, s: rnd(1.3, 2.4) * sc, life: rnd(.45, .8), rgb: i % 4 ? '150,190,255' : '255,244,228', land: yL + Math.sin(a) * 50 * sc * FY + rnd(0, 6) }); }
-      for (let i = 0; i < 90; i++) { const a = -Math.PI / 2 + rnd(-.38, .38), v = rnd(420, 1100) * sc; PS.add({ x: tx, y: yL - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1300, drag: 1, s: rnd(1.4, 2.6) * sc, life: rnd(.5, .9), rgb: i % 3 ? '150,190,255' : '255,255,255', land: yL + rnd(-2, 10) * sc }); }
       }
     return { get done() { return st.dead; },
       cam() { return null; },
@@ -1305,7 +1304,14 @@ function showerOpt(low) { return { q: 3, name: 'Shooting-star shower',
         // the start: the spot stirs (motes lifting off it) and a glimmer opens where the shower will come from
         if (ht < 0 && t < stars[0].at + .05) { const u = clamp(t / .24), fl = .85 + .15 * Math.sin(t * 40); lglow(RAD[0], RAD[1], (10 + 34 * u) * sc, '50,130,255', .8 * u * fl); lglow(RAD[0], RAD[1], (3 + 5 * u) * sc, '255,255,255', u); }
         if (ht < 0) for (const m of motes) { const k = (t * m.sp * 1.5 + m.ph) % 1, mx = lerp(m.x + (m.x - tx) * 1.5, tx, k); lglow(mx, yL - (1 - k) * 30 * sc, 2.6 * sc, '90,160,255', .8 * Math.sin(k * Math.PI) * clamp(t / .2)); }
-        if (ht >= 0) for (const d of shards) { const k = ht - .04, gone = 1 - clamp((ht - 1.6) / .8); if (k < 0 || gone <= 0) continue; ctx.save(); ctx.globalAlpha *= gone; const [px, py] = shardAt(d, k); if (k < d.T) { const [qx, qy] = shardAt(d, Math.max(0, k - .05)), hot = 1 - k / d.T; lstreak(qx, qy, px, py, 2.6 * sc, .9, hot > .5 ? '200,225,255' : '70,150,255'); lglow(px, py, 4 * sc, hot > .5 ? '230,240,255' : '90,160,255', .9); } else { const tw = .5 + .5 * Math.sin(t * d.sp + d.ph), fl = Math.exp(-(k - d.T) * 8); lglow(px, py, (4 + 10 * fl) * sc, '60,140,255', .3 + .3 * tw + .6 * fl); if (fl > .05) { ctx.save(); ctx.translate(px, py); ctx.scale(1, FY); ctx.strokeStyle = `rgba(90,160,255,${.7 * fl})`; ctx.lineWidth = 1.2 * sc; ctx.beginPath(); ctx.arc(0, 0, (3 + 12 * (1 - fl)) * sc, 0, 7); ctx.stroke(); ctx.restore(); } lglow(px, py, 1.2 * sc, '255,255,255', .35 + .55 * tw * tw); } ctx.restore(); }
+        // the implosion: the comet bursts out in a tight ring of star pieces round the item, they hang for a blink,
+        // then snap back into it, and that lights the aura (nothing falls after the comet)
+        if (ht >= 0 && ht < IMP.end + .08) { const cy = ty - h * .45; for (const p of ring) { let r, k2 = 0;
+            if (ht < IMP.out) r = eOut(ht / IMP.out); else if (ht < IMP.hang) r = 1 + .04 * Math.sin((ht - IMP.out) * 30 + p.ph); else { k2 = clamp((ht - IMP.hang) / (IMP.end - IMP.hang)); r = 1 - eIn(k2); }
+            const R = p.r * r, px = tx + Math.cos(p.a) * R, py = cy + Math.sin(p.a) * R * .55, gone = ht > IMP.end ? 1 - (ht - IMP.end) / .08 : 1; if (gone <= 0) continue;
+            if (ht < IMP.out || (ht >= IMP.hang && ht < IMP.end)) { const back = ht < IMP.out ? -1 : 1, bl = (ht < IMP.out ? 14 : 30 * k2 + 8) * sc; lstreak(px - Math.cos(p.a) * bl * -back, py - Math.sin(p.a) * bl * .55 * -back, px, py, 3.2 * sc * p.s, .9 * gone, '70,150,255'); }
+            const tw = ht >= IMP.out && ht < IMP.hang ? .8 + .2 * Math.sin(ht * 60 + p.ph) : 1; lglow(px, py, 9 * sc * p.s, '60,140,255', .8 * tw * gone); lglow(px, py, 2.6 * sc * p.s, '240,246,255', tw * gone); } }
+        if (ht >= IMP.end && ht < IMP.end + .3) { const k = (ht - IMP.end) / .3, a = 1 - eOut(k); lglow(tx, ty - h * .45, h * (.5 + .7 * eOut(k)), '90,160,255', .9 * a); lglow(tx, ty - h * .45, h * .3, '240,246,255', .8 * a); }
         // the build on the spot: a blue pool knocked one step brighter by each landing
         if (ht < 0 && st.pool) { const kn = Math.exp(-(t - st.knock) * 7), lv = st.pool / 4; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (30 + 50 * lv) * sc, '50,130,255', .2 + .5 * lv + .35 * kn); lglow(0, 0, (6 + 12 * lv) * sc, '190,215,255', .35 * lv + .5 * kn); ctx.restore(); }
         // the trails: crisp while falling, then they linger, fanned out from the radiant, fading
@@ -1324,7 +1330,7 @@ function showerOpt(low) { return { q: 3, name: 'Shooting-star shower',
         if (ht >= 0) ITEM(ht);
         ctx.restore();
         if (ht >= 0 && ht < .16) { const a = ht < .03 ? 1 : 1 - eOut(clamp((ht - .03) / .13)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, yL - h * .4, 1000 * sc, '150,185,255', a); lglow(tx, yL - h * .4, 1000 * sc, '150,185,255', .35 * a); lglow(tx, yL - 6 * sc, 150 * sc, '230,240,255', .55 * a); ctx.restore(); }
-        if (ht >= 0) R10name(x, yL + 56 * sc, sc, clamp((ht - .35) / .3), f, st.out, q); } }; } }; }
+        if (ht >= 0) R10name(x, yL + 56 * sc, sc, clamp((ht - .45) / .3), f, st.out, q); } }; } }; }
 OPTS.XRs2 = showerOpt(false);
 function showerSound() { const hit = .78; [.4, .5, .59, .67].forEach((at, i) => { tone(SCALE[i % 5] * 2, .2, .035 + i * .012, 'sine', at, .7, .005); tone(SCALE[i % 5] * 3, .14, .015 + i * .005, 'sine', at + .01, .8, .005); tone(90 - i * 6, .22, .07 + i * .025, 'sine', at, .6); });
   tone(80, 1.4, .55, 'sine', hit, .45); tone(40, 2, .4, 'sine', hit); tone(160, .1, .2, 'sine', hit, .35);
