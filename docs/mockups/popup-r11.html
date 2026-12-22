@@ -866,13 +866,13 @@ OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> No dimming and not
     const slowNow = () => 1;
     const stars = Array.from({ length: 26 }, () => ({ x: tx + rnd(-420, 420) * sc * side, y: rnd(10, yL - 120 * sc), s: rnd(.8, 1.6), ph: rnd(0, 6), d: rnd(0, .3) }));
     const rim = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.28 + rnd(-.15, .15); return { a, r: CR * rnd(.75, 1), s: rnd(1.3, 2.4), ph: rnd(0, 6) }; });
-    function hit() { const t = st.age; st.hit = t; st.sh = { t, a: 6 * sc, k: 10 };
-      for (let i = 0; i < 46; i++) { const a = -Math.PI / 2 + rnd(-1.25, 1.25), v = rnd(200, 560) * sc; PS.add({ x: tx, y: yL - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, drag: 1.4, s: rnd(1.3, 2.4) * sc, life: rnd(.45, .8), rgb: i % 4 ? BL : '255,255,255', land: yL + rnd(-2, 8) * sc }); }
+    function hit() { const t = st.age; st.hit = t; st.sh = { t, a: 11 * sc, k: 8 };
+      for (let i = 0; i < 80; i++) { const a = -Math.PI / 2 + rnd(-1.3, 1.3), v = rnd(240, 720) * sc; PS.add({ x: tx, y: yL - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, drag: 1.4, s: rnd(1.3, 2.4) * sc, life: rnd(.45, .8), rgb: i % 4 ? BL : '255,255,255', land: yL + rnd(-2, 8) * sc }); }
       for (let i = 0; i < 5; i++) PS.add({ kind: 'chunk', x: tx, y: yL - 3, vx: rnd(-220, 220) * sc, vy: -rnd(180, 340), g: 1400, drag: .5, s: rnd(2.2, 3.6) * sc, life: rnd(.8, 1.2), vr: rnd(-10, 10), land: yL + rnd(-3, 8) * sc, hot: true });
       for (let i = 0; i < 14; i++) { const a = rnd(0, 6.28); PS.add({ kind: 'dust', x: tx + Math.cos(a) * 14 * sc, y: yL + Math.sin(a) * 4 - 3, vx: Math.cos(a) * rnd(110, 220) * sc, vy: Math.sin(a) * 20 - rnd(10, 40), drag: 2, s: rnd(18, 30) * sc, life: rnd(1, 1.5), a: .34, rgb: '30,30,42' }); }
       for (let i = 0; i < 8; i++) PS.add({ kind: 'ember', x: tx + rnd(-40, 40) * sc, y: yL - rnd(10, 90) * sc, vx: rnd(-15, 15), vy: -rnd(20, 50), drag: 1, wob: 15, s: rnd(1.5, 2.2) * sc, life: rnd(.7, 1.1), rgb: BW }); }
     return { get done() { return st.dead; },
-      cam() { if (st.hit === undefined) return null; const k = st.age - st.hit, [sx, sy] = shakeOf(st.sh, st.age), e = Math.exp(-k * 10); return { cx: tx, cy: yL, z: 1 + .035 * e, x: sx, y: sy + 7 * e }; },
+      cam() { if (st.hit === undefined) return null; const k = st.age - st.hit, [sx, sy] = shakeOf(st.sh, st.age), e = Math.exp(-k * 10); return { cx: tx, cy: yL, z: 1 + .055 * e, x: sx, y: sy + 11 * e }; },
       update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
         if (st.hit === undefined && t >= T.hit) hit();
         if (st.hit === undefined && t >= T.lead) { const p = prog(t), [rx, ry] = at(p); st.em = (st.em || 0) + dt * (t >= T.tLast ? 320 : 90); while (st.em >= 1) { st.em--; PS.add({ kind: 'ember', x: rx + rnd(-7, 7) * sc, y: ry + rnd(-7, 7) * sc, vx: rnd(-20, 20) + 40, vy: rnd(-40, 5), drag: 2, s: rnd(1, 1.8) * sc, life: rnd(.2, .4), rgb: Math.random() < .3 ? BW : BL }); }
@@ -893,7 +893,7 @@ OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> No dimming and not
           ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, CR * 1.6); sg.addColorStop(0, 'rgba(4,4,8,.75)'); sg.addColorStop(.6, 'rgba(5,5,10,.6)'); sg.addColorStop(1, 'rgba(6,7,14,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, CR * 1.6, 0, 7); ctx.fill(); ctx.restore();
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (CR * 1.2 + 70 * sc * Math.exp(-ht * 4)), BL, .7 * bed * fl); lglow(0, 0, 26 * sc, BW, .75 * bed * fl); ctx.restore();
           for (const c of rim) { const fk = .55 + .45 * Math.sin(t * 5 + c.ph); lglow(tx + Math.cos(c.a) * c.r, yL + Math.sin(c.a) * c.r * FY, c.s * 6 * sc, BL, .6 * fk * (.5 + .5 * bed)); lglow(tx + Math.cos(c.a) * c.r, yL + Math.sin(c.a) * c.r * FY, c.s * 2 * sc, BW, .9 * fk * (.5 + .5 * bed)); }
-          if (ht < .5) { const u = ht / .5, rr = CR * .6 + 70 * sc * side ** .5 * eOut(u); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = `rgba(170,175,190,${.3 * (1 - u)})`; ctx.lineWidth = 26 * sc * (1 - u * .4); ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.restore(); }
+          if (ht < .5) { const u = ht / .5, rr = CR * .6 + 130 * sc * side ** .5 * eOut(u); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = `rgba(170,175,190,${.3 * (1 - u)})`; ctx.lineWidth = 26 * sc * (1 - u * .4); ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.restore(); }
           lglow(x, y - h * .05, 95 * sc, BL, .14 + .16 * cool); ctx.restore(); }
         // the comet
         if (ht < 0 && t >= T.lead) { const [hx, hy] = at(p), last = t >= T.tLast, pulse = slow ? 1 + .18 * Math.sin((t - T.tSlow) / T.slow * Math.PI * 3) : 1; ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -910,7 +910,7 @@ OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> No dimming and not
           for (const [ww, col, aa] of [[w * 2.2, BL, .3], [w, BW, .6], [w * .3, '255,255,255', .95]]) { const g = ctx.createLinearGradient(0, yL, 0, yL - Hh); g.addColorStop(0, `rgba(${col},${aa * a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(tx - ww / 2, yL - Hh, ww, Hh); }
           lglow(tx, yL - h * .4, h * 1.2, '200,220,255', .75 * a); ctx.restore(); }
         ctx.restore();
-        if (ht >= 0 && ht < .25) fullFlash(.12 * (ht < .03 ? 1 : 1 - eOut((ht - .03) / .22)), '220,232,255');
+        if (ht >= 0 && ht < .25) fullFlash(.34 * (ht < .05 ? 1 : 1 - eOut((ht - .05) / .3)), '225,236,255');
         if (ht >= 0) R10name(x, yL + 46 * sc, sc, clamp((ht - .35) / .3), f, st.out, q); } }; } };
 defSound('XR1', 3, () => { const hit = .58;
   tone(620, .5, .014, 'sine', .15, .62, .25); tone(310, .55, .01, 'sine', .2, .7, .3);   // it comes in: a soft falling glow of sound
@@ -1096,9 +1096,9 @@ OPTS.XR3 = { q: 3, name: 'Three beats', desc: '<b>Three beats (Rare).</b> Three 
     const beats = [[.2, .55, 22, 140], [.44, .75, 36, 170], [.62, 1, 54, 200]].map(([at, w, rr, H]) => ({ at, w, rr: rr * sc, H: H * sc, fall: .16 })); const xs = [tx + 24 * sc, tx - 18 * sc, tx];
     function beat(i) { const b = beats[i], t = st.age; b.t = t; st.sh = { t, a: (1.5 + 3 * b.w) * sc, k: 13 };
       if (i < 2) { for (let k = 0; k < 10 + 10 * i; k++) { const a = -Math.PI / 2 + rnd(-1, 1), v = rnd(120, 280) * sc * b.w; PS.add({ x: tx, y: yL - 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, drag: 1.4, s: rnd(1.1, 1.9) * sc, life: rnd(.3, .5), rgb: k % 3 ? RB.BL : '255,255,255', land: yL + 3 }); } }
-      else { st.hit = t; blueBurst(PS, tx, yL, sc, 48); } }
+      else { st.hit = t; st.sh = { t, a: 11 * sc, k: 8 }; blueBurst(PS, tx, yL, sc, 80); } }
     return { get done() { return st.dead; },
-      cam() { const [sx, sy] = shakeOf(st.sh, st.age); if (st.hit === undefined) return { cx: tx, cy: yL, z: 1, x: sx, y: sy }; const e = Math.exp(-(st.age - st.hit) * 10); return { cx: tx, cy: yL, z: 1 + .035 * e, x: sx, y: sy + 7 * e }; },
+      cam() { const [sx, sy] = shakeOf(st.sh, st.age); if (st.hit === undefined) return { cx: tx, cy: yL, z: 1, x: sx, y: sy }; const e = Math.exp(-(st.age - st.hit) * 10); return { cx: tx, cy: yL, z: 1 + .055 * e, x: sx, y: sy + 11 * e }; },
       update(dt) { st.age += dt; const t = st.age; beats.forEach((b, i) => { if (b.t === undefined && t >= b.at) beat(i); });
         if (st.hit !== undefined && st.out < 0) blueRise(PS, st, dt, tx, yL, beads, FY, sc, 6);
         PS.step(dt); skyLife(B, dt, st.hit, q); },
@@ -1114,9 +1114,9 @@ OPTS.XR3 = { q: 3, name: 'Three beats', desc: '<b>Three beats (Rare).</b> Three 
         ctx.restore();
         PS.draw(f);
         if (ht >= 0) blueItem(q, tx, ty, h, ht, sc, f);
-        blueBloom(tx, yL, h, ht); if (ht >= 0 && ht < .5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; beats.forEach((b, i) => { const u = clamp((ht - i * .05) / .45); if (u <= 0 || u >= 1) return; ellipseRing(tx, yL, b.rr + (60 + 40 * i) * sc * eOut(u), (b.rr + (60 + 40 * i) * sc * eOut(u)) * FY, 4 * (1 - u), .8 * (1 - u), i === 2 ? RB.BW : RB.BL); }); ctx.restore(); }   // the three rings pulse out together
+        blueBloom(tx, yL, h, ht, 1); if (ht >= 0 && ht < .5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; beats.forEach((b, i) => { const u = clamp((ht - i * .05) / .45); if (u <= 0 || u >= 1) return; ellipseRing(tx, yL, b.rr + (90 + 70 * i) * sc * side ** .5 * eOut(u), (b.rr + (90 + 70 * i) * sc * side ** .5 * eOut(u)) * FY, 6 * (1 - u), .9 * (1 - u), i === 2 ? RB.BW : RB.BL); }); ctx.restore(); }   // the three rings pulse out together
         ctx.restore();
-        if (ht >= 0 && ht < .25) fullFlash(.1 * (ht < .03 ? 1 : 1 - eOut((ht - .03) / .22)), '220,232,255');
+        if (ht >= 0 && ht < .25) fullFlash(.34 * (ht < .05 ? 1 : 1 - eOut((ht - .05) / .3)), '225,236,255');
         if (ht >= 0) R10name(x, yL + 46 * sc, sc, clamp((ht - .35) / .3), f, st.out, q); } }; } };
 defSound('XR3', 3, () => { const b = [.2, .44, .62], n = [SCALE[2], SCALE[0], SCALE[3]]; b.forEach((t, i) => { tone(95 - i * 5, .2, .07 + .04 * i, 'sine', t, .55); if (i < 2) bell(n[i] * 2, .35, .02 + .006 * i, t + .01); });
   tone(52, .9, .16, 'sine', b[2]); [1, 1.5, 2].forEach((m, i) => bell(n[2] * m, 1.2, .045 - i * .008, b[2] + .04 + i * .04)); });
@@ -1176,9 +1176,9 @@ function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
 const QN2 = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' }, TODAYN = { 2: 'Fireflies', 3: 'Sapphire flare', 4: 'Implosion', 5: 'Comet + Supernova' };
-const ROWS = [[2, ['XU1', 'XU2']], [3, ['XR1', 'XRb', 'XRs', 'XR3', 'XR2']], [4, ['XLs', 'XL']], [5, ['XB']]];
+const ROWS = [[2, ['XU1', 'XU2']], [3, ['XR1', 'XR3']], [4, ['XLs', 'XL']], [5, ['XB']]];
 const sel = (id, q, opts) => `<select id="${id}" style="background:#1a1712;color:${QHEX[q]};border:1px solid #4a3f2a;border-radius:6px;padding:4px 6px;font:inherit">${opts.map(o => `<option value="${o}">${OPTS[o].name}</option>`).join('')}</select>`;
-pickTab.innerHTML = `<div class="prow"><b>Play the set</b><div class="opts" style="flex-wrap:wrap;gap:6px">${sel('setU', 2, ['XU1', 'XU2'])}${sel('setR', 3, ['XR1', 'XRb', 'XRs', 'XR3', 'XR2'])}${sel('setE', 4, ['XLs', 'XL'])}<span class="opt"><button class="pbtn" id="setPlay" style="color:${QHEX[5]}">▶ Uncommon to Legendary</button></span></div></div>` +
+pickTab.innerHTML = `<div class="prow"><b>Play the set</b><div class="opts" style="flex-wrap:wrap;gap:6px">${sel('setU', 2, ['XU1', 'XU2'])}${sel('setR', 3, ['XR1', 'XR3'])}${sel('setE', 4, ['XLs', 'XL'])}<span class="opt"><button class="pbtn" id="setPlay" style="color:${QHEX[5]}">▶ Uncommon to Legendary</button></span></div></div>` +
   ROWS.map(([q, ids]) => `<div class="prow"><b style="color:${QHEX[q]}">${QN2[q]}</b></div>` + ids.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[q]}">Alone</button></span><span class="opt"><button class="pbtn" data-p="${id}:side">Beside today</button></span>${q < 4 ? `<span class="opt"><button class="pbtn" data-p="${id}:trio">Beside Lightning + Sky beam</button></span>` : ''}</div></div>`).join('') + `<div class="prow"><b>Today</b><div class="opts"><span class="opt today"><button class="pbtn" data-p="T${q}:spot">${TODAYN[q]}</button></span></div></div>`).join('');
 function markSet(id) { fdesc.innerHTML = '<b>The set, in order.</b> Now: ' + OPTS[id].name + '.<br><br>' + OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { const ids = ['setU', 'setR', 'setE'].map(i => document.getElementById(i).value).concat('XB'); play(ids[0], 'spot'); SEQ = ids.slice(1); markSet(ids[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };

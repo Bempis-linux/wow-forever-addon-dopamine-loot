@@ -330,3 +330,11 @@ and endings merged into the Comet's column:
 - **Three beats** (XR3): three blue sparks drop on the spot, each bigger; the third is the hit, the three rings pulse
   out together; three nested rings stay pressed into the ground.
 Measured jump: 18-20 each (Comet 24, softened Lightning 108).
+
+### Round 13 verdict and the blue hit raised (user, 2026-12-22)
+
+"Not fully satisfied with blues ... least favorite are skid and bounce ... I want more impact": the step from blue to
+purple was far bigger than green to blue. Skid and Bounce set aside (code kept, off the dock; they split the energy over
+several moments). Comet and Three beats raised in the hit only (rules kept: no dim, nothing at the top, no bullet time,
+no ice): flash .34 held .05 s and out over .3 s, shake 11 px, kick 1.055 / 11 px, 80 sparks, a wider ground wave (Comet)
+or wider pulsing rings (Three beats). Ladder now (jump at the hit): green 0, blue 61, Epic softened 108, Legendary 143.
