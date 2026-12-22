@@ -3,7 +3,9 @@
 **SETTINGS WINDOW LOCKED (2026-12-22): round 6** ("Lock it as shown"): the wall of tiles, the compact mode, round 3's slim play
 buttons, and each feature's on/off switch on its tile, beside its settings and in compact (one setting, shown in three places).
 Next is the build; nothing in the addon has changed yet.
-Pages: `docs/mockups/settings-window-r6.html` (**locked**; round 3's design), `settings-window-r5.html`, `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
+Pages: `docs/mockups/settings-window-r7.html` (**current**: the locked design, polished), `settings-window-r6.html` (**locked**; round 3's design), `settings-window-r5.html`, `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
+
+Round 7 (below) polishes that design at the user's request; it comes before the build.
 
 ## Why
 
@@ -157,6 +159,35 @@ night picture) are in. **Checked:** as in round 4, for each option.
 **Play buttons picked: round 3's**, slim (27 high in compact) with a thin gold outline, gold text and a small play sign; the
 "Something rare" label is back too. Rounds 4 (raised keys) and 5 (Gold, Circles, Little screens, Player) are dropped; A Gold was the
 favourite of round 5. The other reading, A's solid gold at round 3's size, was not built: do it only if the user asks.
+
+## Round 7: the polish (2026-12-22)
+
+User, before any build: "I want to work on polishing the settings window so its functional, sleek, and presents
+information". One polished version of round 6, same structure (wall, compact, switches on tiles, slim play buttons).
+Page: `docs/mockups/settings-window-r7.html`. Awaiting the verdict; **the addon build is on hold until then**.
+
+- **One line per setting**: name, what it does *as set now* (the chosen option's own explanation), control in one right-hand
+  column. Replaces the uneven cards. Under 620 px wide the control goes below the text.
+- **Fewer tabs**: popups 7 to 4 (When, Look, By rarity, Place), rain 7 to 4 (When, The rain, Afterwards, Effects). *By rarity*
+  is one table: arrival, sound, extra chime and a play button per rarity. What the tests use (rarity, profession, haul,
+  money) sits beside the test buttons. Features with few settings have no tabs and a bigger scene.
+- **Changed settings show**: "↺ 80%" (click = back to the default), a dot on the tab, "Reset 3 changes" with undo; sliders
+  have a tick at the default and the number can be typed.
+- **Nothing silently does nothing**: a setting that needs another is dimmed and says which; a strip says when the feature or
+  all sounds are off, with a button to turn it on.
+- Each tile has a line saying how it's set. One flat switch everywhere. Up to 3 choices are side by side, longer ones a stepper
+  whose name opens the full list with explanations and the default marked. Search also finds choices ("vacuum").
+- **Move frames** works in the mockup: the window steps aside, boxes named after the features, Undo and Done.
+
+Renamed labels (the settings themselves are unchanged): Compact popups = One-line popups (compact is now the window's word);
+Smart = Automatic; In combat Compact = One line; Pass through / Popups catch clicks = Click through / Click popups; Rain from = Items
+for a rain; Money rain from = Money for a rain; Always rain for = Rain for a single item; Become popups = Popups after the rain;
+Gathers for a session = Opens after; Within = Time window; Session ends after = Closes after; Worth from = Haul's worth.
+Time on screen shows a percentage (100% = `popupHold` 5) with the real seconds per rarity below it.
+
+For the build, beyond the list below: the preview's item kind (weapon, helm, potion) and Poor/Common previews from today's
+Popups page aren't in the mockup; the stat sheet is forced on its own when another addon replaces the player frame; the fade at
+the bottom of a list is a gradient texture over it, not a mask; only the hovered tile animates.
 
 ## For the build
 
