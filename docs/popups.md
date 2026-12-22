@@ -533,3 +533,15 @@ it and purple doesn't feel struck by lightning. Picked the coordinator's Conduit
   hot spots flowing along), at 1.3 s they whip outward and widen, with a heat wave of uneven fire clumps, sparks and
   a light gold flash (.4); then the settle as before.
 Page: blue XRs2, XLp, XLk, XBn, XBf.
+
+## Round 28: impacts rebuilt the way blue's works; orange first (2026-12-22)
+
+User: Conduit and Solar flare "don't look good at all": messy, blurry, not hitting; blue is super clear. Diagnosis
+(coordinator, agreed): blue goes dark to one point, one flash, then a clean sword, one ring and separate sparks with
+dark space between; ours revealed the sword before the payoff and piled soft layers on it. Both set aside.
+- **Orange, Sky beam ember burst (XBe):** build-up and slam as liked (no shake, slam flash shortened). The beam cuts
+  out at 0.22 s; dark beat to 0.62 s with only the burnt ring smouldering and one point of light swelling; then one
+  release: a short white-gold flash, a local bloom, 88 sharp embers (solid bright cores, short tails, three size
+  classes, gold cooling to deep orange, 30% turning to rise), one clean ring, the sword revealed. The burnt ring fades
+  out by 1 s after the release, so the end is sword + halo + name. No glints, dust or extra rings.
+- Checked with a 6x4 film strip every 0.13 s against blue's (`/tmp/pw/strip.sh`), and the critic.
