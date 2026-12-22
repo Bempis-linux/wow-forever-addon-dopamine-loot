@@ -1,6 +1,16 @@
 # Settings pages (inside the game's Options panel)
 
-Where this stands, newest first. The page: `docs/mockups/settings-pages-r1.html`.
+Where this stands, newest first. The page: `docs/mockups/settings-pages-r2.html`.
+
+## Round 2 (2026-12-22): one set of play controls
+
+User on round 1: "I like the settings but the only thing is the play buttons and the again button is weird, the user should be
+able to use the same options that play does on your screen in the preview window." Everything else stays.
+- The test bar holds what to play (rarity or profession, which test, rain amount) and two slim outlined buttons: Preview plays it
+  on the page, On screen plays the same thing for real (it reads "Play again" while the panel is away). No Again button.
+- Picking an option plays it in the preview at once, with its sound. Pointing at a choice in a list stays silent.
+- The arrows in the By rarity table play that rarity's full popup in the preview (they switch the test back to One).
+- "In combat" plays what its setting says, in both places. The first page has On screen only, with each page's picked test.
 
 ## Round 1 (2026-12-22): one finished design
 

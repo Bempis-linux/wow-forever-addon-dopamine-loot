@@ -15,7 +15,7 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
 - Each design part starts with `wow-design-kickoff` (and the mockup contract below); small fixes and options go
   straight to code. A request done in dev: commit "for #N"; close only when the release ships (docs/issues.md).
 - **Settings pages** (`docs/settings-pages.md`): our own settings window was tested in game and **dropped by the user 2026-12-22**.
-  The pages stay in the game's Options panel, remade: round 1 is `docs/mockups/settings-pages-r1.html`, waiting for the user's
+  The pages stay in the game's Options panel, remade: round 2 is `docs/mockups/settings-pages-r2.html`, waiting for the user's
   verdict. Its code is still on branch `claude/project-thread-3zj3qe`, which stays unmerged; build on `main`.
 - Reputation and the dungeon recap come later. The tenth-level moment was dropped (history in leveling.md).
 - Small open item from 1.6.0: the Move frames box for "Level-up sheet" only follows the sheet-size slider after a
