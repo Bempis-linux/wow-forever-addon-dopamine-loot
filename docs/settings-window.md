@@ -1,9 +1,9 @@
 # Our own settings window
 
-Status 2026-12-21: **direction picked: the wall of tiles (round 1's D) with a compact mode.** The user finds the window "pretty
-good"; round 3 simplified compact ("looks good"); round 4's raised play buttons were rejected; round 5 offers four
-modern ones and waits for a pick. The window itself is liked, not locked yet. Nothing in the addon has changed.
-Pages: `docs/mockups/settings-window-r5.html` (current), `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
+Status 2026-12-22: **direction picked: the wall of tiles (round 1's D) with a compact mode, and round 3's slim play buttons.** The
+user finds the window "pretty good" / "looks good"; it is **not locked yet**, and moving each feature's on/off switch onto its tile
+(it changes a CLAUDE.md rule) still needs their yes. Nothing in the addon has changed.
+Pages: `docs/mockups/settings-window-r6.html` (current; round 3's design), `settings-window-r5.html`, `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
 
 ## Why
 
@@ -106,7 +106,7 @@ arrow rolls it up to the icons (70). The eye turns "show changes on screen" off.
 | Loot popups | Show one, In combat, Show a pair; rarity | Style, Size, Position |
 | Loot rain | Rain items, Rain money, Quest reward; rarity | Animation, Landing height |
 | Loot window | Fill it, At night | Size, Picked up rows |
-| Gathering | Gather one, Five in a row, A rare one; profession | none |
+| Gathering | Gather one, Five in a row, Something rare; profession | none |
 | Crafting | Craft one, Create All, Sixty quickly; profession | Create All pile |
 | Skill-ups | One skill-up, Fill the bar, Next unlock; profession | Bar look |
 | Bulging bag | Fill it up | Slots-left number |
@@ -151,9 +151,16 @@ but all of them fit in compact, so nothing is cut to three. The small "Show" and
 **Critic:** B and D pass; its fixes for A (bigger sign, no drained look, capped width) and C (smaller badge, fuller pictures, a
 night picture) are in. **Checked:** as in round 4, for each option.
 
+## Round 6: round 3's play buttons are back
+
+**User (2026-12-22), on round 5:** "For settings A but the buttons are a little big. Lets just keep them as before any changes".
+**Play buttons picked: round 3's**, slim (27 high in compact) with a thin gold outline, gold text and a small play sign; the
+"Something rare" label is back too. Rounds 4 (raised keys) and 5 (Gold, Circles, Little screens, Player) are dropped; A Gold was the
+favourite of round 5. The other reading, A's solid gold at round 3's size, was not built: do it only if the user asks.
+
 ## Open questions
 
-- Round 5: which play button (A to D), and does that lock the window?
+- Lock the window? And do the on/off switches move onto the tiles?
 - The switch sits next to a feature's details. That replaces the CLAUDE.md rule "Main on/off switches
   live on the first page only"; change the rule when the user locks the design.
 - "A kill" and "A quest" under XP bar aren't tests in the addon today (the XP test page was set aside in 1.5.1).
