@@ -404,3 +404,16 @@ implosion. Also: no options like a shell cracking open or an actual rock/meteor 
   and flicker for a blink (.14 s), then snap back into the item (.12 s) with streaks; their arrival is a pulse of
   light that lights the aura (the aura's first breath is bigger). The name comes in after that.
 - The star flare (a four-point star) was not added: the hit didn't need it. Measured jump 81.4.
+
+## Round 18: two bigger endings for the shower (2026-12-22)
+
+User on round 17: the implosion lost impact ("too small and quick"). Picked two endings to compare, both after the same
+start and fall (shared on purpose so only the ending differs):
+- **Implode, then explode (XRs2):** the comet lands, its light and a shrinking ring are sucked into one point (.14 s),
+  the point charges for .12 s (growing, pulsing faster, a small cross glint), then detonates: the flash, two waves of
+  rays (fast and short, slower and longer), a thick ground ring with a soft fill, a pillar of light behind the item
+  fading over .8 s; then the aura. The item is hidden until the blast.
+- **Triple shockwave (XRs4):** the comet lands, three rings pulse out along the ground, building: the first two small
+  and thin with a local glow only, the third big, thick and slow with the full flash, a ray burst, a short wall of
+  light rising off the ring and a pillar behind the item; then the aura.
+- Both: jump ~82 (Epic 108), endings last about .8 s instead of .36; the critic read implode-then-explode as stronger.
