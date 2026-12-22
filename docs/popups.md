@@ -338,3 +338,23 @@ purple was far bigger than green to blue. Skid and Bounce set aside (code kept, 
 several moments). Comet and Three beats raised in the hit only (rules kept: no dim, nothing at the top, no bullet time,
 no ice): flash .34 held .05 s and out over .3 s, shake 11 px, kick 1.055 / 11 px, 80 sparks, a wider ground wave (Comet)
 or wider pulsing rings (Three beats). Ladder now (jump at the hit): green 0, blue 61, Epic softened 108, Legendary 143.
+
+## Round 14: blue as something the sky does (2026-12-22)
+
+The user picked Thunderclap and Whirlwind from the sky-phenomena pitches, then the Shooting-star shower from two
+"starfall-feel" pitches (Stardust not picked). All three are on popup-r11.html in the Rare row and the Play the set
+selector, next to Comet for comparison.
+
+- **Thunderclap (XRt):** air pressed down from the sky into a clear dome (soft body, smeared rim, bands rolling down,
+  streaks of air inside), its shadow tightening; it slams: one shockwave thick near the viewer, dust, flat sparks; the
+  item in the middle of an uneven dent.
+- **Dust devil (XRw, was "Whirlwind"):** renamed and no blue on the funnel, so it reads as weather and not a warrior or
+  shaman ability. Grows as it wanders onto the spot, leans into its path, picks up grit, waist necks to a thread, bursts
+  sideways (dust and grit flat along the ground, a dark dust wave). Settled: a broken spiral of swept grit.
+- **Shooting-star shower (XRs2):** five meteors (white-hot heads, blue tails, no star shapes) come down steeply, trails
+  overlapping, each landing closer and harder; the fifth is the hit, debris thrown on along its line; scorches dim one
+  by one.
+- Measured hit (brightness jump): 60.2 / 59.7 / 60.5, between green Drop (0) and the softened Epic (107.8).
+- Each has its own item finish (no shared mini beam above the item), and the name sits 10 px lower so it clears the
+  ground mark. The critic pass flagged the wireframe dome, the coil-like funnel, the class-spell read of Whirlwind, the
+  flat spear-like star angle and the vector spiral; all fixed before showing.
