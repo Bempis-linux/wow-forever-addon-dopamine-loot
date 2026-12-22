@@ -283,3 +283,14 @@ liked, the clouds weren't: they are gone, the sky darkens and sheet lightning fl
 and charged sword unchanged). Set aside (code kept in popup-r10.html, off the dock): Ground buckles, Meteor shower.
 Set: **From the sky**, Lightning strike = Epic, Sky beam = Legendary; Uncommon and Rare pitched next. One or two more
 themes come after this set is done (user: "would like to think up another theme or 2"); not started.
+
+## Round 11: the rest of the From the sky set (docs/mockups/popup-r11.html)
+
+Picked from the pitches (user, 2026-12-22): Uncommon U1 Drop, U2 Shooting star; Rare R1 Comet, R2 Falling shards.
+**No ice or frost** (user: ice animations read "too mage-y"): Falling shards are pieces of a broken star, heavy dark
+metal chunks tilted and half buried, with white-hot bases and a molten seam (a first take with cyan rims read as ice
+spikes and was redone); the Comet's thin blue-white foot ring (read as a frost nova) became a dust puff and a local bloom.
+Epic: Lightning softened (flash .55, one re-strike, shake 9, kick 1.04, violet afterglow) beside full strength, both on
+the Epic sword. A "Play the set" row plays Uncommon to Legendary in order with a choice per rarity.
+Measured jump at the hit: Uncommon 0 (no screen flash), Comet 25, Shards 30, Epic softened 108 (full 151), Legendary
+Sky beam 143; today's Legendary 100.
