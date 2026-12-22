@@ -497,3 +497,15 @@ edits to the shared lightning code can't touch it.
   (13, uneven heights up to 2.3x the sword, white-hot at the root), then tear apart from the top into rising embers.
 - **Verdict (2026-12-22):** the user likes **Plasma burst** (XLp): chosen for purple (Epic), open to touch-ups once all
   four tiers play together. Eruption set aside. Next: orange (Sky beam), ideas pitched first.
+
+## Round 25: Sky beam with more sauce (2026-12-22)
+
+The user picked the coordinator's combination: Converging light into the slam, the beam detonates, a sunburst ending.
+Page: a frozen copy of the liked Sky beam (XBo, c1a9679 verbatim, shake included) and the new one (XBx), no shake:
+- **Start:** five shafts of sunlight at uneven angles and widths swing in one by one (0.1-0.6 s), pivoting on the spot,
+  each with a rising bell; they fuse as the beam drops.
+- **Impact:** the full beam slams down and holds 0.42 s, burning the ring, spitting sparks at its foot.
+- **Finale:** it squeezes to a thread (0.22 s), then detonates: a lumpy gold-white fireball (uneven lobes, ~230 px),
+  a clumped front of hot bodies, sparks with tails thrown out; the sword is revealed in the blast.
+- **Settle:** the burnt ring, up to 11 uneven sunlight rays turning slowly behind the sword, embers drifting up.
+Flashes kept light (0.25 at the slam, 0.45 at the blast) after the critic flagged full washes.

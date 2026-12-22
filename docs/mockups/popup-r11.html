@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loot popup: Lightning, the hit as an explosion</title>
+<title>Loot popup: Sky beam with more sauce</title>
 <meta name="claude:search" content="A mockup of a loot popup set for a game addon where every rarity arrives from the sky: a drop or shooting star, a comet or falling star shards, a lightning strike and a beam of light.">
 <!--
   1.7.0 popup remaster, stage 1, round 5 (docs/popups.md): themes. Each theme is one idea through all four rarities,
@@ -1248,6 +1248,155 @@ OPTS.XR3 = { q: 3, name: 'Three beats', desc: '<b>Three beats (Rare).</b> Three 
 defSound('XR3', 3, () => { const b = [.2, .44, .62], n = [SCALE[2], SCALE[0], SCALE[3]]; b.forEach((t, i) => { tone(95 - i * 5, .2, .07 + .04 * i, 'sine', t, .55); if (i < 2) bell(n[i] * 2, .35, .02 + .006 * i, t + .01); });
   tone(52, .9, .16, 'sine', b[2]); [1, 1.5, 2].forEach((m, i) => bell(n[2] * m, 1.2, .045 - i * .008, b[2] + .04 + i * .04)); });
 
+// The Sky beam the user liked, a frozen copy of popup-r10.html at c1a9679 (only the id and the name changed).
+// ---------- 7. Sky beam (frozen reference) ----------
+// No meteor. A ring of golden light draws itself on the ground around the spot and starts to tighten; motes on the
+// ground are pulled in toward it and a hairline of light comes down from the top of the screen, aiming. As the ring
+// closes, time slows to .3. Then the beam slams down: the sharp instant (a column of light the full height of the
+// screen, a white-gold flash, a ground shockwave, dust and sparks blown flat outward, the shake pushing down), and the
+// sword is standing in the column as it narrows to a thread and fades. Settled: a ring burnt into the ground (a dark
+// scorched band with a molten gold edge, cooling), gold motes drifting up out of it, the last thread of light gone.
+OPTS.XBo = { q: 5, name: 'The Sky beam you liked (as it was, with its shake)', desc: '<b>Sky beam.</b> No meteor. A ring of golden light draws itself on the ground around the spot and starts to tighten; motes of light are pulled in toward it and a hairline of light comes down from above, aiming. As the ring closes, time slows. Then the beam slams down: a column of light the full height of the screen, a white-gold flash, a shockwave along the ground blowing dust and sparks outward, and the sword is standing in the column as it narrows to a thread and fades. It settles in a ring burnt into the ground, its molten edge cooling, gold motes drifting up.',
+  make(q, x, y, o) {
+    const sc = o.lanes ? .8 : 1, h = 140 * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
+    const PS = R10parts(), FY = .24, RA = 230 * sc * side, RZ = 34 * sc, GOLDB = '255,214,120';
+    const T = { draw: .12, close: .62, slowB: .84 }; T.hit = T.slowB + .04;
+    const slowNow = t => st.hit === undefined && t >= T.close && t < T.slowB ? .3 : 1;
+    const ringR = t => { if (t < T.draw) return RA; const u = clamp((t - T.draw) / (T.hit - T.draw)); return lerp(RA, RZ, u * .35 + eIn(u) * .65); };
+    function slam() { const t = st.age; st.hit = t; st.sh = { t, a: 16 * sc, k: 7 }; st.kick = t;
+      for (let i = 0; i < 90; i++) { const a = rnd(0, 6.28), v = rnd(300, 950) * sc; PS.add({ x: tx + Math.cos(a) * RZ, y: yL + Math.sin(a) * RZ * FY, vx: Math.cos(a) * v, vy: Math.sin(a) * v * FY - rnd(40, 180), g: 900, drag: 2, s: rnd(1.5, 2.8) * sc, life: rnd(.5, 1), heat: 1, cool: rnd(.8, 1.2), land: yL + Math.sin(a) * 40 * sc * FY + rnd(0, 10) }); }
+      for (let i = 0; i < 18; i++) { const a = rnd(0, 6.28); PS.add({ kind: 'dust', x: tx + Math.cos(a) * RZ * 1.4, y: yL + Math.sin(a) * RZ * FY, vx: Math.cos(a) * rnd(260, 480) * sc, vy: Math.sin(a) * 60 - rnd(0, 30), drag: 2.2, s: rnd(26, 42) * sc, life: rnd(1, 1.6), a: .34 }); }
+      for (let i = 0; i < 10; i++) PS.add({ kind: 'glint', x: tx + rnd(-60, 60) * sc, y: yL - rnd(40, 300) * sc, life: .5, delay: .05 + i * .06, s: rnd(14, 22) * sc, rot: rnd(-.4, .4) }); }
+    const fade = () => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+    return { get done() { return st.dead; },
+      cam() { const [sx, sy] = shakeOf(st.sh, st.age); if (st.kick === undefined) return null; const k = st.age - st.kick, e = Math.exp(-k * 9); return { cx: tx, cy: yL, z: 1 + .08 * e, x: sx, y: sy + 20 * e }; },
+      update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
+        if (st.hit === undefined && t > T.draw) { st.mc = (st.mc || 0) + dt * 40; while (st.mc >= 1) { st.mc--; const a = rnd(0, 6.28), r = ringR(t) * rnd(1.15, 1.8); PS.add({ x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * FY * 2.2, drag: 0, s: rnd(.9, 1.5) * sc, life: .3, rgb: GOLDB }); } }
+        if (st.hit === undefined && t >= T.hit) slam();
+        if (st.hit !== undefined && st.out < 0) { st.em = (st.em || 0) + dt * 16; while (st.em >= 1) { st.em--; const a = rnd(0, 6.28), r = RZ * rnd(.9, 1.15) + 30 * sc * Math.min(1, (t - st.hit) * 2); PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-6, 6), vy: -rnd(30, 70), drag: .5, g: -10, wob: 20, s: rnd(1, 1.8) * sc, life: rnd(1.8, 3.2), heat: rnd(.6, .85), cool: .8 }); }
+          st.gl = (st.gl || 0) + dt; if (t - st.hit > 1 && st.gl > 1.5) { st.gl = 0; PS.add({ kind: 'glint', x: tx + rnd(-5, 5) * sc, y: yL - HR * rnd(.55, .9), life: .7, s: rnd(14, 20) * sc, rot: rnd(-.4, .4) }); } }
+        PS.step(dt);
+        if (st.hit !== undefined && st.out < 0 && !STAY() && t > st.hit + .8 + HOLD[5] + 1) st.out = 0;
+        if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !PS.P.length) || st.out > 3) st.dead = true; } },
+      draw() { const t = st.age, f = fade(), ht = st.hit !== undefined ? t - st.hit : -1, slow = slowNow(t) < 1;
+        dimAll((.55 * clamp(t / .25) + (slow ? .15 : 0)) * (ht >= 0 ? 1 - clamp((ht - 1.8) / .4) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        // before: the ring drawing itself and tightening, the aiming hairline, the sky opening
+        if (ht < 0 && t > .04) { const r = ringR(t), dr = clamp((t - .04) / T.draw), u = clamp((t - T.draw) / (T.hit - T.draw)); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, r * 1.1, '255,190,90', .14 + .3 * u); ctx.restore();
+          ctx.lineCap = 'round'; for (const [w, a, col] of [[9 * sc, .25, '255,170,70'], [3 * sc, .8, GOLDB], [1.2 * sc, .9, '255,255,240']]) { ctx.strokeStyle = `rgba(${col},${a * (.8 + .2 * Math.sin(t * 30))})`; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(tx, yL, r, r * FY, 0, -Math.PI / 2, -Math.PI / 2 + 6.283 * dr); ctx.stroke(); }
+          for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + 6.283 * dr * ((k / 6 + t * .9) % 1); lglint(tx + Math.cos(a) * r, yL + Math.sin(a) * r * FY, 9 * sc, t * 3, .8, GOLDB); }
+          const hl = .15 + .55 * u * u; const g = ctx.createLinearGradient(0, -VH, 0, yL); g.addColorStop(0, `rgba(255,230,170,${hl})`); g.addColorStop(1, `rgba(255,210,130,${hl * .6})`); ctx.fillStyle = g; ctx.fillRect(tx - (1.5 + 2 * u) * sc, -VH, (3 + 4 * u) * sc, yL + VH); const g2 = ctx.createLinearGradient(tx - 14 * sc, 0, tx + 14 * sc, 0); g2.addColorStop(0, 'rgba(255,190,90,0)'); g2.addColorStop(.5, `rgba(255,190,90,${hl * .25})`); g2.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = g2; ctx.fillRect(tx - 14 * sc, -VH, 28 * sc, yL + VH);
+          lglow(tx, -20, (120 + 200 * u) * sc, '255,200,120', .2 + .4 * u); ctx.restore(); }
+        // after: the burnt ring
+        if (ht >= 0) { const cool = Math.exp(-ht * .7), R = RZ + 46 * sc * Math.min(1, eOut(ht * 2)), fl = .9 + .1 * Math.sin(t * 13) * Math.sin(t * 7.3);
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = 'rgba(6,3,2,.8)'; ctx.lineWidth = 34 * sc; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.9); sg.addColorStop(0, 'rgba(10,5,3,.35)'); sg.addColorStop(1, 'rgba(10,5,3,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, 7); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${heatRGB(.4 + .55 * cool)},${(.45 + .5 * cool) * fl})`; ctx.lineWidth = (4 + 8 * cool) * sc; ctx.stroke(); ctx.strokeStyle = `rgba(255,240,200,${.6 * cool})`; ctx.lineWidth = 2 * sc; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); lglow(0, 0, R * 1.3, heatRGB(.3 + .5 * cool), .45 * (.35 + .65 * cool)); ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(x, y - h * .1, 130 * sc, '255,150,60', .25 + .25 * cool); if (ht < .55) { const u = ht / .55; ellipseRing(tx, yL, RZ + 380 * sc * side * eOut(u), (RZ + 380 * sc * side * eOut(u)) * FY, 6 * (1 - u), .9 * (1 - u), GOLDB); } ctx.restore(); }
+        PS.draw(f);
+        if (ht >= 0) { const hp = HR * popIn(ht), turn = .22 * Math.sin(ht * .8), heat = Math.exp(-ht * 1.2); stuck(5, tx, ty, hp, 0, 0, 0, turn);
+          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - 17 * sc); ctx.clip(); tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '255,235,180', .9, 0, heat * .8); ctx.restore(); } }
+        // the beam: full width at the slam, narrowing to a thread, gone by 1.8 s
+        if (ht >= 0 && ht < 1.5) { const u = ht < .1 ? 0 : eOut(clamp((ht - .1) / .7)), w = lerp(150, 10, u) * sc * side ** .3, a = ht < .1 ? 1 : (1 - clamp((ht - .6) / .9)) * (1 - .4 * u); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const [ww, col, aa] of [[w * 2.4, '255,170,70', .25], [w, '255,214,130', .55], [w * .35, '255,250,235', .95]]) { const g = ctx.createLinearGradient(tx - ww / 2, 0, tx + ww / 2, 0); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},${aa * a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(tx - ww / 2, -VH, ww, yL + VH); }
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (w * 1.6 + 40 * sc), '255,230,170', .9 * a); ctx.restore(); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0 && ht < .45) fullFlash(.74 * (ht < .06 ? 1 : 1 - eOut((ht - .06) / .39)), '255,246,222');
+        if (ht >= 0) R10name(x, yL + 62 * sc, sc, clamp((ht - .7) / .35), f, st.out); } };
+  } };
+defSound('XBo', 5, () => { const close = .62, hit = close + .22 / .3 + .04;
+  tone(196, hit - .1, .025, 'sine', .1, 1.12, .5); tone(293.66, hit - .3, .015, 'sine', .3, 1.08, .5);   // a soft pad as the ring draws and tightens
+  tone(55, hit - close, .08, 'sine', close, 1.4, .3);   // the hush of the slow beat
+  tone(75, 1.3, .44, 'sine', hit, .45); tone(37.5, 1.9, .34, 'sine', hit); tone(150, .12, .18, 'sine', hit, .35);   // the slam
+  [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[4] * m / 2, 2.4, .08, hit + .05 + i * .03)); [1, 1.5, 2].forEach(m => tone(SCALE[4] * m / 4, 2.6, .025, 'sine', hit + .1, 1, .3)); bell(SCALE[4] * 1.5, 1.4, .04, hit + .36); });
+
+// ===== Round 25: Sky beam with more sauce (coordinator pitch 2 + 1 + 5, picked by the user) =====
+// Start: shafts of sunlight swing in one by one from uneven angles, each pivoting on the spot, each with a rising note.
+// Impact: when the last one lands they fuse and the full beam slams down and holds, burning the ground. Finale: the
+// beam squeezes into one blinding thread, then detonates: a gold-white fireball with a ragged shock front, hot sparks
+// thrown out, and the sword is revealed in it. Settle: the burnt ring, and big uneven rays of sunlight turning slowly
+// behind the sword while embers drift up. No shake, no camera move.
+OPTS.XBx = { q: 5, name: 'Converging light, beam detonates, sunburst',
+  desc: '<b>Sky beam with more sauce.</b> The beam slam and the burnt ground you like stay; three moments are added around them, each on its own beat.<br><br><b>1. Converging light.</b> Instead of the ring, shafts of golden sunlight swing in one after another from uneven angles above, each pivoting onto the spot with a rising note. When the last one lands they fuse.<br><br><b>2. The beam detonates.</b> The full beam slams down and holds, burning the ground, then squeezes into one blinding thread and blows outward: a gold-white fireball with a ragged shock front and hot sparks thrown out. The sword is revealed in the blast.<br><br><b>3. Sunburst ending.</b> Once it settles, big uneven rays of sunlight turn slowly behind the sword over the burnt ring while embers drift up, for as long as it stays.<br><br>No shake and no camera move.',
+  make(q, x, y, o) {
+    const sc = o.lanes ? .8 : 1, h = 140 * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
+    const PS = R10parts(), FY = .24, RZ = 34 * sc, GOLDB = '255,214,120';
+    // the shafts: uneven angles, widths and arrival times (none evenly spaced)
+    const SH = [[-.5, .1, 22], [.14, .25, 15], [-.24, .43, 28], [.41, .5, 12], [-.07, .61, 19]].map(([a, at, w]) => ({ a: a + rnd(-.04, .04), at, w: w * rnd(.85, 1.15), from: a + Math.sign(a || 1) * rnd(.35, .55), ph: rnd(0, 6) }));
+    const T = { fuse: .7 }; T.hit = T.fuse + .1; const HOLD_B = .42, SQ = .22, DET = HOLD_B + SQ;   // ht of the squeeze start and the detonation
+    // the blast front: a ragged radius per angle
+    const FB = (() => { const out = []; let a = rnd(0, 1); while (out.length < 22) { a += Math.random() < .3 ? rnd(.05, .14) : rnd(.25, .6); out.push({ a, r: rnd(.78, 1.25), z: Math.pow(Math.random(), 1.8) * 26 + 4, sp: rnd(.85, 1.15) }); } return out; })();
+    const NF = 34, FR = Array.from({ length: NF }, () => rnd(.72, 1.18)); for (let k = 0; k < 2; k++) for (let i = 0; i < NF; i++) FR[i] = (FR[i] * 2 + FR[(i + 1) % NF] + FR[(i + NF - 1) % NF]) / 4;
+    // the sunburst rays: uneven count spacing, widths, lengths
+    const RAYS = []; { let a = rnd(0, 1); while (a < 6.283 + .1 && RAYS.length < 11) { RAYS.push({ a, w: rnd(.07, .2), L: rnd(.55, 1), b: rnd(.5, 1), ph: rnd(0, 6) }); a += rnd(.38, .85); } }
+    function slam() { st.hit = st.age; for (let i = 0; i < 30; i++) { const a = rnd(0, 6.28), v = rnd(250, 600) * sc; PS.add({ x: tx + Math.cos(a) * RZ, y: yL + Math.sin(a) * RZ * FY, vx: Math.cos(a) * v, vy: Math.sin(a) * v * FY - rnd(40, 160), g: 900, drag: 2.4, s: rnd(1.4, 2.4) * sc, life: rnd(.35, .6), heat: 1, cool: rnd(.8, 1.2), land: yL + Math.sin(a) * 40 * sc * FY + rnd(0, 10) }); } }
+    function detonate() { st.det = st.age;
+      for (let i = 0; i < 70; i++) { const a = rnd(0, 6.283), el = Math.sin(a), v = rnd(260, 720) * sc * (Math.random() < .15 ? 1.3 : 1); PS.add({ x: tx + rnd(-6, 6) * sc, y: yL - HR * .35 + rnd(-10, 10) * sc, vx: Math.cos(a) * v * .8, vy: el * v * .75 - rnd(30, 120) * sc, g: 320, drag: 1.7, s: rnd(1.6, 3) * sc, life: rnd(.4, .8), heat: 1, cool: rnd(.7, 1.3) }); }
+      for (let i = 0; i < 6; i++) PS.add({ kind: 'glint', x: tx + rnd(-70, 70) * sc, y: yL - rnd(30, 200) * sc, life: .5, delay: .12 + rnd(0, .4), s: rnd(14, 22) * sc, rot: rnd(-.4, .4) }); }
+    const fade = () => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+    const shaftAt = (s, t) => { const k = (t - s.at) / .2; return k < 0 ? null : { ang: lerp(s.from, s.a, eOut(clamp(k))), k }; };
+    function drawShaft(ang, w, a, len) { // a soft wedge of light from the spot up and out at angle ang, fading toward the top
+      const dx = Math.sin(ang), dy = -Math.cos(ang), px = -dy, py = dx, L = len, w0 = w * .5 * sc, w1 = w * 2.2 * sc;
+      for (const [m, col, aa] of [[1.8, '255,170,70', .2], [1, '255,214,130', .4], [.45, '255,250,230', .6]]) {
+        const g = ctx.createLinearGradient(tx, yL, tx + dx * L, yL + dy * L); g.addColorStop(0, `rgba(${col},${aa * a})`); g.addColorStop(.55, `rgba(${col},${aa * a * .45})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(tx + px * w0 * m, yL + py * w0 * m); ctx.lineTo(tx + dx * L + px * w1 * m, yL + dy * L + py * w1 * m); ctx.lineTo(tx + dx * L - px * w1 * m, yL + dy * L - py * w1 * m); ctx.lineTo(tx - px * w0 * m, yL - py * w0 * m); ctx.closePath(); ctx.fill(); } }
+    return { get done() { return st.dead; }, cam() { return null; },
+      update(dt0) { const dt = dt0; st.age += dt; const t = st.age;
+        if (st.hit === undefined && t >= T.hit) slam();
+        const ht = st.hit !== undefined ? t - st.hit : -1;
+        if (st.det === undefined && ht >= DET) detonate();
+        // the held beam spits sparks at its foot
+        if (ht >= 0 && ht < DET) { st.sp = (st.sp || 0) + dt * 70; while (st.sp >= 1) { st.sp--; const a = Math.random() < .5 ? rnd(-.5, .3) : Math.PI + rnd(-.3, .5), v = rnd(120, 380) * sc; PS.add({ x: tx + Math.cos(a) * RZ * .6, y: yL, vx: Math.cos(a) * v, vy: -rnd(80, 260) * sc, g: 1100, drag: 1.5, s: rnd(1.2, 2) * sc, life: rnd(.25, .45), heat: 1, cool: 1, land: yL + rnd(0, 8) * sc }); } }
+        // settle: embers drifting up out of the burnt ring
+        if (st.det !== undefined && st.out < 0) { st.em = (st.em || 0) + dt * 12; while (st.em >= 1) { st.em--; const a = rnd(0, 6.28), r = RZ * rnd(.9, 1.2) + 40 * sc; PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-6, 6), vy: -rnd(25, 60), drag: .5, g: -10, wob: 20, s: rnd(1, 1.8) * sc, life: rnd(1.8, 3), heat: rnd(.6, .85), cool: .8 }); } }
+        PS.step(dt);
+        if (st.det !== undefined && st.out < 0 && !STAY() && t > st.det + .8 + HOLD[5] + 1.4) st.out = 0;
+        if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !PS.P.length) || st.out > 3) st.dead = true; } },
+      draw() { const t = st.age, f = fade(), ht = st.hit !== undefined ? t - st.hit : -1, dt2 = st.det !== undefined ? t - st.det : -1;
+        dimAll((.55 * clamp(t / .25)) * (dt2 >= 0 ? 1 - clamp((dt2 - 1.8) / .5) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        // 1. converging light: the shafts swing in one by one, pivoting on the spot, and fuse as the beam drops
+        if (ht < .12) { const fz = ht >= 0 ? 1 - ht / .12 : 1; ctx.save(); ctx.globalCompositeOperation = 'lighter'; let n = 0;
+          for (const s of SH) { const p = shaftAt(s, t); if (!p) continue; n++; const fl = .85 + .15 * Math.sin(t * 17 + s.ph), merge = clamp((t - T.fuse + .06) / .14); drawShaft(lerp(p.ang, 0, merge * .8), s.w * (1 - merge * .5), Math.min(1, p.k * 2) * fl * fz, 560 * sc); }
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (40 + 22 * n) * sc, '255,200,110', (.15 + .12 * n) * fz); ctx.restore(); ctx.restore(); }
+        // the burnt ring, from the slam
+        if (ht >= 0) { const cool = Math.exp(-ht * .7), R = RZ + 46 * sc * Math.min(1, eOut(ht * 2)), fl = .9 + .1 * Math.sin(t * 13) * Math.sin(t * 7.3);
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = 'rgba(6,3,2,.8)'; ctx.lineWidth = 34 * sc; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.9); sg.addColorStop(0, 'rgba(10,5,3,.35)'); sg.addColorStop(1, 'rgba(10,5,3,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, 7); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${heatRGB(.4 + .55 * cool)},${(.45 + .5 * cool) * fl})`; ctx.lineWidth = (4 + 8 * cool) * sc; ctx.stroke(); ctx.strokeStyle = `rgba(255,240,200,${.6 * cool})`; ctx.lineWidth = 2 * sc; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); lglow(0, 0, R * 1.3, heatRGB(.3 + .5 * cool), .45 * (.35 + .65 * cool)); ctx.restore(); }
+        // 3. sunburst ending: uneven rays turning slowly behind the sword
+        if (dt2 > .35) { const u = eOut(clamp((dt2 - .35) / .9)), cx = tx, cy = yL - HR * .45; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const r of RAYS) { const a = r.a + t * .12, L = 175 * sc * side ** .5 * r.L * (.85 + .15 * Math.sin(t * .9 + r.ph)) * u, w = r.w, br = r.b * (.75 + .25 * Math.sin(t * 1.3 + r.ph));
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, L); g.addColorStop(0, `rgba(255,228,160,${.6 * br * u})`); g.addColorStop(.55, `rgba(255,195,95,${.28 * br * u})`); g.addColorStop(1, 'rgba(255,170,70,0)'); ctx.fillStyle = g;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, L, a - w / 2, a + w / 2); ctx.closePath(); ctx.fill(); }
+          lglow(cx, cy, 70 * sc, '255,200,110', .3 * u); ctx.restore(); }
+        PS.draw(f);
+        // the sword: revealed in the blast
+        if (dt2 >= 0) { const hp = HR * popIn(dt2), turn = .22 * Math.sin(dt2 * .8), heat = Math.exp(-dt2 * 1.2); stuck(5, tx, ty, hp, 0, 0, 0, turn);
+          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - 17 * sc); ctx.clip(); tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '255,235,180', .9, 0, heat * .8); ctx.restore(); } }
+        // 2. the beam: slams down full width and holds, then squeezes into a blinding thread
+        if (ht >= 0 && ht < DET + .05) { const sq = clamp((ht - HOLD_B) / SQ), w = lerp(150, 5, eOut(sq)) * sc * side ** .3, a = 1, hot = 1 + sq * .6, wob = 1 + .06 * Math.sin(ht * 60); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const [ww, col, aa] of [[w * 2.4 * wob, '255,170,70', .25], [w, '255,214,130', .55], [w * .35 + 2 * sc, '255,250,235', .95]]) { const g = ctx.createLinearGradient(tx - ww / 2, 0, tx + ww / 2, 0); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},${Math.min(1, aa * a * hot)})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(tx - ww / 2, -VH, ww, yL + VH); }
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (w * 1.6 + 40 * sc), '255,230,170', .9); ctx.restore(); if (sq > 0) lglow(tx, yL - HR * .35, (20 + 60 * sq) * sc, '255,250,235', .5 + .5 * sq); ctx.restore(); }
+        // 2b. the detonation: a gold-white fireball with a ragged shock front
+        if (dt2 >= 0 && dt2 < 1.3) { const cx = tx, cy = yL - HR * .35, Rm = 215 * sc * side ** .4, u = eOut(clamp(dt2 / .45)), Rf = Rm * u, fa = 1 - clamp((dt2 - .25) / 1.05); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          lglow(cx, cy, Rf * 1.2 + 30 * sc, '255,170,70', .6 * fa); lglow(cx, cy, Rf * .9 + 25 * sc, '255,214,130', .9 * fa); lglow(cx, cy, (Rf * .45 + 30 * sc), '255,250,235', Math.min(1, 1.2 * fa * fa));
+          for (const b of FB) { const r = Rf * .52 * b.r, z = (Rf * .22 + 8 * sc) * (.5 + b.z / 30); lglow(cx + Math.cos(b.a) * r, cy + Math.sin(b.a) * r * .78, z, b.z > 14 ? '255,236,190' : '255,190,100', .55 * fa); }
+          if (dt2 < .6) { const fk = 1 - dt2 / .6; ctx.beginPath(); for (let i = 0; i <= NF; i++) { const a = i / NF * 6.283, r = Rf * FR[i % NF] * (1 + .04 * Math.sin(a * 7 + dt2 * 20)); const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * .78; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+            for (const b of FB) { const a = b.a, r = Rm * eOut(clamp(dt2 / .45 * b.sp)) * b.r, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * .78, z = b.z * sc * (.5 + .5 * fk);
+              lglow(px, py, z * 2, '255,160,60', .35 * fk); lglow(px, py, z * .7, fk > .5 ? '255,245,215' : '255,205,120', .85 * fk); } }
+          ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0 && ht < .3) fullFlash(.25 * (ht < .05 ? 1 : 1 - eOut((ht - .05) / .25)), '255,246,222');
+        if (dt2 >= 0 && dt2 < .5) fullFlash(.45 * (dt2 < .06 ? 1 : 1 - eOut((dt2 - .06) / .44)), '255,246,222');
+        if (dt2 >= 0) R10name(x, yL + 62 * sc, sc, clamp((dt2 - .6) / .35), f, st.out); } };
+  } };
+defSound('XBx', 5, () => { const fuse = .7, hit = fuse + .1, det = hit + .42 + .22;
+  [[.1, 0], [.27, 1], [.41, 2], [.5, 3], [.58, 4]].forEach(([at, i]) => { bell(SCALE[i] * 1, 1.2, .03 + i * .006, at + .05); tone(SCALE[i] / 2, .6, .012, 'sine', at + .05, 1, .2); });   // each shaft a rising note
+  tone(75, 1, .36, 'sine', hit, .45); tone(37.5, 1, .26, 'sine', hit); tone(150, .12, .14, 'sine', hit, .35);   // the slam
+  tone(110, .64, .05, 'sine', hit + .05, 2.2, .2);   // the held beam's hum, rising into the squeeze
+  tone(70, 2, .46, 'sine', det, .5); tone(35, 2.6, .38, 'sine', det); tone(140, .14, .16, 'sine', det, .35);   // the detonation
+  [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[4] * m / 2, 2.4, .08, det + .05 + i * .04)); [1, 1.5, 2].forEach(m => tone(SCALE[4] * m / 4, 3, .025, 'sine', det + .3, 1, .4)); });
+
 // ===== Round 14: blue as something the sky does (user picked Thunderclap and Whirlwind). Weather, not a spell; no
 // objects, no clouds, no dim, nothing at the top of the screen, no bullet time, no ice. Hit about halfway between green
 // and the Epic.
@@ -1542,8 +1691,8 @@ const QN = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' };
 function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.dataset.p === opt + ':' + mom));
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
-const FOCUS = ['XLo', 'XLp', 'XLe'];
-pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All three in order</button></span></div></div>`;
+const FOCUS = ['XBo', 'XBx'];
+pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ Both in order</button></span></div></div>`;
 function markSet(id) { fdesc.innerHTML = OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { play(FOCUS[0], 'spot'); SEQ = FOCUS.slice(1); markSet(FOCUS[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
 
@@ -1553,9 +1702,9 @@ document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { doc
 document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
 
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-fdesc.innerHTML = '<b>Lightning: the hit as an explosion.</b> The original Lightning you liked (round 10, unchanged, with its shake) as the reference, and two different explosions at the strike, both without the shake and without the little arc rising from the ground: 1 Plasma burst, 2 Eruption.';
+fdesc.innerHTML = '<b>Sky beam with more sauce.</b> The Sky beam you liked (unchanged, with its shake) as the reference, and the new one without the shake: converging light, the beam detonates, a sunburst ending.';
 autoLevel(SOUNDS).catch(() => {});
-begin('XLo', 'spot', true);
+begin('XBo', 'spot', true);
 requestAnimationFrame(frame);
 </script>
 </body>
