@@ -125,3 +125,37 @@ side by side, 0.25 s apart) and each rarity alone at the real spot (860, 300 on 
 - Critic: cut Ledge "None" (sparks ran along nothing) and the separate sound choice (sound follows impact); Big made
   visibly bigger (longer stop, jolt, a second shock on Epic/Legendary; Uncommon Big capped at 220 px); names get a
   dark backing; Legendary band follows the ledge width; helmet rim light; upright blade not washed white.
+
+## Round 3 verdict and the staged plan (user, 2026-12-22)
+
+Round 3 feedback: the rarities "just got wider" (one effect scaled up) instead of what made today's popups fun: each
+rarity is its own animation (Fireflies, Sapphire flare, Implosion, comet + Supernova). The stone ledge is out as a
+style. Drop is not locked. One thing at a time, building up:
+
+1. **Stage 1: how it lands and shows.** Physics, animation and effects per rarity; every rarity a different
+   animation, not one effect scaled. The item is shown plainly (3D sword, name under it) so only the arrival is judged.
+   Per rarity: three new animations plus today's default as the reference; the user picks one per rarity (or more as
+   choices, like today's Arrivals page).
+2. **Stage 2: styles** (what Relic, Spotlight etc. are today): the frame and look around the item, built on the stage 1
+   arrivals.
+3. **Stage 3: what is shown.** Weapons stay 3D. Helms and shoulders already show in 3D today (`PlayerModel:SetItem`,
+   View.lua MODEL_SLOTS). Everything else shows its icon unless body armor can be 3D: see "Armor in 3D" below.
+
+### Armor in 3D (for stage 3)
+
+- Body armor (chest, legs, hands, feet, wrist, waist, back) has no model of its own: it is textures and geosets on a
+  body. The only way to show it is on a body: a `DressUpModel`, `SetUnit("player")` or a bare body
+  (`SetAutoDress(false)` / `Undress()`), `TryOn(link)`, camera zoomed to the slot.
+- Tried before (0.4.22-0.4.23, `deprecated/asset-check/README.md`): every DressUpModel method exists on Forever;
+  `TryOn` reported success but nothing showed because the geometry wasn't loaded (`IsGeoReady` false at
+  `OnModelLoaded`). The fix (wait for `IsGeoReady`, then dress) was written but never run in game. Dropped 2026-11-04.
+- New since then (probe 2026-12-21): `SetItemAppearance` exists on PlayerModel and DressUpModel, and
+  `C_TransmogCollection.GetItemInfo` gives an item's appearanceID.
+- In-game tests that would settle it:
+  1. `PlayerModel:SetItemAppearance(appearanceID)` for a chest, boots and a cloak: does anything render alone?
+     (Expected: no, but it is one line to try.)
+  2. The mannequin with the `IsGeoReady` wait: `Undress()`, `TryOn(link)` for chest, legs, boots, gloves; does it
+     show, how long until it does, and does a zoom per slot (`SetPortraitZoom` / `SetPosition`) frame it well?
+  3. Cost: one DressUpModel per popup; with 2 popups at once, any frame drop?
+  4. Whose body: the player's own race (`SetUnit("player")`, undressed) vs a neutral one (no `SetCustomRace`, so
+     only the player's).
