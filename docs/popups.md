@@ -253,3 +253,14 @@ rock (molten pores, a hot leading side, a fire aura):
   rises out of the pool hilt first, dripping, and plants.
 Critic fixes applied: Plow's split frame before the sword, a longer building hold, the trench gone by the settle;
 Splash bigger and wider, a hard contact flash, an uneven crown, short ripples.
+
+## Round 9 (paused): Meteor into today's burst (docs/mockups/popup-r9.html)
+
+Round 8 verdict (user): "way less impact than before" (trembling, melting and rising spread the energy out). Built one
+take from today's Legendary burst outward (its layers copied unchanged), a new fall in front (rock only, .1 s hang at
+.3 speed, last stretch .06 s), a 4-frame hit-stop impact frame (white .84, the sword's dark silhouette), the sword
+popping in with the burst, the settled crater. Measured (mean luma, 1/60 steps): today jump 100, cover 1%; Impact
+frame (r7) jump 178, cover 81%; this jump 178, cover 82%, peak at the contact frame; shake 14 px + kick 1.08/18 px plus
+today's keyframes. Critic open points: the grey wash when today's flash plays over the dim right after the white
+frame; the impact frame reads as a blank slide; the rock too small on a phone; the crater too faint. Paused for pitches
+(user: "pitch a few ideas like in 1.4.0"); this is pitch 1.
