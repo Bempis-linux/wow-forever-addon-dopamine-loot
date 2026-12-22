@@ -519,3 +519,17 @@ zoom kick; the no-shake one loses some weight there. Possible single fix, pitche
 Then the user asked to see all four for the progression. Page: XU1 Drop, XRs2 shower (implode-explode), XLp Plasma
 burst, XBn Sky beam without shake, one button each and one that plays all four with a 0.8 s pause. Measured jump:
 0 / 82 / 151 / 142 (Epic is brighter at the hit than Legendary).
+
+## Round 27: Conduit (purple) and Solar flare (orange) (2026-12-22)
+
+User: blue has much more polish at the impact (gather, hold, release that reveals the item); orange has nothing like
+it and purple doesn't feel struck by lightning. Picked the coordinator's Conduit and Solar flare. One change each.
+- **Conduit (XLk):** the bolt now ends on the sword's pommel; the sword appears in it at contact. The bolt stays
+  locked on 0.4 s while a white-hot current runs down the blade (front speeding up, the blade above it white and
+  violet, sparks and small arcs spitting off the front). When it reaches the ground the Plasma burst goes off from the
+  base. The burst, flash and scar are unchanged.
+- **Solar flare (XBf):** the no-shake Sky beam unchanged through the slam. From 0.3 s the burnt ring ignites (uneven
+  tongues), from 0.5 s four loops of solar fire curl up over the sword (thick ragged strokes, a bright running head,
+  hot spots flowing along), at 1.3 s they whip outward and widen, with a heat wave of uneven fire clumps, sparks and
+  a light gold flash (.4); then the settle as before.
+Page: blue XRs2, XLp, XLk, XBn, XBf.
