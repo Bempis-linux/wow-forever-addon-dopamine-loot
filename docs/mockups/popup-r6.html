@@ -405,7 +405,7 @@ function heatRGB(T) { T = clamp(T); for (let i = 1; i < HEAT.length; i++) { cons
 OPTS.X5 = { q: 5, name: 'Meteor', desc: '<b>Drop, Legendary: Meteor (round 6, built to final quality).</b> The screen dims warm and a star kindles high to the left. It comes down on a curve as a white-hot meteor, the blade inside it point first, a long tail cooling from white to red and shedding embers; the ground under the spot lights up as it nears. Contact freezes for a beat on a white-hot frame, then a fire fountain bursts up (its sparks land and lie as coals), a shock of fire runs out along the ground, molten rocks are thrown and fall back, the screen shakes. It leaves a crater whose molten bed cools to a low ember glow, embers keep rising, and the blade cools from white-hot to steel.',
   make(q, x, y, o) {
     const sc = o.lanes ? .8 : 1, h = 140 * sc, st = { age: 0, out: -1, dead: false, settled: undefined }, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite;
-    const lead = .15, T = .55, stop = .07, tHit = lead + T, side = o.side ? .55 : 1;
+    const lead = .15, T = .55, stop = .1, tHit = lead + T, side = o.side ? .55 : 1;
     const sx = x - 520 * sc * side, sy = 14, cx1 = x - 380 * sc * side, cy1 = y - 260;   // start, and the curve's control point
     const at = e => { const a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, c = e * e; return [a * sx + b * cx1 + c * tx, a * sy + b * cy1 + c * ty]; };
     const ease = u => u * .35 + eIn(u) * .65;
@@ -423,6 +423,8 @@ OPTS.X5 = { q: 5, name: 'Meteor', desc: '<b>Drop, Legendary: Meteor (round 6, bu
       for (let i = 0; i < 10; i++) { const a = rnd(0, 6.28); add({ kind: 'smoke', x: tx + Math.cos(a) * 20 * sc, y: yL - 4, vx: Math.cos(a) * rnd(60, 160) * sc, vy: -rnd(20, 60), drag: 1.6, s: rnd(26, 44) * sc, life: rnd(1.4, 2.2) }); } }
     function stepP(dt) {
       for (const p of P) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt;
+        if (p.kind === 'suck') { const k = eIn(clamp(p.age / p.life)), an = p.a0 + k * 1.6, d = p.d0 * (1 - k); p.x = tx + Math.cos(an) * d; p.y = yL - 4 - 26 * sc * (1 - k) + Math.sin(an) * d * .45; p.vx = 0; p.vy = 0; continue; }
+        if (p.kind === 'orbit') { p.an += dt * p.w; p.y0 -= dt * p.up; const k = p.age / p.life, r = p.r * (1 - .35 * k); p.x = tx + Math.cos(p.an) * r; p.y = p.y0 + Math.sin(p.an) * r * .28; p.vx = 0; p.vy = 0; continue; }
         if (p.kind === 'ember') p.vx += Math.sin(p.age * 3 + p.ph) * 40 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
         if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.age = p.life; if (Math.random() < .5 && Math.abs(p.x - tx) < 75 * sc) coals.push({ x: p.x, y: p.land + rnd(-3, 4) * sc, age: 0, life: rnd(.5, .9), s: p.s * .7 }); } }
       for (let i = P.length - 1; i >= 0; i--) if (P[i].age >= P[i].life) P.splice(i, 1);
@@ -437,8 +439,11 @@ OPTS.X5 = { q: 5, name: 'Meteor', desc: '<b>Drop, Legendary: Meteor (round 6, bu
         if (t >= lead && t < tHit) { const e = ease(clamp((t - lead) / T)), [hx, hy] = at(e), [px, py] = at(Math.max(0, e - .02)), dx = hx - px, dy = hy - py, L = Math.hypot(dx, dy) || 1;
           st.emb = (st.emb || 0) + dt * 140; while (st.emb >= 1) { st.emb--; const back = rnd(0, 30) * sc, j = rnd(-1, 1);
             add({ kind: 'ember', x: hx - dx / L * back + -dy / L * j * 10, y: hy - dy / L * back + dx / L * j * 10, vx: -dx / L * rnd(40, 170) + -dy / L * j * 60, vy: -dy / L * rnd(40, 170) + dx / L * j * 60 - 20, drag: 2.2, g: -30, s: rnd(1.1, 2.2) * sc, life: rnd(.2, .35), heat: rnd(.75, 1), cool: 1.3 }); } }
+        if (!st.suck && t >= tHit - .24) { st.suck = 1; for (let i = 0; i < 30; i++) { const a = rnd(0, 6.28), d = rnd(110, 190) * sc; const x0 = tx + Math.cos(a) * d, y0 = yL + Math.sin(a) * d * .45 - 30 * sc; add({ kind: 'suck', a0: a, d0: d, x0, y0, x: x0, y: y0, life: .24, delay: rnd(0, .04), s: rnd(1.8, 3) * sc, heat: .85 }); } }
         if (!st.froze && t >= tHit) { st.froze = 1; st.freeze = stop; return; }
         if (st.hit && st.out < 0) { st.rise = (st.rise || 0) + dt * 16; while (st.rise >= 1) { st.rise--; const c = pick(crater); add({ kind: 'ember', x: tx + c.x, y: yL + c.y, vx: rnd(-10, 10), vy: -rnd(40, 95), drag: .6, g: -12, s: rnd(1, 1.9) * sc, life: rnd(1.8, 3.2), heat: rnd(.55, .8), cool: .9 }); } }
+        if (st.hit && st.out < 0 && t - st.hit > .25) { st.orb = (st.orb || 0) + dt * 9; while (st.orb >= 1) { st.orb--; add({ kind: 'orbit', an: rnd(0, 6.28), w: rnd(2.2, 3.2), r: rnd(34, 52) * sc, y0: yL - rnd(0, 10) * sc, up: rnd(45, 75) * sc, life: rnd(1.6, 2.2), s: rnd(1.3, 2.2) * sc, heat: rnd(.7, .9), cool: .8, x: tx, y: yL }); } }
+        if (st.hit && t - st.hit < .9) { st.pl = (st.pl || 0) + dt * 70; while (st.pl >= 1) { st.pl--; add({ kind: 'fire', x: tx + rnd(-14, 14) * sc, y: yL - rnd(0, 40) * sc, vx: rnd(-20, 20), vy: -rnd(500, 900) * sc, drag: .8, s: rnd(1.4, 2.6) * sc, life: rnd(.4, .7), heat: 1, cool: .8 }); } }
         if (st.settled !== undefined && st.out < 0) { st.gl = (st.gl || 0) + dt; if (st.gl > 1.5) { st.gl = 0; add({ kind: 'glint', x: tx + rnd(-5, 5) * sc, y: y - h * rnd(.1, .4), life: .7, s: rnd(14, 20) * sc, rot: rnd(-.4, .4) }); } }
         stepP(dt);
         if (st.hit && st.settled === undefined && t > st.hit + .6) st.settled = t;
@@ -481,38 +486,46 @@ OPTS.X5 = { q: 5, name: 'Meteor', desc: '<b>Drop, Legendary: Meteor (round 6, bu
           tintModel(5, hx - Math.sin(rot) * h / 2, hy + Math.cos(rot) * h / 2, h, 0, rot, '255,240,210', .85, 0);
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; const pulse = 1 + .08 * Math.sin(t * 40);
           lglow(hx, hy, 130 * sc * pulse, '255,110,30', .35); lglow(hx, hy, 58 * sc, '255,190,90', .75); lglow(hx, hy, 24 * sc, '255,250,235', 1); lglint(hx, hy, 46 * sc, t * 3, .9, '255,220,150');
-          if (frozen) { lglow(hx, hy, 260 * sc, '255,200,130', .4); lglow(hx, hy, 80 * sc, '255,255,240', .8); }
+          if (frozen) { lglow(hx, hy, 260 * sc, '255,200,130', .35); lglow(hx, hy, 90 * sc, '255,230,180', .5); lglow(hx, hy, 30 * sc, '255,255,240', .8); }
           ctx.restore(); }
         else if (t < lead) { const k = clamp(t / lead); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(sx, sy, (10 + 40 * k) * sc, '255,170,80', .7 * k); lglint(sx, sy, (10 + 22 * k) * sc, t * 2, k, '255,220,150'); ctx.restore(); }
         // the planted blade: recoil spring, hot metal cooling to steel
-        if (st.hit) { const sink = 8 * sc * Math.exp(-ht * 9) * Math.cos(ht * 30), lean = .07 * Math.exp(-ht * 4) * Math.sin(ht * 44), turn = st.settled !== undefined ? .22 * Math.sin((t - st.settled) * .8) : 0, heat = Math.exp(-ht * 1.1);
-          stuck(5, tx, ty, h, lean, 0, sink, turn);
-          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - 17 * sc); ctx.clip(); tintModel(5, tx, ty - h / 2 + sink, h, turn, Math.PI, heatRGB(.45 + .55 * heat), .9, 0, heat * .85); ctx.restore(); } }
+        if (st.hit) { const sink = 8 * sc * Math.exp(-ht * 9) * Math.cos(ht * 30), lean = .07 * Math.exp(-ht * 4) * Math.sin(ht * 44), turn = ht < 1.3 ? eOut(ht / 1.3) * Math.PI * 2 : .22 * Math.sin((ht - 1.3) * .8), heat = Math.exp(-ht * 1.1), pu = clamp(ht / .4), pop = pu < .55 ? lerp(1.45, 1.08, eOut(pu / .55)) : lerp(1.08, 1.15, eInOut((pu - .55) / .45)), hp = h * pop;
+          stuck(5, tx, ty, hp, lean, 0, sink, turn);
+          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - 17 * sc); ctx.clip(); tintModel(5, tx, ty - hp / 2 + sink, hp, turn, Math.PI, heatRGB(.45 + .55 * heat), .9, 0, heat * .85); ctx.restore(); } }
+        if (st.hit && st.out < 1) { const ag = clamp((ht - .9) / 1) * f, fl2 = .85 + .15 * Math.sin(t * 2.3); if (ag > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[70, .1], [26, .12]]) { ctx.save(); ctx.translate(tx, yL - 160 * sc); ctx.scale(w * sc / (160 * sc), 1); lglow(0, 0, 160 * sc, '255,150,60', a * ag * fl2); ctx.restore(); } ctx.restore(); } }
+        if (st.hit) { const up = eOut(clamp(ht / .14)), out = 1 - eIn(clamp((ht - .45) / 1.1)), L = 560 * sc * up, nar = .4 + .6 * out; if (out > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            const fk = .88 + .12 * Math.sin(t * 37) * Math.sin(t * 23); for (const [w, rgb, a] of [[110, '255,110,30', .3], [54, '255,170,70', .45], [22, '255,225,160', .6], [9, '255,255,245', .55]]) { ctx.save(); ctx.translate(tx, yL - L * .5); ctx.scale(w * sc * nar / (L * .5 + 1), 1); lglow(0, 0, L * .5 + 1, rgb, a * out * fk); ctx.restore(); }
+            ctx.save(); ctx.translate(tx, yL - 40 * sc); ctx.scale(1, 1.6); lglow(0, 0, 70 * sc, '255,150,60', .45 * out * fk); ctx.restore();
+            ctx.save(); ctx.translate(tx, yL - 10 * sc); ctx.scale(1, .5); lglow(0, 0, 70 * sc, '255,220,150', .7 * out); ctx.restore(); ctx.restore(); } }
         // the impact light: screen flash, the white-hot core, a horizontal heat flare low on the ground
         if (st.hit) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fk = Math.exp(-ht * 8); if (fk > .01) { ctx.fillStyle = `rgba(255,180,110,${.12 * fk})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); lglow(tx, yL - 40, 620 * sc, '255,170,90', .2 * fk); }
-          lglow(tx, yL, 220 * sc, '255,150,60', .55 * Math.exp(-ht * 6)); lglow(tx, yL, 55 * sc, '255,250,235', .7 * Math.exp(-ht * 8));
+          lglow(tx, yL, 220 * sc, '255,150,60', .55 * Math.exp(-ht * 6)); lglow(tx, yL, 40 * sc, '255,250,235', .55 * Math.exp(-ht * 12)); lglow(tx, yL, 110 * sc, '255,200,120', .35 * Math.exp(-ht * 8));
           const fw = Math.exp(-ht * 5); if (fw > .02) { ctx.save(); ctx.translate(tx, yL); ctx.scale(1, .05); lglow(0, 0, 280 * sc, '255,170,80', .9 * fw); lglow(0, 0, 200 * sc, '255,245,220', fw); ctx.restore(); }
           ctx.restore(); }
         // fire and embers: colour and size from temperature
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         for (const p of P) { if (p.delay > 0 || p.kind === 'smoke') continue; const k = p.age / p.life;
           if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), s2 = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * s2 * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5), '255,215,130'); continue; }
-          const T2 = p.heat * Math.pow(1 - k, p.cool), rgb = heatRGB(T2), a = (p.kind === 'ember' ? Math.sin(Math.PI * Math.min(1, k * 1.15)) * (.7 + .3 * Math.sin(p.age * 30 + p.ph)) : 1 - k * k), s = p.s * (.55 + .45 * T2);
+          const T2 = p.kind === 'suck' ? p.heat : p.heat * Math.pow(1 - k, p.cool), rgb = heatRGB(T2), a = (p.kind === 'suck' ? clamp(p.age / .12) * .9 : p.kind === 'ember' || p.kind === 'orbit' ? Math.sin(Math.PI * Math.min(1, k * 1.15)) * (.7 + .3 * Math.sin(p.age * 30 + p.ph)) : 1 - k * k), s = p.s * (.55 + .45 * T2);
           const sp = Math.hypot(p.vx, p.vy); if (sp > 120) { const L = Math.min(30, sp * .035); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, s * 1.6, a * .7, rgb); }
           lglow(p.x, p.y, s * 4.2, rgb, a * .4); lglow(p.x, p.y, s * 1.3, heatRGB(Math.min(1, T2 + .25)), a); }
         ctx.restore();
         ctx.restore();
         // the name: in once the flash is under 30%, with the rarity hairline under it
-        if (st.hit) { const u = clamp((ht - .7) / .35); if (u > 0) { const a = u * f, off = (1 - eOut(u)) * 10, ny = yL + 58 * sc + off;
+        if (st.hit) { const u = clamp((ht - .7) / .35); if (u > 0) { const a = u * f, off = (1 - eOut(u)) * 10, ny = yL + 62 * sc + off;
             ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150 * sc, '255,120,30', .25 * a); ctx.restore(); ctx.restore();
             ctx.save(); ctx.globalAlpha = u; namePlain(5, x, ny, { age: 9, out: st.out }, 0, sc); ctx.restore();
             const hl = ctx.createLinearGradient(x - 130 * sc, 0, x + 130 * sc, 0); hl.addColorStop(0, 'rgba(255,128,0,0)'); hl.addColorStop(.5, `rgba(255,190,110,${.8 * a})`); hl.addColorStop(1, 'rgba(255,128,0,0)'); ctx.fillStyle = hl; ctx.fillRect(x - 130 * sc, ny + 6 * sc + off * 0, 260 * sc, 1.5); } } } };
   } };
-defSound('X5', 5, () => { const n = SCALE[0], at = .7 + .07;
+defSound('X5', 5, () => { const n = SCALE[0], at = .7 + .1;
   tone(220, .6, .05, "sine", .15, .4, .3); tone(110, .62, .07, "sine", .13, .45, .35);           // the fall: a low descending swell, no noise
   tone(92, 1.3, .44, 'sine', at, .4); tone(46, 1.6, .38, 'sine', at); tone(36, 1.8, .2, 'sine', at + .08, .85);   // the hit
   [1, 1.25, 1.5, 2].forEach((m, i) => bell(n * m, 2.2, .09, at + .06 + i * .035)); bell(n * 3, 1.4, .05, at + .32); bell(n * 4, 1.2, .03, at + .48);
-  [0, .5, 1.1].forEach((d, i) => bell(SCALE[(i * 2 + 1) % 6] * 2, .5, .012, at + .9 + d)); });   // a few soft high notes as it cools
+  [0, .5, 1.1].forEach((d, i) => bell(SCALE[(i * 2 + 1) % 6] * 2, .5, .012, at + .9 + d));
+  [1, 1.25, 1.5, 2].forEach((m, i) => tone(n * m / 2, 2.6, .028, 'sine', at + .05 + i * .04, 1, .35));   // a held warm chord under the pillar: the occasion
+  [0, .12, .24].forEach((d, i) => tone(330 + i * 110, .3, .02, 'sine', at - .3 + d, 1.6, .08)); });   // the rising suck-in before the hit
+   // a few soft high notes as it cools
 
 // today's default per rarity, as the reference in each row
 for (const q of [2, 3, 4, 5]) OPTS['T' + q] = { q, name: 'Today: ' + { 2: 'Fireflies', 3: 'Sapphire flare', 4: 'Implosion', 5: 'Comet + Supernova' }[q], today: true, desc: `<b>Today (Relic + its default arrival).</b> ${['', '', 'Fireflies', 'Sapphire flare and a ring wave', 'Implosion, then a blast and a galaxy', 'the screen dims, a comet falls from above, the popup lands with impact, then Supernova'][q]}.`, make: (qq, x, y, o) => OPTS.A.make(q, x, y, o) };

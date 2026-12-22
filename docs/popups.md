@@ -216,3 +216,9 @@ nears; 0.07 s hit-stop, then a fire fountain (140 sparks, colour by temperature,
 64 sparks, 6 molten rocks, glints, smoke; a crater whose molten bed cools to a lasting ember glow, embers rising 16/s,
 a warm backlight, a glint on the blade every 1.5 s; the blade cools to steel. Hit at 0.77 s (today's comet: 0.75 s).
 Critic: motion and fountain at the bar; fixed the hit frame wash, payoff scale, rest state, rocks, blade in flight.
+
+Round 6 verdict (user, 2026-12-22): "pretty good", but it should read much more as a Legendary moment. Added: a
+build-up (motes spiral into the impact point over the last 0.24 s, a rising note), a 0.1 s hit-stop, a legendary
+pillar of fire and light (560 px, flared soft base, flicker, fire rising up it, narrowing away by ~1.6 s) whose soft
+afterglow stays behind the blade during the hold, the blade's reveal (pops 1.45 -> 1.08 -> 1.15 and makes one full
+turn as it cools; the Legendary rests 1.15x bigger), embers circling up around the blade, a held warm chord.
