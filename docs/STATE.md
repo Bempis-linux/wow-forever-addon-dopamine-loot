@@ -56,7 +56,8 @@ Rewind xp-levelup E, 1d rested, 1g sound levels). Level-up (built, 1.6.0): level
 SHEET LOCKED", "2b build (1.6.0)".
 
 ## View and tools
-- The user is often on the phone (Remote Control): send pages with SendUserFile (display render); `view-mockup` skill.
+- The user is often on the phone (Remote Control): send a link to the page published as a private artifact,
+  never the .html file (it opens as source code there); `view-mockup` skill.
 - Preview server "mockups" (`.claude/launch.json`, port 8765, root docs/mockups, **never commit it**). The pane plays
   no sound; checks muted (`window.__mute`), reload after.
 - A fresh mockup round starts from the kit template (old level-up pages build from `docs/mockups/src/`).
