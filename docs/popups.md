@@ -222,3 +222,19 @@ build-up (motes spiral into the impact point over the last 0.24 s, a rising note
 pillar of fire and light (560 px, flared soft base, flicker, fire rising up it, narrowing away by ~1.6 s) whose soft
 afterglow stays behind the blade during the hold, the blade's reveal (pops 1.45 -> 1.08 -> 1.15 and makes one full
 turn as it cools; the Legendary rests 1.15x bigger), embers circling up around the blade, a held warm chord.
+
+## Round 7: three takes on the Meteor's hit (docs/mockups/popup-r7.html)
+
+Verdict on 6b (user, 2026-12-22): the settled look (embers, scorch, how the sword sits) is liked and stays; the
+animation and impact still lack punch. Adding layers didn't fix it, so three takes on where the force comes from, all
+ending in the same settled look (shared on purpose); the pillar and the sword's full turn are gone (they spread the
+hit out):
+- **Impact frame (XA)**: a steep fall accelerating to the last frame (0.34 s), blackout for 0.08 s, one white-hot
+  frame with black silhouettes, one black frame, then colour back mid-explosion with a camera kick down and a zoom.
+- **Bullet time (XB)**: the last 0.12 s of the fall at a fifth of the speed (dark, hanging embers, a drone), then a
+  snap with no hit-stop: a 24 px shake, a zoom kick, 150 varied sparks racing flat along the ground off screen.
+- **Eruption (XC)**: a fast fall that buries itself, 0.18 s of dark while the ground glows red and trembles, then the
+  ground blows (a short burst, 200 sparks, rocks, shake, zoom) and throws the sword up spinning; it falls back and
+  plants with a second hit.
+Critic: A passes (cleanest punch); fixed the tan wash after the hit, B's dotted ring and uniform sparks, C's long
+pause, long column and flat white blade. Open: keep C's spinning throw (close to the removed turn)?
