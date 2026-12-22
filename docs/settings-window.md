@@ -3,7 +3,7 @@
 **SETTINGS WINDOW LOCKED (2026-12-22): round 6** ("Lock it as shown"): the wall of tiles, the compact mode, round 3's slim play
 buttons, and each feature's on/off switch on its tile, beside its settings and in compact (one setting, shown in three places).
 Next is the build; nothing in the addon has changed yet.
-Pages: `docs/mockups/settings-window-r7.html` (**current**: the locked design, polished), `settings-window-r6.html` (**locked**; round 3's design), `settings-window-r5.html`, `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
+Pages: `docs/mockups/settings-window-r8.html` (**current**: round 7 plus the last polish), `settings-window-r7.html`, `settings-window-r6.html` (**locked**; round 3's design), `settings-window-r5.html`, `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
 
 Round 7 (below) polishes that design at the user's request; it comes before the build.
 
@@ -193,6 +193,26 @@ Time on screen shows a percentage (100% = `popupHold` 5) with the real seconds p
 For the build, beyond the list below: the preview's item kind (weapon, helm, potion) and Poor/Common previews from today's
 Popups page aren't in the mockup; the stat sheet is forced on its own when another addon replaces the player frame; the fade at
 the bottom of a list is a gradient texture over it, not a mask; only the hovered tile animates.
+
+## Round 8: the last polish (2026-12-22)
+
+User asked for "polish recommendations to make this feel modern ... animation, feedback, UX" and approved four of six ("lets go with
+your recomendations"). Page: `docs/mockups/settings-window-r8.html`. Awaiting the lock; the build stays on hold until then.
+
+1. **Preview on hover**: pointing at a choice (style, arrival, one-line, combat, rain animation, origin, gather, bar look, test
+   profession/haul) plays it in the scene, labelled "Preview: Beam"; nothing is saved until the click, and clicking doesn't restart it.
+   80 ms before it starts, 90 ms after leaving. Sounds still play only on click. Compact previews on the real screen.
+2. **Switches you can feel**: off drains the tile gray from the top (0.42 s); on fills it from below (0.3 s), then the effect plays once.
+3. **Motion**: one highlight slides between tabs, icons and side-by-side choices (0.18 s); rows ease in (0.17 s, 16 ms apart); a
+   changed or reset setting flashes gold (0.42 s, not while dragging); sliders glide on reset.
+4. **Calmer**: no row dividers or tile/slider outlines, a faint tint of the feature's color, a tidier rain test row.
+
+Saved for later (user agreed): one-click presets (Everything / Balanced / Calm), "New" dots after an update.
+Ruled out: frosted glass (addons can't blur the game), extra click sounds.
+
+For the build: the hovered value goes to the preview as an override, never into the saved settings; the drain is a dark overlay with a
+sliding edge plus desaturated textures (WoW has no partial desaturation; check the model call for 3D items); the scene needs a clipping
+frame, so test early that models and glows respect it; tints are precomputed colors. Arrivals in the scene are stand-ins for the real ones.
 
 ## For the build
 
