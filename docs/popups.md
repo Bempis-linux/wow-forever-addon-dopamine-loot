@@ -310,3 +310,10 @@ crater with flickering star-fire beads; Star: a star of light resting at its foo
 ring (frost nova) and no four-point sparkles on the Comet; the Star's settled mark visible to the end. Measured jump:
 Star 0, Comet 26, softened Lightning 108. New "Beside Lightning + Sky beam" button (thirds). Drop and Falling shards
 not rebuilt (still on the page).
+
+### Round 12 verdict and Comet rework (user, 2026-12-22)
+
+Green: the user leans to **Drop** (the lowest-level animation); its quality pass comes after blue. Blue is the focus:
+Comet "maybe the way to go" but **no screen dim, no effects at the top of the screen, no bullet time for blues**. Comet
+reworked: one unbroken fall from just above and right of the item, speeding up into the hit; the ground pool, hit
+column, ground wave, crater and star-fire rim kept. Jump 24. Other blue ideas pitched in words.

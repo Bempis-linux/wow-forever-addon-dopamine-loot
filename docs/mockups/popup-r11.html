@@ -857,13 +857,13 @@ defSound('XU2', 2, () => { const hit = .52, n = pick(SCALE); tone(880, .35, .006
 //   settled          a small crater: a dark scorch, a sapphire bed with flickering star-fire beads cooling around its
 //                    rim, blue motes rising from it, a twinkle on the blade; the stars fade out
 // Ladder: about 1.6 s to the hit; brightness jump well under the softened Lightning.
-OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> The screen dims and faint stars come out. A sapphire comet enters from the upper right, and its light reaches the ground first: a pool of blue light slides in under it and tightens on the spot while loose motes lift toward it. Just above the ground it hangs for a moment, swelling and pulsing. Then it hits: a short column of blue-white light, a soft wave across the ground with dust thrown out, sparks and a few hot chunks, and the item is revealed white-hot, cooling in a small crater with star-fire flickering around its rim.',
+OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> No dimming and nothing at the top of the screen: a sapphire comet comes in from just above and to the right of the item in one unbroken fall that keeps speeding up, and its light reaches the ground first, a pool of blue light sliding in under it and tightening on the spot while loose motes lift toward it. It hits: a short column of blue-white light, a soft wave across the ground with dust thrown out, sparks and a few hot chunks, and the item is revealed white-hot, cooling in a small crater with star-fire flickering around its rim.',
   make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st, side } = B, BL = '110,160,255', BW = '215,230,255', DB = '40,70,190', CR = 62 * sc;
-    const S0 = [tx + 360 * sc * side, -60], S1 = [tx, yL - 8];
-    const T = { lead: .12, a: .55, slow: .11, last: .05 }; T.tSlow = T.lead + T.a; T.tLast = T.tSlow + T.slow; T.hit = T.tLast + T.last;
-    const prog = t => t < T.lead ? 0 : t < T.tSlow ? .8 * ((t - T.lead) / T.a * .25 + eOut((t - T.lead) / T.a) * .75) : t < T.tLast ? .8 + .06 * (t - T.tSlow) / T.slow : .86 + .14 * clamp((t - T.tLast) / T.last);
+    const S0 = [tx + 300 * sc * side, yL - 330 * sc], S1 = [tx, yL - 8];   // it enters a little above the item, not from the top of the screen
+    const T = { lead: .08, a: .5 }; T.hit = T.lead + T.a; T.tLast = T.hit - .08;   // one unbroken fall that keeps speeding up into the hit (no hang, no slow motion)
+    const prog = t => { const u = clamp((t - T.lead) / T.a); return u * .3 + eIn(u) * .7; };
     const at = p => [lerp(S0[0], S1[0], p), lerp(S0[1], S1[1], p) - Math.sin(Math.PI * p) * 40 * sc];
-    const slowNow = t => st.hit === undefined && t >= T.tSlow && t < T.tLast ? .3 : 1;
+    const slowNow = () => 1;
     const stars = Array.from({ length: 26 }, () => ({ x: tx + rnd(-420, 420) * sc * side, y: rnd(10, yL - 120 * sc), s: rnd(.8, 1.6), ph: rnd(0, 6), d: rnd(0, .3) }));
     const rim = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.28 + rnd(-.15, .15); return { a, r: CR * rnd(.75, 1), s: rnd(1.3, 2.4), ph: rnd(0, 6) }; });
     function hit() { const t = st.age; st.hit = t; st.sh = { t, a: 6 * sc, k: 10 };
@@ -881,14 +881,13 @@ OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> The screen dims an
           }
         PS.step(dt); skyLife(B, dt0, st.hit, q); },
       draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1, slow = slowNow(t) < 1, p = st.hit === undefined ? prog(t) : 1;
-        const dim = (.35 * clamp(t / .3) + (slow ? .12 : 0)) * (ht >= 0 ? 1 - clamp((ht - 1.4) / .5) * .55 : 1); dimAll(dim * f);
+        
         ctx.save(); ctx.globalAlpha = f;
         // the sky: faint stars come out, a sapphire glow where it enters
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; const sk = clamp((t - .05) / .4) * (ht >= 0 ? 1 - clamp((ht - .8) / 1) : 1);
-        for (const s of stars) { const a = sk * clamp((t - s.d) / .3) * (.45 + .35 * Math.sin(t * 3 + s.ph)); lglow(s.x, s.y, s.s * 3.2 * sc, '190,210,255', a * .5); lglow(s.x, s.y, s.s * sc, '255,255,255', a); }
-        if (ht < 0) lglow(S0[0] - 60 * sc, -20, 260 * sc, BL, .22 * clamp(t / .3) * (1 - p * .6)); ctx.restore();
+        ctx.restore();
         // the light pool on the ground, sliding in under the comet and tightening on the spot
-        if (ht < 0 && t >= T.lead) { const [rx] = at(p), px = lerp(rx, tx, .4 + .6 * p), r = (200 - 130 * p) * sc; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(px, yL); ctx.scale(1, FY); lglow(0, 0, r, BL, .12 + .5 * p * p + (slow ? .15 * (.6 + .4 * Math.sin(t * 40)) : 0)); lglow(0, 0, r * .35, BW, .3 * p * p); ctx.restore(); ctx.restore(); }
+        if (ht < 0 && t >= T.lead) { const [rx] = at(p), px = lerp(rx, tx, .4 + .6 * p), r = (200 - 130 * p) * sc; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(px, yL); ctx.scale(1, FY); lglow(0, 0, r, BL, .12 + .5 * p * p); lglow(0, 0, r * .35, BW, .3 * p * p); ctx.restore(); ctx.restore(); }
         // the crater
         if (ht >= 0) { const cool = Math.exp(-ht * .75), bed = .35 + .65 * cool, fl = .9 + .1 * Math.sin(t * 13) * Math.sin(t * 7.3);
           ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, CR * 1.6); sg.addColorStop(0, 'rgba(4,4,8,.75)'); sg.addColorStop(.6, 'rgba(5,5,10,.6)'); sg.addColorStop(1, 'rgba(6,7,14,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, CR * 1.6, 0, 7); ctx.fill(); ctx.restore();
@@ -898,7 +897,7 @@ OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> The screen dims an
           lglow(x, y - h * .05, 95 * sc, BL, .14 + .16 * cool); ctx.restore(); }
         // the comet
         if (ht < 0 && t >= T.lead) { const [hx, hy] = at(p), last = t >= T.tLast, pulse = slow ? 1 + .18 * Math.sin((t - T.tSlow) / T.slow * Math.PI * 3) : 1; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-          const back = last ? .5 : slow ? .14 : .34; for (let j = 30; j >= 1; j--) { const k = j / 30, [qx, qy] = at(Math.max(0, p - back * k)); lglow(qx, qy, (4 + 30 * (1 - k)) * sc, k < .2 ? BW : k < .55 ? BL : DB, .2 * (1 - k)); lglow(qx, qy, (2 + 7 * (1 - k)) * sc, BW, .35 * (1 - k) ** 2); }
+          const back = last ? .45 : .34; for (let j = 30; j >= 1; j--) { const k = j / 30, [qx, qy] = at(Math.max(0, p - back * k)); lglow(qx, qy, (4 + 30 * (1 - k)) * sc, k < .2 ? BW : k < .55 ? BL : DB, .2 * (1 - k)); lglow(qx, qy, (2 + 7 * (1 - k)) * sc, BW, .35 * (1 - k) ** 2); }
           if (last) { const [bx, by] = at(Math.max(0, p - .3)); lstreak(bx, by, hx, hy, 22 * sc, .95, BL); }
           lglow(hx, hy, (slow ? 60 : 40) * sc * pulse, BL, .6); lglow(hx, hy, 14 * sc * pulse, '255,252,245', 1); if (slow || last) lglow(hx, hy, 24 * sc * pulse, BW, .5); ctx.restore(); }
         PS.draw(f);
@@ -913,9 +912,9 @@ OPTS.XR1 = { q: 3, name: 'Comet', desc: '<b>Comet (Rare).</b> The screen dims an
         ctx.restore();
         if (ht >= 0 && ht < .25) fullFlash(.12 * (ht < .03 ? 1 : 1 - eOut((ht - .03) / .22)), '220,232,255');
         if (ht >= 0) R10name(x, yL + 46 * sc, sc, clamp((ht - .35) / .3), f, st.out, q); } }; } };
-defSound('XR1', 3, () => { const hit = .12 + .55 + .11 / .3 + .05;
+defSound('XR1', 3, () => { const hit = .58;
   tone(620, .5, .014, 'sine', .15, .62, .25); tone(310, .55, .01, 'sine', .2, .7, .3);   // it comes in: a soft falling glow of sound
-  tone(82, hit - .67, .05, 'sine', .67, 1.2, .2); tone(164, hit - .67, .015, 'sine', .67, 1.2, .2);   // the hang: a low hum swelling
+  tone(82, .3, .04, 'sine', hit - .3, 1.2, .2);   // a low swell into the hit
   tone(110, .55, .22, 'sine', hit, .5); tone(55, .9, .16, 'sine', hit); tone(220, .1, .05, 'sine', hit, .5);   // the hit
   [1, 1.5, 2].forEach((m, i) => bell(SCALE[3] * m, 1.3, .045 - i * .008, hit + .04 + i * .04)); });
 
