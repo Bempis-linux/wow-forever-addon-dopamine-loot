@@ -317,3 +317,16 @@ Green: the user leans to **Drop** (the lowest-level animation); its quality pass
 Comet "maybe the way to go" but **no screen dim, no effects at the top of the screen, no bullet time for blues**. Comet
 reworked: one unbroken fall from just above and right of the item, speeding up into the hit; the ground pool, hit
 column, ground wave, crater and star-fire rim kept. Jump 24. Other blue ideas pitched in words.
+
+## Round 13: three more blues (popup-r11.html, Rare row)
+
+User picked Bounce, Skid to a stop and Three beats (of four pitches). Built under the blue rules (no dim, nothing at the
+top of the screen, no bullet time, no ice), each with its own hit and mark after a critic found the first pass's hits
+and endings merged into the Comet's column:
+- **Bounce** (XRb): a blue-hot star-stone (not the item, to stay apart from green's Drop) strikes beside the spot,
+  bounces once in a high arc, and cracks open on the spot; pieces of the stone lie around the crater, the first scorch stays.
+- **Skid to a stop** (XRs): a dark meteorite lands low beside the spot, skids in ploughing a glowing furrow, rocks,
+  knocks open; light spills out sideways along the ground; the shell halves lie either side of the cooling furrow.
+- **Three beats** (XR3): three blue sparks drop on the spot, each bigger; the third is the hit, the three rings pulse
+  out together; three nested rings stay pressed into the ground.
+Measured jump: 18-20 each (Comet 24, softened Lightning 108).
