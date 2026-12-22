@@ -438,3 +438,8 @@ fading glows that tapers to nothing, a flicker, and specks crumbling off behind 
 the burst sparks start a little away from the centre. The ground ring lost its crisp hairline edge. Unevenness, reveal,
 timing and strength unchanged (jump 82).
 Lesson: sparks read as light when they are glowing bodies with short tapering tails, not lines.
+
+## Blue locked (2026-12-22)
+
+User: "much better, let's lock it". **Rare = Shooting-star shower, ending "Implode, then explode"** (XRs2 on
+popup-r11.html, round 20 state). Next: purple (Lightning), then orange (Sky beam), green (Drop) last.
