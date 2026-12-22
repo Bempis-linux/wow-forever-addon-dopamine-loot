@@ -128,7 +128,9 @@ Decisions (don't undo without asking; details in `docs/plan.md`):
 - **Settings layout** (0.4.15, from docs/mockups/settings.html; 1.3.0): pages Dopamine Loot (a main switch
   for every feature, Move frames, quick tests), Popups (custom), Arrivals, Loot rain, Sounds, Professions
   (native: gathering details, Create All pile, skill-up bar look Crafted/Simple, tests); Advanced and Blizzard
-  assets removed for 1.0. Main on/off switches live on the first page only; a feature's page holds its details.
+  assets removed for 1.0. A feature's page holds its details. The
+  main on/off switches are on the first page only until our own settings window replaces these pages (design locked
+  2026-12-22, `docs/settings-window.md`): there each switch is on its feature's tile, beside its settings and in compact.
   Native unless a page needs a live preview.
 - **Settings pages only** (user, 2026-11-04; overrides the kit's command/page parity): `/dl` opens the
   settings and there are no other commands. Every setting and test is a control on a page (number field

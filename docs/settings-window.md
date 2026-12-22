@@ -1,9 +1,9 @@
 # Our own settings window
 
-Status 2026-12-22: **direction picked: the wall of tiles (round 1's D) with a compact mode, and round 3's slim play buttons.** The
-user finds the window "pretty good" / "looks good"; it is **not locked yet**, and moving each feature's on/off switch onto its tile
-(it changes a CLAUDE.md rule) still needs their yes. Nothing in the addon has changed.
-Pages: `docs/mockups/settings-window-r6.html` (current; round 3's design), `settings-window-r5.html`, `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
+**SETTINGS WINDOW LOCKED (2026-12-22): round 6** ("Lock it as shown"): the wall of tiles, the compact mode, round 3's slim play
+buttons, and each feature's on/off switch on its tile, beside its settings and in compact (one setting, shown in three places).
+Next is the build; nothing in the addon has changed yet.
+Pages: `docs/mockups/settings-window-r6.html` (**locked**; round 3's design), `settings-window-r5.html`, `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
 
 ## Why
 
@@ -158,10 +158,11 @@ night picture) are in. **Checked:** as in round 4, for each option.
 "Something rare" label is back too. Rounds 4 (raised keys) and 5 (Gold, Circles, Little screens, Player) are dropped; A Gold was the
 favourite of round 5. The other reading, A's solid gold at round 3's size, was not built: do it only if the user asks.
 
-## Open questions
+## For the build
 
-- Lock the window? And do the on/off switches move onto the tiles?
-- The switch sits next to a feature's details. That replaces the CLAUDE.md rule "Main on/off switches
-  live on the first page only"; change the rule when the user locks the design.
-- "A kill" and "A quest" under XP bar aren't tests in the addon today (the XP test page was set aside in 1.5.1).
-- Where "Old popups" and "What's new" go, once the popup remaster (`docs/popups.md`) locks them.
+- First check in game: `SetResizable`, `SetResizeBounds` and `StartSizing` on Forever, and opening the window in combat.
+- Compact first (no scenes needed, it calls the existing tests), then the wall; today's pages stay until the new window covers them.
+- "A kill" and "A quest" under XP bar aren't tests in the addon today (the XP test page was set aside in 1.5.1): add them back.
+- "Old popups" and "What's new" get their place once the popup remaster (`docs/popups.md`) locks them; the popup row in compact
+  follows it too.
+- Listen to the window's sounds (never checked by ear) against the style guide's sound fatigue rule.
