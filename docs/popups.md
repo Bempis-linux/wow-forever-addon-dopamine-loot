@@ -429,3 +429,12 @@ sparks coming in and going out looked "perfect" (too even, a drawn pattern). Now
   the biggest get a bright tip; the second wave only uses the thicker ones.
 - Same reveal, timing and strength (jump 82).
 Lesson for every piece: nothing evenly spaced or uniform; vary count, size, speed, timing and path.
+
+## Round 20: the shower's sparks as glowing bodies, not wires (2026-12-22)
+
+User on round 19: "much better", but the sparks still looked "wire-y" (thin even lines, crisp, bent, tied to the
+centre). Now every spark going in and out is a body: a fat soft hot head (white-blue, cooling to blue), a short tail of
+fading glows that tapers to nothing, a flicker, and specks crumbling off behind it late in its life. No lines, no bend;
+the burst sparks start a little away from the centre. The ground ring lost its crisp hairline edge. Unevenness, reveal,
+timing and strength unchanged (jump 82).
+Lesson: sparks read as light when they are glowing bodies with short tapering tails, not lines.
