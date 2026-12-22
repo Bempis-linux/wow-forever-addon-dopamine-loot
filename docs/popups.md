@@ -545,3 +545,24 @@ dark space between; ours revealed the sword before the payoff and piled soft lay
   classes, gold cooling to deep orange, 30% turning to rise), one clean ring, the sword revealed. The burnt ring fades
   out by 1 s after the release, so the end is sword + halo + name. No glints, dust or extra rings.
 - Checked with a 6x4 film strip every 0.13 s against blue's (`/tmp/pw/strip.sh`), and the critic.
+- **Verdict:** "now we're talkin, this is much better!" Frozen as XBe1. The user asked for ideas to make it more of a
+  Legendary moment; of the coordinator's four they picked "the name ignites" (not "forged in the blast": the item is
+  Blizzard's 3D model).
+
+## Round 29: purple violet fork burst; orange name ignites (2026-12-22)
+
+- **Purple (XLv), built the way blue works:** the storm and the leader as liked (no rising arc). The bolt strikes
+  (short lavender-white flash .28), then the whole bolt is pulled down into the contact point (0.07-0.3 s) and a single
+  violet point swells in the dark (to 0.5 s). Release: a violet ball of light (~380 px outer), a short flash (.3),
+  13 forked bolts at uneven angles and lengths snapping out in three waves (0-0.26 s, each 0.1-0.17 s, with a flicker),
+  a few violet sparks; the sword revealed, electrified: bursts of 2-3 violet arcs on the blade every 0.3-0.55 s and a
+  violet halo. No scar, cracks, glints, dust or orange.
+- **Orange + the name ignites (XBi):** XBe1 unchanged until the name; then the name burns in left to right like a lit
+  fuse (speed by width, 0.55-1.1 s), a white-gold head, the last letters hot (gradient) cooling to Legendary orange,
+  tiny embers lifting off the letters; the underline lights with it; the item type fades in after.
+- **What the game's 3D models allow** (Arrivals.lua already notes a model can't be cut by a moving mask): SetLight
+  (ambient/diffuse colour and intensity), SetModelAlpha, scale/facing are available; a flat colour fill (silhouette)
+  and partial masks are not. So the mockups' white-hot or violet-charged sword maps to SetLight in that colour fading
+  back, plus our own additive glow textures behind/over the model. Everything else (balls of light, embers, forks,
+  rings, flashes) is our own textures. The fuse name maps to one FontString per letter (or SetAlphaGradient) with our
+  own glow texture as the head.
