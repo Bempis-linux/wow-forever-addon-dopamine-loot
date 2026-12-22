@@ -172,3 +172,22 @@ against a rising sun, flare, corona), Geode (crystal falls, cracks, splits open 
 Critic fixes: soft edges in place of hard dashes and zig-zags, glint bursts kept only in Skipping stone, Orbit and
 Forge (each other option has its own ending), shells/columns/rings no longer shared, Uncommons kept short, the phone
 view frames the spot. Open: a rarity glow at rest (here or stage 2)?
+
+## Stage 1, round 5: themes (docs/mockups/popup-r5.html)
+
+Round 4 verdict (user, 2026-12-22): only **Drop** (Uncommon) and **Sunrise** (Legendary) liked; Summoning "interesting
+but not quite there". Asked for themes: one idea through all four rarities, each rarity its own animation, e.g. Drop
+where Uncommon stays as it is and Legendary comes down as a flaming meteor.
+- **Drop**: Uncommon as before; Rare Plunge (thrown in at an angle, sticks, springs upright); Epic Slam (from the top of
+  the screen, hit-stop, purple cracks, a dust ring, thrown chunks); Legendary Meteor (dim, a star, a burning meteor,
+  hit-stop, fire fountain, molten cracks that cool, the blade cools from hot).
+- **Dawn**: First light (a sun sliver over a horizon, item rises dark to lit); Sunbeam (a slanted shaft, item floats
+  down); Halo (12 streaks become beads on a ring that locks); Sunrise (as liked).
+- **Summoning** (reworked): Sigil (a ring and triangle, a spark runs round, item pops up); Inscribe (item appears as
+  pure light and cools); Summoning (ornate circle, rune beams draw the item top-down, the circle lifts and breaks);
+  Grand summoning (three stacked gold circles, the item descends and each folds into it).
+- Today's four kept as the bar. Each theme has "All four" (side by side) and per-rarity buttons.
+Critic fixes: Plunge's ledge only as it nears and a held landing glow; Slam gets a dust ring and lit shards so it no
+longer rests like Meteor; Meteor's flare capped (no full-width line), cracks cool fully, a warm glow stays; First
+light taller; Halo heavier ring; Sunrise corona kept in its lane; Sigil bigger with its own spark; Summoning beams
+brighter; Grand's name waits for the sparks. Open: a rarity glow at rest?
