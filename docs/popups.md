@@ -443,3 +443,16 @@ Lesson: sparks read as light when they are glowing bodies with short tapering ta
 
 User: "much better, let's lock it". **Rare = Shooting-star shower, ending "Implode, then explode"** (XRs2 on
 popup-r11.html, round 20 state). Next: purple (Lightning), then orange (Sky beam), green (Drop) last.
+
+## Round 21: Lightning without screen shake (2026-12-22)
+
+Purple pass. The strike itself is unchanged (liked). What the shake gave is won back around it:
+- **Before:** violet static crackles over the ground near the spot, growing wider and denser with uneven gaps, over a
+  violet glow pool that brightens; the streamer reaches up to the leader as before.
+- **Hit:** a hold of about .1 s as it lands (hit-stop), and the sword itself jolts (down, a little sideways, a small
+  tilt, settling in about .2 s); no screen shake, no camera kick.
+- **After:** arcs snap from the blade into the ground now and then (uneven gaps), each with a small pop of sparks; the
+  impact ring is narrower (half as wide) and broken into four uneven pieces with a violet edge; three glints scattered
+  unevenly instead of nine in a row.
+- Flash a little brighter: softened 124 (was 108), full 157; blue is 82, Sky beam 143 (orange gets its pass next,
+  and must end up on top).
