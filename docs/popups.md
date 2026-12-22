@@ -191,3 +191,28 @@ Critic fixes: Plunge's ledge only as it nears and a held landing glow; Slam gets
 longer rests like Meteor; Meteor's flare capped (no full-width line), cracks cool fully, a warm glow stays; First
 light taller; Halo heavier ring; Sunrise corona kept in its lane; Sigil bigger with its own spark; Summoning beams
 brighter; Grand's name waits for the sparks. Open: a rarity glow at rest?
+
+## Round 6: one animation, finished (docs/mockups/popup-r6.html)
+
+Round 5 verdict (user, 2026-12-22): "the animations feel low quality compared to the old ones", and so did the rounds
+before it. New plan: find out what today's popups have that rounds 4-5 lack, then build one animation (Drop's
+Legendary, the Meteor) to final quality next to today's Legendary; the rest waits until it beats today's.
+
+What was missing (Arrivals.lua, Popup.lua's Legendary moment and the page's copy of today, against rounds 4-5):
+- **Size of the light.** Today's sparks are soft motes 4-8 px with a glow; round 5's were 1-2 px specks, invisible on a
+  phone. Cracks and rings were hairlines.
+- **A hit made of many layers at once.** Supernova stacks a flash, a white core, a three-layer flare (7 / 40 / 110 px
+  tall), a star, three rings, 70 sparks and 14 glints in the same tenth of a second. Ours had one or two.
+- **Something that stays.** Today's keeps a halo and rising embers for 3 s, plus a rarity glow behind the item (the
+  Relic backlight). Ours went bare a second after the hit, so the rest frame looked unfinished.
+- **Colour over life.** Fire that cools white, gold, orange, red as it ages; round 5 gave every spark one colour.
+- **Tails from the path.** A long tail sampled from the flight curve (today's comet: 500 px); ours drew a short
+  streak from a few frames of history.
+- **Breadth.** 12 animations a round (the kit's rule is four, one at a time) left each a sketch.
+
+The Meteor (OPTS.X5, timing in its header): dim, a star kindles at the top left, a curved accelerating fall with the
+blade white-hot point first in the head, a 4-layer tail cooling white to red, embers shed; the ground lights up as it
+nears; 0.07 s hit-stop, then a fire fountain (140 sparks, colour by temperature, landing as coals), a ground shock of
+64 sparks, 6 molten rocks, glints, smoke; a crater whose molten bed cools to a lasting ember glow, embers rising 16/s,
+a warm backlight, a glint on the blade every 1.5 s; the blade cools to steel. Hit at 0.77 s (today's comet: 0.75 s).
+Critic: motion and fountain at the bar; fixed the hit frame wash, payoff scale, rest state, rocks, blade in flight.
