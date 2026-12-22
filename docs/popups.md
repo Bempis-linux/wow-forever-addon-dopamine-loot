@@ -358,3 +358,23 @@ selector, next to Comet for comparison.
 - Each has its own item finish (no shared mini beam above the item), and the name sits 10 px lower so it clears the
   ground mark. The critic pass flagged the wireframe dome, the coil-like funnel, the class-spell read of Whirlwind, the
   flat spear-like star angle and the vector spiral; all fixed before showing.
+
+## Round 15: Shooting-star shower taken further (2026-12-22)
+
+Verdict on round 14: the Shooting-star shower is the direction for blue ("not all the way there"); Thunderclap and Dust
+devil set aside (off the dock, code kept in the page). The user's notes: it feels low impact, should be more dramatic,
+and not so wide ("it feels like it's not part of the loot popup if the animation reaches out too wide"); design every
+part (start, falling, impact, finale, settle); a scorch fits the Sky beam (it burns down) but not falling stars; the
+ending doesn't have to be a mark, e.g. an aura on the loot.
+
+- **Start:** the spot stirs (blue motes pulled in) and a glimmer opens up-left, where the shower comes from.
+- **Falling:** five steep meteors from that one point; the first four land close round the item (within about the
+  name's width), each clearly bigger (sizes 1, 1.3, 1.7, 2.2), each knocking the blue glow on the spot one step up;
+  a beat, then the fifth, much bigger (3.2).
+- **Impact:** white core with a deep blue rim, flat flare along the ground, a short light burst no taller than the
+  item, a tight ring, the shake; the pale flash is shorter (gone in about .2 s). Measured jump 70 (was 60; Epic 108).
+- **Finale:** pieces of the star thrown up fall back round the item as hot streaks cooling to blue, each with a small
+  ping where it lands, glitter a moment and fade.
+- **Settle:** no ground mark (chosen over glitter in the ground): the item keeps the star's light, a blue aura that
+  breathes, motes drifting up.
+- Colours moved from pale white-blue to the Rare blue; white only on the heads and the core.

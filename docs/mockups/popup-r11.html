@@ -1243,56 +1243,93 @@ defSound('XRw', 3, () => { const hit = .81; for (let i = 0; i < 7; i++) tone(100
   tone(60, .16, .07, 'sine', hit - .14, 1.6, .12); tone(90, 1.1, .44, 'sine', hit, .45); tone(45, 1.6, .32, 'sine', hit); tone(150, .1, .16, 'sine', hit, .35);
   [1, 1.5, 2].forEach((m, i) => bell(SCALE[4] * m, 1.2, .035 - i * .008, hit + .06 + i * .04)); });
 
-// ---------- Shooting-star shower ----------
-// Many things falling, not a spell (no star shapes, no column of stars): five meteors with fiery-white heads and blue
-// tails come down steeply from the left one after another, the trails overlapping, each landing closer to the spot and
-// harder than the last (more sparks, a bigger scorch, a harder knock); the fifth comes onto the spot and is the hit: a
-// bright core, debris thrown on along its line of travel, dust out, the shake, and the item stands where it struck.
-// Settled: four scorches in a line leading to the item, their embers dimming one by one.
-OPTS.XRs2 = { q: 3, name: 'Shooting-star shower', desc: '<b>Shooting-star shower (Rare).</b> Five meteors with white-hot heads and blue tails come down steeply one after another, their trails overlapping, each landing closer to the spot and harder than the last with a growing splash of sparks and a scorch. The fifth comes onto the spot: that is the hit, debris thrown on along its line, and the item is standing where it struck, at the end of a line of scorches whose embers dim one by one.',
-  make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st, side } = B, N = 5, ANG = .96, sp = 48 * sc * Math.max(.6, side);
-    const gaps = [0, .09, .17, .24, .30], t0 = .1;
-    const stars = gaps.map((g, i) => { const last = i === N - 1, ex = tx - (N - 1 - i) * sp, ey = yL + (last ? 0 : (i % 2 ? 1 : -1) * rnd(4, 9) * sc), L = (last ? 330 : 250) * sc;
-      return { i, at: t0 + g, dur: last ? .17 : .15, ex, ey, sx: ex - Math.cos(ANG) * L, sy: ey - Math.sin(ANG) * L, last, hit: false, w: .5 + i * .14 }; });
-    const ITEM = ht => { const hp = h * popIn(ht), turn = .3 * Math.sin(ht * .8), heat = Math.exp(-ht * 1.3); stuck(q, tx, ty, hp, 0, 0, 0, turn);
-      if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, ty - hp * .6, 400, hp * .6 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '255,244,228', .9, 0, .9 * heat); ctx.restore(); } };
-    function touch(s) { s.hit = true; s.ht = st.age;
-      if (!s.last) { st.sh = { t: st.age, a: (2 + 1.6 * s.i) * sc, k: 10 };
-        for (let i = 0; i < 8 + 7 * s.i; i++) { const a = -ANG * .4 + rnd(-1.2, .5) - (Math.random() < .5 ? 1.2 : 0), v = rnd(160, 380) * sc * s.w; PS.add({ x: s.ex, y: s.ey - 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1300, drag: 1, s: rnd(1.2, 2) * sc, life: rnd(.35, .6), rgb: i % 3 ? '150,190,255' : '255,244,228', land: s.ey + rnd(-2, 4) }); }
-        PS.add({ kind: 'dust', x: s.ex, y: s.ey, vx: 50 * sc, vy: -10, drag: 2, s: (12 + 3 * s.i) * sc, life: .7, a: .3, rgb: '52,48,46' }); return; }
-      st.hit = st.age; st.sh = { t: st.age, a: 11 * sc, k: 8 };
-      for (let i = 0; i < 70; i++) { const a = -.3 + rnd(-.6, .35), v = rnd(350, 950) * sc; PS.add({ x: tx + rnd(-6, 6) * sc, y: yL - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, g: 900, drag: 1.4, s: rnd(1.4, 2.6) * sc, life: rnd(.45, .8), rgb: i % 4 ? '150,190,255' : '255,244,228', land: yL + rnd(-2, 10) * sc }); }
-      for (let i = 0; i < 24; i++) { const a = -Math.PI / 2 + rnd(-1.2, 1.2), v = rnd(200, 520) * sc; PS.add({ x: tx, y: yL - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1300, drag: 1, s: rnd(1.2, 2.2) * sc, life: rnd(.4, .7), rgb: '150,190,255', land: yL + rnd(-2, 8) * sc }); }
-      for (let i = 0; i < 9; i++) { const a = -.25 + rnd(-.5, .3); PS.add({ kind: 'chunk', x: tx, y: yL - 4, vx: Math.cos(a) * rnd(250, 520) * sc, vy: -rnd(150, 360), g: 1500, drag: .5, s: rnd(2.5, 4.5) * sc, life: rnd(.9, 1.4), vr: rnd(-12, 12), land: yL + rnd(-4, 12) * sc, c: '#2a2622' }); }
-      for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; PS.add({ kind: 'dust', x: tx + Math.cos(a) * 20 * sc, y: yL + Math.sin(a) * 5 * sc, vx: Math.cos(a) * rnd(220, 360) * sc + 60 * sc, vy: Math.sin(a) * 220 * sc * FY - rnd(5, 25), drag: 2.4, s: rnd(20, 30) * sc, life: rnd(1, 1.5), a: .36, rgb: '52,48,46' }); } }
+// ---------- Shooting-star shower (round 15: taken further) ----------
+// The user: "the right direction but not all the way there". Against Lightning and Sky beam it lacked (1) anticipation
+// at the spot (both build something on the ground before the hit), (2) one image you'd remember (the bolt, the beam),
+// (3) a hot reveal and (4) a settled mark with story. Now: the meteors come from one radiant point, as a real shower
+// does, so their lingering trails fan out across the sky and all point at the spot; each landing knocks a blue pool on
+// the spot one step brighter (the build) and leaves a skid scorch along its line; the fifth is bigger, lands on the
+// spot: a white-hot core, a flat flare along the ground, sparks round in a ring and up, a crater with cooling beads,
+// and the item revealed white-hot, cooling to blue. Settled: the fanned trails fade out over a second, the line of
+// skid scorches leads to the crater, embers rise from each and dim one by one. `low` = the pitch's angle (racing in
+// low from the side) instead of steep.
+function showerOpt(low) { return { q: 3, name: 'Shooting-star shower',
+  desc: `<b>Shooting-star shower (Rare).</b> The spot stirs and a glimmer opens in the sky to the left. Five meteors with white-hot heads and blue tails come down steeply one after another from one point in the sky, as a real shower does. The first four land close around the spot, each harder than the last, each leaving glittering bits of star and knocking a blue glow on the spot one step brighter. The fifth, much bigger, lands right on it: a white-hot flash along the ground, sparks in a ring, and the item is revealed white-hot, cooling to blue, while pieces of the star thrown up fall back around it and glitter a moment before they fade. No ground mark at the end: the item keeps the star's light, a soft blue aura that breathes around it, motes of it drifting up.`,
+  make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st, side } = B, N = 5, sw = Math.max(.6, side), sp = 46 * sc * sw;
+    const RAD = [tx - 190 * sc * sw, yL - 270 * sc];   // the radiant: where the shower comes from
+    const gaps = [0, .1, .19, .27, .4], t0 = .24, M = [1, 1.3, 1.7, 2.2, 3.2];
+    const stars = gaps.map((g, i) => { const last = i === N - 1, OFF = [[-52, 7], [46, -6], [-30, -9], [26, 9]], ex = tx + (last ? 0 : OFF[i][0] * sc * sw), ey = yL + (last ? 0 : OFF[i][1] * sc);
+      const k0 = last ? 0 : .06 + i * .03, sx = lerp(RAD[0], ex, k0) + rnd(-10, 10) * sc, sy = lerp(RAD[1], ey, k0) + rnd(-10, 10) * sc, ang = Math.atan2(ey - sy, ex - sx);
+      return { i, m: M[i], at: t0 + g, dur: last ? .2 : .16, ex, ey, sx, sy, ang, last, hit: false, w: .5 + i * .14 }; });
+    stars.forEach(s => { const n = s.last ? 10 : 3 + s.i, R0 = (s.last ? 26 : 8 + 3 * s.i) * sc; s.specks = Array.from({ length: n }, () => { const a = rnd(0, 6.28), r = Math.sqrt(Math.random()) * R0; return { x: s.ex + Math.cos(a) * r, y: s.ey + Math.sin(a) * r * FY, ph: rnd(0, 6), sp: rnd(3, 7), s: rnd(.8, 1.4) }; }); });
+    // the finale: pieces of the last star thrown up by the hit fall back round the item and stay in the ground glittering
+    const shards = Array.from({ length: 16 }, () => { const a = rnd(0, 6.28), r = rnd(30, 95) * sc * sw, dx = Math.cos(a) * r, dy = Math.sin(a) * r * FY, T = rnd(.55, .95); return { dx, dy, T, up: rnd(170, 260) * sc, ph: rnd(0, 6), sp: rnd(3, 7) }; });
+    const motes = Array.from({ length: 10 }, () => ({ x: tx + rnd(-30, 30) * sc, ph: rnd(0, 1), sp: rnd(.6, 1) }));
+    const shardAt = (d, k) => { const u = clamp(k / d.T); return [tx + d.dx * u, yL + d.dy * u - d.up * 4 * u * (1 - u) - 6 * sc * (1 - u)]; };
+    const glints = Array.from({ length: 6 }, (_, i) => ({ a: i / 6 * 6.28, ph: rnd(0, 1), sp: rnd(.25, .4) }));
+    const ITEM = ht => { const hp = h * popIn(ht), turn = .3 * Math.sin(ht * .8), white = Math.exp(-ht * 2.2), blue = Math.exp(-ht * .7), au = clamp((ht - .3) / .8), br = .5 + .5 * Math.sin(ht * 2.2);
+      // the aura: the item keeps the star's light, a soft blue around it that breathes, motes of it drifting up
+      if (au > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, ty - hp * .5, hp * .7, '40,120,255', (.3 + .25 * br) * au); lglow(tx, ty - 6 * sc, 30 * sc, '90,160,255', (.3 + .15 * br) * au); ctx.restore(); }
+      stuck(q, tx, ty, hp, 0, 0, 0, turn);
+      if (au > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '90,160,255', .9, 0, (.3 + .15 * br) * au);
+        for (const g of glints) { const k = (ht * g.sp + g.ph) % 1, a = g.a + ht * .5, gx = tx + Math.cos(a) * 24 * sc * (1 - k * .4), gy = ty - 8 * sc - k * hp * .95; lglow(gx, gy, 4.5 * sc, '60,140,255', .8 * Math.sin(k * Math.PI) * au); lglow(gx, gy, 1.2 * sc, '255,255,255', .8 * Math.sin(k * Math.PI) * au); } ctx.restore(); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (white > .02) tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '255,246,232', .95, 0, .95 * white);
+      if (blue > .02) { ctx.beginPath(); ctx.rect(tx - 200, ty - hp * .45, 400, hp * .45 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '120,170,255', .9, 0, .7 * blue * (1 - white * .6)); } ctx.restore(); };
+    function touch(s) { s.hit = true; s.ht = st.age; st.pool = (st.pool || 0) + 1; st.knock = st.age;
+      const fx = Math.cos(s.ang), fy = Math.sin(s.ang);
+      if (!s.last) { st.sh = { t: st.age, a: 2.4 * s.m * s.m * sc, k: 10 };
+        for (let i = 0; i < Math.round(12 * s.m * s.m); i++) { const a = Math.atan2(-.5, fx) + rnd(-.7, .5) + (Math.random() < .3 ? Math.PI * .7 : 0), v = rnd(160, 420) * sc * (.5 + .3 * s.m); PS.add({ x: s.ex, y: s.ey - 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1300, drag: 1, s: rnd(1.2, 2) * sc, life: rnd(.35, .6), rgb: i % 3 ? '70,150,255' : '230,240,255', land: s.ey + rnd(-2, 4) }); }
+        for (let i = 0; i < 1 + s.i; i++) PS.add({ kind: 'chunk', x: s.ex, y: s.ey - 2, vx: fx * rnd(120, 260) * sc, vy: -rnd(120, 240), g: 1400, drag: .6, s: rnd(1.8, 3) * sc, life: rnd(.7, 1), vr: rnd(-12, 12), land: s.ey + rnd(0, 5), c: '#2a2622' });
+        PS.add({ kind: 'dust', x: s.ex, y: s.ey, vx: fx * 60 * sc, vy: -10, drag: 2, s: (12 + 4 * s.i) * sc, life: .8, a: .3, rgb: '52,48,46' }); return; }
+      st.hit = st.age; st.sh = { t: st.age, a: 15 * sc, k: 7 };
+      for (let i = 0; i < 50; i++) { const a = rnd(0, 6.28), v = rnd(200, 420) * sc; PS.add({ x: tx + Math.cos(a) * 10 * sc, y: yL + Math.sin(a) * 3 * sc, vx: Math.cos(a) * v, vy: Math.sin(a) * v * FY - rnd(20, 90), g: 700, drag: 2, s: rnd(1.3, 2.4) * sc, life: rnd(.45, .8), rgb: i % 4 ? '150,190,255' : '255,244,228', land: yL + Math.sin(a) * 50 * sc * FY + rnd(0, 6) }); }
+      for (let i = 0; i < 70; i++) { const a = -Math.PI / 2 + rnd(-.55, .55), v = rnd(380, 980) * sc; PS.add({ x: tx, y: yL - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1300, drag: 1, s: rnd(1.4, 2.6) * sc, life: rnd(.5, .9), rgb: i % 3 ? '150,190,255' : '255,255,255', land: yL + rnd(-2, 10) * sc }); }
+      for (let i = 0; i < 9; i++) { const a = Math.atan2(-.6, fx) + rnd(-.6, .6); PS.add({ kind: 'chunk', x: tx, y: yL - 4, vx: Math.cos(a) * rnd(150, 330) * sc, vy: -rnd(260, 520), g: 1500, drag: .5, s: rnd(2.5, 4.5) * sc, life: rnd(.9, 1.4), vr: rnd(-12, 12), land: yL + rnd(-4, 12) * sc, c: '#2a2622' }); }
+      for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28; PS.add({ kind: 'dust', x: tx + Math.cos(a) * 22 * sc, y: yL + Math.sin(a) * 5 * sc, vx: Math.cos(a) * rnd(80, 150) * sc, vy: Math.sin(a) * 220 * sc * FY - rnd(5, 25), drag: 2.4, s: rnd(20, 30) * sc, life: rnd(1, 1.5), a: .36, rgb: '52,48,46' }); } }
     return { get done() { return st.dead; },
-      cam() { const [sx, sy] = shakeOf(st.sh, st.age); if (st.hit === undefined) return { cx: tx, cy: yL, z: 1, x: sx, y: sy }; const e = Math.exp(-(st.age - st.hit) * 9); return { cx: tx, cy: yL, z: 1 + .055 * e, x: sx + 6 * e, y: sy + 9 * e }; },
+      cam() { const [sx, sy] = shakeOf(st.sh, st.age); if (st.hit === undefined) return { cx: tx, cy: yL, z: 1, x: sx, y: sy }; const e = Math.exp(-(st.age - st.hit) * 9); return { cx: tx, cy: yL, z: 1 + .08 * e, x: sx, y: sy + 13 * e }; },
       update(dt) { st.age += dt; for (const s of stars) if (!s.hit && st.age >= s.at + s.dur) touch(s);
-        if (st.hit !== undefined && st.out < 0) { st.m = (st.m || 0) + dt * 3; while (st.m >= 1) { st.m--; const s = pick(stars); if (st.age - s.ht > 1 + s.i * .25 && !s.last) continue; PS.add({ kind: 'ember', x: s.ex + rnd(-6, 6) * sc, y: s.ey, vx: rnd(-6, 6), vy: -rnd(16, 40), drag: .5, g: -6, wob: 12, s: rnd(1, 1.5) * sc, life: rnd(1.2, 2), rgb: Math.random() < .3 ? '255,244,228' : '150,190,255' }); } }
+        // sparks shed off each head in flight
+        for (const s of stars) { const u = (st.age - s.at) / s.dur; if (u < 0 || u >= 1 || s.hit) continue; const p = eIn(u) * .6 + u * .4, hx = lerp(s.sx, s.ex, p), hy = lerp(s.sy, s.ey, p); if (Math.random() < (s.last ? .9 : .5)) PS.add({ x: hx, y: hy, vx: Math.cos(s.ang) * 60, vy: 40, g: 500, drag: 2, s: rnd(.9, 1.5) * sc, life: rnd(.25, .45), rgb: '170,205,255' }); }
+        if (st.hit !== undefined && st.out < 0) { st.m = (st.m || 0) + dt * 2; while (st.m >= 1) { st.m--; const s = pick(stars); if (!s.last) continue; PS.add({ kind: 'ember', x: s.ex + rnd(-8, 8) * sc, y: s.ey, vx: rnd(-6, 6), vy: -rnd(16, 40), drag: .5, g: -6, wob: 12, s: rnd(1, 1.6) * sc, life: rnd(1.2, 2), rgb: Math.random() < .3 ? '255,244,228' : '150,190,255' }); } }
         PS.step(dt); skyLife(B, dt, st.hit, q); },
       draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1; ctx.save(); ctx.globalAlpha = f;
-        // the scorches: flat dark marks on the ground, a few embers in each, dimming one by one
-        for (const s of stars) { if (!s.hit) continue; const k = t - s.ht, cool = Math.exp(-k * (s.last ? .7 : 1.6 - s.i * .25)), R = (s.last ? 30 : 9 + 3.5 * s.i) * sc;
-          ctx.save(); ctx.translate(s.ex, s.ey); ctx.scale(1.25, FY); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.4); sg.addColorStop(0, 'rgba(10,9,9,.75)'); sg.addColorStop(.65, 'rgba(10,9,9,.4)'); sg.addColorStop(1, 'rgba(10,9,9,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R * 1.4, 0, 7); ctx.fill();
-          ctx.globalCompositeOperation = 'lighter'; lglow(0, 0, R * (1 + 2 * Math.exp(-k * 9)), '150,190,255', .2 + .6 * cool); for (let e = 0; e < 3; e++) { const ex = Math.cos(e * 2.1 + s.i) * R * .5, ey = Math.sin(e * 2.1 + s.i) * R * .5; lglow(ex, ey, 3 * sc, '200,220,255', .25 + .6 * cool * (.6 + .4 * Math.sin(t * 9 + e))); } ctx.restore(); }
+        // where each star landed: a faint dent, and bits of star in the ground glittering (no scorch: stars don't burn
+        // down like the Sky beam); the blue under them settles to a low glow that stays
+        for (const s of stars) { if (!s.hit) continue; const k = t - s.ht, cool = Math.exp(-k * (s.last ? 1.2 : 2.2)), Rr = (s.last ? 30 : 9 + 3 * s.i) * sc, gone = 1 - clamp((t - (st.hit === undefined ? 99 : st.hit) - .9) / .9); if (gone <= 0) continue; ctx.save(); ctx.globalAlpha *= gone;
+          ctx.save(); ctx.translate(s.ex, s.ey); ctx.scale(1, FY); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, Rr * 1.3); sg.addColorStop(0, 'rgba(24,22,22,.4)'); sg.addColorStop(1, 'rgba(24,22,22,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, Rr * 1.3, 0, 7); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter'; lglow(0, 0, Rr * (1.1 + 1.6 * Math.exp(-k * 9)), '120,170,255', .14 + .55 * cool); ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of s.specks) { const tw = .5 + .5 * Math.sin(t * p.sp + p.ph); lglow(p.x, p.y, 4 * sc * p.s, '150,190,255', .25 + .35 * tw + .4 * cool); lglow(p.x, p.y, 1.2 * sc * p.s, '255,255,255', .35 + .55 * tw * tw); } ctx.restore(); ctx.restore();
+          // the ring each landing knocks out across the ground
+          if (k < .35) { const w = k / .35, rr = (s.last ? 0 : 10 * s.m * sc) + (s.last ? 0 : 22 * s.m * sc * eOut(w)); if (!s.last) { ctx.save(); ctx.translate(s.ex, s.ey); ctx.scale(1, FY); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(60,140,255,${.8 * (1 - w)})`; ctx.lineWidth = 2 * s.m * sc; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.restore(); } } }
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        // the meteors: white-hot head, blue tail tapering out; each trail lingers a moment after it lands
-        for (const s of stars) { const u = (t - s.at) / s.dur; if (u < 0) continue; const lin = s.hit ? 1 - clamp((t - s.ht) / .22) : 1; if (lin <= 0) continue;
-          const p = s.hit ? 1 : eIn(clamp(u)) * .6 + clamp(u) * .4, hx = lerp(s.sx, s.ex, p), hy = lerp(s.sy, s.ey, p), L = (s.last ? 230 : 150) * sc * (s.hit ? lin : Math.min(1, u * 3));
-          lstreak(hx - Math.cos(ANG) * L, hy - Math.sin(ANG) * L, hx, hy, (s.last ? 8 : 4.5) * sc, .9 * lin, '150,190,255');
-          if (!s.hit) { lglow(hx, hy, (s.last ? 26 : 14) * sc, '220,232,255', .9); lglow(hx, hy, (s.last ? 8 : 4.5) * sc, '255,246,232', 1); }
-          if (s.last && !s.hit) { ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 80 * sc, '150,190,255', .35 * p); ctx.restore(); } }
-        if (ht >= 0 && ht < .5) { const w = ht / .5, rr = 30 * sc + 220 * sc * side ** .5 * eOut(w); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = `rgba(150,190,255,${.16 * (1 - w)})`; ctx.lineWidth = 14 * sc * (1 - w * .5); ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.restore(); }
-        if (ht >= 0 && ht < .3) { const a = 1 - eOut(ht / .3); lglow(tx, yL - 6, 70 * sc, '255,246,232', 1 * a); lglow(tx, yL - h * .3, h * 1.1, '200,220,255', .6 * a); ctx.save(); ctx.translate(tx + 20 * sc, yL - 4); ctx.scale(1, .3); lglow(0, 0, 140 * sc, RB.BW, .7 * a); ctx.restore(); }
+        // the start: the spot stirs (motes lifting off it) and a glimmer opens where the shower will come from
+        if (ht < 0 && t < stars[0].at + .05) { const u = clamp(t / .24), fl = .85 + .15 * Math.sin(t * 40); lglow(RAD[0], RAD[1], (10 + 34 * u) * sc, '50,130,255', .8 * u * fl); lglow(RAD[0], RAD[1], (3 + 5 * u) * sc, '255,255,255', u); }
+        if (ht < 0) for (const m of motes) { const k = (t * m.sp * 1.5 + m.ph) % 1, mx = lerp(m.x + (m.x - tx) * 1.5, tx, k); lglow(mx, yL - (1 - k) * 30 * sc, 2.6 * sc, '90,160,255', .8 * Math.sin(k * Math.PI) * clamp(t / .2)); }
+        if (ht >= 0) for (const d of shards) { const k = ht - .04, gone = 1 - clamp((ht - 1.6) / .8); if (k < 0 || gone <= 0) continue; ctx.save(); ctx.globalAlpha *= gone; const [px, py] = shardAt(d, k); if (k < d.T) { const [qx, qy] = shardAt(d, Math.max(0, k - .05)), hot = 1 - k / d.T; lstreak(qx, qy, px, py, 2.6 * sc, .9, hot > .5 ? '200,225,255' : '70,150,255'); lglow(px, py, 4 * sc, hot > .5 ? '230,240,255' : '90,160,255', .9); } else { const tw = .5 + .5 * Math.sin(t * d.sp + d.ph), fl = Math.exp(-(k - d.T) * 8); lglow(px, py, (4 + 10 * fl) * sc, '60,140,255', .3 + .3 * tw + .6 * fl); if (fl > .05) { ctx.save(); ctx.translate(px, py); ctx.scale(1, FY); ctx.strokeStyle = `rgba(90,160,255,${.7 * fl})`; ctx.lineWidth = 1.2 * sc; ctx.beginPath(); ctx.arc(0, 0, (3 + 12 * (1 - fl)) * sc, 0, 7); ctx.stroke(); ctx.restore(); } lglow(px, py, 1.2 * sc, '255,255,255', .35 + .55 * tw * tw); } ctx.restore(); }
+        // the build on the spot: a blue pool knocked one step brighter by each landing
+        if (ht < 0 && st.pool) { const kn = Math.exp(-(t - st.knock) * 7), lv = st.pool / 4; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (30 + 50 * lv) * sc, '50,130,255', .2 + .5 * lv + .35 * kn); lglow(0, 0, (6 + 12 * lv) * sc, '190,215,255', .35 * lv + .5 * kn); ctx.restore(); }
+        // the trails: crisp while falling, then they linger, fanned out from the radiant, fading
+        for (const s of stars) { const u = (t - s.at) / s.dur; if (u < 0) continue; const p = s.hit ? 1 : eIn(clamp(u)) * .6 + clamp(u) * .4, hx = lerp(s.sx, s.ex, p), hy = lerp(s.sy, s.ey, p);
+          if (!s.hit) { const L = Math.hypot(hx - s.sx, hy - s.sy); lstreak(s.sx + (hx - s.sx) * .1, s.sy + (hy - s.sy) * .1, hx, hy, 8 * s.m * sc, .45, '40,120,255'); lstreak(hx - Math.cos(s.ang) * Math.min(L, 160 * sc), hy - Math.sin(s.ang) * Math.min(L, 160 * sc), hx, hy, 3.4 * s.m * sc, 1, '90,160,255');
+            lglow(hx, hy, 13 * s.m * sc, '90,160,255', .9); lglow(hx, hy, 4.2 * s.m * sc, '255,250,242', 1); }
+          else { const k = t - s.ht, a = .4 * (1 - clamp(k / .25)); if (a > .01) lstreak(lerp(s.sx, s.ex, clamp(k / .25)), lerp(s.sy, s.ey, clamp(k / .25)), s.ex, s.ey - 4 * sc, 3 * s.m * sc, a, '40,120,255'); } }
+        // the hit: white-hot core, a flat flare along the ground
+        if (ht >= 0 && ht < .45) { const a = 1 - eOut(ht / .45); lglow(tx, yL - 6, 110 * sc, '40,120,255', .9 * a); lglow(tx, yL - 6, 48 * sc, '255,250,242', a); ctx.save(); ctx.translate(tx, yL - 4); ctx.scale(1, .14); lglow(0, 0, 120 * sc * side ** .5, '120,180,255', .95 * a); ctx.restore(); lglow(tx, yL - h * .35, h * 1.25, '200,220,255', .7 * a);
+          // a short upward burst of light out of the strike, no taller than the item
+          const cw = 26 * sc * (1 - ht / .45); ctx.save(); const cg = ctx.createLinearGradient(0, yL, 0, yL - h * 1.3); cg.addColorStop(0, `rgba(230,240,255,${.9 * a})`); cg.addColorStop(1, 'rgba(150,190,255,0)'); ctx.fillStyle = cg; ctx.fillRect(tx - cw / 2, yL - h * 1.3, cw, h * 1.3); ctx.restore(); }
+        if (ht >= 0 && ht < .3) { const w = ht / .3, rr = 30 * sc + 85 * sc * side ** .5 * eOut(w); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = `rgba(50,135,255,${.6 * (1 - w)})`; ctx.lineWidth = 14 * sc * (1 - w * .5); ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.restore(); }
         ctx.restore();
         PS.draw(f);
         if (ht >= 0) ITEM(ht);
         ctx.restore();
-        if (ht >= 0 && ht < .35) fullFlash(.34 * (ht < .05 ? 1 : 1 - eOut((ht - .05) / .3)), '225,236,255');
-        if (ht >= 0) R10name(x, yL + 56 * sc, sc, clamp((ht - .35) / .3), f, st.out, q); } }; } };
-defSound('XRs2', 3, () => { const hit = .57; [.25, .34, .42, .49].forEach((at, i) => { tone(SCALE[i % 5] * 2, .18, .04 + i * .012, 'sine', at, .7, .005); tone(90 - i * 6, .2, .07 + i * .025, 'sine', at, .6); });
-  tone(80, 1.2, .46, 'sine', hit, .45); tone(40, 1.8, .32, 'sine', hit); tone(160, .1, .2, 'sine', hit, .35);
-  [1, 1.5, 2].forEach((m, i) => bell(SCALE[2] * m, 1.2, .04 - i * .008, hit + .06 + i * .04)); });
+        if (ht >= 0 && ht < .2) fullFlash(.4 * (ht < .04 ? 1 : 1 - eOut(clamp((ht - .04) / .14))), '225,236,255');
+        if (ht >= 0) R10name(x, yL + 56 * sc, sc, clamp((ht - .35) / .3), f, st.out, q); } }; } }; }
+OPTS.XRs2 = showerOpt(false);
+function showerSound() { const hit = .78; [.4, .5, .59, .67].forEach((at, i) => { tone(SCALE[i % 5] * 2, .2, .035 + i * .012, 'sine', at, .7, .005); tone(SCALE[i % 5] * 3, .14, .015 + i * .005, 'sine', at + .01, .8, .005); tone(90 - i * 6, .22, .07 + i * .025, 'sine', at, .6); });
+  tone(80, 1.4, .55, 'sine', hit, .45); tone(40, 2, .4, 'sine', hit); tone(160, .1, .2, 'sine', hit, .35);
+  [1, 1.5, 2, 3].forEach((m, i) => bell(SCALE[2] * m, 1.4, .042 - i * .008, hit + .06 + i * .05)); [.62, .74, .85, .95].forEach((d, i) => bell(SCALE[(i * 2) % 5] * 4, .5, .012 - i * .002, hit + d)); }
+defSound('XRs2', 3, showerSound);
 
 
 
@@ -1349,9 +1386,9 @@ function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
 const QN2 = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' }, TODAYN = { 2: 'Fireflies', 3: 'Sapphire flare', 4: 'Implosion', 5: 'Comet + Supernova' };
-const ROWS = [[2, ['XU1', 'XU2']], [3, ['XRt', 'XRw', 'XRs2', 'XR1']], [4, ['XLs', 'XL']], [5, ['XB']]];
+const ROWS = [[2, ['XU1', 'XU2']], [3, ['XRs2', 'XR1']], [4, ['XLs', 'XL']], [5, ['XB']]];
 const sel = (id, q, opts) => `<select id="${id}" style="background:#1a1712;color:${QHEX[q]};border:1px solid #4a3f2a;border-radius:6px;padding:4px 6px;font:inherit">${opts.map(o => `<option value="${o}">${OPTS[o].name}</option>`).join('')}</select>`;
-pickTab.innerHTML = `<div class="prow"><b>Play the set</b><div class="opts" style="flex-wrap:wrap;gap:6px">${sel('setU', 2, ['XU1', 'XU2'])}${sel('setR', 3, ['XRt', 'XRw', 'XRs2', 'XR1'])}${sel('setE', 4, ['XLs', 'XL'])}<span class="opt"><button class="pbtn" id="setPlay" style="color:${QHEX[5]}">▶ Uncommon to Legendary</button></span></div></div>` +
+pickTab.innerHTML = `<div class="prow"><b>Play the set</b><div class="opts" style="flex-wrap:wrap;gap:6px">${sel('setU', 2, ['XU1', 'XU2'])}${sel('setR', 3, ['XRs2', 'XR1'])}${sel('setE', 4, ['XLs', 'XL'])}<span class="opt"><button class="pbtn" id="setPlay" style="color:${QHEX[5]}">▶ Uncommon to Legendary</button></span></div></div>` +
   ROWS.map(([q, ids]) => `<div class="prow"><b style="color:${QHEX[q]}">${QN2[q]}</b></div>` + ids.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[q]}">Alone</button></span><span class="opt"><button class="pbtn" data-p="${id}:side">Beside today</button></span>${q < 4 ? `<span class="opt"><button class="pbtn" data-p="${id}:trio">Beside Lightning + Sky beam</button></span>` : ''}</div></div>`).join('') + `<div class="prow"><b>Today</b><div class="opts"><span class="opt today"><button class="pbtn" data-p="T${q}:spot">${TODAYN[q]}</button></span></div></div>`).join('');
 function markSet(id) { fdesc.innerHTML = '<b>The set, in order.</b> Now: ' + OPTS[id].name + '.<br><br>' + OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { const ids = ['setU', 'setR', 'setE'].map(i => document.getElementById(i).value).concat('XB'); play(ids[0], 'spot'); SEQ = ids.slice(1); markSet(ids[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
