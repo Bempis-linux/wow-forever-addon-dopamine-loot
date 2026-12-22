@@ -264,3 +264,14 @@ frame (r7) jump 178, cover 81%; this jump 178, cover 82%, peak at the contact fr
 today's keyframes. Critic open points: the grey wash when today's flash plays over the dim right after the white
 frame; the impact frame reads as a blank slide; the rock too small on a phone; the crater too faint. Paused for pitches
 (user: "pitch a few ideas like in 1.4.0"); this is pitch 1.
+
+## Round 10: the four picked pitches (docs/mockups/popup-r10.html)
+
+Pitches (2026-12-22): 1 Straight into today's burst, 2 Buried then erupts, 3 Mould break, 4 Ground buckles, 5 Meteor
+shower drumroll, 6 Lightning strike, 7 Sky beam. The user picked 4, 5, 6 and 7; each built as its own scene (XG, XM,
+XL, XB), weapon hidden until the hit, a slow beat (.25-.3 speed), one sharp instant, its own settled mark (cracked slab
+ring, five smouldering craters, a branching lightning scar, a burnt ring).
+Measured (mean luma jump at the hit / screen over luma 150 at the peak / contact to peak), today's Legendary 100 / 1% /
+0 ms with a 4 px shake: Ground buckles 145 / 82% / 0, Meteor shower 140 / 82% / 0, Lightning 149 / 82% / 0, Sky beam
+143 / 82% / 0; shakes 16-18 px with a zoom kick of 1.08-1.09. Critic: Lightning strongest; Sky beam closest to today's
+look; settled frames could each carry a bigger lasting mark.
