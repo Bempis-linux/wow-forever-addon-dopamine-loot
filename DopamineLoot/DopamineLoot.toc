@@ -41,6 +41,10 @@ Arrivals.lua
 RainFx.lua
 Pages.lua
 GatherPage.lua
+WindowData.lua
+WindowKit.lua
+Window.lua
+WindowCompact.lua
 XPBar.lua
 XPKill.lua
 XPKit.lua

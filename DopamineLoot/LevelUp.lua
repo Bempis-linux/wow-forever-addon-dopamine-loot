@@ -265,7 +265,8 @@ end
 -- another unit-frame addon hides Blizzard's player frame: then only the sheet plays, at its own movable spot
 local alone = CreateFrame("Frame", nil, UIParent)
 alone:SetSize(190, H0 + 28)
-ns.Mover.Register({ key = "levelup", frame = alone, label = "Level-up sheet",
+ns.Mover.Register({ key = "levelup", frame = alone, label = "Level-up",
+  when = function() return ns.settings.levelUpAlone or not (PlayerFrame and PlayerFrame:IsVisible()) end,
   point = "TOPLEFT", x = 110, y = -110 })
 
 -- its size (the frame resized, not scaled, so its saved spot holds); the Move frames box follows

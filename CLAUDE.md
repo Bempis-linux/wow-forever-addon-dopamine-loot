@@ -58,6 +58,8 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   GatherPage.lua           "Professions" page (native): gathering, crafting, skill-up look, tests
   Settings.lua             first page + helpers: ns.Native (plain pages on our own frames: Toggle, Slider, Choice, Button),
                            ns.UI (custom controls incl. Dropdown)
+  WindowData.lua           our settings window (/dl): every feature, setting and test; WindowKit.lua its controls;
+  Window.lua               the full window (tiles, pages, search, moving and sizing); WindowCompact.lua the small panel
   Look.lua                 "Popups" page (custom: live preview): when, style, size, the 3D item, item ID check
   Arrivals.lua             popup arrivals per rarity (ns.ARRIVALS, ns.ArrivalFor) and the "Arrivals" page
   RainFx.lua               "Loot rain" page (native): when, where, afterwards, effects by group, tests
@@ -68,7 +70,7 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   LevelUp.lua              the level-up (1.6.0): charge + gold Edge strikes on the player frame's bars, the stat sheet
                            under them (alone at a Move frames spot when another addon replaces the frame)
   Media/*.tga, *.ogg       original art (tools/gen_textures.lua, white, tinted in game) and sounds
-                           (tools/gen_sounds.sh, ffmpeg-synthesized)
+                           (tools/gen_sounds.sh, ffmpeg-synthesized; the window's Win*: tools/gen_window_sounds.py)
 docs/plan.md             design, data model, roadmap, rain ideas
 docs/skillup.md          the skill-up workstream (current focus): status, locked craft rings, page notes; skillup-rounds.md = every round
 docs/mockups/            HTML mockups (rain.html: the rain prototype, same physics, effect toggles)
@@ -129,8 +131,8 @@ Decisions (don't undo without asking; details in `docs/plan.md`):
   for every feature, Move frames, quick tests), Popups (custom), Arrivals, Loot rain, Sounds, Professions
   (native: gathering details, Create All pile, skill-up bar look Crafted/Simple, tests); Advanced and Blizzard
   assets removed for 1.0. A feature's page holds its details. The
-  main on/off switches are on the first page only until our own settings window replaces these pages (design locked
-  2026-12-22, `docs/settings-window.md`): there each switch is on its feature's tile, beside its settings and in compact.
+  main on/off switches are on the first page only until our own settings window replaces these pages (locked and in
+  its first test build 2026-12-22, `docs/settings-window.md`): there each switch is on its feature's tile, beside its settings and in compact.
   Native unless a page needs a live preview.
 - **Settings pages only** (user, 2026-11-04; overrides the kit's command/page parity): `/dl` opens the
   settings and there are no other commands. Every setting and test is a control on a page (number field

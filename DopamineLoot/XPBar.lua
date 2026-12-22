@@ -59,7 +59,8 @@ function X.StandSize()
     if ns.Mover then ns.Mover.Fit("xpfx") end
   end
 end
-ns.Mover.Register({ key = "xpfx", frame = stand, label = "XP effects (own spot)", point = "BOTTOM", x = 0, y = 90,
+ns.Mover.Register({ key = "xpfx", frame = stand, label = "XP bar", point = "BOTTOM", x = 0, y = 90,
+  when = function() return X.OwnSpot() end,
   preview = function(on) standPreview:SetShown(on and X.OwnSpot()) end })
 
 local function AtMax()

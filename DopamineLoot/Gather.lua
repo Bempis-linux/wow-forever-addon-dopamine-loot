@@ -288,7 +288,7 @@ local function Create()
   column = CreateFrame("Frame", nil, UIParent)
   column:SetSize(ROW_W, 120)
   ns.LootColumn = column
-  ns.Mover.Register({ key = "tally", frame = column, label = "Loot column", point = "TOPRIGHT", x = -18, y = -230, w = ROW_W, h = 120 })
+  ns.Mover.Register({ key = "tally", frame = column, label = "Loot window", point = "TOPRIGHT", x = -18, y = -230, w = ROW_W, h = 120 })
 end
 
 ns.OnInit(function()

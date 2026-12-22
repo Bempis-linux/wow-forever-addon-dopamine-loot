@@ -399,3 +399,52 @@ local function CornerD(u, v) return math.sqrt((1 - u) ^ 2 + (1 - v) ^ 2) end
 Write("LUCorner", Fill(Canvas(32, 32), function(u, v) return Edge(CornerD(u, v), 1, 1 / 32) end))
 Write("LUCornerRim", Fill(Canvas(32, 32), function(u, v) return Edge(math.abs(CornerD(u, v) - 0.9375), 0.0625, 1 / 32) end))
 Write("LUArrow", Fill(Canvas(32, 20), function(u, v) return Edge(math.abs(u - 0.5) * 2 - (1 - v), 0, 0.06) end))
+
+-- 1.7.0 our own settings window (docs/mockups/settings-window-r8.html): its icons, drawn as round-capped strokes on the
+-- page's 16-unit grid (x right, y down), 1.7 units wide. WinDot: a crisp round dot (switch knobs and ends)
+local function Icon(name, lines, width)
+  local half = (width or 1.7) / 2
+  Write(name, Fill(Canvas(64, 64), function(u, v)
+    local x, y, best = u * 16, (1 - v) * 16, 99
+    for _, l in ipairs(lines) do
+      for i = 1, #l - 3, 2 do
+        local ax, ay, bx, by = l[i], l[i + 1], l[i + 2], l[i + 3]
+        local dx, dy = bx - ax, by - ay
+        local len = dx * dx + dy * dy
+        local t = len > 0 and math.max(0, math.min(1, ((x - ax) * dx + (y - ay) * dy) / len)) or 0
+        best = math.min(best, math.sqrt((x - ax - t * dx) ^ 2 + (y - ay - t * dy) ^ 2))
+      end
+    end
+    return (half + 0.14 - best) / 0.28 -- (about one pixel of soft edge)
+  end))
+end
+local function Arc(cx, cy, r, a0, a1, n) -- degrees, clockwise on the page
+  local l = {}
+  for i = 0, n do local a = math.rad(a0 + (a1 - a0) * i / n); l[#l + 1] = cx + r * math.cos(a); l[#l + 1] = cy + r * math.sin(a) end
+  return l
+end
+Icon("WinMove", { { 8, 1.8, 8, 14.2 }, { 1.8, 8, 14.2, 8 }, { 6, 3.6, 8, 1.6, 10, 3.6 }, { 6, 12.4, 8, 14.4, 10, 12.4 },
+  { 3.6, 6, 1.6, 8, 3.6, 10 }, { 12.4, 6, 14.4, 8, 12.4, 10 } })
+Icon("WinCompact", { { 2, 2.5, 6.5, 2.5, 6.5, 13.5, 2, 13.5, 2, 2.5 }, { 9.5, 4, 14, 4 }, { 9.5, 8, 14, 8 }, { 9.5, 12, 14, 12 } })
+Icon("WinFull", { { 2, 2.5, 7, 2.5, 7, 7.5, 2, 7.5, 2, 2.5 }, { 9.5, 2.5, 14, 2.5, 14, 7.5, 9.5, 7.5, 9.5, 2.5 },
+  { 2, 10, 7, 10, 7, 13.5, 2, 13.5, 2, 10 }, { 9.5, 10, 14, 10, 14, 13.5, 9.5, 13.5, 9.5, 10 } })
+Icon("WinClose", { { 3.6, 3.6, 12.4, 12.4 }, { 12.4, 3.6, 3.6, 12.4 } })
+Icon("WinPrev", { { 10, 3.4, 5.6, 8, 10, 12.6 } })
+Icon("WinNext", { { 6, 3.4, 10.4, 8, 6, 12.6 } })
+Icon("WinUp", { { 3, 10.2, 8, 5.4, 13, 10.2 } })
+Icon("WinDown", { { 3, 5.8, 8, 10.6, 13, 5.8 } })
+Icon("WinUndo", { Arc(8.2, 8.6, 5, -150, 120, 24), { 3.2, 2.6, 3.6, 6.4, 7.4, 6 } })
+do
+  local lid = {}
+  for i = 0, 16 do local t = i / 16; lid[#lid + 1] = 1.5 + 13 * t; lid[#lid + 1] = 8 - 4.2 * math.sin(math.pi * t) end
+  local low = {}
+  for i = 0, 16 do local t = i / 16; low[#low + 1] = 1.5 + 13 * t; low[#low + 1] = 8 + 4.2 * math.sin(math.pi * t) end
+  Icon("WinEye", { lid, low, Arc(8, 8, 1.7, 0, 360, 16) }, 1.5)
+  Icon("WinEyeOff", { lid, low, Arc(8, 8, 1.7, 0, 360, 16), { 3, 13.5, 13, 2.5 } }, 1.5)
+end
+Write("WinPlay", Fill(Canvas(64, 64), function(u, v) -- a filled triangle pointing right
+  local x = (u - 0.24) / 0.6
+  return math.min(1 + x * 38, ((1 - x) / 2 * 0.72 - math.abs(v - 0.5)) * 64 + 0.5)
+end))
+Write("WinDot", Fill(Canvas(64, 64), function(u, v) return (1 - R(u, v)) * 31 end))
+Write("WinGrip", Fill(Canvas(32, 32), function(u, v) return (u - v) * 22 end)) -- the resize corner (bottom right)

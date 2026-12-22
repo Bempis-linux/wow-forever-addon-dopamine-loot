@@ -1513,7 +1513,7 @@ end
 local function Click(button)
   if button == "RightButton" and IsShiftKeyDown() then Pack.End()
   elseif button == "RightButton" then Pack.ShowHide()
-  else ns:OpenSettings() end
+  else ns:ToggleUI() end
 end
 Pack.Click = Click
 local function CreateMinimapButton()
@@ -1779,6 +1779,11 @@ end)
 ---------------------------------------------------------------------------
 -- The "Loot window" settings page (native)
 ---------------------------------------------------------------------------
+function Pack.TestNight() -- a test gather with the lantern lit for 30 seconds, whatever the game time
+  tl.nightUntil = GetTime() + 30
+  ns.RunAction("testgather", ns.settings.testGather or "herb")
+end
+
 local sub
 local function CreatePage()
   local N = ns.Native
@@ -1818,10 +1823,7 @@ local function CreatePage()
     "Dopamine Loot's button on the minimap: left-click opens these settings, right-click shows or hides the loot window, shift-right-click ends the gathering session. The addon menu entry stays either way.", true,
     function() Pack.SyncMinimap() end)
   N.Header(layout, "Try it")
-  N.Button(layout, "The night lantern", "Test night", function()
-    tl.nightUntil = GetTime() + 30
-    ns.RunAction("testgather", ns.settings.testGather or "herb")
-  end, "Opens the loot window with a test gather and lights the night lantern under it for 30 seconds, whatever the game time.")
+  N.Button(layout, "The night lantern", "Test night", Pack.TestNight, "Opens the loot window with a test gather and lights the night lantern under it for 30 seconds, whatever the game time.")
 end
 
 function ns:OpenPack()

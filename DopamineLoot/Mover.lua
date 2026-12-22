@@ -4,8 +4,8 @@
 --     x = -16, y = -200, w = 210, h = 120, preview = function(on) ... end })
 -- and the frame is placed from the saved spot (ns.settings.pos[key]), else the default (point on
 -- UIParent's same point, offset x, y). "Move frames" (a settings button: ns.Mover.Unlock) shows a
--- labeled box over every registered frame: drag to move, right-click to put it back; "Done" on the bar
--- at the top locks them again. preview(on) lets a frame show sample content while it's being placed.
+-- labeled box over every registered frame: drag to move, right-click to put it back; "Undo" and "Done" on
+-- the bar at the top. preview(on) lets a frame show sample content while it's being placed.
 -- Only our own frames are moved; the game's Edit Mode is left alone (no hooks into Blizzard's UI).
 local _, ns = ...
 
@@ -15,6 +15,8 @@ ns.Mover = Mover
 local list = {}   -- key -> def, in registration order in `order`
 local order = {}
 local unlocked = false
+local onDone      -- runs once after Done (the settings window comes back)
+local before      -- the saved spots when moving began (Undo)
 local bar         -- the "Done" bar shown while moving
 local MIN_W, MIN_H = 80, 24
 
@@ -54,11 +56,17 @@ local function Handle(d)
   h:EnableMouse(true)
   h:RegisterForDrag("LeftButton")
   h:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-  h:SetBackdropColor(0.25, 0.55, 1, 0.22)
-  h:SetBackdropBorderColor(0.45, 0.75, 1, 0.9)
-  local label = h:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  label:SetPoint("CENTER")
+  h:SetBackdropColor(1, 0.83, 0.42, 0.12)
+  h:SetBackdropBorderColor(1, 0.83, 0.42, 0.95)
+  local tag = h:CreateTexture(nil, "ARTWORK")
+  tag:SetTexture("Interface\\Buttons\\WHITE8X8")
+  tag:SetVertexColor(0.043, 0.039, 0.047, 0.92)
+  local label = h:CreateFontString(nil, "OVERLAY")
+  label:SetFont("Fonts\\FRIZQT__.TTF", 13, "")
+  label:SetTextColor(1, 0.83, 0.42)
+  label:SetPoint("TOPLEFT", 8, -4)
   label:SetText(d.label)
+  tag:SetPoint("TOPLEFT", 1, -1); tag:SetPoint("BOTTOMRIGHT", label, 7, -3)
   h:SetScript("OnDragStart", function(self) self:StartMoving() end)
   h:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
@@ -100,41 +108,61 @@ end
 
 local function Bar()
   if bar then return bar end
-  bar = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+  local K = ns.Win.K
+  bar = CreateFrame("Frame", nil, UIParent)
   bar:SetFrameStrata("DIALOG")
-  bar:SetSize(420, 44)
+  bar:SetFrameLevel(50)
+  bar:SetHeight(44)
   bar:SetPoint("TOP", 0, -60)
-  bar:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-  bar:SetBackdropColor(0.04, 0.04, 0.06, 0.92)
-  -- two lines (a title and how it works), the bar sized to fit them and the Done button
-  local t = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  t:SetPoint("TOPLEFT", 14, -8)
-  t:SetText(ns.TITLE .. ": move frames")
-  local how = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  how:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -3)
-  how:SetText("Drag a blue box to move it. Right-click a box to put it back.")
-  local done = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
-  done:SetSize(70, 22)
+  bar:EnableMouse(true)
+  K.Rect(bar, "BACKGROUND", K.COL.bg):SetAllPoints()
+  K.Border(bar, K.COL.edge)
+  local t = K.Text(bar, 13, K.COL.text)
+  t:SetPoint("LEFT", 16, 0)
+  t:SetText("Drag the boxes where you want them. Right-click one to put it back.")
+  local done = K.Button(bar, "Done", function() Mover.Lock() end)
   done:SetPoint("RIGHT", -10, 0)
-  done:SetText("Done")
-  done:SetScript("OnClick", function() Mover.Lock() end)
-  bar:SetSize(math.max(t:GetStringWidth(), how:GetStringWidth()) + 14 + 24 + 70 + 10, 46)
+  local undo = K.Link(bar, "Undo", function() Mover.Undo() end, K.COL.text)
+  undo:SetPoint("RIGHT", done, "LEFT", -14, 0)
+  bar:SetWidth(16 + t:GetStringWidth() + 20 + undo:GetWidth() + 14 + done:GetWidth() + 10)
   return bar
 end
 
 function Mover.IsUnlocked() return unlocked end
 
--- Shows the boxes over every registered frame
-function Mover.Unlock()
+-- Shows the boxes over every registered frame that is in use (def.when). done: runs once when moving ends
+function Mover.Unlock(done)
+  onDone = done or onDone
+  if unlocked then return end
   unlocked = true
+  before = { popupPos = ns.settings.popupPos }
+  for key, p in pairs(Saved()) do before[key] = { p[1], p[2], p[3] } end
   for _, key in ipairs(order) do
     local d = list[key]
-    if d.preview then pcall(d.preview, true) end
-    Handle(d):Show()
-    Mover.Fit(key)
+    if not d.when or d.when() then
+      if d.preview then pcall(d.preview, true) end
+      Handle(d):Show()
+      Mover.Fit(key)
+    end
   end
   Bar():Show()
+end
+
+-- Everything back to where it was when moving began
+function Mover.Undo()
+  if not before then return end
+  local pos = Saved()
+  wipe(pos)
+  for key, p in pairs(before) do if type(p) == "table" then pos[key] = { p[1], p[2], p[3] } end end
+  ns.settings.popupPos = before.popupPos
+  for _, key in ipairs(order) do
+    local d = list[key]
+    Mover.Apply(key)
+    if d.handle and d.handle:IsShown() then
+      if d.preview then pcall(d.preview, true) end -- (the popups' box stands at a preset)
+      Mover.Fit(key)
+    end
+  end
 end
 
 function Mover.Lock()
@@ -145,6 +173,10 @@ function Mover.Lock()
     if d.preview then pcall(d.preview, false) end
   end
   if bar then bar:Hide() end
+  before = nil
+  local done = onDone
+  onDone = nil
+  if done then done() end
 end
 
 -- Back to the default spot (one frame, or all of them with no key)
@@ -161,7 +193,7 @@ function Mover.Reset(key)
 end
 
 -- def: key, frame, label, point (default "CENTER"), x, y, w, h (the box's size when the frame has
--- none yet), preview(on), moved() (after a drag), reset() (put back)
+-- none yet), when() (false: no box, nothing plays there now), preview(on), moved() (after a drag), reset() (put back)
 function Mover.Register(def)
   def.point = def.point or "CENTER"
   if not list[def.key] then order[#order + 1] = def.key end

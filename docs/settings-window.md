@@ -1,11 +1,31 @@
 # Our own settings window
 
-**SETTINGS WINDOW LOCKED (2026-12-22): round 6** ("Lock it as shown"): the wall of tiles, the compact mode, round 3's slim play
-buttons, and each feature's on/off switch on its tile, beside its settings and in compact (one setting, shown in three places).
-Next is the build; nothing in the addon has changed yet.
-Pages: `docs/mockups/settings-window-r8.html` (**current**: round 7 plus the last polish), `settings-window-r7.html`, `settings-window-r6.html` (**locked**; round 3's design), `settings-window-r5.html`, `settings-window-r4.html`, `settings-window-r3.html`, `settings-window-r2.html`, `settings-window-r1.html` (A = today, B to E).
+**SETTINGS WINDOW LOCKED (2026-12-22): round 8** ("Lock it and build"), `docs/mockups/settings-window-r8.html`. It replaces the
+round 6 lock. Earlier rounds: `settings-window-r1.html` (A = today, B to E) to `settings-window-r7.html`.
 
-Round 7 (below) polishes that design at the user's request; it comes before the build.
+## In the addon (test build 1, 2026-12-22, not yet tested in the game)
+
+| File | What |
+|---|---|
+| `WindowData.lua` | Every feature, setting and test (`Win.FEATURES`), their values and defaults. A default is saved as nil. New pages go here |
+| `WindowKit.lua` | The controls and drawing (`Win.K`), one motion driver (`K.Move`), hover labels, the choice list |
+| `Window.lua` | The full window: moving and sizing (`Win.Panel`), tiles, pages, search; `ns:ToggleUI` (`/dl`, minimap) |
+| `WindowCompact.lua` | Compact; plays the feature's test 0.26 s after a change (the eye turns that off) |
+
+- Moving and sizing follow the cursor by hand, so `StartSizing` and `SetResizable` are not needed. Place, size and the last
+  feature are in `settings.win` (`full`, `compact`, `last`).
+- Escape closes an open choice list first: the list takes the window's name in `UISpecialFrames` while it is open.
+- `Move frames` has gold boxes, Undo and Done, and comes back to the window it was opened from.
+- **Not as the mockup, on purpose**: the wheel over a slider scrolls the page; corners are square.
+- **Still to build**: each feature's own animated scene (now its icon on its color; Loot popups shows the real popup), preview
+  on hover, a scene that drains or fills sideways with its switch (now it fades to gray), Compact stepping aside while an effect plays, an effect held while
+  its slider moves.
+- The Blizzard pages stay until this is tested; then one entry with a button is left there.
+- New files: the first test needs a full restart of the game.
+
+Check in the game: drag, size from each edge and the corner, the same place after `/reload`, opening in combat, Escape, a page
+of each feature, Compact, Move frames, and that the live popup stays inside its frame (does a 3D model get clipped?). Also how a tile
+looks going gray when it is switched off: the user will judge it in the game ("we can circle back if it looks bad").
 
 ## Why
 

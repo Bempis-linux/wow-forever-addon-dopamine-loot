@@ -348,6 +348,11 @@ local function CreateGeneral()
   local cat, layout = N.Page(ns.TITLE)
   category = cat
   ns.settingsCategory = cat
+  N.Header(layout, "The settings window")
+  N.Button(layout, "Everything in one window", "Open it", function()
+    if SettingsPanel and SettingsPanel:IsShown() and not InCombatLockdown() then HideUIPanel(SettingsPanel) end
+    ns.Win.Open()
+  end, "Opens Dopamine Loot's own settings window, which you can move and resize. The same as typing /dl. These pages stay here until it has been tested.")
   N.Header(layout, "Features")
   N.Toggle(cat, "noPopup", "Loot popups",
     "Shows a card beside your character for each item you loot, with the item turning in 3D. More settings on the Popups page.", true)
@@ -426,5 +431,4 @@ end
 
 ns.OnInit(function() if not category then CreateGeneral() end end)
 
--- /dl and the minimap compartment open the settings
-function ns:ToggleUI() self:OpenSettings() end
+-- (/dl, the minimap button and the addon menu open our own window: ns:ToggleUI in Window.lua)

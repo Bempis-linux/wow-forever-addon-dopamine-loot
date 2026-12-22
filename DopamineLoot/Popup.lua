@@ -417,7 +417,7 @@ ns.OnInit(function()
   local W, H = UIParent:GetWidth(), UIParent:GetHeight()
   anchor = CreateFrame("Frame", nil, UIParent)
   anchor:SetSize(300, 110)
-  ns.Mover.Register({ key = "popups", frame = anchor, label = "Popups", point = "TOPLEFT",
+  ns.Mover.Register({ key = "popups", frame = anchor, label = "Loot popups", point = "TOPLEFT",
     x = math.floor(POS.midright.x * W), y = math.floor(POS.midright.y * H), w = 300, h = 110,
     preview = function(on) -- the box starts where popups show now (a preset, until it's dragged)
       if not on then ns.Mover.Apply("popups"); return end -- (back to the saved spot for "custom")
