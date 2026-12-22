@@ -456,3 +456,13 @@ Purple pass. The strike itself is unchanged (liked). What the shake gave is won 
   unevenly instead of nine in a row.
 - Flash a little brighter: softened 124 (was 108), full 157; blue is 82, Sky beam 143 (orange gets its pass next,
   and must end up on top).
+
+## Round 22: Lightning, back to the liked strike (2026-12-22)
+
+User on round 21: "the lightning looks worse"; and the page should show only what is being looked at or compared.
+- The page now shows only this round's three (the full set's code stays in the page, off the dock).
+- Back to the Lightning they liked (full strength, clouds removed), round 21's extras dropped.
+  **A** as liked, with its shake (reference only: the game can't shake the screen); **B** the same with only the shake
+  and camera kick taken out; **C** shake out plus one bold change to the hit: an impact frame (the first 60 ms of the
+  strike cut to black with only the bolt and the sword in pure white), then straight into a full white flash.
+- Jump: A 150.7, B 150.5, C 150.8.
