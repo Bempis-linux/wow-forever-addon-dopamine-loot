@@ -466,3 +466,6 @@ User on round 21: "the lightning looks worse"; and the page should show only wha
   and camera kick taken out; **C** shake out plus one bold change to the hit: an impact frame (the first 60 ms of the
   strike cut to black with only the bolt and the sword in pure white), then straight into a full white flash.
 - Jump: A 150.7, B 150.5, C 150.8.
+
+Round 22 verdict: the impact frame added nothing; **no impact frames in any rarity** (user rule). New ideas for
+Lightning get pitched in words first (additions and polish around the liked strike), then only the picks are built.
