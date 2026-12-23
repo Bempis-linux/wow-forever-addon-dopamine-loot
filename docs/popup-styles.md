@@ -49,7 +49,7 @@ that each hover is unique, and want anything that makes the stats more fun to re
 The locked purple in `popup-r11.html` still has a 17 px screen shake and a zoom in its `cam()`. This page leaves it out,
 as the user ruled out screen shake; drop it in the build too.
 
-## Round 2: `docs/mockups/popup-styles-r2.html` (awaiting the user's verdict)
+## Round 2: `docs/mockups/popup-styles-r2.html` (judged 2026-12-23)
 
 Four new ones from five pitches (Merchant's scales not picked), next to the repaired War banner and Side title.
 
@@ -71,3 +71,31 @@ Four new ones from five pitches (Merchant's scales not picked), next to the repa
 unrolling, text not moving with the cloth, the blade hanging with a flat end, the blue beam ending in a hard edge, the
 ground ring crossing in front of the cloth. Side title: the name overlapping itself on hover (now it wipes into the blade and the
 heading wipes out), the line crossing letters, the line sliding through the stats.
+
+**Verdict.** War banner's fixes are good. The new four feel too big and too busy, and the Tavern sign's drop "takes away from
+the moment" the weapon just had. Order: Bounty poster, Journal, Tavern sign, Smith's tag. Liked: the hovers of the poster and the
+journal, and the old Field notes pointer lines. Tavern sign and Smith's tag are set aside.
+
+**Two rules from it, for every style from now on:**
+1. **One impact only.** The landing is the show. The style fades in quietly afterwards: no drop, no bounce, no entrance sound.
+2. **Small and calm until you hover.** At rest: the item, its name and one short line. All the fun is in the hover.
+
+## Round 3: `docs/mockups/popup-styles-r3.html` (awaiting the user's verdict)
+
+The page opens at the real size on screen (1280x720); the close-up is an option. Side title is unchanged, as a reference.
+
+| Style | At rest | On hover |
+|---|---|---|
+| Bounty poster | A 218x76 torn strip under the item, the rest rolled up at its foot | Unrolls; the type as a heading, then a wax seal per stat in two columns |
+| Field notes | No box: item, name, one line on a breath of shade | A pen line per stat runs off the item, the number counts up |
+| Explorer's journal | One 182-wide page (wider only for a wide item), calmer wash and compass | Side notes slide out, only as tall as their rows; the quill writes |
+| War banner | Same design, about 196 wide; fades in, no unrolling | As before: lets out more cloth with the stats |
+
+- **Long names never make anything grow**: the name gets a box of a fixed size, takes one or two lines and shrinks to fit.
+- The one short line is the number and its arrow (the type for rings and trinkets); the type moved into the poster's hover.
+- **Waits after the landing** before the fade (0.4-0.65 s long): Uncommon 0.16 s, Rare 0.34, Epic 0.42, Legendary 0.3.
+  Journal on Epic waits 0.78 s, because the pale page made the last lightning marks look like scribbles.
+- Checked with film strips of each landing with and without every style: the new ones start only after the burst.
+- A backing hides the item's glow at its edge, so the glow shrinks to the page or cloth as that fades in.
+- In the game: strip and page are our own generated textures; the unroll is a clip frame, the seals and stamp textures, the
+  pen lines drawn with Line objects revealed one piece at a time.
