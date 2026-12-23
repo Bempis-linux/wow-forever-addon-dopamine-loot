@@ -675,3 +675,20 @@ model. Numbers are the average brightness of the weapon's own pixels in the scre
 5. A blade-long glow strip shows beside curved or thin weapons (seen on blue). Use wide, round-edged glows.
 6. Fit the size per weapon: at one camera setting Thunderfury overflows its space while the others fit.
 7. Direction: pitch 270 degrees points the weapon up, so the mockups' point-down needs 90 (to confirm in the build).
+
+## Item sizes (2026-12-23, plan; waiting on one test in game)
+
+User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built until everything is designed.
+
+- **Today:** View.lua sets one camera distance for every item (`ModelZoom` x the style's zoom x `MODEL_ROOM`), so items
+  show at their models' own relative size. Nothing adjusts per item, except the player's one "Item size" slider.
+- **Can the game tell a model's size?** `PlayerModel`, which draws the item, has no call for it. A `ModelScene` actor does
+  (`GetActiveBoundingBox`), so: `PlayerModel:GetModelFileID()`, a hidden actor with `SetModelByFileID`, read its box.
+  Narcissus calls it, but whether it answers for item models on this client is untested.
+- **Fit:** a set height per kind, as a share of the rarity's height (two-hand 1, one-hand and ranged .88, dagger .72,
+  shield .72, wand .66, off-hand, helm and shoulder .6), a width limit per kind (.45-.75), whichever is smaller; the
+  lowest point on the ground line. The shares are a first guess, to be tuned on the test's screenshot.
+- **If the box is missing or wrong** (a model with a large effect may report too big a box): a camera setting per kind,
+  plus a short list of exceptions by item ID (Thunderfury first).
+- **Test:** DL Size Test (`/dlsize`), 20 items over all kinds: one camera distance on top, fitted below, the box and
+  camera distance written under each.
