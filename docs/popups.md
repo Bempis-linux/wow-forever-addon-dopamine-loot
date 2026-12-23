@@ -594,3 +594,11 @@ Epic name; all violet (no gold glow, ground ring, dust, stars or orange sparks);
 - **4 Static before the strike (XP4):** no leader and no slow beat: quiet, darker, 16 sparks of static lift off the
   ground and hover while a hum climbs, then the bolt hits with no warning at the same moment.
 Page: XLo (original) + the four (+ the clean base).
+- **Verdict:** the user likes **1 Blown transformer and 2 Flicker strike**; combine them.
+
+## Round 32: purple 1 + 2 combined (2026-12-23)
+
+XP12 (mode 'combo' on the clean violet base; XP1 and XP2 unchanged beside it): three flickers, fast and uneven (0-0.03,
+0.05-0.075, 0.115-0.16 s), the first two lighter, the third the hardest (thicker bolt, bigger light, stronger flash).
+The third sets off the transformer spray (220 white-hot violet sparks low and wide, skipping once) and the sword appears
+in it. One payoff; the first flash still lands at the original moment, so the strike is no slower. Checked at phone width.
