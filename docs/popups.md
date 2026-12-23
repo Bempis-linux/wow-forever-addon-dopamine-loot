@@ -676,7 +676,7 @@ model. Numbers are the average brightness of the weapon's own pixels in the scre
 6. Fit the size per weapon: at one camera setting Thunderfury overflows its space while the others fit.
 7. Direction: pitch 270 degrees points the weapon up, so the mockups' point-down needs 90 (to confirm in the build).
 
-## Item sizes (2026-12-23: settled for weapons; helms, shoulders and bows need a second run)
+## Item sizes (2026-12-23: settled for weapons, shields and off-hands; helms and shoulders need a third run)
 
 User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built until everything is designed.
 
@@ -708,6 +708,19 @@ User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built unt
 - **Stand up the longest side**, not always X: the fist weapon's long side is Z, so tipping it up laid it down.
 - **Shields show edge-on at facing 0.** View.lua also uses facing 0 for them, so today's popups should have it too
   (not checked in game).
-- **Open:** Rhok'delar loaded but drew nothing; Lionheart Helm and Herod's Shoulder never reported as loaded. Run 2
-  (`/dlsize` again) has 3 bows, a crossbow, 3 helms, 3 shoulders, 3 shields and 3 off-hands from four sides, a second way
-  to load them, and the box's corners written out.
+- **Left open for run 2:** Rhok'delar loaded but drew nothing; Lionheart Helm and Herod's Shoulder never loaded.
+
+### Run 2 (screenshot, same build)
+
+- **35 px per unit is right:** fitted items stand on the line, bows, crossbow, off-hands and the fist weapon included.
+- **Which side faces you:** shields 270 degrees (clear on Draconian Deflector and Skullflame, less sure on 19349), bows
+  from the side (90 or 270; a thin line at 0), the crossbow from 0 or 180 (arms spread).
+- **Drawn too low, cause unknown:** Perdition's Blade and Skullflame Shield, though their boxes look normal.
+- **Loads and reports a size but draws nothing, cause unknown:** Rhok'delar, Brightly Glowing Stone.
+- **Helms and shoulders:** Lionheart Helm, 16963, 18817 and Herod's Shoulder never loaded, with the same `SetItem` call as
+  View.lua (which clears the model first) or with `SetItemAppearance`. They can be shown, though: the user's popup on
+  2026-12-22 showed Unstable Crystalline Shoulderpads (273047, leather) in 3D. Why that one and not these isn't known, and
+  the code doesn't answer it: View.lua falls back to the flat card whenever nothing loads.
+- **Run 3** (`/dlsize` again): 13 helms and shoulders, 273047 and the worn ones included, each loaded four ways, with
+  whether the character can wear it; the two empty items the same four ways; the two low ones turned, with the max box;
+  the crossbow and shields fitted on their better side.
