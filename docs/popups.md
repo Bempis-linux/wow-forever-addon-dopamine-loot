@@ -627,3 +627,13 @@ The page shows only XGL, XRs2, XPL, XBi with "All in order". Strip (strips/final
 ~0.5 s, blue ~1.6 s, purple ~1.8 s, orange ~2.5 s) and so does the size. Watch: blue's full-screen white flash is the
 brightest frame of the four, purple's peak is a local violet bloom with no screen flash, and orange's flash is warm
 and softer. So in peak brightness, blue outshines both higher tiers.
+- **Verdict:** "Yeah maybe we should remove the extra birhgt flash. Agreed on the glow but purple has the orange glow too".
+
+## Round 36: blue without the screen flash; name glows in each tier's colour (2026-12-23)
+
+XRsL (showerLocked, frozen): XRs2 with only the two screen-wide 1000 px wash glows removed; the 150 px burst at the
+sword, the implosion, ring, sparks and timing are unchanged. XRs2 stays as the old copy. R10name's glow and hairline now
+take the tier colour: blue on XRsL, violet on XPL (edited in purpleLocked), green on XGL; orange keeps its own.
+Strip check: the release still reads as a hit (a tight near-white bloom after the dark beat), more focused, less shock.
+Blue's core is still about as bright as purple's peak, which is bigger but dimmer. Orange's wash tops all four.
+Page: XRs2, XRsL, then the line-up XGL, XRsL, XPL, XBi ("Green to orange" plays the four).
