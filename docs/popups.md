@@ -610,3 +610,5 @@ in it. One payoff; the first flash still lands at the original moment, so the st
 XU1c: the Drop's fall unchanged. The landing rebuilt to blue's clarity: a local green-white bloom (130 px, gone in
 0.3 s), 32 crisp green spark bodies (4 bigger) thrown out low and up with short tails and dark space between, one clean
 green ring (gold-free, ~70 px), no dust; still no screen flash so it stays below blue. Page: XU1, XU1c, blue.
+Critic pass: the ring was a perfect ellipse and a soft haze blurred the sparks. Fixed: the ring is 3-5 arcs of random
+length and brightness with gaps, the bloom is smaller (80 px) and quicker, the sparks split unevenly left/right.
