@@ -562,7 +562,7 @@ dark space between; ours revealed the sword before the payoff and piled soft lay
   tiny embers lifting off the letters; the underline lights with it; the item type fades in after.
 - **What the game's 3D models allow** (Arrivals.lua already notes a model can't be cut by a moving mask): SetLight
   (ambient/diffuse colour and intensity), SetModelAlpha, scale/facing are available; a flat colour fill (silhouette)
-  and partial masks are not. So the mockups' white-hot or violet-charged sword maps to SetLight in that colour fading
+  and partial masks are not (confirmed in game 2026-12-23, see "Lighting test in game"). So the mockups' white-hot or violet-charged sword maps to SetLight in that colour fading
   back, plus our own additive glow textures behind/over the model. Everything else (balls of light, embers, forks,
   rings, flashes) is our own textures. The fuse name maps to one FontString per letter (or SetAlphaGradient) with our
   own glow texture as the head.
@@ -644,3 +644,34 @@ Page: XRs2, XRsL, then the line-up XGL, XRsL, XPL, XBi ("Green to orange" plays 
   - Legendary (orange): XBi, the ember burst with the igniting name.
   Left as they are: blue's faint gray halo and purple's strike heat (offered, not asked for).
   Lessons are in wow-addon-kit 0.13.4 (wow-animation-craft section 10).
+
+## Lighting test in game (2026-12-23)
+
+A throwaway addon (DL Light Test, `/dllight`; client 1.60.1 build 71619) held real weapons beside pictures of the four
+locked mockups at the same moments: light only, light + our glow art, light + glow + a fog-colored second copy of the
+model. Numbers are the average brightness of the weapon's own pixels in the screenshots (0-255).
+
+- **No color fill: the line above stands.** `SetFogColor` is accepted, but nothing changes on screen, with the fog range
+  as it is (0 to 1) or squeezed (0 to 0.01): the pictures are the same. The copy showed up as a plain, unlit weapon and
+  dulled the lit one under it. Don't build it.
+- **`SetLight` works but isn't enough alone.** At about twice the normal strength the hit is only 1.3-1.6 times as bright
+  as the settled weapon (green 118 to 184, blue 128 to 167, purple 96 to 146, Thunderfury 125 to 154). It brightens the
+  weapon's own texture, so dark and strongly colored parts keep their color. Stronger light was not tried.
+- **Light + glow in front is the way.** Weapon brightness at the hit, light only / with glow:
+
+| | Hit | Against the mockup |
+|---|---|---|
+| Green (XGL) | 184 / 225 | Close: near-white blade, and it settles as fast. |
+| Blue (XRsL) | 167 / 201 | Short at the hit, where the mockup's burst hides the blade; that burst wasn't in the test. The settled blue aura is close. |
+| Purple (XPL) | 146 / 252 | Matches at the hit (97% of the blade is white). Then the violet goes too soon: at 0.3 s it is back to gray steel, the mockup is still pale violet. |
+| Orange (XBi) | 154 / 198 | Open. Only Thunderfury was tested: its core goes white, but the blade stays blue and its own effect keeps playing. The warm glow around it matches. |
+
+**What the build does differently from the mockup:**
+1. The white-hot blade is a bright soft glow in front of the model plus `SetLight`, not a recolored blade. Purple's
+   strength at the hit (several stacked glows in front) is the level to aim for.
+2. Blue: draw the burst's white core in front of the weapon at the release, so the weapon comes out of the light.
+3. Purple: hold a violet glow in front for about 1.5 s, fading. The light alone doesn't turn the metal violet.
+4. Orange: more warm-white glow in front at the release. A weapon with strong colors or its own effect keeps them.
+5. A blade-long glow strip shows beside curved or thin weapons (seen on blue). Use wide, round-edged glows.
+6. Fit the size per weapon: at one camera setting Thunderfury overflows its space while the others fit.
+7. Direction: pitch 270 degrees points the weapon up, so the mockups' point-down needs 90 (to confirm in the build).
