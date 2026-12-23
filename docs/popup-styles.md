@@ -213,5 +213,26 @@ and a quill that rests on a corner of the journal and moves from there on hover.
 banner. The frozen copy is `locked/r7/` in the project files (its README names the file of each).
 
 - Not mentioned, so read as follows until the user says otherwise: Storybook wins over Brushstroke, and Embers goes on with the
-  straight name. Vault lock was liked in round 6 and got no new word.
+  straight name.
 - Set aside, sources kept: Brushstroke, polished Bounty, curved Embers, the iron and slate Power bars, this chest.
+
+**Also LOCKED (2026-12-23): Vault lock**, as in round 7, with the small brass stand (user: "Yep"). It is in `locked/r7/` too.
+
+## Round 8: the papers with less empty space (`docs/mockups/popup-styles-r8.html`)
+
+The locked Journal and Bounty stay as they are; each has two new versions beside it. Sources: `styles-src/r8/` in the project files
+(`papers.js`; `journal.js` and `poster.js` only gained hooks). The new chests are made in the hovers thread.
+
+- **First, in all four, the paper is trimmed** to what is on it. That alone removes most of the empty space.
+- **Journal, quill** (`journalq`): an ink pot with the quill on the bottom right corner. On hover the quill writes the stats, lifts off
+  the page and is back in the pot. Two pencil sketches in the margins: the item's height, and hills (a fern on short items).
+- **Journal, quiet** (`journals`): a turned-down corner, a second fold that ends above the name, one ring of a cup.
+- **Bounty, stamp** (`posterq`): the brass stamp stands on the corner, presses each seal, lifts away and is back.
+- **Bounty, quiet** (`posters`): one printed border line, two nail holes, one fold in the gap above the type.
+- **Pace:** stats start at 0.16 s and follow every 0.13 s (locked: 0.19 and 0.14 to 0.19), so four are there by about 0.75 s.
+- **Tried and left out:** the faded crest behind the seals (it ran behind the stat names and smudged them), an ink ring and dots on the
+  quill version, a double border, folds through the text.
+- **In game:** pot, quill and stamp are one texture each (the pot in two, so the nib goes in behind the rim); sketches, ring, corner,
+  border and holes are part of the paper or small textures on it, placed from its corners because the paper's width follows the name.
+  On short pages the slips sit 9 px higher and the feather leans out, so it never covers a stat.
+- Strips for older popups are the locked ones, unchanged.
