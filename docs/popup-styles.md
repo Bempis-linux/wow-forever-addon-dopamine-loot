@@ -236,3 +236,8 @@ The locked Journal and Bounty stay as they are; each has two new versions beside
   border and holes are part of the paper or small textures on it, placed from its corners because the paper's width follows the name.
   On short pages the slips sit 9 px higher and the feather leans out, so it never covers a stat.
 - Strips for older popups are the locked ones, unchanged.
+
+**Verdict (2026-12-23).** "For both, I like the quieter options. I think it looks nice. I'm on the fence for the quill."
+- **LOCKED: Bounty, quiet** (`posters`). It replaces the earlier locked Bounty, whose source is kept. Frozen in `locked/r8/`.
+- **Journal: open** between quiet and the quill; until the user decides, the earlier locked one stands.
+- Set aside, source kept: Bounty with the stamp.
