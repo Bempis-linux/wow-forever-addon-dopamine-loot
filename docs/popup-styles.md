@@ -239,5 +239,6 @@ The locked Journal and Bounty stay as they are; each has two new versions beside
 
 **Verdict (2026-12-23).** "For both, I like the quieter options. I think it looks nice. I'm on the fence for the quill."
 - **LOCKED: Bounty, quiet** (`posters`). It replaces the earlier locked Bounty, whose source is kept. Frozen in `locked/r8/`.
-- **Journal: open** between quiet and the quill; until the user decides, the earlier locked one stands.
-- Set aside, source kept: Bounty with the stamp.
+- **LOCKED: Journal, quiet** (`journals`), after a second look ("Yes"). It replaces the earlier locked Journal, source kept. The quill still
+  writes the stats on hover; the ink pot was the darkest thing on the page and pulled the eye from the weapon.
+- Set aside, sources kept: Journal with the ink pot, Bounty with the stamp.
