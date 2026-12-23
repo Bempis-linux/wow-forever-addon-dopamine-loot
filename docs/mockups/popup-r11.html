@@ -413,6 +413,20 @@ function drawRock(x, y, r, rot, shape, seams, crack, dirx = 0, diry = 1, aura = 
   ctx.rotate(rot); for (const [px, py, ps, ph] of seams) lglow(px * r, py * r, r * ps * (1 + .6 * crack), heatRGB(.5 + .5 * crack), (.3 + .6 * crack) * (.75 + .25 * Math.sin(ph + crack * 20)));
   ctx.restore(); }
 function seamSet(n) { return Array.from({ length: n }, () => { const a = rnd(0, 6.28), d = Math.sqrt(Math.random()) * .8; return [Math.cos(a) * d, Math.sin(a) * d, rnd(.08, .2), rnd(0, 6)]; }); }   // molten pores
+// ---------- Round 38 (from the styles thread): two fixes for the locked landings, applied only while FIXL = 1 (the fixed
+// copies set it around their update/draw), so the old copies are unchanged: no part of the weapon hidden in the ground, and
+// soft-sided light (no straight edges) on blue. ----------
+let FIXL = 0; const HIDE = px => px * (1 - FIXL);
+function tintModel(q, x, y, h, turn, rot, rgb, amt, light = 0, alpha = 1, soft = 0) { const g = TC.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 360, 360); const keep = ctx; ctx = g;
+  try { drawModel(q, 180, 180, h, turn, rot, light); } finally { ctx = keep; }
+  if (amt > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(${rgb},${amt})`; g.fillRect(0, 0, 360, 360); g.globalCompositeOperation = 'source-over'; }
+  if (soft) { const m = g.createLinearGradient(0, 180 + h * (.5 - soft * 1.7), 0, 180 + h * (.5 - soft * .3)); for (const u of [0, .25, .5, .75, 1]) m.addColorStop(u, `rgba(0,0,0,${u * u * (3 - 2 * u)})`); g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, 360, 360); g.globalCompositeOperation = 'source-over'; }
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(TC, x - 180, y - 180, 360, 360); ctx.restore(); }
+function stuck(q, tx, ty, h, lean, light, sink = 0, turn = 0) { const rot = Math.PI + lean, cx = tx - Math.sin(rot) * h / 2, cy = ty + Math.cos(rot) * h / 2 + sink;
+  ctx.save(); ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - HIDE((q >= 4 ? 13 : 9) * (h / HQ[q])) + .5); ctx.clip(); drawModel(q, cx, cy, h, turn, rot, light); ctx.restore(); }
+function softColumn(x, y, w, h) { const T = ctx.getTransform(), px = 1 / T.a, a0 = ctx.globalAlpha, l = Math.round((x - w) * T.a + T.e), r = Math.round((x + w) * T.a + T.e), st = Math.max(1, Math.round((r - l) / 48)); for (let i = l; i < r; i += st) { const u = ((i + st / 2 - T.e) * px - x) / w; if (Math.abs(u) >= 1) continue; ctx.globalAlpha = a0 * Math.pow(1 - u * u, 2); ctx.fillRect((i - T.e) * px, y, st * px, h); } ctx.globalAlpha = a0; }
+function fixedCopy(id, name) { const O = OPTS[id]; return { q: O.q, name, desc: O.desc, make(q, x, y, o) { FIXL = 1; let m; try { m = O.make(q, x, y, o); } finally { FIXL = 0; }
+  return { get done() { return m.done; }, cam() { return m.cam ? m.cam() : null; }, update(dt) { FIXL = 1; try { m.update(dt); } finally { FIXL = 0; } }, draw() { FIXL = 1; try { m.draw(); } finally { FIXL = 0; } } }; } }; }
 // ===== Round 10: the four Legendary moments the user picked from the pitches (4 Ground buckles, 5 Meteor shower
 // drumroll, 6 Lightning strike, 7 Sky beam). Each is its own scene, motion, hit and sound. What they share is only what
 // was pitched: the weapon hidden until the hit, a short slow-motion beat, one sharp instant at least as strong as
@@ -1083,7 +1097,7 @@ function greenLocked(bold) { return { q: 2, make(q, x, y, o) { const B = skyBase
         let sink = 0; if (ht < 0) { const u = clamp((t - T.t0) / T.fall); sink = -H0 * (1 - u * u); } else if (ht < .2) sink = -9 * sc * Math.sin(Math.PI * ht / .2);
         if (ht < 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const u = clamp((t - T.t0) / T.fall), hy = ty + sink - h, tail = 70 * sc * u; lstreak(tx, hy - tail, tx, hy + h * .6, 10 * sc, .5 * u, G); ctx.restore(); }
         stuck(q, tx, ty, h, 0, 0, sink, .3 * Math.sin(t * .8));
-        if (ht >= 0 && ht < .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - h / 2 + sink, h, .3 * Math.sin(t * .8), Math.PI, GL, .9, 0, .7 * (1 - ht / .3)); ctx.restore(); }
+        if (ht >= 0 && ht < .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - HIDE(9 * sc) + FIXL * .5); ctx.clip(); tintModel(q, tx, ty - h / 2 + sink, h, .3 * Math.sin(t * .8), Math.PI, GL, .9, 0, .7 * (1 - ht / .3)); ctx.restore(); }
         ctx.restore();
         if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .15) / .3), f, st.out, q, ['40,200,60', '170,255,150']); } }; } }; }
 function greenRingSound() { const land = .25; tone(130, .14, .15, 'sine', land, .5); tone(65, .2, .11, 'sine', land); tone(260, .05, .04, 'sine', land, .6); bell(pick(SCALE) * 2, .5, .04, land + .02); }
@@ -1859,7 +1873,7 @@ OPTS.XBi = { q: 5, name: 'Ember burst + the name ignites', desc: '<b>The name ig
             if (sp > 60) { const L = Math.min(26 * sc, sp * .04); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, r * 1.3, a * .8, c); } lglow(p.x, p.y, r * (p.cls === 2 ? 4.5 : 3.2), c, a * (p.cls === 2 ? .6 : .45)); ctx.fillStyle = `rgba(${cc},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); } ctx.restore(); }
         const rs = st.rel !== undefined ? t - st.rel : -1;
         if (rs >= 0) { const ht = rs, hp = HR * popIn(ht), turn = .22 * Math.sin(ht * .8), heat = Math.exp(-ht * 1.2); stuck(5, tx, ty, hp, 0, 0, 0, turn);
-          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - 17 * sc); ctx.clip(); tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '255,235,180', .9, 0, heat * .8); ctx.restore(); } }
+          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - HIDE(17 * sc) + FIXL * .5); ctx.clip(); tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '255,235,180', .9, 0, heat * .8); ctx.restore(); } }
         // the beam: full width at the slam, narrowing to a thread, gone by 1.8 s
         if (ht >= 0 && ht < CUT + .05) { const u = ht < .1 ? 0 : eOut(clamp((ht - .1) / .4)), w = lerp(150, 60, u) * sc * side ** .3, a = ht < CUT ? 1 : 1 - clamp((ht - CUT) / .05); ctx.save(); ctx.globalCompositeOperation = 'lighter';
           for (const [ww, col, aa] of [[w * 2.4, '255,170,70', .25], [w, '255,214,130', .55], [w * .35, '255,250,235', .95]]) { const g = ctx.createLinearGradient(tx - ww / 2, 0, tx + ww / 2, 0); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},${aa * a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(tx - ww / 2, -VH, ww, yL + VH); }
@@ -2127,7 +2141,7 @@ function purpleLocked(mode) { return { q: 4, name: PNAME[mode], desc: PDESC[mode
           if (st.hit !== undefined && t - st.hit >= OFF && t - st.hit < OFF + .25) { const k = (t - st.hit - OFF) / .25; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, .28); lglow(0, 0, 170 * sc * side ** .4, VIO, .7 * (1 - k)); lglow(0, 0, 60 * sc, WV, 1 - k); ctx.restore(); } ctx.restore(); }
         // the sword: there at the strike, charged blue-white, cooling to gold
         if (ht >= OFF) { const hp = HR * popIn(ht - OFF), turn = .22 * Math.sin(ht * .8), stut = CHG && ht > .25 && ht < 1.7 ? CHN[Math.floor(ht * 22) % CHN.length] : 1, ch = CHG ? (ht < 1.7 ? .65 * stut : .3) : Math.exp(-ht * 1.4), heat = 0; stuck(4, tx, ty, hp, 0, 0, 0, turn);
-          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - 17 * sc); ctx.clip(); if (ch > .02) tintModel(4, tx, ty - hp / 2, hp, turn, Math.PI, ELEC, .9, 0, Math.min(1, ch * .85)); ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - HIDE(17 * sc) + FIXL * .5); ctx.clip(); if (ch > .02) tintModel(4, tx, ty - hp / 2, hp, turn, Math.PI, ELEC, .9, 0, Math.min(1, ch * .85)); ctx.restore();
           if (!CHG && ht > .15) { const hk = Math.min(1, (ht - .15) / .5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, ty - hp * .5, 85 * sc, VIO, .3 * hk * (.92 + .08 * Math.sin(t * 3))); ctx.restore(); }
           if (CHG && ht > .2) { const hal = ht < 1.7 ? stut : .75 + .05 * Math.sin(t * 4); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, ty - hp * .5, 95 * sc * (.85 + .2 * Math.min(hal, 1.3)), VIO, .42 * hal); lglow(tx, ty - hp * .5, 38 * sc, '220,195,255', .25 * hal); ctx.restore(); }
           
@@ -2431,7 +2445,7 @@ function showerLocked(END) { const IE = END === 'IE'; return { q: 3, name: IE ? 
       if (au > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '90,160,255', .9, 0, (.3 + .15 * br) * au);
         for (const g of glints) { const k = (ht * g.sp + g.ph) % 1, a = g.a + ht * .5, gx = tx + Math.cos(a) * 24 * sc * (1 - k * .4), gy = ty - 8 * sc - k * hp * .95; lglow(gx, gy, 4.5 * sc, '60,140,255', .8 * Math.sin(k * Math.PI) * au); lglow(gx, gy, 1.2 * sc, '255,255,255', .8 * Math.sin(k * Math.PI) * au); } ctx.restore(); }
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (white > .02) tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '255,246,232', .95, 0, .55 * white);
-      if (blue > .02) { ctx.beginPath(); ctx.rect(tx - 200, ty - hp * .45, 400, hp * .45 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '120,170,255', .9, 0, .7 * blue * (1 - white * .6)); } ctx.restore(); };
+      if (blue > .02) { ctx.beginPath(); if (FIXL) ctx.rect(tx - 200, ty - hp * 1.2, 400, hp * 1.2 + .5); else ctx.rect(tx - 200, ty - hp * .45, 400, hp * .45 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - hp / 2, hp, turn, Math.PI, '120,170,255', .9, 0, .7 * blue * (1 - white * .6), FIXL ? .45 : 0); } ctx.restore(); };
     function touch(s) { s.hit = true; s.ht = st.age; st.pool = (st.pool || 0) + 1; st.knock = st.age;
       const fx = Math.cos(s.ang), fy = Math.sin(s.ang);
       if (!s.last) { 
@@ -2471,7 +2485,7 @@ function showerLocked(END) { const IE = END === 'IE'; return { q: 3, name: IE ? 
             lstreak(tx, cy - 50 * sc * g, tx, cy, 2.4 * sc, .8 * fl, '170,205,255'); lstreak(tx, cy + 50 * sc * g, tx, cy, 2.4 * sc, .8 * fl, '170,205,255'); lstreak(tx - 34 * sc * g, cy, tx, cy, 1.8 * sc, .6 * fl, '170,205,255'); lstreak(tx + 34 * sc * g, cy, tx, cy, 1.8 * sc, .6 * fl, '170,205,255'); } }
         if (IE && ht >= 0 && ht < .8) { const cy = ty - h * .45, w = Math.min(1, ht / .55), a = 1 - w, w2 = ht / .8, a2 = 1 - w2;
           for (const p of rays) { const kk = ht - p.d - .06; if (kk < 0) continue; const L0 = 30 * sc + p.L * 1.3 * eOut(Math.min(1, kk / (.45 * p.sp))), L1 = 30 * sc + p.L * 1.3 * eOut(Math.min(1, kk / (.8 * p.sp))) * .9, aa = p.a + .3 + p.bend * .5; if (p.w < .9) continue; spark(tx, cy, aa, L0, clamp(kk / (.75 * p.sp)), p.w * .7, p.b * .8, p.a * 7 + 3); }
-          { const pw = 34 * sc * (1 - w2 * .5), ph = h * 1.9; const pg = ctx.createLinearGradient(0, ty, 0, ty - ph); pg.addColorStop(0, `rgba(120,180,255,${.55 * a2})`); pg.addColorStop(1, 'rgba(60,140,255,0)'); ctx.fillStyle = pg; ctx.fillRect(tx - pw / 2, ty - ph, pw, ph); }
+          { const pw = 34 * sc * (1 - w2 * .5), ph = h * 1.9; const pg = ctx.createLinearGradient(0, ty, 0, ty - ph); pg.addColorStop(0, `rgba(120,180,255,${.55 * a2})`); pg.addColorStop(1, 'rgba(60,140,255,0)'); ctx.fillStyle = pg; if (FIXL) softColumn(tx, ty - ph, pw, ph); else ctx.fillRect(tx - pw / 2, ty - ph, pw, ph); }
           for (const p of rays) { const kk = ht - p.d; if (kk < 0) continue; const L0 = 14 * sc + p.L * eOut(Math.min(1, kk / (.32 * p.sp))), L1 = 20 * sc + p.L * eOut(Math.min(1, kk / (.42 * p.sp))) * .85; spark(tx, cy, p.a, L0, clamp(kk / (.5 * p.sp)), p.w, p.b, p.a * 10); }
           const rr = 30 * sc + 160 * sc * side ** .5 * eOut(w); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); const fg = ctx.createRadialGradient(0, 0, 0, 0, 0, rr); fg.addColorStop(0, 'rgba(60,140,255,0)'); fg.addColorStop(.8, `rgba(60,140,255,${.18 * a})`); fg.addColorStop(1, 'rgba(60,140,255,0)'); ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(60,140,255,${.75 * a})`; ctx.lineWidth = (36 - 26 * w) * sc; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.restore();
           lglow(tx, cy, h * (.7 + .8 * eOut(w)), '60,140,255', .8 * a); }
@@ -2494,7 +2508,7 @@ function showerLocked(END) { const IE = END === 'IE'; return { q: 3, name: IE ? 
         // the hit: white-hot core, a flat flare along the ground
         if (ht >= 0 && ht < .45) { const a = 1 - eOut(ht / .45); lglow(tx, yL - 6, 95 * sc, '40,120,255', a); lglow(tx, yL - 6, 38 * sc, '255,250,242', a); ctx.save(); ctx.translate(tx, yL - 4); ctx.scale(1, .14); lglow(0, 0, 120 * sc * side ** .5, '120,180,255', .95 * a); ctx.restore(); lglow(tx, yL - h * .35, h * 1.25, '200,220,255', .7 * a);
           // a short upward burst of light out of the strike, no taller than the item
-          const cw = 26 * sc * (1 - ht / .45); ctx.save(); const cg = ctx.createLinearGradient(0, yL, 0, yL - h * 1.3); cg.addColorStop(0, `rgba(230,240,255,${.9 * a})`); cg.addColorStop(1, 'rgba(150,190,255,0)'); ctx.fillStyle = cg; ctx.fillRect(tx - cw / 2, yL - h * 1.3, cw, h * 1.3); ctx.restore(); }
+          const cw = 26 * sc * (1 - ht / .45); ctx.save(); const cg = ctx.createLinearGradient(0, yL, 0, yL - h * 1.3); cg.addColorStop(0, `rgba(230,240,255,${.9 * a})`); cg.addColorStop(1, 'rgba(150,190,255,0)'); ctx.fillStyle = cg; if (FIXL) softColumn(tx, yL - h * 1.3, cw, h * 1.3); else ctx.fillRect(tx - cw / 2, yL - h * 1.3, cw, h * 1.3); ctx.restore(); }
         if (ht >= 0 && ht < .3) { const w = ht / .3, rr = 30 * sc + 85 * sc * side ** .5 * eOut(w); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = `rgba(50,135,255,${.6 * (1 - w)})`; ctx.lineWidth = 14 * sc * (1 - w * .5); ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.stroke(); ctx.restore(); }
         ctx.restore();
         PS.draw(f);
@@ -2561,8 +2575,11 @@ function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('
 const pickTab = document.getElementById('pickTab');
 // page labels for the final line-up (labels only; the animations are untouched)
 OPTS.XRs2.name = 'Rare (blue) before: with the screen flash'; OPTS.XPL.name = 'Epic (purple): flicker strike that blows the transformer'; OPTS.XBi.name = 'Legendary (orange): ember burst, the name ignites';
-const FOCUS = ['XRs2', 'XRsL', 'XGL', 'XPL', 'XBi'], ORDER = ['XGL', 'XRsL', 'XPL', 'XBi'];
-pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Green to orange (new blue)</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All in order</button></span></div></div>`;
+OPTS.XGLf = fixedCopy('XGL', 'Uncommon (green), fixed: whole weapon'); OPTS.XRsLf = fixedCopy('XRsL', 'Rare (blue), fixed: whole weapon, no hard line'); OPTS.XPLf = fixedCopy('XPL', 'Epic (purple), fixed: whole weapon'); OPTS.XBif = fixedCopy('XBi', 'Legendary (orange), fixed: whole weapon');
+SOUNDS.XGLf = SOUNDS.XGL; SOUNDS.XRsLf = SOUNDS.XRsL; SOUNDS.XPLf = SOUNDS.XPL; SOUNDS.XBif = SOUNDS.XBi;
+OPTS.XGL.name = 'Uncommon (green) before'; OPTS.XRsL.name = 'Rare (blue) before'; OPTS.XPL.name = 'Epic (purple) before'; OPTS.XBi.name = 'Legendary (orange) before';
+const FOCUS = ['XGLf', 'XRsLf', 'XPLf', 'XBif', 'XGL', 'XRsL', 'XPL', 'XBi'], ORDER = ['XGLf', 'XRsLf', 'XPLf', 'XBif'];
+pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Green to orange (fixed)</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All in order</button></span></div></div>`;
 function markSet(id) { fdesc.innerHTML = OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { play(ORDER[0], 'spot'); SEQ = ORDER.slice(1); markSet(ORDER[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
 
@@ -2572,9 +2589,9 @@ document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { doc
 document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
 
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-fdesc.innerHTML = '<b>Blue without the screen flash.</b> Blue before and after, then the line-up green to orange. Each name now glows in its own colour.';
+fdesc.innerHTML = '<b>Two fixes to the locked landings.</b> The whole weapon shows (nothing hidden in the ground), and blue has no hard line across the item. The fixed four first, the four as they were below.';
 autoLevel(SOUNDS).catch(() => {});
-begin('XRsL', 'spot', true);
+begin('XRsLf', 'spot', true);
 requestAnimationFrame(frame);
 </script>
 </body>

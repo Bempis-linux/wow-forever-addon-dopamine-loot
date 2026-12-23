@@ -650,3 +650,15 @@ Page: XRs2, XRsL, then the line-up XGL, XRsL, XPL, XBi ("Green to orange" plays 
 The locked purple (XPL) still had a small shake and a zoom kick in its cam() (z 1.08 and 14 px down at the strike,
 decaying). Both removed (cam returns null); nothing else changed. XGL, XRsL and XBi already had none. Film strip before
 and after: strips/purple-no-shake.jpg. The strike, flash, spray and name are the same; the frame just holds still.
+
+## Round 38: two fixes to the locked landings, from the styles thread (2026-12-23)
+
+The user saw them on the styles page: a hard line on Rare, and weapons cut off at the ground. Both fixes are applied only
+while FIXL = 1 (fixedCopy wraps XGLf, XRsLf, XPLf, XBif); the old four are unchanged and stay on the page below.
+- **Whole weapon:** stuck() and the tint clips no longer hide the lowest 9 px (Uncommon, Rare), 13 px (Epic, Legendary)
+  or 17 px (tints): HIDE(px) is 0 with the fix. In the game build there is no clip on the model at all.
+- **No hard line on Rare:** the blue cooling light covers the whole item and fades upward through a soft mask (new last
+  argument of tintModel) instead of a box over its lower 45%. The light column behind the item and the short upward burst
+  at the hit use softColumn (bright in the middle, gone at the sides) instead of straight-sided rectangles.
+Strips: strips/fixed-four.jpg (same hits), strips/blue-hard-line-fix.png (before above, after below).
+The final set is now XGLf, XRsLf, XPLf, XBif.
