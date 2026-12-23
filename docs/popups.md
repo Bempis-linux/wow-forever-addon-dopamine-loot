@@ -617,3 +617,13 @@ length and brightness with gaps, the bloom is smaller (80 px) and quicker, the s
   XG2 = B, the ring a bit wider and thicker and the flash at the point brighter. Both put a green glow and hairline
   under the name (R10name gained an optional colour NC, default orange; the locked options are unchanged).
   Page: XU1, XG1, XG2, blue.
+- **Verdict:** "A but we didnt have to remove the sparks aura that it had, just the sparks imapct".
+  **Green LOCKED = A + the Drop's drifting motes**, frozen as XGL (greenLocked; ring as in A, green name glow, no impact
+  spray). All four tiers are now locked: green XGL, blue XRs2, purple XPL (XP12), orange XBi.
+
+## Round 35: the four locked landings on one page (2026-12-23)
+
+The page shows only XGL, XRs2, XPL, XBi with "All in order". Strip (strips/final-four.jpg): the length climbs (green
+~0.5 s, blue ~1.6 s, purple ~1.8 s, orange ~2.5 s) and so does the size. Watch: blue's full-screen white flash is the
+brightest frame of the four, purple's peak is a local violet bloom with no screen flash, and orange's flash is warm
+and softer. So in peak brightness, blue outshines both higher tiers.

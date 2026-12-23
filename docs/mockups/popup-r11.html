@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loot popup: green Drop, ring without sparks</title>
+<title>Loot popup: the four locked landings</title>
 <meta name="claude:search" content="A mockup of a loot popup set for a game addon where every rarity arrives from the sky: a drop or shooting star, a comet or falling star shards, a lightning strike and a beam of light.">
 <!--
   1.7.0 popup remaster, stage 1, round 5 (docs/popups.md): themes. Each theme is one idea through all four rarities,
@@ -1051,6 +1051,27 @@ function greenRing(bold) { return { q: 2, make(q, x, y, o) { const B = skyBase(q
     return { get done() { return st.dead; },
       update(dt0) { st.age += dt0; const t = st.age;
         if (st.hit === undefined && t >= T.land) { st.hit = t; }
+        PS.step(dt0); skyLife(B, dt0, st.hit, q); },
+      draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1; if (t < T.t0) return;
+        ctx.save(); ctx.globalAlpha = f;
+        if (ht >= 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 60 * sc, G, .2 + .3 * Math.exp(-ht * 3)); ctx.restore();
+          if (ht < .4) { const u = ht / .4, rr = 10 * sc + (bold ? 74 : 62) * sc * eOut(u); for (const [b0, b1, k] of ARC) { const w = ((bold ? 3.2 : 2.2) * (1 - u) + .6) * k; ctx.strokeStyle = `rgba(${GL},${(.95 * (1 - u) * k).toFixed(3)})`; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(tx, yL, rr, rr * FY, 0, b0, b1); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${(.5 * (1 - u) * k).toFixed(3)})`; ctx.lineWidth = Math.max(.6, w * .35); ctx.stroke(); } }
+          if (ht < .3) { const gr = eOut(Math.min(1, ht / .06)), bk = Math.exp(-ht * 14); lglow(tx, yL - 8 * sc, (bold ? 100 : 80) * sc * gr, G, (bold ? .5 : .35) * bk); lglow(tx, yL - 8 * sc, (bold ? 40 : 30) * sc * gr, '235,255,225', bk); }
+          lglow(tx, yL - h * .5, 60 * sc, G, .2); lglow(tx, yL - 4, 26 * sc, G, .3); ctx.restore(); }
+        PS.draw(f);
+        let sink = 0; if (ht < 0) { const u = clamp((t - T.t0) / T.fall); sink = -H0 * (1 - u * u); } else if (ht < .2) sink = -9 * sc * Math.sin(Math.PI * ht / .2);
+        if (ht < 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const u = clamp((t - T.t0) / T.fall), hy = ty + sink - h, tail = 70 * sc * u; lstreak(tx, hy - tail, tx, hy + h * .6, 10 * sc, .5 * u, G); ctx.restore(); }
+        stuck(q, tx, ty, h, 0, 0, sink, .3 * Math.sin(t * .8));
+        if (ht >= 0 && ht < .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - h / 2 + sink, h, .3 * Math.sin(t * .8), Math.PI, GL, .9, 0, .7 * (1 - ht / .3)); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .15) / .3), f, st.out, q, ['40,200,60', '170,255,150']); } }; } }; }
+// ---------- GREEN LOCKED (round 35): A, the broken ring with no impact spray, keeping the Drop's drifting motes; frozen ----------
+function greenLocked(bold) { return { q: 2, make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st } = B, G = '120,255,110', GL = '200,255,170';
+    const T = { t0: .05, fall: .2 }; T.land = T.t0 + T.fall; const H0 = 170 * sc, ARC = []; { let a0 = rnd(0, 6.28); while (ARC.length < 5) { const len = rnd(.5, 1.5); ARC.push([a0, a0 + len, rnd(.55, 1)]); a0 += len + rnd(.2, .75); if (a0 > ARC[0][0] + 6.0) break; } }
+    return { get done() { return st.dead; },
+      update(dt0) { st.age += dt0; const t = st.age;
+        if (st.hit === undefined && t >= T.land) { st.hit = t; }
+        if (st.hit !== undefined && st.out < 0) { st.m = (st.m || 0) + dt0 * 2.5; while (st.m >= 1) { st.m--; PS.add({ kind: 'ember', x: tx + rnd(-16, 16) * sc, y: yL + rnd(-2, 3), vx: rnd(-6, 6), vy: -rnd(18, 40), drag: .5, g: -6, wob: 16, s: rnd(1, 1.5) * sc, life: rnd(1.6, 2.4), rgb: GL }); } }
         PS.step(dt0); skyLife(B, dt0, st.hit, q); },
       draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1; if (t < T.t0) return;
         ctx.save(); ctx.globalAlpha = f;
@@ -2134,6 +2155,9 @@ const purpleSound = (mode) => () => { const hit = .62 + .28 / .3 + .04;
   [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[2] * m, 2.2, .075, hit + .1 + i * .04)); bell(SCALE[2] * 3, 1.4, .04, hit + .4); };
 for (const [id, m] of [['XPb', 'base'], ['XP1', 'transformer'], ['XP2', 'flicker'], ['XP3', 'charge'], ['XP4', 'prestatic'], ['XP12', 'combo'], ['XPL', 'combo']]) SOUNDS[id] = [purpleSound(m), TIER_LOUD[4]];
 
+OPTS.XGL = greenLocked(false); OPTS.XGL.name = 'Uncommon (green): Drop with the shockwave ring'; OPTS.XGL.desc = '<b>Green, locked.</b> The Drop: it falls with a green streak, lands with a small flash at the point and a broken green shockwave ring, and green motes drift up around it.';
+SOUNDS.XGL = [greenRingSound, TIER_LOUD[2]];
+
 // ===== Round 14: blue as something the sky does (user picked Thunderclap and Whirlwind). Weather, not a spell; no
 // objects, no clouds, no dim, nothing at the top of the screen, no bullet time, no ice. Hit about halfway between green
 // and the Epic.
@@ -2428,7 +2452,9 @@ const QN = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' };
 function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.dataset.p === opt + ':' + mom));
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
-const FOCUS = ['XU1', 'XG1', 'XG2', 'XRs2'];
+// page labels for the final line-up (labels only; the animations are untouched)
+OPTS.XRs2.name = 'Rare (blue): shooting-star shower, implode then explode'; OPTS.XPL.name = 'Epic (purple): flicker strike that blows the transformer'; OPTS.XBi.name = 'Legendary (orange): ember burst, the name ignites';
+const FOCUS = ['XGL', 'XRs2', 'XPL', 'XBi'];
 pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All in order</button></span></div></div>`;
 function markSet(id) { fdesc.innerHTML = OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { play(FOCUS[0], 'spot'); SEQ = FOCUS.slice(1); markSet(FOCUS[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
@@ -2439,9 +2465,9 @@ document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { doc
 document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
 
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-fdesc.innerHTML = '<b>Green: the ring without the sparks.</b> The Drop as it is, A (the ring, no sparks), B (the ring a little bolder), and blue for reference.';
+fdesc.innerHTML = '<b>The four locked landings, green to orange.</b> Uncommon, Rare, Epic and Legendary. Press All in order to see them climb.';
 autoLevel(SOUNDS).catch(() => {});
-begin('XG1', 'spot', true);
+begin('XGL', 'spot', true);
 requestAnimationFrame(frame);
 </script>
 </body>
