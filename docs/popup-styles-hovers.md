@@ -60,3 +60,29 @@ The XP bar is the game's own art with our light on it (`XPBar.lua`, `XPKit.lua`;
 In the game: letters are one FontString each (`FontString:SetRotation` is listed on Warcraft Wiki, not tried on Forever; without it,
 only shift them up and down); the pale-to-deep blend inside a letter needs stacked clipped copies. The dials are a still base
 texture plus a rotating marks texture. The ring's lower lip is a second texture over the model.
+
+## Round 2 verdict (2026-12-23)
+
+- Vault lock: "really really cool", and the user wondered about a treasure chest.
+- Embers: the animation is liked; the user is unsure about the curved name.
+- Power bars: the shape and idea are liked; the frame is "too shiny and off theme maybe", and the weapon did not pass in front of
+  the emblem.
+- All styles: no weapon may look cut off or stuck in the ground, since some may point up in game.
+
+## Round 3: for the merged page
+
+Built on the merged sources (`styles-src/r6`), saved in `styles-src/hovers-r3/`, for the styles thread's next page. Not shown on a
+page of its own.
+
+- **Treasure chest** (`chest`): a small banded chest under the item, shut at rest, its name inlaid on the front. The metal follows
+  the rarity. Hover: the hasp lets go, the lid cracks and strains with light behind it, swings past its top and drops onto its stop.
+  The item rides up on the lid (`P.lift`), and the stats rise out of the mouth into the lit lining, in two columns. A two-line name
+  gets a slightly taller chest, so the type is never squeezed.
+- **Power bars**, one layout in three materials: `frameiron` (blackened hammered iron), `framestone` (chipped slate), `frameours`
+  (the addon's dark panel, gold hairline and ring). Emblem, plate and the panel that grows are one outline in one material. The
+  rarity is only a thin dyed ring. The bars are flatter, with no shine sweeping over them. Everything but the text is drawn behind
+  the item, and the emblem is centered on the item's middle, so it doesn't matter which way a weapon points.
+- **Embers**: `embers` (curved) and `embers2` (straight) share everything but the sag.
+- First tries that failed: slate with a horizontal grain read as old wood; cloudy iron read as smoke; warm brown iron read as leather.
+- In game: the open lid needs its height animated (a texture whose height follows sin of the angle, the front following cos); the
+  stats need a clipping frame at the chest's mouth. Not tested on Forever.
