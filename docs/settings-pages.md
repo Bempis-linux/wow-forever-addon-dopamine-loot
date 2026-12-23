@@ -18,6 +18,12 @@ panel with `SetAlpha` only, moves its bar or slider to the top edge meanwhile, a
 panel, page and screen sizes: copy them here. What to look for: errors in BugSack, a drag cut off when the slider moves, the
 panel coming back when a fight starts. Delete it from the AddOns folder afterwards.
 
+**Result (2026-12-23, user in game): fading works.** "it looked to work with slider and fade button". The page read: no blocked
+actions, 2 fades by button, 1 by slider, 0 brought back by a fight; panel 920 x 724, page 665 x 601, screen 1920 x 1080 units,
+panel layer MEDIUM, not protected.
+Not seen yet, so **check these in the first build**: the panel coming straight back when a fight starts, Escape while it is away,
+the game's own option pages after a fade, and BugSack.
+
 ## Round 2 (2026-12-22): one set of play controls
 
 User on round 1: "I like the settings but the only thing is the play buttons and the again button is weird, the user should be
@@ -48,11 +54,14 @@ of the screen, and all of it comes back when the effect ends (or Back to setting
 
 ## What the panel allows
 
-- 920 x 724 units of a 768 high screen (from memory, check in game), always in the middle. We can't move or resize it.
+- 920 x 724 units, always in the middle; we can't move or resize it. Our page gets 665 x 601 (measured in game), so the build is
+  11 narrower and 3 shorter than the mockup's page: take it from the label column. The user's screen is 1920 x 1080 units, so
+  the panel covers less of it than in the mockup, which assumes the usual 768 high screen. Lay out from the page's real size.
+- The panel sits in layer MEDIUM: what we show on the screen must not depend on being under it or over it.
 - Can't be opened in combat (`/dl` waits for the fight to end). Our pages aren't found by its search box.
 - The list on the left shows our category and one level under it.
-- Fading: `SettingsPanel:SetAlpha()` isn't protected and writes no fields, so it shouldn't taint. **Unproven: check in game
-  first, before building the pages.** The bar is our own frame, moved to `UIParent` while the panel is faded. Never
+- Fading: `SettingsPanel:SetAlpha()` isn't protected and writes no fields, so it shouldn't taint. Worked in game with no
+  blocked actions (2026-12-23). The bar is our own frame, moved to `UIParent` while the panel is faded. Never
   `HideUIPanel` and reopen. Put the alpha back on page hide, panel hide, combat start and errors. A faded panel still
   catches clicks where it is.
 - The lists of choices must be our own frames (`K.OpenList` in `WindowKit.lua` on this branch): the game's dropdowns run
