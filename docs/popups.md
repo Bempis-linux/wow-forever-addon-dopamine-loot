@@ -644,3 +644,9 @@ Page: XRs2, XRsL, then the line-up XGL, XRsL, XPL, XBi ("Green to orange" plays 
   - Legendary (orange): XBi, the ember burst with the igniting name.
   Left as they are: blue's faint gray halo and purple's strike heat (offered, not asked for).
   Lessons are in wow-addon-kit 0.13.4 (wow-animation-craft section 10).
+
+## Round 37: purple without its leftover camera kick (2026-12-23)
+
+The locked purple (XPL) still had a small shake and a zoom kick in its cam() (z 1.08 and 14 px down at the strike,
+decaying). Both removed (cam returns null); nothing else changed. XGL, XRsL and XBi already had none. Film strip before
+and after: strips/purple-no-shake.jpg. The strike, flash, spray and name are the same; the frame just holds still.

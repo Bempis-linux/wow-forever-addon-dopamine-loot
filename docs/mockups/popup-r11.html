@@ -2089,7 +2089,7 @@ function purpleLocked(mode) { return { q: 4, name: PNAME[mode], desc: PDESC[mode
     const drawBolt = (pts, w, a, upto = 1, rgb = ELEC) => { if (a <= 0) return; const n = Math.max(2, Math.floor(pts.length * upto)); ctx.lineJoin = ctx.lineCap = 'round';
       for (const [ww, col, aa] of [[w * 5, rgb, a * .18], [w * 2.2, rgb, a * .45], [w, '255,255,255', a]]) { ctx.strokeStyle = `rgba(${col},${aa})`; ctx.lineWidth = ww; ctx.beginPath(); for (let i = 0; i < n; i++) { const [px, py] = pts[i]; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); } };
     return { get done() { return st.dead; },
-      cam() { const [sx, sy] = shakeOf(st.sh, st.age); if (st.kick === undefined) return null; const k = st.age - st.kick, e = Math.exp(-k * 9); return { cx: tx, cy: yL, z: 1 + .08 * e, x: sx, y: sy + 14 * e }; },
+      cam() { return null; },   // no shake or zoom (round 37)
       update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
         if (!PRE && st.hit === undefined && t > .35) { st.stc = (st.stc || 0) + dt * (t > T.slowA ? 30 : 12); while (st.stc >= 1) { st.stc--; const a = rnd(0, 6.28), r = rnd(10, 60) * sc; PS.add({ x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-30, 30), vy: -rnd(20, 90), drag: 3, s: rnd(.9, 1.5) * sc, life: rnd(.12, .25), rgb: ELEC }); } }
         if (st.hit === undefined && t >= T.hit) strike();
