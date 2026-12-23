@@ -1,6 +1,6 @@
 # The What's new window (first shown with 1.7.0)
 
-_Started 2026-12-23. Round 1 (two playable designs) is with the user: `docs/mockups/whats-new-r1.html`. Nothing is in the addon yet;
+_Started 2026-12-23. **Chosen: A, Lands as loot** (`docs/mockups/whats-new-r1.html`, design A). Nothing is in the addon yet;
 it is built in the 1.7.0 build with everything else._
 
 Asked for by the user (2026-12-23): shown "every time there is a new update and what is new", because "we are leaving the old
@@ -13,8 +13,8 @@ defaults so they wont know until they stumble into the settings".
 - **No settings for it.** The user: "The hover tooltip will show on the minimap button we could do that instead of a setting i would
   rather have that". Ctrl-click on the minimap button reopens it, and the button's tooltip says so. The button glows a little
   until the window has been closed once.
-- The minimap button can be hidden, so there is a slash command too: `/dl new`. This bends the rule that `/dl` is the only command;
-  the user has been told and hasn't objected or agreed yet.
+- The minimap button can be hidden, so there is a slash command too: `/dl new`. An agreed exception to the rule that `/dl` is
+  the only command (user, 2026-12-23: "yes /dl new is good").
 - **Try them** plays the real popup in its real place while the window steps aside. **Use the new popups** is the only control that
   changes a setting, and it turns into **Go back to the old ones**.
 - New installs don't get it. Skipped releases are listed under "You missed 1.6.0".
@@ -116,19 +116,24 @@ The user wants both of these in 1.7.0 if possible, appearances first: a moment f
 - Film strips and stills, then the mockup-critic check, fixes, and only then the user. The user is on PC: attach the .html.
 - Show these states: first login after an update, after switching, several versions skipped, reopened later.
 
-## Round 1 (2026-12-23): two designs
+## Round 1 (2026-12-23): A chosen
+
+The user: "loot drop is 100% the way to go i really like it for the whats new". The newspaper (B) is set aside, so its font and
+picture questions are gone. A frozen copy of the page, its sources and the popup code it uses is in the project files,
+`1.7.0/whats-new/locked/`. In the build, the popups shown in the window must be whichever styles are final by then, not the ones in
+the mockup.
 
 Sources and build script: project files, `1.7.0/whats-new/src/` (`mk.sh`). The page reads its text from one list, so features and
 releases can be added or removed; it was checked with 2, 6 and 8 entries, at UI scale 768, 1080 and 1200, and at phone width.
 
 - **A. Lands as loot.** The locked orange landing brings a buckled leather case named "Dopamine Loot 1.7.0". That is the only
   impact. It moves to the middle and its doors open: list left, live stage in the middle, words and buttons right.
-- **B. Goblin newspaper.** "The Daily Drop" slides in folded and opens. No drawn goblins: type, paper, ink and the addon's own
+- **B. Goblin newspaper (set aside).** "The Daily Drop" slides in folded and opens. No drawn goblins: type, paper, ink and the addon's own
   popups as moving halftone pictures. Picking a story runs a press roller down the page; using the new popups stamps the coupon.
 
 For the build:
 - **A's stage** needs the new landings to accept a parent and a scale, as the settings previews do.
-- **B's pictures** can't be made live: the game has no per-pixel halftone. They are flipbooks of our own art at 12 frames a second,
+- **B's pictures** (only if it ever comes back) can't be made live: the game has no per-pixel halftone. They are flipbooks of our own art at 12 frames a second,
   so each release with new pictures needs them made. Its lettering is not in the game: paint fixed words (the masthead) into our
   own textures. Headlines change every release, so either paint them too or ship an open-licensed font (the mockup's four are SIL
   OFL); that is a file we didn't make, so ask the user first.
