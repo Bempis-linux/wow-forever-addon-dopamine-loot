@@ -637,3 +637,10 @@ take the tier colour: blue on XRsL, violet on XPL (edited in purpleLocked), gree
 Strip check: the release still reads as a hit (a tight near-white bloom after the dark beat), more focused, less shock.
 Blue's core is still about as bright as purple's peak, which is bigger but dimmer. Orange's wash tops all four.
 Page: XRs2, XRsL, then the line-up XGL, XRsL, XPL, XBi ("Green to orange" plays the four).
+- **Verdict:** "I think they look good". **The final set is locked**, as on the page:
+  - Uncommon (green): XGL, the Drop with the broken shockwave ring, drifting motes and a green name glow.
+  - Rare (blue): XRsL, the shooting-star shower (implode, then explode) with no screen-wide flash and a blue name glow.
+  - Epic (purple): XPL, the flicker strike that blows the transformer, with a violet name glow.
+  - Legendary (orange): XBi, the ember burst with the igniting name.
+  Left as they are: blue's faint gray halo and purple's strike heat (offered, not asked for).
+  Lessons are in wow-addon-kit 0.13.4 (wow-animation-craft section 10).
