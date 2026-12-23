@@ -1,7 +1,7 @@
 # Popup styles with playful hovers (1.7.0)
 
 `docs/mockups/popup-styles-hovers-r1.html` (sources in the project files, `1.7.0/popups/styles-src/hovers/`). Companion to
-`docs/popup-styles.md` (branch `claude/project-thread-5wje6b`), which holds the comparison rules. Round 1's verdict is below; round 2 is not started.
+`docs/popup-styles.md` (branch `claude/project-thread-5wje6b`), which holds the comparison rules. Round 1's verdict and round 2 are below; round 2 awaits the user's verdict.
 
 Rules for every style (after round 2's verdict): the landing is the only impact and the style enters quietly; at rest only
 the item, its name and one short line; the fun is in the hover; the name always gets the same box (238 x 37, two lines at most).
@@ -41,3 +41,22 @@ The XP bar is the game's own art with our light on it (`XPBar.lua`, `XPKit.lua`;
 - Motion: the front eases fast (rate 22) and stays bright while it moves; a hit is a white flash with a colored bloom, and a
   shine runs over a finished bar (0.35 s). The sparks come from the same light kit.
 - Color carries meaning: purple and blue belong to XP, so stat bars need another base color, with green and red for the change.
+
+## Round 2 (2026-12-23): three styles, each with its own shape
+`docs/mockups/popup-styles-hovers-r2.html`, sources in the project files, `styles-src/hovers-r2/`. The user approved the directions.
+
+| Style | At rest | On hover |
+|---|---|---|
+| Embers | The name is burning letters in a shallow curve under the item, no panel, no shade; a few sparks lift off | The item steps aside, sparks fly out of the letters into one stat column beside it |
+| Vault lock (was Slot reels) | Iron lock plate, name cut in and enamelled, item standing in a brass collar | A tray drops; dials spin, run past their mark, snap back and light up; the side bolts throw |
+| Power bars | A unit frame: item through a portrait ring, name and one bar beside it | A bar per stat fills to yours (pale steel), then gains green or loses red |
+
+- Legendary: the landing's fuse lights Embers' letters one by one, and pours the enamel into Vault lock's cut letters.
+- Power bars scale: every stat shares one ruler (a point is the same length in each row), sized by what an item of that level can
+  carry, never less than the biggest value shown. The dps or armor bar has its own ruler. A tiny change still gets 4% of the bar.
+- The ring sits on the weapon's middle, on an axe's head, or low enough to cover a short weapon's tip. Icons are masked round.
+- Older popups fold into a strip (`STY.x.strip` in `stack.js`): lit letters without a panel, a slim iron plate, a party-frame row.
+
+In the game: letters are one FontString each (`FontString:SetRotation` is listed on Warcraft Wiki, not tried on Forever; without it,
+only shift them up and down); the pale-to-deep blend inside a letter needs stacked clipped copies. The dials are a still base
+texture plus a rotating marks texture. The ring's lower lip is a second texture over the model.
