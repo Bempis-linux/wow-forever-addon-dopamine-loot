@@ -104,7 +104,7 @@ The page opens at the real size on screen (1280x720); the close-up is an option.
 "really cool". Out: the "compared with" text (clutter), arrows with a stem (use triangles), Side title's short underline
 (reads as a glitch). Fix the pointer line that ran flat into a kink. Worry: how the journal and the banner look with several popups up.
 
-## Round 4: `docs/mockups/popup-styles-r4.html` (awaiting the user's verdict)
+## Round 4: `docs/mockups/popup-styles-r4.html` (judged 2026-12-23)
 
 - "Compared with" and the stemmed arrow are gone from all five; an upgrade is a green triangle up, a downgrade a red one down.
 - **Field notes lines:** the notes are placed first, and each pin sits 20 px below its own note, so every line leaves the item level,
@@ -117,3 +117,24 @@ The page opens at the real size on screen (1280x720); the close-up is an option.
     triangle) as the next one starts to land. Hover opens it to its stats. The strip can also be the compact one-line popup that
     low loot and combat already use.
   - Whatever you open stays open until the mouse has left the whole stack for 0.3 s, so nothing slides out from under it.
+
+**Verdict.** Strips are in: only the newest popup stays whole.
+
+**LOCKED (2026-12-23): Field notes, Bounty poster, Explorer's journal, War banner**, as in `popup-styles-r4.html`. Don't change their
+look; later work builds new versions beside them. Side title is redesigned (its r4 version stays in that file).
+
+## Round 5: Side title as the big bold name; a polished Bounty poster beside the locked one (verdict open)
+
+Page `docs/mockups/popup-styles-r5.html`, sources in the project files under `styles-src/r5/`.
+
+- **Side title:** the name is the whole design. Solid letters (dark edge, a solid side, a lit face) set as one block of one to
+  four lines, each scaled to the block's width, up to a cap. The block has a fixed box per rarity (212x66 Uncommon to 290x102
+  Legendary), so a long name gets smaller lines, not a bigger popup; a name with a comma breaks there. No shadow behind it: the
+  edge makes it readable on bright, dark and grass. Hover: the block steps back to about two thirds and the stats are set
+  under it in the same solid letters, one per beat, the labels closing up as they arrive. In game: FontStrings with an
+  outline plus offset copies for the side.
+- **Bounty poster, polished** (`poster2`; the locked one is untouched): the weapon's point goes through the parchment, icons
+  and shoulders get a small nail; the seals squash as they are pressed and carry a triangle, with the number in ink
+  beside them (so it keeps its decimal); the bottom edge drops a little too far, settles and curls, and the notice swings a hair.
+- **Epic waits:** Side title .66 s, polished poster .8 s, because the last lightning still crossed them earlier.
+- Next: one page to compare every style, with Embers, the vault lock and Power bars (`docs/popup-styles-hovers.md`).
