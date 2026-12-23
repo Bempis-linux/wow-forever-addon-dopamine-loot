@@ -138,7 +138,7 @@ Page `docs/mockups/popup-styles-r5.html`, sources in the project files under `st
   beside them (so it keeps its decimal); the bottom edge drops a little too far, settles and curls, and the notice swings a hair.
 - **Epic waits:** Side title .66 s, polished poster .8 s, because the last lightning still crossed them earlier.
 
-## Round 6: every style on one page (verdict open)
+## Round 6: every style on one page
 
 Page `docs/mockups/popup-styles-r6.html`, sources in the project files under `styles-src/r6/` (one core for all nine; replaces
 the separate hovers page for comparing). Nine versions: Field notes, Side title, Bounty poster (locked and polished), Explorer's
@@ -168,3 +168,38 @@ Changed in the last three while merging (their own thread's files are untouched)
 
 In the strips there is room for one small mark between the name and the triangle, if the name gives up about 20 px. No style
 lacks a place; Embers is the only weak one.
+
+**Verdict (2026-12-23).** Very good polish; strips in each style's own material "very nicely done" (leave them). Vault lock "really
+really cool", wants a treasure chest. Embers' animation liked, unsure about the curved name. To fix: a hard line on Rare, closing a
+hover far too fast in every style, weapons that look cut off or stuck in the ground, the weapon under the Power bars ring, a Power
+bars frame that is "too shiny and off theme maybe", and the Side title's letters. Picked for Side title: Brushstroke and Storybook letter.
+
+## Round 7: the fixes, two new side titles, a chest (verdict open)
+
+Page `docs/mockups/popup-styles-r7.html`, sources in the project files under `styles-src/r7/`. New test item: a sword that points up.
+
+**Fixed everywhere**
+- **Hard line on Rare:** the landing's blue cooling light was clipped to a box over the lower 45% of the item, and the light column
+  behind it was a plain rectangle. The light now fades upward, the column has soft sides. The light also no longer
+  touches an icon's black edge, which drew a pale line around it. In game: light the icon's picture, never its border.
+- **Weapons whole:** all four landings hid the weapon's lowest 9 px (Uncommon, Rare) or 13 px (Epic, Legendary) until the name
+  came in. Nothing is hidden now; the hits are the same. In game: no clip on the model at all, and no style may cover a weapon or
+  count on its point being down.
+- **Closing is its own movement** (.7 s, .3 s when it had barely opened): the stats fade first, then the object folds back. It
+  never plays the opening backwards. Leaving halfway closes from there; coming back picks up where it was. Folded strips close in .42 s.
+
+**New or changed styles**
+- **Brushstroke** (`brush`): one stroke in the rarity's paint from behind the item, the name on it in cream; hover: a dark
+  stroke comes back the other way with the stats in two columns. The paint is solid to just past the text, then frays. In game: a
+  few shipped stroke textures (white, tinted), stretched in three parts so the ends keep their bristles, revealed by a
+  ragged mask that slides along; stats fade in as it passes.
+- **Storybook letter** (`story`): a carved block, one size for every letter, with one sprig in two corners; the big letter is a
+  Morpheus FontString on top, so any letter works, "The" included; it is scaled down only for wide ones (M, W). The rest of
+  the name fits a fixed box. Hover: a vine grows down and each stat opens as a leaf, green up or red hanging. In game: one block
+  texture per rarity (or one, tinted), a vine texture revealed by a mask, one leaf texture tinted, turned and scaled. The
+  title stays where it is on hover.
+- **Bounty, polished:** hangs from a cord that runs up behind the item. In game: two cord textures below the model.
+- **Vault lock:** the item stands on the plate's brass foot instead of in a slot.
+- **Treasure chest, Embers with a straight name, Power bars in forged iron, carved slate and the addon's own panel** come from
+  the hovers thread (`docs/popup-styles-hovers.md`, round 3). After the design review the chest's wood is calmer and darker behind
+  the name, its brass duller, and its embers stay under the stats.
