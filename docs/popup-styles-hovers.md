@@ -1,7 +1,7 @@
 # Popup styles with playful hovers (1.7.0)
 
 `docs/mockups/popup-styles-hovers-r1.html` (sources in the project files, `1.7.0/popups/styles-src/hovers/`). Companion to
-`docs/popup-styles.md` (branch `claude/project-thread-5wje6b`), which holds the comparison rules. Awaiting the user's verdict.
+`docs/popup-styles.md` (branch `claude/project-thread-5wje6b`), which holds the comparison rules. Round 1's verdict is below; round 2 is not started.
 
 Rules for every style (after round 2's verdict): the landing is the only impact and the style enters quietly; at rest only
 the item, its name and one short line; the fun is in the hover; the name always gets the same box (238 x 37, two lines at most).
@@ -16,7 +16,7 @@ the item, its name and one short line; the fun is in the hover; the name always 
 - Timing: a hover is complete in about 0.9-1.5 s by stat count; leaving plays it backwards in 0.22 s. On purple every style waits 0.2 s more, so
   the name never sits under the strike's flash.
 - Power bars: a full bar is the better of the two items, so a small stat's gain can look large. The number is the truth.
-- Empty slot: Face-off shows an empty frame and the ribbons slide over unopposed; the others say nothing is worn yet.
+- Empty slot: Face-off shows an empty frame and the ribbons slide over unopposed; the others only show gains.
 - Critic pass applied: losses no longer cross the name, larger reel labels and thicker bars, Face-off words in one column per
   side and the worn item's name no longer dims.
 
@@ -25,3 +25,19 @@ the item, its name and one short line; the fun is in the hover; the name always 
   own generated textures. The reels are digits moving inside a clip frame; the drum's shading is a texture on top.
 - **Unconfirmed:** a second item model beside the first in one popup (Face-off), its load time on hover, and its fit.
   If it loads late, the icon simply stays. Also the dps and stat keys, as in `docs/popup-styles.md`.
+
+## Round 1 verdict (2026-12-23)
+- Embers: "a really fun idea". Slot reels: cool, but wants a better kick and to read less like a car odometer or a flip
+  calendar; slot themes aren't usually a favorite. Power bars: cool, but "a little too wooden", and should fit the addon's
+  own bars. Face-off: cool but very loud, set aside.
+- All styles: no "compared with ..." line, and triangles instead of stemmed arrows. Done in the sources, not in the round 1 page.
+- Open: many of the clean styles share the same weapon + text + shadow look at rest. No redesign until the user picks a direction.
+
+## What the Power bars should share with the XP bar
+The XP bar is the game's own art with our light on it (`XPBar.lua`, `XPKit.lua`; mockup recipe in `xp-quests-r17.html`).
+- Fill: one clean color, smooth and glossy from bright on top to deep at the bottom (mockup `#ab5bff` to `#571a8c`). No grain.
+  The streaky tan-gold fill is what reads as wood.
+- Track: near-black with a hint of the fill's color (`#110718`), square ends, thin dark notches (20 parts). No gold pill outline.
+- Motion: the front eases fast (rate 22) and stays bright while it moves; a hit is a white flash with a colored bloom, and a
+  shine runs over a finished bar (0.35 s). The sparks come from the same light kit.
+- Color carries meaning: purple and blue belong to XP, so stat bars need another base color, with green and red for the change.
