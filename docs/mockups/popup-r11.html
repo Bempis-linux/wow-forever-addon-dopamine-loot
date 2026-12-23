@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loot popup: green Drop, crisp hit</title>
+<title>Loot popup: green Drop, ring without sparks</title>
 <meta name="claude:search" content="A mockup of a loot popup set for a game addon where every rarity arrives from the sky: a drop or shooting star, a comet or falling star shards, a lightning strike and a beam of light.">
 <!--
   1.7.0 popup remaster, stage 1, round 5 (docs/popups.md): themes. Each theme is one idea through all four rarities,
@@ -434,10 +434,10 @@ function R10parts() { const P = [];
         const sp = Math.hypot(p.vx, p.vy); if (sp > 120 && p.kind !== 'ember') { const L = Math.min(34, sp * .035); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, s * 1.6, a * .7, rgb); }
         lglow(p.x, p.y, s * 4.2, rgb, a * .4); lglow(p.x, p.y, s * 1.3, p.rgb ? '255,255,255' : heatRGB(Math.min(1, T + .25)), a); }
       ctx.restore(); } }; }
-function R10name(x, ny, sc, u, f, out, q = 5) { if (u <= 0) return; const a = u * f, off = (1 - eOut(u)) * 10; ny += off;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150 * sc, '255,120,30', .25 * a); ctx.restore(); ctx.restore();
+function R10name(x, ny, sc, u, f, out, q = 5, NC) { if (u <= 0) return; const a = u * f, off = (1 - eOut(u)) * 10; ny += off;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150 * sc, NC ? NC[0] : '255,120,30', .25 * a); ctx.restore(); ctx.restore();
   ctx.save(); ctx.globalAlpha = u; namePlain(q, x, ny, { age: 9, out }, 0, sc); ctx.restore();
-  const hl = ctx.createLinearGradient(x - 130 * sc, 0, x + 130 * sc, 0); hl.addColorStop(0, 'rgba(255,128,0,0)'); hl.addColorStop(.5, `rgba(255,190,110,${.8 * a})`); hl.addColorStop(1, 'rgba(255,128,0,0)'); ctx.fillStyle = hl; ctx.fillRect(x - 130 * sc, ny + 6 * sc, 260 * sc, 1.5); }
+  const hl = ctx.createLinearGradient(x - 130 * sc, 0, x + 130 * sc, 0); hl.addColorStop(0, `rgba(${NC ? NC[0] : '255,128,0'},0)`); hl.addColorStop(.5, `rgba(${NC ? NC[1] : '255,190,110'},${.8 * a})`); hl.addColorStop(1, `rgba(${NC ? NC[0] : '255,128,0'},0)`); ctx.fillStyle = hl; ctx.fillRect(x - 130 * sc, ny + 6 * sc, 260 * sc, 1.5); }
 const popIn = ht => { const u = clamp(ht / .34); return u < .6 ? lerp(1.28, .96, eOut(u / .6)) : lerp(.96, 1, (u - .6) / .4); };   // today's item pop
 function shakeOf(sh, t) { if (!sh) return [0, 0]; const k = t - sh.t, a = sh.a * Math.exp(-k * sh.k); return [a * .6 * Math.sin(k * 61), a * Math.cos(k * 47)]; }
 function fullFlash(a, rgb = '255,255,255') { if (a <= 0) return; ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); }
@@ -1046,6 +1046,30 @@ OPTS.XU1c = { q: 2, name: 'Drop, crisp hit', desc: '<b>Drop with a crisp hit.</b
         ctx.restore();
         if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .15) / .3), f, st.out, q); } }; } };
 defSound('XU1c', 2, () => { const land = .25; tone(130, .14, .15, 'sine', land, .5); tone(65, .2, .11, 'sine', land); tone(260, .05, .04, 'sine', land, .6); bell(pick(SCALE) * 2, .5, .04, land + .02); });
+function greenRing(bold) { return { q: 2, make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st } = B, G = '120,255,110', GL = '200,255,170';
+    const T = { t0: .05, fall: .2 }; T.land = T.t0 + T.fall; const H0 = 170 * sc, ARC = []; { let a0 = rnd(0, 6.28); while (ARC.length < 5) { const len = rnd(.5, 1.5); ARC.push([a0, a0 + len, rnd(.55, 1)]); a0 += len + rnd(.2, .75); if (a0 > ARC[0][0] + 6.0) break; } }
+    return { get done() { return st.dead; },
+      update(dt0) { st.age += dt0; const t = st.age;
+        if (st.hit === undefined && t >= T.land) { st.hit = t; }
+        PS.step(dt0); skyLife(B, dt0, st.hit, q); },
+      draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1; if (t < T.t0) return;
+        ctx.save(); ctx.globalAlpha = f;
+        if (ht >= 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 60 * sc, G, .2 + .3 * Math.exp(-ht * 3)); ctx.restore();
+          if (ht < .4) { const u = ht / .4, rr = 10 * sc + (bold ? 74 : 62) * sc * eOut(u); for (const [b0, b1, k] of ARC) { const w = ((bold ? 3.2 : 2.2) * (1 - u) + .6) * k; ctx.strokeStyle = `rgba(${GL},${(.95 * (1 - u) * k).toFixed(3)})`; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(tx, yL, rr, rr * FY, 0, b0, b1); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${(.5 * (1 - u) * k).toFixed(3)})`; ctx.lineWidth = Math.max(.6, w * .35); ctx.stroke(); } }
+          if (ht < .3) { const gr = eOut(Math.min(1, ht / .06)), bk = Math.exp(-ht * 14); lglow(tx, yL - 8 * sc, (bold ? 100 : 80) * sc * gr, G, (bold ? .5 : .35) * bk); lglow(tx, yL - 8 * sc, (bold ? 40 : 30) * sc * gr, '235,255,225', bk); }
+          lglow(tx, yL - h * .5, 60 * sc, G, .2); lglow(tx, yL - 4, 26 * sc, G, .3); ctx.restore(); }
+        PS.draw(f);
+        let sink = 0; if (ht < 0) { const u = clamp((t - T.t0) / T.fall); sink = -H0 * (1 - u * u); } else if (ht < .2) sink = -9 * sc * Math.sin(Math.PI * ht / .2);
+        if (ht < 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const u = clamp((t - T.t0) / T.fall), hy = ty + sink - h, tail = 70 * sc * u; lstreak(tx, hy - tail, tx, hy + h * .6, 10 * sc, .5 * u, G); ctx.restore(); }
+        stuck(q, tx, ty, h, 0, 0, sink, .3 * Math.sin(t * .8));
+        if (ht >= 0 && ht < .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - h / 2 + sink, h, .3 * Math.sin(t * .8), Math.PI, GL, .9, 0, .7 * (1 - ht / .3)); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .15) / .3), f, st.out, q, ['40,200,60', '170,255,150']); } }; } }; }
+function greenRingSound() { const land = .25; tone(130, .14, .15, 'sine', land, .5); tone(65, .2, .11, 'sine', land); tone(260, .05, .04, 'sine', land, .6); bell(pick(SCALE) * 2, .5, .04, land + .02); }
+OPTS.XG1 = greenRing(false); OPTS.XG1.name = 'A: the ring, no sparks'; OPTS.XG1.desc = '<b>A: the ring with no sparks.</b> The same fall. At the landing: the small green-white burst at the point and the broken green ring, exactly as before, with the spark spray and the drifting motes taken out. The name has a green glow now.';
+OPTS.XG2 = greenRing(true); OPTS.XG2.name = 'B: the ring, a little bolder'; OPTS.XG2.desc = '<b>B: a bolder ring.</b> Same as A, with the ring slightly wider and thicker and the burst at the point a little brighter. Still no sparks, no screen flash, and well below blue.';
+SOUNDS.XG1 = [greenRingSound, TIER_LOUD[2]]; SOUNDS.XG2 = [greenRingSound, TIER_LOUD[2]];
+
 
 
 // ---------- U2 Shooting star (rebuilt to the set's craft, round 12) ----------
@@ -2404,7 +2428,7 @@ const QN = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' };
 function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.dataset.p === opt + ':' + mom));
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
-const FOCUS = ['XU1', 'XU1c', 'XRs2'];
+const FOCUS = ['XU1', 'XG1', 'XG2', 'XRs2'];
 pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All in order</button></span></div></div>`;
 function markSet(id) { fdesc.innerHTML = OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { play(FOCUS[0], 'spot'); SEQ = FOCUS.slice(1); markSet(FOCUS[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
@@ -2415,9 +2439,9 @@ document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { doc
 document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
 
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-fdesc.innerHTML = '<b>Green: the Drop with a small crisp hit.</b> The Drop as it is, the same fall with a crisp landing, and blue for reference.';
+fdesc.innerHTML = '<b>Green: the ring without the sparks.</b> The Drop as it is, A (the ring, no sparks), B (the ring a little bolder), and blue for reference.';
 autoLevel(SOUNDS).catch(() => {});
-begin('XU1c', 'spot', true);
+begin('XG1', 'spot', true);
 requestAnimationFrame(frame);
 </script>
 </body>

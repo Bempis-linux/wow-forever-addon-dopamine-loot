@@ -612,3 +612,8 @@ XU1c: the Drop's fall unchanged. The landing rebuilt to blue's clarity: a local 
 green ring (gold-free, ~70 px), no dust; still no screen flash so it stays below blue. Page: XU1, XU1c, blue.
 Critic pass: the ring was a perfect ellipse and a soft haze blurred the sparks. Fixed: the ring is 3-5 arcs of random
 length and brightness with gaps, the bloom is smaller (80 px) and quicker, the sparks split unevenly left/right.
+- **Verdict:** "I like the new shockwave but i dont like the sparks they dont really make sense and they look like water
+  drops". Round 34: greenRing(bold): XG1 = A, the broken ring as it was with no spark spray and no drifting motes;
+  XG2 = B, the ring a bit wider and thicker and the flash at the point brighter. Both put a green glow and hairline
+  under the name (R10name gained an optional colour NC, default orange; the locked options are unchanged).
+  Page: XU1, XG1, XG2, blue.
