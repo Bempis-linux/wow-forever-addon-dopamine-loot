@@ -576,3 +576,21 @@ Before: XLo (the original, frozen, with its shake). After: XLz, a copy of it wit
 crackling arcs on the sword replaced by static-shock sparks (the user's idea): uneven bursts of 4-13 tiny blue-white
 bodies popping off the blade edge with a small pop glow, dying in 0.1-0.3 s, busy right after the strike and then
 occasional. No drawn lines. Flash and scar untouched (one change).
+- **Verdict on XLz:** "it just looks like the old unlocked orange moment". Found: the original Lightning (and every
+  lightning copy) drew the Legendary sword (model 5, the same as orange) with the orange Legendary name, a gold glow,
+  gold and blue four-point stars, gold sparks, dust and an expanding ground ring, cooling to gold: all orange's.
+
+## Round 31: purple, four separate ideas (2026-12-23)
+
+A clean base shared by all four (XPb): the original strike at its speed, no shake; the Epic sword (model 4) and the
+Epic name; all violet (no gold glow, ground ring, dust, stars or orange sparks); flash .26 lavender instead of the grey
+.78 plus a local violet light; the scar fades out by 1.3 s; no crackling arcs on the sword; a soft violet halo after.
+- **1 Blown transformer (XP1):** at the hit, 220 white-hot violet sparks blast out low and wide, skip once off the
+  ground and die (0.4-0.8 s), with a flat violet flare on the ground.
+- **2 Flicker strike (XP2):** the bolt flashes three times in 0.16 s on three slightly different paths, each lighting
+  the sword, with a flash each.
+- **3 Live charge (XP3):** after the strike the sword's violet glow and charge surge and stutter like a bad power
+  line (0.25-1.7 s) with a buzz, then settle to a steady violet glow.
+- **4 Static before the strike (XP4):** no leader and no slow beat: quiet, darker, 16 sparks of static lift off the
+  ground and hover while a hum climbs, then the bolt hits with no warning at the same moment.
+Page: XLo (original) + the four (+ the clean base).
