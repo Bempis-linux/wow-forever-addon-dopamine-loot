@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loot popup: purple, 1 + 2</title>
+<title>Loot popup: green Drop, crisp hit</title>
 <meta name="claude:search" content="A mockup of a loot popup set for a game addon where every rarity arrives from the sky: a drop or shooting star, a comet or falling star shards, a lightning strike and a beam of light.">
 <!--
   1.7.0 popup remaster, stage 1, round 5 (docs/popups.md): themes. Each theme is one idea through all four rarities,
@@ -1016,6 +1016,37 @@ OPTS.XU1 = { q: 2, name: 'Drop', desc: '<b>Drop (Uncommon).</b> The item drops f
         ctx.restore();
         if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .15) / .3), f, st.out, q); } }; } };
 defSound('XU1', 2, () => { const land = .25; tone(130, .16, .14, 'sine', land, .5); tone(65, .22, .1, 'sine', land); bell(pick(SCALE) * 2, .5, .035, land + .02); });
+// ---------- Round 33: Drop with a small crisp hit (the fall unchanged; the landing rebuilt to blue's clarity: a local
+// green-white bloom, crisp spark bodies with dark space between, one clean ring, no dust; still no screen flash) ----------
+// The item itself drops from just above, a green-white streak of speed behind it, lands point first with a small
+// bounce, a puff of dust and a soft green ring spreading on the ground; a few green motes drift up. About a second.
+OPTS.XU1c = { q: 2, name: 'Drop, crisp hit', desc: '<b>Drop with a crisp hit.</b> The fall is the same. At the landing: a small green-white burst of light at the point, a handful of crisp green sparks of different sizes thrown out low and up with dark space between them, one clean green ring, no dust. Still no screen flash, so it stays below blue.<br><br><b>Drop (Uncommon).</b> The item drops from just above with a green-white streak of speed behind it, lands point first with a small bounce and a puff of dust, and a soft green ring spreads out on the ground. A few green motes drift up while it stays. Short and light: it shows most often.',
+  make(q, x, y, o) { const B = skyBase(q, x, y, o), { sc, h, yL, tx, ty, PS, FY, st } = B, G = '120,255,110', GL = '200,255,170';
+    const T = { t0: .05, fall: .2 }; T.land = T.t0 + T.fall; const H0 = 170 * sc, SP = [];
+    return { get done() { return st.dead; },
+      update(dt0) { st.age += dt0; const t = st.age;
+        if (st.hit === undefined && t >= T.land) { st.hit = t; for (let i = 0; i < 32; i++) { const dir = Math.random() < .5 ? -1 : 1, an = -Math.PI / 2 + dir * (Math.random() < .6 ? rnd(.9, 1.45) : rnd(.25, .9)), big = i < 4, v = (big ? rnd(160, 260) : rnd(180, 440)) * sc; SP.push({ x: tx + dir * rnd(0, 4) * sc, y: yL - 3 * sc, vx: Math.cos(an) * v, vy: Math.sin(an) * v, s: (big ? rnd(2.2, 2.8) : rnd(.9, 1.7)) * sc, life: big ? rnd(.45, .6) : rnd(.22, .45), age: 0, d: Math.random() < .75 ? 0 : rnd(.01, .04) }); } }
+        for (const p of SP) { if (p.d > 0) { p.d -= dt0; continue; } p.age += dt0; p.vx *= Math.exp(-4 * dt0); p.vy = p.vy * Math.exp(-4 * dt0) + 520 * sc * dt0; p.x += p.vx * dt0; p.y += p.vy * dt0; }
+        for (let i = SP.length - 1; i >= 0; i--) if (SP[i].age >= SP[i].life) SP.splice(i, 1);
+        if (st.hit !== undefined && st.out < 0) { st.m = (st.m || 0) + dt0 * 2.5; while (st.m >= 1) { st.m--; PS.add({ kind: 'ember', x: tx + rnd(-16, 16) * sc, y: yL + rnd(-2, 3), vx: rnd(-6, 6), vy: -rnd(18, 40), drag: .5, g: -6, wob: 16, s: rnd(1, 1.5) * sc, life: rnd(1.6, 2.4), rgb: GL }); } }
+        PS.step(dt0); skyLife(B, dt0, st.hit, q); },
+      draw() { const t = st.age, f = skyFade(st), ht = st.hit !== undefined ? t - st.hit : -1; if (t < T.t0) return;
+        ctx.save(); ctx.globalAlpha = f;
+        if (ht >= 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 60 * sc, G, .2 + .3 * Math.exp(-ht * 3)); ctx.restore();
+          if (ht < .45) { const u = ht / .45, rr = 10 * sc + 62 * sc * eOut(u); ellipseRing(tx, yL, rr, rr * FY, 6 * (1 - u) + 1, .3 * (1 - u), G); ellipseRing(tx, yL, rr, rr * FY, 2.2 * (1 - u) + .6, .95 * (1 - u), GL); }
+          if (ht < .3) { const gr = eOut(Math.min(1, ht / .06)), bk = Math.exp(-ht * 10); lglow(tx, yL - 10 * sc, 130 * sc * gr, G, .6 * bk); lglow(tx, yL - 8 * sc, 42 * sc * gr, '235,255,225', bk); }
+          lglow(tx, yL - h * .5, 60 * sc, G, .2); lglow(tx, yL - 4, 26 * sc, G, .3); ctx.restore(); }
+        PS.draw(f);
+        if (SP.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of SP) { if (p.d > 0) continue; const k = p.age / p.life, a = (1 - k * k) * f, sp = Math.hypot(p.vx, p.vy); if (sp > 60) { const L = Math.min(9 * sc, sp * .025); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.2, a * .7, G); }
+            lglow(p.x, p.y, p.s * 3.2, G, a * .5); ctx.fillStyle = `rgba(${k < .4 ? '240,255,230' : '190,255,170'},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); } ctx.restore(); }
+        let sink = 0; if (ht < 0) { const u = clamp((t - T.t0) / T.fall); sink = -H0 * (1 - u * u); } else if (ht < .2) sink = -9 * sc * Math.sin(Math.PI * ht / .2);
+        if (ht < 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const u = clamp((t - T.t0) / T.fall), hy = ty + sink - h, tail = 70 * sc * u; lstreak(tx, hy - tail, tx, hy + h * .6, 10 * sc, .5 * u, G); ctx.restore(); }
+        stuck(q, tx, ty, h, 0, 0, sink, .3 * Math.sin(t * .8));
+        if (ht >= 0 && ht < .3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 200, -800, 400, ty + 800 - 9 * sc); ctx.clip(); tintModel(q, tx, ty - h / 2 + sink, h, .3 * Math.sin(t * .8), Math.PI, GL, .9, 0, .7 * (1 - ht / .3)); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0) R10name(x, yL + 40 * sc, sc, clamp((ht - .15) / .3), f, st.out, q); } }; } };
+defSound('XU1c', 2, () => { const land = .25; tone(130, .14, .15, 'sine', land, .5); tone(65, .2, .11, 'sine', land); tone(260, .05, .04, 'sine', land, .6); bell(pick(SCALE) * 2, .5, .04, land + .02); });
+
 
 // ---------- U2 Shooting star (rebuilt to the set's craft, round 12) ----------
 // Short and light (about a second, no screen flash), but a whole scene:
@@ -1988,6 +2019,86 @@ function purpleOpt(mode) { return { q: 4, name: PNAME[mode], desc: PDESC[mode] +
   } }; }
 
 OPTS.XPb = purpleOpt('base'); OPTS.XP1 = purpleOpt('transformer'); OPTS.XP2 = purpleOpt('flicker'); OPTS.XP3 = purpleOpt('charge'); OPTS.XP4 = purpleOpt('prestatic'); OPTS.XP12 = purpleOpt('combo');
+// LOCKED purple (user, 2026-12-23 15:22 UTC): a frozen copy of purpleOpt as of round 32; later edits go to purpleOpt, never here
+function purpleLocked(mode) { return { q: 4, name: PNAME[mode], desc: PDESC[mode] + '<br><br><b>The strike (as you liked it).</b> No meteor. The sky goes dark and cold, sheet lightning flickers somewhere above the screen, and blue static crawls on the ground. Time slows while a thin leader of lightning steps down from above and a short spark reaches up from the ground. When they meet, the bolt strikes: a white flash, two flickering re-strikes, the shake, and the sword is standing where it hit, charged blue-white with sparks crawling on the blade, cooling to gold. It settles on a branching scar burnt into the ground.',
+  make(q, x, y, o) {
+    const sc = o.lanes ? .8 : 1, h = HQ[4] * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
+    const PS = R10parts(), FY = .24, CB0 = 70 * sc, ELEC = '200,175,255', VIO = '176,112,255', WV = '240,232,255', PRE = mode === 'prestatic', CMB = mode === 'combo', FLK = mode === 'flicker' || CMB, CHG = mode === 'charge', TRF = mode === 'transformer' || CMB, OFF = CMB ? .115 : 0;
+    const T = { slowA: .62, slowB: .9 }; T.hit = T.slowB + .04; if (PRE) T.hit = .62 + .28 / .3 + .04;
+    const slowNow = t => !PRE && st.hit === undefined && t >= T.slowA && t < T.slowB ? .3 : 1;
+    const main = boltPath(tx + rnd(-40, 40) * sc * side, -30 * sc, tx, yL - 30 * sc, .32);
+    main.push([tx, yL]); const alt = FLK ? [0, 1].map(() => { const p = boltPath(tx + rnd(-60, 60) * sc * side, -30 * sc, tx + rnd(-3, 3) * sc, yL - 30 * sc, .36); p.push([tx, yL]); return p; }) : null;
+    const TRS = [], LIFT = PRE ? Array.from({ length: 16 }, () => ({ x: tx + (Math.random() < .5 ? -1 : 1) * Math.pow(Math.random(), .7) * 75 * sc, z: rnd(-1, 1), at: rnd(.35, 1.35), rise: rnd(20, 70) * sc, s: rnd(1.6, 2.8) * sc, ph: rnd(0, 6) })) : null;
+    const CHN = Array.from({ length: 60 }, () => Math.random() < .2 ? rnd(.05, .3) : rnd(.6, 1.5));
+    const branches = [.25, .4, .55].map(fr => { const i = Math.floor(main.length * fr), [bx, by] = main[i], dir = Math.random() < .5 ? -1 : 1; return { from: fr, pts: boltPath(bx, by, bx + dir * rnd(60, 120) * sc * side, by + rnd(60, 110) * sc, .4, 4) }; });
+    const _unused = Array.from({ length: 18 }, (_, i) => ({ x: tx + (i / 17 - .5) * 680 * sc * side + rnd(-20, 20), y: rnd(10, CB0 + 10 * sc), r: rnd(70, 120) * sc, ph: rnd(0, 6), d: rnd(.7, 1) }));
+    // the scar: a branching fern on the ground plane (unit coordinates, then flattened)
+    const scar = []; (function grow(x0, y0, a, len, w, depth) { if (depth > 4 || len < 6) return; const n = 4; let px = x0, py = y0; for (let i = 0; i < n; i++) { a += rnd(-.45, .45); const nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n; scar.push([px, py, nx, ny, w, depth]); px = nx; py = ny; if (Math.random() < .45) grow(px, py, a + rnd(.5, 1.1) * (Math.random() < .5 ? -1 : 1), len * .55, w * .6, depth + 1); } })(0, 0, 0, 0, 0, 9);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28 + rnd(-.3, .3); (function grow(x0, y0, a, len, w, depth) { if (depth > 3 || len < 8) return; const n = 4; let px = x0, py = y0; for (let i = 0; i < n; i++) { a += rnd(-.4, .4); const nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n; scar.push([px, py, nx, ny, w, depth]); px = nx; py = ny; if (Math.random() < .5) grow(px, py, a + rnd(.5, 1) * (Math.random() < .5 ? -1 : 1), len * .5, w * .6, depth + 1); } })(0, 0, a, rnd(90, 150) * sc * Math.max(.75, side), 3.2, 0); }
+    const _arcsOn = () => { const a = []; for (let i = 0; i < 3; i++) { const yy = rnd(.15, .85), x0 = tx + rnd(-6, 6) * sc, y0 = ty - HR * yy; a.push(boltPath(x0, y0, x0 + rnd(-22, 22) * sc, y0 + rnd(-20, 20) * sc, .5, 3)); } return a; };
+    function strike() { const t = st.age; st.hit = t; st.sh = { t, a: 17 * sc, k: 7 }; st.kick = t;
+      if (!TRF) for (let i = 0; i < 46; i++) { const a = rnd(0, 6.28), v = rnd(260, 700) * sc * side ** .4; PS.add({ x: tx, y: yL - rnd(0, 20) * sc, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - 120, g: 900, drag: 2.6, s: rnd(1.3, 2.4) * sc, life: rnd(.3, .6), rgb: i % 3 ? ELEC : WV, land: yL + rnd(-4, 12) * sc }); }
+      // 1. blown transformer: a dense spray of white-hot violet sparks blasting out low and wide, skipping once
+      if (TRF) for (let i = 0; i < 220; i++) { const dir = Math.random() < .5 ? -1 : 1, a = (dir > 0 ? 0 : Math.PI) + dir * -rnd(.04, .55) * (Math.random() < .25 ? 1.6 : 1), v = (Math.random() < .2 ? rnd(650, 900) : rnd(250, 650)) * sc * side ** .4; TRS.push({ x: tx + rnd(-4, 4) * sc, y: yL - rnd(2, 14) * sc, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rnd(0, 120) * sc, s: Math.random() < .15 ? rnd(2.8, 3.8) * sc : rnd(1.2, 2.3) * sc, life: rnd(.4, .8), age: 0, land: yL + rnd(-6, 10) * sc, hop: 0, d: OFF + (Math.random() < .7 ? 0 : rnd(.01, .05)) }); } }
+    const fade = () => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+    const drawBolt = (pts, w, a, upto = 1, rgb = ELEC) => { if (a <= 0) return; const n = Math.max(2, Math.floor(pts.length * upto)); ctx.lineJoin = ctx.lineCap = 'round';
+      for (const [ww, col, aa] of [[w * 5, rgb, a * .18], [w * 2.2, rgb, a * .45], [w, '255,255,255', a]]) { ctx.strokeStyle = `rgba(${col},${aa})`; ctx.lineWidth = ww; ctx.beginPath(); for (let i = 0; i < n; i++) { const [px, py] = pts[i]; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); } };
+    return { get done() { return st.dead; },
+      cam() { const [sx, sy] = shakeOf(st.sh, st.age); if (st.kick === undefined) return null; const k = st.age - st.kick, e = Math.exp(-k * 9); return { cx: tx, cy: yL, z: 1 + .08 * e, x: sx, y: sy + 14 * e }; },
+      update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
+        if (!PRE && st.hit === undefined && t > .35) { st.stc = (st.stc || 0) + dt * (t > T.slowA ? 30 : 12); while (st.stc >= 1) { st.stc--; const a = rnd(0, 6.28), r = rnd(10, 60) * sc; PS.add({ x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-30, 30), vy: -rnd(20, 90), drag: 3, s: rnd(.9, 1.5) * sc, life: rnd(.12, .25), rgb: ELEC }); } }
+        if (st.hit === undefined && t >= T.hit) strike();
+        for (const p of TRS) { if (p.d > 0) { p.d -= dt; continue; } p.age += dt; p.vx *= Math.exp(-3 * dt); p.vy += 1500 * sc * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.vy > 0 && p.y >= p.land) { if (!p.hop && p.vy > 120) { p.hop = 1; p.y = p.land; p.vy *= -.32; p.vx *= .6; } else p.age = p.life; } }
+        for (let i = TRS.length - 1; i >= 0; i--) if (TRS[i].age >= TRS[i].life) TRS.splice(i, 1);
+        if (false) { st.em = (st.em || 0) + dt * 20; while (st.em >= 1) { st.em--; const sg = pick(scar), k = Math.random(); PS.add({ kind: 'ember', x: tx + lerp(sg[0], sg[2], k), y: yL + lerp(sg[1], sg[3], k) * FY, vx: rnd(-8, 8), vy: -rnd(35, 85), drag: .6, g: -12, wob: 30, s: rnd(1, 1.8) * sc, life: rnd(1.6, 3), heat: rnd(.55, .8), cool: .9 }); }
+          st.gl = (st.gl || 0) + dt; if (t - st.hit > 1 && st.gl > 1.5) { st.gl = 0; PS.add({ kind: 'glint', x: tx + rnd(-5, 5) * sc, y: yL - HR * rnd(.55, .9), life: .7, s: rnd(14, 20) * sc, rot: rnd(-.4, .4) }); } }
+        PS.step(dt);
+        if (st.hit !== undefined && st.out < 0 && !STAY() && t > st.hit + .8 + HOLD[5] + 1) st.out = 0;
+        if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !PS.P.length) || st.out > 3) st.dead = true; } },
+      draw() { const t = st.age, f = fade(), ht = st.hit !== undefined ? t - st.hit : -1, slow = slowNow(t) < 1;
+        const storm = clamp(t / .4) * (ht >= 0 ? 1 - clamp((ht - .5) / 1.2) : 1);
+        dimAll((.45 + .25 * storm + (slow ? .1 : 0) + (PRE && ht < 0 ? .12 * clamp((t - .4) / .6) : 0)) * (ht >= 0 ? 1 - clamp((ht - 1.8) / .4) * .45 / (.45 + .25 * storm + .001) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        // the storm, with no clouds drawn: the sky above the frame darkens to a cold blue-black and sheet lightning
+        // flickers out of sight above the top edge, lighting the top of the frame in wide soft pulses
+        if (storm > 0) { const flick = (ht < 0 ? (PRE ? 0 : Math.max(0, Math.sin(t * 23) * Math.sin(t * 7)) * (t > .3 ? 1 : 0)) : 0) + (ht >= 0 && ht < .25 ? 1 - ht / .25 : 0);
+          const g = ctx.createLinearGradient(0, -VH, 0, yL * .8); g.addColorStop(0, `rgba(3,4,10,${.85 * storm})`); g.addColorStop(.55, `rgba(6,8,18,${.55 * storm})`); g.addColorStop(1, 'rgba(6,8,18,0)'); ctx.fillStyle = g; ctx.fillRect(-VW, -VH, VW * 3, VH + yL * .8);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [dx, r, k] of [[-.18, 380, 1], [.22, 300, .7], [0, 460, .5]]) { ctx.save(); ctx.translate(tx + dx * 600 * sc * side, -40 * sc); ctx.scale(1.6, .55); lglow(0, 0, r * sc, '150,175,235', .32 * flick * storm * k * (.6 + .4 * Math.sin(t * 11 + dx * 30))); ctx.restore(); } ctx.restore(); }
+        // the scar
+        if (ht >= 0 && ht < 1.3) { const cool = Math.exp(-ht * 2.2), blaze = Math.exp(-ht * 5), gone = 1 - clamp((ht - .5) / .8); ctx.save(); ctx.globalAlpha *= gone; ctx.translate(tx, yL); ctx.scale(1, FY); ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(8,4,3,.7)'; for (const [x0, y0, x1, y1, w] of scar) { ctx.lineWidth = (w + 2) * sc; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+          const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, 60 * sc); sg.addColorStop(0, 'rgba(8,4,2,.6)'); sg.addColorStop(1, 'rgba(8,4,2,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, 60 * sc, 0, 7); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter'; for (const [x0, y0, x1, y1, w, d] of scar) { const a = (.4 + .6 * cool) * (1 - d * .15) * (.85 + .15 * Math.sin(t * 6 + x0)); ctx.strokeStyle = `rgba(${ELEC},${a})`; if (false) { ctx.save(); ctx.strokeStyle = `rgba(${ELEC},${a * (1 - (ht - 2.2) / .5)})`; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w * sc * 1.3; ctx.stroke(); ctx.restore(); } ctx.lineWidth = w * sc * (1.3 + blaze); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+          lglow(0, 0, 50 * sc, VIO, .7 * cool); ctx.restore();
+          }
+        // the leader and the streamer, in the slow beat
+        if (PRE && ht < 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of LIFT) { const k = t - p.at; if (k < 0) continue; const up = eOut(clamp(k / .7)), px = p.x + Math.sin(t * 3 + p.ph) * 3 * sc, py = yL + p.z * 8 * sc - p.rise * up, fl = .7 + .3 * Math.sin(t * 31 + p.ph) * Math.sin(t * 13 + p.ph), a = Math.min(1, k / .15) * fl;
+            lglow(px, py, p.s * 5, VIO, .7 * a); ctx.fillStyle = `rgba(245,240,255,${(.95 * a).toFixed(3)})`; ctx.beginPath(); ctx.arc(px, py, p.s, 0, 6.283); ctx.fill(); } ctx.restore(); }
+        if (!PRE && ht < 0 && t >= T.slowA - .05) { const u = clamp((t - T.slowA + .05) / (T.slowB - T.slowA + .05)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawBolt(main, 1.3 * sc, .55 + .3 * Math.sin(t * 60), .12 + .78 * u);
+            for (const b of branches) if (u > b.from) drawBolt(b.pts, .9 * sc, .4, clamp((u - b.from) / .4));  lglow(tx, yL, 40 * sc, ELEC, .4 * u); ctx.restore(); }
+        PS.draw(f);
+        if (TRS.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of TRS) { if (p.d > 0) continue; const k = p.age / p.life, a = (1 - k * k) * f, c = k < .2 ? '255,250,255' : k < .5 ? '225,200,255' : '170,110,255', sp = Math.hypot(p.vx, p.vy);
+            if (sp > 90) { const L = Math.min(16 * sc, sp * .022); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.3, a * .8, c); } lglow(p.x, p.y, p.s * 3.4, k < .3 ? '220,190,255' : VIO, a * .55); ctx.fillStyle = `rgba(${k < .4 ? '255,252,255' : '225,205,255'},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); }
+          if (st.hit !== undefined && t - st.hit >= OFF && t - st.hit < OFF + .25) { const k = (t - st.hit - OFF) / .25; ctx.save(); ctx.translate(tx, yL); ctx.scale(1, .28); lglow(0, 0, 170 * sc * side ** .4, VIO, .7 * (1 - k)); lglow(0, 0, 60 * sc, WV, 1 - k); ctx.restore(); } ctx.restore(); }
+        // the sword: there at the strike, charged blue-white, cooling to gold
+        if (ht >= OFF) { const hp = HR * popIn(ht - OFF), turn = .22 * Math.sin(ht * .8), stut = CHG && ht > .25 && ht < 1.7 ? CHN[Math.floor(ht * 22) % CHN.length] : 1, ch = CHG ? (ht < 1.7 ? .65 * stut : .3) : Math.exp(-ht * 1.4), heat = 0; stuck(4, tx, ty, hp, 0, 0, 0, turn);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - 17 * sc); ctx.clip(); if (ch > .02) tintModel(4, tx, ty - hp / 2, hp, turn, Math.PI, ELEC, .9, 0, Math.min(1, ch * .85)); ctx.restore();
+          if (!CHG && ht > .15) { const hk = Math.min(1, (ht - .15) / .5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, ty - hp * .5, 85 * sc, VIO, .3 * hk * (.92 + .08 * Math.sin(t * 3))); ctx.restore(); }
+          if (CHG && ht > .2) { const hal = ht < 1.7 ? stut : .75 + .05 * Math.sin(t * 4); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, ty - hp * .5, 95 * sc * (.85 + .2 * Math.min(hal, 1.3)), VIO, .42 * hal); lglow(tx, ty - hp * .5, 38 * sc, '220,195,255', .25 * hal); ctx.restore(); }
+          
+          const ag = 0 * f; if (ag > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[70, .1], [26, .12]]) { ctx.save(); ctx.translate(tx, yL - 160 * sc); ctx.scale(w / 160, 1); lglow(0, 0, 160 * sc, '185,130,255', a * ag); ctx.restore(); } ctx.restore(); } }
+        // the return stroke and its re-strikes
+        if (FLK && ht >= 0 && ht < .34) { const seq = CMB ? [[0, .03, main], [.05, .075, alt[0]], [.115, .16, alt[1]]] : [[0, .035, main], [.06, .095, alt[0]], [.12, .16, alt[1]]]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [a0, a1, p] of seq) { const on = ht >= a0 && ht < a1 ? 1 : p === alt[1] && ht >= a1 ? 1 - (ht - a1) / .18 : 0; if (on <= 0) continue; const last = CMB && p === alt[1]; drawBolt(p, (last ? 7 : CMB ? 4.2 : 5.5) * sc, on * (CMB && !last ? .8 : 1)); lglow(tx, yL, (last ? 170 : 130) * sc, ELEC, on * .85); lglow(tx, yL - HR * .5, 80 * sc, WV, on * .5); } ctx.restore(); }
+        if (!FLK && ht >= 0 && ht < .4) { const on = ht < .05 ? 1 : ht < .07 ? 0 : ht < .11 ? .85 : ht < .15 ? 0 : ht < .2 ? .6 : .6 * (1 - (ht - .2) / .2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawBolt(main, 5 * sc, on); for (const b of branches) drawBolt(b.pts, 2.4 * sc, on * .8); lglow(tx, yL, 120 * sc, ELEC, on * .8); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0 && ht < .5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const k = ht / .5; lglow(tx, yL - HR * .4, 240 * sc * side ** .4, VIO, .55 * (1 - k) * (1 - k)); lglow(tx, yL - HR * .4, 90 * sc, WV, .6 * (1 - k) * (1 - k)); ctx.restore(); }
+        if (!FLK && ht >= 0 && ht < .3) { const on = ht < .05 ? 1 : ht < .07 ? .25 : ht < .11 ? .7 : ht < .15 ? .15 : .5 * (1 - eOut(clamp((ht - .15) / .15))); fullFlash(.26 * on, '215,195,255'); }
+        if (FLK && !CMB && ht >= 0 && ht < .3) { const on = ht < .035 ? 1 : ht < .06 ? .1 : ht < .095 ? 1 : ht < .12 ? .1 : ht < .16 ? 1 : 1 - (ht - .16) / .14; fullFlash(.26 * on, '215,195,255'); }
+        if (CMB && ht >= 0 && ht < .36) { const on = ht < .03 ? .7 : ht < .05 ? .05 : ht < .075 ? .6 : ht < .115 ? .05 : ht < .16 ? 1.25 : 1.25 * (1 - (ht - .16) / .2); fullFlash(.24 * on, '215,195,255'); }
+        if (ht >= 0) R10name(x, yL + 52 * sc, sc, clamp((ht - .7) / .35), f, st.out, 4); } };
+  } }; }
+
+OPTS.XPL = purpleLocked('combo'); OPTS.XPL.name = 'Purple, locked: flicker strike that blows the transformer';
 const purpleSound = (mode) => () => { const hit = .62 + .28 / .3 + .04;
   tone(45, hit, .1, 'sine', 0, 1, .5); tone(47.5, hit, .06, 'sine', 0, 1, .5);
   if (mode === 'prestatic') { tone(70, hit - .4, .05, 'sine', .4, 3.2, .6); tone(140, hit - .7, .02, 'sine', .7, 2.2, .5); }
@@ -1997,7 +2108,7 @@ const purpleSound = (mode) => () => { const hit = .62 + .28 / .3 + .04;
   if (mode === 'transformer' || mode === 'combo') [0, .03, .07, .12, .18, .26].forEach((d, i) => tone(200 - i * 22, .05, .07, 'sine', hit + (mode === 'combo' ? .125 : .02) + d, .5));
   if (mode === 'charge') [.3, .38, .5, .55, .7, .86, .9, 1.1, 1.3, 1.36].forEach((d, i) => tone(120 + (i % 3) * 6, .05 + (i % 2) * .04, .05, 'sine', hit + d, 1.02));
   [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[2] * m, 2.2, .075, hit + .1 + i * .04)); bell(SCALE[2] * 3, 1.4, .04, hit + .4); };
-for (const [id, m] of [['XPb', 'base'], ['XP1', 'transformer'], ['XP2', 'flicker'], ['XP3', 'charge'], ['XP4', 'prestatic'], ['XP12', 'combo']]) SOUNDS[id] = [purpleSound(m), TIER_LOUD[4]];
+for (const [id, m] of [['XPb', 'base'], ['XP1', 'transformer'], ['XP2', 'flicker'], ['XP3', 'charge'], ['XP4', 'prestatic'], ['XP12', 'combo'], ['XPL', 'combo']]) SOUNDS[id] = [purpleSound(m), TIER_LOUD[4]];
 
 // ===== Round 14: blue as something the sky does (user picked Thunderclap and Whirlwind). Weather, not a spell; no
 // objects, no clouds, no dim, nothing at the top of the screen, no bullet time, no ice. Hit about halfway between green
@@ -2293,7 +2404,7 @@ const QN = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' };
 function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.dataset.p === opt + ':' + mom));
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
-const FOCUS = ['XP12', 'XP1', 'XP2'];
+const FOCUS = ['XU1', 'XU1c', 'XRs2'];
 pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All in order</button></span></div></div>`;
 function markSet(id) { fdesc.innerHTML = OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { play(FOCUS[0], 'spot'); SEQ = FOCUS.slice(1); markSet(FOCUS[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
@@ -2304,9 +2415,9 @@ document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { doc
 document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
 
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-fdesc.innerHTML = '<b>Purple: 1 and 2 combined.</b> The flicker strike whose last, hardest flash blows the transformer and reveals the sword; 1 and 2 as they were, beside it.';
+fdesc.innerHTML = '<b>Green: the Drop with a small crisp hit.</b> The Drop as it is, the same fall with a crisp landing, and blue for reference.';
 autoLevel(SOUNDS).catch(() => {});
-begin('XP12', 'spot', true);
+begin('XU1c', 'spot', true);
 requestAnimationFrame(frame);
 </script>
 </body>

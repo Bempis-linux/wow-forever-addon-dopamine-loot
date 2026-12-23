@@ -602,3 +602,11 @@ XP12 (mode 'combo' on the clean violet base; XP1 and XP2 unchanged beside it): t
 0.05-0.075, 0.115-0.16 s), the first two lighter, the third the hardest (thicker bolt, bigger light, stronger flash).
 The third sets off the transformer spray (220 white-hot violet sparks low and wide, skipping once) and the sword appears
 in it. One payoff; the first flash still lands at the original moment, so the strike is no slower. Checked at phone width.
+- **Verdict:** "yep lets go": **purple LOCKED = XP12** (flicker strike that blows the transformer), frozen as XPL
+  (purpleLocked, a copy of purpleOpt as of round 32).
+
+## Round 33: green Drop with a small crisp hit (2026-12-23)
+
+XU1c: the Drop's fall unchanged. The landing rebuilt to blue's clarity: a local green-white bloom (130 px, gone in
+0.3 s), 32 crisp green spark bodies (4 bigger) thrown out low and up with short tails and dark space between, one clean
+green ring (gold-free, ~70 px), no dust; still no screen flash so it stays below blue. Page: XU1, XU1c, blue.
