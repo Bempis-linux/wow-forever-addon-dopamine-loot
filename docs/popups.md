@@ -676,7 +676,7 @@ model. Numbers are the average brightness of the weapon's own pixels in the scre
 6. Fit the size per weapon: at one camera setting Thunderfury overflows its space while the others fit.
 7. Direction: pitch 270 degrees points the weapon up, so the mockups' point-down needs 90 (to confirm in the build).
 
-## Item sizes (2026-12-23, plan; waiting on one test in game)
+## Item sizes (2026-12-23: settled for weapons; helms, shoulders and bows need a second run)
 
 User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built until everything is designed.
 
@@ -684,7 +684,7 @@ User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built unt
   show at their models' own relative size. Nothing adjusts per item, except the player's one "Item size" slider.
 - **Can the game tell a model's size?** `PlayerModel`, which draws the item, has no call for it. A `ModelScene` actor does
   (`GetActiveBoundingBox`), so: `PlayerModel:GetModelFileID()`, a hidden actor with `SetModelByFileID`, read its box.
-  Narcissus calls it, but whether it answers for item models on this client is untested.
+  It works on this client (run 1 below).
 - **Fit:** a set height per kind, as a share of the rarity's height (two-hand 1, one-hand and ranged .88, dagger .72,
   shield .72, wand .66, off-hand, helm and shoulder .6), a width limit per kind (.45-.75), whichever is smaller; the
   lowest point on the ground line. The shares are a first guess, to be tuned on the test's screenshot.
@@ -692,3 +692,22 @@ User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built unt
   plus a short list of exceptions by item ID (Thunderfury first).
 - **Test:** DL Size Test (`/dlsize`), 20 items over all kinds: one camera distance on top, fitted below, the box and
   camera distance written under each.
+
+### Run 1 (screenshot, client 1.60.1 build 71619)
+
+- **The size is reported and right.** All 18 models that loaded gave one. At one camera distance most weapons come out at
+  33-38 px per unit of reported length (the smallest, Gut Ripper, 31), whether 0.7 or 3.1 units long, so the default
+  camera is the same for every item and the box can drive the fit.
+- **The fit works.** Seven one-handers from 1.0 to 3.1 units long (not the fist weapon) became about 80 px tall, seven
+  two-handers 84-95 px. Thunderfury needs no exception.
+- **Floating tips: the test's own scale guess** (55 px per unit against about 35), not the box. With the right number the
+  tips should touch the line; run 2 checks it. Perdition's Blade is drawn about 12 px lower than the others at the same
+  camera distance, cause unknown.
+- **The huge numbers are `GetCameraDistance`**, which returned garbage for some items. They pushed the sizes out of view
+  but weren't used in the fit. The build doesn't call it, and ignores a box that isn't a plausible size (0.05-20 units).
+- **Stand up the longest side**, not always X: the fist weapon's long side is Z, so tipping it up laid it down.
+- **Shields show edge-on at facing 0.** View.lua also uses facing 0 for them, so today's popups should have it too
+  (not checked in game).
+- **Open:** Rhok'delar loaded but drew nothing; Lionheart Helm and Herod's Shoulder never reported as loaded. Run 2
+  (`/dlsize` again) has 3 bows, a crossbow, 3 helms, 3 shoulders, 3 shields and 3 off-hands from four sides, a second way
+  to load them, and the box's corners written out.
