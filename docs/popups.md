@@ -768,7 +768,7 @@ saves the 1 s wait, and correct "helms" in the 3D line of `docs/curseforge.md`.
 
 ### Run 3 (screenshot, same build)
 
-- **Shoulders load:** five of six, cloth to plate, worn or not, in all four ways. Herod's Shoulder never does; cause unknown.
+- **Shoulders load:** five of six, leather and plate among them, worn or not, in all four ways. Herod's Shoulder never does; cause unknown.
   Facing 90 shows the broad outer plate on four of the five; facing 0, today's side, shows them edge-on or from inside.
 - **Shoulders came out up to about 18% taller than planned** and dipped under the line: they are small, so the camera is
   close and the near side looks bigger. Hence .5 instead of .6.
