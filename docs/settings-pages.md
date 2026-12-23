@@ -2,6 +2,11 @@
 
 Where this stands, newest first. The page: `docs/mockups/settings-pages-r3.html`.
 
+**On hold (user, 2026-12-23): "Lets wait to build everything all at once."** The settings pages get built together with the new
+popups, not before. The design stands at round 3 (liked, never called locked in so many words). When the build starts: base it on
+`main`, read "Hard requirement", "The fade test" (what is left to check) and "Build notes" below, and fit the Loot popups page to
+what the popups' own settings have become by then.
+
 ## Round 3 (2026-12-22): no play buttons on the first page
 
 User on round 2: "settings looks good but i dont like the repeated "play button" on the main settings page, lets just leave the
