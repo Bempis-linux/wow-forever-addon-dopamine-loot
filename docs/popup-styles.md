@@ -137,4 +137,34 @@ Page `docs/mockups/popup-styles-r5.html`, sources in the project files under `st
   and shoulders get a small nail; the seals squash as they are pressed and carry a triangle, with the number in ink
   beside them (so it keeps its decimal); the bottom edge drops a little too far, settles and curls, and the notice swings a hair.
 - **Epic waits:** Side title .66 s, polished poster .8 s, because the last lightning still crossed them earlier.
-- Next: one page to compare every style, with Embers, the vault lock and Power bars (`docs/popup-styles-hovers.md`).
+
+## Round 6: every style on one page (verdict open)
+
+Page `docs/mockups/popup-styles-r6.html`, sources in the project files under `styles-src/r6/` (one core for all nine; replaces
+the separate hovers page for comparing). Nine versions: Field notes, Side title, Bounty poster (locked and polished), Explorer's
+journal, War banner, Embers, Vault lock, Power bars. "All side by side" scrolls; "Showing" switches styles off so the rest
+sit next to each other. Every style has its one-line strip for older popups, and "An empty slot" is a third comparison.
+
+Changed in the last three while merging (their own thread's files are untouched):
+- On Epic they wait until the lightning is gone (Embers .6 s, Vault lock and Power bars .7 s; other rarities as the calm styles).
+  They started inside the burst before, against the one-impact rule.
+- Vault lock: with several popups up the tray opened empty (the stack and the dials used the same field, `P.dy`; now
+  `P.dialY`). Dials land sooner (first at .42 s, then every .13 s), and its strip is 40 high.
+- Embers: more space between the two lines of a long name. Power bars: a slightly taller name area, and an item without a dps or
+  armor number gets its first stat's label beside the bar, not on it.
+
+### Where a "new appearance" could sit (1.7.0 transmog; nothing drawn yet)
+
+| Style | Place | Fit |
+|---|---|---|
+| Field notes | a short line under the dps line; on hover, one more note on a pointer line | fine, but one more line of text |
+| Side title | on the dps line, to its right, where the block leaves free width | good |
+| Bounty poster (both) | a stamp on the notice's upper corner, beside the pin | very good |
+| Explorer's journal | a stamp or sketch mark in a page corner; on hover, a side note | very good |
+| War banner | a small badge on the rod, or stitched beside the roundel | very good |
+| Embers | only beside or under the dps line | tightest: no surface to put a mark on, and more loose text spoils it |
+| Vault lock | the plate's lower corners, either side of the dps line, as a small lit stone | good |
+| Power bars | a small badge on the portrait ring, as unit frames do | very good |
+
+In the strips there is room for one small mark between the name and the triangle, if the name gives up about 20 px. No style
+lacks a place; Embers is the only weak one.
