@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loot popup: violet fork burst, the name ignites</title>
+<title>Loot popup: purple before and after</title>
 <meta name="claude:search" content="A mockup of a loot popup set for a game addon where every rarity arrives from the sky: a drop or shooting star, a comet or falling star shards, a lightning strike and a beam of light.">
 <!--
   1.7.0 popup remaster, stage 1, round 5 (docs/popups.md): themes. Each theme is one idea through all four rarities,
@@ -753,7 +753,7 @@ function lightningOpt(soft, mode = 'shake') { return { q: 4, name: { violet: 'Li
 OPTS.XL = lightningOpt(false); OPTS.XLs = lightningOpt(true);
 // The Lightning the user liked, copied verbatim from popup-r10.html at commit c1a9679 (only the id, the name and the
 // rarity colour changed), so later edits to lightningOpt can't change the reference.
-OPTS.XLo = { q: 4, name: 'The original Lightning you liked (round 10, with its shake)', desc: '<b>Lightning strike.</b> No meteor. The sky goes dark and cold, sheet lightning flickers somewhere above the screen, and blue static crawls on the ground. Time slows while a thin leader of lightning steps down from above and a short spark reaches up from the ground. When they meet, the bolt strikes: a white flash, two flickering re-strikes, the shake, and the sword is standing where it hit, charged blue-white with sparks crawling on the blade, cooling to gold. It settles on a branching scar burnt into the ground.',
+OPTS.XLo = { q: 4, name: 'Before: the original Lightning you liked (with its shake)', desc: '<b>Lightning strike.</b> No meteor. The sky goes dark and cold, sheet lightning flickers somewhere above the screen, and blue static crawls on the ground. Time slows while a thin leader of lightning steps down from above and a short spark reaches up from the ground. When they meet, the bolt strikes: a white flash, two flickering re-strikes, the shake, and the sword is standing where it hit, charged blue-white with sparks crawling on the blade, cooling to gold. It settles on a branching scar burnt into the ground.',
   make(q, x, y, o) {
     const sc = o.lanes ? .8 : 1, h = 140 * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
     const PS = R10parts(), FY = .24, CB0 = 70 * sc, ELEC = '190,220,255';
@@ -823,6 +823,84 @@ defSound('XLo', 4, () => { const hit = .62 + .28 / .3 + .04;
   tone(60, .6, .03, 'sine', .62, 1.6, .5);   // the charge building in the slow beat
   tone(110, .18, .3, 'sine', hit, .4); tone(55, 2.2, .4, 'sine', hit, .7); tone(38, 2.6, .3, 'sine', hit + .08, .8); tone(70, 1.6, .16, 'sine', hit + .22, .7);   // the crack and the thunder rolling off
   [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[2] * m, 2.2, .075, hit + .1 + i * .04)); bell(SCALE[2] * 3, 1.4, .04, hit + .4); });
+// Round 30: the original strike (frozen copy) with only the shake removed and static sparks in place of the arcs on the sword
+OPTS.XLz = { q: 4, name: 'After: the same strike, static sparks on the sword (no shake)', desc: '<b>Lightning strike.</b> No meteor. The sky goes dark and cold, sheet lightning flickers somewhere above the screen, and blue static crawls on the ground. Time slows while a thin leader of lightning steps down from above and a short spark reaches up from the ground. When they meet, the bolt strikes: a white flash, two flickering re-strikes, the shake, and the sword is standing where it hit, charged blue-white with sparks crawling on the blade, cooling to gold. It settles on a branching scar burnt into the ground.',
+  make(q, x, y, o) {
+    const sc = o.lanes ? .8 : 1, h = 140 * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
+    const PS = R10parts(), FY = .24, CB0 = 70 * sc, ELEC = '190,220,255';
+    const T = { slowA: .62, slowB: .9 }; T.hit = T.slowB + .04;
+    const slowNow = t => st.hit === undefined && t >= T.slowA && t < T.slowB ? .3 : 1;
+    const main = boltPath(tx + rnd(-40, 40) * sc * side, -30 * sc, tx, yL - 30 * sc, .32);
+    main.push([tx, yL]);
+    const branches = [.25, .4, .55].map(fr => { const i = Math.floor(main.length * fr), [bx, by] = main[i], dir = Math.random() < .5 ? -1 : 1; return { from: fr, pts: boltPath(bx, by, bx + dir * rnd(60, 120) * sc * side, by + rnd(60, 110) * sc, .4, 4) }; });
+    const _unused = Array.from({ length: 18 }, (_, i) => ({ x: tx + (i / 17 - .5) * 680 * sc * side + rnd(-20, 20), y: rnd(10, CB0 + 10 * sc), r: rnd(70, 120) * sc, ph: rnd(0, 6), d: rnd(.7, 1) }));
+    // the scar: a branching fern on the ground plane (unit coordinates, then flattened)
+    const scar = []; (function grow(x0, y0, a, len, w, depth) { if (depth > 4 || len < 6) return; const n = 4; let px = x0, py = y0; for (let i = 0; i < n; i++) { a += rnd(-.45, .45); const nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n; scar.push([px, py, nx, ny, w, depth]); px = nx; py = ny; if (Math.random() < .45) grow(px, py, a + rnd(.5, 1.1) * (Math.random() < .5 ? -1 : 1), len * .55, w * .6, depth + 1); } })(0, 0, 0, 0, 0, 9);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28 + rnd(-.3, .3); (function grow(x0, y0, a, len, w, depth) { if (depth > 3 || len < 8) return; const n = 4; let px = x0, py = y0; for (let i = 0; i < n; i++) { a += rnd(-.4, .4); const nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n; scar.push([px, py, nx, ny, w, depth]); px = nx; py = ny; if (Math.random() < .5) grow(px, py, a + rnd(.5, 1) * (Math.random() < .5 ? -1 : 1), len * .5, w * .6, depth + 1); } })(0, 0, a, rnd(90, 150) * sc * Math.max(.75, side), 3.2, 0); }
+    const SZ = []; const arcsOn = () => { const a = []; for (let i = 0; i < 3; i++) { const yy = rnd(.15, .85), x0 = tx + rnd(-6, 6) * sc, y0 = ty - HR * yy; a.push(boltPath(x0, y0, x0 + rnd(-22, 22) * sc, y0 + rnd(-20, 20) * sc, .5, 3)); } return a; };
+    function strike() { const t = st.age; st.hit = t; st.sh = { t, a: 17 * sc, k: 7 }; st.kick = t;
+      for (let i = 0; i < 70; i++) { const a = rnd(0, 6.28), v = rnd(300, 900) * sc; PS.add({ x: tx, y: yL - rnd(0, 20) * sc, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - 150, g: 900, drag: 2.2, s: rnd(1.4, 2.6) * sc, life: rnd(.35, .7), rgb: i % 3 ? ELEC : '255,225,150', land: yL + rnd(-4, 12) * sc }); }
+      for (let i = 0; i < 50; i++) { const a = -Math.PI / 2 + rnd(-1, 1), v = rnd(250, 700) * sc; PS.add({ x: tx, y: yL - 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1300, drag: 1, s: rnd(1.8, 3) * sc, life: rnd(.6, 1.1), heat: 1, cool: 1, land: yL + rnd(-4, 12) * sc, delay: .03 }); }
+      for (let i = 0; i < 10; i++) { const a = rnd(0, 6.28); PS.add({ kind: 'dust', x: tx + Math.cos(a) * 16 * sc, y: yL - 6, vx: Math.cos(a) * rnd(60, 180) * sc, vy: -rnd(30, 90), drag: 1.5, s: rnd(26, 42) * sc, life: rnd(1.4, 2.2), a: .3 }); }
+      for (let i = 0; i < 9; i++) PS.add({ kind: 'glint', x: tx + rnd(-100, 100) * sc * side, y: yL - rnd(30, 180) * sc, life: .5, delay: .2 + i * .06, s: rnd(14, 22) * sc, rot: rnd(-.4, .4), rgb: i % 2 ? ELEC : '255,215,130' }); }
+    const fade = () => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+    const drawBolt = (pts, w, a, upto = 1, rgb = ELEC) => { if (a <= 0) return; const n = Math.max(2, Math.floor(pts.length * upto)); ctx.lineJoin = ctx.lineCap = 'round';
+      for (const [ww, col, aa] of [[w * 5, rgb, a * .18], [w * 2.2, rgb, a * .45], [w, '255,255,255', a]]) { ctx.strokeStyle = `rgba(${col},${aa})`; ctx.lineWidth = ww; ctx.beginPath(); for (let i = 0; i < n; i++) { const [px, py] = pts[i]; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); } };
+    return { get done() { return st.dead; },
+      cam() { return null; },
+      update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
+        if (st.hit === undefined && t > .35) { st.stc = (st.stc || 0) + dt * (t > T.slowA ? 30 : 12); while (st.stc >= 1) { st.stc--; const a = rnd(0, 6.28), r = rnd(10, 60) * sc; PS.add({ x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-30, 30), vy: -rnd(20, 90), drag: 3, s: rnd(.9, 1.5) * sc, life: rnd(.12, .25), rgb: ELEC }); } }
+        if (st.hit === undefined && t >= T.hit) strike();
+        if (st.hit !== undefined) { const k = t - st.hit; st.zt = (st.zt === undefined ? .02 : st.zt) - dt;
+          if (st.zt <= 0 && st.out < 0) { const busy = Math.exp(-k * .9); st.zt = busy > .15 ? rnd(.02, .1) / (.4 + busy) : rnd(.25, .7); const yy = rnd(.1, .9), side2 = Math.random() < .5 ? -1 : 1, ox = tx + side2 * rnd(1, 5) * sc, oy = ty - HR * yy, big = Math.random() < .3, n = big ? Math.floor(rnd(8, 13)) : Math.floor(rnd(4, 8));
+            SZ.push({ x: ox, y: oy, age: 0, life: big ? .1 : .06, s: big ? 22 : 13, pop: true });
+            for (let i = 0; i < n; i++) { const an = side2 > 0 ? rnd(-1.2, 1.2) : Math.PI + rnd(-1.2, 1.2), v = rnd(160, big ? 520 : 380) * sc; SZ.push({ x: ox, y: oy, vx: Math.cos(an) * v, vy: Math.sin(an) * v - rnd(0, 60) * sc, age: 0, life: rnd(.1, big ? .32 : .22), s: rnd(1, big ? 2.4 : 1.8) * sc }); } }
+          for (const p of SZ) { p.age += dt; if (p.vx !== undefined) { p.vx *= Math.exp(-7 * dt); p.vy = p.vy * Math.exp(-7 * dt) + 380 * sc * dt; p.x += p.vx * dt; p.y += p.vy * dt; } }
+          for (let i = SZ.length - 1; i >= 0; i--) if (SZ[i].age >= SZ[i].life) SZ.splice(i, 1); }
+        if (st.hit !== undefined && st.out < 0) { st.em = (st.em || 0) + dt * 20; while (st.em >= 1) { st.em--; const sg = pick(scar), k = Math.random(); PS.add({ kind: 'ember', x: tx + lerp(sg[0], sg[2], k), y: yL + lerp(sg[1], sg[3], k) * FY, vx: rnd(-8, 8), vy: -rnd(35, 85), drag: .6, g: -12, wob: 30, s: rnd(1, 1.8) * sc, life: rnd(1.6, 3), heat: rnd(.55, .8), cool: .9 }); }
+          st.gl = (st.gl || 0) + dt; if (t - st.hit > 1 && st.gl > 1.5) { st.gl = 0; PS.add({ kind: 'glint', x: tx + rnd(-5, 5) * sc, y: yL - HR * rnd(.55, .9), life: .7, s: rnd(14, 20) * sc, rot: rnd(-.4, .4) }); } }
+        PS.step(dt);
+        if (st.hit !== undefined && st.out < 0 && !STAY() && t > st.hit + .8 + HOLD[5] + 1) st.out = 0;
+        if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !PS.P.length) || st.out > 3) st.dead = true; } },
+      draw() { const t = st.age, f = fade(), ht = st.hit !== undefined ? t - st.hit : -1, slow = slowNow(t) < 1;
+        const storm = clamp(t / .4) * (ht >= 0 ? 1 - clamp((ht - .5) / 1.2) : 1);
+        dimAll((.45 + .25 * storm + (slow ? .1 : 0)) * (ht >= 0 ? 1 - clamp((ht - 1.8) / .4) * .45 / (.45 + .25 * storm + .001) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        // the storm, with no clouds drawn: the sky above the frame darkens to a cold blue-black and sheet lightning
+        // flickers out of sight above the top edge, lighting the top of the frame in wide soft pulses
+        if (storm > 0) { const flick = (ht < 0 ? Math.max(0, Math.sin(t * 23) * Math.sin(t * 7)) * (t > .3 ? 1 : 0) : 0) + (ht >= 0 && ht < .25 ? 1 - ht / .25 : 0);
+          const g = ctx.createLinearGradient(0, -VH, 0, yL * .8); g.addColorStop(0, `rgba(3,4,10,${.85 * storm})`); g.addColorStop(.55, `rgba(6,8,18,${.55 * storm})`); g.addColorStop(1, 'rgba(6,8,18,0)'); ctx.fillStyle = g; ctx.fillRect(-VW, -VH, VW * 3, VH + yL * .8);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [dx, r, k] of [[-.18, 380, 1], [.22, 300, .7], [0, 460, .5]]) { ctx.save(); ctx.translate(tx + dx * 600 * sc * side, -40 * sc); ctx.scale(1.6, .55); lglow(0, 0, r * sc, '150,175,235', .32 * flick * storm * k * (.6 + .4 * Math.sin(t * 11 + dx * 30))); ctx.restore(); } ctx.restore(); }
+        // the scar
+        if (ht >= 0) { const cool = Math.exp(-ht * .9), blaze = Math.exp(-ht * 5); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(8,4,3,.7)'; for (const [x0, y0, x1, y1, w] of scar) { ctx.lineWidth = (w + 2) * sc; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+          const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, 60 * sc); sg.addColorStop(0, 'rgba(8,4,2,.6)'); sg.addColorStop(1, 'rgba(8,4,2,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, 60 * sc, 0, 7); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter'; for (const [x0, y0, x1, y1, w, d] of scar) { const a = (.4 + .6 * cool) * (1 - d * .15) * (.85 + .15 * Math.sin(t * 6 + x0)); ctx.strokeStyle = `rgba(${ht < 2.2 ? ELEC : heatRGB(.3 + .6 * cool)},${a * (ht < 2.2 ? 1 : clamp((ht - 2.2) / .5))})`; if (ht >= 2.2 && ht < 2.7) { ctx.save(); ctx.strokeStyle = `rgba(${ELEC},${a * (1 - (ht - 2.2) / .5)})`; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w * sc * 1.3; ctx.stroke(); ctx.restore(); } ctx.lineWidth = w * sc * (1.3 + blaze); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+          lglow(0, 0, 50 * sc, heatRGB(.35 + .55 * cool), .8 * (.4 + .6 * cool)); ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(x, y - h * .1, 130 * sc, '255,140,60', .22 + .25 * cool); if (ht < .6) { const u = ht / .6; ellipseRing(tx, yL, 40 * sc + 300 * sc * side * eOut(u), (40 * sc + 300 * sc * side * eOut(u)) * FY, 5 * (1 - u), .9 * (1 - u), ELEC); } ctx.restore(); }
+        // the leader and the streamer, in the slow beat
+        if (ht < 0 && t >= T.slowA - .05) { const u = clamp((t - T.slowA + .05) / (T.slowB - T.slowA + .05)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawBolt(main, 1.3 * sc, .55 + .3 * Math.sin(t * 60), .12 + .78 * u);
+            for (const b of branches) if (u > b.from) drawBolt(b.pts, .9 * sc, .4, clamp((u - b.from) / .4)); const sy = 34 * sc * u; drawBolt([[tx, yL], [tx + 3, yL - sy * .5], [tx - 2, yL - sy]], 1.2 * sc, .7 * u); lglow(tx, yL, 40 * sc, ELEC, .4 * u); ctx.restore(); }
+        PS.draw(f);
+        // the sword: there at the strike, charged blue-white, cooling to gold
+        if (ht >= 0) { const hp = HR * popIn(ht), turn = .22 * Math.sin(ht * .8), ch = Math.exp(-ht * 1.4), heat = Math.exp(-ht * .9); stuck(5, tx, ty, hp, 0, 0, 0, turn);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - 17 * sc); ctx.clip(); if (ch > .02) tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, ELEC, .9, 0, ch * .85); if (heat > .02) tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '255,200,110', .8, 0, heat * (1 - ch) * .6); ctx.restore();
+          if (SZ.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of SZ) { const k = p.age / p.life, a = (1 - k) * f; if (p.pop) { lglow(p.x, p.y, p.s * sc * (1 + .6 * k), '170,200,255', a); lglow(p.x, p.y, 4 * sc, '255,255,255', a); continue; }
+            const sp = Math.hypot(p.vx, p.vy); if (sp > 80) { const L = Math.min(4 * sc, sp * .012); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.2, a * .7, '200,220,255'); } lglow(p.x, p.y, p.s * 3.4, k < .4 ? '200,220,255' : '150,180,255', a * .75); ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); } ctx.restore(); }
+          const ag = clamp((ht - .9) / 1) * f; if (ag > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[70, .1], [26, .12]]) { ctx.save(); ctx.translate(tx, yL - 160 * sc); ctx.scale(w / 160, 1); lglow(0, 0, 160 * sc, '255,170,90', a * ag); ctx.restore(); } ctx.restore(); } }
+        // the return stroke and its re-strikes
+        if (ht >= 0 && ht < .4) { const on = ht < .05 ? 1 : ht < .07 ? 0 : ht < .11 ? .85 : ht < .15 ? 0 : ht < .2 ? .6 : .6 * (1 - (ht - .2) / .2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawBolt(main, 5 * sc, on); for (const b of branches) drawBolt(b.pts, 2.4 * sc, on * .8); lglow(tx, yL, 120 * sc, ELEC, on * .8); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0 && ht < .45) { const on = ht < .05 ? 1 : ht < .07 ? .25 : ht < .11 ? .8 : ht < .15 ? .2 : 1 - eOut(clamp((ht - .15) / .3)) * 1; fullFlash(.78 * on * (ht < .15 ? 1 : .55), '235,242,255'); }
+        if (ht >= 0) R10name(x, yL + 62 * sc, sc, clamp((ht - .7) / .35), f, st.out); } };
+  } };
+defSound('XLz', 4, () => { const hit = .62 + .28 / .3 + .04;
+  tone(45, hit, .1, 'sine', 0, 1, .5); tone(47.5, hit, .06, 'sine', 0, 1, .5);   // the storm's low rumble rolling in
+  tone(1568, .25, .006, 'sine', .45); tone(1975, .25, .005, 'sine', .62);   // faint static glints
+  tone(60, .6, .03, 'sine', .62, 1.6, .5);   // the charge building in the slow beat
+  tone(110, .18, .3, 'sine', hit, .4); tone(55, 2.2, .4, 'sine', hit, .7); tone(38, 2.6, .3, 'sine', hit + .08, .8); tone(70, 1.6, .16, 'sine', hit + .22, .7);   // the crack and the thunder rolling off
+  [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[2] * m, 2.2, .075, hit + .1 + i * .04)); bell(SCALE[2] * 3, 1.4, .04, hit + .4); });
+
 
 
 OPTS.XLn = lightningOpt(false, 'none'); OPTS.XLb = lightningOpt(false, 'bold'); OPTS.XLp = lightningOpt(false, 'plasma'); OPTS.XLk = lightningOpt(false, 'conduit'); OPTS.XLv = lightningOpt(false, 'violet'); OPTS.XLe = lightningOpt(false, 'erupt'); OPTS.XLt = lightningOpt(false, 'thunder'); OPTS.XLd = lightningOpt(false, 'double'); OPTS.XLc = lightningOpt(false, 'scar');
@@ -2117,8 +2195,8 @@ const QN = { 2: 'Uncommon', 3: 'Rare', 4: 'Epic', 5: 'Legendary' };
 function play(opt, mom) { SEQ = []; begin(opt, mom); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.dataset.p === opt + ':' + mom));
   fdesc.innerHTML = (mom === 'side' ? '<b>Beside today.</b> Left: this take. Right: today’s Legendary (the comet, then Supernova), at the same moment.<br><br>' : '') + OPTS[opt].desc; }
 const pickTab = document.getElementById('pickTab');
-const FOCUS = ['XRs2', 'XLv', 'XBe1', 'XBi'];
-pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ All in order</button></span></div></div>`;
+const FOCUS = ['XLo', 'XLz'];
+pickTab.innerHTML = `<div class="prow"><b>This round</b></div>` + FOCUS.map(id => `<div class="prow"><b>${OPTS[id].name}</b><div class="opts"><span class="opt"><button class="pbtn" data-p="${id}:spot" style="color:${QHEX[OPTS[id].q]}">▶ Play</button></span></div></div>`).join('') + `<div class="prow"><b>Back to back</b><div class="opts"><span class="opt"><button class="pbtn" id="setPlay">▶ Both in order</button></span></div></div>`;
 function markSet(id) { fdesc.innerHTML = OPTS[id].desc; }
 document.getElementById('setPlay').onclick = () => { play(FOCUS[0], 'spot'); SEQ = FOCUS.slice(1); markSet(FOCUS[0]); document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('playing', b.id === 'setPlay')); };
 
@@ -2128,9 +2206,9 @@ document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { doc
 document.querySelectorAll('#grounds button').forEach(b => b.onclick = () => { document.querySelectorAll('#grounds button').forEach(q => q.classList.toggle('on', q === b)); GROUND = b.dataset.g; });
 
 document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
-fdesc.innerHTML = '<b>Blue as the bar; purple rebuilt the same way; orange with the name igniting.</b> Purple: the bolt pulled into one violet point, then forks snap out and the sword is left electrified. Orange: the ember burst you liked (frozen), and the same with the name burning in like a lit fuse.';
+fdesc.innerHTML = '<b>Purple: before and after.</b> Before: the original Lightning you liked, as it was. After: the same strike at the same speed, with the shake taken out and small static-shock sparks popping off the sword instead of the crackling arcs.';
 autoLevel(SOUNDS).catch(() => {});
-begin('XBi', 'spot', true);
+begin('XLz', 'spot', true);
 requestAnimationFrame(frame);
 </script>
 </body>

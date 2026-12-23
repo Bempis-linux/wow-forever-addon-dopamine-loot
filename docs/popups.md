@@ -566,3 +566,13 @@ dark space between; ours revealed the sword before the payoff and piled soft lay
   back, plus our own additive glow textures behind/over the model. Everything else (balls of light, embers, forks,
   rings, flashes) is our own textures. The fuse name maps to one FontString per letter (or SetAlphaGradient) with our
   own glow texture as the head.
+- **Verdict:** orange **locked as XBi** (ember burst + the name ignites: "small but worth keeping"). Purple XLv is a
+  miss: "the strike got worse"; the strike itself must never slow (anticipation may); line-drawn crackle reads as an
+  amateur mess. Back to the original Lightning as the base.
+
+## Round 30: purple, the original with static sparks (2026-12-23)
+
+Before: XLo (the original, frozen, with its shake). After: XLz, a copy of it with only the shake taken out and the
+crackling arcs on the sword replaced by static-shock sparks (the user's idea): uneven bursts of 4-13 tiny blue-white
+bodies popping off the blade edge with a small pop glow, dying in 0.1-0.3 s, busy right after the strike and then
+occasional. No drawn lines. Flash and scar untouched (one change).
