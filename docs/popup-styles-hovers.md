@@ -86,3 +86,25 @@ page of its own.
 - First tries that failed: slate with a horizontal grain read as old wood; cloudy iron read as smoke; warm brown iron read as leather.
 - In game: the open lid needs its height animated (a texture whose height follows sin of the angle, the front following cos); the
   stats need a clipping frame at the chest's mouth. Not tested on Forever.
+
+## Round 3 verdict (2026-12-23)
+
+- Kept: Power bars in the addon panel. The coordinator goes with the straight Embers name unless the user objects.
+- Treasure chest: "a big miss". Likely why: a flat front view, the name on dark wood, and a lid that opens into a plain panel.
+- The user asked for all three new chest pitches, and "really like[s] the coin flip idea for stats".
+
+## Round 4: three treasure chests
+
+Sources in `styles-src/chests-r8/` (`chests.js`, art in `chestart.js`), built on `r7`, for the styles thread's page.
+
+- The art is real 3D now: our own models (`docs/mockups/chest-art/*.py`), rendered with Blender's Python package (`pip install bpy`,
+  no GPU needed, about 15 minutes for everything) and packed as sprite sheets. Wood, metal, velvet and light are separate layers, so a rarity is only a tint.
+- **Little chest, big burst** (`chest1`): shut under the item. Hover: three rattles, the lid flies open and pushes the item up, and
+  the stats fly out as light and land in a row under the name.
+- **Open hoard** (`chest2`): open and heaped with gold. Hover: a coin per stat flips up, spins and lands face up beside the chest, gold
+  for a gain, copper for a loss. Leaving flips them back into the pile.
+- **Velvet case** (`chest3`): the item laid in a lined case seen from above, sized to the item. Hover: a drawer slides out of its side.
+- The item always clears the open lid, whichever way it points.
+- In game: 13 lid pictures for the burst chest, 9 for the hoard and 24 per coin fit in a few texture sheets stepped with `SetTexCoord`; the metal, velvet and light
+  layers are tinted with `SetVertexColor`, the light in ADD mode. The coin's number is a FontString that has to be squashed or
+  hidden while the coin turns. Not tested on Forever.
