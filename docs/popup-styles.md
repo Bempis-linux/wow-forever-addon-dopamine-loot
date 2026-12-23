@@ -80,7 +80,7 @@ journal, and the old Field notes pointer lines. Tavern sign and Smith's tag are 
 1. **One impact only.** The landing is the show. The style fades in quietly afterwards: no drop, no bounce, no entrance sound.
 2. **Small and calm until you hover.** At rest: the item, its name and one short line. All the fun is in the hover.
 
-## Round 3: `docs/mockups/popup-styles-r3.html` (awaiting the user's verdict)
+## Round 3: `docs/mockups/popup-styles-r3.html` (judged 2026-12-23)
 
 The page opens at the real size on screen (1280x720); the close-up is an option. Side title is unchanged, as a reference.
 
@@ -99,3 +99,21 @@ The page opens at the real size on screen (1280x720); the close-up is an option.
 - A backing hides the item's glow at its edge, so the glow shrinks to the page or cloth as that fades in.
 - In the game: strip and page are our own generated textures; the unroll is a clip frame, the seals and stamp textures, the
   pen lines drawn with Line objects revealed one piece at a time.
+
+**Verdict.** "Very nice". Field notes is the favorite clean style and stays as it is; the journal is a nice improvement; War banner is
+"really cool". Out: the "compared with" text (clutter), arrows with a stem (use triangles), Side title's short underline
+(reads as a glitch). Fix the pointer line that ran flat into a kink. Worry: how the journal and the banner look with several popups up.
+
+## Round 4: `docs/mockups/popup-styles-r4.html` (awaiting the user's verdict)
+
+- "Compared with" and the stemmed arrow are gone from all five; an upgrade is a green triangle up, a downgrade a red one down.
+- **Field notes lines:** the notes are placed first, and each pin sits 20 px below its own note, so every line leaves the item level,
+  climbs and levels out in the same curve. Only small items, where pins must crowd, climb more. On a thin blade the right side
+  steps up 14 px, so two pins never touch.
+- **Side title** has no rule at rest or on hover.
+- **Several at once.** Today (`Popup.lua`) the newest takes the first place, older ones slide down whole, 2 at once by default.
+  - *All whole* (as today): on a 720-high screen three journals or banners run into the action bar or off the screen.
+  - *Only the newest whole* (recommended): an older popup folds into a 232x40 strip of its own material (icon, name in a fixed box,
+    triangle) as the next one starts to land. Hover opens it to its stats. The strip can also be the compact one-line popup that
+    low loot and combat already use.
+  - Whatever you open stays open until the mouse has left the whole stack for 0.3 s, so nothing slides out from under it.
