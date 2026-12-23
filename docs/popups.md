@@ -713,7 +713,8 @@ Height and width are shares of the two-hander's height, which each rarity's desi
 7. **Exceptions by item ID:** none needed. Optional: Skullflame Shield (1168) lies on its side; pitch 270 stands it up.
 
 **Helms:** a flat card. The likely reason they never load is that the game keeps a separate helm model per race and
-gender, so the item alone names no model (from general knowledge, not confirmed here). The other way is the player's own
+gender, so the item alone names no model (likely: the client's `ComponentModelFileData` table has race and gender
+columns; not confirmed for these helms). The other way is the player's own
 character in a `DressUpModel`, undressed, wearing the helm, zoomed on the head. Not worth it for popups: it never
 worked here (see "Armor in 3D"), costs a whole character per popup, and shows a face more than an item. If the mannequin
 gets built for the appearance moment, helms can use it there. Drop INVTYPE_HEAD from MODEL_SLOTS in the build, which also
@@ -768,10 +769,17 @@ saves the 1 s wait, and correct "helms" in the 3D line of `docs/curseforge.md`.
 
 ### Run 3 (screenshot, same build)
 
-- **Shoulders load:** five of six, leather and plate among them, worn or not, in all four ways. Herod's Shoulder never does; cause unknown.
+- **Shoulders load:** five of six, leather and plate among them, worn or not, in all four ways. Herod's Shoulder never does (see below).
   Facing 90 shows the broad outer plate on four of the five; facing 0, today's side, shows them edge-on or from inside.
 - **Shoulders came out up to about 18% taller than planned** and dipped under the line: they are small, so the camera is
   close and the near side looks bigger. Hence .5 instead of .6.
+- **Herod's Shoulder, likely cause (the user's idea, 2026-12-23):** the pad shows on one shoulder only, and the call loads
+  the other, empty side. It fits: item display data holds two models per item (`ItemDisplayInfo.ModelResourcesID[2]`).
+  Not confirmed: this item's own row wasn't read.
+- **The other side can't be asked for:** `SetItem`, `SetItemAppearance` and the ModelScene actor's `SetModelByHyperlink`
+  take no side (retail API docs). `SetModel` with the other side's file ID would need a hand-kept list of files, and
+  probably textures too. A dressed character would show it, at the same cost as for helms. So one-sided shoulders that
+  load nothing get the flat card, by rule 1, with no list.
 - **Helms:** none of six loaded in any way, whether or not the character can wear them (seven tried over the runs).
 - **Max box:** its center matches the active box on everything that sits right, and is higher on the two low items
   (0.26 and 0.33) and far higher on the two invisible ones. The drop stays the same however the item is turned.
