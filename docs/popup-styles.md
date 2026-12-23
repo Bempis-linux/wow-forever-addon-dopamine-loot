@@ -174,7 +174,7 @@ really cool", wants a treasure chest. Embers' animation liked, unsure about the 
 hover far too fast in every style, weapons that look cut off or stuck in the ground, the weapon under the Power bars ring, a Power
 bars frame that is "too shiny and off theme maybe", and the Side title's letters. Picked for Side title: Brushstroke and Storybook letter.
 
-## Round 7: the fixes, two new side titles, a chest (verdict open)
+## Round 7: the fixes, two new side titles, a chest
 
 Page `docs/mockups/popup-styles-r7.html`, sources in the project files under `styles-src/r7/`. New test item: a sword that points up.
 
@@ -203,3 +203,15 @@ Page `docs/mockups/popup-styles-r7.html`, sources in the project files under `st
 - **Treasure chest, Embers with a straight name, Power bars in forged iron, carved slate and the addon's own panel** come from
   the hovers thread (`docs/popup-styles-hovers.md`, round 3). After the design review the chest's wood is calmer and darker behind
   the name, its brass duller, and its embers stay under the stats.
+
+**Verdict (2026-12-23).** Kept: Storybook letter ("a good save"), Power bars with the addon panel, and the locked Bounty poster, not the
+polished one. The Treasure chest is "a big miss"; a chest is still wanted, but a different one. Concern: empty space on the papers
+(Bounty and Explorer's journal), to be filled without making them busy; the user's own ideas are accents on the paper such as an ink pot,
+and a quill that rests on a corner of the journal and moves from there on hover.
+
+**LOCKED (2026-12-23): Storybook letter and Power bars (addon panel)** join Field notes, Bounty poster, Explorer's journal and War
+banner. The frozen copy is `locked/r7/` in the project files (its README names the file of each).
+
+- Not mentioned, so read as follows until the user says otherwise: Storybook wins over Brushstroke, and Embers goes on with the
+  straight name. Vault lock was liked in round 6 and got no new word.
+- Set aside, sources kept: Brushstroke, polished Bounty, curved Embers, the iron and slate Power bars, this chest.
