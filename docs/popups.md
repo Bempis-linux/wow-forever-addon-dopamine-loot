@@ -138,8 +138,8 @@ style. Drop is not locked. One thing at a time, building up:
    choices, like today's Arrivals page).
 2. **Stage 2: styles** (what Relic, Spotlight etc. are today): the frame and look around the item, built on the stage 1
    arrivals.
-3. **Stage 3: what is shown.** Weapons stay 3D. Helms and shoulders already show in 3D today (`PlayerModel:SetItem`,
-   View.lua MODEL_SLOTS). Everything else shows its icon unless body armor can be 3D: see "Armor in 3D" below.
+3. **Stage 3: what is shown.** Weapons stay 3D, and so do shoulders (`PlayerModel:SetItem`, View.lua MODEL_SLOTS).
+   Helms are in MODEL_SLOTS too, but none of the seven tried ever loaded, so they show the flat card ("Item sizes"). Everything else shows its icon unless body armor can be 3D: see "Armor in 3D" below.
 
 ### Armor in 3D (for stage 3)
 
@@ -676,9 +676,50 @@ model. Numbers are the average brightness of the weapon's own pixels in the scre
 6. Fit the size per weapon: at one camera setting Thunderfury overflows its space while the others fit.
 7. Direction: pitch 270 degrees points the weapon up, so the mockups' point-down needs 90 (to confirm in the build).
 
-## Item sizes (2026-12-23: settled for weapons, shields and off-hands; helms and shoulders need a third run)
+## Item sizes (2026-12-23: tested in three runs; the rule for the build is settled)
 
 User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built until everything is designed.
+
+### Rule for the build
+
+| Kind | Shows | Height | Width limit | Turned to you |
+|---|---|---|---|---|
+| Two-hand | 3D | 1 | .6 | side, facing 90 |
+| One-hand, fist | 3D | .88 | .55 | side, facing 90 |
+| Dagger, thrown | 3D | .72 | .5 | side, facing 90 |
+| Bow, gun | 3D | .88 | .65 | side, facing 90 (gun not tested) |
+| Crossbow | 3D | .66 | .75 | facing 0, arms spread |
+| Wand | 3D | .66 | .45 | side, facing 90 |
+| Shield | 3D | .72 | .72 | facing 270, its front |
+| Held off-hand | 3D | .6 | .6 | side, facing 90 |
+| Shoulder | 3D | .5 | .65 | facing 90, the outer plate |
+| Helm, all else | flat card | | | |
+
+Height and width are shares of the two-hander's height, which each rarity's design sets. The styles may tune them.
+
+1. **Load** with `SetItem`, as View.lua does. No loaded event and no file ID after 1 s: the flat card, for good (a late model
+   doesn't swap in). In the test everything that loaded did so at once.
+2. **Measure** with the hidden `ModelScene` actor: the active box and the max box. No plausible active box (0.05-20 units)
+   within 0.5 s: the flat card. The popup waits for this before it opens, so nothing changes on screen.
+3. **Stand up** the longest side for the kinds shown from the side, by pitch (90 points down, 270 up). An item whose longest
+   side is already Z (fist weapons) gets no pitch.
+4. **Fit:** px per unit = the smaller of height / box height and width / box width; camera scale = 2 * 35 / px per unit in a
+   170 px tall frame (the 35 grows with the frame's height). Lowest point on the ground line, by moving the frame.
+5. **Too low:** `PlayerModel` centers on the max box, which effects can stretch. Gap = max box center Z - active box center Z.
+   Raise the frame by gap * px per unit. On the two low items that comes within about 6 px of what the screenshot shows
+   (worked out from it, not run in game).
+6. **Loads but stays invisible:** the same cause. The gap is 9.6 on Rhok'delar and 9.9 on Brightly Glowing Stone, against
+   0-0.33 on the ten that show. Gap over 1: the flat card. This needs no list of items.
+7. **Exceptions by item ID:** none needed. Optional: Skullflame Shield (1168) lies on its side; pitch 270 stands it up.
+
+**Helms:** a flat card. The likely reason they never load is that the game keeps a separate helm model per race and
+gender, so the item alone names no model (from general knowledge, not confirmed here). The other way is the player's own
+character in a `DressUpModel`, undressed, wearing the helm, zoomed on the head. Not worth it for popups: it never
+worked here (see "Armor in 3D"), costs a whole character per popup, and shows a face more than an item. If the mannequin
+gets built for the appearance moment, helms can use it there. Drop INVTYPE_HEAD from MODEL_SLOTS in the build, which also
+saves the 1 s wait, and correct "helms" in the 3D line of `docs/curseforge.md`.
+
+### How it was tested
 
 - **Today:** View.lua sets one camera distance for every item (`ModelZoom` x the style's zoom x `MODEL_ROOM`), so items
   show at their models' own relative size. Nothing adjusts per item, except the player's one "Item size" slider.
@@ -702,7 +743,7 @@ User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built unt
   two-handers 84-95 px. Thunderfury needs no exception.
 - **Floating tips: the test's own scale guess** (55 px per unit against about 35), not the box. With the right number the
   tips should touch the line; run 2 checks it. Perdition's Blade is drawn about 12 px lower than the others at the same
-  camera distance, cause unknown.
+  camera distance (explained in run 3).
 - **The huge numbers are `GetCameraDistance`**, which returned garbage for some items. They pushed the sizes out of view
   but weren't used in the fit. The build doesn't call it, and ignores a box that isn't a plausible size (0.05-20 units).
 - **Stand up the longest side**, not always X: the fist weapon's long side is Z, so tipping it up laid it down.
@@ -715,8 +756,8 @@ User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built unt
 - **35 px per unit is right:** fitted items stand on the line, bows, crossbow, off-hands and the fist weapon included.
 - **Which side faces you:** shields 270 degrees (clear on Draconian Deflector and Skullflame, less sure on 19349), bows
   from the side (90 or 270; a thin line at 0), the crossbow from 0 or 180 (arms spread).
-- **Drawn too low, cause unknown:** Perdition's Blade and Skullflame Shield, though their boxes look normal.
-- **Loads and reports a size but draws nothing, cause unknown:** Rhok'delar, Brightly Glowing Stone.
+- **Drawn too low (explained in run 3):** Perdition's Blade and Skullflame Shield, though their boxes look normal.
+- **Loads and reports a size but draws nothing (explained in run 3):** Rhok'delar, Brightly Glowing Stone.
 - **Helms and shoulders:** Lionheart Helm, 16963, 18817 and Herod's Shoulder never loaded, with the same `SetItem` call as
   View.lua (which clears the model first) or with `SetItemAppearance`. They can be shown, though: the user's popup on
   2026-12-22 showed Unstable Crystalline Shoulderpads (273047, leather) in 3D. Why that one and not these isn't known, and
@@ -724,3 +765,14 @@ User, 2026-12-23: how much weapon sizes differ is an issue. Nothing is built unt
 - **Run 3** (`/dlsize` again): 13 helms and shoulders, 273047 and the worn ones included, each loaded four ways, with
   whether the character can wear it; the two empty items the same four ways; the two low ones turned, with the max box;
   the crossbow and shields fitted on their better side.
+
+### Run 3 (screenshot, same build)
+
+- **Shoulders load:** five of six, cloth to plate, worn or not, in all four ways. Herod's Shoulder never does; cause unknown.
+  Facing 90 shows the broad outer plate on four of the five; facing 0, today's side, shows them edge-on or from inside.
+- **Shoulders came out up to about 18% taller than planned** and dipped under the line: they are small, so the camera is
+  close and the near side looks bigger. Hence .5 instead of .6.
+- **Helms:** none of six loaded in any way, whether or not the character can wear them (seven tried over the runs).
+- **Max box:** its center matches the active box on everything that sits right, and is higher on the two low items
+  (0.26 and 0.33) and far higher on the two invisible ones. The drop stays the same however the item is turned.
+- **Crossbow, Draconian Deflector and 19349** read well on the side chosen for them.
