@@ -389,3 +389,32 @@ Seen on strips while building this round:
 - Sand let go in long wavy grains reads as hair, in short straight grains in clumps as sand.
 - Lava jets that cool while still standing read as black claws; they have to be gone while still hot.
 - The rest-state aura needs its own room above the name: check at phone size.
+
+## Elemental, round 3 (page r5): The Drop alone
+
+Verdict on r4: none lock, The Drop is closest. Choppy, static ripples, the blast hangs behind the ring, and the set doesn't match the
+locked ones. Only The Drop was reworked: `el_drop.js` on `lgt.js`, built by `mkE5.sh`. The green, purple and oranges wait.
+
+## Choppy animation: cause and cure (Elemental, The Drop r5)
+
+Measured per frame with src/perf5.js (390x844, scale 2, software drawing, so only the comparison counts), median / worst:
+The Drop r4 87 / 229 ms, r5 21 / 80. The Blink 48 / 96, The Bargain 35 / 81, The Summoning 36 / 98, hellfire 133 / 232.
+
+- **Too many pictures a frame.** Every shader effect (`field` + `bloom`) was drawn on the shared WebGL canvas, copied to the page, drawn
+  again for its glow, and blurred twice. The Drop's blast did that for six effects at once. Cure: `lgt.js` draws everything a frame
+  needs into one WebGL sheet, then lays the pieces on the page; light gets its soft falloff inside the shader, so it needs no blurred copy.
+- **The clock slowed down.** The page counted at most 33 ms per frame, so any slower frame played in slow motion, worst at the
+  explosion. Now up to 70 ms count. The other theme pages, the locked Old Gods one included, share this page code.
+- **The picture was resized mid-play.** On a slow phone the page dropped its resolution during the animation, a visible hitch. Now only
+  between plays. Same shared page code.
+- **Held shapes read as choppy too.** Ripples that stopped for 0.14 s looked frozen. One clock that runs, turns round and speeds up
+  back never stands still.
+
+## Matching the locked sets: light, not material
+
+- The locked sets look made of light; the r4 water and fire looked like a solid, marbled material with cut edges. Light is added to
+  black: faint is deep blue, bright is white (`TAIL.light` in lgt.js), fine threads, soft falloff.
+- A blast belongs in the middle of its ring: far half of the ring, blast, item, near wisps, near half of the ring.
+- What stays should grow out of the hit: the water ring rises from the outgoing ripple instead of fading in above it.
+- Seen on strips: thin arcs of water read as grass going up and a wire tent coming down; short glowing beads don't. One thin jet reads
+  as a stalk. A flared top of threads reads as a plume of feathers. A fine web of light on the water reads as cracked ice when bright.
