@@ -1,0 +1,33 @@
+# Popup landing themes: Elemental and Burning Legion (1.7.0, stage 3)
+
+New landing themes beside the locked "From the sky" set (docs/popups.md). Legendary only this round; the user then
+decides which themes get all four rarities. Page: `docs/mockups/popup-themes-elemental-legion-r1.html`, sources in
+`docs/mockups/src/popup-themes-elemental-legion/` (they build in `/tmp/t`: copy them there, then `sh mk.sh`).
+
+## Brief (user, 2026-12-23)
+- Elemental: an "avatar" idea. No air. Earth is rock coming out of the ground and breaking the crust, probably a higher
+  rarity; the Legendary uses water, earth and fire together. Rock is allowed in this theme only.
+- Warlock was asked for, mixed with the Legion, then dropped: strictly Burning Legion, no class themes.
+- Still holds: no shake, impact frames or full-screen flash; nothing like water drops or rain; whole weapon visible;
+  nothing evenly spaced; hit, dark beat with one point, one release that reveals the item, clean settle.
+
+## Round 1 (2026-12-24, awaiting the verdict)
+- **EL5 Elemental** (release at 2.30 s): a seam of light, the crust breaks outward and eight stones punch up on uneven
+  beats with an overshoot; water (0.62) and fire (0.84) leap out and orbit on opposite tilts with loose rock between
+  them, the orbits tighten and speed up, all meet in one point (2.02); dark; release: water and fire whip out along
+  their own planes, the rocks fly, the stones are shoved outward and lit gold. Thin ribbons circle behind the sword,
+  gone by about 6 s.
+- **BL5 Burning Legion** (release at 2.20 s): the dark gathers (0-0.7), eyes part (0.72), open wide (1.12), blaze and light
+  up brow and horns (1.46), snap shut (1.84); black, one fel spark; hellfire: a column behind the sword, a broken ring of
+  fire running outward, cracked glowing ground that cools. Orange halo and name.
+- The name ignites as in the locked Sky beam, the fuse's head in the theme's colour.
+- Critic (kit role) said FIX on both; applied: ribbons no longer cross the blade, a real first break (light, chips,
+  overshoot), the crust fades into the ground, even spread of embers; the ring tapers at its sides, the column stays green
+  behind the blade, no lit outline all round the head, no nose lines, horns hidden until the eyes light them.
+
+## How it is drawn, and what that means for the build
+Rocks, stones and crust are painted once per pixel (WebGL) into picture sheets (`art_*.webp`: plain, lit warm, lit cool; the
+lit ones are laid over additively, which is how the stones catch the fire and the flash). Water, fire, the head and the
+hellfire are painted live per pixel in the mockup. The addon can't run shaders, so each of those becomes a frame sheet
+rendered from the same code; not tried in game yet, and the sheets' size on disk needs a check before the build.
+Checks: every piece at 1/240, 1/60 and 0.05 s steps ends by itself; dark, grass and bright grounds; phone width.

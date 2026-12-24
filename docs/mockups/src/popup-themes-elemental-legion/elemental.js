@@ -1,0 +1,92 @@
+// ---------- ELEMENTAL, Legendary: one will over water, earth and fire ----------
+// Physics: the crust breaks from the middle outward and stones punch up through it (spring with overshoot, uneven beats).
+// Water leaps out of the break on the left, fire on the right, loose rock lifts between them. All three run one way round
+// the spot on their own tilted orbits; the orbits tighten (r falls, speed rises like a skater pulling in the arms) until
+// they meet in one point. A dark beat, then the point lets go: each element is thrown out along its own plane.
+glProg('ribbons', `uniform vec4 uA1,uA2,uA3,uB1,uB2,uB3; // 1: cx cy R squash, 2: tilt head length width, 3: strength foam
+// where p sits on the orbit: x = distance behind the head (rad), y = across the ribbon (-1..1), z = half-width here, w = nearer half?
+vec4 orbit(vec2 p, vec4 a, vec4 b){ vec2 q=rot(b.x)*(p-a.xy); vec2 e=vec2(q.x,q.y/a.w); float r=length(e), g=length(vec2(e.x,e.y/a.w))/max(r,1e-3); float an=atan(e.y,e.x), s=mod(b.y-an,TAU); return vec4(s,(r-a.z)/g,an,step(0.,-q.y)); }
+void water(vec4 o, vec4 a, vec4 b, vec4 c, inout vec3 add, inout vec4 occ){ float s=o.x,len=b.z; if(c.x<=.01) return; float ds=s*a.z; float near=.78+.34*sin(-o.z);
+  float un=s/len; float w=b.w*near*smoothstep(1.02,.35,un)*mix(.75,1.,smoothstep(0.,.12,un)); w*=sqrt(sat(ds/(w*1.15)+.02)); if(s>len){ return; } float head=smoothstep(0.,.02,s);
+  float fl=ds*.028-uT*5.2; float wob=(vn(vec2(fl*1.0,3.))-.5)*.9+(vn(vec2(fl*2.7,8.))-.5)*.45; float v=o.y/max(w,.01)+wob; float av=abs(v);
+  float rag=1.-.55*smoothstep(.2,1.,un)*vn(vec2(fl*3.1,v*2.+4.)); if(av>rag*1.0+.08) return; float aa=1.6/max(w,1.); float m=smoothstep(rag+aa,rag-aa,av)*head;
+  float h=fbm(vec2(fl*1.6,v*1.7))+.35*sin(v*2.4+fl*2.); float hx=fbm(vec2(fl*1.6,v*1.7+.16))+.35*sin((v+.09)*2.4+fl*2.); float slope=(hx-h)*7.+v*.75; float spec=smoothstep(.55,.95,1.-abs(slope+.55)); float glint=pow(ridge(vec2(fl*1.25,v*1.35+2.)),5.)*2.4;
+  float rim=smoothstep(.55,1.,av/rag); float foam=smoothstep(.62,.80,fbm(vec2(fl*4.5,v*4.))+.30*rim*smoothstep(.0,.6,un)+.22*smoothstep(.09,.0,un)+c.y*.2);
+  vec3 deep=mix(vec3(.01,.10,.26),vec3(.02,.34,.62),smoothstep(-.9,.9,-v)); occ=mix(occ,vec4(deep,.80),m*c.x);
+  add+=m*c.x*(vec3(.03,.22,.42)*(.5+.5*h)+vec3(.20,.62,.92)*(spec*.75+rim*.45)+vec3(.75,.95,1.)*(glint*.55+foam*.55)); }
+void fire(vec4 o, vec4 a, vec4 b, vec4 c, inout vec3 add, inout vec4 occ){ float s=o.x,len=b.z; if(s>len||c.x<=.01) return; float ds=s*a.z; float near=.78+.34*sin(-o.z), un=s/len; float w=b.w*near*smoothstep(1.05,.2,un); w*=sqrt(sat(ds/(w*1.3)+.05));
+  float fl=ds*.026-uT*4.6; float lick=(fbm(vec2(fl*1.5,uT*1.3+o.y*.03))-.47)*(1.1+2.4*un); float v=o.y/max(w,.01)+lick; float n=fbm(vec2(fl*2.4,v*1.5-uT*.8)), n2=ridge(vec2(fl*1.7+3.,v*1.2+uT*.5));
+  float d=1.-abs(v)*.86; d-=(1.-n)*(.42+.75*un); d+=n2*.26*(1.-un); d*=smoothstep(0.,.025,s); if(d<=0.) return; float tt=smoothstep(.0,.62,d); tt=tt*(1.-.42*un); add+=fireRamp(tt)*c.x*1.05*smoothstep(0.,.10,d); occ=mix(occ,vec4(.10,.02,.0,.5),smoothstep(.05,.3,d)*c.x*.6); }
+void scene(vec2 p, inout vec3 add, inout vec4 occ){ vec4 a=orbit(p,uA1,uA2),b=orbit(p,uB1,uB2); if(a.w==uL) water(a,uA1,uA2,uA3,add,occ); if(b.w==uL) fire(b,uB1,uB2,uB3,add,occ); }
+` + GLMAIN);
+OPTS.EL5 = { q: 5, name: 'Elemental', desc: '',
+  make(q, x, y, o) { const sc = 1, h = 140, HR = h * 1.15, bite = 17, yL = y + h / 2 - bite, tx = x, ty = yL + bite, FY = .24, st = { age: 0, out: -1, dead: false }, PS = R10parts();
+    const T = { crack: .08, water: .62, fire: .84, lift: .7, hit: 2.02, rel: 2.30 }, CORE = 76;   // CORE: height of the meeting point over the ground
+    // the stones: uneven places, sizes, leans and beats; back ones first so near ones cover them
+    const ST = [[2.62, .92, 3, .10], [2.05, .72, 6, .30], [1.02, .80, 5, .20], [.42, .60, 2, .38], [3.35, .74, 8, .44], [5.98, .92, 7, .26], [4.12, .50, 1, .50], [5.35, .42, 6, .56]].map(([a, s, k, at]) => ({ a, r: 112 + 16 * h01(a), s: s * 96, k, at: T.crack + at, lean: Math.cos(a) * (.20 + .14 * h01(a * 3)), kick: 0 })).sort((a, b) => Math.sin(b.a) - Math.sin(a.a));
+    const BEAT = ST.slice().sort((a, b) => a.at - b.at), CRACKS = []; { let a = .1; while (a < 6.2) { CRACKS.push([a, .84, rnd(1.12, 1.36), rnd(-.05, .05), rnd(2, 4.2)]); a += rnd(.28, .95); } } const RK5 = []; { let a = 0; for (let i = 0; i < 9; i++) { a += rnd(.35, 1.05); RK5.push({ a, k: i % RK, f: rnd(0, RN), fv: rnd(5, 13) * (i % 2 ? 1 : -1), s: [30, 17, 24, 13, 36, 15, 21, 12, 27][i], r: rnd(.86, 1.12), dy: rnd(-12, 12), at: T.lift + i * .045 + rnd(0, .05), x: 0, y: 0 }); } }
+    let th = 0; const FLY = [], EMB = [], CHIP = []; let chipped = 0;
+    const u01 = t => clamp((t - 1.0) / (T.hit - 1.0)), Rof = t => lerp(128, 9, eIn(u01(t)) * .72 + u01(t) * .28);
+    function release() { st.rel = st.age; for (const r of RK5) { const a = r.a + th, v = rnd(330, 560); FLY.push({ x: tx + Math.cos(a) * 12, y: yL - CORE + rnd(-10, 10), vx: Math.cos(a) * v, vy: -rnd(60, 300) + Math.sin(a) * 60, s: r.s, k: r.k, f: r.f, fv: r.fv * 1.8, age: 0, life: rnd(.55, .85) }); }
+      for (let i = 0; i < 70; i++) { const c = i < 6 ? 2 : i < 26 ? 1 : 0, g0 = [.15, .75, 1.25, 1.95, 2.5, 3.05][Math.floor(Math.random() ** .8 * 6)] + rnd(-.3, .3), a = Math.random() < .8 ? g0 : rnd(-.3, 3.4), v = c === 2 ? rnd(280, 480) : rnd(220, 820); EMB.push({ x: tx, y: yL - CORE, vx: Math.cos(a) * v, vy: -Math.sin(a) * v * .8 - rnd(0, 90), c, s: c === 2 ? rnd(4, 5.6) : c ? rnd(2.2, 3.2) : rnd(.8, 1.4), age: 0, life: c === 2 ? rnd(.9, 1.3) : rnd(.4, .95), up: Math.random() < .35 }); }
+      for (const s of ST) s.kick = 1; }
+    return { get done() { return st.dead; }, T, cam() { return null; },
+      update(dt) { st.age += dt; const t = st.age, u = u01(t); const w = st.rel !== undefined ? 0 : lerp(4.2, 21, u * u); th += w * dt;
+        if (st.rel === undefined && t >= T.rel) release();
+        while (chipped < ST.length + 1) { const at = chipped ? BEAT[chipped - 1].at : T.crack; if (t < at) break; const s = chipped && BEAT[chipped - 1], n = s ? 2 + chipped % 3 : 7; for (let i = 0; i < n; i++) CHIP.push({ x: s ? tx + Math.cos(s.a) * s.r + rnd(-8, 8) : tx + rnd(-26, 26), y: s ? yL - Math.sin(s.a) * s.r * FY : yL, vx: rnd(-150, 150) * (s ? .6 : 1), vy: -rnd(130, s ? 280 : 390), g: yL - (s ? Math.sin(s.a) * s.r * FY : 0) + rnd(0, 14), s: rnd(5, s ? 9 : 14), k: i % RK, f: rnd(0, RN), fv: rnd(10, 24), age: 0, life: 1.2 }); chipped++; }
+        for (const c of CHIP) { c.age += dt; c.vy += 1150 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.f += c.fv * dt; if (c.vy > 0 && c.y > c.g) { c.y = c.g; if (c.vy > 120) { c.vy *= -.28; c.vx *= .5; } else { c.vy = c.vx = c.fv = 0; } } }
+        for (const r of RK5) r.f += r.fv * dt * (1 + 2 * u); for (const r of FLY) { r.age += dt; r.vx *= Math.exp(-1.3 * dt); r.vy += 760 * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.f += r.fv * dt; }
+        for (const p of EMB) { p.age += dt; const d = Math.exp(-3 * dt); p.vx *= d; p.vy = p.vy * d + (p.up && p.age > .25 ? -110 : 150) * dt; if (p.up && p.age > .25) p.life = Math.max(p.life, 1.5); p.x += p.vx * dt; p.y += p.vy * dt; }
+        if (st.rel !== undefined && st.out < 0) { st.em = (st.em || 0) + dt * 6; while (st.em >= 1) { st.em--; const a = rnd(0, 6.28), r = rnd(10, 60); PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-6, 6), vy: -rnd(22, 48), drag: .5, g: -8, wob: 20, s: rnd(1.3, 2.4), life: rnd(2, 3.2), heat: rnd(.6, .85), cool: .8 }); } }
+        fuseStep(st, PS, dt, null); PS.step(dt);
+        if (st.rel !== undefined && st.out < 0 && !STAY() && t > st.rel + .8 + HOLD[5] + 1) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out > 1) st.dead = true; } },
+      draw() { const t = st.age, f = fadeOf(st), rs = st.rel !== undefined ? t - st.rel : -1, u = u01(t), dark = t >= T.hit && rs < 0;
+        dimAll((.5 * clamp(t / .25) + (dark ? .2 : 0)) * (rs >= 0 ? 1 - clamp((rs - 1.4) / .5) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        // light on the stone: the fire on the right side, the water on the left, both spinning up; gone in the dark beat; gold at the release
+        const spin = rs < 0 && !dark ? clamp((t - T.fire) / .4) : 0, fa = th - 1.2, wa = th + 1.9, fx = Math.cos(fa), wx = Math.cos(wa), relL = rs >= 0 ? 1.9 * Math.exp(-rs * 3.2) + .30 : 0, core = rs < 0 ? (dark ? .25 : .75 * u * u) : 0;
+        // 1. the crust, breaking outward
+        const cu = clamp((t - T.crack) / .5), fr = Math.min(CK - 1, Math.floor(eOut(cu) * CK)); if (t > T.crack && ART.crust) { const jolt = Math.max(0, 1 - (t - T.crack) / .5) * 2.4 * Math.sin(t * 90), cx = (fr % 2) * CW_, cy = (fr >> 1) * CH_, W0 = 322, H0 = 112, X = tx - W0 / 2, Y = yL - H0 * .5 + jolt + 4;
+          // it sits in the ground: a shadow under it and cracks running on past the broken edge
+          ctx.save(); ctx.translate(tx, yL + 7); ctx.scale(1, .27); const sg = ctx.createRadialGradient(0, 0, 90, 0, 0, 178); sg.addColorStop(0, 'rgba(8,6,5,.72)'); sg.addColorStop(.6, 'rgba(8,6,5,.42)'); sg.addColorStop(1, 'rgba(8,6,5,0)'); ctx.fillStyle = sg; ctx.globalAlpha = f * cu; ctx.beginPath(); ctx.arc(0, 0, 178, 0, 7); ctx.fill(); const cg = eOut(clamp((t - T.crack - .12) / .4)); ctx.globalAlpha = f; ctx.fillStyle = 'rgba(6,4,4,.85)'; for (const [a, r0, r1, b, w] of CRACKS) { const R0 = 140 * r0, R1 = lerp(R0, 140 * r1, cg), m = (R0 + R1) / 2, P = (rr, aa) => [Math.cos(aa) * rr, Math.sin(aa) * rr], dw = w / R0; ctx.beginPath(); ctx.moveTo(...P(R0, a - dw)); ctx.lineTo(...P(m, a + b - dw * .6)); ctx.lineTo(...P(R1, a + b * .4)); ctx.lineTo(...P(m, a + b + dw * .5)); ctx.lineTo(...P(R0, a + dw)); ctx.closePath(); ctx.fill(); } ctx.restore();
+          ctx.drawImage(ART.crust, cx, cy, CW_, CH_, X, Y, W0, H0); const L = clamp(1.9 * Math.exp(-(t - T.crack) * 4.5) + spin * .28 + core + relL, 0, 2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const a of [Math.min(1, L), L - 1]) if (a > 0) { ctx.globalAlpha = f * a; ctx.drawImage(ART.crustL, cx, cy, CW_, CH_, X, Y, W0, H0); } ctx.restore(); }
+        // the first break: light shoots out of the seam for an instant
+        if (t > T.crack && t < T.crack + .3) { const k = (t - T.crack) / .3, b = (1 - k) ** 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(tx, yL - 2); ctx.scale(1, .2); lglow(0, 0, 50 + 110 * eOut(k), '255,150,60', .85 * b); lglow(0, 0, 26 + 50 * eOut(k), '255,240,205', b); ctx.restore(); lglow(tx, yL - 8, 60, '255,150,60', .5 * b); ctx.restore(); }
+        const stone = s => { const k = t - s.at; if (k < 0 || !ART.stone) return; const up = 1 - Math.exp(-k * 8.5) * Math.cos(k * 25), kk = s.kick ? eOut(clamp(rs / .16)) : 0, sx = tx + Math.cos(s.a) * (s.r + 12 * kk), gy = yL + Math.sin(-s.a) * -s.r * FY * -1 + 5, W0 = s.s * .6, H0 = s.s, vis = .80 * Math.min(1.24, up);
+          ctx.save(); ctx.translate(sx, gy); ctx.rotate(s.lean + Math.cos(s.a) * .13 * kk); ctx.beginPath(); ctx.moveTo(-W0, -H0 * 2); ctx.lineTo(W0, -H0 * 2); ctx.lineTo(W0, 1); for (let i = 6; i >= -6; i--) ctx.lineTo(i / 6 * W0 * .6, 2.5 * h01(i + s.k * 7)); ctx.lineTo(-W0, 1); ctx.closePath(); ctx.clip(); const Y = -H0 * vis, SX = s.k * SW, dr = (im, a) => { for (const v of [Math.min(1, a), (a - 1) * .22]) if (v > .01) { ctx.globalAlpha = f * v; ctx.drawImage(im, SX, 0, SW, SH, -W0 / 2, Y, W0, H0); } };
+          dr(ART.stone, 1); ctx.globalCompositeOperation = 'lighter'; const c = Math.cos(s.a), toC = c > 0 ? ART.stoneL : ART.stoneR; dr(toC, clamp(relL + core * .9 + spin * .45 * Math.max(0, 1 - Math.abs(fx - c) * .9), 0, 2)); ctx.restore(); };
+        for (const s of ST) if (Math.sin(s.a) > 0) stone(s);
+        for (const c of CHIP) rock(c, c.x, c.y - c.s * .4, c.s, f * (1 - clamp((c.age - .8) / .4)), .5 * Math.exp(-c.age * 4), 0);
+        // 2. the three orbits
+        const R = Rof(t), rise = k => eOut(clamp(k / .5)), kW = t - T.water, kF = t - T.fire; let un = null;
+        if (rs < 0 && t < T.hit) { const a = rise(kW), b = rise(kF), cW = lerp(6, CORE, a), cF = lerp(4, CORE, b); un = { uT: t, uL: 0, uA1: [0, cW, R * lerp(.55, 1.0, a), lerp(.24, .40, a)], uA2: [-.40 * a, wa, clamp(kW * 5.2, .01, 3.9) , lerp(9, 19, a) * lerp(1, .62, u)], uA3: [clamp(kW / .08), 0, 0, 0], uB1: [0, cF, R * lerp(.5, .92, b), lerp(.24, .36, b)], uB2: [.52 * b, fa, clamp(kF * 5.2, .01, 3.7), lerp(9, 20, b) * lerp(1, .62, u)], uB3: [clamp(kF / .08), 0, 0, 0] }; }
+        else if (rs >= 0 && rs < .62) { const g = rs / .62, e = eOut(Math.min(1, g * 1.05)), al = 1 - eIn(g); un = { uT: t, uL: 0, uA1: [0, CORE, 14 + 215 * e, .36], uA2: [-.40, wa + 3.4 * e, 2.9 * (1 - g) + .5, 24 * (1 - g) + 2], uA3: [al, g, 0, 0], uB1: [0, CORE, 14 + 185 * e, .34], uB2: [.52, fa + 3.4 * e, 2.7 * (1 - g) + .5, 27 * (1 - g) + 2], uB3: [al, 0, 0, 0] }; }
+        else if (rs >= .62) { const a = clamp((rs - .62) / .5) * (1 - eInOut(clamp((rs - 2.6) / 1.2))); un = a > 0 ? { uT: t * .5, uL: 0, uA1: [0, CORE - 14, 74, .30], uA2: [-.30, 1.9 + rs * 2.6, 2.6, 9], uA3: [a * .9, 0, 0, 0], uB1: [0, CORE - 4, 68, .30], uB2: [.36, -1.2 + rs * 2.6, 2.4, 10], uB3: [a * .85, 0, 0, 0] } : null; }
+        const BOX = rs >= .62 || rs < 0 ? [-170, -40, 340, 250] : [-270, -100, 540, 350], ribbons = l => { if (un) { un.uL = l; glLive('ribbons', tx, yL, BOX, un); } };
+        const rocks = near => { if (rs >= 0 || dark) return; for (const r of RK5) { const k = t - r.at; if (k < 0) continue; const a = r.a + th * .92 - 2, nr = Math.sin(a) < 0; if (nr !== near) continue; const e = eOut(clamp(k / .5)), rr = R * r.r * lerp(.5, 1.02, e), X = tx + Math.cos(a) * rr, Y = yL - lerp(-4, CORE - 6 + r.dy * (1 - u), e) - Math.sin(a) * rr * .20, s = r.s * lerp(1, .55, u * u) * (nr ? 1.08 : .88); rock(r, X, Y, s, f, clamp(1 - Math.abs(fx - Math.cos(a))) * .9 + core, clamp(1 - Math.abs(wx - Math.cos(a))) * .8); } };
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (spin) { lglow(tx + fx * R * .9, yL - CORE, 80, '255,110,30', .16 * spin); lglow(tx + wx * R * .9, yL - CORE, 80, '40,130,255', .15 * spin); } ctx.restore();
+        ribbons(0); if (rs >= 0) ribbons(1); rocks(false);
+        if (dark || (rs < 0 && u > .8)) { const k = dark ? 1 : (u - .8) / .2; for (const s of ST) if (Math.sin(s.a) <= 0) stone(s); ctx.save(); ctx.globalAlpha = f * .62 * k; const g = ctx.createRadialGradient(tx, yL - 40, 60, tx, yL - 40, 260); g.addColorStop(0, 'rgba(3,3,8,1)'); g.addColorStop(.6, 'rgba(3,3,8,.9)'); g.addColorStop(1, 'rgba(3,3,8,0)'); ctx.fillStyle = g; ctx.fillRect(tx - 270, yL - 310, 540, 540); ctx.restore(); }
+        // 3. the meeting point: it feeds on what reaches it, then burns alone in the dark
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const cy = yL - CORE;
+        if (rs < 0 && u > .35) { const k = (u - .35) / .65, d = dark ? (t - T.hit) / (T.rel - T.hit) : 0, pu = .86 + .14 * Math.sin(t * 47) * Math.sin(t * 31); if (!dark) { lglow(tx, cy, 60 * k, '255,200,130', .55 * k * k); lglow(tx, cy, 16 * k * k, '255,250,240', k); } else { const s = 1 - .45 * Math.sin(Math.PI * Math.min(1, d * 1.6)) + .55 * d * d; lglow(tx, cy, 34 * s, '255,176,84', .55 * pu); lglow(tx, cy, 9 * s, '255,252,244', pu); } }
+        if (rs >= 0) { const g = eOut(Math.min(1, rs / .09)), b = Math.exp(-rs * 5); lglow(tx, cy, 330 * g, '255,130,45', .42 * b); lglow(tx, cy, 170 * g, '255,190,95', .85 * b); lglow(tx, cy, 66 * g, '255,240,205', Math.min(1, 1.15 * b)); lglow(tx, cy, 92, '255,150,55', .38 * Math.min(1, rs * 3)); lglow(tx, yL - 30, 55, '255,190,90', .2 * Math.min(1, rs * 3)); }
+        ctx.restore();
+        for (const r of FLY) { const k = r.age / r.life; if (k < 1) rock(r, r.x, r.y, r.s * (1 - .25 * k), f * (1 - clamp((k - .7) / .3)), 1.5 * Math.exp(-r.age * 5), 0); }
+        PS.draw(f); drawEmbers(EMB, f, FIREC);
+        if (rs >= 0) { const hp = HR * popIn(rs), turn = .22 * Math.sin(rs * .8), heat = Math.exp(-rs * 1.5); stuck(5, tx, ty, hp, 0, 0, 0, turn); if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '255,235,190', .9, 0, heat * .8); ctx.restore(); } }
+        rocks(true); if (rs < 0) ribbons(1); if (!(dark || (rs < 0 && u > .8))) for (const s of ST) if (Math.sin(s.a) <= 0) stone(s);
+        ctx.restore();
+        if (rs >= .42) fuseName(st, x, yL + 74, rs - .42, f, t, FIREC); } }; } };
+function rock(r, x, y, s, a, warm, cool) { if (!ART.rock || a <= 0) return; const j = ((Math.floor(r.f) % RN) + RN) % RN, go = (im, v) => { if (v > .01) { ctx.globalAlpha = Math.min(1, a * v); ctx.drawImage(im, j * RS, r.k * RS, RS, RS, x - s * .75, y - s * .75, s * 1.5, s * 1.5); } }; ctx.save(); go(ART.rock, 1); ctx.globalCompositeOperation = 'lighter'; go(ART.rockW, warm); go(ART.rockC, cool); ctx.restore(); }
+
+defSound('EL5', 5, () => { const T = { crack: .08, water: .62, fire: .84, hit: 2.02, rel: 2.30 };
+  const knock = (at, f, g) => { tone(f, .16, g, 'sine', at, .5); tone(f * 2.7, .05, g * .35, 'triangle', at, .6); noise(.05, g * .5, f * 4, 1.2, at, 'lowpass'); };   // stone on stone: a low knock with a dry edge
+  knock(.08, 70, .34); [[.18, 118, .16], [.28, 96, .2], [.38, 132, .14], [.42, 88, .2], [.52, 150, .12], [.64, 124, .12]].forEach(a => knock(...a));
+  [0, .07, .15, .21, .3, .37].forEach((d, i) => tone([392, 523.25, 440, 659.25, 587.33, 783.99][i], .22, .03, 'sine', T.water + d, 1.35, .02));   // water: rounded notes that slide up
+  tone(146.8, .5, .07, 'triangle', T.fire, 1.5, .12); [0, .11, .19, .31].forEach((d, i) => noise(.03, .035, 1100 + i * 260, 2, T.fire + .05 + d));   // fire: a warm push and a few crackles
+  let at = 1.0, g = .2, i = 0; while (at < T.hit - .02) { tone([293.66, 392, 440, 587.33][i % 4] * (1 + .5 * (at - 1)), .09, .03 + .025 * (at - 1), 'sine', at, 1.08); if (i % 2 === 0) tone(98 + 60 * (at - 1), .09, .07, 'sine', at, .8); at += g; g = Math.max(.035, g * .82); i++; }   // the chase: turns coming closer together
+  tone(180, .1, .2, 'sine', T.hit, .3); tone(49, .28, .1, 'sine', T.hit + .03, 1.25, .16);   // they meet; the dark beat
+  const h = T.rel; tone(73, 1.5, .48, 'sine', h, .48); tone(36.7, 2.1, .32, 'sine', h); knock(h, 105, .3); knock(h + .07, 140, .16); knock(h + .16, 92, .14);
+  [1, 1.25, 1.5, 2].forEach((m, j) => bell(293.66 * m, 2.5, .08, h + .04 + j * .045)); bell(880, 1.5, .04, h + .4);
+  [0, .15, .32, .5, .7].forEach((d, j) => tone(SCALE[j % 5] * 2, .18, .012, 'sine', h + .47 + d, 1, .02)); bell(1174.7, 1.6, .028, h + 1.35); });
