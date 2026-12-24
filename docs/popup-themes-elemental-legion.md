@@ -369,3 +369,23 @@ Lessons:
 
 Checked on stills at phone and PC size and at three step sizes; not watched at live speed, heard, timed on a real phone, or tried in game. The page
 needs WebGL 2. In game the water and lava would need frame sheets, untested.
+
+## Elemental, round 2 (page r4): seven new pieces
+
+Verdict on r3 (Wisp, Tide, Upheaval, Convergence): turned down, the level of animation didn't match the locked sets.
+Only The Tide's water ring aura is a keeper; both new blues settle into it.
+
+Page `docs/mockups/popup-themes-elemental-r4.html`, built by `mkE4.sh` (sources in `docs/mockups/src/popup-themes-elemental/`):
+`el_r4.js` has The Wisps (EW), The Drop (ED) and The Undertow (EU); `el_r5.js` has The Resonance (ER), The Standoff (EA),
+The Backdraft (EK) and The Cataclysm (EC). `filmp.js` films any piece as a dense strip, for comparing motion with the locked
+sets frame by frame.
+
+What the locked pieces do that r3 didn't: several different events in the lead-up, a dark beat, a tall structure of light on
+the hit's very first frame, and the item visibly thrown by it.
+
+Seen on strips while building this round:
+- Two sides pushing against each other read as one frozen shape until the line was really shoved left and right.
+- A dot inside a ring reads as an eye; torn streams trailing in toward the dot don't.
+- Sand let go in long wavy grains reads as hair, in short straight grains in clumps as sand.
+- Lava jets that cool while still standing read as black claws; they have to be gone while still hot.
+- The rest-state aura needs its own room above the name: check at phone size.
