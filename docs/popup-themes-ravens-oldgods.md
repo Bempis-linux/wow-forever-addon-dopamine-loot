@@ -276,6 +276,7 @@ The two C'Thuns are separate options. Set aside: `NB8` (smooth tendrils), `CW` (
 
 The user: "epic old gods has this choppy animation issue a little bit on the explosion specifically like it lags". Same look, timing and sound; only
 how it is drawn changed. Shadow pictures are made at load, the aura waits until the blast is gone, the blast's shader skips empty pixels, its glow is
-laid on in one draw, and the page lowers its sharpness only between two pieces, never during one. In software drawing at phone size the
+laid on in one draw, and the page lowers its sharpness only between two pieces, never during one. The page's clock now counts slow frames in full (up to 70 ms), so they no longer play in slow
+motion. In software drawing at phone size the
 last part of the explosion went from 168-248 ms a frame to about 80-110. Not yet confirmed on the user's phone. Before and after differ by at
 most 0.2 of 255 on average per frame; the other four are the same pixel for pixel. The page as it was: `locked/oldgods/before-smooth/`.
