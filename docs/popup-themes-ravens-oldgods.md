@@ -65,3 +65,38 @@ below and the name is there behind it; it then circles above the item, and a fea
 - **Few big parts:** half as many feathers, twice as wide, read better at popup size than many fine ones.
 - **The payoff comes from the creature:** its own feathers fly, its own iris is the wave. No generic sparks as the hit.
 - **Freeze everything else for a stare;** stillness makes it read as looking at you.
+
+# Round 3: Old Gods as C'Thun and Yogg-Saron (Legendary only)
+
+Page `docs/mockups/popup-oldgods-r3.html`: the two new ones beside round 2's Old Gods Legendary (OG5). Ravens waits; its
+newest version stays round 2's. The user: "Maybe we can theme it around wows actual old gods: yoggsaron and cthun", with
+three reference pictures (used for shape and color only; the art is ours). Their warning on another theme's portal,
+"Careful with the portal that it doesnt look suggestive", is applied here too.
+
+**C'Thun, the gaze (OGC).** 0-0.34 a dark violet eyeball heaves up in a crown of bone claws, thorned eye stalks around
+it. 0.31 the yellow iris rolls up into view, its pupil ragged. 0.44-0.84 a green gaze burns across the floor, cuts off,
+and every eye turns to you. 1.12 the claws curl in. 1.36 dark: only a green point over the claw tips. 1.62 the eye bursts
+in big flat pieces with a spiked, broken gold ring; the item stands there. 2.08 one stalk burns the name in with its own
+gaze. Two stalks stay and keep watch.
+
+**Yogg-Saron, the thousand maws (OGY).** 0-0.4 a teal pool, pale scaled tentacles, then a wide olive head that is mostly
+mouth. 0.46 the small mouths open one by one, 0.74 the great maw gapes. 1.10 the tentacles whip in, 1.24 the jaws slam:
+dark, one gold point behind the fangs. 1.62 skull and jaw break into six pieces, fangs and scales fly to the sides, the
+item stands there. 2.14 the name bites shut from two halves along a toothed cut. Two small tentacles stay.
+
+In the game (not tested): the head, jaws, iris and each claw, scale, fang and shard are separate white-and-tinted or
+painted textures moved, turned and scaled; tentacles and stalks are chains of turned pieces; the gaze is one stretched
+beam texture; the name is revealed by a clip frame (C'Thun) or two clipped copies (Yogg-Saron, whose toothed cut needs a
+mask or a straight cut instead).
+
+What the critic changed: C'Thun's eye goes fully dark but for the point, and is gone in the flash before the item shows;
+the pupil is ragged; the stalks never close their eyes and carry thorns; the ring has few uneven spikes. Yogg-Saron's
+head breaks solid instead of fading, nothing flies in front of the item, the scales are hard kites instead of leaves, and
+the name bites shut in under 0.2 s.
+
+Lessons:
+- **Check every still for suggestive shapes.** An upright almond with a smooth slit, a glowing dot in it, or the item
+  standing inside it reads wrong; so does a bare round knob on a stalk. A ragged pupil, a whole round eyeball, open eyes
+  and thorns fix it, and the creature must be gone before the item appears.
+- **A creature breaks in solid pieces, it never fades** behind the item.
+- Rounded overlapping scales read as leaves; straight-edged kites read as scales.
