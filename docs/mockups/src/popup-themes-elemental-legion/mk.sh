@@ -1,1 +1,1 @@
-cd /tmp/t; python3 embed.py; cat shell_top.html core.js gl.js art.js artdata.js legend.js elemental.js legion.js shell_bot.html > popup-themes-elemental-legion-r1.html; wc -c popup-themes-elemental-legion-r1.html
+cd /tmp/t; cat shell_top.html core.js flat.js legend.js elemental.js legion.js shell_bot.html > popup-themes-elemental-legion-r2.html; wc -c popup-themes-elemental-legion-r2.html

@@ -31,3 +31,19 @@ lit ones are laid over additively, which is how the stones catch the fire and th
 hellfire are painted live per pixel in the mockup. The addon can't run shaders, so each of those becomes a frame sheet
 rendered from the same code; not tried in game yet, and the sheets' size on disk needs a check before the build.
 Checks: every piece at 1/240, 1/60 and 0.05 s steps ends by itself; dark, grass and bright grounds; phone width.
+
+## Round 2 (2026-12-24): flat, in the addon's own hand
+
+User on the 3D look (said about the chests and Treasure, and asked for every theme): "i dont want 3d", "match our addon".
+Page: `docs/mockups/popup-themes-elemental-legion-r2.html` (same live link). Same ideas, timing and sounds as round 1; only the drawing changed.
+
+- **Compared with** the shipped mining textures (`MineFlake*`, `MineCore*`, `MineGem`, `SkEnFlame`), the mining and fishing moments and the locked landings:
+  the addon draws small flat shapes in two or three shades, and lets glow, rays and rings do the work.
+- **Elemental:** stones, slabs and loose rock are flat facets in the mining stone's greys, gold light and rays come from the break, water is three
+  flat blue bands, fire three nested flame shapes. The stones sink back after the release; both streams stay behind the sword.
+- **Burning Legion:** the demon is one flat silhouette with lit planes; the horns have one lit face and a thin edge; the fel fire is curling tongues in
+  flat greens on a common bed; the cracks are tapered shapes.
+- **Tried and dropped:** wide leaf-shaped flames read as lettuce, a skyline of peaks as mountains; glowing noise fire looked rendered next to flat stone.
+- No WebGL and no baked pictures any more (round 1's painter is in `src/.../r1/`). Everything is polygons and glows.
+- Checks: ends at 1/240, 1/60 and 1/20 s steps with no page errors; stills on dark, bright and grass ground; PC and phone layout. One critique pass
+  on stills, its fixes applied, not run again after them. Not watched at live speed, not heard, not tried in the game.

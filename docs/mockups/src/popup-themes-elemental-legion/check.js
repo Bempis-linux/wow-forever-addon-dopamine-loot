@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const F='file:///tmp/t/popup-themes-elemental-legion-r1.html';
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const F='file:///tmp/t/popup-themes-elemental-legion-r2.html';
 await Promise.all([['pc',{width:1440,height:900},1],['phone',{width:390,height:844},2]].map(async([n,v,d])=>{const p=await b.newPage({viewport:v,deviceScaleFactor:d});p.on('pageerror',e=>console.log(n,'PE',e.message));p.on('console',m=>m.type()=='error'&&console.log(n,'ERR',m.text()));await p.goto(F);await p.waitForFunction('READY&&S');
 await p.evaluate(()=>{window.__frozen=true;window.__mute=true});
 for(const [o,t] of [['EL5',2.45],['BL5',1.6]]){await p.evaluate(([o,t])=>{begin(o,true);mark(o);for(let x=0;x<t;x+=1/60)step(1/60);render()},[o,t]);await p.screenshot({path:`/tmp/t/chk_${n}_${o}.png`})}
