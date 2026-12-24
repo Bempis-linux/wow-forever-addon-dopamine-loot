@@ -108,3 +108,28 @@ Sources in `styles-src/chests-r8/` (`chests.js`, art in `chestart.js`), built on
 - In game: 13 lid pictures for the burst chest, 9 for the hoard and 24 per coin fit in a few texture sheets stepped with `SetTexCoord`; the metal, velvet and light
   layers are tinted with `SetVertexColor`, the light in ADD mode. The coin's number is a FontString that has to be squashed or
   hidden while the coin turns. Not tested on Forever.
+
+## Round 4 verdict (2026-12-24)
+
+- The rendered 3D look is off theme for the addon. The velvet case idea is liked.
+- What missed on both chests: "it just sits there i was expecting chest motifs like our vault safe not a literal chest".
+
+## Round 5: chest parts as the popup
+
+Sources in `styles-src/chests-r9/` (`chests.js`, all painted on canvas, no pictures), page `popup-styles-chests-r2.html`. It replaces
+the rendered chests (`docs/mockups/chest-art/` is kept only as a record).
+
+What makes the locked styles and the shipped art one family, used as the test here: seen straight on with no perspective; one material
+to a piece with light from above; a thin dark outline and one inner line (a groove, stitches or a gold hairline); small brass trim;
+the name and stats on the material itself; the piece does something (dials turn, cloth unrolls) instead of standing under the item.
+
+- **Velvet case** (`chest3`): the item lies on quilted velvet in the rarity's color, its name on the leather below. Hover: the clasp
+  snaps and the other half folds open to the right with the stats on its lining.
+- **Coin strap** (`chest2`): a buckled leather strap holds back a heap of gold, stitched in the rarity's color. Hover: a coin per
+  stat is tossed up from behind the strap, falls behind it and lands below. Gold is a gain, red copper is a loss. Coins never cross the name.
+- **Banded planks** (`chest1`): painted boards in the rarity's color under two brass bands. Hover: the latches swing out, the boards
+  spring apart and the stats spread out on the lining between them.
+- The critic pass took out a rattle and a burst of sparks on Banded planks (a second impact), moved the case's clasp onto the leaf that
+  opens, and made losses as strong as gains.
+- In game: the case's leaf is a width animation; the strap is three layers (heap, coins, strap); the boards are two textures and a
+  lining in a clipping frame. Not tested on Forever.
