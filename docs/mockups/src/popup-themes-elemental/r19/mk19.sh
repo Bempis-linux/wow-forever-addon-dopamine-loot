@@ -1,0 +1,2 @@
+# The Firestorm, with Primal Might (its explosion and ramp are shared) on the light of kitprime.js; legion/ is the locked Burning Legion page (untouched)
+cd "$(dirname "$0")"; (cat shell_top19.html; cd legion; cat core5.js flat.js legend.js legion.js spells.js storm.js kindle.js sky.js magic.js hell2.js hell3.js auras.js; cd ..; echo '{ // Primal Might and The Firestorm'; cat kitprime.js stones.js primal.js firestorm.js; echo '}'; cat shell_bot19.html) > ../popup-themes-elemental-r19.html; wc -c ../popup-themes-elemental-r19.html

@@ -589,7 +589,7 @@ seen on a real screen.
 Verdict (2026-12-24): "Yeah this is good nice save". Locked as the Epic exactly as it stands in r17. It plays with The Wisps and The Echo in
 `docs/mockups/popup-elemental-locked.html`; 30 of 30 stills there are identical to r17, and to the earlier locked page for the other two.
 
-### Page r18: Primal Might (orange, waiting for the user's verdict)
+### Page r18: Primal Might (orange, set aside)
 
 `PM` in `primal.js`, light in `kitprime.js`, stones from `stones.js`, built with `mk18.sh` (needs `legion/` from the locked Burning Legion page).
 On the page beside Hellfire (`MC`), the original orange (`XBi`) and The Lodestone (`LS`).
@@ -604,3 +604,20 @@ On the page beside Hellfire (`MC`), the original orange (`XBi`) and The Lodeston
   hanging point down, the growing flame looked like a spinning saw blade, and the white item melted into a yellow middle.
 - Checked: no page errors on phone and PC, plays to the end at three time steps, all four grounds, close view. In the cloud browser without a
   graphics chip it ran at 35 frames a second, Hellfire at 20. Not checked: sound by ear, a real screen.
+
+**Verdict on r18 (2026-12-24):** "The explosion is cool but the whole thing isnt very cohesive to me". Set aside, files kept; its explosion is
+reused in The Firestorm. Four new tries follow: The Firestorm, The Phoenix King, The Avatar State, The Twin Dragons.
+
+### Page r19: The Firestorm (orange, waiting for the user's verdict)
+
+`FS` in `firestorm.js`, built with `mk19.sh` (needs `legion/` from the locked Burning Legion page). Beside Primal Might, Hellfire and the
+original orange.
+
+- One element and one turn: `OM(t)` drives everything. Ribbons of fire race in over the ground, wind up into a column that tightens and
+  speeds up from orange to white, down to one thread (1.60 s). Dark beat, hit at 1.88 s: the dome of fire opens still turning the same way.
+- Aura: one ribbon of the blast is caught, winds inward and keeps circling low round the item.
+- Picture brightness goes 16 to 118 in one frame (Hellfire 14 to 101).
+- The critic's four must-fixes on stills are changed: the last ribbon sprouted from nothing, it folded in a knot where it turns, it crossed the
+  sword tip, and the start of the column looked like a campfire.
+- Checked: no page errors on phone and PC, plays to the end at three time steps, all four grounds, close view, 22 frames a second in the cloud
+  browser without a graphics chip (Hellfire 19). Not checked: sound by ear, a real screen, in game (frame sheets).
