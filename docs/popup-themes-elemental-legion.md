@@ -306,3 +306,34 @@ Kept for later: the sky set's own auras, if these are liked.
 
 Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
 tried in game.
+
+## Round 11 (2026-12-24): sharper, and a new build-up for hellfire
+
+Verdict on round 10: the fire looks "a little pixelated/blurry" next to the sky set, no visible difference between the two hellfires ("the
+little core exploding into hellfire is the best part but the leadup doesnt feel as strong"), auras are a plus except green's.
+
+**Sharp fire.** Cause: the fire was worked out on a coarse grid (coarser again on phones) and scaled up, and the round 10 page lowered its
+picture further when frames came slow. Now `field.paint` in `magic.js` takes a shader name (`SHADERS`): the same recipe and the same noise,
+worked out for every pixel on the graphics chip, with a clean outer edge and a few painted steps of heat. Without WebGL2 the old grid still
+draws it. The fel flame, summoning and unstable core keep design and timing; first-hit brightness is the same as before (27 -> 41, 39 -> 66,
+49 -> 89). The page now draws at up to 3 dots per point and never below 2.
+
+**Hellfire, the core** (MC, `hell3.js`; last round's ring is MN in `hell2.js`):
+- A cracked ember hangs in the dark. Seven streams of fire come in from off-screen at .50, .92, 1.23, 1.45, 1.60, 1.71 and 1.79 s.
+- Each gulp: it bulges a little, is knocked along the stream's way, flares, and is crushed to a size smaller and hotter (27 down to 9, dark
+  red to white). The light on the ground shrinks with it.
+- Shut at 1.84, dark at 1.93, green tell at 2.21, hit at 2.36 with the round 10 eruption, its tower now made of long licks.
+- Sound: a short pull and a soft knock per gulp, each with its own rising note; then silence, the one high note, the hit.
+
+**Auras:** green is back to sparks for good. Orange's coals lie lower and flatter so the sword's tip clears them, with fewer embers. A rune that
+passes in front of the Rare sword fades out earlier. The Aura/Sparks switch stays.
+
+Lessons:
+- Check close-ups at a phone's real pixels (`zoom.js`), not only film strips: small strips hide blur.
+- A tapered wavy tail on a round head reads as a tadpole. Streams need a broad, torn far end, and wind round the core as they go in.
+- Evenly spaced spiral arms on the ember read as a pinwheel; cracks at rest, and swirl only while it swallows.
+- A gulp that visibly swells the core reads as growing. Keep the bulge to about a tenth.
+- Fire made of small round cells looks blurry even when sharp; long stretched licks read as fire.
+
+In game the fire would need frame sheets baked at full size, untested. Checked on stills and film strips at phone and PC size and at three
+frame rates; not watched at live speed, heard, timed on a real phone, or tried in game.

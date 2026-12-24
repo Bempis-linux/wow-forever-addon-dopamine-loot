@@ -80,7 +80,7 @@ button.q2 { color: #1eff00; } button.q3 { color: #3a9cff; } button.q4 { color: #
 </head>
 <body>
 <div id="panel">
-<div id="head"><h1>Burning Legion: hellfire and auras</h1><button id="infoBtn">ⓘ About</button><small>A new hellfire, and an aura that stays on each item.</small></div>
+<div id="head"><h1>Burning Legion: sharper, and a new hellfire</h1><button id="infoBtn">ⓘ About</button><small>All four redrawn sharp, and a new build-up for hellfire.</small></div>
 <div id="tabs"><button data-tab="pick" class="on">Deciding now</button><button data-tab="view">Sound &amp; view</button></div>
 <div id="body">
 <div class="tab on" data-tab="pick" id="pickTab"></div>
@@ -96,7 +96,7 @@ button.q2 { color: #1eff00; } button.q3 { color: #3a9cff; } button.q4 { color: #
 <div id="screen"><canvas id="cv"></canvas><div id="wait">Loading the art…</div></div>
 <script>
 const cv = document.getElementById('cv'), screenEl = document.getElementById('screen'); let ctx = cv.getContext('2d');
-let W = 0, H = 0; const DPR = Math.min(2, window.devicePixelRatio || 1);
+let W = 0, H = 0; let DPR = Math.min(3, window.devicePixelRatio || 1);
 function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
 addEventListener('resize', resize); resize();
 let S = null, MOM = 'spot'; const MOMENTS = { spot: {} }, STAY = () => document.getElementById('stay').checked;
