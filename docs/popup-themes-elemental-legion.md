@@ -223,3 +223,50 @@ In the game: the core is worked out per pixel here; there it would be soft glows
 
 Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
 tried in game.
+
+## Round 9: Burning Legion, four kinds of magic
+
+Verdict on round 8: the unstable core for Epic, but the four felt too alike and less polished than the sky set, and they don't all have
+to be green fire. The cause: every piece had the same recipe (shrink to a dot, dark, burst). Now each rarity has its own color,
+shape, direction and rhythm, and only the Legendary has the dark beat. Code: `magic.js` (the four), `sky.js` (the locked sky set, for the page).
+
+The sky set, from film strips, as the bar:
+
+| | Direction | Rhythm | Hit and settle |
+|---|---|---|---|
+| Uncommon | down | one beat, lands at 0.27 | small flash, thin broken ring, soft halo, motes |
+| Rare | down, then out | three uneven small stars, a big one, pieces snap in, burst at 1.15 | double ring, clumps of two sizes of bits, bits stay at the foot |
+| Epic | down, in jagged branches | stop and go, strike at 1.58, last flicker at 1.70 | low wide spark spray, scorch fades |
+| Legendary | in, then up and down | long hold, slam at 1.38, dark, release at 2.0 | widening ring, big embers, the name burns in |
+
+What carries it: even glows with crisp cores, a ground they touch, bits in clearly different sizes, something left behind.
+
+The Legion set (a little fel green in each):
+- **Uncommon, the fel flame** (MG, green): a spark, then a full flame at 0.20. Tears away upward, a small lick stays at the foot.
+- **Rare, the summoning** (MB, blue): eight runes click in unevenly (0.07 to 0.80), the circle flares (0.86), drops open into a round portal
+  flat on the ground (0.94), the item shoots up out of it (1.12), the hole closes.
+- **Epic, the unstable core** (MP, purple): a heart of light with shadow winding over it. Seven tears (0.42 to 1.44), bigger and shakier at
+  each, never smaller; stops dead at 1.52, blows at 1.64.
+- **Legendary, hellfire** (MO, red and orange): fire comes in from all sides, four snatches (0.66, 1.08, 1.40, 1.62), dark from 1.92, a
+  tower of flame at 2.36 that leaves the ground burning.
+
+Brightness on the hit's first frame: 27 -> 40, 39 -> 66, 48 -> 89, 14 -> 106.
+
+How it is drawn, and why it looks better: fire, shadow and the portal are worked out from tiling noise on a small grid and drawn up soft
+(`field`), and glows come from a small blurred copy of the bright parts (`bloom`) instead of stacked strokes, which had shown bands.
+
+Lessons:
+- A black ball with a bright rim is a hole. The light belongs inside, with shadow strips winding over it.
+- Smoke-dark edges are right in the storm but look charred on the tower; its edge goes from orange to deep red to nothing.
+- A flame with a flat foot stands on a shelf. Let the bottom edge be ragged and run fire out over the ground.
+- A burst of equal tongues is a flower: a few much longer, gaps between, dying at different times.
+- Straight parallel light streaks read as wires or rain, also when they go up.
+- White light on white: on bright ground the runes and rings need their own blue, drawn normally, under the glow.
+- Noise that scrolls by `t * speed` where the speed also changes can stand still. Scroll by time since the hit.
+
+In the game: the fire, core and portal would be frame sheets made with the texture tool, the runes, rings and glows ordinary textures. Untested.
+
+Kept for later: Rain of Fire, Summon Infernal, falling things, a purple or small Dark Portal.
+
+Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
+tried in game.

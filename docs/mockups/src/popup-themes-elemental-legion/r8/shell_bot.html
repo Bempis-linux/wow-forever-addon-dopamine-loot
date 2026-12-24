@@ -1,0 +1,29 @@
+
+// ---------- the page ----------
+OPTS.FG.desc = '<b>Uncommon: the flare.</b> A spark spits, catches, and stands up as one small flame. It gulps shut for a blink. Then one sharp flame snaps up at full height and tears away off your item. The hit is at 0.4 seconds.';
+OPTS.FB.desc = '<b>Rare: the ring.</b> Fire runs round the ground after its own tail, faster every lap. The moment the circle closes it slams inward, goes dark, and punches up blue with your item while the ring is thrown back out. The hit is at 1.2 seconds.';
+OPTS.EJ.desc = '<b>Epic, choice 1: rain of fire from below.</b> Jets of fel fire burst out of the ground around the spot, closer and sooner each time, like something hunting for it. Then it stops. Dark, with one glow under your item. The last one is the biggest, and it comes up right underneath.';
+OPTS.EC.desc = '<b>Epic, choice 2: the unstable core.</b> A lump of fel fire bulges on one side, clenches, and bulges somewhere else, worse each time, with purple light breaking through where it is weak. It shrinks to almost nothing, goes dark, and blows along one tilted line.';
+OPTS.FS.desc = '<b>Legendary: the fel storm.</b> As it was last round. Green fire whips up into one great whirl, snatches tighter four times, shuts to one star, goes dark, and blows wide open.';
+let SEQ = [], OPT = 'FG', SPEED = 1, last = performance.now(), READY = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(OPTS[opt].q, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
+function step(dt) { S.t += dt; S.p.update(dt); if (SEQ.length && !S.p.done && S.t > S.p.T.rel + 2.2) { S.lead = (S.lead || 0) + dt; if (S.lead > .45) { const n = SEQ.shift(); begin(n); mark(n); return; } } if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .8 && SEQ.length) { const n = SEQ.shift(); begin(n); mark(n); } else if (S.gap > .3 && document.getElementById('loop').checked && !SEQ.length) begin(OPT); } }
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip(); world(false); if (!S.p.done) { ctx.save(); if (S.lead) ctx.globalAlpha = Math.max(0, 1 - S.lead / .35); try { S.p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!S || window.__frozen) return; try { step(dt); render(); } catch (e) { console.error(e); } }
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+function mark(id) { document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id)); fdesc.innerHTML = OPTS[id].desc; }
+const rowOf = (id, label, cls = '') => `<div class="prow ${cls}"><b>${label}</b><div class="opts"><button class="pbtn" data-p="${id}">Play</button></div></div>`;
+const setRow = `<div class="prow"><b>All four in order</b><div class="opts"><button class="pbtn" data-set="EJ">Epic 1</button><button class="pbtn" data-set="EC">Epic 2</button></div></div>`;
+pickTab.innerHTML = setRow + rowOf('FG', '<span style="color:#1eff00">Uncommon</span> The flare') + rowOf('FB', '<span style="color:#3a9cff">Rare</span> The ring') + rowOf('EJ', '<span style="color:#c06cff">Epic, choice 1</span> Rain of fire from below') + rowOf('EC', '<span style="color:#c06cff">Epic, choice 2</span> The unstable core') + rowOf('FS', '<span style="color:#ff8000">Legendary</span> The fel storm');
+document.addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b && READY) { begin('FG'); mark('FG'); SEQ = ['FB', b.dataset.set, 'FS']; b.classList.add('playing'); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { SEQ = []; begin(b.dataset.p); mark(b.dataset.p); } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+if (W < 760) LIVE_RES = 1.25;
+fdesc.innerHTML = OPTS.FG.desc;
+ARTREADY.then(() => { rayArt('fel2', FELR, 31); READY = true; const w = document.getElementById('wait'); w.remove(); autoLevel(SOUNDS).catch(() => {}); begin('FG', true); mark('FG'); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
