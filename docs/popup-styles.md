@@ -242,3 +242,13 @@ The locked Journal and Bounty stay as they are; each has two new versions beside
 - **LOCKED: Journal, quiet** (`journals`), after a second look ("Yes"). It replaces the earlier locked Journal, source kept. The quill still
   writes the stats on hover; the ink pot was the darkest thing on the page and pulled the eye from the weapon.
 - Set aside, sources kept: Journal with the ink pot, Bounty with the stamp.
+
+## Locked set (2026-12-24)
+
+Ten styles, frozen in `1.7.0/popups/locked/` in the project files (its README names the folder, file and key of each): Field notes, Storybook
+letter, Bounty (quiet), Journal (quiet), War banner, Vault lock, Power bars (addon panel), **Velvet case** and **Coin strap**, and Embers with the
+straight name.
+
+- Velvet case and Coin strap: "Yeah lets keep both screw it i like customization". Built in the hovers thread
+  (`docs/popup-styles-hovers.md`, round 5). Banded planks is set aside.
+- Embers with the straight name is settled unless the user objects: they have not answered about it.
