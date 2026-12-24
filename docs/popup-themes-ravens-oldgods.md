@@ -303,3 +303,14 @@ The Whispers 2.6 and The Blink 2.5 (both 3.1 or more in the next half second). T
 
 Lessons: a dark veil under a name turns light violet greenish; lay a magenta-violet one under it first. An explosion that only grows and fades reads as
 static, so let the pattern flow. Lock timing only on a page that plays at true speed.
+
+# Round 10: The Madness, the explosion closer to the item (2026-12-24, evening)
+
+Page `docs/mockups/popup-oldgods-r10.html` (`src-r10/`, built by `p14.py`, `p17.py`, `p16.py`, `p18.py` in that order). The user on round 9: "Better in
+yoggsaron but maybe a little too big on the explosion". `YM3` is shown beside `YM2`; the old `YM` is off the page but still the one in the frozen copy.
+
+- **Same burst, about two thirds of the reach** at its widest. The first frame stays near full size (scaling the hit too left it no bigger than The
+  Bargain's); from there it spreads less. Shadow swords are smaller and break up inside the swirl. Length, swirl, lead-up and sound are the same.
+- Light just after the hit: The Bargain 7.6, `YM3` 10.8, `YM2` 13.1, C'Thun's eye 20.
+- **Missing sound, fixed.** The Whispers (`CW2`) had been silent since round 8, also in the frozen copy, and `YM2` was silent in round 9: a renamed option needs
+  its own line in `SOUNDS`, and every check ran muted. `snd.js` now presses each Play button with sound on.
