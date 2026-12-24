@@ -3,11 +3,28 @@
 Beside the locked "From the sky" set (docs/popups.md on the popup branches). Two sibling threads have the other themes.
 This round is the **Legendary of each theme only**; the user then decides which themes get all four rarities.
 
-- Page: `docs/mockups/popup-ravens-oldgods-r1.html` (Ravens, Old Gods, the locked sky Legendary to compare).
-- Sources, art generator, film strip and checks: `/mnt/project-files/1.7.0/popups/themes/ravens-oldgods/src/` (`mk.sh`
-  builds the page, `bake.js` redraws the eye pictures, `film.js` makes strips; both expect the files in `/tmp/pw/nt`).
+- **Current page: `docs/mockups/popup-ravens-oldgods-r2.html`** (Ravens, Old Gods, the locked sky Legendary to compare).
+- Sources, film strip and checks: `/mnt/project-files/1.7.0/popups/themes/ravens-oldgods/src-r2/` (`mk.sh` builds the
+  page, `film.js` makes strips; they expect the files in `/tmp/pw/nt2`). Round 1 is in `src/`.
 
-## Round 1 (2026-12-24), verdict open
+## Round 2 (2026-12-24): matched to the addon's art, verdict open
+
+The user on the 3D chests and Treasure: "i dont want 3d ... match our addon", and to check the other themes too. Checked
+beside the shipped art (backpack, leather, ore, flask, crate) and the locked landings. That art is a few big flat shapes, two or
+three plain tones, a dark edge, one hard highlight, and light for the reward. Timings and ideas are unchanged.
+
+- **Old Gods:** the sculpted lids, eyeball and tentacles are gone; all drawn in flat shapes. Lid = two pointed crescents with
+  thorns on the brow and a gold line where the eye lights them; iris = flat gold with uneven spokes; tentacles = one plain shape,
+  one shadow side, a few dots. The burst is the iris's own spokes flying out, in place of the blurred wave. Runes are bolder
+  and turn into letters from left to right.
+- **Ravens:** half as many feathers, bigger, two flat tones; gold only on the tips. Small ravens are plain dark shapes.
+  Folded pose redrawn as a cloak: two broad wings, one seam, one point, head bowed; the light grows only in the seam.
+  Fewer gold feathers in the burst, and three of different sizes linger.
+- In the game: flat textures (lids still a flipbook, tentacles a chain of pieces or a flipbook); no detailed art needed.
+
+The parts of round 1 below about baked art, textured feathers and the iris wave no longer apply.
+
+## Round 1 (2026-12-24), replaced by round 2
 
 Times in seconds from the start. Both follow the structure that worked for blue and orange: hit, dark beat with one
 point of light, one release that reveals the item, calm rest. No shake, impact frame or full-screen flash.
@@ -43,7 +60,8 @@ below and the name is there behind it; it then circles above the item, and a fea
 
 - **Living shapes: draw one real part per pixel and build the creature from it.** A wing of 60 copies of a real feather
   on a jointed arm looks and folds like a wing; a wing drawn as one outline does not.
-- **Bake detailed art with a shader** (height, light, wet shine) into a flipbook, then animate the flipbook. It shows what
-  the game can do and is already the art for the build.
+- **Shader-baked, lit art looks 3D and is off theme here.** Draw living things in the addon's flat tones; the movement makes
+  them alive, not the surface.
+- **Few big parts:** half as many feathers, twice as wide, read better at popup size than many fine ones.
 - **The payoff comes from the creature:** its own feathers fly, its own iris is the wave. No generic sparks as the hit.
 - **Freeze everything else for a stare;** stillness makes it read as looking at you.
