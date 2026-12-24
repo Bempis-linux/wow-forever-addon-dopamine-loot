@@ -149,3 +149,38 @@ Lessons:
 
 Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
 tried in game.
+
+## Round 7 (2026-12-24): the corruption, the fel storm
+
+Verdict on round 6: "pretty cool but doesnt have the same feeling of suspense that our other orange has since everything has to
+happen so fast", and "most important of all i want it to feel punchy atleast the impact". Both Dark Portals are set aside
+(`gate.js`, `swallow.js`, page files in `src/.../r6/`). The user picked two of the pitches. Both are pure light: no objects, no
+creatures. Page: `docs/mockups/popup-themes-elemental-legion-r7.html` (the two, and XBi). Code: `storm.js`.
+
+- **The corruption** (CO): the gold light of any good drop; green gets in from one side and eats the beams from their ends inward in
+  four lunges (0.50, 0.95, 1.32, 1.60); the gold pushes back after each, weaker; choked at 1.80; dark with one trembling point
+  1.98 to 2.44; then the same beams thrown back out at once, gold at the root, green at the end.
+- **The fel storm** (FS): green fire whips into one whirl and snatches tighter four times (0.62, 1.06, 1.40, 1.64), slipping back
+  a little between; shut at 1.80; dark 1.94 to 2.40; then three uneven arms swing wide open.
+
+Why round 6 had no punch, measured with `lum.js` (mean brightness of the popup area, one line per frame):
+
+| | before | first bright frame | peak | frames to peak |
+|---|---|---|---|---|
+| XBi, beam (1.38 s) | 26 | 127 | 127 | 1 |
+| XBi, reveal (2.0 s) | 13 | 65 | 82 | 3 |
+| r6, gate swallowed | 9 | | 101 | 9 |
+| CO (2.44 s) | 9 | 127 | 127 | 1 |
+| FS (2.40 s) | 9 | 116 | 119 | 1 to 4 |
+
+Lessons:
+- A hit is one frame. A burst that grows over nine frames has the same peak and no punch. Start at full size and full light,
+  with the weapon at full brightness on that frame, and let everything after it fall.
+- Suspense is one thing repeating at uneven, shortening gaps, with a small give between. A new element resets it.
+- Veins creeping over a glow read as kelp; beams changing color from the ends inward read as corruption at once.
+- A burst of equal curved strokes round a center reads as a flower or feathers. Three arms of unequal size do not.
+- A tight ring with a dark middle reads as an eye. Let the strands run in to the middle as it tightens.
+- An expanding filled disc looks muddy over beams; the beams alone are stronger.
+
+Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
+tried in game.

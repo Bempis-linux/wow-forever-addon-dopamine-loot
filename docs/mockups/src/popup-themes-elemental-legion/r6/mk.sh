@@ -1,0 +1,1 @@
+cd /tmp/t; python3 mksp.py; cat shell_top.html core.js flat.js legend.js legion.js spells.js gate.js swallow.js shell_bot.html > popup-themes-elemental-legion-r6.html; wc -c popup-themes-elemental-legion-r6.html
