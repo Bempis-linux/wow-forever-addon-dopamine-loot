@@ -550,3 +550,9 @@ Mean brightness round the spot jumps by about 43 on the hit, against 23 for the 
 The Wisps (`W6`, option `flow`): measured per frame, the third wisp's speed fell from about 1,150 to 400 px/s over the last
 tenth of a second, which is what looked stiff. Its last turns are now worked out step by step from a target speed, so it holds
 about 1,000 to 1,100 px/s while the turn per frame keeps growing up to the hit (`path2.js` prints both).
+
+**Verdict on r14 (2026-12-24):** The Wisps (`W6`) is **LOCKED as the Uncommon**. The Stomp "isnt hitting" for the user, also in the bigger
+version, so it is set aside with its files in `src/popup-themes-elemental/r14/`. The Epic is open again.
+
+The locked two play in `docs/mockups/popup-elemental-locked.html` (sources in `src/popup-elemental-locked/`, built with `mk15.sh`).
+Thirty stills each match the approved pages pixel for pixel.

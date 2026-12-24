@@ -1,0 +1,26 @@
+
+// ---------- the page ----------
+OPTS.W6.desc = '<b>The Wisps</b>, locked as the Uncommon. Three wisps come in together and circle on one tightening spiral. The first dives in and pops, then the second. Each pop feeds the third, which winds into the middle and sets off the hit.'; OPTS.E2.desc = '<b>The Echo</b>, locked as the Rare. Three rings snap back one by one, dragging streams of light into a growing ball, which overloads.';
+const LIST = [['W6', 'The Wisps'], ['E2', 'The Echo']];
+let OPT = 'W6', SPEED = 1, last = performance.now(), READY = false, CLOSE = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(OPTS[opt].q || 3, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
+function step(dt) { S.t += dt; S.p.update(dt); if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .3 && document.getElementById('loop').checked) begin(OPT); } }
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip(); if (CLOSE) { ctx.translate(SPOT.x, SPOT.y + 24); ctx.scale(2, 2); ctx.translate(-SPOT.x, -SPOT.y - 24); } world(false); if (!S.p.done) { ctx.save(); try { S.p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+// the clock runs on real time: a slow screen shows fewer frames, never slow motion. If a whole play ran slow, the next one is drawn a step less sharp
+let slow = 16;
+function frame(now) { requestAnimationFrame(frame); const gap = now - last; last = now; if (!S || window.__frozen) return; if (gap < 200) slow = slow * .96 + gap * .04; if (slow > 25 && DPR > 2 && S.p.done) { DPR = 2; slow = 16; resize(); } try { step(Math.min(.07, gap / 1000) * SPEED); render(); } catch (e) { console.error(e); } }
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+function mark(id) { document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id)); fdesc.innerHTML = OPTS[id].desc; }
+pickTab.innerHTML = LIST.map(([id, n]) => `<div class="prow"><b>${n}</b><div class="opts"><button class="pbtn" data-p="${id}">Play</button></div></div>`).join('') + `<div class="prow"><b>View</b><div class="opts" style="flex-wrap:nowrap"><div class="seg" id="zoom" style="flex-wrap:nowrap"><button data-z="" class="on">Game</button><button data-z="1">Close</button></div></div></div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { const go = () => { begin(b.dataset.p); mark(b.dataset.p); }; if (AC || !document.getElementById('snd').checked) go(); else { ac(); setTimeout(go, 60); } /* the browser needs a moment to open the speaker the first time */ } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#zoom button', b => { CLOSE = !!b.dataset.z; }); group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+// everything is drawn once behind the loading note, so nothing is met for the first time while it plays
+const wait = document.getElementById('wait'); wait.style.zIndex = 5; wait.style.background = '#0b0b10';
+const warm = (i, n) => requestAnimationFrame(() => { if (i >= LIST.length) return autoLevel(Object.fromEntries(LIST.map(([id]) => [id, SOUNDS[id]]))).catch(() => {}).then(() => { wait.remove(); READY = true; begin('W6', true); mark('W6'); last = performance.now(); requestAnimationFrame(frame); }); if (!n) begin(LIST[i][0], true); for (let k = 0; k < 8; k++) S.p.update(1 / 30); render(); n >= 8 ? warm(i + 1, 0) : warm(i, n + 1); }); warm(0, 0);
+</script>
+</body>
+</html>

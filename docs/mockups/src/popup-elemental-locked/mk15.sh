@@ -1,0 +1,2 @@
+# The locked Elemental landings so far. legion/ is the locked Burning Legion page's code, echo2/kit9/snd9 the locked Echo, both unchanged
+cd "$(dirname "$0")"; (cat shell_top15.html; cd legion; cat core5.js flat.js legend.js legion.js spells.js storm.js kindle.js sky.js magic.js auras.js; cd ..; echo '{ // The Echo'; cat kit9.js echo2.js snd9.js; echo '}'; echo '{ // The Wisps'; cat kitgreen.js wisps.js; echo '}'; cat shell_bot15.html) > ../popup-elemental-locked.html; wc -c ../popup-elemental-locked.html
