@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot popup theme: Elemental</title>
+<meta name="claude:search" content="An animated mockup of one loot popup for a game addon: a purple landing made of rock, The Heave, beside locked ones to compare. Press Play.">
+
+
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 250px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #08080b; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 7px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+button.q2 { color: #1eff00; } button.q3 { color: #3a9cff; } button.q4 { color: #c06cff; } button.q5 { color: #ff8000; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.prow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.prow > b { font-weight: 600; font-size: 13px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { display: inline-flex; gap: 2px; }
+.pbtn { background: #3a3014; border: 1px solid #b08a3a; color: var(--accent); font-weight: 600; border-radius: 6px; padding: 5px 10px; }
+.pbtn::before { content: '▶ '; }
+.pbtn:hover { background: #4a3c1c; }
+.pbtn .ic { display: none; }
+.opt.today .pbtn { background: #2a2418; border-color: #5a4a28; color: var(--text); font-weight: 400; }
+.pbtn.playing { border-color: #ffd36a; }
+.star { background: #2a2418; border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 8px; color: #6e6450; }
+.star.on { color: #ffd36a; border-color: #b08a3a; }
+.bigplay { margin-top: 10px; }
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+.sgrid .row { grid-template-columns: 118px minmax(0, 1fr); margin-bottom: 6px; }
+.sgrid .seg button { padding: 3px 8px; font-size: 12px; }
+.sgrid h3 { grid-column: 1 / -1; margin: 6px 0 6px; font: 600 11px system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); opacity: .8; }
+.sgrid input[type=range] { width: 150px; accent-color: #b08a3a; vertical-align: middle; }
+.sgrid .val { color: var(--muted); margin-left: 8px; font-size: 12px; }
+@media (max-width: 760px) { .sgrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .prow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .opts { gap: 6px; } }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 8px 11px; font-size: 14px; }
+  #head small { display: none; }
+}
+.prow { grid-template-columns: 210px minmax(0, 1fr); } .ref { opacity: .8; }
+#wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.prow > b span { display: block; font-size: 11px; font-weight: 600; opacity: .95; }
+.prow { padding: 5px 0; }
+@media (min-width: 1000px) { #pickTab.on { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; } }
+@media (max-width: 760px) { .prow { grid-template-columns: 170px minmax(0, 1fr); padding: 3px 0; gap: 6px; } }
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Elemental: The Heave</h1><button id="infoBtn">ⓘ About</button><small>The new purple, and two of your locked purples to compare.</small></div>
+<div id="tabs"><button data-tab="pick" class="on">Landings</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="pick" id="pickTab"></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost"> Phone boost</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="dirt">Dirt</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>Loop</span><div class="toggles"><label><input type="checkbox" id="loop"> Replay the last one</label><label><input type="checkbox" id="stay"> Stay on screen</label></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><div id="wait">Loading…</div></div>
+<script>
+const cv = document.getElementById('cv'), screenEl = document.getElementById('screen'); let ctx = cv.getContext('2d');
+let W = 0, H = 0; let DPR = Math.min(3, window.devicePixelRatio || 1);
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); resize();
+let S = null, MOM = 'spot'; const MOMENTS = { spot: {} }, STAY = () => document.getElementById('stay').checked;

@@ -556,3 +556,16 @@ version, so it is set aside with its files in `src/popup-themes-elemental/r14/`.
 
 The locked two play in `docs/mockups/popup-elemental-locked.html` (sources in `src/popup-elemental-locked/`, built with `mk15.sh`).
 Thirty stills each match the approved pages pixel for pixel.
+
+### Page r16: The Heave (purple, waiting for the user's verdict)
+
+Picked from three new earth pitches after The Stomp was turned down. One boulder is the only thing to watch (`heave.js`, `HV`):
+
+- Two heaves that climb and stick, then it tears free (0.95 s), soil running off its lower edge.
+- It hangs and trembles while one fault runs through it in three rushes. The fault follows the lines the boulder is cut along.
+- Light out with one glint (1.44 s), a last strain up, then a drop of four frames. Two to three frames of contact, then the hit (1.69 s).
+- The pieces fly straight away from the point of impact, the top upward, so it does not read as a shell opening to both sides.
+- Rest: the item stands in the hole the boulder left, two cracked lumps beside it.
+
+Mean brightness jumps from 35 to 67 in one frame (`lum16.js`). Checked on stills on all four grounds and at phone and PC size;
+sounds not heard, not seen on a real screen.
