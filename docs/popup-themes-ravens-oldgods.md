@@ -165,3 +165,36 @@ Lessons:
 - **Glow added over violet turns it pink:** take the red out of the ramp first.
 
 Open: whether the giant eye's likeness to Sauron is welcome, and C'Thun or Yogg-Saron as the Legendary.
+
+# Round 6: Old Gods, second pass of the set
+
+Page `docs/mockups/popup-oldgods-r6.html`: the four in order, and round 5's C'Thun to compare. New pieces are in `set6.js`; green is
+untouched. The user on round 5: Y'Shaarj "i think we can lock right off the bat" (**green LOCKED**, `YG`); C'Thun "very impressive but
+doesnt feel like it has a cohesive leadup/it happens to fast but i really like the big eye impact and all the small eye ideas"; the
+deep "really dang cool but its too big of an area especially for blue"; purple "is the weakest and doesnt really read as yoggsaron and
+its a little messy"; and "the blue moment turned out much bigger than the purple and the quality dropped for purple at the same time".
+
+- **Rare: N'Zoth, the deep (ND6).** The same look into deep water at about half the size, fading out instead of having an edge. The
+  back that passes has uneven spines. 1.34 the item breaks up through the lit surface, which drops past it and spreads as a ring of
+  light on water. It replaces the wave that read as a hill.
+- **Epic: Yogg-Saron, the maw (YP6).** 0-0.24 fangs in thorned gums snap shut; 0.40 one titan chain locks them; strains at 0.72,
+  1.08 and 1.46 with light behind the teeth; 1.86 the chain breaks and the maw tears open, teeth all round the item, violet roar
+  behind. Gums, fangs and chain are drawn flat (canvas shapes), only the light is a shader.
+- **Legendary: C'Thun, the gaze (CO6).** Eleven eyes open by 1.20. From 1.20 to 2.50 each in turn burns the piece of one ring nearest
+  to it, faster and faster; 2.66 all shut and the ring dies; dark; 3.10 the great eye opens where the ring was, its flesh now dark
+  violet and its round pupil ragged. It narrows once and shuts at 3.85.
+
+**The set climbs.** `climb.js` puts the hits side by side at one scale and adds up their light (first frames): green 2.1, blue 5.5,
+purple 13.7, orange 16.4; the locked Burning Legion set measures 2.8, 9.2, 15.9, 26.2.
+
+What the critic changed: the first maw stood in a ring of short strokes that read as fur (messy, and suggestive around the item), now
+drawn gums with thorns, the same mouth from start to end; two loose links instead of eight; the burned ring pieces were ribbed like
+caterpillars, now thin molten strokes; no violet wash over the whole background; the great eye shuts instead of breaking into holes; no
+streaks hanging under blue's surface. A tall slit pupil with the item in it was tried and dropped (suggestive). The sounds have not
+been listened to. In the game (not tested) the shader parts would be frame sheets.
+
+Lessons:
+- **Measure the climb** between rarities before showing a set; size and light of a hit are easy to misjudge one piece at a time.
+- **A lead-up holds together when it builds the thing that then happens** (the small eyes burn the great eye's ring).
+- **Short strokes along an edge read as fur.** Few big thorns and lobes read as a monster.
+- **Fade a drawn creature as one flattened picture**, or its hidden parts show through each other.
