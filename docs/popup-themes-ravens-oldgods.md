@@ -129,3 +129,39 @@ Lessons:
   it from the middle; the item is the only thing left.
 - **Horns and a brow turn Yogg-Saron into a generic demon.** A low dome, a crown of small mouths and one huge maw are him.
 - **Dim just before a slam** so that its light jumps.
+
+# Round 5: the full Old Gods set, one god per rarity
+
+Page `docs/mockups/popup-oldgods-r5.html`, with the locked Burning Legion set to compare. The drawn gods of round 4 are
+set aside (sources kept). The user: "In general i think we should lean towards motifs rather than actual uses", and "Good
+ideas lets make all 4, it helped making the rarities to see a dorection". So no god is shown, only what it does. The
+thread through the set is void shadow: black with a violet edge, and a few violet motes.
+
+- **Uncommon, green: Y'Shaarj, the last breath (YG).** 0-0.30 torn black smoke is sucked together from three sides; one
+  heartbeat; 0.46 it is breathed out as a turning sheet with a green edge, gone by 0.8. Plain sparks stay.
+- **Rare, blue: N'Zoth, the deep (NB).** 0-0.4 the lit surface sinks away above you. 0.36-1.22 a back far too big for the
+  view passes in front of the last light. 1.32 dark. 1.34 one lopsided swell pushes the item up from below. Aura: light on
+  the seabed under the item, now and then crossed by a shadow.
+- **Epic, purple: Yogg-Saron, the chains (YP).** Three blue titan chains land at 0.16, 0.32 and 0.46 on a knot of violet
+  madness. It heaves at 0.68, 1.04 and 1.40, each time harder; 1.70 every chain snaps at once and the links fly. Aura: one
+  violet strand coiling round the item, and two broken chain ends.
+- **Legendary, orange: C'Thun, the gaze (CO5).** Eleven eyes open one by one in the dark; 1.30 all turn to one spot; from
+  1.46 their beams meet there and burn hotter; 1.98 all shut; 2.46 one giant burning iris tears open round the item, narrows
+  once, and burns away. Aura: three small eyes that keep watch.
+
+Every hit is at full strength on its first frame (`lum.js`). Both sets play through in order at phone and PC size, and each
+piece ends at the same time at 20, 60 and 240 frames a second. Frame cost is close to the locked set's. The sounds have not
+been listened to. In the game (not tested): smoke, water, knot and iris would be frame sheets baked from the shaders in
+`old4.js`; eyes, beams, links and the glows are separate textures.
+
+What the critic changed: the green burst is a third smaller; blue's passer was a whole fish with even fins and is now only
+part of a back; blue's swell lost its point (it looked like a breast); purple lost its rays (too close to the Unstable
+core), its arms are thinner and curled, and the pink went (flesh); the giant eye blinks narrower once.
+
+Lessons:
+- **Something huge is only huge when you never see its ends.** A whole outline in view reads as a fish or a saw.
+- **A smooth dome with a point, a thick straight arm, and pink all look suggestive in stills.** Lopsided, curled and violet
+  do not.
+- **Glow added over violet turns it pink:** take the red out of the ramp first.
+
+Open: whether the giant eye's likeness to Sauron is welcome, and C'Thun or Yogg-Saron as the Legendary.
