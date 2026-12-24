@@ -270,3 +270,39 @@ Kept for later: Rain of Fire, Summon Infernal, falling things, a purple or small
 
 Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
 tried in game.
+
+## Round 10: a stronger hellfire, and an aura for each piece
+
+Verdict on round 9: "Much much better", green, blue and purple the best, hellfire very cool but could use a little work. The fel flame, the
+summoning and the unstable core are frozen; `same.js` compares them frame by frame with round 9 (no frame differs with the auras off).
+
+**Hellfire, new** (MN, `hell2.js`; the round 9 one is MO):
+- The ring comes in dark red and smoldering and heats up at each snatch, so size goes down while heat goes up.
+- The last spark turns fel green 0.15 s before the hit, with one small high note.
+- The hit (2.36): fire runs out flat along the ground, wider than the ring ever was, and a broader tower goes up. First frame 15 -> 126 (round
+  9: 14 -> 106; the sky Legendary's beam 26 -> 127).
+- The fire is darker close to the weapon, so its shape is clear from the first frame.
+- The tower lets go in tongues at different times. The ground keeps smoldering, with small fel licks that come and go.
+
+**Auras** (`auras.js`), one quiet loop behind the item in place of the drifting sparks, each grown out of what the landing leaves:
+- Uncommon: the lick at its foot keeps burning; now and then one climbs a side.
+- Rare: three runes don't fade with the circle. They lift off the ground and go round the item, dimmer at the back.
+- Epic: shadow curls round it in an S; now and then light shows inside one stretch.
+- Legendary: smoldering ground, faint warmth rising, embers in uneven puffs. A real heat shimmer (bending what is behind) isn't something
+  addon textures can do, so the warmth is a soft rising texture.
+
+Lessons:
+- A big dark pocket behind the weapon turned the tower into a doorway. Keep it close to the weapon, and keep it moving fire, only darker.
+- Fire on the ground drawn from plain noise looks like camouflage. Streaks that run outward from the middle, flattened, read as a blast.
+- Small green flames with dark edges are grass or crystals. Bright all the way to a soft edge, coming and going, they are fire.
+- Two wisps bowing out on both sides make an almond. Let all strands follow the same turn.
+- A warm haze in big soft shapes is brown smoke. Narrow rising streaks, faint.
+
+How heavy it is: the working out of the fire takes about a tenth of the time, the rest is painting, which a phone does on its graphics chip
+(none here). With the processor slowed four times the set's middle frame is 10 to 22 ms, against 37 for the sky Rare and 1 to 8 for the
+other sky pieces; the hits are the heaviest moments (up to about 70 to 130). The page draws a little coarser by itself if frames come slow.
+
+Kept for later: the sky set's own auras, if these are liked.
+
+Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
+tried in game.

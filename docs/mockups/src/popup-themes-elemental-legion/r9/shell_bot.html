@@ -1,0 +1,31 @@
+
+// ---------- the page ----------
+OPTS.MG.desc = '<b>Uncommon: the fel flame.</b> No build-up at all. A spark catches and a full green flame stands up around your item, tears away upward, and leaves a small lick burning at its foot.';
+OPTS.MB.desc = '<b>Rare: the summoning.</b> Blue runes click into place on the ground one at a time, never quite evenly. The circle flares and drops open into a portal, and your item shoots up out of it before the hole closes.';
+OPTS.MP.desc = '<b>Epic: the unstable core.</b> A ball of shadow with violet light tearing out of it. Every tear makes it bigger and shakier, and it never shrinks. It freezes for a split second at its largest, then blows.';
+OPTS.MO.desc = '<b>Legendary: hellfire.</b> Red fire rushes in from every side and winds tighter in snatches. Then one silent, dark beat. Then a tower of flame roars up around your item and leaves the ground burning.';
+OPTS.XGL.desc = 'The sky set, <b>Uncommon</b>, as you locked it.'; OPTS.XRsL.desc = 'The sky set, <b>Rare</b>, as you locked it.'; OPTS.XPL.desc = 'The sky set, <b>Epic</b>, as you locked it.'; OPTS.XBi.desc = 'The sky set, <b>Legendary</b>, as you locked it.';
+const SETS = { legion: ['MG', 'MB', 'MP', 'MO'], sky: ['XGL', 'XRsL', 'XPL', 'XBi'] }, RELS = { XGL: .27, XRsL: 1.15, XPL: 1.7, XBi: 2.0 }, relOf = () => S.p.T ? S.p.T.rel : RELS[OPT] || 2;
+for (const [id, n] of [['XGL', 'Sky: Uncommon'], ['XRsL', 'Sky: Rare'], ['XPL', 'Sky: Epic'], ['XBi', 'Sky: Legendary']]) OPTS[id].name = n;
+let SEQ = [], OPT = 'MG', SPEED = 1, last = performance.now(), READY = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(OPTS[opt].q, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
+function step(dt) { S.t += dt; S.p.update(dt); if (SEQ.length && !S.p.done && S.t > relOf() + (OPT === 'XBi' || OPT === 'MO' ? 3 : 2.2)) { S.lead = (S.lead || 0) + dt; if (S.lead > .45) { const n = SEQ.shift(); begin(n); mark(n); return; } } if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .8 && SEQ.length) { const n = SEQ.shift(); begin(n); mark(n); } else if (S.gap > .3 && document.getElementById('loop').checked && !SEQ.length) begin(OPT); } }
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip(); world(false); if (!S.p.done) { ctx.save(); if (S.lead) ctx.globalAlpha = Math.max(0, 1 - S.lead / .35); try { S.p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!S || window.__frozen) return; try { step(dt); render(); } catch (e) { console.error(e); } }
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+function mark(id) { document.querySelectorAll('[data-set]').forEach(b => b.classList.toggle('playing', SEQ.length > 0 && SETS[b.dataset.set].includes(id))); document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id)); fdesc.innerHTML = OPTS[id].desc; }
+const rowOf = (id, label, cls = '') => `<div class="prow ${cls}"><b>${label}</b><div class="opts"><button class="pbtn" data-p="${id}">Play</button></div></div>`;
+const setRow = (id, label) => `<div class="prow"><b>${label}</b><div class="opts"><button class="pbtn" data-set="${id}">Play in order</button></div></div>`;
+pickTab.innerHTML = setRow('legion', 'Burning Legion, all four') + setRow('sky', 'Sky set, all four') + rowOf('MG', '<span style="color:#1eff00">Uncommon</span> The fel flame') + rowOf('MB', '<span style="color:#3a9cff">Rare</span> The summoning') + rowOf('MP', '<span style="color:#c06cff">Epic</span> The unstable core') + rowOf('MO', '<span style="color:#ff8000">Legendary</span> Hellfire');
+document.addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b && READY) { const s = SETS[b.dataset.set]; SEQ = s.slice(1); begin(s[0]); mark(s[0]); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { SEQ = []; begin(b.dataset.p); mark(b.dataset.p); } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+if (W < 760) LIVE_RES = 1.25;
+fdesc.innerHTML = OPTS.MG.desc;
+ARTREADY.then(() => { rayArt('fel2', FELR, 31); READY = true; const w = document.getElementById('wait'); w.remove(); autoLevel(SOUNDS).catch(() => {}); for (const [id, t] of [['MG', .3], ['MB', 1.2], ['MP', 1.7], ['MO', .7], ['MO', 2.5], ['MO', 3]]) { begin(id, true); S.p.update(t); S.p.update(.016); render(); } begin('MG', true); mark('MG'); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
