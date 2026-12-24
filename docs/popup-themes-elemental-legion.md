@@ -341,6 +341,8 @@ frame rates; not watched at live speed, heard, timed on a real phone, or tried i
 ## Locked (2026-12-24)
 
 The user locked the set after round 11 ("Very very nice i think we can lock these"): MG with sparks, MB, MP and MC, with auras for blue, purple and
-orange. One tweak went in with the lock: hellfire's core is about half again as big (40 down to 13.5) and is knocked harder at each gulp. The
+orange. A bigger core that jolts harder was
+tried after the lock; the user preferred hellfire as it was, so it is back to round 11 exactly (compared frame for frame, 0 of 150 differ). The
+bigger core is kept in `bigger-core/`. The
 locked page is `docs/mockups/popup-themes-elemental-legion-locked.html`; round 11's own shell and code are in `r11/`. What we learned, for the next
 themes: `popup-theme-lessons.md`.
