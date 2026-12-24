@@ -280,3 +280,26 @@ laid on in one draw, and the page lowers its sharpness only between two pieces, 
 motion. In software drawing at phone size the
 last part of the explosion went from 168-248 ms a frame to about 80-110. Not yet confirmed on the user's phone. Before and after differ by at
 most 0.2 of 255 on average per frame; the other four are the same pixel for pixel. The page as it was: `locked/oldgods/before-smooth/`.
+
+# Round 9: The Madness, a softer explosion (2026-12-24, evening)
+
+Page `docs/mockups/popup-oldgods-r9.html` (`src-r9/`): the locked set with a second Epic, `YM2`, beside the current `YM`. The user, after the
+lighter drawing: "The yogg saron explosion is a little off maybe the explosion is too hard and static and quick". Undecided; the frozen copy still
+holds `YM`. The user also said the phone matters less than how it runs in game, so look and timing come first.
+
+- **Only the explosion differs.** Lead-up, sound, shadow aura and settled look are the same.
+- **Longer:** full strength on the first frame, then about 1 s until it is gone (it was .46 s), fast first and easing out.
+- **It moves the whole time:** the pattern itself turns and pours outward (shader `rage`) instead of one shape growing and fading; it thins from the
+  middle out, in uneven gaps.
+- **Soft:** the ramp has no hard steps and no hard edge; fine violet veins keep it from turning blurry.
+- **The shadow swords** turn end over end, are carried round by the swirl and are eaten away from uneven spots (`ashArt`, eight pictures of each
+  made at load).
+- The mockup critic asked for: more motion late, an uneven middle instead of a flat disc, swords apart and without crusty outlines, a readable name. All in.
+- Brightness .1 s after the hit is 15, under The Blink's 17. The current five are the same pixel for pixel (`same9.js`).
+
+**The old page made the locked hits look longer.** Its clock counted slow frames short, so they played in slow motion. On a simulated slow phone
+(`slow.js`) the first half second after the hit took, compared with true speed: The Last Breath 1.5-1.6 times as long, The Bargain 1.8-2.1, The Madness 2.8,
+The Whispers 2.6 and The Blink 2.5 (both 3.1 or more in the next half second). They play at true speed now, so the great eye may feel quicker than what was locked. Not changed.
+
+Lessons: a dark veil under a name turns light violet greenish; lay a magenta-violet one under it first. An explosion that only grows and fades reads as
+static, so let the pattern flow. Lock timing only on a page that plays at true speed.
