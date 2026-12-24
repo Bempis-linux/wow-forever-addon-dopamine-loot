@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const F='file:///tmp/t/popup-themes-elemental-legion-r3.html';
+await Promise.all([['pc',{width:1440,height:900},1],['phone',{width:390,height:844},2]].map(async([n,v,d])=>{const p=await b.newPage({viewport:v,deviceScaleFactor:d});p.on('pageerror',e=>console.log(n,'PE',e.message));p.on('console',m=>m.type()=='error'&&console.log(n,'ERR',m.text()));await p.goto(F);await p.waitForFunction('READY&&S');
+await p.evaluate(()=>{window.__frozen=true;window.__mute=true});
+for(const [o,t] of [['BL6',1.62],['BL7',2.95]]){await p.evaluate(([o,t])=>{begin(o,true);mark(o);for(let x=0;x<t;x+=1/60)step(1/60);render()},[o,t]);await p.screenshot({path:`/tmp/t/chk_${n}_${o}.png`})}
+if(n=='pc'){const r=await p.evaluate(()=>{const o=[];for(const id of ['BL6','BL7','BL5'])for(const dt of [1/240,1/60,.05]){begin(id,true);let t=0,i=0;while(!S.p.done&&t<20){S.t+=dt;S.p.update(dt);t+=dt;if(dt==.05||(++i%(dt<.01?60:20)==0)){ctx.save();S.p.draw();ctx.restore()}}o.push(id+' '+dt.toFixed(4)+' ends '+t.toFixed(1)+' '+S.p.done)}return o});console.log(r.join('\n'))}}));await b.close()})()

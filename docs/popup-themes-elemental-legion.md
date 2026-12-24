@@ -68,3 +68,29 @@ Lessons:
 - Sparks need short lives; dots still hanging after the fire is gone look like a mistake.
 
 Checked on film strips (dark, bright and grass) and at three frame rates. Not watched at live speed, heard, or tried in game.
+
+## Round 4 (2026-12-24): three spell scenes, no demons
+
+Round 3 was turned down: the user wants Burning Legion to be spells and effects, not demons, and several scenes that differ
+from each other instead of more versions of one. Page: `docs/mockups/popup-themes-elemental-legion-r4.html`; the code is
+`spells.src.js` (built by `mksp.py`, which lifts the cracks and the flames of the circle from round 2's `legion.js`); the page
+files of round 3 are in `src/.../r3/`.
+
+- **The ritual** (LR1): fire closes a circle, runes stand up out of it faster and faster, the centre pulls it all in; dark,
+  one point; an eruption throws the weapon up. It hangs over the runes, which keep smoldering.
+- **The fel portal** (LR2): a point of fire burns a wide, round, jagged gate through the air and drinks in what is near; it
+  collapses; dark, one point; the edge breaks into burning pieces and the weapon comes out of the depth.
+- **The breaking seal** (LR3): chains bind a knot of fel fire, it heaves three times and they heat up, they crush it; dark,
+  one point; every link snaps and the fire leaves along the chains' lines. Three broken links stay, cooling.
+
+Rules from this round:
+- The portal must never look suggestive (user): always as wide as it is tall, hard broken edges, no slit, oval or petal at
+  any moment, also while opening and closing.
+- Round-headed sparks with tails read as tadpoles: sparks are flat slivers, what the portal pulls in are cornered chips.
+- Things that read as something else on stills: a fire ball in rings = an eye; plates with bright seams = a football; flames
+  pointing out all round = a cannabis leaf; loose flame tips = leaves; two runes stacked = a little figure.
+- Runes: chisel cuts that touch each other read as runes, loose cuts read as shards. Ours are invented; keep them clear of
+  real ones (cross, Sowilo, Tiwaz, Algiz, Othala, Wolfsangel).
+
+Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
+tried in game.
