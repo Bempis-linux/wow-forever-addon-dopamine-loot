@@ -3,7 +3,7 @@
 Beside the locked "From the sky" set (docs/popups.md on the popup branches). Two sibling threads have the other themes.
 This round is the **Legendary of each theme only**; the user then decides which themes get all four rarities.
 
-- **Newest Old Gods: `docs/mockups/popup-oldgods-r7.html`** (Round 7 below).
+- **Newest Old Gods: `docs/mockups/popup-oldgods-r8.html`** (Round 8 below).
 - **Newest Ravens: `docs/mockups/popup-ravens-oldgods-r2.html`** (Ravens, Old Gods, the locked sky Legendary to compare).
 - Sources, film strip and checks: `/mnt/project-files/1.7.0/popups/themes/ravens-oldgods/src-r2/` (`mk.sh` builds the
   page, `film.js` makes strips; they expect the files in `/tmp/pw/nt2`). Round 1 is in `src/`.
@@ -237,3 +237,21 @@ Lessons:
 - Bent sword silhouettes are drawn once and kept; bending them row by row each frame took over 300 ms.
 
 Open: sounds were never listened to. In the game (not tested) the shader parts would be frame sheets.
+
+# Round 8: Old Gods, last touches
+
+Page `docs/mockups/popup-oldgods-r8.html` (`src-r8/`). The user on round 7: "Really really really cool good job!!", of the Whispers and
+the Blink "i dont want to loose either of them", and of the Bargain "the 2nd grab at the very end is unecessary and looses some of the
+momentum". Then "Ok lets see them" to two polish ideas, shown beside the current versions. Verdict on those two: open.
+
+- **The Bargain (NB7):** the second grab is out. The name now starts .50 s after the hit, like the locked blue, and the aura fades in
+  at .40, so nothing is left waiting where the grab was. Up to the hit it is unchanged.
+- **The Bargain, new tendrils (NB8):** the same piece; only the catch differs. Four smooth tapering tendrils from separate roots close one
+  after the other, squeeze as the light flares, and keep curling tighter until the throw (shader `coil`).
+- **The Whispers, scorched (CW2):** same lines, timing and hit. Letters vary a little in size and lean, their edges are torn, worse on
+  each line, with a hot rim round a charred heart; a burned-out line leaves an ember scar that fades in about half a second.
+- **The Lights (CL)** is off the page; its source stays in `set7.js`.
+- The Last Breath, The Madness, The Blink and the current Whispers are the same frame for frame (`same.js`).
+
+Lessons: torn letters tip into a Halloween font fast; the third line carries the damage and the first stays nearly clean. A hold must
+keep creeping, or a drawn grip looks like a logo.
