@@ -55,7 +55,7 @@ const VW = 1280, VH = 720;
 const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], dirt: ['#6a5a44', '#43382a', '#241e16'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
 let GROUND = 'dark';
 let FIT = { s: 1, x: 0, y: 0 };
-function fit() { const nar = W < 760 && typeof MOMENTS !== 'undefined' && MOM && MOMENTS[MOM] && !MOMENTS[MOM].wide, R = nar ? { x: 500, y: 40, w: 720, h: 500 } : { x: 0, y: 0, w: VW, h: VH }; const s = Math.min(W / R.w, H / R.h); FIT = { s, x: (W - R.w * s) / 2 - R.x * s, y: (H - R.h * s) / 2 - R.y * s }; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * FIT.x, DPR * FIT.y); }
+function fit() { const nar = W < 760 && typeof MOMENTS !== 'undefined' && MOM && MOMENTS[MOM] && !MOMENTS[MOM].wide, R = nar ? { x: 500, y: 26, w: 720, h: 500 } : { x: 0, y: 0, w: VW, h: VH }; const s = Math.min(W / R.w, H / R.h); FIT = { s, x: (W - R.w * s) / 2 - R.x * s, y: (H - R.h * s) / 2 - R.y * s }; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * FIT.x, DPR * FIT.y); }
 function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
 function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
 const MORPH = 'Georgia, "Palatino Linotype", serif', FRIZ = 'system-ui, sans-serif';   // stand-ins for Morpheus and Friz Quadrata

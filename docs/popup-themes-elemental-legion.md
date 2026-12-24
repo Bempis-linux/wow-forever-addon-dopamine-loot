@@ -94,3 +94,32 @@ Rules from this round:
 
 Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
 tried in game.
+
+## Round 5 (2026-12-24): the Dark Portal
+
+The user's verdict on round 4: "a little weak compared to our others", "a little messy"; the chains suit Yogg-Saron (moved to
+the Old Gods theme). New direction: the Dark Portal itself, rising out of the ground. Page:
+`docs/mockups/popup-themes-elemental-legion-r5.html`, only the Dark Portal and the locked sky Legendary (XBi) to compare. The code
+is `gate.js`; round 4's page files are in `src/.../r4/`.
+
+- **The Dark Portal** (DP): green light cracks the ground (0.02 s); spikes first, then three uneven heaves (0.26, 0.60, 0.94);
+  it stops dead (1.22) with a low bank of dust; silence; the guardians' eyes (1.46, 1.56) while the stone sinks into the dark;
+  the gate ignites and the weapon comes through in one hit (1.96, XBi's is at 2.0); the blast lights the bowls; the name from
+  2.62; the gate goes dark behind it and is gone by about 4.2.
+- Tried and cut: the bowls catching one by one, fire climbing the frame, and a collapse to one star. They put the hit at 3.18 s.
+  The two pairs of eyes are the one point in the dark beat now.
+- The guardians are stone and never move; only their eyes light (demon designs were turned down).
+
+How it is drawn: the gate is painted once by code into three still pictures (dead violet stone, lit green, night) and light is
+cross-faded between them. In the game that is three textures and alpha, plus wisps, rays and slabs as separate pieces.
+
+Lessons:
+- One heavy object with painted detail, lit by its own light, beats many small outlined shapes. That was round 4's mess.
+- The swirl: nested torn edges read as ripped paper, scalloped layers as a flower. Tapered wisps winding inward over a soft green
+  rim read as the Dark Portal at once.
+- Dim stone with a darker picture, never by lowering its alpha: on bright ground the gate turned to glass.
+- An empty pointed hood opening is an almond slit: give it a squared collar and a shaded face.
+- A ruled bright outline and a pale square read as a lit screen: uneven edge pieces, green with a small white core.
+
+Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
+tried in game.

@@ -1,0 +1,25 @@
+
+// ---------- the page ----------
+OPTS.LR1.desc = '<b>The ritual.</b> Fire races round the ground and closes a circle. Burning runes stand up out of it, one after another, faster and faster. The centre pulls all of it in. Dark, one point. Then the ground erupts and throws your weapon up. It comes down to hang over the circle, and the runes keep smoldering under it.';
+OPTS.LR2.desc = '<b>The fel portal.</b> One point of fire burns a wide, broken gate through the air. It spins faster and drinks in what is near, then collapses. Dark, one point. Then it blows open: the edge breaks into burning pieces, and your weapon comes out of the depth at you. A few flakes of the edge stay beside it.';
+OPTS.LR3.desc = '<b>The breaking seal.</b> Iron chains shoot in from the dark and bind a knot of fel fire. It heaves against them three times and the links heat up, until they crush it. Dark, one point. Then every link snaps at once and the fire bursts out along the lines the chains held. Three broken links are left, cooling beside your weapon.';
+let SEQ = [], OPT = 'LR1', SPEED = 1, last = performance.now(), READY = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(5, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
+function step(dt) { S.t += dt; S.p.update(dt); if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .8 && SEQ.length) { const n = SEQ.shift(); begin(n); mark(n); } else if (S.gap > .3 && document.getElementById('loop').checked && !SEQ.length) begin(OPT); } }
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip(); world(false); if (!S.p.done) { ctx.save(); try { S.p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!S || window.__frozen) return; try { step(dt); render(); } catch (e) { console.error(e); } }
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+function mark(id) { document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id)); fdesc.innerHTML = OPTS[id].desc; }
+const rowOf = (id, label, cls = '') => `<div class="prow ${cls}"><b>${label}</b><div class="opts"><button class="pbtn" data-p="${id}">Play</button></div></div>`;
+pickTab.innerHTML = rowOf('LR1', 'The ritual') + rowOf('LR2', 'The fel portal') + rowOf('LR3', 'The breaking seal');
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { SEQ = []; begin(b.dataset.p); mark(b.dataset.p); } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+if (W < 760) LIVE_RES = 1.25;
+fdesc.innerHTML = OPTS.LR1.desc;
+ARTREADY.then(() => { READY = true; const w = document.getElementById('wait'); w.remove(); autoLevel(SOUNDS).catch(() => {}); begin('LR1', true); mark('LR1'); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
