@@ -47,3 +47,24 @@ Page: `docs/mockups/popup-themes-elemental-legion-r2.html` (same live link). Sam
 - No WebGL and no baked pictures any more (round 1's painter is in `src/.../r1/`). Everything is polygons and glows.
 - Checks: ends at 1/240, 1/60 and 1/20 s steps with no page errors; stills on dark, bright and grass ground; PC and phone layout. One critique pass
   on stills, its fixes applied, not run again after them. Not watched at live speed, not heard, not tried in the game.
+
+## Round 3 (2026-12-24): Burning Legion Legendary, two new ways in
+
+Page: `docs/mockups/popup-themes-elemental-legion-r3.html`; sources in `docs/mockups/src/popup-themes-elemental-legion/`
+(`legion2.src.js` is the new code; `mkl2.py` lifts the horns, ground and demon from round 2's frozen `legion.js`).
+All six themes are being done, one at a time, Burning Legion first. The user liked round 2's fire, circle and cracks
+and allowed changing them to feel more like a Legendary moment.
+
+- **The slam** (BL6): a burning claw hangs, winds up and slams; the circle runs out from under the palm; dark, one light
+  under it; the column with the weapon, then the demon's face behind it as the column drops; the fire goes into the weapon.
+- **The falling eyes** (BL7): the eyes drop out of the face, each burns half a circle, they meet in the middle; dark, one
+  point; the circle bursts out, two flames curl into horns round the weapon and the eyes open between them.
+- Both: the weapon keeps four small flames while the cracks cool. BL5 is round 2's version, unchanged, for comparison.
+
+Lessons:
+- A filled, bright fire face looked silly (twice). Horns made of fire with only the eyes in the empty space worked.
+- Column, face, eye flames and sparks peaking together was a pile-up; the same parts one after another read clearly.
+- Two trails curling into the middle of a circle make a yin-yang mark: the trail stops at the circle, only the eyes go in.
+- Sparks need short lives; dots still hanging after the fire is gone look like a mistake.
+
+Checked on film strips (dark, bright and grass) and at three frame rates. Not watched at live speed, heard, or tried in game.

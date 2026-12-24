@@ -1,1 +1,1 @@
-cd /tmp/t; cat shell_top.html core.js flat.js legend.js elemental.js legion.js shell_bot.html > popup-themes-elemental-legion-r2.html; wc -c popup-themes-elemental-legion-r2.html
+cd /tmp/t; python3 mkl2.py; cat shell_top.html core.js flat.js legend.js elemental.js legion.js legion2.js shell_bot.html > popup-themes-elemental-legion-r3.html; wc -c popup-themes-elemental-legion-r3.html
