@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot popup themes: Elemental and Burning Legion</title>
+<meta name="claude:search" content="An animated mockup of loot popups for a game addon, one per rarity: a small green flame, a ring of green fire, jets of fire from the ground or an unstable core, and a green storm. Play one, or the set in order.">
+
+
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 250px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #08080b; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 7px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+button.q2 { color: #1eff00; } button.q3 { color: #3a9cff; } button.q4 { color: #c06cff; } button.q5 { color: #ff8000; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.prow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.prow > b { font-weight: 600; font-size: 13px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { display: inline-flex; gap: 2px; }
+.pbtn { background: #3a3014; border: 1px solid #b08a3a; color: var(--accent); font-weight: 600; border-radius: 6px; padding: 5px 10px; }
+.pbtn::before { content: '▶ '; }
+.pbtn:hover { background: #4a3c1c; }
+.pbtn .ic { display: none; }
+.opt.today .pbtn { background: #2a2418; border-color: #5a4a28; color: var(--text); font-weight: 400; }
+.pbtn.playing { border-color: #ffd36a; }
+.star { background: #2a2418; border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 8px; color: #6e6450; }
+.star.on { color: #ffd36a; border-color: #b08a3a; }
+.bigplay { margin-top: 10px; }
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+.sgrid .row { grid-template-columns: 118px minmax(0, 1fr); margin-bottom: 6px; }
+.sgrid .seg button { padding: 3px 8px; font-size: 12px; }
+.sgrid h3 { grid-column: 1 / -1; margin: 6px 0 6px; font: 600 11px system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); opacity: .8; }
+.sgrid input[type=range] { width: 150px; accent-color: #b08a3a; vertical-align: middle; }
+.sgrid .val { color: var(--muted); margin-left: 8px; font-size: 12px; }
+@media (max-width: 760px) { .sgrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .prow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .opts { gap: 6px; } }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 8px 11px; font-size: 14px; }
+  #head small { display: none; }
+}
+.prow { grid-template-columns: 210px minmax(0, 1fr); } .ref { opacity: .8; }
+#wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.prow > b span { display: block; font-size: 11px; font-weight: 600; opacity: .95; }
+.prow { padding: 5px 0; }
+@media (min-width: 1000px) { #pickTab.on { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; } }
+@media (max-width: 760px) { .prow { grid-template-columns: 170px minmax(0, 1fr); padding: 3px 0; gap: 6px; } }
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Burning Legion: the set</h1><button id="infoBtn">ⓘ About</button><small>The fire is always fel green. The light inside it is the rarity's color.</small></div>
+<div id="tabs"><button data-tab="pick" class="on">Deciding now</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="pick" id="pickTab"></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost"> Phone boost</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="dirt">Dirt</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>Loop</span><div class="toggles"><label><input type="checkbox" id="loop"> Replay the last one</label><label><input type="checkbox" id="stay"> Stay on screen</label></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><div id="wait">Loading the art…</div></div>
+<script>
+const cv = document.getElementById('cv'), screenEl = document.getElementById('screen'); let ctx = cv.getContext('2d');
+let W = 0, H = 0; const DPR = Math.min(2, window.devicePixelRatio || 1);
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); resize();
+let S = null, MOM = 'spot'; const MOMENTS = { spot: {} }, STAY = () => document.getElementById('stay').checked;
+// ---------- math ----------
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+const eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- the light kit (wow-animation-craft); colors are given per particle (rgb) ----------
+const LP = []; let CB = '255,211,106'; const CW = '255,255,255';
+function lglow(x, y, r, rgb, a) { if (a <= 0 || r <= .2) return; if (CURP && CURP.cover && CURP.n > 0 && r > 30 && y > CURP.cover) { const lim = Math.max(20, y - CURP.cover - 2); if (r > lim) r = lerp(r, lim, eInOut(clamp(CURP.n / .5))); } const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.4, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function lspark(x, y, s, a, rgb = CB) { lglow(x, y, s * 3.4, rgb, a * .5); lglow(x, y, s * 1.2, CW, a); }
+function lglint(x, y, s, rot, a, rgb = CB) { if (a <= 0 || s <= .5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lglow(0, 0, s * .7, rgb, a * .6); ctx.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[s * .08, s], [s, s * .08]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function lstreak(x0, y0, x1, y1, w, a, rgb = CB) { if (a <= 0) return; ctx.lineCap = 'round'; for (const [ww, col, aa] of [[w, rgb, a * .55], [w * .38, CW, a]]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${aa})`); ctx.strokeStyle = g; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } }
+function lp(o) { LP.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, delay: 0, life: .6, s: 2, kind: 'spark', tw: rnd(0, 6.28), rot: rnd(-.4, .4) }, o)); }
+function drawLP(dt) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of LP) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; if (p.upd) p.upd(p, dt); const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.y = p.land; p.age = p.life; if (p.onLand) p.onLand(p); continue; }
+    const k = clamp(p.age / p.life), rgb = p.rgb || CB;
+    if (p.kind === 'spark') { const sp = Math.hypot(p.vx, p.vy), L = Math.min(p.maxL || 26, sp * .04), a = (1 - k * k) * (p.a || 1); if (L > 1.5) lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.5, a * .8, rgb); lspark(p.x, p.y, p.s * (1 - k * .5), a, rgb); }
+    else if (p.kind === 'ember') lspark(p.x, p.y, p.s, (1 - k) * (.55 + .45 * Math.sin(p.age * 34 + p.tw)) * (p.a || 1), rgb);
+    else if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), sc = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * sc * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5), rgb); }
+    else if (p.kind === 'flash') lglow(p.x, p.y, p.s * (.35 + .65 * eOut(clamp(k * 3))), p.rgb || CW, (1 - k) ** 2 * (p.a || 1)); }
+  ctx.restore(); for (let i = LP.length - 1; i >= 0; i--) if (LP[i].age >= LP[i].life) LP.splice(i, 1); }
+function trailOf(o, key, x, y, n = 8) { const tr = (o.tr ||= {})[key] ||= []; tr.push([x, y]); if (tr.length > n) tr.shift(); return tr; }
+
+// ---------- sound: every node goes through out() so autoLevel can render it offline ----------
+let AC = null, MASTER = null, CUR = null, LEVEL = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; MASTER.connect(comp).connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function out() { if (CUR) return CUR; if (!document.getElementById('snd').checked || (S && S.mute) || window.__mute) return null; const a = ac(); MASTER.gain.value = document.getElementById('boost').checked ? 2 : 1; return { a, dest: MASTER, gain: 1 }; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1, attack = .006) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, osc = o.a.createOscillator(), g = o.a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain * o.gain, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(o.dest); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function noise(dur, gain, freq = 800, q = 1, at = 0, type = 'bandpass') {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, n = Math.ceil(o.a.sampleRate * dur), buf = o.a.createBuffer(1, n, o.a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = o.a.createBufferSource(), bp = o.a.createBiquadFilter(), g = o.a.createGain(); src.buffer = buf; bp.type = type; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain * o.gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(o.dest); src.start(t0); }
+// a bell-like warm ping: a sine, a slightly detuned twin, a soft octave (the addon's chime recipe)
+function bell(f, dur, gain, at = 0) { tone(f, dur, gain, 'sine', at); tone(f * 1.004, dur * .9, gain * .5, 'sine', at); tone(f * 2, dur * .45, gain * .2, 'sine', at); }
+function sndK(name, fn, k) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) * k }; try { fn(); } finally { CUR = prev; } }
+function snd(name, fn, arg) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) }; try { fn(arg); } finally { CUR = prev; } }
+// SOUNDS: name -> [fn, target loudness]. Every option's tiers step up in loudness with rarity.
+const SOUNDS = {};
+async function autoLevel(sounds) { for (const [name, [fn, target]] of Object.entries(sounds)) { const oc = new OfflineAudioContext(1, 44100 * 3, 44100); CUR = { a: oc, dest: oc.destination, gain: 1 }; try { fn(0); } finally { CUR = null; }
+    const d = (await oc.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+    LEVEL[name] = best > 0 ? target / best : 1; } }
+const CURP = null, fadeOf = st => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+const TIER_LOUD = { 2: .07, 3: .1, 4: .13, 5: .15 };   // Uncommon is heard thousands of times: the quietest
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];   // C major pentatonic: repeats pick a note, never climb
+
+// ---------- the game: a 1280 x 720 screen, your character mid-screen ----------
+const VW = 1280, VH = 720;
+const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], dirt: ['#6a5a44', '#43382a', '#241e16'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
+let GROUND = 'dark';
+let FIT = { s: 1, x: 0, y: 0 };
+function fit() { const nar = W < 760 && typeof MOMENTS !== 'undefined' && MOM && MOMENTS[MOM] && !MOMENTS[MOM].wide, R = nar ? { x: 500, y: 26, w: 720, h: 500 } : { x: 0, y: 0, w: VW, h: VH }; const s = Math.min(W / R.w, H / R.h); FIT = { s, x: (W - R.w * s) / 2 - R.x * s, y: (H - R.h * s) / 2 - R.y * s }; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * FIT.x, DPR * FIT.y); }
+function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+const MORPH = 'Georgia, "Palatino Linotype", serif', FRIZ = 'system-ui, sans-serif';   // stand-ins for Morpheus and Friz Quadrata
+function world(lanes) {
+  const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .45, VH * .72, 0, VW * .45, VH * .72, VW * .8); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  if (lanes) { for (let i = 0; i < 4; i++) { const x = LANES[i]; txt(['UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'][i], x, 46, `600 11px ${FRIZ}`, `rgb(${QC[i + 2]})`, 'center', .75, '2px'); if (i) { ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x - 160, 60, 1, VH - 110); } } return; }
+  // the character (a stand-in shape) with the action bars below
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+}
+
+// ---------- the test items (content shared by every option: the game draws the real model and icon) ----------
+const QC = { 2: '30,255,0', 3: '0,112,221', 4: '163,53,238', 5: '255,128,0' };      // the game's quality colors
+const QL = { 2: '160,255,150', 3: '130,195,255', 4: '216,168,255', 5: '255,205,130' }; // the same, lifted (light)
+const QHEX = { 2: '#1eff00', 3: '#0070dd', 4: '#a335ee', 5: '#ff8000' };
+const ITEMS = {
+  2: { name: 'Tarnished Militia Blade', info: 'One-Hand Sword', ilvl: 18 },
+  3: { name: 'Edge of the Quiet Vale', info: 'One-Hand Sword', ilvl: 33 },
+  4: { name: 'Duskforged Greatsword', info: 'Two-Hand Sword', ilvl: 61 },
+  5: { name: 'Emberheart, Oath of Ash', info: 'Two-Hand Sword', ilvl: 80 },
+};
+// the 3D model stand-in: a sword, tip up, drawn about its center, `h` tall; turn = model yaw (squeezes the width)
+const MODELS = {
+  2: { bw: 6.5, steel: [150, 150, 150], guard: '#6b5a44', guardW: 22, grip: '#4a3220', pom: '#7a6a54', gem: null },
+  3: { bw: 7, steel: [170, 182, 200], guard: '#8a96aa', guardW: 26, grip: '#2b3550', pom: '#9aa6ba', gem: '60,140,255' },
+  4: { bw: 9.5, steel: [120, 112, 140], guard: '#3a2c4c', guardW: 34, grip: '#251a30', pom: '#5a4870', gem: '190,90,255' },
+  5: { bw: 10, steel: [190, 170, 150], guard: '#c8902c', guardW: 38, grip: '#3a1c10', pom: '#e0a840', gem: '255,140,30', glow: true },
+};
+function drawModel(q, x, y, h, turn = 0, rot = 0, light = 0) {
+  if (CURP && CURP.kind !== 'sword' && Math.abs(rot) > 3) return drawKind(CURP.kind, q, x, y, h, turn, light);
+  if (CURP && CURP.wep && Math.abs(rot) > 3) return drawWep(CURP.wep, q, x, y, h, turn, rot, light);
+  const M = MODELS[q], k = h / 140, cs = Math.cos(turn), sx = Math.max(.07, Math.abs(cs)), sh = .7 + .3 * sx;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx * k, k);
+  const [r, g, b] = M.steel, bw = M.bw, st = ctx.createLinearGradient(-bw, 0, bw, 0), side = cs >= 0 ? 1 : -1;
+  st.addColorStop(0, `rgb(${r * .55 * sh | 0},${g * .55 * sh | 0},${b * .58 * sh | 0})`); st.addColorStop(.5 - .2 * side * (1 - sx), `rgb(${Math.min(255, r * 1.45 * sh) | 0},${Math.min(255, g * 1.45 * sh) | 0},${Math.min(255, b * 1.4 * sh) | 0})`); st.addColorStop(1, `rgb(${r * .4 * sh | 0},${g * .4 * sh | 0},${b * .45 * sh | 0})`);
+  ctx.fillStyle = st; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-1, -52, 2, 70);   // the fuller
+  if (M.glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const eg = ctx.createLinearGradient(0, -70, 0, 22); eg.addColorStop(0, 'rgba(255,170,60,.85)'); eg.addColorStop(1, 'rgba(255,90,20,.2)'); ctx.fillStyle = eg; ctx.fillRect(-1.6, -60, 3.2, 78); ctx.restore(); }
+  const gw = M.guardW; ctx.fillStyle = M.guard; ctx.beginPath(); ctx.roundRect(-gw / 2, 20, gw, 8, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-gw / 2 + 2, 21, gw - 4, 2);
+  if (M.gem) { lglowF(0, 24, 5, M.gem); }
+  ctx.fillStyle = M.grip; ctx.fillRect(-3.6, 28, 7.2, 30); ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 5; i++) ctx.fillRect(-3.6, 31 + i * 6, 7.2, 1.5);
+  ctx.fillStyle = M.pom; ctx.beginPath(); ctx.arc(0, 63, 6, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(-1.5, 61.5, 2, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(gw / 2, 22); ctx.lineTo(gw / 2, 28); ctx.lineTo(4, 28); ctx.lineTo(4, 69); ctx.lineTo(-4, 69); ctx.lineTo(-4, 28); ctx.lineTo(-gw / 2, 28); ctx.lineTo(-gw / 2, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function lglowF(x, y, r, rgb) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.35, `rgb(${rgb})`); g.addColorStop(1, `rgba(${rgb},.6)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// the icon stand-in (the game's square item icon, its quality border drawn by whoever uses it)
+const ICONS = {};
+function iconCanvas(q, kind = 'sword') {
+  const key = q + kind; if (ICONS[key]) return ICONS[key]; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), keep = ctx;
+  const bg = g.createRadialGradient(54, 50, 4, 64, 64, 96); const hue = { 2: ['#3c4a2e', '#10160c'], 3: ['#2c3e5c', '#0a1020'], 4: ['#3e2a58', '#120a1c'], 5: ['#6a3a14', '#1c0c04'] }[q];
+  bg.addColorStop(0, hue[0]); bg.addColorStop(1, hue[1]); g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  ctx = g; try { if (kind === 'helm') drawHelm(q, 64, 68, 92); else if (kind === 'ring') drawRingItem(q, 64, 60, 78); else drawModel(q, 64, 64, 150, 0, Math.PI / 4); } finally { ctx = keep; }
+  const sh = g.createLinearGradient(0, 0, 0, 128); sh.addColorStop(0, 'rgba(255,255,255,.14)'); sh.addColorStop(.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
+  return (ICONS[key] = c);
+}
+function drawIcon(q, x, y, s, a = 1, border = true, kind = 'sword') {
+  const c = iconCanvas(q, kind); ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, s * .08); ctx.save(); ctx.clip(); ctx.drawImage(c, x - s / 2, y - s / 2, s, s); ctx.restore();
+  if (border) { ctx.lineWidth = Math.max(1.5, s * .05); ctx.strokeStyle = QHEX[q]; ctx.stroke(); }
+  ctx.restore();
+}
+
+// more test items (content, used by B's item-type moments): a helmet and a ring, drawn about their center, `h` tall
+function drawHelm(q, x, y, h, rot = 0, light = 0) {
+  const k = h / 100, M = { 2: ['#8a8f96', '#4a4e54'], 3: ['#9fb0c8', '#46566e'], 4: ['#6a5a86', '#2c2238'], 5: ['#d8a84a', '#6a4414'] }[q];
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  const g = ctx.createLinearGradient(-40, -50, 40, 50); g.addColorStop(0, M[0]); g.addColorStop(.55, M[1]); g.addColorStop(1, '#16141a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-38, 40); ctx.lineTo(-40, -6); ctx.bezierCurveTo(-40, -44, -20, -52, 0, -52); ctx.bezierCurveTo(20, -52, 40, -44, 40, -6); ctx.lineTo(38, 40); ctx.lineTo(16, 50); ctx.lineTo(-16, 50); ctx.closePath(); ctx.fill(); ctx.strokeStyle = `rgba(${QL[q]},.55)`; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(-28, -6, 56, 7); ctx.fillRect(-3, 1, 6, 30);   // the visor slit and nose guard gap
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(-16, -30, 9, 14, -.5, 0, 7); ctx.fill();
+  ctx.fillStyle = M[0]; ctx.fillRect(-4, -60, 8, 14); ctx.fillStyle = `rgb(${QC[q]})`; ctx.beginPath(); ctx.arc(0, -20, 4.5, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-38, 40); ctx.lineTo(-40, -6); ctx.bezierCurveTo(-40, -44, -20, -52, 0, -52); ctx.bezierCurveTo(20, -52, 40, -44, 40, -6); ctx.lineTo(38, 40); ctx.lineTo(16, 50); ctx.lineTo(-16, 50); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
+function drawRingItem(q, x, y, h, rot = 0, light = 0) {
+  const k = h / 60; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  ctx.lineWidth = 7; const g = ctx.createLinearGradient(-24, -24, 24, 24); g.addColorStop(0, '#ffe7a0'); g.addColorStop(.5, '#b8862c'); g.addColorStop(1, '#ffe08a'); ctx.strokeStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 6, 22, 22, 0, 0, 7); ctx.stroke(); lglowF(0, -18, 8, QC[q]);
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 6, 22, 22, 0, 0, 7); ctx.stroke(); }
+  ctx.restore(); }
+
+const SPOT = { x: 860, y: 300 }, HOLD = { 2: 3.0, 3: 4.0, 4: 5.0, 5: 6.5 };
+const OPTS = {};
+const HQ = { 2: 76, 3: 104, 4: 124, 5: 140 }, NFS = { 2: 18, 3: 20, 4: 21, 5: 24 };
+function namePlain(q, x, y, st, from, sc = 1) { const u = clamp((st.age - from) / .3); if (u <= 0) return; const a = u * fadeOf(st), off = (1 - eOut(u)) * 10;
+  const it = ITEMS[q]; txt(it.name, x, y + off, `${Math.round(NFS[q] * (sc < 1 ? .9 : 1))}px ${MORPH}`, QHEX[q], 'center', a); txt(`${it.info}  ·  item level ${it.ilvl}`, x, y + 19 * sc + off, `${sc < 1 ? 11 : 12}px ${FRIZ}`, '#ccc2ad', 'center', a * .9); }
+// the model tinted (hot metal, silhouette): drawn offscreen at 2x, tinted source-atop, then placed
+const TC = document.createElement('canvas'); TC.width = TC.height = 720;
+let TINTING = false;   // the light goes on the item itself, not on an icon's black edge or its shadow: lit, those draw a pale line around it
+function tintModel(q, x, y, h, turn, rot, rgb, amt, light = 0, alpha = 1, soft = 0) { const g = TC.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 360, 360); const keep = ctx; ctx = g;
+  TINTING = true; try { drawModel(q, 180, 180, h, turn, rot, light); } finally { ctx = keep; TINTING = false; }
+  if (amt > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(${rgb},${amt})`; g.fillRect(0, 0, 360, 360); g.globalCompositeOperation = 'source-over'; }
+  if (soft) { const m = g.createLinearGradient(0, 180 + h * (.5 - soft * 1.7), 0, 180 + h * (.5 - soft * .3)); for (const u of [0, .25, .5, .75, 1]) m.addColorStop(u, `rgba(0,0,0,${u * u * (3 - 2 * u)})`); g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, 360, 360); g.globalCompositeOperation = 'source-over'; }   // only the low part, fading in over a long stretch
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(TC, x - 180, y - 180, 360, 360); ctx.restore(); }
+// a column of light in the current fill, brightest down its middle, with no hard sides: slices under a bell curve, same light in all
+function softColumn(x, y, w, h) { const T = ctx.getTransform(), px = 1 / T.a, a0 = ctx.globalAlpha, l = Math.round((x - w) * T.a + T.e), r = Math.round((x + w) * T.a + T.e), st = Math.max(1, Math.round((r - l) / 48)); for (let i = l; i < r; i += st) { const u = ((i + st / 2 - T.e) * px - x) / w; if (Math.abs(u) >= 1) continue; ctx.globalAlpha = a0 * Math.pow(1 - u * u, 2); ctx.fillRect((i - T.e) * px, y, st * px, h); } ctx.globalAlpha = a0; }
+function ellipseRing(x, y, rx, ry, w, a, rgb) { if (a <= 0 || rx < 1) return; ctx.save(); if (CURP && CURP.behind) CURP.behind(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${rgb},${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${a * .5})`; ctx.lineWidth = Math.max(.6, w * .35); ctx.stroke(); ctx.restore(); }
+function defSound(id, q, fn) { SOUNDS[id] = [fn, TIER_LOUD[q]]; }
+// the stuck item: tip at (tx, ty), leaning by `lean` from point-down; clipped at the ground line
+// how much of the weapon's low end is hidden in the ground: nothing any more (it was 9 or 13 px until the name came in)
+const HIDE = px => 0;
+function stuck(q, tx, ty, h, lean, light, sink = 0, turn = 0) { const rot = Math.PI + lean, cx = tx - Math.sin(rot) * h / 2, cy = ty + Math.cos(rot) * h / 2 + sink;
+  drawModel(q, cx, cy, h, turn, rot, light); }
+
+
+const HEAT = [[1, [255, 250, 235]], [.78, [255, 222, 140]], [.55, [255, 160, 60]], [.32, [230, 80, 28]], [.12, [140, 30, 12]], [0, [60, 12, 6]]];
+function heatRGB(T) { T = clamp(T); for (let i = 1; i < HEAT.length; i++) { const [t1, c1] = HEAT[i - 1], [t0, c0] = HEAT[i]; if (T >= t0) { const k = (T - t0) / (t1 - t0); return `${c0[0] + (c1[0] - c0[0]) * k | 0},${c0[1] + (c1[1] - c0[1]) * k | 0},${c0[2] + (c1[2] - c0[2]) * k | 0}`; } } return '60,12,6'; }
+function R10parts() { const P = [];
+  return { P, add(p) { P.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, life: 1, s: 2, heat: 1, cool: 1, kind: 'spark', ph: rnd(0, 6), rot: 0, vr: 0 }, p)); },
+    step(dt, onLand) { for (const p of P) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt;
+        if (p.wob) p.vx += Math.sin(p.age * 3 + p.ph) * p.wob * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { if (p.kind === 'chunk' && p.vy > 120) { p.vy *= -.3; p.vx *= .5; p.y = p.land; p.vr *= .5; } else { p.y = p.land; if (onLand) onLand(p); p.age = p.life; } } }
+      for (let i = P.length - 1; i >= 0; i--) if (P[i].age >= P[i].life) P.splice(i, 1); },
+    draw(f) { for (const p of P) if (p.kind === 'dust' && !(p.delay > 0)) { const k = p.age / p.life, r = p.s * (.6 + .9 * k), a = (p.a || .3) * Math.sin(Math.PI * k) * f; const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, `rgba(${p.rgb || '34,24,18'},${a})`); g.addColorStop(1, `rgba(${p.rgb || '34,24,18'},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); }
+      for (const p of P) if (p.kind === 'chunk' && !(p.delay > 0)) { const k = p.age / p.life, a = f * (1 - clamp((k - .8) / .2)); ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c || '#1d1410'; ctx.beginPath(); ctx.moveTo(-p.s, -p.s * .5); ctx.lineTo(p.s * .3, -p.s * .8); ctx.lineTo(p.s, p.s * .2); ctx.lineTo(-p.s * .2, p.s * .7); ctx.closePath(); ctx.fill(); ctx.restore();
+          if (p.hot) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(p.x, p.y, p.s * 2.2, heatRGB(.6 * (1 - k)), .5 * a * (1 - k)); ctx.restore(); } }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const p of P) { if (p.delay > 0 || p.kind === 'dust' || p.kind === 'chunk') continue; const k = p.age / p.life;
+        if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), s2 = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * s2 * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, f * (1 - clamp((k - .5) / .5)), p.rgb || '255,215,130'); continue; }
+        const T = p.heat * Math.pow(1 - k, p.cool), rgb = p.rgb || heatRGB(T), a = f * (p.kind === 'ember' ? Math.sin(Math.PI * Math.min(1, k * 1.15)) * (.7 + .3 * Math.sin(p.age * 30 + p.ph)) : 1 - k * k), s = p.s * (p.rgb ? 1 - .5 * k : .55 + .45 * T);
+        const sp = Math.hypot(p.vx, p.vy); if (sp > 120 && p.kind !== 'ember') { const L = Math.min(34, sp * .035); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, s * 1.6, a * .7, rgb); }
+        lglow(p.x, p.y, s * 4.2, rgb, a * .4); lglow(p.x, p.y, s * 1.3, p.rgb ? '255,255,255' : heatRGB(Math.min(1, T + .25)), a); }
+      ctx.restore(); } }; }
+function R10name(x, ny, sc, u, f, out, q = 5, NC) { if (CURP) { CURP.nameOn(u, f); return; } if (u <= 0) return; const a = u * f, off = (1 - eOut(u)) * 10; ny += off;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150 * sc, NC ? NC[0] : '255,120,30', .25 * a); ctx.restore(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = u; namePlain(q, x, ny, { age: 9, out }, 0, sc); ctx.restore();
+  const hl = ctx.createLinearGradient(x - 130 * sc, 0, x + 130 * sc, 0); hl.addColorStop(0, `rgba(${NC ? NC[0] : '255,128,0'},0)`); hl.addColorStop(.5, `rgba(${NC ? NC[1] : '255,190,110'},${.8 * a})`); hl.addColorStop(1, `rgba(${NC ? NC[0] : '255,128,0'},0)`); ctx.fillStyle = hl; ctx.fillRect(x - 130 * sc, ny + 6 * sc, 260 * sc, 1.5); }
+const popIn = ht => { const u = clamp(ht / .34); return u < .6 ? lerp(1.28, .96, eOut(u / .6)) : lerp(.96, 1, (u - .6) / .4); };   // today's item pop
+function shakeOf(sh, t) { if (!sh) return [0, 0]; const k = t - sh.t, a = sh.a * Math.exp(-k * sh.k); return [a * .6 * Math.sin(k * 61), a * Math.cos(k * 47)]; }
+function fullFlash(a, rgb = '255,255,255') { if (a <= 0) return; ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); }
+function dimAll(a) { if (a > 0) { ctx.fillStyle = `rgba(4,3,8,${a})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); } if (CURP && CURP.late && CURP.n >= 0) drawBack(CURP); }   // the style's backdrop goes over the dim, under the landing's light
+function boltPath(x0, y0, x1, y1, rough, n = 5) { let pts = [[x0, y0], [x1, y1]];
+  for (let k = 0; k < n; k++) { const np = []; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], len = Math.hypot(bx - ax, by - ay); np.push([ax, ay], [(ax + bx) / 2 + rnd(-1, 1) * len * rough, (ay + by) / 2 + rnd(-.15, .15) * len * rough]); } np.push(pts[pts.length - 1]); pts = np; } return pts; }
+function skyBase(q, x, y, o) { const sc = o.lanes ? .8 : 1, h = HQ[q] * sc, bite = (q >= 4 ? 17 : 11) * sc, yL = y + h / 2 - bite; return { sc, h, bite, yL, tx: x, ty: yL + bite, side: o.third ? .42 : o.side ? .6 : 1, PS: R10parts(), FY: .24, st: { age: 0, out: -1, dead: false } }; }
+function skyLife(B, dt0, hit, q) { const st = B.st; if (hit !== undefined && st.out < 0 && !STAY() && st.age > hit + .5 + HOLD[q]) st.out = 0; if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !B.PS.P.length) || st.out > 3) st.dead = true; } }
+const skyFade = st => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+OPTS.XBi = { q: 5, name: 'Ember burst + the name ignites', desc: '<b>The name ignites.</b> The ember burst you liked, unchanged until the name. Then the name burns in from left to right like a lit fuse: a hot white-gold head runs along it, the letters behind it glow and cool to Legendary orange, and tiny embers lift off them. The item type fades in once it has burned through. Only Legendaries get this.<br><br><b>Ember burst.</b> The build-up and the slam you like, no shake. Then the beam cuts out and only the burnt ring smoulders in the dark around one point of light. Then one release: a crisp burst of sharp glowing embers, gold cooling to deep orange, one clean ring along the ground, and the sword revealed inside. A few embers rise afterwards.<br><br><b>Sky beam (the build-up).</b> No meteor. A ring of golden light draws itself on the ground around the spot and starts to tighten; motes of light are pulled in toward it and a hairline of light comes down from above, aiming. As the ring closes, time slows. Then the beam slams down: a column of light the full height of the screen, a white-gold flash, a shockwave along the ground blowing dust and sparks outward, and the sword is standing in the column as it narrows to a thread and fades. It settles in a ring burnt into the ground, its molten edge cooling, gold motes drifting up.',
+  make(q, x, y, o) {
+    const sc = o.lanes ? .8 : 1, h = 140 * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
+    const PS = R10parts(), FY = .24, RA = 230 * sc * side, RZ = 34 * sc, GOLDB = '255,214,120';
+    const T = { draw: .12, close: .62, slowB: .84 }; T.hit = T.slowB + .04;
+    const slowNow = t => st.hit === undefined && t >= T.close && t < T.slowB ? .3 : 1;
+    const ringR = t => { if (t < T.draw) return RA; const u = clamp((t - T.draw) / (T.hit - T.draw)); return lerp(RA, RZ, u * .35 + eIn(u) * .65); };
+    const CUT = .22, REL = .62; const EMB = [];
+    function release() { st.rel = st.age; for (let i = 0; i < 92; i++) { const an = rnd(0, 6.283), cls = i < 7 ? 2 : i < 32 ? 1 : 0, big = cls === 2 ? 0 : cls === 1 ? .3 : 1, v = (cls === 2 ? rnd(380, 620) : cls === 1 ? rnd(320, 800) : rnd(260, 1000)) * sc * side ** .4; EMB.push({ x: tx, y: yL - HR * .4, vx: Math.cos(an) * v, vy: Math.sin(an) * v * .72 - rnd(40, 140) * sc, cls, s: (cls === 2 ? rnd(5, 7) : cls === 1 ? rnd(2.4, 3.6) : rnd(.8, 1.5)) * sc, life: cls === 2 ? rnd(1, 1.4) : cls === 1 ? rnd(.7, 1.1) : rnd(.45, .8), age: 0, d: rnd(0, .04), up: Math.random() < .3 }); } }
+    function slam() { const t = st.age; st.hit = t; }
+    function slamOld() { const t = st.age;
+      for (let i = 0; i < 90; i++) { const a = rnd(0, 6.28), v = rnd(300, 950) * sc; PS.add({ x: tx + Math.cos(a) * RZ, y: yL + Math.sin(a) * RZ * FY, vx: Math.cos(a) * v, vy: Math.sin(a) * v * FY - rnd(40, 180), g: 900, drag: 2, s: rnd(1.5, 2.8) * sc, life: rnd(.5, 1), heat: 1, cool: rnd(.8, 1.2), land: yL + Math.sin(a) * 40 * sc * FY + rnd(0, 10) }); }
+      for (let i = 0; i < 18; i++) { const a = rnd(0, 6.28); PS.add({ kind: 'dust', x: tx + Math.cos(a) * RZ * 1.4, y: yL + Math.sin(a) * RZ * FY, vx: Math.cos(a) * rnd(260, 480) * sc, vy: Math.sin(a) * 60 - rnd(0, 30), drag: 2.2, s: rnd(26, 42) * sc, life: rnd(1, 1.6), a: .34 }); }
+      for (let i = 0; i < 10; i++) PS.add({ kind: 'glint', x: tx + rnd(-60, 60) * sc, y: yL - rnd(40, 300) * sc, life: .5, delay: .05 + i * .06, s: rnd(14, 22) * sc, rot: rnd(-.4, .4) }); }
+    const fade = () => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+    return { get done() { return st.dead; },
+      cam() { return null; },
+      update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
+        if (st.hit === undefined && t > T.draw) { st.mc = (st.mc || 0) + dt * 40; while (st.mc >= 1) { st.mc--; const a = rnd(0, 6.28), r = ringR(t) * rnd(1.15, 1.8); PS.add({ x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * FY * 2.2, drag: 0, s: rnd(.9, 1.5) * sc, life: .3, rgb: GOLDB }); } }
+        if (st.hit === undefined && t >= T.hit) slam();
+        if (st.hit !== undefined && st.rel === undefined && t - st.hit >= REL) release();
+        for (const p of EMB) { if (st.rel === undefined) break; if (p.d > 0) { p.d -= dt; continue; } p.age += dt; p.vx *= Math.exp(-2.9 * dt); p.vy = p.vy * Math.exp(-2.9 * dt) + (p.up && p.age > .25 ? -120 : 170) * sc * dt; if (p.up && p.age > .25) p.life = Math.max(p.life, 1.6); p.x += p.vx * dt; p.y += p.vy * dt; }
+        if (st.rel !== undefined && st.out < 0) { st.em = (st.em || 0) + dt * 7; while (st.em >= 1) { st.em--; const a = rnd(0, 6.28), r = rnd(6, 46) * sc; PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-6, 6), vy: -rnd(22, 50), drag: .5, g: -8, wob: 20, s: rnd(1.4, 2.6) * sc, life: rnd(2.2, 3.4), heat: rnd(.6, .85), cool: .8 }); }
+          st.gl = 0; if (false) { PS.add({ kind: 'glint', x: tx + rnd(-5, 5) * sc, y: yL - HR * rnd(.55, .9), life: .7, s: rnd(14, 20) * sc, rot: rnd(-.4, .4) }); } }
+        if (st.fuse && st.fuse.on) { st.fe = (st.fe || 0) + dt * 55; while (st.fe >= 1) { st.fe--; PS.add({ kind: 'ember', x: st.fuse.x - rnd(0, 26) * sc, y: st.fuse.y - rnd(4, 18) * sc, vx: rnd(-12, 12), vy: -rnd(30, 75) * sc, drag: .8, g: -12, wob: 18, s: rnd(.8, 1.6) * sc, life: rnd(.5, 1), heat: rnd(.75, .95), cool: 1 }); } }
+        PS.step(dt);
+        if (st.hit !== undefined && st.out < 0 && !STAY() && t > st.hit + REL + .8 + HOLD[5] + 1) st.out = 0;
+        if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !PS.P.length) || st.out > 3) st.dead = true; } },
+      draw() { const t = st.age, f = fade(), ht = st.hit !== undefined ? t - st.hit : -1, slow = slowNow(t) < 1;
+        dimAll((.55 * clamp(t / .25) + (slow || (ht >= CUT && ht < REL) ? .15 : 0)) * (ht >= 0 ? 1 - clamp((ht - REL - 1.6) / .5) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        // before: the ring drawing itself and tightening, the aiming hairline, the sky opening
+        if (ht < 0 && t > .04) { const r = ringR(t), dr = clamp((t - .04) / T.draw), u = clamp((t - T.draw) / (T.hit - T.draw)); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, r * 1.1, '255,190,90', .14 + .3 * u); ctx.restore();
+          ctx.lineCap = 'round'; for (const [w, a, col] of [[9 * sc, .25, '255,170,70'], [3 * sc, .8, GOLDB], [1.2 * sc, .9, '255,255,240']]) { ctx.strokeStyle = `rgba(${col},${a * (.8 + .2 * Math.sin(t * 30))})`; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(tx, yL, r, r * FY, 0, -Math.PI / 2, -Math.PI / 2 + 6.283 * dr); ctx.stroke(); }
+          for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + 6.283 * dr * ((k / 6 + t * .9) % 1); lglint(tx + Math.cos(a) * r, yL + Math.sin(a) * r * FY, 9 * sc, t * 3, .8, GOLDB); }
+          const hl = .15 + .55 * u * u; const g = ctx.createLinearGradient(0, -VH, 0, yL); g.addColorStop(0, `rgba(255,230,170,${hl})`); g.addColorStop(1, `rgba(255,210,130,${hl * .6})`); ctx.fillStyle = g; ctx.fillRect(tx - (1.5 + 2 * u) * sc, -VH, (3 + 4 * u) * sc, yL + VH); const g2 = ctx.createLinearGradient(tx - 14 * sc, 0, tx + 14 * sc, 0); g2.addColorStop(0, 'rgba(255,190,90,0)'); g2.addColorStop(.5, `rgba(255,190,90,${hl * .25})`); g2.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = g2; ctx.fillRect(tx - 14 * sc, -VH, 28 * sc, yL + VH);
+          lglow(tx, -20, (120 + 200 * u) * sc, '255,200,120', .2 + .4 * u); ctx.restore(); }
+        // after: the burnt ring
+        if (ht >= 0) { const rk0 = st.rel !== undefined ? t - st.rel : -1, bra = rk0 < 0 ? 1 : 0; ctx.save(); ctx.globalAlpha *= bra; const rk = rk0, cool = rk < 0 ? .55 + .15 * Math.sin(t * 9) * Math.sin(t * 5.3) : Math.exp(-rk * .7), R = RZ + 46 * sc * Math.min(1, eOut(ht * 2)), fl = .9 + .1 * Math.sin(t * 13) * Math.sin(t * 7.3);
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = 'rgba(6,3,2,.8)'; ctx.lineWidth = 34 * sc; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.9); sg.addColorStop(0, 'rgba(10,5,3,.35)'); sg.addColorStop(1, 'rgba(10,5,3,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, 7); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${heatRGB(.4 + .55 * cool)},${(.45 + .5 * cool) * fl})`; ctx.lineWidth = (4 + 8 * cool) * sc; ctx.stroke(); ctx.strokeStyle = `rgba(255,240,200,${.6 * cool})`; ctx.lineWidth = 2 * sc; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); lglow(0, 0, R * 1.3, heatRGB(.3 + .5 * cool), .45 * (.35 + .65 * cool)); ctx.restore(); ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rk2 = st.rel !== undefined ? t - st.rel : -1; if (rk2 >= 0) lglow(x, y - h * .1, 120 * sc, '255,150,60', .3 * Math.exp(-rk2 * .8) + .12);
+          if (rk2 >= 0 && rk2 < .65) { const u = rk2 / .65, rr = RZ + 210 * sc * side ** .5 * eOut(u); ellipseRing(tx, yL, rr, rr * FY, 14 * (1 - u) + 2, .35 * (1 - u), '255,150,50'); ellipseRing(tx, yL, rr, rr * FY, 6 * (1 - u) + 1.2, (1 - u), '255,215,130'); }
+          if (rk2 < 0 && ht >= CUT) { const k = (ht - CUT) / (REL - CUT), pu = .85 + .15 * Math.sin(t * 40); lglow(tx, yL - HR * .4, (5 + 7 * k * k) * sc, '255,252,240', pu); lglow(tx, yL - HR * .4, (22 + 30 * k * k) * sc, '255,185,80', (.4 + .4 * k) * pu); }
+          if (rk2 >= 0) { const bx = tx, by = yL - HR * .4, gr = eOut(Math.min(1, rk2 / .1)), bk = Math.exp(-rk2 * 4.5); lglow(bx, by, 400 * sc * gr, '255,115,30', .5 * bk); lglow(bx, by, 230 * sc * gr, '255,175,65', .85 * bk); lglow(bx, by, 80 * sc * gr, '255,235,170', Math.min(1, 1.1 * bk)); lglow(bx, by, 34 * sc, '255,252,240', Math.exp(-rk2 * 9));
+            lglow(tx, yL - HR * .45, 95 * sc, '255,150,55', .38 * Math.min(1, rk2 * 3)); lglow(tx, yL - HR * .2, 55 * sc, '255,190,90', .22 * Math.min(1, rk2 * 3) * (.85 + .15 * Math.sin(t * 3))); } ctx.restore(); }
+        PS.draw(f);
+        // the ember burst: sharp bright cores, short tails, gold cooling to deep orange, dark space between
+        if (st.rel !== undefined) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of EMB) { if (p.d > 0) continue; const k = p.age / p.life; if (k >= 1) continue; const c = k < .07 ? '255,240,200' : k < .35 ? '255,196,85' : k < .7 ? '255,138,40' : '215,75,20', cc = k < .07 ? '255,252,240' : k < .35 ? '255,232,160' : k < .7 ? '255,190,100' : '250,130,60', a = (1 - k * k) * f, sp = Math.hypot(p.vx, p.vy), r = p.s * (1 - k * .45);
+            if (sp > 60) { const L = Math.min(26 * sc, sp * .04); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, r * 1.3, a * .8, c); } lglow(p.x, p.y, r * (p.cls === 2 ? 4.5 : 3.2), c, a * (p.cls === 2 ? .6 : .45)); ctx.fillStyle = `rgba(${cc},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); } ctx.restore(); }
+        const rs = st.rel !== undefined ? t - st.rel : -1;
+        if (rs >= 0) { const ht = rs, hp = HR * popIn(ht), turn = .22 * Math.sin(ht * .8), heat = Math.exp(-ht * 1.2); stuck(5, tx, ty, hp, 0, 0, 0, turn);
+          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - HIDE(17 * sc) + .5); ctx.clip(); tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '255,235,180', .9, 0, heat * .8); ctx.restore(); } }
+        // the beam: full width at the slam, narrowing to a thread, gone by 1.8 s
+        if (ht >= 0 && ht < CUT + .05) { const u = ht < .1 ? 0 : eOut(clamp((ht - .1) / .4)), w = lerp(150, 60, u) * sc * side ** .3, a = ht < CUT ? 1 : 1 - clamp((ht - CUT) / .05); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const [ww, col, aa] of [[w * 2.4, '255,170,70', .25], [w, '255,214,130', .55], [w * .35, '255,250,235', .95]]) { const g = ctx.createLinearGradient(tx - ww / 2, 0, tx + ww / 2, 0); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},${aa * a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(tx - ww / 2, -VH, ww, yL + VH); }
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (w * 1.6 + 40 * sc), '255,230,170', .9 * a); ctx.restore(); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0 && ht < .2) fullFlash(.4 * (ht < .05 ? 1 : 1 - eOut((ht - .05) / .15)), '255,246,222');
+        if (rs >= 0 && rs < .16) fullFlash(.22 * (rs < .04 ? 1 : 1 - eOut((rs - .04) / .12)), '255,220,160');
+        if (rs >= .45 && CURP) { CURP.nameOn(1, f); st.fuse = CURP.fuse; } else if (rs >= .45) { // the name: a lit fuse from left to right
+          const ny = yL + 62 * sc, it = ITEMS[5], font = `${Math.round(NFS[5] * (sc < 1 ? .9 : 1))}px ${MORPH}`; ctx.save(); ctx.font = font; const W = ctx.measureText(it.name).width, x0 = x - W / 2, dur = clamp(W / 330, .55, 1.1), k = clamp((rs - .45) / dur), fx = x0 + W * k, burning = k < 1;
+          st.fuse = { on: burning && st.out < 0, x: fx, y: ny };
+          // the warm wash under the name and the underline, lit as far as the fuse
+          ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150 * sc, '255,120,30', .25 * f * k); ctx.restore();
+          ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.rect(x0 - 8, ny - 40 * sc, fx - x0 + 8, 60 * sc); ctx.clip();
+          ctx.globalAlpha = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = QHEX[5]; ctx.fillText(it.name, x, ny);
+          if (burning || rs - .45 - dur < .4) { const cool = burning ? 0 : (rs - .45 - dur) / .4, g = ctx.createLinearGradient(fx - 70 * sc, 0, fx, 0); g.addColorStop(0, 'rgba(255,200,110,0)'); g.addColorStop(.7, `rgba(255,225,150,${.75 * (1 - cool)})`); g.addColorStop(1, `rgba(255,250,235,${1 - cool})`); ctx.fillStyle = g; ctx.fillText(it.name, x, ny); }
+          ctx.restore();
+          const hl = ctx.createLinearGradient(x - 130 * sc, 0, x + 130 * sc, 0); hl.addColorStop(0, 'rgba(255,128,0,0)'); hl.addColorStop(.5, `rgba(255,190,110,${.8 * f})`); hl.addColorStop(1, 'rgba(255,128,0,0)'); ctx.save(); ctx.beginPath(); ctx.rect(x - 130 * sc, ny, Math.max(0, fx - x + 130 * sc), 20 * sc); ctx.clip(); ctx.fillStyle = hl; ctx.fillRect(x - 130 * sc, ny + 6 * sc, 260 * sc, 1.5); ctx.restore();
+          if (burning) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fl = .8 + .2 * Math.sin(t * 47); lglow(fx, ny, 22 * sc, '255,160,60', .6 * fl * f); lglow(fx, ny, 8 * sc, '255,250,230', fl * f); ctx.restore(); }
+          const ia = clamp((rs - .45 - dur + .05) / .35) * f; if (ia > 0) txt(`${it.info}  ·  item level ${it.ilvl}`, x, ny + 19 * sc, `${sc < 1 ? 11 : 12}px ${FRIZ}`, '#ccc2ad', 'center', ia * .9); } } };
+  } };
+defSound('XBi', 5, () => { const close = .62, hit = close + .22 / .3 + .04;
+  tone(196, hit - .1, .025, 'sine', .1, 1.12, .5); tone(293.66, hit - .3, .015, 'sine', .3, 1.08, .5);   // a soft pad as the ring draws and tightens
+  tone(55, hit - close, .08, 'sine', close, 1.4, .3);   // the hush of the slow beat
+  tone(75, .5, .36, 'sine', hit, .45); tone(150, .1, .14, 'sine', hit, .35);   // the slam, cut short
+  tone(55, .4, .05, 'sine', hit + .25, 1.3, .3);   // the dark beat: a low swell
+  const rl = hit + .62; tone(70, 1.6, .44, 'sine', rl, .5); tone(35, 2.2, .34, 'sine', rl); tone(140, .12, .16, 'sine', rl, .35);   // the release
+  [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[4] * m / 2, 2.4, .08, rl + .04 + i * .04)); bell(SCALE[4] * 1.5, 1.4, .04, rl + .4);
+  [0, .15, .32, .5, .7].forEach((d, i) => tone(SCALE[i % 5] * 2, .18, .012, 'sine', rl + .5 + d, 1, .02));   // the fuse: soft little crackles along the name
+  bell(SCALE[4] * 2, 1.6, .03, rl + 1.35); });
+
+
+
+// ---------- the flat hand: every drawn thing here is a few flat shapes in two or three shades, like the addon's mining
+// stone (gathering-p2.html), with glow around it. Fire and water are nested flat shapes too. No rendered surfaces. ----------
+const h01 = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const ARTREADY = Promise.resolve(); let LIVE_RES = 1;
+function poly(P) { ctx.beginPath(); for (let i = 0; i < P.length; i++) i ? ctx.lineTo(P[i][0], P[i][1]) : ctx.moveTo(P[i][0], P[i][1]); ctx.closePath(); }
+function fillP(P, c) { ctx.fillStyle = c; poly(P); ctx.fill(); }
+const mixC = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], clamp(k)))), rgbS = c => `rgb(${c.join(',')})`;
+// smooth wandering value, -1..1 (a few sines that never line up)
+const wave = (x, s) => (Math.sin(x * 1.0 + s * 5.1) + .6 * Math.sin(x * 2.17 + s * 9.7) + .35 * Math.sin(x * 4.3 + s * 3.3)) / 1.95;
+// a closed smooth shape through points
+function smoothPath(P) { const n = P.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let s = m(P[n - 1], P[0]); ctx.moveTo(...s); for (let i = 0; i < n; i++) { const e = m(P[i], P[(i + 1) % n]); ctx.quadraticCurveTo(P[i][0], P[i][1], e[0], e[1]); } ctx.closePath(); }
+// one lick of flame standing on (x, y): a leaf with a hooked tip. dx, dy point where it burns to (unit), bend hooks the tip sideways
+function lickPath(x, y, w, h, dx, dy, bend) { const nx = -dy, ny = dx, at = (u, v) => [x + dx * h * u + nx * v, y + dy * h * u + ny * v];
+  const a = at(0, -w * .5), b = at(.30, -w * .72), c = at(.62, -w * .10 + bend * .25), tip = at(1, bend), d = at(.55, w * .52 + bend * .30), e = at(.22, w * .72), f = at(0, w * .5), g = at(-.10, 0);
+  ctx.moveTo(...a); ctx.bezierCurveTo(...b, ...c, ...tip); ctx.bezierCurveTo(...d, ...e, ...f); ctx.quadraticCurveTo(...g, ...a); }
+// many licks painted as one fire: all the outer shapes first, then the middle ones, then the cores, so they melt into one flat flame
+const FIRE3 = [[[158, 40, 18], 1, 1], [[240, 116, 30], .70, .74], [[255, 226, 150], .40, .46]], FEL3 = [[[22, 104, 20], 1, 1], [[96, 218, 34], .70, .74], [[226, 255, 140], .40, .46]];
+function licks(L, C, a) { if (a <= 0) return; const A0 = ctx.globalAlpha; for (const [c, kw, kh] of C) { ctx.fillStyle = rgbS(c); ctx.globalAlpha = A0 * a; ctx.beginPath(); for (const l of L) if (l.h > 1) lickPath(l.x, l.y, l.w * kw, l.h * kh, l.dx || 0, l.dy === undefined ? -1 : l.dy, l.b * kh); ctx.fill('nonzero'); } ctx.globalAlpha = A0; }
+// ---------- what every Legendary shares (content, already picked): the burst's ember bodies and the name that ignites ----------
+const FIREC = { hot: ['255,240,200', '255,196,85', '255,138,40', '215,75,20'], core: ['255,252,240', '255,232,160', '255,190,100', '250,130,60'], head: '255,160,60', trail: '255,225,150', emb: null };
+function drawEmbers(L, f, C) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of L) { const k = p.age / p.life; if (k >= 1 || p.age < 0) continue; const i = k < .07 ? 0 : k < .35 ? 1 : k < .7 ? 2 : 3, a = (1 - k * k) * f, sp = Math.hypot(p.vx, p.vy), r = p.s * (1 - k * .45); if (sp > 60) { const l = Math.min(26, sp * .04); lstreak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, r * 1.3, a * .8, C.hot[i]); } lglow(p.x, p.y, r * (p.c === 2 ? 4.5 : 3.2), C.hot[i], a * (p.c === 2 ? .6 : .45)); ctx.fillStyle = `rgba(${C.core[i]},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); } ctx.restore(); }
+function fuseStep(st, PS, dt, rgb) { if (!(st.fuse && st.fuse.on)) return; st.fe = (st.fe || 0) + dt * 55; while (st.fe >= 1) { st.fe--; PS.add({ kind: 'ember', x: st.fuse.x - rnd(0, 26), y: st.fuse.y - rnd(4, 18), vx: rnd(-12, 12), vy: -rnd(30, 75), drag: .8, g: -12, wob: 18, s: rnd(.8, 1.6), life: rnd(.5, 1), heat: rnd(.75, .95), cool: 1, rgb: rgb || undefined }); } }
+function fuseName(st, x, ny, k0, f, t, C) { const it = ITEMS[5], font = `${NFS[5]}px ${MORPH}`; ctx.save(); ctx.font = font; const W1 = ctx.measureText(it.name).width, x0 = x - W1 / 2, dur = clamp(W1 / 330, .55, 1.1), k = clamp(k0 / dur), fx = x0 + W1 * k, burning = k < 1; st.fuse = { on: burning && st.out < 0, x: fx, y: ny };
+  ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150, '255,120,30', .25 * f * k); ctx.restore(); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.rect(x0 - 8, ny - 40, fx - x0 + 8, 60); ctx.clip(); ctx.globalAlpha = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1; ctx.fillStyle = QHEX[5]; ctx.fillText(it.name, x, ny); ctx.shadowColor = 'transparent';
+  if (burning || k0 - dur < .4) { const cool = burning ? 0 : (k0 - dur) / .4, g = ctx.createLinearGradient(fx - 70, 0, fx, 0); g.addColorStop(0, `rgba(${C.trail},0)`); g.addColorStop(.7, `rgba(${C.trail},${.75 * (1 - cool)})`); g.addColorStop(1, `rgba(255,250,235,${1 - cool})`); ctx.fillStyle = g; ctx.fillText(it.name, x, ny); } ctx.restore();
+  const hl = ctx.createLinearGradient(x - 130, 0, x + 130, 0); hl.addColorStop(0, 'rgba(255,128,0,0)'); hl.addColorStop(.5, `rgba(255,190,110,${.8 * f})`); hl.addColorStop(1, 'rgba(255,128,0,0)'); ctx.save(); ctx.beginPath(); ctx.rect(x - 130, ny + 8, Math.max(0, fx - x + 130), 20); ctx.clip(); ctx.fillStyle = hl; ctx.fillRect(x - 130, ny + 14, 260, 1.5); ctx.restore();
+  if (burning) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fl = .8 + .2 * Math.sin(t * 47); lglow(fx, ny, 22, C.head, .6 * fl * f); lglow(fx, ny, 8, '255,250,230', fl * f); ctx.restore(); }
+  const ia = clamp((k0 - dur + .05) / .35) * f; if (ia > 0) txt(`${it.info}  ·  item level ${it.ilvl}`, x, ny + 32, `12px ${FRIZ}`, '#ccc2ad', 'center', ia * .9); }
+// ---------- BURNING LEGION, Legendary: something looks at you, then hellfire ----------
+// Dark flames run in from both sides and stand up behind the spot as one horned shape. Two burning eyes part, find you, and
+// blaze: their own light catches the inner edges of the horns. They snap shut. Black. One fel spark at your feet, then the
+// ground gives way. Drawn flat: the shape is a silhouette, the fire is nested flat licks, the light does the rest.
+const FELC = { hot: ['250,255,215', '205,255,70', '110,235,35', '30,130,20'], core: ['255,255,235', '240,255,170', '185,255,95', '80,190,40'], head: '130,240,50', trail: '225,255,150' };
+// the horn: a curve with a width, sampled once. Points of its outer and inner edge from root to tip
+const HORN = (() => { const A = [44, 148], B = [184, 146], C = [126, 266], O = [], I = [], M = []; for (let i = 0; i <= 26; i++) { const t = i / 26, u = 1 - t, x = u * u * A[0] + 2 * u * t * B[0] + t * t * C[0], y = u * u * A[1] + 2 * u * t * B[1] + t * t * C[1], dx = 2 * u * (B[0] - A[0]) + 2 * t * (C[0] - B[0]), dy = 2 * u * (B[1] - A[1]) + 2 * t * (C[1] - B[1]), l = Math.hypot(dx, dy), w = 23 * Math.pow(u, .72); O.push([x + dy / l * w, y - dx / l * w]); I.push([x - dy / l * w, y + dx / l * w]); M.push([x, y, w, -dy / l, dx / l]); } return { O, I, M }; })();
+// flat: one ink shape, a flat dark-green face on the side the eyes light, a clean edge on it; both die out toward the tip
+function horns(tx, yL, grow, light, a) { if (grow <= 0 || a <= 0) return; for (const s of [-1, 1]) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(tx, yL); ctx.scale(s, -1); const cnt = Math.max(3, Math.round(27 * eOut(clamp(grow))));
+    ctx.fillStyle = '#04070a'; ctx.beginPath(); HORN.O.slice(0, cnt).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); HORN.I.slice(0, cnt).reverse().forEach(p => ctx.lineTo(...p)); ctx.closePath(); ctx.fill();
+    const face = (k, c, al, a0) => { const a1 = Math.min(25, cnt - 1), P = [], Q = []; if (a1 - a0 < 3) return; for (let i = a0; i <= a1; i++) { const [mx, my, w, nx, ny] = HORN.M[i], q = Math.sin(Math.PI * clamp((i - a0) / (a1 - a0))) ** .5; P.push([mx + nx * w * .98, my + ny * w * .98]); Q.push([mx + nx * w * (.98 - k * q), my + ny * w * (.98 - k * q)]); } const g = ctx.createLinearGradient(80, 150, 128, 256); g.addColorStop(0, `rgba(${c},${al})`); g.addColorStop(1, `rgba(${c},${al * .15})`); fillP(P.concat(Q.reverse()), g); };
+    if (light > 0) { face(1.05, '24,84,22', .95 * light, 5); face(.20, '120,230,54', .62 * light, 7); } ctx.restore(); } }
+// fire: tongues that run and curl on a common bed, painted as three flat shapes inside each other so they melt into one.
+// a tongue: foot (x, y), w, h, lean (sideways drift at the tip), curl (size of the running S), ph, sp
+function tongue(l, kw, kh, t) { const n = 14, A = [], B = [], h = l.h * kh; for (let i = 0; i <= n; i++) { const v = i / n, c = v * v, X = l.x + l.lean * c * kh + l.curl * v * Math.sin(v * 4.4 - t * l.sp + l.ph) * (.35 + .65 * v), w = l.w * kw * .5 * (1 + .55 * Math.sin(Math.PI * Math.min(1, v * 2.6))) * (1 - v) ** .85 * (1 + .16 * Math.sin(v * 9 - t * l.sp * 1.6 + l.ph * 2)), Y = l.y - h * v; A.push([X - w, Y]); B.push([X + w, Y]); } A.concat(B.reverse()).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); }
+function lglowBed(x, y, r, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.scale(1, .26); lglow(0, 0, r, '190,255,90', .8 * a); ctx.restore(); }
+const FLAT = [['rgba(34,150,28,.62)', 1, 1], ['rgb(78,214,34)', .80, .84], ['rgb(180,248,70)', .54, .58], ['rgb(246,255,190)', .24, .30]];
+function flames(L, t, a, bed) { if (a <= 0) return; const A0 = ctx.globalAlpha; ctx.globalAlpha = A0 * a; FLAT.forEach(([c, kw, kh], ci) => { ctx.fillStyle = c; for (const l of L) if (l.h > 2 && !(ci === 3 && l.h < 30)) { ctx.beginPath(); tongue(l, kw, kh, t); ctx.fill(); } if (bed) bed(ci, c); }); ctx.globalAlpha = A0; }
+// the head: crown, cheek, long jaw (right half, y up); mirrored
+const HEAD = [[0, 168], [22, 176], [50, 170], [76, 158], [92, 138], [90, 116], [98, 98], [80, 76], [66, 46], [46, 40], [34, 14], [16, 20], [0, 2]];
+const EYE = (o, sq) => { const a = 36, up = (11 - 4 * sq) * o, lo = 14 * o; return { up, lo, a }; };
+OPTS.BL5 = { q: 5, name: 'Burning Legion', desc: '',
+  make(q, x, y, o) { const h = 140, HR = h * 1.15, bite = 17, yL = y + h / 2 - bite, tx = x, ty = yL + bite, FY = .24, st = { age: 0, out: -1, dead: false }, PS = R10parts(), EMB = [];
+    const T = { peek: .72, wide: 1.12, blaze: 1.46, shut: 1.84, rel: 2.20 }, CORE = 14;
+    // the shape's crown: dark tongues burning up off the head, uneven, slow
+    const DK = [[-62, 30, 26], [-38, 26, 40], [-14, 30, 30], [12, 28, 46], [36, 28, 28], [62, 30, 36]].map(([x, w, h], i) => ({ x, w, h, ph: h01(i) * 9 }));
+    // the flames of the ring: clumps and gaps, uneven sizes
+    const tongues = seed => { const L = []; let u = .015, i = 0; while (u < .99) { const z = h01(seed + i * 3), b = z > .74 ? 2 : z > .36 ? 1 : 0; L.push({ u, w: [11, 17, 24][b] * (.8 + .5 * h01(seed + i)), h: [.24, .48, .92][b] * (.75 + .5 * h01(seed + i * 5)), ph: h01(seed + i * 7) * 9, sp: 7 + 4 * h01(seed + i * 11), g: h01(seed + i * 13), b: h01(seed + i * 23) - .5 }); u += h01(seed + i * 17) > .84 ? .07 + .04 * h01(i) : .018 + .030 * h01(seed + i * 19); i++; } return L; }, RB = tongues(3), RF = tongues(41);
+    const COL = [[-58, 14, 50, 6], [-46, 20, 84, 2], [-33, 26, 142, 5], [-17, 34, 226, 1], [3, 42, 330, 7], [20, 34, 250, 3], [36, 26, 150, 8], [48, 20, 96, 4], [61, 13, 44, 9]].map(([x, w, h, ph]) => ({ x, w, h, ph }));
+    // the ground: uneven cells; a crack is the seam between two of them, wide near the middle and closing outward
+    const CR = []; { const S = []; for (let i = 0; i < 58; i++) { const a = i * 2.39996 + rnd(-.35, .35), r = 1.18 * Math.sqrt((i + .5) / 58); S.push([Math.cos(a) * r + rnd(-.05, .05), Math.sin(a) * r + rnd(-.05, .05)]); }
+      S.forEach((p, i) => { let P = [[-2, -2], [2, -2], [2, 2], [-2, 2]].map(v => ({ v, n: -1 })); S.forEach((q, j) => { if (i === j) return; const nx = q[0] - p[0], ny = q[1] - p[1], c = (q[0] ** 2 + q[1] ** 2 - p[0] ** 2 - p[1] ** 2) / 2, N = []; for (let k = 0; k < P.length; k++) { const A = P[k], B = P[(k + 1) % P.length], da = A.v[0] * nx + A.v[1] * ny - c, db = B.v[0] * nx + B.v[1] * ny - c, X = () => { const m = da / (da - db); return [A.v[0] + (B.v[0] - A.v[0]) * m, A.v[1] + (B.v[1] - A.v[1]) * m]; }; if (da <= 0) { N.push(A); if (db > 0) N.push({ v: X(), n: j }); } else if (db <= 0) N.push({ v: X(), n: A.n }); } P = N; });
+        for (let k = 0; k < P.length; k++) if (P[k].n > i) { const A = P[k].v, B = P[(k + 1) % P.length].v, ra = Math.hypot(...A), rb = Math.hypot(...B); if (Math.min(ra, rb) < .9 && Math.max(ra, rb) < 1.12 && h01(i * 31 + k) > .10 + .45 * Math.min(ra, rb) ** 2) CR.push({ A, B, ra, rb, k: .55 + .9 * h01(i * 7 + k) }); } }); }
+    const crackPath = W => { ctx.beginPath(); for (const c of CR) { const dx = c.B[0] - c.A[0], dy = c.B[1] - c.A[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, sq = W * c.k * lerp(.34, 1, Math.abs(ny)), wa = sq * clamp(1.02 - c.ra), wb = sq * clamp(1.02 - c.rb), mx = (c.A[0] + c.B[0]) / 2 + nx * .09 * (c.k - 1), my = (c.A[1] + c.B[1]) / 2 + ny * .09 * (c.k - 1), wm = (wa + wb) * .62; ctx.moveTo(c.A[0] + nx * wa, c.A[1] + ny * wa); ctx.lineTo(mx + nx * wm, my + ny * wm); ctx.lineTo(c.B[0] + nx * wb, c.B[1] + ny * wb); ctx.lineTo(c.B[0] - nx * wb, c.B[1] - ny * wb); ctx.lineTo(mx - nx * wm, my - ny * wm); ctx.lineTo(c.A[0] - nx * wa, c.A[1] - ny * wa); ctx.closePath(); } };
+    function release() { st.rel = st.age; for (let i = 0; i < 84; i++) { const c = i < 7 ? 2 : i < 30 ? 1 : 0, a = -Math.PI / 2 + (Math.random() < .7 ? rnd(-.55, .55) : rnd(-1.35, 1.35)), v = c === 2 ? rnd(360, 640) : rnd(260, 980); EMB.push({ x: tx + rnd(-14, 14), y: yL - 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, s: c === 2 ? rnd(4, 5.8) : c ? rnd(2.2, 3.3) : rnd(.8, 1.5), age: -rnd(0, .09), life: c === 2 ? rnd(1, 1.5) : rnd(.5, 1.1), up: true }); } }
+    function demon(t, open, blaze, light, sq, a) { const A0 = ctx.globalAlpha, g = eInOut(clamp(t / .95)); ctx.save(); ctx.globalAlpha = A0 * a; ctx.translate(tx, yL); ctx.scale(1, -1);
+      const ink = '#04070a', rise = 1 - eOut(clamp(t / .7)), hg = 1; ctx.fillStyle = ink; ctx.translate(0, -46 * rise); ctx.globalAlpha = A0 * a * clamp(t / .45);
+      for (const d of DK) { const e = 1 - (d.x / 100) ** 2; ctx.beginPath(); lickPath(d.x, 146 + 20 * e, d.w, d.h * (.35 + .65 * eOut(clamp((t - .15) / .6))) * (.86 + .2 * wave(t * 3.4 + d.ph, d.ph)), d.x / 260, 1, 9 * wave(t * 2.6 + d.ph, d.ph + 3)); ctx.fill(); }
+      { const n = HEAD.length; ctx.beginPath(); for (let i = 0; i < n; i++) ctx[i ? 'lineTo' : 'moveTo'](HEAD[i][0], HEAD[i][1]); for (let i = n - 2; i > 0; i--) ctx.lineTo(-HEAD[i][0], HEAD[i][1]); ctx.closePath(); ctx.fill(); }
+      ctx.globalAlpha = A0 * a;
+      // brow and cheek: two flat planes each side that only exist while the eyes burn
+      if (light > 0) for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); fillP([[9, 126], [26, 143], [62, 157], [88, 152], [68, 145], [34, 131]], `rgba(26,92,22,${.80 * light})`); fillP([[26, 98], [48, 96], [78, 108], [70, 88], [56, 66], [44, 82]], `rgba(12,46,12,${.6 * light})`); ctx.restore(); }
+      ctx.restore();
+      if (open <= .01) return; const E = EYE(open, sq), fl = 1 + .05 * wave(t * 21, 2);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) { lglow(tx + s * 49, yL - 126, (62 + 76 * blaze) * fl, '70,220,36', (.30 + .24 * blaze) * open * a); } ctx.restore();
+      for (const s of [-1, 1]) { ctx.save(); ctx.globalAlpha = A0 * a; ctx.translate(tx + s * 49, yL - 126); ctx.scale(s, 1); ctx.rotate(-.27 - .07 * sq);
+        // the blaze: licks off the outer half of the lid, swept up and back
+        if (blaze > .02) flames([[-14, 15, 22, 2], [0, 17, 38, 5], [13, 19, 62, 1], [25, 18, 82, 7], [33, 13, 48, 3]].map(([x, w, h, ph]) => ({ x, y: 1 - Math.max(0, x) * .16, w, h: h * blaze * (.9 + .16 * wave(t * 9 + ph, ph)), lean: h * .42, curl: 9, ph: ph + (s > 0 ? 0 : 3), sp: 11 })), t, 1);
+        const lid = k => { const a0 = E.a * lerp(1, k, .75), uy = E.up * k, ly = E.lo * k; ctx.beginPath(); ctx.moveTo(-a0, 2.5 * k); ctx.quadraticCurveTo(-a0 * .1, -uy * 1.75, a0, -uy * .55); ctx.quadraticCurveTo(a0 * .35, ly * 1.75, -a0 * .35, ly * 1.02); ctx.quadraticCurveTo(-a0 * .8, ly * .72, -a0, 2.5 * k); ctx.closePath(); };
+        for (const [k, c] of [[1, 'rgb(40,150,26)'], [.84, 'rgb(122,232,42)'], [.60, 'rgb(208,255,104)'], [.34, 'rgb(250,255,214)']]) { lid(k); ctx.fillStyle = c; ctx.fill(); } ctx.restore(); } }
+    return { get done() { return st.dead; }, T, cam() { return null; },
+      update(dt) { st.age += dt; const t = st.age; if (st.rel === undefined && t >= T.rel) release();
+        for (const p of EMB) { p.age += dt; if (p.age < 0) continue; const d = Math.exp(-3.1 * dt); p.vx = p.vx * d + Math.sin(p.age * 5 + p.s * 9) * 60 * dt; p.vy = p.vy * d + -40 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+        if (st.rel !== undefined && st.out < 0) { const k = t - st.rel; st.em = (st.em || 0) + dt * (k < 1.6 ? 20 : 7); while (st.em >= 1) { st.em--; const a = rnd(0, 6.28), r = rnd(14, 96) * (k < 1.6 ? 1 : .6); PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-8, 8), vy: -rnd(30, 70), drag: .5, g: -10, wob: 24, s: rnd(1.1, 2.3), life: rnd(1.4, 2.8), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } }
+        fuseStep(st, PS, dt, null); PS.step(dt);
+        if (st.rel !== undefined && st.out < 0 && !STAY() && t > st.rel + .8 + HOLD[5] + 1) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out > 1) st.dead = true; } },
+      draw() { const t = st.age, f = fadeOf(st), rs = st.rel !== undefined ? t - st.rel : -1, dark = t >= T.shut + .07 && rs < 0;
+        dimAll((.58 * clamp(t / .4) + (dark ? .16 : 0)) * (rs >= 0 ? 1 - clamp((rs - 1.5) / .5) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        const ease = (a, b, k) => lerp(a, b, eInOut(clamp(k)));
+        let open = 0; if (t > T.peek) open = ease(0, .30, (t - T.peek) / .16); if (t > T.wide) open = ease(.30, 1, (t - T.wide) / .13); if (t > T.blaze) open = ease(1, .92, (t - T.blaze) / .1); if (t > T.shut) open = .92 * (1 - clamp((t - T.shut) / .055));
+        const blaze = t > T.blaze ? eOut(clamp((t - T.blaze) / .2)) * (1 - clamp((t - T.shut) / .06)) : 0, light = (t > T.wide ? ease(0, .5, (t - T.wide) / .2) + .5 * blaze : 0) * (t > T.shut ? 1 - clamp((t - T.shut) / .06) : 1);
+        const gone = rs >= 0 ? 1 - clamp(rs / .10) : 1; if (gone > 0) horns(tx, yL, (t - T.wide + .04) / .18, light, gone); if (gone > 0) demon(t, open, blaze, light, t > T.blaze ? clamp((t - T.blaze) / .1) * .8 : 0, gone);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        if (dark) { const d = clamp((t - T.shut - .1) / (T.rel - T.shut - .1)), pu = .86 + .14 * Math.sin(t * 53) * Math.sin(t * 37); if (d > 0) { lglow(tx, yL - CORE, 14 + 26 * d * d, '120,240,50', .7 * pu); lglow(tx, yL - CORE, 4 + 6 * d * d, '250,255,225', pu); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 60 * d, '90,220,40', .35 * d); ctx.restore(); } }
+        ctx.restore();
+        const ringR = 22 + 118 * eOut(clamp(rs / .34)), ringH = 92 * eOut(clamp(rs / .12)) * lerp(1, .36, eInOut(clamp((rs - .25) / .8))) * (1 - eInOut(clamp((rs - .8) / 1.4)));
+        const ring = near => { if (ringH < 2) return; const die = clamp((rs - .5) / 1.7), gr = clamp(ringR / 90, .35, 1), P = u => { const a = Math.PI * (1 - u), w = 1 + .05 * wave(u * 9, near ? 3 : 7); return [tx + Math.cos(a) * ringR * w, yL + (near ? 1 : -1) * Math.sin(a) * ringR * w * FY + 2, Math.cos(a)]; };
+          const L = (near ? RF : RB).map(k => { const [x, y, c] = P(k.u), q = clamp(1.15 - die * (1.35 + 1.1 * k.g)), h = ringH * 1.12 * (near ? .56 : 1) * k.h * (.85 + .2 * wave(t * k.sp * .8 + k.ph, k.ph)) * q ** .7; return { x, y: y + 2, w: k.w * gr * (.45 + .55 * q), h, lean: h * (.30 * c + .5 * k.b), curl: Math.min(15, h * .22), ph: k.ph, sp: k.sp, q }; });
+          flames(L, t, 1, (ci, c) => { if (ci > 2) return; const U = [], D = []; for (let i = 0; i <= 60; i++) { const u = i / 60, [x, y] = P(u); let m = 0; for (const [j, k] of (near ? RF : RB).entries()) m = Math.max(m, L[j].q ** 1.5 * clamp(1.5 - Math.abs(u - k.u) / .030)); const e = [6.5, 4.4, 2.2][ci] * Math.min(1, m) * gr * (1 + .3 * wave(u * 40 - t * 5, 2)); U.push([x, y - e]); D.push([x, y + e * .8]); } fillP(U.concat(D.reverse()), c); });
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const l of L) if (l.h > 12) lglow(l.x + l.lean * .2, l.y - l.h * .35, l.h * .8 + 10, '80,220,36', .15 * l.q); ctx.restore(); };
+        if (rs >= 0) { // the ground: scorched, then cracked, the cracks cooling from the outside in
+          const g = eOut(clamp(rs / .3)), R = 150 * (.3 + .7 * g), heat = .30 + .95 * Math.exp(-rs * .55); ctx.save(); ctx.translate(tx, yL); ctx.scale(R, R * FY); const sg = ctx.createRadialGradient(0, 0, .2, 0, 0, 1.12); sg.addColorStop(0, 'rgba(8,10,7,.86)'); sg.addColorStop(.7, 'rgba(8,10,7,.6)'); sg.addColorStop(1, 'rgba(8,10,7,0)'); ctx.fillStyle = sg; ctx.globalAlpha = f * clamp(rs / .06); ctx.beginPath(); ctx.arc(0, 0, 1.12, 0, 7); ctx.fill();
+          for (const [w, c, k] of [[.074, 'rgb(20,92,18)', 1], [.046, 'rgb(98,220,36)', heat], [.022, 'rgb(236,255,160)', heat * 1.1 - .25]]) if (k > 0) { ctx.globalAlpha = f * clamp(rs / .06) * clamp(k); ctx.fillStyle = c; crackPath(w * lerp(.55, 1, clamp(heat))); ctx.fill(); } ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; const e = eOut(Math.min(1, rs / .08)), b = Math.exp(-rs * 5); lglow(tx, yL - 60, 330 * e, '95,215,35', .36 * b); lglow(tx, yL - 40, 175 * e, '185,255,80', .60 * b); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, R, '90,225,40', .30 * clamp(heat)); ctx.restore(); ctx.restore();
+          ring(false);
+          // the column: a few tall licks from one root, torn off at the foot as it burns out
+          const up = eOut(clamp(rs / .10)), die = eIn(clamp((rs - .12) / .50)); if (die < 1) { flames(COL.map(k => ({ x: tx + k.x * (1 - .35 * die), y: yL + 10 - Math.abs(k.x) * .13, w: k.w * 1.25 * (1 - .45 * die), h: k.h * up * (1 - .78 * die), lean: k.x * .5, curl: 9 + k.h * .045, ph: k.ph, sp: 15 })), t, 1 - die ** 4); lglowBed(tx, yL + 2, 80 * up * (1 - .5 * die), 1 - die); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, yL - 110, 170 * up, '90,225,40', .30 * (1 - die)); lglow(tx, yL - 12, 60 * up, '250,255,215', Math.exp(-rs * 16)); ctx.restore(); }
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, yL - HR * .45, 92, '255,150,55', .40 * clamp((rs - .1) * 2.5)); lglow(tx, yL - 30, 55, '255,190,90', .2 * clamp((rs - .1) * 2.5)); ctx.restore(); }
+        PS.draw(f); drawEmbers(EMB, f, FELC);
+        if (rs >= 0) { const hp = HR * popIn(rs), turn = .22 * Math.sin(rs * .8), heat = Math.exp(-rs * 1.7); stuck(5, tx, ty, hp, 0, 0, 0, turn); if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '235,255,185', .9, 0, heat * .8); ctx.restore(); } ring(true); }
+        ctx.restore();
+        if (rs >= .42) fuseName(st, x, yL + 68, rs - .42, f, t, FELC); } }; } };
+defSound('BL5', 5, () => { const T = { peek: .72, wide: 1.12, blaze: 1.46, shut: 1.84, rel: 2.20 };
+  tone(41, 1.8, .16, 'sine', .05, 1.18, 1.0); tone(61.7, 1.5, .07, 'triangle', .25, 1.06, .9);   // the dark piling up: two low notes that don't agree
+  tone(92.5, .5, .07, 'triangle', T.peek, .94, .08); tone(98, .5, .05, 'triangle', T.peek, .95, .08);   // the lids part
+  tone(55, .7, .22, 'sawtooth', T.wide, .82, .05); tone(110, .45, .06, 'triangle', T.wide, .9, .03); tone(233, .8, .035, 'sine', T.wide + .02, .97, .06); tone(247, .8, .03, 'sine', T.wide + .02, .97, .06);   // they open
+  tone(65, .42, .14, 'sawtooth', T.blaze, 1.35, .16);   // the blaze: a growl that climbs
+  tone(150, .07, .22, 'sine', T.shut, .4); tone(48, .22, .2, 'sine', T.shut, .6);   // snap shut
+  tone(660, .28, .018, 'sine', T.shut + .12, 1.3, .1);   // the spark
+  const h = T.rel; tone(62, 1.7, .5, 'sine', h, .45); tone(31, 2.3, .34, 'sine', h); tone(124, .16, .2, 'triangle', h, .35); tone(82, .9, .12, 'sawtooth', h + .02, .55, .01);   // hellfire
+  [1, 1.189, 1.498, 2].forEach((m, i) => bell(220 * m, 2.4, .075, h + .05 + i * .045)); bell(554.4, 1.8, .045, h + .42);   // minor, ending on a bright major third
+  [0, .15, .32, .5, .7].forEach((d, i) => tone(SCALE[i % 5] * 2, .18, .012, 'sine', h + .47 + d, 1, .02)); bell(880, 1.6, .03, h + 1.35); });
+// ---------- BURNING LEGION, round 4: three scenes of fel magic, no demons ----------
+// LR1 The ritual: a circle of fire is drawn on the ground and burning runes stand up out of it, one after another, faster and
+//     faster. The centre pulls all of it in. Dark, one point; then the ground erupts and throws the weapon up.
+// LR2 The fel portal: a point of fire eats a wide, round, broken gate through the air. It drinks what is near, then collapses.
+//     Dark, one point; then it blows open: the edge breaks into burning pieces and the weapon comes out of the depth at you.
+// LR3 The breaking seal: iron chains shoot in from the dark and bind a fel core. It heaves against them, they glow, they crush
+//     it. Dark, one point; then every link snaps at once and the fire goes out along the lines the chains held.
+// Drawn flat like the rest of the addon: shapes in two to four shades, light around them. Three causes, three silhouettes.
+
+// flames that burn in any direction: l.a is where they point (-PI/2 is up)
+const rotAt = (x, y, a, fn) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); fn(); ctx.restore(); };
+function dflames(L, t, a, C = FLAT) { if (a <= 0) return; const A0 = ctx.globalAlpha; ctx.globalAlpha = A0 * a; C.forEach(([c, kw, kh], ci) => { ctx.fillStyle = c; for (const l of L) if (l.h > 2 && !(ci === 3 && l.h < 30)) rotAt(l.x, l.y, l.a === undefined ? -Math.PI / 2 : l.a, () => { ctx.beginPath(); if (l.pt) { ctx.moveTo(l.w * kw * .5, -1); ctx.lineTo(0, l.h * .55 * l.pt * kh); ctx.lineTo(-l.w * kw * .5, -1); ctx.closePath(); } tongue({ ...l, x: 0, y: 0 }, kw, kh, t); ctx.fill(); }); }); ctx.globalAlpha = A0; }
+// a ribbon along points [x, y, half width]
+function ribbon(P, k, c, close) { const n = P.length, A = [], B = []; for (let i = 0; i < n; i++) { const p = P[close ? (i - 1 + n) % n : Math.max(0, i - 1)], q = P[close ? (i + 1) % n : Math.min(n - 1, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, w = P[i][2] * k; A.push([P[i][0] - dy / l * w, P[i][1] + dx / l * w]); B.push([P[i][0] + dy / l * w, P[i][1] - dx / l * w]); } if (close) { ctx.fillStyle = c; ctx.beginPath(); A.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); B.reverse().forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); ctx.fill('evenodd'); } else fillP(A.concat(B.reverse()), c); }
+const FEL4 = ['rgb(24,112,22)', 'rgb(84,214,34)', 'rgb(180,248,70)', 'rgb(246,255,195)'];
+const add = fn => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; fn(); ctx.restore(); };
+// broad flat rays that open and thin out: uneven widths, lengths and gaps
+function rays(x, y, r0, r1, seed, n, w, a, c = '120,235,50') { if (a <= 0) return; add(() => { let th = h01(seed) * 6; for (let i = 0; i < n; i++) { const L = lerp(r0, r1, .35 + .65 * h01(seed + i * 3)), W = w * (.4 + 1.1 * h01(seed + i * 7)), g = ctx.createRadialGradient(x, y, 0, x, y, L); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); fillP([[x + Math.cos(th - W * .2) * 8, y + Math.sin(th - W * .2) * 8], [x + Math.cos(th - W) * L, y + Math.sin(th - W) * L], [x + Math.cos(th + W) * L, y + Math.sin(th + W) * L]], g); th += 6.283 / n * (.45 + 1.1 * h01(seed + i * 11)); } }); }
+// sparks are burnt slivers: flat, crooked, pointed at both ends, no round head
+function slivers(L, f) { for (const p of L) { const k = p.age / p.life; if (k >= 1) continue; const sp = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / sp, uy = p.vy / sp, l = clamp(sp * .030, 3, 20) * (.6 + p.s * .22), w = p.s * (1 - k * .5), z = p.s % 1 - .5, Q = m => [[p.x + ux * l * m, p.y + uy * l * m], [p.x - uy * w * m + ux * l * z * .5, p.y + ux * w * m + uy * l * z * .5], [p.x - ux * l * m, p.y - uy * l * m], [p.x + uy * w * .55 * m - ux * l * z * .4, p.y - ux * w * .55 * m - uy * l * z * .4]]; ctx.save(); ctx.globalAlpha *= clamp((1 - k) * 2.2); if (p.c) add(() => lglow(p.x, p.y, w * 5, '110,235,35', .35)); fillP(Q(1.35), FEL4[k > .5 ? 0 : 1]); fillP(Q(.8), FEL4[k > .6 ? 1 : 3]); ctx.restore(); } }
+// the frame all three share: time, fades, the item, its name. A scene brings build(B), which returns { upd, back, front }
+function felScene(T, o, build) { return { q: 5, name: o.name, desc: o.desc, make(q, x, y) { const st = { age: 0, out: -1, dead: false }, B = { st, T, tx: x, cy: y - 10, yL: y + 53, HR: 161, PS: R10parts(), EMB: [], t: 0, rs: -1, f: 1 }, s = build(B), ny = B.yL + (o.ny || 68);
+    B.spark = (x, y, a, v, c) => B.EMB.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, s: c === 2 ? rnd(3.6, 5.4) : c ? rnd(2.1, 3.2) : rnd(.8, 1.5), age: 0, life: c === 2 ? rnd(.5, .75) : rnd(.35, .85) });
+    // the light that waits alone in the dark
+    B.point = (x, y, d) => add(() => { const pu = .86 + .14 * Math.sin(B.t * 53) * Math.sin(B.t * 37); lglow(x, y, 15 + 28 * d * d, '120,240,50', .75 * pu); lglow(x, y, 4 + 7 * d * d, '250,255,225', pu); });
+    B.item = (x, tip, k, hot) => { const hp = B.HR * k, turn = .20 * Math.sin(Math.max(0, B.rs) * .8); if (!B.slv) { B.slv = true; slivers(B.EMB, B.f); } if (hp < 3) return; stuck(5, x, tip, hp, 0, 0, 0, turn); if (hot > .02) add(() => tintModel(5, x, tip - hp / 2, hp, turn, Math.PI, '235,255,185', .9, 0, hot)); };
+    B.own = k => add(() => { lglow(x, B.cy, 96, '255,150,55', .40 * clamp(k)); lglow(x, B.cy + 34, 56, '255,190,90', .18 * clamp(k)); });
+    return { get done() { return st.dead; }, T, cam() { return null; },
+      update(dt) { st.age += dt; const t = B.t = st.age; if (st.rel === undefined && t >= T.rel) { st.rel = st.age; s.release && s.release(); } B.rs = st.rel !== undefined ? t - st.rel : -1;
+        for (const p of B.EMB) { p.age += dt; const d = Math.exp(-3.4 * dt); p.vx = p.vx * d + Math.sin(p.age * 5 + p.s * 9) * 50 * dt; p.vy = p.vy * d - 36 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } s.upd && s.upd(dt);
+        fuseStep(st, B.PS, dt, null); B.PS.step(dt); if (st.rel !== undefined && st.out < 0 && !STAY() && B.rs > 1.4 + HOLD[5]) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out > 1) st.dead = true; } },
+      draw() { const t = B.t, rs = B.rs, f = B.f = fadeOf(st); dimAll((.58 * clamp(t / .4) + .18 * (rs < 0 ? clamp((t - T.dark) / .06) : 0)) * (rs >= 0 ? 1 - clamp((rs - 1.0) / .7) : 1) * f); ctx.save(); ctx.globalAlpha = f; s.draw(); B.PS.draw(f); if (!B.slv) slivers(B.EMB, f); B.slv = false; s.front && s.front(); ctx.restore(); if (rs >= T.name) fuseName(st, x, ny, rs - T.name, f, t, FELC); } }; } }; }
+
+// ===== 1. the ritual =====
+// the runes: a few blades each [from, bend, to, width], in a box one high. Our own marks
+const RUNES = [
+  [[-.06, 1.10, .04, -.04, .20], [-.06, .98, .46, .60, .17], [.04, .36, -.40, .62, .16], [.26, .30, .48, .14, .13]],
+  [[.38, 1.06, -.34, .54, .18], [-.34, .62, .34, -.02, .18], [.02, .40, .48, .58, .14]],
+  [[-.44, .88, .46, 1.02, .17], [.32, 1.04, -.06, -.04, .19], [.14, .48, -.40, .20, .15], [-.46, .64, -.22, .50, .12]],
+  [[-.32, 1.08, -.20, -.02, .19], [-.32, 1.0, .44, .54, .17], [.44, .60, -.10, .24, .15]],
+  [[-.42, 1.06, .04, -.02, .19], [.44, 1.0, .0, .08, .18], [-.18, .50, .50, .62, .14]],
+  [[-.32, .0, .12, 1.10, .19], [.08, 1.06, .46, .34, .17], [.48, .40, .06, .22, .14], [-.46, .72, -.20, .86, .12]]];
+// each cut is a wedge: blunt where the chisel went in, narrowing to a point, one side a little fuller
+function runePath(g, k, w) { ctx.beginPath(); for (const [x0, y0, x1, y1, ww] of RUNES[g]) { const dx = (x1 - x0) * k, dy = (y1 - y0) * k, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, h = ww * .55 * w, e = .10 * ww * w * 3, P = (u, v) => [x0 + ux * u - uy * v, -(y0 + uy * u + ux * v)]; [P(-e * .9, 0), P(l * .13, h), P(l * .5, h * .74), P(l + e * .9, 0), P(l * .5, -h * .62), P(l * .10, -h * .80)].forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); } }
+OPTS.LR1 = felScene({ draw: .15, rune: .62, suck: 2.02, dark: 2.40, rel: 2.62, name: .74 }, { name: 'The ritual', ny: 82 }, B => { const { T, tx } = B, gy = B.yL + 8, FY = .25, R = 186, tip = gy - 34;
+    const tongues = seed => { const L = []; let u = .015, i = 0; while (u < .99) { const z = h01(seed + i * 3), b = z > .74 ? 2 : z > .36 ? 1 : 0; L.push({ u, w: [11, 17, 24][b] * (.8 + .5 * h01(seed + i)), h: [.24, .48, .92][b] * (.75 + .5 * h01(seed + i * 5)), ph: h01(seed + i * 7) * 9, sp: 7 + 4 * h01(seed + i * 11), g: h01(seed + i * 13), b: h01(seed + i * 23) - .5 }); u += h01(seed + i * 17) > .84 ? .07 + .04 * h01(i) : .018 + .030 * h01(seed + i * 19); i++; } return L; }, RB = tongues(3), RF = tongues(41);
+    // the ground: uneven cells; a crack is the seam between two of them, wide near the middle and closing outward
+    const CR = []; { const S = []; for (let i = 0; i < 58; i++) { const a = i * 2.39996 + rnd(-.35, .35), r = 1.18 * Math.sqrt((i + .5) / 58); S.push([Math.cos(a) * r + rnd(-.05, .05), Math.sin(a) * r + rnd(-.05, .05)]); }
+      S.forEach((p, i) => { let P = [[-2, -2], [2, -2], [2, 2], [-2, 2]].map(v => ({ v, n: -1 })); S.forEach((q, j) => { if (i === j) return; const nx = q[0] - p[0], ny = q[1] - p[1], c = (q[0] ** 2 + q[1] ** 2 - p[0] ** 2 - p[1] ** 2) / 2, N = []; for (let k = 0; k < P.length; k++) { const A = P[k], B = P[(k + 1) % P.length], da = A.v[0] * nx + A.v[1] * ny - c, db = B.v[0] * nx + B.v[1] * ny - c, X = () => { const m = da / (da - db); return [A.v[0] + (B.v[0] - A.v[0]) * m, A.v[1] + (B.v[1] - A.v[1]) * m]; }; if (da <= 0) { N.push(A); if (db > 0) N.push({ v: X(), n: j }); } else if (db <= 0) N.push({ v: X(), n: A.n }); } P = N; });
+        for (let k = 0; k < P.length; k++) if (P[k].n > i) { const A = P[k].v, B = P[(k + 1) % P.length].v, ra = Math.hypot(...A), rb = Math.hypot(...B); if (Math.min(ra, rb) < .9 && Math.max(ra, rb) < 1.12 && h01(i * 31 + k) > .10 + .45 * Math.min(ra, rb) ** 2) CR.push({ A, B, ra, rb, k: .55 + .9 * h01(i * 7 + k) }); } }); }
+    const crackPath = W => { ctx.beginPath(); for (const c of CR) { const dx = c.B[0] - c.A[0], dy = c.B[1] - c.A[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, sq = W * c.k * lerp(.34, 1, Math.abs(ny)), wa = sq * clamp(1.02 - c.ra), wb = sq * clamp(1.02 - c.rb), mx = (c.A[0] + c.B[0]) / 2 + nx * .09 * (c.k - 1), my = (c.A[1] + c.B[1]) / 2 + ny * .09 * (c.k - 1), wm = (wa + wb) * .62; ctx.moveTo(c.A[0] + nx * wa, c.A[1] + ny * wa); ctx.lineTo(mx + nx * wm, my + ny * wm); ctx.lineTo(c.B[0] + nx * wb, c.B[1] + ny * wb); ctx.lineTo(c.B[0] - nx * wb, c.B[1] - ny * wb); ctx.lineTo(mx - nx * wm, my - ny * wm); ctx.lineTo(c.A[0] - nx * wa, c.A[1] - ny * wa); ctx.closePath(); } };
+    // where the runes stand (0 is the front), when each one lights (faster and faster, jumping about), how big it is
+    const N = [[.40, .00, 1.06, 0], [3.16, .34, 1.0, 3], [5.62, .60, 1.0, 2], [1.24, .82, .96, 4], [4.56, 1.00, .94, 1], [2.34, 1.15, .98, 5]].map(([a, d, s, g], i) => { const c = Math.sin(a), n = Math.cos(a); return { a, at: T.rune + d, s: s * (66 + 9 * n), g, x: c, y: n, i, tilt: .14 * (h01(i * 5) - .5), out: h01(i * 13) * .12 }; }).sort((p, q) => p.y - q.y);
+    const ang0 = -2.5, run = t => { const u = clamp((t - T.draw) / .62); return 6.283 * (u * .45 + .55 * u * u); }, P = (a, r) => [tx + Math.sin(a) * r, gy + Math.cos(a) * r * FY];
+    const COL = [[-98, 34, 96, 6], [-66, 46, 236, 2], [-34, 40, 150, 5], [-6, 88, 380, 1], [36, 60, 262, 7], [64, 34, 118, 3], [92, 44, 172, 8]];
+    const pull = t => clamp((t - T.suck) / (T.dark - T.suck));
+    const circ = near => { const t = B.t, rs = B.rs, p = pull(t), lit = run(t); if (t < T.draw) return; let r = R, hh, al = 1; if (rs < 0) { r = lerp(R, 5, eIn(p)); hh = lerp(26, 40, clamp((t - T.rune) / 1.3)) * (1 - eIn(clamp((p - .6) / .4))); if (p >= 1) return; } else { const o = eOut(clamp(rs / .28)); r = lerp(30, R + 12, o); hh = 104 * eOut(clamp(rs / .10)) * lerp(1, .13, eInOut(clamp((rs - .22) / .75))) * (1 - eInOut(clamp((rs - 1.1) / 1.3))); al = clamp((2.1 - rs) * 4); if (rs > 2.1) return; }
+      const sp = rs >= 0 ? 0 : eIn(p) * 1.7, L = (near ? RF : RB).map(k => { const a = near ? Math.PI / 2 - Math.PI * k.u : Math.PI / 2 + Math.PI * k.u, d = ((a - ang0) % 6.283 + 6.283) % 6.283, on = rs >= 0 ? 1 : clamp((lit - d) * 4), [x, y] = P(a + sp, r * (1 + .03 * wave(k.u * 9, near ? 3 : 7))), h = hh * 1.2 * (near ? .7 : 1) * k.h * on * (.85 + .2 * wave(t * k.sp * .8 + k.ph, k.ph)); return { x, y: y + 2, w: k.w * clamp(r / 90, .4, 1), h, lean: rs >= 0 ? h * .55 * Math.sin(a) : h * .4 * k.b - Math.sin(a + sp) * h * 1.5 * eInOut(clamp(p * 2.5)), curl: Math.min(14, h * .22), ph: k.ph, sp: k.sp, on, a }; });
+      // the line itself, burnt in as the fire runs: thick and thin, never a drawn ring
+      const seg = [], m = 70; for (let i = 0; i <= m; i++) { const a = near ? Math.PI / 2 - Math.PI * i / m : Math.PI / 2 + Math.PI * i / m, d = ((a - ang0) % 6.283 + 6.283) % 6.283, on = rs >= 0 ? 1 : clamp((lit - d) * 6), [x, y] = P(a + sp, r * (1 + .012 * wave(i * .35, near ? 1 : 5))); seg.push([x, y, (5.4 + 2.6 * wave(i * .5, near ? 2 : 6)) * on * clamp(r / 80, .4, 1) * (rs < .5 ? 1 : clamp(1.9 * (1 - clamp((rs - .5) / 1.5)) + .9 * wave(i * .42 + (near ? 0 : 9), 7) - .55 * clamp((rs - .5) * 2)))]); }
+      ctx.save(); ctx.globalAlpha *= al; for (const [k, c] of [[1.25, FEL4[0]], [.80, FEL4[1]], [.34, FEL4[3]]]) ribbon(seg, k, c); flames(L, t, 1); ctx.restore(); add(() => { for (const l of L) if (l.h > 12) lglow(l.x, l.y - l.h * .35, l.h * .8 + 12, '80,220,36', .15); });
+      if (rs < 0 && t < T.draw + .64) { const a = ang0 + lit, [x, y] = P(a, R); if ((Math.cos(a) > 0) === near) { flames([[-6, 14, 40, 1], [2, 20, 66, 4], [8, 13, 34, 7]].map(([dx, w, h, ph]) => ({ x: x + dx, y: y + 4, w, h: h * (.9 + .2 * wave(t * 12, ph)), lean: -Math.cos(a) * 34, curl: 8, ph, sp: 16 })), t, clamp((T.draw + .64 - t) / .06)); add(() => lglow(x, y - 8, 52, '150,245,60', .6)); } } };
+    // a rune: burnt into the ground, then standing over it in fire
+    const mark = (n, heat, a) => { if (a <= 0) return; const [x, y] = P(n.a, R * .80); ctx.save(); ctx.translate(x, y + 6); ctx.scale(n.s * 1.15, n.s * .52); ctx.globalAlpha *= a; for (const [w, c, k] of [[1.9, 'rgb(6,18,7)', 1], [1.15, 'rgb(26,104,22)', 1], [.95, FEL4[1], heat], [.40, FEL4[3], heat * 1.5 - .6]]) if (k > 0) { ctx.save(); ctx.globalAlpha *= clamp(k); ctx.fillStyle = c; runePath(n.g, 1, w); ctx.fill(); ctx.restore(); } ctx.restore(); };
+    const stand = near => { const t = B.t; if (B.rs >= 0) return; for (const n of N) { if ((n.y > 0) !== near || t < n.at) continue; const k = t - n.at, u = clamp((t - T.suck - n.out) / (T.dark - T.suck - .13)), e = eIn(u), pop = eOut(clamp(k / .16)), hot = .55 + .6 * Math.exp(-k * 5) + .25 * clamp((t - T.suck + .5) / .5); if (u >= 1) continue;
+        const a = n.a + 1.5 * e, r = R * .80 * (1 - e), [gx, gy2] = P(a, r), x = gx, y = lerp(gy2 - 5 + 1.5 * wave(t * 2 + n.i, n.i), gy - 42, e), s = n.s * (1 - .82 * e) * (.7 + .3 * pop) * (1 + .22 * Math.exp(-k * 9));
+        add(() => { lglow(x, y - s * .5, s * 1.25, '90,225,40', .34 * hot * (1 - .5 * e)); ctx.save(); ctx.translate(gx, gy2 + 4); ctx.scale(1, .3); lglow(0, 0, s * (.8 + .9 * Math.exp(-k * 7)), '150,245,60', .5 * (1 - e)); ctx.restore(); });
+        // it catches with a burst at its foot, and keeps burning off its top edge
+        const fl = Math.exp(-k * 6), Lf = [[-.30, 15, .50, 2], [.02, 20, .95, 5], [.28, 14, .62, 8]].map(([dx, w, h, ph]) => ({ x: x + dx * s, y: y + 3, w: w * (1 - .6 * e), h: s * h * (.36 + 1.5 * fl) * (.85 + .25 * wave(t * 8 + ph, ph + n.i)), lean: 6 * dx, curl: 7, ph: ph + n.i, sp: 11 })); flames(Lf, t, .85);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(n.tilt + e * 1.1); ctx.scale(s, s); for (const [w, c] of [[2.25, 'rgba(8,40,10,.80)'], [1.65, FEL4[0]], [1.08, FEL4[1]], [.70, FEL4[2]], [.36, FEL4[3]]]) { ctx.fillStyle = c; runePath(n.g, clamp(k / .13 + .15), w); ctx.fill(); } ctx.restore(); } };
+    return { release() { for (let i = 0; i < 58; i++) { const c = i < 20 ? 1 : 0; B.spark(tx + rnd(-30, 30), gy - rnd(5, 30), -Math.PI / 2 + (Math.random() < .7 ? rnd(-.42, .42) : rnd(-1.2, 1.2)), rnd(300, c === 2 ? 760 : 1150), c); } },
+      upd(dt) { if (B.rs > .7 && B.st.out < 0) { B.em = (B.em || 0) + dt * (B.rs < 2 ? 15 : 7); while (B.em >= 1) { B.em--; const n = pick(N), [x, y] = P(n.a, R * .80); B.PS.add({ kind: 'ember', x: x + rnd(-14, 14), y, vx: rnd(-6, 6), vy: -rnd(20, 52), drag: .5, g: -9, wob: 20, s: rnd(1, 2), life: rnd(1.1, 2.3), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } } },
+      draw() { const t = B.t, rs = B.rs, f = B.f, p = pull(t);
+        // the ground darkens inside the circle
+        const gk = clamp((t - T.draw) / .7); ctx.save(); ctx.translate(tx, gy); ctx.scale(R * 1.16, R * 1.16 * FY); const sg = ctx.createRadialGradient(0, 0, .2, 0, 0, 1); sg.addColorStop(0, 'rgba(8,10,7,.84)'); sg.addColorStop(.78, 'rgba(8,10,7,.62)'); sg.addColorStop(1, 'rgba(8,10,7,0)'); ctx.fillStyle = sg; ctx.globalAlpha = f * gk; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore();
+        if (rs >= 0) { const heat = .22 + 1.05 * Math.exp(-rs * .75), g = eOut(clamp(rs / .24)), RR = R * .92 * (.25 + .75 * g); ctx.save(); ctx.translate(tx, gy); ctx.scale(RR, RR * FY); for (const [w, c, k] of [[.066, 'rgb(20,92,18)', 1], [.042, 'rgb(98,220,36)', heat], [.020, 'rgb(236,255,160)', heat * 1.1 - .25]]) if (k > 0) { ctx.globalAlpha = f * clamp(rs / .05) * clamp(k); ctx.fillStyle = c; crackPath(w * lerp(.5, 1, clamp(heat))); ctx.fill(); } ctx.restore(); }
+        // the runes' marks stay in the ground: dark while they stand, all lit by the eruption, then each cools in its own time
+        for (const n of N) { const k = t - n.at; if (k > 0) mark(n, rs < 0 ? .25 * (1 - p) : (1.25 * Math.exp(-Math.max(0, rs - .15) * (.35 + .35 * h01(n.i * 3))) + .22 + .12 * wave(t * 2.2 + n.i, n.i)), rs < 0 ? clamp(k / .1) * .9 : 1); }
+        circ(false); stand(false);
+        // everything goes to the middle
+        if (rs < 0 && t > T.suck) { const e = eIn(p); add(() => { lglow(tx, gy - 34, 30 + 90 * e * (1 - clamp((t - T.dark) / .05)), '130,240,50', .55 * e); }); if (t > T.dark - .08) B.point(tx, gy - 34, clamp((t - T.dark) / (T.rel - T.dark))); }
+        stand(true); if (rs < 0) circ(true);
+        if (rs >= 0) { const up = eOut(clamp(rs / .13)), die = eInOut(clamp((rs - .30) / .50)), b = Math.exp(-rs * 4.5); add(() => { lglow(tx, gy - 110, 330 * up, '95,215,35', .42 * b); lglow(tx, gy - 60, 200 * up, '185,255,80', .55 * b); });
+          if (die < 1) { flames(COL.map(([x, w, h, ph]) => ({ x: tx + x * (1 - .5 * die), y: gy + 12 - Math.abs(x) * .10, w: w * 1.2 * (1 - .5 * die), h: h * up * (1 - .85 * die), lean: x * .42, curl: 10 + h * .045, ph, sp: 15 })), t, 1 - die ** 4); lglowBed(tx, gy + 2, 120 * up * (1 - .5 * die), 1 - die); }
+          B.own((rs - .35) * 2);
+          // thrown up by the eruption, hangs, comes down to its place over the circle and stays in the air
+          const v = clamp(rs / .20), dn = eInOut(clamp((rs - .30) / .42)), lift = rs < .20 ? lerp(-26, 84, eOut(v)) : rs < .30 ? 84 + 4 * Math.sin((rs - .2) * 31) : 84 * (1 - dn), hov = 3 * Math.sin((rs - .72) * 1.7) * clamp((rs - .72) * 2); B.item(tx, tip - lift + hov, lerp(.35, 1, eOut(clamp(rs / .12))), Math.exp(-rs * 1.9) * .95);
+          // it meets the air over the circle: the fire answers once, low
+          if (rs > .70) add(() => { ctx.save(); ctx.translate(tx, gy); ctx.scale(1, FY); lglow(0, 0, 150, '110,235,45', .55 * Math.exp(-(rs - .70) * 5)); ctx.restore(); }); circ(true);
+          // four of the runes keep a little fire
+          const kf = clamp((rs - .8) / .5); if (kf > 0) for (const i of [0, 2, 3, 5]) { const n = N.find(n => n.i === i), [x, y] = P(n.a, R * .80); flames([[-9, 9, 15, 1], [2, 13, 27, 4], [11, 8, 12, 7]].map(([dx, w, h, ph]) => ({ x: x + dx, y: y + 3, w, h: h * kf * (.65 + .35 * h01(i)) * (.8 + .3 * wave(t * 5 + ph + i, ph)), lean: 4, curl: 5, ph: ph + i, sp: 7 })), t, 1); } } } }; });
+
+// ===== 2. the fel portal =====
+// A wide round gate that burns open from a point, the way a hole eats through paper: hard broken edges, always as wide as it is tall
+OPTS.LR2 = felScene({ lit: .15, rip: 1.02, close: 2.00, dark: 2.18, rel: 2.42, name: .50 }, { name: 'The fel portal' }, B => { const { T, tx, cy } = B, RX = 142, RY = 126, SP = .9;
+    // the broken edge: uneven corners. Each eats outward at its own pace; ow and iw are how thick the burning edge is there
+    const V = []; { let a = .2, i = 0; while (a < 6.36) { V.push({ a, r: .88 + .24 * h01(i * 7 + 3), lag: h01(i * 5 + 1), ow: 5 + 19 * (.5 + .5 * wave(a * 1.3, 6)) ** 1.5 + 7 * h01(i * 11), iw: 4 + 6 * h01(i * 13) + 5 * (.5 + .5 * wave(a * 1.3, 6)), i }); a += .14 + .20 * h01(i * 3 + 9); i++; } }
+    const NV = V.length;
+    // spikes of fire off some corners, swept the way it turns
+    const SPK = V.filter(v => h01(v.i * 19 + 2) > .22).map(v => ({ v, h: h01(v.i * 23) > .72 ? 62 + 34 * h01(v.i) : 20 + 24 * h01(v.i * 29), w: 18 + 18 * h01(v.i * 31), ph: h01(v.i * 37) * 9 }));
+    const ARM = [[0, .62, 1.9, 0], [1.05, .40, 2.3, 1], [2.3, .74, 1.7, 0], [3.25, .30, 2.5, 2], [4.0, .58, 2.0, 1], [5.2, .66, 1.8, 0], [5.75, .26, 2.6, 2], [1.75, .22, 2.4, 2]];
+    // burnt flakes that it pulls in: small hard-cornered chips, tumbling
+    const IN = [...Array(24)].map((_, i) => ({ at: T.rip + .10 + .70 * h01(i * 3 + 1), a: h01(i * 7 + 2) * 6.283, r: 215 + 100 * h01(i * 11), d: .32 + .26 * h01(i * 13), s: h01(i * 17) > .75 ? 13 : 5 + 5 * h01(i * 19), w: .9 + .8 * h01(i * 23), k: 3 + Math.floor(h01(i * 29) * 3), sp: (h01(i * 31) - .5) * 22, i }));
+    // the pieces the edge breaks into: runs of corners, uneven
+    const PC = []; { let i = 0, n = 0; while (i < NV) { const c = 1 + Math.floor(h01(n * 7 + 4) * 2.1), z = h01(n * 11 + 1); PC.push({ i0: i, i1: Math.min(NV, i + c), v: 250 + 330 * z, life: .20 + .30 * h01(n * 13), rot: (h01(n * 17) - .5) * 4.2, up: 10 + 26 * h01(n * 19), n }); i += c; n++; } }
+    const chip = (x, y, s, k, rot, seed, hot) => { const Q = m => [...Array(k)].map((_, j) => { const a = rot + (j + .55 * h01(seed + j * 3)) / k * 6.283, r = s * m * (.65 + .6 * h01(seed + j * 7)); return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }); fillP(Q(1.35), FEL4[0]); fillP(Q(1), FEL4[1]); if (hot > .4) fillP(Q(.55), FEL4[3]); };
+    // corner i of the hole, moved out (d > 0) or in by d px. size 0..1 is how far it has burnt
+    const grow = (v, t) => { const e = (at, d, k) => k * eOut(clamp((t - at - v.lag * .10) / d)); return e(T.lit + .12, .12, .10) + e(.46, .12, .10 + .06 * v.lag) + e(.74, .13, .13 + .08 * (1 - v.lag)); };
+    const corner = (v, sz, d, j = 0) => { const c = Math.cos(v.a), s = Math.sin(v.a), q = v.r * sz * (1 + j); return [tx + c * (RX * q + d), cy + s * (RY * q + d)]; };
+    function gate(sizeOf, spin, burn, wind, fire) { const t = B.t, S = V.map(sizeOf), m = S.reduce((a, b) => a + b, 0) / NV, k = clamp(m * 1.5, .18, 1), E = (o, w) => V.map((v, i) => corner(v, S[i], o * (w ? v.iw : v.ow) * k * (1 + .16 * wave(t * 7 + v.i * 2, v.i)) * burn));
+      add(() => lglow(tx, cy, 40 + 230 * m, '70,215,36', .34 * burn));
+      // spikes first, so that they grow out of the edge
+      dflames(SPK.map(({ v, h, w, ph }) => { const [x, y] = corner(v, S[v.i], 0); return { x, y, a: v.a + SP * (.55 + .3 * h01(v.i)), w: w * k, h: h * k * fire * (.72 + .36 * wave(t * 9 + ph, ph)), lean: 4, curl: 4, ph, sp: 13 }; }), t, 1);
+      fillP(E(1.45), FEL4[0]); fillP(E(.95), FEL4[1]); fillP(E(.45), FEL4[2]);
+      // through it: black, with arms of fire turning down into the dark
+      const H = E(-.25, 1); fillP(H, FEL4[3]); const I = E(-1.0, 1); ctx.save(); poly(I); ctx.fillStyle = 'rgb(3,10,5)'; ctx.fill(); ctx.clip(); if (m > .10) { ctx.translate(tx, cy); ctx.scale(RX * m * 1.12, RY * m * 1.12); const D = ['rgb(12,50,14)', 'rgb(26,104,22)', 'rgb(92,212,38)'];
+        for (const [th, w, tw, sh] of ARM) { const A = [], Q = []; for (let i = 0; i <= 26; i++) { const r = 1.08 * (1 - i / 26) ** 1.15 + .05, a = th + spin * (1 + .12 * sh) + (tw + wind) * Math.log(1.1 / r), hw = w * .5 * (sh === 2 ? .55 : 1) * Math.min(1, (r - .04) * 3.2) * (1 + .18 * wave(r * 9 + th, th)); A.push([Math.cos(a - hw) * r, Math.sin(a - hw) * r]); Q.push([Math.cos(a + hw) * r, Math.sin(a + hw) * r]); } fillP(A.concat(Q.reverse()), D[sh]); }
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, .5); g.addColorStop(0, 'rgba(2,6,3,.96)'); g.addColorStop(1, 'rgba(2,6,3,0)'); ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); } ctx.restore(); }
+    return { release() { for (let i = 0; i < 40; i++) { const c = i < 14 ? 1 : 0, a = rnd(0, 6.283); B.spark(tx + Math.cos(a) * 24, cy + Math.sin(a) * 24, a, rnd(240, 900), c); } },
+      upd(dt) { if (B.rs > .6 && B.st.out < 0) { B.em = (B.em || 0) + dt * 6; while (B.em >= 1) { B.em--; const s = Math.random() < .5 ? -1 : 1; B.PS.add({ kind: 'ember', x: tx + s * rnd(12, 60), y: cy + rnd(-60, 70), vx: s * rnd(2, 14), vy: -rnd(16, 44), drag: .5, g: -8, wob: 22, s: rnd(.9, 1.9), life: rnd(1.1, 2.2), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } } },
+      draw() { const t = B.t, rs = B.rs;
+        if (rs < 0 && t > T.lit && t < T.dark) { const o = clamp((t - T.rip) / .26), c = eIn(clamp((t - T.close) / (T.dark - T.close))), puff = t > T.rip ? .10 * Math.exp(-(t - T.rip - .12) * 9) * clamp((t - T.rip) / .12) : 0, hold = 1 + .015 * wave(t * 5, 3) - .07 * Math.sin(Math.PI * clamp((t - T.close + .20) / .22)), dt1 = Math.max(0, t - T.rip), spin = -(1.8 * t + 2.2 * dt1 + 4.0 * dt1 ** 2 + 6 * c);
+          // it catches: a point of fire in the air
+          { const k = clamp((t - T.lit) / .1); add(() => { lglow(tx, cy, 34 * k, '120,240,50', .7 * (1 - clamp((t - .5) / .3))); lglow(tx, cy, 8 * k, '250,255,225', 1 - clamp((t - .34) / .2)); }); }
+          for (const q of IN) { const u = clamp((t - q.at) / q.d); if (u <= 0 || u >= 1) continue; const e = u * u, r = lerp(q.r, 60, e); if (r < 128) continue; const a = q.a - q.w * 1.7 * e, x = tx + Math.cos(a) * r * 1.08, y = cy + Math.sin(a) * r * .96; ctx.save(); ctx.globalAlpha *= clamp(u * 5); add(() => lglow(x, y, q.s * 2.6, '110,235,45', .35)); chip(x, y, q.s * (1 - .3 * u), q.k, q.sp * u, q.i * 31, u); ctx.restore(); }
+          gate(v => Math.max(.02, lerp(grow(v, t), 1 + puff, eOut(clamp(o * 1.12 - v.lag * .12))) * hold * (1 - c)), spin, lerp(1, .15, c), 2 * c, lerp(.45, 1, o) * (1 + .9 * Math.exp(-dt1 * 6) * o) * (1 - c));
+          if (t > T.rip) add(() => lglow(tx, cy, 270, '110,230,45', .34 * Math.exp(-dt1 * 7)));
+          if (t > T.rip + .2) add(() => { const d = clamp((t - T.rip - .2) / (T.close - T.rip - .2)); lglow(tx, cy, 10 + 18 * d, '150,245,60', .6 * d); lglow(tx, cy, 3 + 3 * d, '250,255,225', d); }); }
+        if (rs < 0 && t >= T.dark - .05) B.point(tx, cy, clamp((t - T.dark) / (T.rel - T.dark)));
+        if (rs >= 0) { const b = Math.exp(-rs * 5), g = eOut(clamp(rs / .12)); add(() => { lglow(tx, cy, 330 * g, '95,215,35', .42 * b); lglow(tx, cy, 170 * g, '190,255,90', .60 * b); }); rays(tx, cy, 90 * g, 340 * g, 21, 11, .10 * (1 - .7 * clamp(rs / .4)), .55 * (1 - clamp(rs / .42)));
+          // the edge comes back all at once and keeps going: it breaks at the corners, and the pieces burn down from their inner side
+          const open = eOut(clamp(rs / .10)); for (const p of PC) { const u = clamp((rs - .10) / p.life); if (u >= 1) continue; const L = V.slice(p.i0, p.i1 + 1); if (p.i1 >= NV) L.push({ ...V[0], a: V[0].a + 6.283 }); const am = (L[0].a + L[L.length - 1].a) / 2, k = Math.max(0, rs - .07), go = p.v * (1 - Math.exp(-k * 4)) / 4, mx = tx + Math.cos(am) * RX * .92 * open, my = cy + Math.sin(am) * RY * .92 * open, rot = p.rot * (1 - Math.exp(-k * 1.8)) * .5, cr = Math.cos(rot), sr = Math.sin(rot), sc = lerp(1, .22, u ** 1.5), ox = Math.cos(am) * go, oy = Math.sin(am) * go - p.up * Math.max(0, rs - .3), thin = 1 + .5 * u;
+            const pt = (v, d) => { const q = v.r * .92 * open, x = tx + Math.cos(v.a) * (RX * q + d) - mx, y = cy + Math.sin(v.a) * (RY * q + d) - my; return [mx + ox + (x * cr - y * sr) * sc, my + oy + (x * sr + y * cr) * sc]; }, slab = (o0, o1) => L.map(v => pt(v, o0 * v.ow * thin)).concat(L.slice().reverse().map(v => pt(v, o1 * v.iw * thin)));
+            const al = clamp((1 - u) * 3.5); add(() => lglow(mx + ox, my + oy, 30 + 16 * L.length, '90,225,40', .34 * al * thin)); ctx.save(); ctx.globalAlpha *= al; fillP(slab(2.0, -1.8), FEL4[0]); fillP(slab(1.2, -1.5), FEL4[1]); fillP(slab(.35, -1.2), FEL4[2]); fillP(slab(-.15, -.95), FEL4[3]); ctx.restore(); }
+          for (const s of SPK) { const u = clamp(rs / (.22 + .2 * h01(s.v.i))); if (u < 1) { const [x, y] = corner(s.v, .92 * open + 1.1 * rs, 4); dflames([{ x, y, a: s.v.a + .25, w: s.w * (1 - u), h: s.h * 1.25 * (1 - .5 * u), lean: 3, curl: 4, ph: s.ph, sp: 13 }], t, 1 - u); } }
+          // a few flakes of the edge stay, circling slowly where the gate was
+          { const k = clamp((rs - .35) / .5); if (k > 0) [[.42, 112, 7.5, 4, .9], [-.12, 88, 4.5, 3, 1.2], [-.66, 124, 6, 4, .8], [3.30, 102, 9, 5, .7], [2.72, 120, 4, 3, 1.1], [3.95, 118, 5.5, 4, 1.0]].forEach(([a, r, z, n, sp], i) => { const q = a - .26 * Math.sin(rs * sp * .6 + i), x = tx + Math.cos(q) * r * 1.06, y = cy + Math.sin(q) * r * .86 + 3 * wave(t + i, i), h = .5 + .5 * wave(t * 2.1 + i * 2, i); ctx.save(); ctx.globalAlpha *= k; add(() => lglow(x, y, z * 3.2, '110,235,45', .30 + .2 * h)); chip(x, y, z, n, rs * (.5 + .4 * h01(i)) * (i % 2 ? 1 : -1) + i, i * 17, h); ctx.restore(); }); }
+          B.own((rs - .1) * 2.5); const hov = 3 * Math.sin(rs * 1.7) * clamp(rs - .5);
+          // out of the depth, toward you
+          const k = rs < .15 ? lerp(.10, 1.20, eOut(rs / .15)) : lerp(1.20, 1, eInOut(clamp((rs - .15) / .26))); B.item(tx, cy + B.HR * k / 2 + hov, k, Math.exp(-rs * 2.2) * .95); } } }; });
+
+// ===== 3. the breaking seal =====
+// an iron link, flat: seen from the front (a ring with cut corners) or from the side (a bar). heat 0..1 colours it from iron to white-green
+function link(x, y, a, s, side, heat, al) { if (al <= 0) return; ctx.save(); ctx.globalAlpha *= al; ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const oct = (l, w, c) => [[-l + c, -w], [l - c, -w], [l, -w + c], [l, w - c], [l - c, w], [-l + c, w], [-l, w - c], [-l, -w + c]], hc = (cold, h1, h2) => rgbS(heat < .5 ? mixC(cold, h1, heat * 2) : mixC(h1, h2, heat * 2 - 1)), body = hc([30, 38, 34], [34, 150, 28], [150, 244, 60]), top = hc([92, 108, 98], [110, 232, 44], [248, 255, 205]), ink = heat > .5 ? rgbS(mixC([6, 14, 8], [22, 104, 20], heat * 2 - 1)) : 'rgb(5,10,7)';
+  if (side) { fillP(oct(.60, .20, .10), ink); fillP(oct(.55, .145, .08), body); fillP([[-.47, -.135], [.47, -.135], [.42, -.03], [-.42, -.03]], top); }
+  else { const ring = (l, w, c, il, iw, ic, col) => { ctx.fillStyle = col; ctx.beginPath(); oct(l, w, c).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); oct(il, iw, ic).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); ctx.fill('evenodd'); }; ring(.66, .42, .20, .36, .13, .08, ink); ring(.61, .37, .18, .41, .18, .10, body); fillP([[-.43, -.36], [.43, -.36], [.36, -.26], [-.36, -.26]], top); fillP([[-.60, -.19], [-.52, -.14], [-.52, .10], [-.60, .16]], top); }
+  ctx.restore(); }
+OPTS.LR3 = felScene({ core: .12, crush: 2.16, dark: 2.28, rel: 2.52, name: .50 }, { name: 'The breaking seal' }, B => { const { T, tx, cy } = B, R0 = 42;
+    // the chains: from which side, how heavy, when they strike, where they cross the core, how far they reach out into the dark
+    const CH = [[-2.62, 40, .56, -9, 350], [.42, 42, .84, 7, 340], [-.98, 31, 1.06, 13, 300], [2.38, 35, 1.20, -14, 310], [-1.78, 25, 1.30, 4, 270]].map(([a, s, at, off, len], i) => ({ a, s, at, off, len, i, sag: (h01(i * 7) - .5) * 26 }));
+    const CORE = [[-1.60, 1.30, 2.35, .30], [-1.18, .95, 1.55, .42], [-2.05, 1.0, 1.85, .40], [-.72, .80, 1.15, .52], [-2.52, .78, 1.30, .50], [-.15, .74, .95, .46], [3.30, .70, .85, .50], [.80, .62, .52, .34], [2.40, .70, .62, .36], [1.62, .74, .46, .30]];
+    const HE = [[1.50, .20], [1.74, .34], [1.95, .62]];   // it heaves: when, how hard
+    const heave = t => HE.reduce((m, [at, k]) => { const d = t - at; return d < 0 ? m : Math.max(m, k * eOut(clamp(d / .06)) * Math.exp(-Math.max(0, d - .08) * 7)); }, 0), press = t => HE.reduce((m, [at, k], i) => m + (t > at ? [.10, .14, .20][i] * eOut(clamp((t - at) / .1)) : 0), 0);
+    const crush = t => eIn(clamp((t - T.crush) / (T.dark - T.crush)));
+    const radius = t => { const g = eOut(clamp((t - T.core) / .4)), hit = CH.reduce((m, c) => { const d = t - c.at; return d < 0 ? m : m + .16 * Math.exp(-d * 11); }, 0); return R0 * g * (1 + .9 * heave(t) + press(t) - hit + .04 * wave(t * 5, 1)) * (1 - crush(t)); };
+    const heatOf = (t, d) => { const b = .10 * clamp((t - 1.2) / .3) + .9 * press(t) + .55 * heave(t); return clamp((b * 2.5 - d / 150) * 1.0) * (1 - eOut(clamp((t - T.crush - .04) / .10))); };
+    // where a chain runs: straight in from the dark, over the front of the core, gone behind its far side. v is the distance from the core's middle
+    const at = (c, t, v) => { const ca = Math.cos(c.a), sa = Math.sin(c.a), r = radius(t), k = t - c.at, taut = clamp(k / .5), over = Math.abs(v) < r * 1.25 ? Math.sqrt(Math.max(0, 1 - (v / (r * 1.25)) ** 2)) : 0, wv = v > 0 ? Math.sin(v * .030 - k * 34) * 17 * Math.exp(-k * 7) * Math.sin(Math.PI * clamp(v / c.len)) : 0, sh = v > 0 ? 3.4 * heave(t) * Math.sin(t * 91 + v * .06 + c.i * 2) : 0, sag = c.sag * (1 - taut) * Math.sin(Math.PI * clamp(v / c.len)), off = (c.off * (r / R0) + Math.sign(c.off) * over * r * .16) + wv + sh + sag; return [tx + ca * v - sa * off, cy + sa * v + ca * off]; };
+    const chain = c => { const t = B.t; if (t < c.at - .13) return; const r = radius(t), pitch = c.s * .92, head = t < c.at ? lerp(c.len, -r, (t - c.at + .13) / .13) : -Math.max(r * .92, 4), slip = 10 * heave(t) + 14 * crush(t); let n = Math.ceil(c.len / pitch), L = []; for (let j = n; j >= -4; j--) { const v = j * pitch - slip * (j > 0 ? 1 : 0) + pitch * .3; if (v < head) break; const p = at(c, t, v), q = at(c, t, v + 6), a = Math.atan2(q[1] - p[1], q[0] - p[0]), fa = 1 - clamp((v - c.len * .50) / (c.len * .48)), curve = v < r ? .82 + .18 * Math.sqrt(Math.max(0, 1 - (v / (r + 1)) ** 2)) : 1; L.push([p[0], p[1], a, c.s * curve * lerp(1, .8, clamp(-v / 40)), (j + 40) % 2 === 1, heatOf(t, Math.abs(v)), fa]); }
+      const dk = 1 - .55 * clamp((t - T.dark) / .06); add(() => { for (const l of L) if (l[5] > .15) lglow(l[0], l[1], c.s * 1.1, '90,230,40', .26 * l[5] * l[6]); }); for (const s of [false, true]) for (const l of L) if (l[4] === s) link(l[0], l[1], l[2], l[3], s, l[5], l[6] * dk); };
+    const BIT = [];
+    return { release() { for (const c of CH) { const pitch = c.s * .92, n = Math.ceil(c.len / pitch); for (let j = -1; j <= n; j++) { const v = j * pitch + pitch * .3; if (v < 40) continue; const p = at(c, T.dark + .05, v), near = clamp(1 - v / 190), z = h01(c.i * 31 + j * 7), sp = (near > 0 ? 340 + 620 * z : 520 + 160 * z) * (.75 + .5 * near), da = near > 0 ? (h01(c.i * 17 + j * 3) - .5) * .95 * near : 0; BIT.push({ x: p[0], y: p[1], a: c.a, vx: Math.cos(c.a + da) * sp, vy: Math.sin(c.a + da) * sp, w: near > 0 ? (h01(c.i * 5 + j * 11) - .5) * 26 * near : 0, s: c.s, side: (j + 40) % 2 === 1, h: .35 + .75 * near, life: .34 + .42 * z * near + (j < 1 ? .1 : 0), age: 0, fa: 1 - clamp((v - c.len * .50) / (c.len * .48)) }); } }
+        for (let i = 0; i < 50; i++) { const e = i < 18 ? 1 : 0, c = pick(CH), a = Math.random() < .7 ? c.a + rnd(-.22, .22) : rnd(0, 6.283); B.spark(tx + Math.cos(a) * 20, cy + Math.sin(a) * 20, a, rnd(260, 1100), e); } },
+      upd(dt) { for (const b of BIT) { b.age += dt; const d = Math.exp(-3.0 * dt); b.vx *= d; b.vy *= d; b.w *= Math.exp(-1.6 * dt); b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; }
+        if (B.rs > .5 && B.st.out < 0) { B.em = (B.em || 0) + dt * 6; while (B.em >= 1) { B.em--; const s = Math.random() < .5 ? -1 : 1; B.PS.add({ kind: 'ember', x: tx + s * rnd(8, 26), y: cy + rnd(-40, 70), vx: s * rnd(2, 12), vy: -rnd(20, 50), drag: .5, g: -9, wob: 20, s: rnd(.9, 1.9), life: rnd(1, 2), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } } },
+      draw() { const t = B.t, rs = B.rs, f = B.f;
+        if (rs < 0) { const r = radius(t), hv = heave(t), pr = press(t), cr = crush(t);
+          if (t > T.core && r > 1.5) { add(() => { lglow(tx, cy, r * 3.4, '80,220,36', (.30 + .4 * hv + .25 * pr)); }); 
+            // the core: a knot of fel fire. Uneven points in every direction, longest upward, melting into one hot mass off its middle
+            dflames(CORE.map(([a, w, h, d], i) => { const a2 = a + .16 * wave(t * 1.6 + i, i); return { x: tx + r * .12 + Math.cos(a2) * r * d, y: cy + r * .34 + Math.sin(a2) * r * d, a: a2 - .62 * Math.cos(a2), w: w * r, h: h * r * (.86 + .22 * wave(t * 7 + i * 2, i)) * (1 + .35 * hv), lean: 4 * Math.sin(i * 3), curl: 6, ph: i * 1.7, sp: 10 }; }), t, 1);
+            for (const [k, c, sd] of [[.86, FEL4[1], 2], [.62, FEL4[2], 5], [.34, FEL4[3], 9]]) fillP([...Array(9)].map((_, i) => { const a = (i + .7 * h01(i + sd)) / 9 * 6.283, q = r * k * (.62 + .5 * h01(i * 3 + sd)) * (1 + .08 * wave(t * 6 + i, i)); return [tx + r * (.06 + .10 * (1 - k)) + Math.cos(a) * q, cy + r * (.22 + .12 * (1 - k)) + Math.sin(a) * q * .82]; }), c);
+            // where a chain has it, it is pinched dark
+          }
+          if (r > .5 || t > T.crush) for (const c of [CH[4], CH[2], CH[3], CH[0], CH[1]]) chain(c); else for (const c of CH) chain(c);
+          for (const c of CH) { const k = t - c.at; if (k > 0 && k < .25) { const [x, y] = at(c, t, r * .9); add(() => lglow(x, y, 48 * (c.s / 36), '190,255,90', .8 * (1 - k / .25) ** 2)); } }
+          if (t > T.dark - .04) B.point(tx, cy, clamp((t - T.dark) / (T.rel - T.dark))); }
+        else { const b = Math.exp(-rs * 5), g = eOut(clamp(rs / .10)), die = eInOut(clamp((rs - .10) / .28)); add(() => { lglow(tx, cy, 310 * g, '95,215,35', .42 * b); lglow(tx, cy, 150 * g, '190,255,90', .60 * b); });
+          // the fire leaves along the lines the chains held, longest where the heaviest were
+          if (die < 1) { const J = []; for (const c of CH) { J.push([c.a, 5.6 * c.s, 1.5 * c.s, c.i]); J.push([c.a + .26 + .1 * h01(c.i), 2.9 * c.s, .95 * c.s, c.i + 6]); J.push([c.a - .22 - .16 * h01(c.i * 3), 2.1 * c.s, .8 * c.s, c.i + 12]); } J.push([1.45, 92, 34, 21], [-3.05, 74, 26, 23], [-.35, 84, 28, 25]); dflames(J.map(([a, h, w, ph]) => ({ x: tx + Math.cos(a) * 4, y: cy + Math.sin(a) * 4, a, w: w * (1 - die) ** .8, h: h * g * (1 - .25 * die), lean: 5 * Math.sin(ph), curl: 7, ph, sp: 14 })), t, 1 - die ** 1.3); add(() => lglow(tx, cy, 60 * g, '250,255,215', Math.exp(-rs * 13))); }
+          for (const s of [false, true]) for (const q of BIT) if (q.side === s && q.age < q.life) { const u = q.age / q.life; link(q.x, q.y, q.a, q.s * (1 - .25 * u), s, clamp(q.h * (1.25 - u * 1.1)), q.fa * clamp((1 - u) * 2.6)); }
+          // three broken links are left turning in the air, cooling back to iron
+          { const k = clamp((rs - .30) / .4) * (1 - clamp((rs - 4.2) / 1.6)); if (k > 0) [[-92, 44, 34, .5, false, .40], [84, -52, 27, 2.2, true, -.55], [106, 34, 30, 1.1, false, -.30]].forEach(([x, y, z, a, sd, w], i) => { const X = tx + x * (1 + .10 * (1 - Math.exp(-rs))), Y = cy + y + 4 * wave(t * .9 + i * 2, i), h = clamp(.85 * Math.exp(-rs * (.45 + .2 * i))); add(() => lglow(X, Y, z * 1.2, '90,230,40', .4 * h * k)); link(X, Y, a + w * (1.6 * (1 - Math.exp(-rs * 1.2)) + .25 * rs), z, sd, h, k); }); }
+          B.own((rs - .1) * 2.5); B.item(tx, cy + B.HR * popIn(rs) / 2 + 3 * Math.sin(rs * 1.7) * clamp(rs - .5), popIn(rs) * lerp(.7, 1, eOut(clamp(rs / .05))), Math.exp(-rs * 2.0) * .95); } } }; });
+
+// ---------- sounds: each scene its own material. Fire and low notes, a hum that is torn, struck iron ----------
+defSound('LR1', 5, () => { const T = {}; tone(49, 2.0, .13, 'sine', .1, 1.2, .8); tone(98, .7, .05, 'triangle', .15, 1.5, .1);
+  [[.62, 146.8], [.92, 174.6], [1.16, 155.6], [1.36, 196], [1.52, 220], [1.65, 207.7], [1.75, 261.6], [1.83, 233.1], [1.89, 293.7]].forEach(([a, f], i) => { tone(f / 2, .20, .13, 'triangle', a, .7); bell(f, .7, .045 + .004 * i, a + .01); tone(70, .10, .14, 'sine', a, .5); });   // each rune: a low thump and a dark bell, never a scale going up
+  tone(82, .42, .13, 'sawtooth', 2.0, 1.9, .3); tone(660, .2, .014, 'sine', 2.42, 1.25, .08);
+  const h = 2.62; tone(58, 1.8, .52, 'sine', h, .42); tone(29, 2.4, .34, 'sine', h); tone(116, .2, .22, 'triangle', h, .35); tone(78, 1.0, .13, 'sawtooth', h + .02, .55, .01); [1, 1.189, 1.498, 2].forEach((m, i) => bell(196 * m, 2.4, .07, h + .06 + i * .05)); bell(493.9, 1.9, .05, h + .70); tone(98, .3, .12, 'sine', h + .70, .7); });
+defSound('LR2', 5, () => { [[.15, 1], [.40, 1.25], [.70, 1.6]].forEach(([a, k]) => { tone(180 * k, .09, .10 * k, 'sawtooth', a, .45); tone(66, .16, .12 * k, 'sine', a, .6); });   // three tears
+  tone(70, .5, .26, 'sawtooth', 1.0, .6, .02); tone(55, .4, .26, 'sine', 1.0, .6); [110, 116.5, 165].forEach((f, i) => tone(f, 1.05, .045, 'triangle', 1.05 + i * .03, 1.32, .25));   // ripped wide; it hums, and the hum climbs
+  tone(330, .20, .09, 'triangle', 1.98, .22); tone(120, .2, .2, 'sine', 2.10, .4); tone(740, .22, .014, 'sine', 2.2, 1.2, .08);
+  const h = 2.42; tone(74, 1.4, .46, 'sine', h, .45); tone(37, 2.0, .32, 'sine', h); tone(220, .12, .16, 'sawtooth', h, .3); [1, 1.26, 1.498, 1.888].forEach((m, i) => bell(233 * m, 2.2, .07, h + .04 + i * .035)); bell(698.5, 1.8, .04, h + .38); });
+defSound('LR3', 5, () => { tone(55, 2.0, .11, 'sine', .1, 1.15, .5);
+  const iron = (a, k, g) => { [1, 2.76, 5.4].forEach((m, i) => tone(172 * k * m, [.34, .22, .12][i], g * [.13, .06, .025][i], i ? 'sine' : 'triangle', a, .985)); tone(80, .11, g * .2, 'sine', a, .5); };   // a struck bar: three tones that don't agree
+  [[.56, .82, 1], [.84, .76, 1.1], [1.06, 1.12, .8], [1.20, .95, .9], [1.30, 1.3, .7]].forEach(q => iron(...q));
+  [[1.50, .9], [1.74, 1.15], [1.95, 1.5]].forEach(([a, k]) => { tone(62 * k, .22, .16 * k, 'sawtooth', a, 1.25, .02); tone(310 * k, .18, .022, 'triangle', a + .02, 1.08, .03); }); tone(98, .14, .2, 'triangle', 2.16, .5); tone(700, .2, .013, 'sine', 2.32, 1.2, .08);
+  const h = 2.52; tone(66, 1.3, .48, 'sine', h, .45); tone(33, 2.0, .32, 'sine', h); iron(h, .7, 1.7); iron(h + .015, 1.05, 1.2); iron(h + .035, 1.45, .9); [1, 1.26, 1.498, 2].forEach((m, i) => bell(207.7 * m, 2.2, .07, h + .06 + i * .04)); bell(622, 1.8, .045, h + .42); });
+// ===== round 7: light and energy only. One slow squeeze, one long dark hold, and a hit that is at full strength on its first frame =====
+// a burst of soft shafts, painted once per color
+const RAYART = {};
+function rayArt(key, c, seed, n = 1) { return RAYART[key] || (RAYART[key] = (() => { const v = document.createElement('canvas'); v.width = v.height = 1000; const g = v.getContext('2d'); g.filter = 'blur(5px)'; g.globalCompositeOperation = 'lighter'; let a = h01(seed) * 2, i = 0; const end = a + 6.2; while (a < end) { const w = .02 + .12 * h01(seed + i * 3) ** 1.6, L = 250 + 240 * h01(seed + i * 7), al = .10 + .32 * h01(seed + i * 11), r = g.createRadialGradient(500, 500, 20, 500, 500, L); r.addColorStop(0, `rgba(${c[0]},${al})`); r.addColorStop(.4, `rgba(${c[1]},${al * .55})`); r.addColorStop(1, `rgba(${c[1]},0)`); g.fillStyle = r; g.beginPath(); g.moveTo(500, 500); g.lineTo(500 + Math.cos(a - w) * L, 500 + Math.sin(a - w) * L); g.lineTo(500 + Math.cos(a + w) * L, 500 + Math.sin(a + w) * L); g.closePath(); g.fill(); a += (.05 + .26 * h01(seed + i * 13)) * n; i++; } g.getImageData(0, 0, 1, 1); return v; })()); }   // read once, so it is painted now and not on the hit's first frame
+const drawRays = (img, x, y, w, a, rot = 0) => { if (a <= .004) return; ctx.save(); ctx.globalAlpha *= clamp(a); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(img, -w / 2, -w / 2, w, w); ctx.restore(); };
+const FELR = ['190,255,110', '96,226,44'], GOLR = ['255,238,170', '255,190,72'];
+// one stroke of living light: wide soft edge, body, hot heart. No dark outline, that turns light into leaves
+function glowStroke(P, body, heart, a, soft = 'rgba(70,190,34,.085)') { if (a <= .01) return; ctx.save(); ctx.globalAlpha *= clamp(a); ribbon(P, 3.6, soft); ribbon(P, 2.5, soft); ribbon(P, 1.7, soft); ribbon(P, 1, body); if (heart) ribbon(P, .42, heart); ctx.restore(); }
+// chunks of burning matter: uneven, turning, three sizes
+function chunkBits(x, y, n, speed, hot) { const L = []; for (let i = 0; i < n; i++) { const z = i < n * .16 ? 2 : i < n * .5 ? 1 : 0, a = i * 2.399 + rnd(-.9, .9), v = speed * rnd([.42, .5, .5][z], [1.25, 1.05, .85][z]), w = [rnd(1.1, 1.9), rnd(2.6, 3.8), rnd(4.8, 7)][z]; L.push({ x: x + Math.cos(a) * 40, y: y + Math.sin(a) * 40, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w, age: 0, life: rnd(.34, .6) + z * .14, r: rnd(0, 6), vr: rnd(-9, 9), hot, P: [0, 1, 2, 3, 4].map(q => [q * 1.257 + rnd(-.35, .35), rnd(.55, 1.15)]) }); } return L; }
+function chunkStep(L, dt) { for (const p of L) { p.age += dt; const d = Math.exp(-3.3 * dt); p.vx *= d; p.vy = p.vy * d - 26 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } }
+function chunkDraw(L) { for (const p of L) { const q = p.age / p.life; if (q >= 1) continue; const w = p.w * (1 - q * .55), an = p.r + p.vr * p.age, G = m => p.P.map(([a, d]) => [p.x + Math.cos(a + an) * d * w * m, p.y + Math.sin(a + an) * d * w * m]), g = p.hot ? clamp(q * 2.2) : 1, c1 = mixC([255, 190, 70], [104, 220, 44], g), c0 = mixC([255, 250, 225], [196, 252, 116], clamp(q * 1.4)); ctx.save(); ctx.globalAlpha *= clamp((1 - q) * 2.4) * clamp(p.age * 11 - .7); add(() => lglow(p.x, p.y, w * 4.5, c1.map(Math.round).join(','), .6)); add(() => { fillP(G(1.2), rgbS(c1)); fillP(G(.72), rgbS(c0)); }); ctx.restore(); } }
+// a soft beam from r0 to r1: gold where it leaves, fel where it ends
+function beam(x, y, a, r0, r1, w, stops, al) { if (al <= .01) return; const ca = Math.cos(a), sa = Math.sin(a), g = ctx.createLinearGradient(x + ca * r0, y + sa * r0, x + ca * r1, y + sa * r1); for (const [at, c, v] of stops) g.addColorStop(at, `rgba(${c},${clamp(v * al).toFixed(3)})`); for (const [k, q] of [[2.5, .10], [2.1, .11], [1.75, .12], [1.42, .13], [1.12, .14], [.85, .15], [.6, .17], [.36, .22]]) { ctx.save(); ctx.globalAlpha *= q; const e = w * k; fillP([[x + ca * r0 - sa * e * r0 * .7, y + sa * r0 + ca * e * r0 * .7], [x + ca * r1 - sa * e * r1, y + sa * r1 + ca * e * r1], [x + ca * r1 + sa * e * r1, y + sa * r1 - ca * e * r1], [x + ca * r0 + sa * e * r0 * .7, y + sa * r0 - ca * e * r0 * .7]], g); ctx.restore(); } }
+// a few embers keep rising beside the weapon
+const restEmbers = (B, x, y, dt, cols) => { if (B.rs > .35 && B.st.out < 0) { B.em = (B.em || 0) + dt * 6.5; while (B.em >= 1) { B.em--; const s = Math.random() < .5 ? -1 : 1; B.PS.add({ kind: 'ember', x: x + s * rnd(16, 78), y: y + rnd(-24, 84), vx: s * rnd(2, 10), vy: -rnd(14, 42), drag: .5, g: -8, wob: 20, s: rnd(.9, 2), life: rnd(1, 2.1), rgb: pick(cols) }); } } };
+// the light that waits: it trembles, and swells in uneven beats
+function waitPoint(x, y, d, t, beats, c) { let s = .45; for (const [at, k] of beats) if (d > at) s += k * Math.exp(-(d - at) * 7); s += .55 * eIn(clamp((d - .72) / .28)); const jx = (.5 + 1.4 * d) * Math.sin(t * 71) * Math.sin(t * 43), jy = (.5 + 1.2 * d) * Math.sin(t * 59 + 1) * Math.sin(t * 37); add(() => { lglow(x + jx, y + jy, 13 + 26 * s, c, .72 * Math.min(1.1, .5 + s * .6)); lglow(x + jx, y + jy, 3.4 + 6.5 * s, '252,255,232', .95); }); }
+// the item is there at full size and full light at once, a little too big, and drops into place
+const popItem = (B, x, cy, rs) => { const kk = 1 + .20 * Math.exp(-rs * 13) - .035 * Math.exp(-(((rs - .24) / .08) ** 2)), hov = 3 * Math.sin((rs - .6) * 1.7) * clamp(rs - .6); B.item(x, cy + B.HR * kk / 2 + hov, kk, Math.exp(-rs * 2.6)); };
+
+// ----- 1. the corruption -----
+OPTS.CO = felScene({ s1: .50, s2: .95, s3: 1.32, s4: 1.60, choke: 1.80, dark: 1.98, rel: 2.44, name: .60 }, { name: 'The corruption', ny: 78 }, B => { const { T, tx } = B, CY = B.cy, GR = rayArt('gold', GOLR, 5), FR = rayArt('fel', FELR, 90); let BITS = [];
+    // how far the fel has come, 0..1: it lunges, the gold swells and throws it back a little, it lunges again, sooner each time
+    const S = [[T.s1, .24], [T.s2, .24], [T.s3, .22], [T.s4, .20]], front = t => { let f = 0; for (const [a, d] of S) { const k = t - a; if (k > 0) f += d * (eOut(clamp(k / .15)) * 1.22 - .22 * eInOut(clamp((k - .15) / .20))); } return f + .10 * eIn(clamp((t - T.choke) / (T.dark - T.choke))); };
+    const beat = t => { let g = 0; for (const [a] of S) { const k = t - (a + .24); if (k > -.12) g += (k < 0 ? eOut((k + .12) / .12) : Math.exp(-k * 9)); } return g; };
+    // the beams of it: the fel comes down each one from the dark, some far ahead of the others, and a hot seam burns where the two meet
+    const RY = []; { let a = .2, i = 0; while (a < 6.35) { const big = h01(i * 5 + 11) > .55; RY.push({ a, w: big ? .050 + .050 * h01(i * 3 + 2) : .014 + .026 * h01(i * 3 + 2), L: 150 + 170 * h01(i * 7 + 5), lag: .14 * h01(i * 11 + 1) + .56 * Math.abs(((a + .7) % 6.283 + 9.425) % 6.283 - 3.1416) / 3.1416, al: big ? .8 + .2 * h01(i * 13) : .45 + .4 * h01(i * 13), p: i * 1.9, big }); a += .06 + (big ? .10 : .02) + .42 * h01(i * 17 + 4) ** 2.2; i++; } }
+    // the burst: the same uneven beams, thrown back out all at once, gold at the root and fel at the end; a few long arcs of the whirl ride out ahead
+    const BM = []; { let a = .35, i = 0; while (a < 6.5) { const big = h01(i * 5 + 131) > .5; BM.push({ a, w: big ? .040 + .060 * h01(i * 3 + 132) : .014 + .03 * h01(i * 3 + 132), L: (big ? 215 : 165) + 200 * h01(i * 7 + 135), k: 5 + 5 * h01(i * 11 + 131), f: 5.5 + 5 * h01(i * 13 + 131), al: big ? 1 : .8, m: .16 + .34 * h01(i * 17 + 131) }); a += .08 + (big ? .12 : .02) + .34 * h01(i * 19 + 134) ** 1.8; i++; } }
+    return { release() { BITS = chunkBits(tx, CY, 26, 1350, true); }, upd(dt) { chunkStep(BITS, dt); restEmbers(B, tx, CY, dt, ['255,206,96', '190,255,70', '120,235,40']); },
+      draw() { const t = B.t, rs = B.rs;
+        if (rs < 0) { const f = clamp(front(t)), wake = eOut(clamp(t / .42)), bt = beat(t), ck = eIn(clamp((t - T.choke) / (T.dark - T.choke - .03))), live = 1 - ck, Rg = lerp(176, 26, f) * (1 + .16 * bt * (1 - f * .4)) * wake * (1 - ck * .8), fl = 1 + .05 * wave(t * 17, 3) * (1 + 3 * f);
+          // gold: the light of any good drop, and less and less of it
+          if (live > 0) add(() => { const suck = 1 - ck ** 1.3, sick = clamp((f - .45) * 1.2), g1 = mixC([255, 198, 84], [206, 214, 70], sick).join(',');
+            lglow(tx, CY, 300 * suck * (1 - .4 * f), '44,160,28', .20 * clamp(f * 1.4)); lglow(tx, CY, Rg * 1.35, g1, (.50 + .32 * bt) * fl); lglow(tx, CY, Rg * .60, '255,226,140', (.60 + .3 * bt) * fl);
+            for (const y of RY) { const turn = y.a + t * .10 + .02 * Math.sin(t * 1.3 + y.p), L = y.L * 1.25 * wake * lerp(.58, 1, eInOut(clamp(t / .72))) * suck * (1 - .62 * f) * (1 + .14 * bt + .05 * Math.sin(t * 3 + y.p)), g0 = clamp((f - y.lag * .9) / (1 - y.lag * .9)) ** .75, m = clamp((1 - g0) * .80 * (1 + .10 * bt) + .012 * Math.sin(t * 23 + y.p) * clamp(f * 4), .04, .80), gn = clamp(g0 * 9), ca = Math.cos(turn), sa = Math.sin(turn);
+              for (const [k, q] of [[2.6, .16], [1.8, .20], [1.15, .24], [.6, .34]]) { const w = y.w * k * L, g = ctx.createLinearGradient(tx, CY, tx + ca * L, CY + sa * L), e = y.al * q * (.9 + .5 * bt), c = (at, col, a) => g.addColorStop(clamp(at), `rgba(${col},${clamp(a).toFixed(3)})`); c(0, '255,232,160', e * 1.1); c(m * .55, '255,196,84', e * .8); c(m * .92, '255,190,72', e * lerp(.12, .5, gn)); c(m, '220,255,140', e * lerp(.05, .62, gn)); c(m + (1 - m) * .16, '96,220,42', e * .85 * gn); c(m + (1 - m) * .5, '48,150,30', e * .34 * gn); c(1, '40,140,28', 0); fillP([[tx - sa * w * .06, CY + ca * w * .06], [tx + ca * L - sa * w, CY + sa * L + ca * w], [tx + ca * L + sa * w, CY + sa * L - ca * w], [tx + sa * w * .06, CY - ca * w * .06]], g); } }
+            lglow(tx, CY, (14 + Rg * .17) * (1 - .5 * ck), '255,252,235', .96 * fl); });
+          if (t > T.dark - .05) waitPoint(tx, CY, clamp((t - T.dark) / (T.rel - T.dark)), t, [[.22, .28], [.50, .42]], t % .16 < .05 && t < T.rel - .15 ? '255,206,96' : '120,240,50'); }
+        else { const q0 = Math.exp(-rs * 11);
+          // what stays: a soft round breath of green
+          const tr = eInOut(clamp((rs - .10) / .35)) * lerp(.9, .55, eInOut(clamp((rs - .5) / 1))); add(() => { lglow(tx, CY, 156, '56,176,36', .46 * tr); lglow(tx, CY, 100, '110,214,54', .26 * tr); });
+          add(() => { drawRays(FR, tx, CY, 1180 + 160 * eOut(clamp(rs / .2)), .8 * Math.exp(-rs * 7)); lglow(tx, CY, 330, '110,232,50', .85 * q0); lglow(tx, CY, 200, '255,200,84', .80 * Math.exp(-rs * 12)); lglow(tx, CY, 84, '255,248,214', .85 * Math.exp(-rs * 15));
+            const gg = clamp(rs * 8 - .55), go = (c, e) => mixC(c, e, gg).map(Math.round).join(','), gA = go([255, 222, 130], [196, 250, 110]), gB = go([255, 194, 72], [122, 226, 52]);
+            for (const b of BM) { const g = 1 - Math.exp(-rs * b.k), r0 = 10 + b.L * .60 * g, r1 = b.L * (1 + .95 * g); beam(tx, CY, b.a + .10 * g, r0, r1, b.w * (1 - .35 * g), [[0, '255,236,170', 1 - Math.min(1, rs * 18)], [.14, gA, lerp(1, .12, g)], [.16 + b.m * .6, gB, .95], [.34 + b.m * .6, '140,238,60', .80], [Math.min(.92, .60 + b.m * .6), '64,190,36', .34], [1, '40,150,28', 0]], b.al * Math.exp(-rs * b.f) * 1.25); } });
+          chunkDraw(BITS); B.own((rs - .2) * 1.6); popItem(B, tx, CY, rs); } } }; });
+
+// ----- 2. the fel storm -----
+OPTS.FS = felScene({ s1: .62, s2: 1.06, s3: 1.40, s4: 1.64, shut: 1.80, dark: 1.94, rel: 2.40, name: .60 }, { name: 'The fel storm', ny: 78 }, B => { const { T, tx } = B, CY = B.cy, FR = rayArt('fel2', FELR, 31); let BITS = [], spin = 0;
+    // how wide the storm is, and, as it tightens, its strands run in to the middle, so it is a whirl and never a ring: it holds, snatches tighter, slips back a little, snatches again, sooner each time
+    const S = [[T.s1, 62], [T.s2, 52], [T.s3, 36], [T.s4, 24]], wide = t => { let r = 232 - 14 * clamp(t / T.s1); for (const [a, d] of S) { const k = t - a; if (k > 0) r -= d * (eOut(clamp(k / .13)) * 1.25 - .25 * eInOut(clamp((k - .13) / .20))); } return r * (1 - eIn(clamp((t - T.shut) / (T.dark - T.shut)))); };
+    const snap = t => { let g = 0; for (const [a] of S) if (t > a) g += Math.exp(-(t - a) * 7); return g; };
+    // fire racing round: long low strands, and tongues that lick outward and trail behind
+    const ST = [...Array(46)].map((_, i) => { const z = h01(i * 3 + 205), lick = i % 3 === 0; return { a: i * 2.399 + 1.3 * h01(i * 7 + 200), l: (lick ? .7 : .8) + 1.3 * h01(i * 11 + 201) ** 1.5, v: .8 + .45 * z, r: lick ? .98 + .10 * z : .70 + .34 * z, d: lick ? -(.14 + .24 * h01(i * 13 + 200)) : .05 + .16 * h01(i * 13 + 200), w: (lick ? 5 : 4.2) * (.4 + 1.1 * h01(i * 17 + 203)), p: i * 1.3, on: .40 * h01(i * 19 + 200), hot: h01(i * 23 + 200) > .45 }; });
+    const EM = [...Array(15)].map((_, i) => ({ a: h01(i * 3 + 300) * 6.283, r: 1.12 + .55 * h01(i * 7 + 300), v: .55 + .5 * h01(i * 11 + 300), s: .8 + 1.7 * h01(i * 13 + 300), p: i }));
+    // the release: three uneven arms of the storm swing out and are gone
+    const ARM = [[-.45, 1.0, 13, 1.55], [2.10, .80, 9, 1.15], [3.95, .54, 5, .70]], AS = []; ARM.forEach(([a, k, n, sp], g) => { AS.push({ a, R: 380 * (.7 + .4 * k), w: 34 * k, c: 1.75, l: .62, life: .30, k: 10, band: true }); for (let i = 0; i < n; i++) { const q = g * 40 + i, z = h01(q * 3 + 400), mid = 1 - Math.abs(2 * (i + .5) / n - 1), fat = h01(q * 7 + 400) ** 2.4; AS.push({ a: a + ((i + .5) / n - .5) * sp + .20 * (h01(q * 5 + 400) - .5), R: (230 + 240 * z) * (.75 + .4 * k) * (.66 + .42 * mid), w: (2.2 + 17 * fat * (.4 + .6 * mid)) * (.65 + .45 * k), c: 1.5 + .5 * h01(q * 11 + 400), l: .32 + .5 * h01(q * 13 + 400), life: .20 + .16 * h01(q * 17 + 400), k: 8 + 7 * h01(q * 19 + 400) }); } }); for (let i = 0; i < 8; i++) AS.push({ a: i * 2.399 + 1.1 * h01(i * 3 + 700), R: 200 + 260 * h01(i * 5 + 700), w: 2.2 + 2.8 * h01(i * 7 + 700), c: 1.5 + .7 * h01(i * 11 + 700), l: .3 + .4 * h01(i * 13 + 700), life: .20 + .14 * h01(i * 17 + 700), k: 8 + 8 * h01(i * 19 + 700) });
+    return { release() { BITS = chunkBits(tx, CY, 20, 1450, false); }, upd(dt) { if (B.rs < 0) spin += dt * (1.5 + 9.5 * (1 - wide(B.t) / 232) ** 1.3 + 3 * snap(B.t)); chunkStep(BITS, dt); restEmbers(B, tx, CY, dt, ['190,255,70', '120,235,40', '225,255,130']); },
+      draw() { const t = B.t, rs = B.rs;
+        if (rs < 0) { const R = wide(t), sn = snap(t), tight = 1 - R / 232, al = (.55 + .45 * tight) * (1 + .25 * sn);
+          if (R > 3) { add(() => { const g = ctx.createRadialGradient(tx, CY, R * .35, tx, CY, R * 1.6); g.addColorStop(0, 'rgba(50,170,30,0)'); g.addColorStop(.42, `rgba(76,204,38,${clamp((.10 + .34 * tight + .16 * sn) * clamp(t / .5))})`); g.addColorStop(1, 'rgba(50,170,30,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, CY, R * 1.6, 0, 7); ctx.fill();
+              for (const w of ST) { const on = eInOut(clamp((t - w.on * .7) / .40)); if (on <= 0) continue; const a0 = w.a + spin * w.v, P = [], n = 24, L = w.l * (.8 + .2 * on) * (1 + .5 * tight), heavy = .80 + .42 * Math.cos(a0 - spin * .55 - 1); for (let j = 0; j <= n; j++) { const u = j / n, a = a0 - L * u, rr = R * (w.r - (w.d + (w.d > 0 ? clamp(tight * 1.9 - .75) * (.42 + .40 * w.v - .32) * 1.5 : 0)) * u ** 1.2) * (1 + .010 * Math.sin(u * 5 + t * 5 + w.p)) * (1 + .10 * Math.cos(a - spin * .55) * (1 + tight * .6)); P.push([tx + Math.cos(a) * rr, CY + Math.sin(a) * rr, heavy * w.w * (.55 + .75 * Math.min(1, R / 120)) * Math.min(1, u * 7) ** .7 * (1 - u) ** .85 + .05]); } glowStroke(P, rgbS(mixC([44, 142, 32], [126, 236, 56], clamp(.30 + .6 * tight + .4 * sn + (w.hot ? .15 : -.15)))), w.hot || tight > .5 ? rgbS(mixC([150, 226, 76], [246, 255, 206], clamp(tight * 1.2 + sn * .3))) : null, al * on); }
+              for (const e of EM) { const r = R * e.r, a = e.a + spin * e.v, k = clamp(t / .5 - .2); lglow(tx + Math.cos(a) * r, CY + Math.sin(a) * r, e.s * 3.4, '120,236,54', .7 * k * (.6 + .4 * Math.sin(t * 9 + e.p))); lglow(tx + Math.cos(a) * r, CY + Math.sin(a) * r, e.s, '238,255,190', k); } }); }
+          // what it is winding up: a spark in the eye of it, stronger with every snatch
+          if (t > T.s2 && t < T.dark) add(() => { const h = clamp((t - T.s2) / (T.shut - T.s2)); lglow(tx + Math.sin(t * 61) * h, CY + Math.sin(t * 47) * h, (6 + 30 * h) * (1 + .5 * sn), '120,240,54', .55 * h + .2 * sn); lglow(tx + Math.sin(t * 61) * h, CY + Math.sin(t * 47) * h, 1.5 + 6 * h, '248,255,224', clamp(h * 2)); });
+          if (t > T.shut) add(() => { const g = eIn(clamp((t - T.shut) / (T.dark - T.shut))) * (1 - clamp((t - T.dark + .03) / .05)); lglow(tx, CY, 60 * g, '120,240,54', .9 * g); });
+          if (t > T.dark - .04) waitPoint(tx, CY, clamp((t - T.dark) / (T.rel - T.dark)), t, [[.18, .22], [.42, .34], [.60, .30]], '120,240,50'); }
+        else { const tr = eInOut(clamp((rs - .10) / .35)) * lerp(.9, .55, eInOut(clamp((rs - .5) / 1))); add(() => { lglow(tx, CY, 156, '56,176,36', .46 * tr); lglow(tx, CY, 100, '110,214,54', .26 * tr); });
+          add(() => { drawRays(FR, tx, CY, 1240 + 160 * eOut(clamp(rs / .2)), 1.3 * Math.exp(-rs * 7)); lglow(tx, CY, 360, '96,228,44', Math.exp(-rs * 10)); lglow(tx, CY, 260, '160,246,80', .92 * Math.exp(-rs * 11)); lglow(tx, CY, 84, '238,255,200', .85 * Math.exp(-rs * 15)); });
+          if (rs < .5) for (const w of AS) { const q = rs / w.life; if (q >= 1) continue; const h = .30 + .70 * (1 - Math.exp(-rs * w.k)), P = [], n = 22, hd = w.R * h, tl = 26 + w.R * Math.max(0, h - w.l * (1 - .35 * q)) * .9; for (let j = 0; j <= n; j++) { const u = j / n, r = lerp(tl, hd, u), a = w.a + w.c * Math.log(r / 60) * .62 + rs * 1.1; P.push([tx + Math.cos(a) * r, CY + Math.sin(a) * r, w.w * (1 - q * .72) * Math.sin(Math.PI * u ** .8) ** 1.15 + .05]); } if (w.band) { add(() => { ctx.globalAlpha *= (1 - q) * clamp(rs * 22 - .25); for (const k of [2.4, 1.7, 1.1, .6]) ribbon(P, k, 'rgba(96,226,44,.13)'); }); continue; } add(() => { const v = clamp((1 - q) * 1.7) ** 1.3; ctx.globalAlpha *= v; for (const [k, c] of [[5, 'rgba(60,180,30,.07)'], [3.4, 'rgba(70,200,34,.10)'], [2.2, 'rgba(84,216,40,.16)'], [1.4, 'rgba(116,236,54,.30)'], [.85, `rgba(170,250,92,${.55 * (1 - q * .6)})`], [.4, `rgba(240,255,210,${.8 * (1 - q) ** 1.5})`]]) ribbon(P, k, c); }); }
+          chunkDraw(BITS); B.own((rs - .2) * 1.6); popItem(B, tx, CY, rs); } } }; });
+// the hit both share in kind, not in notes: a hard low knock on the frame itself, nothing before it but the trembling light
+const HIT = (h, f) => { noise(.05, .30, 1500, .7, h, 'lowpass'); tone(f * 3.2, .13, .62, 'sine', h, .28, .002); tone(f, 1.5, .62, 'sine', h, .55, .003); tone(f / 2, 2.2, .40, 'sine', h, 1, .004); tone(f * 6, .05, .20, 'triangle', h, .4, .002); };
+defSound('CO', 5, () => { [[293.7, .050], [370, .034], [440, .026]].forEach(([f, g]) => tone(f, .70, g, 'sine', .02, 1, .25));   // the gold chord of any good drop
+  [[.50, 1, .94], [.95, .94, .92], [1.32, .87, .90], [1.60, .78, .84]].forEach(([a, k, b], i) => { tone(73.4 * (1 + i * .06), .30, .20 + .03 * i, 'sawtooth', a, .86, .012); tone(48, .26, .30, 'sine', a, .8, .01); const d = [.45, .37, .28, .30][i]; [293.7, 370, 440].forEach((f, j) => tone(f * k, d + .08, [.044, .030, .024][j] * (1 + .15 * i), 'triangle', a + .10, b, .06)); });   // each lunge drags the chord flatter; the gold answers, weaker
+  tone(110, .20, .10, 'triangle', 1.80, .45, .03); tone(587, .40, .010, 'sine', 2.0, .97, .1);   // choked. One thin tone
+  const h = 2.44; HIT(h, 58.3); tone(146.8, .42, .10, 'sawtooth', h, .5, .003); [1, 1.189, 1.498, 2, 2.378].forEach((m, i) => bell(174.6 * m, 2.4, .070 - .006 * i, h + .05 + i * .045)); bell(880, 1.8, .038, h + .56); });
+defSound('FS', 5, () => { tone(55, 1.90, .13, 'sawtooth', .02, 2.1, .5); tone(82.4, 1.86, .06, 'triangle', .06, 2.1, .5);   // the storm winds up under everything
+  [[.62, 1], [1.06, 1.19], [1.40, 1.41], [1.64, 1.68]].forEach(([a, k], i) => { tone(65.4 * k, .22, .26, 'triangle', a, 1.25, .006); tone(44, .18, .28, 'sine', a, .85, .006); tone(196 * k, .12, .05, 'triangle', a + .01, 1.12, .004); });   // it snatches tighter, higher each time, sooner each time
+  tone(220, .14, .08, 'triangle', 1.80, 2, .02); tone(932, .38, .010, 'sine', 1.98, 1.06, .1);   // shut. One thin tone
+  const h = 2.40; HIT(h, 51.9); tone(207.7, .36, .09, 'sawtooth', h, .4, .003); [1, 1.189, 1.498, 2, 2.997].forEach((m, i) => bell(155.6 * m, 2.5, .076 - .006 * i, h + .04 + i * .05)); bell(830.6, 1.9, .042, h + .60); });
+// ===== round 8: the smaller two of the set. The fire is fel in every rarity; the light inside the burst and what stays on the item are the rarity's =====
+const QG = { 2: ['34,255,60', '196,255,190'], 3: ['36,128,255', '196,226,255'], 4: ['158,58,255', '234,208,255'] };   // [glow, hot]
+// the frame both share: time, fades, the item (hovering, never in the ground), its name in the rarity's color
+function felLow(q, T, o, build) { return { q, name: o.name, desc: '', make(_, x, y) { const h = HQ[q], st = { age: 0, out: -1, dead: false }, B = { q, T, st, h, tx: x, cy: y - (o.up || 0), t: 0, rs: -1, f: 1, EM: [] }, tip = B.cy + h / 2, ny = tip + (o.ny || 34), s = build(B); B.tip = tip;
+    B.ember = (x, y, vx, vy, c, s0, life) => B.EM.push({ x, y, vx, vy, c, s: s0, age: 0, life, p: rnd(0, 6) });
+    const G = QG[q];
+    // full size and full light on its first frame, a little too big, then it drops into place
+    B.item = () => { const rs = B.rs, up = o.toss ? o.toss * (Math.exp(-rs * 11) - .55 * Math.exp(-(((rs - .22) / .10) ** 2))) : 0, k = 1 + o.pop * Math.exp(-rs * 15) - o.pop * .16 * Math.exp(-(((rs - .20) / .07) ** 2)), hp = h * k, hov = 2.2 * Math.sin((rs - .5) * 1.8) * clamp(rs - .5), turn = .22 * Math.sin(Math.max(0, rs - .3) * .9), hot = Math.exp(-rs * 4.2), cy = B.cy + hov + up;
+      if (q > 2 && rs < .5) { const D = { 3: '10,44,140', 4: '58,12,116' }[q], a = Math.exp(-rs * 6); for (const [m, v] of [[1.16, .30], [1.09, .45], [1.04, .6]]) tintModel(q, x, cy, hp * m, turn, Math.PI, D, 1, 0, v * a, 5); }   // so it never drowns in its own fire
+      stuck(q, x, cy + hp / 2, hp, 0, 0, 0, turn); if (hot > .02) add(() => tintModel(q, x, cy, hp, turn, Math.PI, G[1], .9, 0, hot)); };
+    // what stays: a soft round breath of the rarity's color
+    B.rest = () => { const a = eInOut(clamp((B.rs - .02) / .22)) * lerp(1, .72, eInOut(clamp((B.rs - .5) / 1.2))) * (.95 + .05 * Math.sin(B.t * 2.1)); add(() => { lglow(x, B.cy, h * 1.05, G[0], .42 * a); lglow(x, B.cy, h * .62, G[0], .30 * a); }); };
+    return { get done() { return st.dead; }, T, cam() { return null; },
+      update(dt) { st.age += dt; const t = B.t = st.age; if (st.rel === undefined && t >= T.rel) { st.rel = st.age; s.release && s.release(); } B.rs = st.rel !== undefined ? t - st.rel : -1; s.upd && s.upd(dt);
+        if (B.rs > .4 && st.out < 0) { B.ec = (B.ec || 0) + dt * o.motes; while (B.ec >= 1) { B.ec--; const sd = Math.random() < .5 ? -1 : 1; B.ember(x + sd * rnd(8, h * .5), B.cy + rnd(-.1, .5) * h, sd * rnd(1, 7), -rnd(10, 30), Math.random() < .4 ? G[0] : '130,240,50', rnd(.8, 1.7), rnd(.9, 1.8)); } }
+        for (const p of B.EM) { p.age += dt; const d = Math.exp(-2.6 * dt); p.vx = p.vx * d + Math.sin(p.age * 5 + p.p) * 24 * dt; p.vy = p.vy * d - 22 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } B.EM = B.EM.filter(p => p.age < p.life);
+        if (st.rel !== undefined && st.out < 0 && !STAY() && B.rs > .6 + HOLD[q]) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out > .8) st.dead = true; } },
+      draw() { const rs = B.rs, f = B.f = fadeOf(st); if (o.dim) dimAll(o.dim * clamp(B.t / .35) * (rs < 0 ? 1 + .5 * clamp((B.t - T.dark) / .06) : 1 - clamp((rs - .5) / .7)) * f); ctx.save(); ctx.globalAlpha = f; s.back && s.back(); if (rs >= 0) { B.rest(); s.burst && s.burst(); B.item(); s.front && s.front(); }
+        add(() => { for (const p of B.EM) { const k = p.age / p.life, a = clamp((1 - k) * 2) * clamp(p.age * 12); lglow(p.x, p.y, p.s * 3.6, p.c, .6 * a); lglow(p.x, p.y, p.s * 1.05, '244,255,224', a); } }); ctx.restore();
+        const nt = rs - T.name; if (nt > 0) { const u = clamp(nt / .3) * f; add(() => { ctx.save(); ctx.translate(x, ny); ctx.scale(1, .20); lglow(0, 0, 118, G[0], .20 * u); ctx.restore(); }); namePlain(q, x, ny, st, st.rel + T.name); } } }; } }; }
+// one lick of fire, the storm's own stroke: light on light, no outline. L = [x, y, half width]
+// the soft edge is a few px wide whatever the stroke's own width, or a wide flame wears a pale kite
+let LQ = null;
+function lick(L, a, hot = 1) { if (a <= .01) return; if (LQ) { LQ.push([L, a, hot]); return; } fire([[L, a, hot]]); }
+// strokes that belong together: first a little real green under all of them, so it is still green on snow, then all their light. One by one, each green would cut the light of the one before it and the fire turns to grass
+function fire(Q) { const E = (L, e) => { let M = .1; for (const p of L) M = Math.max(M, p[2]); return L.map(p => [p[0], p[1], p[2] + e * Math.min(M, 9) * Math.sqrt(p[2] / M)]); };
+  for (const [L, a] of Q) { ctx.save(); ctx.globalAlpha *= clamp(a); ribbon(E(L, .5), 1, 'rgba(40,146,24,.26)'); ribbon(E(L, .1), 1, 'rgba(52,170,28,.62)'); ctx.restore(); }
+  for (const [L, a, hot] of Q) add(() => { ctx.globalAlpha *= clamp(a); ribbon(E(L, 3), 1, 'rgba(60,180,30,.08)'); ribbon(E(L, 1.9), 1, 'rgba(70,200,34,.11)'); ribbon(E(L, 1), 1, 'rgba(84,216,40,.17)'); ribbon(E(L, .35), 1, 'rgba(112,234,52,.34)'); ribbon(L, .82, `rgba(150,244,76,${.32 + .28 * hot})`); ribbon(L, .42, `rgba(236,255,196,${.85 * hot})`); }); }
+const together = fn => { LQ = []; fn(); const q = LQ; LQ = null; fire(q); };
+// a flame standing on x, y: a few licks off one foot that lean on each other, none alike. from = how much of the foot has already torn off
+// SH: [foot, lean, height, width, bend, phase]
+const TALL = [[0, .10, 1, 1, .34, 0], [-.55, -.16, .62, .74, .40, 2.2], [.60, .26, .74, .62, -.38, 4.1], [-.15, .02, .44, .9, -.20, 1.2], [.95, .46, .36, .40, .34, 3.3]];
+// another flame of the same kind, no two alike
+const flameOf = q => { const z = i => h01(q * 31 + i), m = z(0) < .5 ? -1 : 1; return [[.05 * m, .12 * m, 1, 1, .34 * m, z(1) * 6], [-(.4 + .3 * z(2)) * m, -(.05 + .25 * z(3)) * m, .50 + .28 * z(4), .55 + .3 * z(5), .42, z(6) * 6], [(.4 + .35 * z(7)) * m, (.15 + .25 * z(8)) * m, .58 + .3 * z(9), .5 + .25 * z(10), -.40, z(11) * 6], [(.9 + .3 * z(12)) * (z(13) < .5 ? -1 : 1), .5 * (z(13) < .5 ? -1 : 1), .22 + .24 * z(14), .36, .36, z(15) * 6]]; };
+function flame(x, y, H, W, t, a, o = {}) { const from = o.from || 0, hot = o.hot ?? 1, n = o.n || 18, tear = clamp(from * 4); together(() => (o.sh || TALL).slice(0, o.k || 9).forEach(([fx, ln, hh, ww, bd, p]) => { const h1 = H * hh * (1 + .07 * Math.sin(t * 34 + p * 3)), f0 = Math.min(.97, from * (1.12 - .2 * ww)), L = []; for (let i = 0; i <= n; i++) { const v = i / n, u = lerp(f0, 1, v), wv = q => Math.sin(q * 5.2 + p - t * 13), sway = (wv(u) - wv(0) * (1 - u)) * bd * (W * .9 + H * .055) * u ** .8, foot = Math.min(1, (v + .05) * 4.5) ** .7 * (1 - v) ** 1.05, free = Math.sin(Math.PI * Math.min(1, v * .98 + .02) ** .62) ** .9 * .85; L.push([x + fx * W * (1 - .55 * u) + ln * H * .5 * u ** 1.7 + sway, y - h1 * u, W * ww * lerp(foot, free, tear) * (1 - tear * from * .85) + .05]); } lick(L, a * clamp(1.5 - from * (2.6 - 1.1 * hh)), hot); })); }
+
+// ----- Uncommon: the flare. A spark catches, one small flame, it gulps shut, and one sharp flame snaps up off the item -----
+OPTS.FG = felLow(2, { catch: .12, gulp: .29, dark: .345, rel: .38, name: .17 }, { name: 'The flare', pop: .16, ny: 32, motes: 2.6 }, B => { const { T, tx } = B, h = B.h, base = B.cy + h * .46;
+    return { release() { for (let i = 0; i < 7; i++) { const s = i % 3 ? 1 : -1; B.ember(tx + s * rnd(3, 14), base - rnd(5, h * .9), s * rnd(14, 95) * (.4 + h01(i * 7)), -rnd(30, 190), i % 3 ? '120,238,48' : QG[2][0], rnd(1, 2.3), rnd(.28, .7)); } },
+      back() { const t = B.t; if (B.rs >= 0) return;
+        const c = clamp((t - T.catch) / .085), g = eIn(clamp((t - T.gulp) / (T.dark - T.gulp))), H = 54 * eOut(c) * (1 - g), y0 = base - 4, sp = clamp(t / .05);
+        // it only glows and spits at first, then it catches
+        add(() => { const fl = t < T.catch ? .55 + .45 * Math.abs(Math.sin(t * 58)) : 1; lglow(tx, y0, 13 + 22 * c * (1 - g), '104,232,44', .55 * fl * sp); });
+        if (c > 0 && H > 3) flame(tx, y0 + 3, H, 7.5 * (1 - g * .6), t, 1, { k: 4 });
+        add(() => { lglow(tx + .7 * Math.sin(t * 71), y0, (3.2 + 2.6 * g) * sp, '250,255,226', 1); }); },
+      burst() { const rs = B.rs, G = QG[2]; add(() => { lglow(tx, B.cy, 118, G[0], .80 * Math.exp(-rs * 12)); lglow(tx, B.cy, 62, '150,255,110', .80 * Math.exp(-rs * 16)); lglow(tx, B.cy + 6, 28, '244,255,232', .9 * Math.exp(-rs * 20)); });
+        // the flame stands at full height at once, then tears off upward, foot first
+        const q = rs / .19; if (q < 1) flame(tx, base + 4, h * (1.80 + .60 * eOut(q)), 15.5 * (1 - .3 * q), B.t * .6, (1 - q) * 1.7, { from: q ** 1.3 * .80, hot: .5 * (1 - q * .5), n: 24 }); } }; });
+
+// ----- Rare: the ring. Fire runs round the ground after its own tail. It closes, slams in, and screws up out of the ground with the item -----
+OPTS.FB = felLow(3, { run: .06, close: .90, dark: 1.02, rel: 1.16, name: .30 }, { name: 'The ring', pop: .20, toss: 17, ny: 42, up: 20, motes: 3.6 }, B => { const { T, tx } = B, h = B.h, R = 104, FY = .32, gy = B.cy + h / 2 + 18, W0 = -2.2;
+    // where the head is, and how much of the circle burns behind it: slow at first, then it can almost bite its tail
+    const run = t => clamp((t - T.run) / (T.close - T.run)), head = t => W0 + 6.283 * (.62 * run(t) + 1.72 * run(t) ** 2.4), len = t => { const u = run(t); return 6.283 * (.22 * eOut(clamp(u * 3)) + .32 * u ** 1.6 + .46 * u ** 4); };
+    // the runner: strands of fire lying along the ground, streaming back off the head, the loose ends lifting. [starts, share of the length, width, rise at its end, out from the circle, phase]
+    const RN = [[0, 1, 9, 4, 0, 0], [.02, .60, 7, 17, .05, 1.7], [.10, .34, 6, 27, -.02, 3.1], [.42, .46, 5.5, 20, .04, 5.2]];
+    // the ring thrown back out along the ground, in uneven pieces
+    const OUT = [[.6, 6.75, 9.5, 0, 0], [2.9, 1.9, 13, 0, .02], [5.6, 1.2, 9, 0, -.03]];   // the first goes all the way round, thick and thin; the others lie on it. [from, length, width, how high its end stands, out from the ring]
+    const ring = () => { const t = B.t, u = run(t); if (t < T.run || t >= T.dark) return; const hd = head(t), Ln = Math.min(6.283, len(t)), cl = eIn(clamp((t - T.close - .02) / (T.dark - T.close - .02))) ** .8, k0 = 1 - cl, br = lerp(.85, 1.25, u);
+      for (const [s0, sh, w, z, out, p] of RN) { const P = [], n = 34, l = Ln * sh, a0 = hd - Ln * s0 * .6; for (let i = 0; i <= n; i++) { const v = i / n, a = a0 - l * v, r = R * k0 * (1 + out * v + .02 * Math.sin(v * 7 + p + t * 9)), lift = z * v ** 1.5 * (1 + .3 * Math.sin(t * 19 + p - v * 5)) * (.6 + .4 * k0); P.push([tx + Math.cos(a) * r, gy + Math.sin(a) * r * FY - lift - 2, w * br * Math.min(1, v * 14 + .25) ** .7 * (1 - v) ** .8 * (1 + .22 * Math.sin(v * 11 + p)) * (.82 + .22 * Math.sin(a)) + .05]); } lick(P, .92, .55 + .45 * u); }
+      if (cl < .5) { const x = tx + Math.cos(hd) * R * k0, y = gy + Math.sin(hd) * R * k0 * FY - 3; add(() => { lglow(x, y, 36, '110,236,44', .70); lglow(x, y, 10.5, '246,255,220', 1); }); } };
+    const wave3 = () => { const rs = B.rs, r = .46 + 1.42 * (1 - Math.exp(-rs * 8)), al = clamp(1.9 * Math.exp(-rs * 13) - .16); if (al <= .01) return; for (const [a0, l, w, z, o] of OUT) { const P = []; const n = l > 6 ? 56 : 30; for (let i = 0; i <= n; i++) { const u = i / n, a = a0 - rs * 2.2 - l * u, rr = R * (r + o * (.4 + u)) * (1 + .03 * Math.sin((a + rs * 2.2) * 3 + 1)); P.push([tx + Math.cos(a) * rr, gy + Math.sin(a) * rr * FY - z * u ** 1.5 * (1 + rs * 2), w * (1 - clamp(rs / .4) * .55) * (l > 6 ? .72 + .28 * Math.sin(a * 2 + 1) + .16 * Math.sin(a * 5) : Math.sin(Math.PI * (u * .97 + .015) ** .8) ** .8) * (.78 + .30 * Math.sin(a)) + .05]); } lick(P, al, clamp(1 - rs * 5)); } };
+    const G = QG[3];
+    return { release() { for (let i = 0; i < 16; i++) { const a = i * 2.399 + rnd(-.6, .6), v = rnd(40, 210) * (.5 + .6 * h01(i * 3 + 5)); B.ember(tx + Math.cos(a) * 14, gy - rnd(4, h * .8), Math.cos(a) * v, -rnd(20, 210), i % 3 === 0 ? G[0] : '124,240,48', rnd(1.1, 2.9), rnd(.35, .95)); } },
+      upd(dt) { if (B.t > T.run && B.t < T.close) { B.sp = (B.sp || 0) + dt * (10 + 26 * run(B.t)); while (B.sp >= 1) { B.sp--; const a = head(B.t) - rnd(.05, .5), x = tx + Math.cos(a) * R, y = gy + Math.sin(a) * R * FY; B.ember(x, y - rnd(2, 10), Math.sin(a) * rnd(10, 46), -rnd(16, 60), '124,240,48', rnd(.8, 1.7), rnd(.25, .55)); } } },
+      back() { const t = B.t; if (B.rs >= 0) return; const d = clamp((t - T.dark) / (T.rel - T.dark)); if (t < T.dark) add(() => { ctx.save(); ctx.translate(tx, gy); ctx.scale(1, FY * 1.1); lglow(0, 0, R * 1.35, '60,190,34', .34 * clamp(len(t) / 6.283)); ctx.restore(); }); together(ring);
+        if (t > T.dark - .02) { const y = gy - 6 - 26 * d; add(() => { lglow(tx + Math.sin(t * 71), y, 17 + 12 * d, '110,238,46', .8); lglow(tx + Math.sin(t * 71), y, 4.2 + 4 * d, '250,255,232', 1); }); } },
+      burst() { const rs = B.rs, e = k => Math.exp(-rs * k); add(() => { lglow(tx, B.cy, 205, G[0], .86 * e(8.5)); lglow(tx, B.cy, 118, '92,176,255', .74 * e(11)); lglow(tx, B.cy + 6, 50, '240,248,255', .9 * e(15));
+          // the light of it on the ground
+          ctx.save(); ctx.translate(tx, gy); ctx.scale(1, FY); lglow(0, 0, 230, G[0], .60 * e(7)); ctx.restore(); });
+          // and it goes up with the item, not out
+        add(() => { ctx.save(); ctx.beginPath(); ctx.rect(tx - 400, gy - 500, 800, 500); ctx.ellipse(tx, gy, 60, 60 * FY, 0, 0, Math.PI); ctx.clip(); ctx.translate(tx, gy - 60); ctx.scale(.36, 1.25); lglow(0, -40 * (1 - e(8)), 215, G[0], .85 * e(8)); lglow(0, -40 * (1 - e(8)), 120, '150,205,255', .85 * e(11)); ctx.restore(); });
+        together(wave3); } }; });
+
+// ----- Epic, one: rain of fire from below. Jets of fel fire burst up out of the ground, closer and sooner each time. Still. Then the big one, right under the item -----
+OPTS.EJ = felLow(4, { dark: 1.42, rel: 1.86, name: .36 }, { name: 'Rain of fire from below', pop: .20, toss: 27, ny: 48, up: 28, motes: 4.4, dim: .30 }, B => { const { T, tx } = B, h = B.h, gy = B.cy + h / 2 + 28, FY = .30, G = QG[4];
+    // [when, x, depth, height, width, which flame, how long it burns]
+    const JT = [[.16, -178, 6, 118, 15, 0, .30], [.56, 146, -12, 136, 17, 1, .28], [.86, -104, 18, 150, 18, 2, .26], [1.08, 72, 10, 168, 20, 3, .24], [1.23, -40, -6, 188, 22, 4, .20]], SH = [
+      [[0, .05, .72, 1.25, .30, 0], [-.8, -.18, .60, 1.0, .34, 2], [.85, .20, .66, .9, -.36, 4], [.3, .05, .46, .8, .3, 1]],       // low and wide
+      [[-.25, -.30, 1, .85, .26, 1.4], [.35, .28, .86, .95, -.30, 3.2], [0, 0, .42, .9, .2, 5]],                                  // split in two
+      [[0, .46, 1, .95, .24, .6], [-.5, .34, .70, .8, .30, 2.9], [.4, .52, .56, .6, -.24, 4.4]],                                  // leaning in
+      [[0, -.10, .9, 1.2, .40, 2.2], [.55, .02, 1.02, .6, -.34, 5.1], [-.6, -.14, .5, .8, .3, .5]],
+      [[.1, .06, 1, 1.15, -.36, 3.9], [-.5, -.12, .84, .9, .40, 1.1], [.62, .24, .60, .8, .34, 2.7], [-.1, 0, .42, 1.1, .2, 4.8]]];
+    // the ground over a jet: it glows and swells before it goes, and cools after
+    const vent = (x, y, w, k, hot) => add(() => { ctx.save(); ctx.translate(x, y); ctx.scale(1, FY); lglow(0, 0, w * 3.4, '70,206,36', .75 * k); lglow(0, 0, w * 1.5, '170,250,84', .8 * k * hot); lglow(0, 0, w * .62, '250,255,226', k * hot); ctx.restore(); });
+    const side = near => { const t = B.t; for (const [a, x, d, H, w, f, life] of JT) { if ((d > 0) !== near) continue; const k = t - a, X = tx + x, Y = gy + d; if (k < -.13) continue; if (k < 0) { const c = eIn((k + .13) / .13); vent(X, Y, w * (.5 + .7 * c), c, 1); continue; } const q = k / life; vent(X, Y, w * 1.35, Math.exp(-k * 6.5) * (B.rs >= 0 ? .3 : 1), Math.exp(-k * 9)); if (q >= 1) continue;
+        add(() => { lglow(X, Y - H * .35, H * .75, '80,214,40', .50 * (1 - q) ** 1.4); }); flame(X, Y + 3, H * (1 + .32 * eOut(q)), w * (1 - .3 * q), t * .7, (1 - q) * 1.8, { from: q ** 1.35 * .85, hot: .85 - q * .7, n: 22, sh: SH[f] }); } };
+    // the big one: its own shape, seven licks of three sizes round the item, the heavy ones beside it and not over it
+    const BIG = [[-.85, -.04, 1, .78, .42, .4], [.90, .12, .84, .70, -.46, 2.6], [.10, .05, 1.16, .50, .36, 4.4], [-1.35, -.16, .44, .50, .34, 1.1], [1.40, .20, .36, .46, -.34, 3.4], [.50, .20, .66, .34, .5, 5.3], [-.40, -.14, .74, .32, -.5, .9]];
+    return { release() { for (const s of [[34, 60, 420, 120], ]) for (let i = 0; i < s[0]; i++) { const z = h01(i * 3 + 41), x = (h01(i * 5 + 40) - .5) * 2; B.ember(tx + x * 34, gy - rnd(4, 120), x * rnd(40, 330), -rnd(s[1], s[2]) * (.4 + z), i % 3 === 0 ? G[0] : '124,240,48', z > .8 ? rnd(2.6, 3.8) : rnd(.9, 2.3), rnd(.35, 1)); } },
+      upd() { JT.forEach(([a, x, d, H, w], j) => { if (B.t >= a && !(B.hit ||= {})[j]) { B.hit[j] = 1; for (let i = 0; i < 6; i++) B.ember(tx + x + rnd(-w, w) * .7, gy + d - rnd(4, H * .7), rnd(-60, 60), -rnd(70, 300), '124,240,48', rnd(.9, 2.2), rnd(.25, .6)); } }); },
+      back() { const t = B.t; side(false); if (B.rs < 0) { side(true); if (t > T.dark) { const d = clamp((t - T.dark) / (T.rel - T.dark)); let s = .22 + .30 * d; for (const [at, k] of [[.24, .20], [.55, .34]]) if (d > at) s += k * Math.exp(-(d - at) * 7); s += .75 * eIn(clamp((d - .74) / .26)); vent(tx + (.6 + d) * Math.sin(t * 71), gy, 15 + 20 * s, clamp(d * 9) * Math.min(1, .45 + s * .6), 1); } } },
+      burst() { const rs = B.rs, e = k => Math.exp(-rs * k), cy = B.cy; add(() => { lglow(tx, cy - 14, 300, G[0], .95 * e(7.5)); lglow(tx, cy, 190, '186,112,255', .75 * e(10)); lglow(tx, cy + 10, 78, '250,240,255', .95 * e(14)); ctx.save(); ctx.translate(tx, gy); ctx.scale(1, FY); lglow(0, 0, 330, G[0], .75 * e(6)); lglow(0, 0, 170, '140,244,64', .85 * e(9)); ctx.restore(); });
+        const q = rs / .34; if (q < 1) flame(tx, gy + 5, 262 * (1 + .34 * eOut(q)), 40 * (1 - .22 * q), B.t * .6, (1 - q) * 1.7, { from: q ** 1.25 * .88, hot: .50 * (1 - q), sh: BIG, n: 30 }); } }; });
+
+// ----- Epic, two: the unstable core. A lump of fel fire swells and bulges, clenches, swells worse, shrinks to nearly nothing, and blows along one tilted line -----
+OPTS.EC = felLow(4, { shut: 1.36, dark: 1.54, rel: 1.86, name: .36 }, { name: 'The unstable core', pop: .22, ny: 44, up: 6, motes: 4.4, dim: .30 }, B => { const { T, tx } = B, h = B.h, CY = B.cy, G = QG[4], TI = -.40;
+    // it bulges out on one side, clenches, and bulges somewhere else. [when, which way, how far, how wide]
+    const BU = [[.46, .35, .42, .62], [.80, -2.35, .52, .70], [1.04, 1.9, .56, .55], [1.20, -.75, .74, .75]];
+    const pulse = k => k < 0 ? 0 : k < .10 ? eOut(k / .10) : Math.exp(-(k - .10) * 9) * (1 + .25 * Math.sin((k - .1) * 62));
+    const size = t => { let r = 49 * eOut(clamp((t - .03) / .36)); BU.forEach(([a], i) => { const k = t - a; if (k > 0) r += (3.5 + 1.8 * i) * eOut(clamp(k / .12)); if (k > -.09) r -= 7 * Math.exp(-(((k + .02) / .05) ** 2)); }); return r * (1 - eIn(clamp((t - T.shut) / (T.dark - T.shut))) ** .85); };
+    // the lump: hot spots that melt into one body, each swelling in its own time. Worked out small and drawn up soft; in the game it is soft glows laid over each other. [way, how far out, size, pace, phase]
+    const LB = [[0, 0, .62, 5, 0], [.5, .46, .40, 7.3, 1], [1.5, .40, .46, 6.1, 2.6], [2.5, .52, .36, 8.7, 4.1], [3.5, .44, .44, 6.7, .4], [4.35, .56, .38, 9.1, 5.2], [5.4, .48, .42, 7.9, 3.3]], NC = 112, CS = 2.6, FC = document.createElement('canvas'); FC.width = FC.height = NC; const fg = FC.getContext('2d'), IM = fg.createImageData(NC, NC);
+    const RAMP = [[.30, 20, 90, 14, 0], [.42, 34, 122, 22, .55], [.52, 58, 170, 32, .95], [.84, 104, 220, 44, 1], [1.30, 172, 248, 82, 1], [1.95, 250, 255, 206, 1]];
+    const lump = (x, y, r, t, dg) => { const Q = [], fz = 1 + 1.6 * dg; for (const [a, o, z, v, p] of LB) { const b = Math.sin(t * v + p) * .55 + Math.sin(t * v * 1.73 + p * 2) * .45, aa = a + .18 * b, oo = r * o * (1 + .22 * b * fz), zz = r * z * (1 + .10 * b * fz); Q.push([Math.cos(aa) * oo, Math.sin(aa) * oo, 1 / (zz * zz), .92]); }
+      for (const [b, w, d, sp] of BU) { const k = pulse(t - b); if (k > .02) for (const [q, m, z] of [[0, 1, .52], [.5, .62, .40], [-.55, .55, .38], [0, .5, .5]]) { const oo = r * (.36 + d * .46 * k * m), zz = r * z * (.78 + .34 * k); Q.push([Math.cos(w + q * sp) * oo, Math.sin(w + q * sp) * oo, 1 / (zz * zz), .85 * Math.min(1, k * 1.5), 1]); } }
+      const D = IM.data; let n = 0; for (let j = 0; j < NC; j++) for (let i = 0; i < NC; i++, n += 4) { let X = (i - NC / 2) * CS, Y = (j - NC / 2) * CS; const top = Math.max(0, -Y / r + .1); X += Math.sin(Y * .16 + t * 14) * 3.2 * top + Math.sin(Y * .07 + t * 9 + 2) * 3 * top; Y += (9 * Math.sin(X * .075 + t * 6 + 1) + 7 * Math.sin(X * .16 - t * 9) * Math.sin(X * .047 + t * 4) + 5 * Math.sin(X * .31 + t * 12 + 2) * Math.sin(X * .06 - t * 5 + 1)) * Math.min(1.5, top) + 5 * top; let v = 0, pv = 0; for (const q of Q) { const dx = X - q[0], dy = Y - q[1], e = q[3] * Math.exp(-(dx * dx + dy * dy) * q[2]); v += e; if (q[4]) pv += e; }
+        v = v * .82 * (1 + .20 * Math.sin(X * .11 + 2.2 * Math.sin(Y * .085 + t * 5) + t * 3) * Math.sin(Y * .10 - t * 6 + 1.6 * Math.sin(X * .07 - t * 3)));
+        if (v <= .30) { D[n + 3] = 0; continue; } let a = RAMP[RAMP.length - 2], b = RAMP[RAMP.length - 1]; for (let z = 1; z < RAMP.length; z++) if (v < RAMP[z][0]) { a = RAMP[z - 1]; b = RAMP[z]; break; } const k = Math.min(1, (v - a[0]) / (b[0] - a[0])); D[n] = a[1] + (b[1] - a[1]) * k; D[n + 1] = a[2] + (b[2] - a[2]) * k; D[n + 2] = a[3] + (b[3] - a[3]) * k; D[n + 3] = 255 * (a[4] + (b[4] - a[4]) * k); if (pv > .2) { const cr = Math.abs(Math.sin(X * .055 + 1.7 * Math.sin(Y * .06 + t * 2) + t) + .7 * Math.sin(Y * .075 - 1.4 * Math.sin(X * .05 - t * 2.4))), w = Math.min(1, (pv - .2) * 3) * clamp(1.35 - cr * 2.1) * .92, z = clamp((v - .8) / 1.3); D[n] += (lerp(150, 238, z) - D[n]) * w; D[n + 1] += (lerp(52, 206, z) - D[n + 1]) * w; D[n + 2] += (255 - D[n + 2]) * w; } }
+      fg.putImageData(IM, 0, 0); ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(FC, x - NC / 2 * CS, y - NC / 2 * CS, NC * CS, NC * CS); ctx.restore(); };
+    // the burst lies in a tilted disc: long along it, short across. [way, reach, width, how soon it dies]
+    const AR = [[.05, 1.18, 17, .30], [-.22, .78, 9, .23], [.34, .88, 11, .26], [.17, .60, 6, .20], [3.02, .60, 15, .27], [3.40, .54, 9, .21], [2.70, .42, 6, .18], [1.45, .62, 10, .16], [4.55, .74, 11, .17], [5.7, .60, 5, .2]];
+    const disc = near => { const rs = B.rs, ct = Math.cos(TI), sn = Math.sin(TI); for (const [w, rch, wd, life] of AR) { if ((Math.sin(w) > 0) !== near) continue; const q = rs / (life * .85); if (q >= 1) continue; const g = .56 + .48 * (1 - Math.exp(-rs * 13)), r1 = 330 * rch * g, r0 = r1 * (.04 + .50 * q * q), P = []; for (let i = 0; i <= 20; i++) { const u = i / 20, r = lerp(r0, r1, u), a = w + .16 * Math.sin(w * 7) * u * u, X = Math.cos(a) * r, Y = Math.sin(a) * r * .36; P.push([tx + X * ct - Y * sn, CY + X * sn + Y * ct, wd * (1 - q * .25) * lerp(Math.min(1, u * 5 + .3) * (1 - u) ** .9, Math.sin(Math.PI * Math.min(1, u * .98 + .01) ** .7) * .8, clamp(q * 3)) * 1.25 + .05]); } lick(P, clamp(1.2 * (1 - q)) ** 1.6, 1.15 * (1 - q) ** 1.2); } };
+    return { release() { for (let i = 0; i < 38; i++) { const w = i * 2.399 + rnd(-.5, .5), v = rnd(120, 640) * (.4 + .7 * h01(i * 3 + 61)), X = Math.cos(w) * v, Y = Math.sin(w) * v * .42, c = Math.cos(TI), s = Math.sin(TI); B.ember(tx + X * .05, CY + Y * .05, X * c - Y * s, X * s + Y * c, i % 3 === 0 ? G[0] : '124,240,48', i % 7 === 0 ? rnd(2.8, 4) : rnd(.9, 2.3), rnd(.35, 1)); } },
+      upd() { BU.forEach(([b, w], j) => { if (B.t >= b && !(B.hit ||= {})[j]) { B.hit[j] = 1; const r = size(B.t); for (let i = 0; i < 5 + j; i++) { const a = w + rnd(-.45, .45), v = rnd(60, 230); B.ember(tx + Math.cos(a) * r, CY + Math.sin(a) * r, Math.cos(a) * v, Math.sin(a) * v, i % 2 ? '124,240,48' : G[0], rnd(1, 2.4), rnd(.25, .6)); } } }); },
+      back() { const t = B.t; if (B.rs >= 0) return; const r = size(t), dg = clamp((t - .4) / (T.shut - .4)), jx = (.4 + 2.6 * dg * dg) * Math.sin(t * 83) * (t < T.dark ? 1 : 0), jy = (.4 + 2.2 * dg * dg) * Math.sin(t * 67 + 1) * (t < T.dark ? 1 : 0);
+        if (r > 2.5) { let pu = 0; for (const [b] of BU) pu += pulse(t - b); add(() => { lglow(tx, CY, r * 3.4, '64,196,34', .42 + .22 * pu); lglow(tx, CY, r * 2, '104,226,44', .40); });
+          lump(tx + jx, CY + jy, r, t, dg);
+          // where it bulges, what is inside shows through
+          add(() => { for (const [b, w, d] of BU) { const k = pulse(t - b); if (k > .03) { const q = r * (.50 + d * 1.0 * k); lglow(tx + jx + Math.cos(w) * q, CY + jy + Math.sin(w) * q, r * (.7 + .5 * d), G[0], .55 * k); lglow(tx + jx + Math.cos(w) * q * .95, CY + jy + Math.sin(w) * q * .95, r * .30, '240,220,255', .30 * k); } } }); }
+        if (t > T.dark - .03) waitPoint(tx, CY, clamp((t - T.dark) / (T.rel - T.dark)), t, [[.20, .30], [.50, .42]], t % .19 < .07 ? G[0] : '120,240,50'); },
+      burst() { const rs = B.rs, e = k => Math.exp(-rs * k); add(() => { lglow(tx, CY, 290, G[0], .95 * e(7.5)); ctx.save(); ctx.translate(tx, CY); ctx.rotate(TI); ctx.scale(1, .42); lglow(0, 0, 430, '96,226,44', .60 * e(9)); lglow(0, 0, 250, '190,120,255', .80 * e(9)); ctx.restore(); lglow(tx, CY, 150, '186,112,255', .7 * e(11)); lglow(tx, CY, 74, '250,240,255', .95 * e(14)); }); together(() => { disc(false); disc(true); }); } }; });
+
+// small, dry and round: these two are heard for hours
+defSound('FG', 2, () => { tone(330, .05, .06, 'triangle', .02, 1.2, .004); tone(262, .16, .10, 'triangle', .12, 1.35, .03); const h = .38; tone(98, .22, .34, 'sine', h, .55, .003); tone(392, .06, .10, 'triangle', h, .6, .002); bell(587.3, .9, .10, h + .01); bell(880, .8, .055, h + .07); });
+defSound('FB', 3, () => { tone(73.4, .92, .10, 'triangle', .04, 2, .25);   // it runs: a soft beat each half lap, closer and closer
+  [.08, .33, .50, .625, .72, .795, .855].forEach((a, i) => tone(147 * 2 ** (i / 9), .13, .09 + .012 * i, 'triangle', a, .9, .008));
+  tone(110, .14, .34, 'sine', .90, .5, .004); tone(740, .13, .012, 'sine', 1.02, 1.05, .03);   // it closes and slams in
+  const h = 1.16; noise(.04, .12, 1200, .7, h, 'lowpass'); tone(174, .12, .40, 'sine', h, .3, .002); tone(55, .85, .50, 'sine', h, .6, .003); [1, 1.189, 1.498, 2].forEach((m, i) => bell(220 * m, 1.7, .085 - .010 * i, h + .02 + i * .045)); });
+defSound('EJ', 4, () => { [[.16, 1], [.56, 1.06], [.86, 1.19], [1.08, 1.33], [1.23, 1.5]].forEach(([a, k], i) => { tone(82 * k, .26, .24 + .03 * i, 'sine', a, .55, .004); tone(196 * k, .10, .07, 'triangle', a, .7, .003); });   // closer and closer
+  tone(622, .34, .010, 'sine', 1.46, 1.05, .1); const h = 1.86; noise(.05, .22, 1300, .7, h, 'lowpass'); tone(176, .13, .52, 'sine', h, .3, .002); tone(49, 1.2, .58, 'sine', h, .6, .003); tone(233, .30, .07, 'sawtooth', h, .45, .003); [1, 1.189, 1.498, 2, 2.378].forEach((m, i) => bell(185 * m, 2.1, .078 - .008 * i, h + .03 + i * .045)); });
+defSound('EC', 4, () => { tone(61.7, 1.36, .13, 'triangle', .02, 1.7, .3); [[.46, 1], [.80, 1.12], [1.04, 1.26], [1.20, 1.5]].forEach(([a, k], i) => { tone(92 * k, .20, .20 + .03 * i, 'triangle', a - .02, 1.3, .01); tone(52, .16, .24, 'sine', a, .8, .005); });   // it strains
+  tone(247, .16, .07, 'triangle', 1.37, .4, .01); tone(784, .26, .010, 'sine', 1.56, 1.06, .08); const h = 1.86; noise(.05, .24, 1400, .7, h, 'lowpass'); tone(164, .12, .54, 'sine', h, .3, .002); tone(46.2, 1.3, .58, 'sine', h, .6, .003); tone(208, .28, .07, 'sawtooth', h, .4, .003); [1, 1.26, 1.498, 2, 2.52].forEach((m, i) => bell(196 * m, 2.1, .076 - .008 * i, h + .03 + i * .045)); });
+
+// ---------- the page ----------
+OPTS.FG.desc = '<b>Uncommon: the flare.</b> A spark spits, catches, and stands up as one small flame. It gulps shut for a blink. Then one sharp flame snaps up at full height and tears away off your item. The hit is at 0.4 seconds.';
+OPTS.FB.desc = '<b>Rare: the ring.</b> Fire runs round the ground after its own tail, faster every lap. The moment the circle closes it slams inward, goes dark, and punches up blue with your item while the ring is thrown back out. The hit is at 1.2 seconds.';
+OPTS.EJ.desc = '<b>Epic, choice 1: rain of fire from below.</b> Jets of fel fire burst out of the ground around the spot, closer and sooner each time, like something hunting for it. Then it stops. Dark, with one glow under your item. The last one is the biggest, and it comes up right underneath.';
+OPTS.EC.desc = '<b>Epic, choice 2: the unstable core.</b> A lump of fel fire bulges on one side, clenches, and bulges somewhere else, worse each time, with purple light breaking through where it is weak. It shrinks to almost nothing, goes dark, and blows along one tilted line.';
+OPTS.FS.desc = '<b>Legendary: the fel storm.</b> As it was last round. Green fire whips up into one great whirl, snatches tighter four times, shuts to one star, goes dark, and blows wide open.';
+let SEQ = [], OPT = 'FG', SPEED = 1, last = performance.now(), READY = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(OPTS[opt].q, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
+function step(dt) { S.t += dt; S.p.update(dt); if (SEQ.length && !S.p.done && S.t > S.p.T.rel + 2.2) { S.lead = (S.lead || 0) + dt; if (S.lead > .45) { const n = SEQ.shift(); begin(n); mark(n); return; } } if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .8 && SEQ.length) { const n = SEQ.shift(); begin(n); mark(n); } else if (S.gap > .3 && document.getElementById('loop').checked && !SEQ.length) begin(OPT); } }
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip(); world(false); if (!S.p.done) { ctx.save(); if (S.lead) ctx.globalAlpha = Math.max(0, 1 - S.lead / .35); try { S.p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!S || window.__frozen) return; try { step(dt); render(); } catch (e) { console.error(e); } }
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+function mark(id) { document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id)); fdesc.innerHTML = OPTS[id].desc; }
+const rowOf = (id, label, cls = '') => `<div class="prow ${cls}"><b>${label}</b><div class="opts"><button class="pbtn" data-p="${id}">Play</button></div></div>`;
+const setRow = `<div class="prow"><b>All four in order</b><div class="opts"><button class="pbtn" data-set="EJ">Epic 1</button><button class="pbtn" data-set="EC">Epic 2</button></div></div>`;
+pickTab.innerHTML = setRow + rowOf('FG', '<span style="color:#1eff00">Uncommon</span> The flare') + rowOf('FB', '<span style="color:#3a9cff">Rare</span> The ring') + rowOf('EJ', '<span style="color:#c06cff">Epic, choice 1</span> Rain of fire from below') + rowOf('EC', '<span style="color:#c06cff">Epic, choice 2</span> The unstable core') + rowOf('FS', '<span style="color:#ff8000">Legendary</span> The fel storm');
+document.addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b && READY) { begin('FG'); mark('FG'); SEQ = ['FB', b.dataset.set, 'FS']; b.classList.add('playing'); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { SEQ = []; begin(b.dataset.p); mark(b.dataset.p); } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+if (W < 760) LIVE_RES = 1.25;
+fdesc.innerHTML = OPTS.FG.desc;
+ARTREADY.then(() => { rayArt('fel2', FELR, 31); READY = true; const w = document.getElementById('wait'); w.remove(); autoLevel(SOUNDS).catch(() => {}); begin('FG', true); mark('FG'); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

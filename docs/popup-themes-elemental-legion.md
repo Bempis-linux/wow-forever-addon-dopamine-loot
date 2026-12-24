@@ -184,3 +184,42 @@ Lessons:
 
 Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
 tried in game.
+
+## Round 8 (2026-12-24): the set, with two Epics to choose from
+
+Verdict on round 7: the fel storm is the Legendary direction, still open to changes; the corruption was turned down as the Epic too.
+The user picked two Epics to compare. Page: `docs/mockups/popup-themes-elemental-legion-r8.html` (all five, and the four in
+order with either Epic). Code: `kindle.js`; round 7's page files are in `src/.../r7/`.
+
+The fire is fel green in every rarity. The light inside the burst and the glow that stays on the item are the rarity's color.
+
+- **Uncommon, the flare** (FG): a spark, one small flame (0.12), gulps shut (0.29), and one sharp flame snaps up off the item (0.38).
+- **Rare, the ring** (FB): fire runs round the ground after its own tail (0.06 to 0.90), slams in, dark (1.02), and goes up blue with
+  the item while the ring is thrown back out (1.16).
+- **Epic 1, rain of fire from below** (EJ): five jets, each its own flame, closer and sooner (0.16, 0.56, 0.86, 1.08, 1.23); dark with
+  a glow in the ground (1.42); the biggest under the item (1.86).
+- **Epic 2, the unstable core** (EC): a lump of fire gives on one side, clenches, gives on another (0.46, 0.80, 1.04, 1.20), purple breaking
+  through; shrinks (1.36), dark (1.54), blows along one tilted line (1.86).
+- **Legendary, the fel storm** (FS): unchanged.
+
+Brightness on the hit's first frame (`lum.js`, `ref.js` for the sky set; before -> after):
+
+| | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|
+| Burning Legion | 27 -> 35 | 27 -> 52 | 17 -> 73, 16 -> 77 | 9 -> 116 |
+| Sky set | 27 -> 28 | 27 -> 44 | 11 -> 66, second hit 91 | 26 -> 127, second hit 65 |
+
+Lessons:
+- Separate blades standing on a ring read as grass, loose licks round a ball as fingers or a paw, hugging strokes as a fruit, bubbles as broccoli.
+  A fireball read at once when the lump was one melted body with ragged, uneven tips on top.
+- A dark edge under each stroke turns fire into kelp. Lay the green under the whole flame first, then all the light over it.
+- A soft edge that grows with the stroke's width shows as a pale kite round wide flames. Keep it a few px.
+- A torn-off lick must thin and fade as it goes, or it is a leaf.
+- A dark oval behind the weapon is an almond slit on bright ground. A dark outline in the weapon's own shape works.
+- The storm's ray picture was painted by the browser on the hit's first frame, about 0.4 s of stutter the first time it played. It is
+  painted at load now. Check the slowest frame on a fresh page, not after the screenshots.
+
+In the game: the core is worked out per pixel here; there it would be soft glows laid over each other, or a frame sheet. Untested.
+
+Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
+tried in game.
