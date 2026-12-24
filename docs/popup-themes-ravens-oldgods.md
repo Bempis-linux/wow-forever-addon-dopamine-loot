@@ -3,7 +3,8 @@
 Beside the locked "From the sky" set (docs/popups.md on the popup branches). Two sibling threads have the other themes.
 This round is the **Legendary of each theme only**; the user then decides which themes get all four rarities.
 
-- **Current page: `docs/mockups/popup-ravens-oldgods-r2.html`** (Ravens, Old Gods, the locked sky Legendary to compare).
+- **Newest Old Gods: `docs/mockups/popup-oldgods-r7.html`** (Round 7 below).
+- **Newest Ravens: `docs/mockups/popup-ravens-oldgods-r2.html`** (Ravens, Old Gods, the locked sky Legendary to compare).
 - Sources, film strip and checks: `/mnt/project-files/1.7.0/popups/themes/ravens-oldgods/src-r2/` (`mk.sh` builds the
   page, `film.js` makes strips; they expect the files in `/tmp/pw/nt2`). Round 1 is in `src/`.
 
@@ -198,3 +199,41 @@ Lessons:
 - **A lead-up holds together when it builds the thing that then happens** (the small eyes burn the great eye's ring).
 - **Short strokes along an edge read as fur.** Few big thorns and lobes read as a monster.
 - **Fade a drawn creature as one flattened picture**, or its hidden parts show through each other.
+
+# Round 7: Old Gods, third pass of the set
+
+Page `docs/mockups/popup-oldgods-r7.html`; new pieces in `set7.js` (`src-r7/`). Round 6's maw, deep and ring lead-up are out. The user:
+the deep "doesnt read to me as a loot popup animation", the maw "has the same issue ... with the use of an actual thing", the great
+eye "should stay ... but change it back to orange", and the eyes aura needs a better implementation. They picked the lineup from
+pitches in words ("yep sounds good. start building"). In the theme picker: theme "Old Gods", options "Y'Shaarj, The Last Breath" and
+so on. Verdict on this round: open.
+
+- **Uncommon: Y'Shaarj, The Last Breath (YG).** Locked, untouched.
+- **Rare: N'Zoth, The Bargain (NB7).** A light sinks and is nearly gone; .66 thin dark strands catch it; .94 thrown back up; 1.04 the
+  item. From .42 s after the hit the strands take hold once more and the item dims, .82 they let go. Aura: light through water.
+- **Epic: Yogg-Saron, The Madness (YM).** Nine flickers from .08 to 1.75, closer and closer, each with one to six shadows of the
+  item in wrong places and a wrong or scrambled name; 1.84 they slam together; 2.06 violet blast, real name. Aura: the item's shadow
+  hangs behind it and now and then is somewhere else for a moment.
+- **Legendary: C'Thun, one of three ways into the same orange eye (CO5's).** What stays for all three: the eye's rim smolders in broken
+  arcs, and now and then one small eye opens, glances at the item and shuts.
+  - **The Whispers (CW)**, hit 2.90. Three of his lines burn into the dark, each bigger and nearer the spot; different on each play.
+  - **The Lights (CL)**, hit 2.44. About 300 embers drift in, stop dead at 1.36, and at 1.60 are an eye that looks at you, then shuts.
+  - **The Blink (CB)**, hit 2.62. One eye, blackout, three, blackout, many, blackout, the dark is full, blackout, the great eye.
+
+C'Thun's lines, all from warcraft.wiki.gg/wiki/C'Thun: "Death is close...", "You are already dead.", "Your courage will fail.", "Your
+friends will abandon you.", "You will betray your friends.", "You will die.", "You are weak.", "Your heart will explode."
+
+**The climb** (light of the hit's first frames, `climb.js`): green 2.1, blue 7.6, purple 13.7, orange 20.2; Burning Legion is 2.8,
+9.2, 15.9, 26.2.
+
+What the critic changed: the Bargain's two thick mirrored hooks looked like crab pincers and framed the sword, now four ragged strands
+of unequal length, and its burst is no longer cut flat; at most six shadows in the Madness, and none thrown over the name; the
+Whispers start bigger and nearer; the eye of lights is a third smaller and shuts sooner so it doesn't spend the payoff.
+
+Lessons:
+- **A shader's field must be bigger than its effect**, or light and smoke end in a straight cut. Bright ground shows it best.
+- **Fast flicker:** the lit patch stays lit and only the shadows jump, so the screen itself does not strobe.
+- **Two mirrored curves round an item read as pincers.** Uneven number, length and thickness.
+- Bent sword silhouettes are drawn once and kept; bending them row by row each frame took over 300 ms.
+
+Open: sounds were never listened to. In the game (not tested) the shader parts would be frame sheets.
