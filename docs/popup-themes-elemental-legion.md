@@ -456,3 +456,17 @@ unchanged); sources in `src/popup-themes-elemental/r7/` (`mk7.sh`). Filmed at on
 - **Spray:** about 120 fine bright points that brake hard and hang, joining what stays round the item.
 - **No dimming:** the scene dim is gone and the dark pool is a third as strong. Ripples are half as wide, brighter and broken.
 - The ring at rest is unchanged.
+
+## Elemental, page r8: three new blues in clean light (2026-12-24)
+
+The Drop and its water ring are dropped (user: "looks too real", "doesnt match our addon effects", compare everything with the
+original 4). Three pieces built from the sky set's own recipe (glow, body with a short tail, thin ring, point), 2D canvas,
+sources in `docs/mockups/src/popup-themes-elemental/r8/` (`mk8.sh`):
+- **The Breaker** (`breaker.js`, hit at 1.09 s): one stroke of light. Everything is divided by a distance that shrinks evenly, so the far
+  line grows and speeds up by itself; one number (the curl) bends the flat line into a breaking wave. Rest: the line lies still
+  under the item.
+- **The Echo** (`echo.js`, 1.32 s): three rings leave at one speed at different times and stop at the same instant; each snaps home on
+  its own tick and lifts the point a step. Rest: three points circling where the rings were.
+- **The Frozen Rain** (`rain.js`, 1.24 s): needles stop in one frame, 0.36 s of silence, all shoot into one point and go back out the
+  way they came. Rest: a few needles hanging beside the item.
+The page also has the original blue (XRsL). Checked on film strips beside XRsL and XBi; not seen live on a real screen.
