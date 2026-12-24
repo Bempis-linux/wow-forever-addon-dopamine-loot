@@ -1,7 +1,7 @@
 
 // ---------- the page ----------
-OPTS.W6.desc = '<b>The Wisps</b>, locked as the Uncommon. Three wisps come in together and circle on one tightening spiral. The first dives in and pops, then the second. Each pop feeds the third, which winds into the middle and sets off the hit.'; OPTS.E2.desc = '<b>The Echo</b>, locked as the Rare. Three rings snap back one by one, dragging streams of light into a growing ball, which overloads.';
-const LIST = [['W6', 'The Wisps'], ['E2', 'The Echo']];
+OPTS.LS.desc = '<b>The Lodestone</b>, locked as the Epic. A small dark stone hums over your spot and pulls the ground to it. Stones rip loose, whip around it and click on, faster and faster, until the ball crushes itself down to a point. One silent beat, then it blows and your item is there. A few pebbles stay caught in the pull, circling it.'; OPTS.W6.desc = '<b>The Wisps</b>, locked as the Uncommon. Three wisps come in together and circle on one tightening spiral. The first dives in and pops, then the second. Each pop feeds the third, which winds into the middle and sets off the hit.'; OPTS.E2.desc = '<b>The Echo</b>, locked as the Rare. Three rings snap back one by one, dragging streams of light into a growing ball, which overloads.';
+const LIST = [['W6', 'The Wisps'], ['E2', 'The Echo'], ['LS', 'The Lodestone']];
 let OPT = 'W6', SPEED = 1, last = performance.now(), READY = false, CLOSE = false;
 function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(OPTS[opt].q || 3, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
 function step(dt) { S.t += dt; S.p.update(dt); if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .3 && document.getElementById('loop').checked) begin(OPT); } }

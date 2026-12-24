@@ -557,7 +557,7 @@ version, so it is set aside with its files in `src/popup-themes-elemental/r14/`.
 The locked two play in `docs/mockups/popup-elemental-locked.html` (sources in `src/popup-elemental-locked/`, built with `mk15.sh`).
 Thirty stills each match the approved pages pixel for pixel.
 
-### Page r16: The Heave (purple, waiting for the user's verdict)
+### Page r16: The Heave (purple, turned down)
 
 Picked from three new earth pitches after The Stomp was turned down. One boulder is the only thing to watch (`heave.js`, `HV`):
 
@@ -572,7 +572,7 @@ sounds not heard, not seen on a real screen.
 
 **Verdict on r16 (2026-12-24):** The Heave is "still not hitting"; set aside, files in `src/popup-themes-elemental/r16/`.
 
-### Page r17: The Lodestone (purple, waiting for the user's verdict; the last try before earth is dropped for purple)
+### Page r17: The Lodestone (LOCKED by the user as the Epic, 2026-12-24)
 
 `lode.js` (`LS`): a small dark stone hums over the spot and pulls the ground to it.
 
@@ -585,3 +585,6 @@ sounds not heard, not seen on a real screen.
 
 Mean brightness jumps from 25 to 64 in one frame. Checked on stills on four grounds and at phone and PC size; sounds not heard, not
 seen on a real screen.
+
+Verdict (2026-12-24): "Yeah this is good nice save". Locked as the Epic exactly as it stands in r17. It plays with The Wisps and The Echo in
+`docs/mockups/popup-elemental-locked.html`; 30 of 30 stills there are identical to r17, and to the earlier locked page for the other two.
