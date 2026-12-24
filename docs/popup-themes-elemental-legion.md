@@ -588,3 +588,19 @@ seen on a real screen.
 
 Verdict (2026-12-24): "Yeah this is good nice save". Locked as the Epic exactly as it stands in r17. It plays with The Wisps and The Echo in
 `docs/mockups/popup-elemental-locked.html`; 30 of 30 stills there are identical to r17, and to the earlier locked page for the other two.
+
+### Page r18: Primal Might (orange, waiting for the user's verdict)
+
+`PM` in `primal.js`, light in `kitprime.js`, stones from `stones.js`, built with `mk18.sh` (needs `legion/` from the locked Burning Legion page).
+On the page beside Hellfire (`MC`), the original orange (`XBi`) and The Lodestone (`LS`).
+
+- Story: a small living flame hangs over the spot. Three wisps wind in (.47, .56, .635 s) and it catches. That knocks three rings out over
+  the ground, which snap back into it (.86, .95, 1.03). Six stones rip loose and slam in, closer and closer together (1.26 to 1.585). It crushes
+  to a point (1.72), a silent dark beat, and at 1.91 a dome of fire tears outward with the item in the middle. One wisp, one blue light and one
+  stone stay, circling the item.
+- The flame (`pmcore`) and the dome (`pmnova`) are worked out per pixel like Hellfire's fire; in the game they need frame sheets, untested.
+- Picture brightness goes 16 to 119 in one frame (Hellfire 14 to 101, original orange 12 to 63, The Lodestone 25 to 64).
+- The critic flagged five things on stills, all changed: the ring snap was a tangle of loops, the fire was marbled, the dome fell apart into scraps
+  hanging point down, the growing flame looked like a spinning saw blade, and the white item melted into a yellow middle.
+- Checked: no page errors on phone and PC, plays to the end at three time steps, all four grounds, close view. In the cloud browser without a
+  graphics chip it ran at 35 frames a second, Hellfire at 20. Not checked: sound by ear, a real screen.
