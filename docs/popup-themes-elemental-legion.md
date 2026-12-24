@@ -518,3 +518,19 @@ The late third wisp of r11 (`W4`) was turned down: it came out of nowhere, shot 
 dives in and goes off, then the second; after each pop a few strands of its light run into the third, which gets brighter
 and faster, keeps to its circle, and winds into the middle for the hit. Length, hit and settle are unchanged.
 `src/r12/path.js` (project files) plots the three paths as dots, which shows kinks and turn-backs at a glance.
+
+### Page r13: The Stomp and The Clap (purple, made of rock)
+
+After The Pillars ("purple fire or a summoning spell") the user asked for earth, boulders and pebbles, like earthbending,
+and picked these two pitches. Sources in `src/popup-themes-elemental/r13/`:
+
+- `stones.js`: the rocks. `stone()` draws one from its outline in a few flat shades (lit slopes, a front with a ridge, a
+  dark edge, a crack, a violet lower rim kept as its own picture). `shatter()` cuts any outline into chunky pieces that fit
+  together. `Rubble` gives loose stones weight, `Dust` skims the ground, `Crust` tips slabs up as the blow runs outward.
+- `stomp.js` (`ST`): small thud, big thud, boulders hang and strain, are punched into one spot, press together for about
+  60 ms with light only in their cracks, then smash.
+- `clap.js` (`CL`): two walls cut along the same broken line; each blow knocks off outer blocks, the third shatters both.
+
+What made it read as rock: a mid-brown stone with violet only on edges and in cracks; big, medium and small pieces; heavy
+falls that land. What broke it on stills: a regular grid of blocks (herringbone), thin wedges (paper), wide violet slopes or
+white-hot seams (crystal), a light column or a violet ring (a spell), and a hit where the light came before the stones met.

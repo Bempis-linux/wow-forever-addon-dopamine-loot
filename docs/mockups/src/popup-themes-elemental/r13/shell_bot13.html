@@ -1,0 +1,29 @@
+
+// ---------- the page ----------
+OPTS.ST.desc = '<b>The Stomp.</b> Thud: the pebbles on the ground jump. THUD: boulders burst out of the ground and hang there, straining, crumbs dropping off them. Everything holds its breath. Then every boulder is punched into the same spot and they smash each other to pieces, with your item in the middle. <i>What stays:</i> a few broken stones round your item, violet light still in their cracks.';
+OPTS.CL.desc = '<b>The Clap.</b> Two rough walls of rock heave up on either side and slam together. They grind apart, light caught between them, and slam again, harder, blocks breaking off. The third time they shatter each other. <i>What stays:</i> a few broken stones round your item, violet light still in their cracks.';
+OPTS.W5.desc = '<b>The Wisps.</b> All three come in together from different sides and circle the spot on one tightening spiral. The first dives in and goes off, then the second, and each time their light runs into the third. It never leaves the circle: it gets brighter and faster, winds in, and goes off with the light of all three. <i>What stays:</i> plain green sparks, as on your other greens.';
+OPTS.XPL.name = 'Original purple'; OPTS.XPL.desc = '<b>Your original purple</b>, from the sky set, exactly as you locked it. It’s here to compare with.'; OPTS.MP.name = 'The Unstable Core'; OPTS.MP.desc = '<b>The Unstable Core</b>, your locked Burning Legion purple. It’s here to compare with.';
+const LIST = [['ST', 'The Stomp'], ['CL', 'The Clap'], ['W5', 'The Wisps'], ['XPL', 'Original purple'], ['MP', 'The Unstable Core']];
+let OPT = 'ST', SPEED = 1, last = performance.now(), READY = false, CLOSE = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(OPTS[opt].q || 3, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
+function step(dt) { S.t += dt; S.p.update(dt); if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .3 && document.getElementById('loop').checked) begin(OPT); } }
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip(); if (CLOSE) { ctx.translate(SPOT.x, SPOT.y + 24); ctx.scale(2, 2); ctx.translate(-SPOT.x, -SPOT.y - 24); } world(false); if (!S.p.done) { ctx.save(); try { S.p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+// the clock runs on real time: a slow screen shows fewer frames, never slow motion. If a whole play ran slow, the next one is drawn a step less sharp
+let slow = 16;
+function frame(now) { requestAnimationFrame(frame); const gap = now - last; last = now; if (!S || window.__frozen) return; if (gap < 200) slow = slow * .96 + gap * .04; if (slow > 25 && DPR > 2 && S.p.done) { DPR = 2; slow = 16; resize(); } try { step(Math.min(.07, gap / 1000) * SPEED); render(); } catch (e) { console.error(e); } }
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+function mark(id) { document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id)); fdesc.innerHTML = OPTS[id].desc; }
+pickTab.innerHTML = LIST.map(([id, n]) => `<div class="prow${id !== 'ST' && id !== 'CL' ? ' ref' : ''}"><b>${n}</b><div class="opts"><button class="pbtn" data-p="${id}">Play</button></div></div>`).join('') + `<div class="prow"><b>View</b><div class="opts" style="flex-wrap:nowrap"><div class="seg" id="zoom" style="flex-wrap:nowrap"><button data-z="" class="on">Game</button><button data-z="1">Close</button></div></div></div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { const go = () => { begin(b.dataset.p); mark(b.dataset.p); }; if (AC || !document.getElementById('snd').checked) go(); else { ac(); setTimeout(go, 60); } /* the browser needs a moment to open the speaker the first time */ } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#zoom button', b => { CLOSE = !!b.dataset.z; }); group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+// everything is drawn once behind the loading note, so nothing is met for the first time while it plays
+const wait = document.getElementById('wait'); wait.style.zIndex = 5; wait.style.background = '#0b0b10';
+const warm = (i, n) => requestAnimationFrame(() => { if (i >= LIST.length) return autoLevel(Object.fromEntries(LIST.map(([id]) => [id, SOUNDS[id]]))).catch(() => {}).then(() => { wait.remove(); READY = true; begin('ST', true); mark('ST'); last = performance.now(); requestAnimationFrame(frame); }); if (!n) begin(LIST[i][0], true); for (let k = 0; k < 8; k++) S.p.update(1 / 30); render(); n >= 8 ? warm(i + 1, 0) : warm(i, n + 1); }); warm(0, 0);
+</script>
+</body>
+</html>
