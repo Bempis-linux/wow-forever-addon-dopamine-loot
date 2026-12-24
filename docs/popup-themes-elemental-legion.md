@@ -346,3 +346,26 @@ tried after the lock; the user preferred hellfire as it was, so it is back to ro
 bigger core is kept in `bigger-core/`. The
 locked page is `docs/mockups/popup-themes-elemental-legion-locked.html`; round 11's own shell and code are in `r11/`. What we learned, for the next
 themes: `popup-theme-lessons.md`.
+
+## Elemental, the full set (2026-12-24)
+
+Built from the pitch the user liked, all four rarities. Page `docs/mockups/popup-themes-elemental-r3.html` (r1 and r2 were Elemental's early tries),
+sources in `docs/mockups/src/popup-themes-elemental/`, on top of the Legion modules (`mkE.sh`).
+
+- **Uncommon, The Wisp** (EG, hit .50): a green spirit darts in, goes round once, bursts in a small swirl. Plain sparks stay.
+- **Rare, The Tide** (EB, hit 1.20): a ribbon of water winds up and wrings tighter at .40, .68 and .86, one point of light, then whips open as a ring.
+  No droplets or spray. The ring shrinks into the aura, a thin band round the ground.
+- **Epic, The Upheaval** (EP, hit 1.70): five heaves (.22 to 1.36), six heavy slabs, a dark beat, then purple stone smashes up near full height on
+  the first frame. The crystals sink to low stumps as the aura.
+- **Legendary, The Convergence** (EO, hit 2.38): water, stone and fire spiral in with five crashes (.56 to 1.57), fuse at 1.70, steam cools the
+  lump to dark rock, its seams light, it erupts in ropes of molten stone. A cooling crust stays.
+- Mean brightness on the hit, same measure: 40, 46, 80, 102.
+
+Lessons:
+- A trail whose radius dips to the middle and back draws petals; squeeze the spiral about half way instead.
+- Lens-shaped steam streaks read as rice grains; torn strands from one swirl shader read as steam.
+- Many thin radial lines on lifted slabs read as a thatched hut; six thick slabs with visible sides read as crust.
+- Cooled ropes left in the air read as burnt twigs; fade them while their cracks still glow.
+
+Checked on stills at phone and PC size and at three step sizes; not watched at live speed, heard, timed on a real phone, or tried in game. The page
+needs WebGL 2. In game the water and lava would need frame sheets, untested.

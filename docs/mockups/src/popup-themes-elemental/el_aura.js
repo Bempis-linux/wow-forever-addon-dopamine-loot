@@ -1,0 +1,4 @@
+// Rare: a thin band of the water stays, sliding slowly round the ground under the weapon
+AURAS['The Tide'] = B => { const { tx, gy } = B, F = field(260, 120, 2), X0 = tx - 130, Y0 = gy - 74; let ph = 0;
+  return { upd(dt) { ph -= dt * .16; }, draw() { const rs = B.rs, a = ss(.13, .36, rs); if (a <= 0) return; const p = nowAndThen(rs, 3.1, .3, .8, 17, .8), m = eInOut(clamp((rs - .26) / 1.1)), R = lerp(110, 70, m);
+      for (const side of [-1, 1]) { F.paint(WATR, NOFLD, X0, Y0, 'coil', { cx: tx, cy: lerp(gy - 18, gy - 2, m), fl: .10, kf: lerp(.27, .17, m), t: B.t * .45, fs: .5, side, er: 0, ht: .10 * p - .06, rg: 1, tn: 3.4 * (1 - a) + 1.6 * (1 - p), tl0: .24, tl1: .28, q0: -.1, q1: 1.1, fo: .55 + .3 * p, ph, Rt: R, H: lerp(30, 11, m), n: 1, w: lerp(13, 7.5, m) }); bloom(tx, gy, () => F.put(X0, Y0, a * .92), .30, .26); } add(() => { ctx.save(); ctx.translate(tx, gy); ctx.scale(1, .26); lglow(0, 0, 130, '40,130,255', (.22 + .14 * p) * a); ctx.restore(); }); } }; };

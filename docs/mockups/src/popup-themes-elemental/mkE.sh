@@ -1,0 +1,1 @@
+cd /tmp/t; cat shell_topE.html core5.js flat.js legend.js legion.js spells.js storm.js kindle.js sky.js magic.js auras.js el_water.js el_earth.js el_all.js el_aura.js shell_botE.html > popup-themes-elemental-r3.html; wc -c popup-themes-elemental-r3.html
