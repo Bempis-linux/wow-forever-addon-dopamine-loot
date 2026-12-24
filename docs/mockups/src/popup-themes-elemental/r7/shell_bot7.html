@@ -1,0 +1,40 @@
+// ---------- pictures made once for the view on screen: background, item, name ----------
+const SWORD = { k: 1.12, r: .40 }; let SC = 1, OX = 0, OY = 0, MADE = '';
+const paint = (w, h, fn) => { const c = document.createElement('canvas'), keep = ctx; c.width = Math.ceil(w); c.height = Math.ceil(h); ctx = c.getContext('2d'); try { fn(ctx); } finally { ctx = keep; } return c; };
+function prepare() { const key = [W, H, DPR, GROUND, CLOSE].join(); if (key === MADE || !W) return; MADE = key; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  const nar = W < 760, R = nar ? { x: 500, y: 26, w: 720, h: 500 } : { x: 0, y: 0, w: VW, h: VH }; let s = Math.min(W / R.w, H / R.h), x = (W - R.w * s) / 2 - R.x * s, y = (H - R.h * s) / 2 - R.y * s; if (CLOSE) { x -= SPOT.x * s; y -= (SPOT.y + 24) * s; s *= 2; } SC = s * DPR; OX = x * DPR; OY = y * DPR;
+  G.make('world', paint(cv.width, cv.height, c => { c.setTransform(SC, 0, 0, SC, OX, OY); c.beginPath(); c.rect(0, 0, VW, VH); c.clip(); world(false); }));
+  const px = Math.min(1600, Math.max(400, HQ[3] * SWORD.k * SC * 2)); G.make('sword', paint(px * SWORD.r, px, c => { const k = px / (HQ[3] * SWORD.k); c.setTransform(k, 0, 0, k, 0, 0); drawModel(3, HQ[3] * SWORD.k * SWORD.r / 2, HQ[3] * SWORD.k / 2, HQ[3], 0, Math.PI, 0); }), true);
+  G.make('name', paint(300 * SC, 48 * SC, c => { c.setTransform(SC, 0, 0, SC, 0, 0); namePlain(3, 150, 24, { age: 9, out: -1 }, 0, 1); })); }
+// the name sits on whole pixels, so its letters stay as sharp as the browser draws them
+function nameLine(x, y, a) { const px = Math.round((x - 150) * SC + OX), py = Math.round((y - 24) * SC + OY); G.pic('name', (px - OX) / SC, (py - OY) / SC, Math.ceil(300 * SC) / SC, Math.ceil(48 * SC) / SC, a); }
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.style.width = W + 'px'; cv.style.height = H + 'px'; if (G) prepare(); }
+addEventListener('resize', resize);
+const view = () => { G.begin(SC, OX, OY); G.pic('world', -OX / SC, -OY / SC, cv.width / SC, cv.height / SC); };
+
+// ---------- the page ----------
+OPTS.ED.desc = '<b>Rare: The Drop.</b> One drop falls in silence onto the ground, which answers like water. The ripples run out, thin and fade, then turn and race back to the middle. A white burst of light, and the water shoots your item up out of it, hangs, and falls back into the ring. <i>New</i> is this round, <i>Last</i> is the one before.'; SOUNDS.E6 = SOUNDS.ED;
+let OPT = 'ED', SPEED = 1, last = performance.now(), READY = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(OPTS[opt].q, SPOT.x, SPOT.y) }; if (!mute) { METER.start(); snd(opt, SOUNDS[opt][0]); } }
+function step(dt) { S.t += dt; S.p.update(dt); if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .3 && document.getElementById('loop').checked) begin(OPT); } }
+function render() { prepare(); if (S.p.done) { view(); G.end(); } else { S.p.draw(view); G.end(); } }
+// the little line after each play: how fast it really ran, its slowest frame, and when that was. After a slow play the next one is drawn a step less sharp; never in the middle of one
+const METER = (() => { const el = document.getElementById('fps'); let on = false, n = 0, sum = 0, worst = 0, at = 0, from = 0; return { start() { on = true; n = sum = worst = 0; from = -1; el.classList.remove('on'); },
+  tick(gap, t) { if (!on) return; if (from < 0) { from = t; return; } n++; sum += gap; if (gap > worst) { worst = gap; at = t; } if (S.t < S.p.T.rel + 2.2) return; on = false; const avg = sum / n; el.textContent = `${Math.round(1000 / avg)} fps · slowest frame ${Math.round(worst)} ms at ${at.toFixed(1)} s · sharpness ${+DPR.toFixed(1)}x`; el.classList.add('on'); if (SPEED === 1 && avg > 24 && DPR > 1.5) easeTo = DPR > 2 ? 2 : 1.5; } }; })(); let easeTo = 0;
+function frame(now) { requestAnimationFrame(frame); const gap = now - last; last = now; if (!S || window.__frozen) return; if (easeTo && S.p.done) { DPR = easeTo; easeTo = 0; } try { METER.tick(gap, S.t); step(Math.min(.07, gap / 1000) * SPEED); render(); } catch (e) { console.error(e); } }
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+const mark = id => document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id));
+pickTab.innerHTML = `<div class="prow"><b><span style="color:#3a9cff">Rare</span> The Drop</b><div class="opts" style="flex-wrap:nowrap"><button class="pbtn" data-p="ED">New</button><button class="pbtn" data-p="E6">Last</button></div></div><div class="prow"><b>On the item</b><div class="opts" style="flex-wrap:nowrap"><div class="seg" id="auras" style="flex-wrap:nowrap"><button data-a="1" class="on">Aura</button><button data-a="">Sparks</button></div></div></div><div class="prow"><b>View</b><div class="opts" style="flex-wrap:nowrap"><div class="seg" id="zoom" style="flex-wrap:nowrap"><button data-z="" class="on">Game</button><button data-z="1">Close</button></div></div></div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { const go = () => { begin(b.dataset.p); mark(b.dataset.p); }; if (AC || !document.getElementById('snd').checked) go(); else { ac(); setTimeout(go, 60); } /* the browser needs a moment to open the speaker the first time */ } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#zoom button', b => { CLOSE = !!b.dataset.z; }); group('#auras button', b => { AURA = !!b.dataset.a; }); group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info'); fdesc.innerHTML = OPTS.ED.desc;
+const wait = document.getElementById('wait');
+if (!G) { wait.style.padding = '24px'; wait.textContent = 'This browser can\u2019t draw the water here (it needs WebGL 2). Please open the page in Chrome.'; }
+else { // everything the piece ever draws is drawn once behind the loading note, so nothing is met for the first time while it plays
+  resize(); cv.addEventListener('webglcontextlost', () => { wait.textContent = 'The picture was lost. Please reload the page.'; screenEl.append(wait); });
+  const warm = [8, 20, 29, 34, 45, 60], go = (n, id) => requestAnimationFrame(() => { if (!n) begin(id, true); if (n < 60) { for (let i = 0; i < 1;) { S.p.update(.05); if (warm.includes(++n)) { render(); G.wait(); i = 1; } } go(n, id); } else if (id === 'E6') go(0, 'ED'); else { autoLevel(SOUNDS).catch(() => {}).then(() => { wait.remove(); READY = true; begin('ED', true); mark('ED'); last = performance.now(); requestAnimationFrame(frame); }); } }); go(0, 'E6'); }
+</script>
+</body>
+</html>

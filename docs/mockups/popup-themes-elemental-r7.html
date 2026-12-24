@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot popup theme: Elemental</title>
+<meta name="claude:search" content="An animated mockup of one loot popup for a game addon: a drop of light falls on black water, the ripples run out and race back, and the water shoots the item up. Press Play.">
+
+
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 250px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #08080b; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 7px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+button.q2 { color: #1eff00; } button.q3 { color: #3a9cff; } button.q4 { color: #c06cff; } button.q5 { color: #ff8000; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.prow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.prow > b { font-weight: 600; font-size: 13px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { display: inline-flex; gap: 2px; }
+.pbtn { background: #3a3014; border: 1px solid #b08a3a; color: var(--accent); font-weight: 600; border-radius: 6px; padding: 5px 10px; }
+.pbtn::before { content: '▶ '; }
+.pbtn:hover { background: #4a3c1c; }
+.pbtn .ic { display: none; }
+.opt.today .pbtn { background: #2a2418; border-color: #5a4a28; color: var(--text); font-weight: 400; }
+.pbtn.playing { border-color: #ffd36a; }
+.star { background: #2a2418; border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 8px; color: #6e6450; }
+.star.on { color: #ffd36a; border-color: #b08a3a; }
+.bigplay { margin-top: 10px; }
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+.sgrid .row { grid-template-columns: 118px minmax(0, 1fr); margin-bottom: 6px; }
+.sgrid .seg button { padding: 3px 8px; font-size: 12px; }
+.sgrid h3 { grid-column: 1 / -1; margin: 6px 0 6px; font: 600 11px system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); opacity: .8; }
+.sgrid input[type=range] { width: 150px; accent-color: #b08a3a; vertical-align: middle; }
+.sgrid .val { color: var(--muted); margin-left: 8px; font-size: 12px; }
+@media (max-width: 760px) { .sgrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .prow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .opts { gap: 6px; } }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 8px 11px; font-size: 14px; }
+  #head small { display: none; }
+}
+.prow { grid-template-columns: 210px minmax(0, 1fr); } .ref { opacity: .8; }
+#wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.prow > b span { display: block; font-size: 11px; font-weight: 600; opacity: .95; }
+.prow { padding: 5px 0; }
+@media (min-width: 1000px) { #pickTab.on { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; } }
+@media (max-width: 760px) { .prow { grid-template-columns: 170px minmax(0, 1fr); padding: 3px 0; gap: 6px; } }
+#label { position: absolute; right: 14px; top: 8px; font: 600 13px system-ui, sans-serif; color: rgba(255,211,106,.8); pointer-events: none; }
+#fps { position: absolute; left: 12px; bottom: 9px; font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #a8a08c; background: rgba(8,8,11,.62); border-radius: 5px; padding: 3px 7px; pointer-events: none; opacity: 0; transition: opacity .25s; }
+#fps.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Elemental: The Drop</h1><button id="infoBtn">ⓘ About</button><small>The Rare landing, reworked.</small></div>
+<div id="tabs"><button data-tab="pick" class="on">The set</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="pick" id="pickTab"></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost"> Phone boost</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="dirt">Dirt</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>Loop</span><div class="toggles"><label><input type="checkbox" id="loop"> Replay the last one</label><label><input type="checkbox" id="stay"> Stay on screen</label></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><div id="label">The Drop</div><div id="fps"></div><div id="wait">Loading…</div></div>
+<script>
+const cv = document.getElementById('cv'), screenEl = document.getElementById('screen'); let ctx = document.createElement('canvas').getContext('2d');   // ctx: never on screen, only paints the pictures that are made once
+let W = 0, H = 0, S = null, MOM = 'spot', AURA = true, CLOSE = false; const MOMENTS = { spot: {} }, STAY = () => document.getElementById('stay').checked;
+let DPR = Math.min(3, window.devicePixelRatio || 1);
+// ---------- math ----------
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+const eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- the light kit (wow-animation-craft); colors are given per particle (rgb) ----------
+const LP = []; let CB = '255,211,106'; const CW = '255,255,255';
+function lglow(x, y, r, rgb, a) { if (a <= 0 || r <= .2) return; if (CURP && CURP.cover && CURP.n > 0 && r > 30 && y > CURP.cover) { const lim = Math.max(20, y - CURP.cover - 2); if (r > lim) r = lerp(r, lim, eInOut(clamp(CURP.n / .5))); } const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.4, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function lspark(x, y, s, a, rgb = CB) { lglow(x, y, s * 3.4, rgb, a * .5); lglow(x, y, s * 1.2, CW, a); }
+function lglint(x, y, s, rot, a, rgb = CB) { if (a <= 0 || s <= .5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lglow(0, 0, s * .7, rgb, a * .6); ctx.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[s * .08, s], [s, s * .08]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function lstreak(x0, y0, x1, y1, w, a, rgb = CB) { if (a <= 0) return; ctx.lineCap = 'round'; for (const [ww, col, aa] of [[w, rgb, a * .55], [w * .38, CW, a]]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${aa})`); ctx.strokeStyle = g; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } }
+function lp(o) { LP.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, delay: 0, life: .6, s: 2, kind: 'spark', tw: rnd(0, 6.28), rot: rnd(-.4, .4) }, o)); }
+function drawLP(dt) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of LP) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; if (p.upd) p.upd(p, dt); const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.y = p.land; p.age = p.life; if (p.onLand) p.onLand(p); continue; }
+    const k = clamp(p.age / p.life), rgb = p.rgb || CB;
+    if (p.kind === 'spark') { const sp = Math.hypot(p.vx, p.vy), L = Math.min(p.maxL || 26, sp * .04), a = (1 - k * k) * (p.a || 1); if (L > 1.5) lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.5, a * .8, rgb); lspark(p.x, p.y, p.s * (1 - k * .5), a, rgb); }
+    else if (p.kind === 'ember') lspark(p.x, p.y, p.s, (1 - k) * (.55 + .45 * Math.sin(p.age * 34 + p.tw)) * (p.a || 1), rgb);
+    else if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), sc = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * sc * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5), rgb); }
+    else if (p.kind === 'flash') lglow(p.x, p.y, p.s * (.35 + .65 * eOut(clamp(k * 3))), p.rgb || CW, (1 - k) ** 2 * (p.a || 1)); }
+  ctx.restore(); for (let i = LP.length - 1; i >= 0; i--) if (LP[i].age >= LP[i].life) LP.splice(i, 1); }
+function trailOf(o, key, x, y, n = 8) { const tr = (o.tr ||= {})[key] ||= []; tr.push([x, y]); if (tr.length > n) tr.shift(); return tr; }
+
+// ---------- sound: every node goes through out() so autoLevel can render it offline ----------
+let AC = null, MASTER = null, CUR = null, LEVEL = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; MASTER.connect(comp).connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function out() { if (CUR) return CUR; if (!document.getElementById('snd').checked || (S && S.mute) || window.__mute) return null; const a = ac(); MASTER.gain.value = document.getElementById('boost').checked ? 2 : 1; return { a, dest: MASTER, gain: 1 }; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1, attack = .006) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, osc = o.a.createOscillator(), g = o.a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain * o.gain, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(o.dest); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function noise(dur, gain, freq = 800, q = 1, at = 0, type = 'bandpass') {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, n = Math.ceil(o.a.sampleRate * dur), buf = o.a.createBuffer(1, n, o.a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = o.a.createBufferSource(), bp = o.a.createBiquadFilter(), g = o.a.createGain(); src.buffer = buf; bp.type = type; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain * o.gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(o.dest); src.start(t0); }
+// a bell-like warm ping: a sine, a slightly detuned twin, a soft octave (the addon's chime recipe)
+function bell(f, dur, gain, at = 0) { tone(f, dur, gain, 'sine', at); tone(f * 1.004, dur * .9, gain * .5, 'sine', at); tone(f * 2, dur * .45, gain * .2, 'sine', at); }
+function sndK(name, fn, k) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) * k }; try { fn(); } finally { CUR = prev; } }
+function snd(name, fn, arg) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) }; try { fn(arg); } finally { CUR = prev; } }
+// SOUNDS: name -> [fn, target loudness]. Every option's tiers step up in loudness with rarity.
+const SOUNDS = {};
+async function autoLevel(sounds) { for (const [name, [fn, target]] of Object.entries(sounds)) { const oc = new OfflineAudioContext(1, 44100 * 3, 44100); CUR = { a: oc, dest: oc.destination, gain: 1 }; try { fn(0); } finally { CUR = null; }
+    const d = (await oc.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+    LEVEL[name] = best > 0 ? target / best : 1; } }
+const CURP = null, fadeOf = st => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+const TIER_LOUD = { 2: .07, 3: .1, 4: .13, 5: .15 };   // Uncommon is heard thousands of times: the quietest
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];   // C major pentatonic: repeats pick a note, never climb
+
+// ---------- the game: a 1280 x 720 screen, your character mid-screen ----------
+const VW = 1280, VH = 720;
+const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], dirt: ['#6a5a44', '#43382a', '#241e16'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
+let GROUND = 'dark';
+let FIT = { s: 1, x: 0, y: 0 };
+function fit() { const nar = W < 760 && typeof MOMENTS !== 'undefined' && MOM && MOMENTS[MOM] && !MOMENTS[MOM].wide, R = nar ? { x: 500, y: 26, w: 720, h: 500 } : { x: 0, y: 0, w: VW, h: VH }; const s = Math.min(W / R.w, H / R.h); FIT = { s, x: (W - R.w * s) / 2 - R.x * s, y: (H - R.h * s) / 2 - R.y * s }; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * FIT.x, DPR * FIT.y); }
+function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+const MORPH = 'Georgia, "Palatino Linotype", serif', FRIZ = 'system-ui, sans-serif';   // stand-ins for Morpheus and Friz Quadrata
+function world(lanes) {
+  const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .45, VH * .72, 0, VW * .45, VH * .72, VW * .8); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  if (lanes) { for (let i = 0; i < 4; i++) { const x = LANES[i]; txt(['UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'][i], x, 46, `600 11px ${FRIZ}`, `rgb(${QC[i + 2]})`, 'center', .75, '2px'); if (i) { ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x - 160, 60, 1, VH - 110); } } return; }
+  // the character (a stand-in shape) with the action bars below
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+}
+
+// ---------- the test items (content shared by every option: the game draws the real model and icon) ----------
+const QC = { 2: '30,255,0', 3: '0,112,221', 4: '163,53,238', 5: '255,128,0' };      // the game's quality colors
+const QL = { 2: '160,255,150', 3: '130,195,255', 4: '216,168,255', 5: '255,205,130' }; // the same, lifted (light)
+const QHEX = { 2: '#1eff00', 3: '#0070dd', 4: '#a335ee', 5: '#ff8000' };
+const ITEMS = {
+  2: { name: 'Tarnished Militia Blade', info: 'One-Hand Sword', ilvl: 18 },
+  3: { name: 'Edge of the Quiet Vale', info: 'One-Hand Sword', ilvl: 33 },
+  4: { name: 'Duskforged Greatsword', info: 'Two-Hand Sword', ilvl: 61 },
+  5: { name: 'Emberheart, Oath of Ash', info: 'Two-Hand Sword', ilvl: 80 },
+};
+// the 3D model stand-in: a sword, tip up, drawn about its center, `h` tall; turn = model yaw (squeezes the width)
+const MODELS = {
+  2: { bw: 6.5, steel: [150, 150, 150], guard: '#6b5a44', guardW: 22, grip: '#4a3220', pom: '#7a6a54', gem: null },
+  3: { bw: 7, steel: [170, 182, 200], guard: '#8a96aa', guardW: 26, grip: '#2b3550', pom: '#9aa6ba', gem: '60,140,255' },
+  4: { bw: 9.5, steel: [120, 112, 140], guard: '#3a2c4c', guardW: 34, grip: '#251a30', pom: '#5a4870', gem: '190,90,255' },
+  5: { bw: 10, steel: [190, 170, 150], guard: '#c8902c', guardW: 38, grip: '#3a1c10', pom: '#e0a840', gem: '255,140,30', glow: true },
+};
+function drawModel(q, x, y, h, turn = 0, rot = 0, light = 0) {
+  if (CURP && CURP.kind !== 'sword' && Math.abs(rot) > 3) return drawKind(CURP.kind, q, x, y, h, turn, light);
+  if (CURP && CURP.wep && Math.abs(rot) > 3) return drawWep(CURP.wep, q, x, y, h, turn, rot, light);
+  const M = MODELS[q], k = h / 140, cs = Math.cos(turn), sx = Math.max(.07, Math.abs(cs)), sh = .7 + .3 * sx;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx * k, k);
+  const [r, g, b] = M.steel, bw = M.bw, st = ctx.createLinearGradient(-bw, 0, bw, 0), side = cs >= 0 ? 1 : -1;
+  st.addColorStop(0, `rgb(${r * .55 * sh | 0},${g * .55 * sh | 0},${b * .58 * sh | 0})`); st.addColorStop(.5 - .2 * side * (1 - sx), `rgb(${Math.min(255, r * 1.45 * sh) | 0},${Math.min(255, g * 1.45 * sh) | 0},${Math.min(255, b * 1.4 * sh) | 0})`); st.addColorStop(1, `rgb(${r * .4 * sh | 0},${g * .4 * sh | 0},${b * .45 * sh | 0})`);
+  ctx.fillStyle = st; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-1, -52, 2, 70);   // the fuller
+  if (M.glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const eg = ctx.createLinearGradient(0, -70, 0, 22); eg.addColorStop(0, 'rgba(255,170,60,.85)'); eg.addColorStop(1, 'rgba(255,90,20,.2)'); ctx.fillStyle = eg; ctx.fillRect(-1.6, -60, 3.2, 78); ctx.restore(); }
+  const gw = M.guardW; ctx.fillStyle = M.guard; ctx.beginPath(); ctx.roundRect(-gw / 2, 20, gw, 8, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-gw / 2 + 2, 21, gw - 4, 2);
+  if (M.gem) { lglowF(0, 24, 5, M.gem); }
+  ctx.fillStyle = M.grip; ctx.fillRect(-3.6, 28, 7.2, 30); ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 5; i++) ctx.fillRect(-3.6, 31 + i * 6, 7.2, 1.5);
+  ctx.fillStyle = M.pom; ctx.beginPath(); ctx.arc(0, 63, 6, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(-1.5, 61.5, 2, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(gw / 2, 22); ctx.lineTo(gw / 2, 28); ctx.lineTo(4, 28); ctx.lineTo(4, 69); ctx.lineTo(-4, 69); ctx.lineTo(-4, 28); ctx.lineTo(-gw / 2, 28); ctx.lineTo(-gw / 2, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function lglowF(x, y, r, rgb) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.35, `rgb(${rgb})`); g.addColorStop(1, `rgba(${rgb},.6)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// the icon stand-in (the game's square item icon, its quality border drawn by whoever uses it)
+const ICONS = {};
+function iconCanvas(q, kind = 'sword') {
+  const key = q + kind; if (ICONS[key]) return ICONS[key]; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), keep = ctx;
+  const bg = g.createRadialGradient(54, 50, 4, 64, 64, 96); const hue = { 2: ['#3c4a2e', '#10160c'], 3: ['#2c3e5c', '#0a1020'], 4: ['#3e2a58', '#120a1c'], 5: ['#6a3a14', '#1c0c04'] }[q];
+  bg.addColorStop(0, hue[0]); bg.addColorStop(1, hue[1]); g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  ctx = g; try { if (kind === 'helm') drawHelm(q, 64, 68, 92); else if (kind === 'ring') drawRingItem(q, 64, 60, 78); else drawModel(q, 64, 64, 150, 0, Math.PI / 4); } finally { ctx = keep; }
+  const sh = g.createLinearGradient(0, 0, 0, 128); sh.addColorStop(0, 'rgba(255,255,255,.14)'); sh.addColorStop(.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
+  return (ICONS[key] = c);
+}
+function drawIcon(q, x, y, s, a = 1, border = true, kind = 'sword') {
+  const c = iconCanvas(q, kind); ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, s * .08); ctx.save(); ctx.clip(); ctx.drawImage(c, x - s / 2, y - s / 2, s, s); ctx.restore();
+  if (border) { ctx.lineWidth = Math.max(1.5, s * .05); ctx.strokeStyle = QHEX[q]; ctx.stroke(); }
+  ctx.restore();
+}
+
+// more test items (content, used by B's item-type moments): a helmet and a ring, drawn about their center, `h` tall
+function drawHelm(q, x, y, h, rot = 0, light = 0) {
+  const k = h / 100, M = { 2: ['#8a8f96', '#4a4e54'], 3: ['#9fb0c8', '#46566e'], 4: ['#6a5a86', '#2c2238'], 5: ['#d8a84a', '#6a4414'] }[q];
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  const g = ctx.createLinearGradient(-40, -50, 40, 50); g.addColorStop(0, M[0]); g.addColorStop(.55, M[1]); g.addColorStop(1, '#16141a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-38, 40); ctx.lineTo(-40, -6); ctx.bezierCurveTo(-40, -44, -20, -52, 0, -52); ctx.bezierCurveTo(20, -52, 40, -44, 40, -6); ctx.lineTo(38, 40); ctx.lineTo(16, 50); ctx.lineTo(-16, 50); ctx.closePath(); ctx.fill(); ctx.strokeStyle = `rgba(${QL[q]},.55)`; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(-28, -6, 56, 7); ctx.fillRect(-3, 1, 6, 30);   // the visor slit and nose guard gap
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(-16, -30, 9, 14, -.5, 0, 7); ctx.fill();
+  ctx.fillStyle = M[0]; ctx.fillRect(-4, -60, 8, 14); ctx.fillStyle = `rgb(${QC[q]})`; ctx.beginPath(); ctx.arc(0, -20, 4.5, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-38, 40); ctx.lineTo(-40, -6); ctx.bezierCurveTo(-40, -44, -20, -52, 0, -52); ctx.bezierCurveTo(20, -52, 40, -44, 40, -6); ctx.lineTo(38, 40); ctx.lineTo(16, 50); ctx.lineTo(-16, 50); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
+function drawRingItem(q, x, y, h, rot = 0, light = 0) {
+  const k = h / 60; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  ctx.lineWidth = 7; const g = ctx.createLinearGradient(-24, -24, 24, 24); g.addColorStop(0, '#ffe7a0'); g.addColorStop(.5, '#b8862c'); g.addColorStop(1, '#ffe08a'); ctx.strokeStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 6, 22, 22, 0, 0, 7); ctx.stroke(); lglowF(0, -18, 8, QC[q]);
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 6, 22, 22, 0, 0, 7); ctx.stroke(); }
+  ctx.restore(); }
+
+const SPOT = { x: 860, y: 300 }, HOLD = { 2: 3.0, 3: 4.0, 4: 5.0, 5: 6.5 };
+const OPTS = {};
+const HQ = { 2: 76, 3: 104, 4: 124, 5: 140 }, NFS = { 2: 18, 3: 20, 4: 21, 5: 24 };
+function namePlain(q, x, y, st, from, sc = 1) { const u = clamp((st.age - from) / .3); if (u <= 0) return; const a = u * fadeOf(st), off = (1 - eOut(u)) * 10;
+  const it = ITEMS[q]; txt(it.name, x, y + off, `${Math.round(NFS[q] * (sc < 1 ? .9 : 1))}px ${MORPH}`, QHEX[q], 'center', a); txt(`${it.info}  ·  item level ${it.ilvl}`, x, y + 19 * sc + off, `${sc < 1 ? 11 : 12}px ${FRIZ}`, '#ccc2ad', 'center', a * .9); }
+// the model tinted (hot metal, silhouette): drawn offscreen at 2x, tinted source-atop, then placed
+const TC = document.createElement('canvas'); TC.width = TC.height = 720;
+let TINTING = false;   // the light goes on the item itself, not on an icon's black edge or its shadow: lit, those draw a pale line around it
+function tintModel(q, x, y, h, turn, rot, rgb, amt, light = 0, alpha = 1, soft = 0) { const g = TC.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 360, 360); const keep = ctx; ctx = g;
+  TINTING = true; try { drawModel(q, 180, 180, h, turn, rot, light); } finally { ctx = keep; TINTING = false; }
+  if (amt > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(${rgb},${amt})`; g.fillRect(0, 0, 360, 360); g.globalCompositeOperation = 'source-over'; }
+  if (soft) { const m = g.createLinearGradient(0, 180 + h * (.5 - soft * 1.7), 0, 180 + h * (.5 - soft * .3)); for (const u of [0, .25, .5, .75, 1]) m.addColorStop(u, `rgba(0,0,0,${u * u * (3 - 2 * u)})`); g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, 360, 360); g.globalCompositeOperation = 'source-over'; }   // only the low part, fading in over a long stretch
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(TC, x - 180, y - 180, 360, 360); ctx.restore(); }
+// a column of light in the current fill, brightest down its middle, with no hard sides: slices under a bell curve, same light in all
+function softColumn(x, y, w, h) { const T = ctx.getTransform(), px = 1 / T.a, a0 = ctx.globalAlpha, l = Math.round((x - w) * T.a + T.e), r = Math.round((x + w) * T.a + T.e), st = Math.max(1, Math.round((r - l) / 48)); for (let i = l; i < r; i += st) { const u = ((i + st / 2 - T.e) * px - x) / w; if (Math.abs(u) >= 1) continue; ctx.globalAlpha = a0 * Math.pow(1 - u * u, 2); ctx.fillRect((i - T.e) * px, y, st * px, h); } ctx.globalAlpha = a0; }
+function ellipseRing(x, y, rx, ry, w, a, rgb) { if (a <= 0 || rx < 1) return; ctx.save(); if (CURP && CURP.behind) CURP.behind(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${rgb},${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${a * .5})`; ctx.lineWidth = Math.max(.6, w * .35); ctx.stroke(); ctx.restore(); }
+function defSound(id, q, fn) { SOUNDS[id] = [fn, TIER_LOUD[q]]; }
+// the stuck item: tip at (tx, ty), leaning by `lean` from point-down; clipped at the ground line
+// how much of the weapon's low end is hidden in the ground: nothing any more (it was 9 or 13 px until the name came in)
+const HIDE = px => 0;
+function stuck(q, tx, ty, h, lean, light, sink = 0, turn = 0) { const rot = Math.PI + lean, cx = tx - Math.sin(rot) * h / 2, cy = ty + Math.cos(rot) * h / 2 + sink;
+  drawModel(q, cx, cy, h, turn, rot, light); }
+
+
+const HEAT = [[1, [255, 250, 235]], [.78, [255, 222, 140]], [.55, [255, 160, 60]], [.32, [230, 80, 28]], [.12, [140, 30, 12]], [0, [60, 12, 6]]];
+function heatRGB(T) { T = clamp(T); for (let i = 1; i < HEAT.length; i++) { const [t1, c1] = HEAT[i - 1], [t0, c0] = HEAT[i]; if (T >= t0) { const k = (T - t0) / (t1 - t0); return `${c0[0] + (c1[0] - c0[0]) * k | 0},${c0[1] + (c1[1] - c0[1]) * k | 0},${c0[2] + (c1[2] - c0[2]) * k | 0}`; } } return '60,12,6'; }
+function R10parts() { const P = [];
+  return { P, add(p) { P.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, life: 1, s: 2, heat: 1, cool: 1, kind: 'spark', ph: rnd(0, 6), rot: 0, vr: 0 }, p)); },
+    step(dt, onLand) { for (const p of P) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt;
+        if (p.wob) p.vx += Math.sin(p.age * 3 + p.ph) * p.wob * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { if (p.kind === 'chunk' && p.vy > 120) { p.vy *= -.3; p.vx *= .5; p.y = p.land; p.vr *= .5; } else { p.y = p.land; if (onLand) onLand(p); p.age = p.life; } } }
+      for (let i = P.length - 1; i >= 0; i--) if (P[i].age >= P[i].life) P.splice(i, 1); },
+    draw(f) { for (const p of P) if (p.kind === 'dust' && !(p.delay > 0)) { const k = p.age / p.life, r = p.s * (.6 + .9 * k), a = (p.a || .3) * Math.sin(Math.PI * k) * f; const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, `rgba(${p.rgb || '34,24,18'},${a})`); g.addColorStop(1, `rgba(${p.rgb || '34,24,18'},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); }
+      for (const p of P) if (p.kind === 'chunk' && !(p.delay > 0)) { const k = p.age / p.life, a = f * (1 - clamp((k - .8) / .2)); ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c || '#1d1410'; ctx.beginPath(); ctx.moveTo(-p.s, -p.s * .5); ctx.lineTo(p.s * .3, -p.s * .8); ctx.lineTo(p.s, p.s * .2); ctx.lineTo(-p.s * .2, p.s * .7); ctx.closePath(); ctx.fill(); ctx.restore();
+          if (p.hot) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(p.x, p.y, p.s * 2.2, heatRGB(.6 * (1 - k)), .5 * a * (1 - k)); ctx.restore(); } }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const p of P) { if (p.delay > 0 || p.kind === 'dust' || p.kind === 'chunk') continue; const k = p.age / p.life;
+        if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), s2 = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * s2 * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, f * (1 - clamp((k - .5) / .5)), p.rgb || '255,215,130'); continue; }
+        const T = p.heat * Math.pow(1 - k, p.cool), rgb = p.rgb || heatRGB(T), a = f * (p.kind === 'ember' ? Math.sin(Math.PI * Math.min(1, k * 1.15)) * (.7 + .3 * Math.sin(p.age * 30 + p.ph)) : 1 - k * k), s = p.s * (p.rgb ? 1 - .5 * k : .55 + .45 * T);
+        const sp = Math.hypot(p.vx, p.vy); if (sp > 120 && p.kind !== 'ember') { const L = Math.min(34, sp * .035); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, s * 1.6, a * .7, rgb); }
+        lglow(p.x, p.y, s * 4.2, rgb, a * .4); lglow(p.x, p.y, s * 1.3, p.rgb ? '255,255,255' : heatRGB(Math.min(1, T + .25)), a); }
+      ctx.restore(); } }; }
+function R10name(x, ny, sc, u, f, out, q = 5, NC) { if (CURP) { CURP.nameOn(u, f); return; } if (u <= 0) return; const a = u * f, off = (1 - eOut(u)) * 10; ny += off;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150 * sc, NC ? NC[0] : '255,120,30', .25 * a); ctx.restore(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = u; namePlain(q, x, ny, { age: 9, out }, 0, sc); ctx.restore();
+  const hl = ctx.createLinearGradient(x - 130 * sc, 0, x + 130 * sc, 0); hl.addColorStop(0, `rgba(${NC ? NC[0] : '255,128,0'},0)`); hl.addColorStop(.5, `rgba(${NC ? NC[1] : '255,190,110'},${.8 * a})`); hl.addColorStop(1, `rgba(${NC ? NC[0] : '255,128,0'},0)`); ctx.fillStyle = hl; ctx.fillRect(x - 130 * sc, ny + 6 * sc, 260 * sc, 1.5); }
+const popIn = ht => { const u = clamp(ht / .34); return u < .6 ? lerp(1.28, .96, eOut(u / .6)) : lerp(.96, 1, (u - .6) / .4); };   // today's item pop
+function shakeOf(sh, t) { if (!sh) return [0, 0]; const k = t - sh.t, a = sh.a * Math.exp(-k * sh.k); return [a * .6 * Math.sin(k * 61), a * Math.cos(k * 47)]; }
+function fullFlash(a, rgb = '255,255,255') { if (a <= 0) return; ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); }
+function dimAll(a) { if (a > 0) { ctx.fillStyle = `rgba(4,3,8,${a})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); } if (CURP && CURP.late && CURP.n >= 0) drawBack(CURP); }   // the style's backdrop goes over the dim, under the landing's light
+function boltPath(x0, y0, x1, y1, rough, n = 5) { let pts = [[x0, y0], [x1, y1]];
+  for (let k = 0; k < n; k++) { const np = []; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], len = Math.hypot(bx - ax, by - ay); np.push([ax, ay], [(ax + bx) / 2 + rnd(-1, 1) * len * rough, (ay + by) / 2 + rnd(-.15, .15) * len * rough]); } np.push(pts[pts.length - 1]); pts = np; } return pts; }
+function skyBase(q, x, y, o) { const sc = o.lanes ? .8 : 1, h = HQ[q] * sc, bite = (q >= 4 ? 17 : 11) * sc, yL = y + h / 2 - bite; return { sc, h, bite, yL, tx: x, ty: yL + bite, side: o.third ? .42 : o.side ? .6 : 1, PS: R10parts(), FY: .24, st: { age: 0, out: -1, dead: false } }; }
+function skyLife(B, dt0, hit, q) { const st = B.st; if (hit !== undefined && st.out < 0 && !STAY() && st.age > hit + .5 + HOLD[q]) st.out = 0; if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !B.PS.P.length) || st.out > 3) st.dead = true; } }
+const skyFade = st => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+// ---------- what this piece shares with the other theme landings, copied as it is ----------
+const h01 = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const mkNZ = (OCT, s, N = 256) => { const D = new Float32Array(N * N); const R = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const [c, w] of OCT) { const L = Float32Array.from({ length: c * c }, R), k = N / c; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const fx = x / k, fy = y / k, i = fx | 0, j = fy | 0; let u = fx - i, v = fy - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const a = L[j * c + i], b = L[j * c + (i + 1) % c], d = L[((j + 1) % c) * c + i], e = L[((j + 1) % c) * c + (i + 1) % c]; D[y * N + x] += w * ((a + (b - a) * u) * (1 - v) + (d + (e - d) * u) * v); } } let lo = 9, hi = -9; for (const v of D) { lo = Math.min(lo, v); hi = Math.max(hi, v); } for (let i = 0; i < D.length; i++) D[i] = (D[i] - lo) / (hi - lo); return D; };
+const rampOf = S => { const T = new Uint8ClampedArray(1024); for (let i = 0; i < 256; i++) { const v = i / 255 * 1.6; let a = S[0], b = S[0]; for (let z = 1; z < S.length; z++) { if (v <= S[z][0]) { a = S[z - 1]; b = S[z]; break; } a = b = S[z]; } const k = a === b ? 0 : (v - a[0]) / (b[0] - a[0]); for (let c = 0; c < 4; c++) T[i * 4 + c] = (a[c + 1] + (b[c + 1] - a[c + 1]) * k) * (c === 3 ? 255 : 1); } return T; };
+const WATR = rampOf([[0, 6, 26, 92, 1], [.22, 10, 44, 132, 1], [.42, 18, 86, 196, 1], [.62, 40, 138, 236, 1], [.84, 112, 198, 255, 1], [1.05, 214, 242, 255, 1], [1.4, 255, 255, 255, 1]]); WATR.K = 1; WATR.B = .55;
+const nowAndThen = (t, every, up, down, seed, odds = 1) => { let g = 0; for (let k = Math.floor(t / every), i = 0; i < 2; i++, k--) { if (k < 0 || h01(k * 7.3 + seed) > odds) continue; const u = t - (k + .05 + .55 * h01(k * 3.1 + seed)) * every; if (u > 0) g = Math.max(g, (u < up ? u / up : Math.exp(-(u - up) / down)) * (.6 + .4 * h01(k * 5.7 + seed))); } return g; };
+const SHADERS = {}; // the ring of water that stays (its shader is untouched)
+SHADERS.coil = `float heat(vec2 p) { float X = p.x - cx, g0 = (cy + H * .5 - p.y) / H, Rl = Rt * (1. + fl * clamp(g0, -.2, 1.3)), Q = X / Rl; if (abs(Q) >= 1.) { FA = 0.; return 0.; } float c = sqrt(1. - Q * Q), yh = p.y - side * kf * Rl * c, hg = (cy + H * .5 - yh) / H, th = acos(clamp(Q, -1., 1.)) * side / 6.283185, u = rg > .5 ? (hg - .5) * n + .10 * sin(th * 6.283185 + 1.2) + .07 * sin(th * 12.56637 + ph * 9.) : hg * n - th - ph, m = rg > .5 ? 0. : floor(u + .5), S = m + th + ph, along = rg > .5 ? .5 : S / n, k1 = rg > .5 ? 1. : .30, k2 = rg > .5 ? 2. : .75, k3 = rg > .5 ? 1. : .20, k4 = rg > .5 ? 1. : .5, lo = q0 - .0, tp = ss(q0, q0 + tl0, along) * ss(q1, q1 - tl1, along); if (tp <= .001) { FA = 0.; return 0.; }
+  float wd = max(.6, w * tp * (.62 + .85 * nz(S * k3 + .3, .4 - t * .16)) - tn * (.5 + 1.1 * nz(S * k1 + .7, .15 + t * .1))) * mix(.42, 1., ss(.0, .42, c)), e = (u - m) * H / n / wd, f1 = nz(S * k1 - t * fs, e * .05 + .2), f2 = nz(S * k2 - t * fs * 1.8, e * .11 + .6), f3 = nz(S * k3 - t * fs * .7 + e * .05, e * .16 + S * (rg > .5 ? 0. : .17) + .1), f4 = nz(S * k4 - t * fs * 1.3 + e * .08, e * .36 + S * (rg > .5 ? 0. : .3)), ee = e + (f1 - .5) * 1.15 + (f2 - .5) * .55, b = 1. - ee * ee; if (b <= -.1 || wd < 1.2) { FA = 0.; return 0.; }
+  // a rolling body: dark belly, lit shoulder, a few long lights sliding along it, and foam only on the crest where it curls
+  float foam = ss(.66, .86, ee + (f4 - .5) * 1.1 + (f2 - .5) * .5) * fo, sh = ss(-1., .7, ee), f5 = nz(S * k4 - t * fs * 1.1 + e * .06, e * .55 + S * (rg > .5 ? 0. : .23)), lit = ss(.60, .66, f5 + (f3 - .5) * .5), v = .14 + .34 * mix(.55, sh, .25 + .75 * fo) + (f3 - .5) * .55 + .34 * lit * ss(-.7, .3, ee) + .50 * foam + .10 * c * side - (1. - side) * .10 + ht; float hole = er * 1.5 - (f1 * .7 + f2 * .5) - .1; FA = ss(.0, .10, b) * (1. - ss(-.06, .02, hole)); return max(.02, v + .5 * ss(-.35, -.05, hole)); }`;
+// rings of light running over black water, seen from a little above. rg: 7 rings of [radius, brightness, width]; bk: 0 running out, 1 running back in
+SHADERS.rings = `float lum(vec2 p) { float X = p.x - cx, Y = (p.y - cy) / ky, d = length(vec2(X, Y)); if (d > Rp) return 0.; float u = at(Y, X), wb = (nl(u * 2. + .2, t * .22) - .5) * (5. + d * .07), d2 = d + wb * ss(0., 40., d), v = 0., near = 0.;
+  for (int i = 0; i < 7; i++) { float a = rg[i * 3 + 1]; if (a <= .003) continue; float w = rg[i * 3 + 2], s = d2 - rg[i * 3], q = s / w, fi = float(i), m = .16 + 1.7 * ss(.34, .70, nl(u + fi * .37 + t * .35 * (mod(fi, 2.) * 2. - 1.), fi * .23 + t * .6)) * (.6 + .8 * nz(u * 3. + fi * .3, t * .7)), ti = -s / (w * 5.), tb = s / (w * 8.), tail = mix(ti > 0. ? exp(-ti * 1.6) : exp(-sq(ti * 9.)), tb > 0. ? exp(-tb * 1.6) : exp(-sq(tb * 9.)), bk);
+    // the crest, the light it drags after it, and the hair-fine wavelets that ride with it
+    float fine = pow(.5 + .5 * cos(q * 2.6 - 1.2), 5.) * exp(-sq(q / 6.)) * tail; v += a * m * (1.25 * exp(-q * q * 1.6) + .16 * tail + .34 * fine); near += a * exp(-sq(s / 22.)); }
+  vec2 z = vec2(X, Y) * .0052; float wx = nl(z.x + t * .05, z.y) - .5, wy = nl(z.y + .3, z.x - t * .06) - .5, c1 = 1. - abs(nz(z.x * 1.1 + wx * .5, z.y * 1.1 + wy * .5 + t * .07) * 2. - 1.), c2 = 1. - abs(nz(z.x * 1.7 - wy * .6 + .4, z.y * 1.7 + wx * .6 - t * .09) * 2. - 1.), net = pow(c1, 6.) * .6 + pow(c2, 7.) * .5 + .35 * pow(c1 * c2, 5.);
+  v += net * (near * .16 + .03 + lt * .30 * exp(-d / 60.)) + lt * exp(-d / 22.) * .9 + lt * .20 * exp(-d / 70.); return v * ss(Rp, Rp * .55, d) * al; }`;
+// ---------- the three waters: [how it is lit, the shader, its values] ----------
+const WATERS = {
+  rings: ['light', SHADERS.rings.replace("m = .16 + 1.7 * ss(.34, .70,", "m = .03 + 2.9 * ss(.44, .76,").replace("1.25 * exp(-q * q * 1.6) + .16 * tail + .34 * fine", "2.0 * exp(-q * q * 2.2) + .10 * tail + .42 * fine"), ['cx', 'cy', 'ky', 'Rp', 't', 'rg[21]', 'bk', 'lt', 'al']],
+  ring2: ['heat', SHADERS.coil.replace('float heat(vec2 p) {', 'float coil1(vec2 p, float side) {') + '\nfloat heat(vec2 p) { return p.y > oy + hh ? coil1(vec2(p.x, p.y - hh), 1.) : coil1(p, -1.); }',
+    ['cx', 'cy', 'fl', 'kf', 't', 'fs', 'er', 'ht', 'rg', 'tn', 'tl0', 'tl1', 'q0', 'q1', 'fo', 'ph', 'Rt', 'H', 'n', 'w', 'oy', 'hh']],
+  // the splash: water made of light. One smooth body (fingers that run into each other the way drops do), but you see it by the light bent in it: many strands, hair-fine to thick, that
+  // follow its curves round every tip, brighter where the surface turns to the light, broken and uneven everywhere, with a few rounded holes opening as it thins. The pattern is tied to
+  // the water (hn: how far it is stretched), so it shoots up with it and comes down with it. ly 0: the far side, behind the item. ly 1: the near side
+  splash: ['light', `float smin(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+float strand(float x, float seed, float w) { float i = floor(x + .5), e = max(fwidth(x), 1e-4), r = nz(i * .137 + seed, .31 + i * .211), wd = w * (.55 + 1.5 * r * r); return exp(-sq((x - i) / (e * wd))) * ss(.30, .75, r) * min(1., .55 / (e * wd)); }
+float lum(vec2 p) { float h = cy - p.y, X = p.x - cx, Y = h / hn, up = ss(6., 70., h); X -= (nl(h * .0021 - t * .30, .37 + ly * .4) - .5) * 14. * up;
+  float el = length(vec2(X / fw, h / fh)), d = (el - 1.) / max(length(vec2(X / (fw * fw), h / (fh * fh))) / max(el, .001), .001);
+  for (int i = 0; i < 4; i++) { float H = fg[i * 5 + 2]; if (H < 3.) continue; float r1 = fg[i * 5 + 3], r2 = fg[i * 5 + 4], y = clamp(h / H, 0., 1.2), x = X - fg[i * 5] - fg[i * 5 + 1] * y * y, L = max(H - r2, abs(r1 - r2) + 1.), b = (r1 - r2) / L, a = sqrt(1. - b * b), fi = float(i); vec2 q = vec2(abs(x), h); float k = dot(q, vec2(-b, a)), di = k < 0. ? length(q) - r1 : k > a * L ? length(q - vec2(0., L)) - r2 : dot(q, vec2(a, b)) - r1;
+    di -= (1.7 * sin(h * .080 - t * 8. + fi * 2.1) + 1.2 * sin(h * .043 - t * 5. + fi)) * ss(18., 80., h); d = smin(d, di, 20.); }
+  // the jets: thin runs of water on their own curves. Each swells and narrows unevenly along its length, more and more (bz), until it comes apart into beads; it goes dark from its tip down (ct)
+  float jd = 99., jb = 0.; for (int i = 0; i < 10; i++) { float H = jt[i * 5 + 2]; if (H < 4.) continue; float fi = float(i), le = jt[i * 5 + 1], y = clamp(h / H, 0., 1.); vec2 q = vec2(X - jt[i * 5], h);
+    for (int k = 0; k < 3; k++) { vec2 T = vec2(2. * le * y, H); y = clamp(y + dot(q - vec2(le * y * y, H * y), T) / dot(T, T), 0., 1.); }   // the nearest point on its curve
+    float s = H * y, wv = sin(s * (.17 + .05 * fract(fi * .618)) + fi * 2.3 + 5. * nl(s * .009 + fi * .17, fi * .29)) * .75 + sin(s * .083 + fi * 1.7) * .4, r = mix(jt[i * 5 + 3], jt[i * 5 + 4], pow(y, .42)), rr = r * (1. + bz * ss(.12, .75, y) * (wv - .30 * bz)) + jt[i * 5 + 4] * .75 * exp(-sq((y - .965) * H / (3.5 + jt[i * 5 + 4]))), di = max(length(q - vec2(le * y * y, s)) - rr, -h - 2.), yc = y;
+    float br = 1. - ss(ct - .22, ct + .10, yc + .13 * sin(fi * 4.1)); if (di < jd) { jd = di; jb = br * (.55 + .45 * fract(fi * .381 + .3)); } d = smin(d, di + 34. * (1. - ss(0., .5, br)), 16. * (1. - yc) * (1. - yc) + .5); }
+  if (d > 30.) return 0.; float n = nl(X * .0070 + ly * .43 + .1, Y * .0036 - fl), n1 = nl(X * .0120 + .6, Y * .0060 - fl * 1.2 + ly * .3); d += (n1 - .5) * 9. * up;
+  vec2 g = vec2(dFdx(d), dFdy(d)); g /= max(length(g), 1e-4); float turn = dot(g, vec2(-.62, .78)), side = .18 + 1.1 * ss(-.4, .95, turn), vary = ss(.30, .72, nl(X * .0085 + h * .003 + .2, Y * .0062 - fl * 1.4 + ly * .2)), in1 = max(-d, 0.), body = ss(1.5 + sf * .7, -3. - sf, d);
+  // rounded holes, only where the water has stretched thin
+  float ho = nl(X * .0150 + .35 + ly * .5, Y * .0085 - fl * 1.1 + .7) - th0 * ss(20., 90., h), open = ss(-.01, .05, ho), rimh = exp(-sq(ho / max(fwidth(ho) * 1.6 * k1, 1e-4))) * ss(20., 60., h) * step(.02, th0);
+  // strands: they run along the body's own curves, fine ones between thick ones
+  float c = d * .085 + (n - .5) * mix(2.2, 3.4, fine), s1 = strand(c, .1, 1.5 * k1), s2 = strand(c * 2.3 + (n1 - .5) * 1.6 + .4, .53, .9 * k1), far = exp(-in1 / 26.);
+  float edge = exp(-sq((d + 1.4) / (1.0 + .9 * ss(0., 1., turn)))) * side * (.12 + 1.5 * vary);
+  float v = body * open * (s1 * (.25 + 1.7 * vary) * (.5 + side) * (.35 + .65 * far) + s2 * .75 * fine * (.2 + 1.2 * vary) + exp(-in1 / 6.) * .30 * side + .085 + .22 * pow(1. - abs(n * 2. - 1.), 5.)) + edge * open * ln * (1. - min(1., sf / 9.)) + rimh * body * .8 * vary;
+  v *= 1. + 1.6 * lt; v += body * (lt * 1.9 * exp(-max(h, 0.) / 52.) + hc * exp(-max(h, 0.) / 30.));
+  v = v * al * ss(26., -2., jd - 26. * (1. - ss(30., 95., h)) - 8.); v += (ss(.9, -.9, jd) * (.75 + .9 * vary) + exp(-max(jd, 0.) / 3.6) * .20 + ss(0., -2.6, jd) * 1.1) * jb * ja; return v * ss(-fh, fh * 1.6, h); }`, ['cx', 'cy', 't', 'bz', 'ct', 'ja', 'jt[50]', 'fw', 'fh', 'hn', 'fl', 'th0', 'k1', 'lt', 'hc', 'ln', 'sf', 'fine', 'al', 'ly', 'fg[20]']],
+  // the last version's ripples and splash, for comparing
+  rings6: ['light6', SHADERS.rings, ['cx', 'cy', 'ky', 'Rp', 't', 'rg[21]', 'bk', 'lt', 'al']],
+  splash6: ['water6', `float smin(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+vec2 water(vec2 p) { float h = cy - p.y, X = p.x - cx, up = ss(8., 70., h); X -= (nl(h * .0021 - t * .34, .37 + ly * .4) - .5) * 13. * up * wb;
+  float el = length(vec2(X / fw, h / fh)), near = 99., d = (el - 1.) / max(length(vec2(X / (fw * fw), h / (fh * fh))) / max(el, .001), .001), ax = 0.;
+  for (int i = 0; i < 5; i++) { float H = fg[i * 5 + 2]; if (H < 3.) continue; float r1 = fg[i * 5 + 3], r2 = fg[i * 5 + 4], y = clamp(h / H, 0., 1.2), x = X - fg[i * 5] - fg[i * 5 + 1] * y * y, L = max(H - r2, abs(r1 - r2) + 1.), b = (r1 - r2) / L, a = sqrt(1. - b * b); vec2 q = vec2(abs(x), h); float k = dot(q, vec2(-b, a)), fi = float(i), di = k < 0. ? length(q) - r1 : k > a * L ? length(q - vec2(0., L)) - r2 : dot(q, vec2(a, b)) - r1;
+    di -= wb * (1.5 * sin(h * .088 - t * 8. + fi * 2.1) + 1.0 * sin(h * .047 - t * 5. + fi)) * ss(18., 70., h); d = smin(d, di, 24.); }
+  for (int i = 0; i < 4; i++) if (bd[i * 3 + 2] > .3) { float b = length(vec2(p.x - cx - bd[i * 3], (h - bd[i * 3 + 1]) * .78)) - bd[i * 3 + 2]; near = min(near, b); d = smin(d, b, 11.); }
+  float spot = 0.; for (int i = 0; i < 4; i++) { float r = bd[i * 3 + 2]; if (r > .3) spot += exp(-sq(length(vec2(p.x - cx - bd[i * 3] + r * .25, h - bd[i * 3 + 1] - r * .3)) / (r * .45))); }
+  if (d > 36.) return vec2(0.); float in1 = -min(d, 0.), low = ss(-fh * .9, fh * .7, h), up1 = mix(ss(fh * .3, fh * 2.6, h), 1., ly), bead = ss(3., -1., near);
+  // lit from the upper left: thick and near white where the water turns that way, almost gone on the other side
+  vec2 g = vec2(dFdx(d), dFdy(d)); g /= max(length(g), 1e-4); float turn = dot(g, vec2(-.62, .78)), m = (.10 + 1.55 * ss(-.35, .95, turn)) * (.45 + 1.0 * ss(.28, .74, nl(X * .006 + h * .0032 - t * .40, .5 + ly * .2))) * mix(1., .55, bead), wd = mix(.75, 1.9, ss(0., 1., turn));
+  float v = exp(-sq((d + .8 * wd) / wd)) * (.72 + 1.7 * lt) * m * ln * up1 + step(d, 0.) * exp(-in1 / 5.6) * (.40 + .7 * lt) * (m + .12) * up1 + .07 * (1. + 5. * lt) * exp(-max(d, 0.) / 8.) * step(0., d) * up1;
+  // inside: broad, soft lights that follow the bend of the water as they slide up it, and the glow of the hit held low in it
+  float bx = X * .0066 - in1 * .0062 + (nl(h * .0046 - t * .5, .2) - .5) * .24, c1 = 1. - abs(nl(bx + .2 + ly * .3, h * .0021 - t * .46) * 2. - 1.), c2 = ss(.52, .82, nl(bx * 1.6 + .6, h * .0026 - t * .66)), deep = ss(1., 9., in1);
+  v += deep * (.60 * pow(c1, 6.) + .20 * c2 + .045 + (.08 + .95 * lt) * exp(-max(h, 0.) / 58.) + hc * exp(-max(h, 0.) / 40.));
+  v = v * low + spot * .9; float keep = mix(al, bl, bead); return vec2(v, dk * ss(1., -4., d) * low) * keep; }`, ['cx', 'cy', 't', 'fw', 'fh', 'wb', 'lt', 'dk', 'al', 'ly', 'bl', 'ln', 'hc', 'fg[25]', 'bd[12]']]
+};
+// ================= the stage: one picture, drawn by the graphics chip =================
+// Everything you see (background, glows, sparks, water, item, name) is drawn straight into ONE visible WebGL canvas. Nothing is copied from one canvas to another, nothing is
+// read back, and no blur filter runs while a piece plays: those are what a real phone chokes on. All blending is the same: color already times its cover, cover 0 = pure light.
+const G = (() => {
+  const g = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }); if (!g) return null;
+  const tex = (ifm, w, h, f, ty, d, wrap) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.texImage2D(g.TEXTURE_2D, 0, ifm, w, h, 0, f, ty, d); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, wrap], [g.TEXTURE_WRAP_T, wrap]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; };
+  g.activeTexture(g.TEXTURE0); const TN = tex(g.R16F, 512, 512, g.RED, g.FLOAT, mkNZ([[8, .50], [16, .27], [32, .15], [64, .08]], 7, 512), g.REPEAT);
+  g.activeTexture(g.TEXTURE1); const TL = tex(g.R16F, 512, 512, g.RED, g.FLOAT, mkNZ([[3, .58], [6, .28], [12, .14]], 11, 512), g.REPEAT);
+  g.activeTexture(g.TEXTURE2); const TR = tex(g.RGBA, 256, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(WATR.buffer), g.CLAMP_TO_EDGE);
+  const sh = (ty, s, n) => { const x = g.createShader(ty); g.shaderSource(x, '#version 300 es\nprecision highp float;\n' + s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) console.error(n, g.getShaderInfoLog(x)); return x; };
+  const prog = (n, vs, fs) => { const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, vs, n)); g.attachShader(p, sh(g.FRAGMENT_SHADER, fs, n)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) console.error(n, g.getProgramInfoLog(p)); const u = {}, c = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); for (let i = 0; i < c; i++) { const k = g.getActiveUniform(p, i).name.replace('[0]', ''); u[k] = g.getUniformLocation(p, k); } return { p, u }; };
+  const GRAIN = 'float grain() { return (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; }\n';
+  // ----- shapes, many in one call: 0 glow, 1 flat, 2 the black pool, 3 a shaft of light, 4 the line under the name, 5 the falling drop -----
+  const SHAPE = prog('shape', `layout(location=0) in vec4 r; layout(location=1) in vec4 c; layout(location=2) in vec2 k; uniform vec4 V; out vec2 q; flat out vec4 col; flat out vec2 kk; flat out vec2 hs;
+void main() { q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; col = c; kk = k; hs = r.zw; vec2 e = q * r.zw; if (k.x > 5.5) e = vec2(e.x * cos(k.y) - e.y * sin(k.y), e.x * sin(k.y) + e.y * cos(k.y)); vec2 p = r.xy + e; gl_Position = vec4(p * V.xy + V.zw, 0., 1.); }`, `in vec2 q; flat in vec4 col; flat in vec2 kk; flat in vec2 hs; uniform float S; out vec4 o; ${GRAIN}
+float cov(float w, float x) { return clamp((w - x) * S + .5, 0., 1.); }
+void main() { int T = int(kk.x + .5); float f = 1.; vec3 c = col.rgb; if (T == 0) { float d = length(q); if (d >= 1.) discard; f = d < .4 ? mix(1., .35, d / .4) : mix(.35, 0., (d - .4) / .6); }
+  else if (T == 2) { float d = length(q); if (d >= 1.) discard; f = d < .55 ? mix(.92, .78, d / .55) : mix(.78, 0., (d - .55) / .45); }
+  else if (T == 3) { float y = (1. - q.y) * .5, b = 1. - q.x * q.x; f = b * b * (y < .10 ? .75 * y / .10 : y < .5 ? mix(.75, .32, (y - .10) / .40) : mix(.32, 0., (y - .5) / .5)); }
+  else if (T == 4) { f = 1. - abs(q.x); c = mix(vec3(36., 110., 230.) / 255., c, f); }
+  else if (T == 5) { float z = (1. - q.y * kk.y) * .5, x = abs(q.x) * hs.x, w = z < .10 ? sqrt(max(0., 1. - (1. - z / .10) * (1. - z / .10))) : pow(max(0., 1. - (z - .10) / .90), 1.5); vec3 v = vec3(40., 120., 255.) / 255. * .35 * cov(4.6 * w, x) + vec3(110., 190., 255.) / 255. * .8 * cov(2.6 * w, x) + vec3(244., 251., 255.) / 255. * cov(1.3 * w, x); o = vec4(v * col.a, 0.); return; }
+  // 6: a bead of water pulled out along its way (up is forward): a round head, a short tail, white where it is thick
+  else if (T == 6) { float z = (1. - q.y) * .5, hd = .74, w = z < hd ? pow(z / hd, 1.5) : sqrt(max(0., 1. - (z - hd) * (z - hd) / ((1. - hd) * (1. - hd)))), x = abs(q.x) / max(w * .55, .02), g = exp(-x * x * 1.6) * smoothstep(0., .25, z) * step(.001, w); o = vec4((mix(c, vec3(1.), g * g * .9) * g + c * .22 * exp(-dot(q, q) * 4.) * (1. - dot(q, q) * .5)) * col.a, 0.); return; }
+  // 7: a piece of a thread of water: soft across, rounded at both ends, white in its middle
+  else if (T == 7) { float y = q.y * q.y, g = exp(-q.x * q.x * 5.) * (1. - y * y * y), e = max(0., 1. - q.x * q.x) * (1. - y); g *= 1. - q.x * q.x; o = vec4((mix(c, vec3(1.), g * g * .85) * g * 1.25 + c * .16 * e) * col.a, 0.); return; }
+  float a = col.a * f; o = vec4(c * a + (T == 1 ? 0. : grain()) * step(.002, a), T == 1 || T == 2 ? a : 0.); }`);
+  const MAX = 512, data = new Float32Array(MAX * 10), vb = g.createBuffer(), va = g.createVertexArray(); g.bindVertexArray(va); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, data.byteLength, g.DYNAMIC_DRAW); [[0, 4, 0], [1, 4, 16], [2, 2, 32]].forEach(([l, n, o]) => { g.enableVertexAttribArray(l); g.vertexAttribPointer(l, n, g.FLOAT, false, 40, o); g.vertexAttribDivisor(l, 1); }); const none = g.createVertexArray();
+  // ----- pictures made once: the background, the item, the name -----
+  const QUAD = `uniform vec4 V, Q; out vec2 p, uv; void main() { uv = vec2(gl_VertexID & 1, gl_VertexID >> 1); p = Q.xy + uv * Q.zw; gl_Position = vec4(p * V.xy + V.zw, 0., 1.); }`;
+  const PIC = prog('picture', QUAD, `in vec2 p, uv; uniform sampler2D T; uniform vec4 C; uniform vec2 M; out vec4 o; void main() { vec4 c = texture(T, uv); c.rgb = mix(c.rgb, C.rgb * c.a, C.a); o = vec4(c.rgb, c.a * M.y) * M.x; }`);
+  // ----- the water: worked out per pixel, right where it stands -----
+  const HEAD = `in vec2 p, uv; uniform sampler2D N, L, R; uniform float al2, dy; out vec4 o; float FA = 1.; ${GRAIN}
+float nz(float a, float b) { return texture(N, vec2(a, b) + .5 / 512.).r; } float nl(float a, float b) { return texture(L, vec2(a, b) + .5 / 512.).r; }
+float ss(float a, float b, float x) { x = clamp((x - a) / (b - a), 0., 1.); return x * x * (3. - 2. * x); } float sq(float x) { return x * x; } float at(float y, float x) { return (x == 0. && y == 0.) ? 0. : atan(y, x) / 6.283185; }
+vec3 lit(float v) { return 1. - exp(-v * vec3(LITV)); }
+`, END = { light: `void main() { float v = max(lum(vec2(p.x, p.y + dy)), 0.); o = vec4(max(lit(v) + grain() * 1.3 * step(.004, v), 0.) * al2, 0.); }`,
+    // light with a see-through dark behind it
+    water: `void main() { vec2 v = max(water(vec2(p.x, p.y + dy)), 0.); o = vec4(max(lit(v.x) + grain() * step(.004, v.x), 0.), min(v.y, 1.)) * al2; }`,
+    heat: `void main() { float v = heat(vec2(p.x, p.y + dy)); if (v <= 0. || FA <= 0.) { o = vec4(0.); return; } float b = v * 7., e = clamp(fwidth(b), .10, .5), q = (floor(b) + smoothstep(.5 - e, .5 + e, fract(b))) / 7.; vec4 c = texture(R, vec2(clamp(mix(v, q, ${WATR.B.toFixed(2)}) / 1.6, 0., 1.) * (255. / 256.) + .5 / 256., .5)); float a = c.a * FA * al2; o = vec4(c.rgb * a, a); }` };
+  const W3 = {}; for (const [n, [kind, src, vals]] of Object.entries(WATERS)) { W3[n] = prog(n, QUAD, HEAD.replace('LITV', kind.endsWith('6') ? '.20, .74, 2.5' : '.40, 1.0, 2.5') + vals.map(v => `uniform float ${v};`).join(' ') + '\n' + src + '\n' + END[kind.replace('6', '')]); g.useProgram(W3[n].p); for (const [k, i] of [['N', 0], ['L', 1], ['R', 2]]) if (W3[n].u[k]) g.uniform1i(W3[n].u[k], i); }
+  // ----- the soft glow round the ring: a small copy, softened twice, never bigger than a thumbnail -----
+  const target = (w, h) => { g.activeTexture(g.TEXTURE4); const t = tex(g.RGBA, w, h, g.RGBA, g.UNSIGNED_BYTE, null, g.CLAMP_TO_EDGE), f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); g.bindFramebuffer(g.FRAMEBUFFER, null); return { t, f, w, h }; }, F0 = target(170, 100), F1 = target(86, 50), F2 = target(86, 50), F3 = target(86, 50), F4 = target(86, 50);
+  const SOFT = prog('soft', QUAD, `in vec2 p, uv; uniform sampler2D T; uniform vec2 D; out vec4 o; void main() { vec4 s = texture(T, uv); float w = 1.; for (int i = 1; i <= 8; i++) { float f = float(i), k = exp(-f * f / 24.5); s += (texture(T, uv + D * f) + texture(T, uv - D * f)) * k; w += 2. * k; } o = s / w; }`);
+  g.useProgram(SOFT.p); g.uniform1i(SOFT.u.T, 4); g.useProgram(PIC.p); g.uniform1i(PIC.u.T, 3);
+  g.disable(g.DEPTH_TEST); g.disable(g.CULL_FACE); g.disable(g.DITHER); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+  let n = 0, V = [1, 1, 0, 0], Sc = 1, fade = 1; const cols = {}, rgb = s => cols[s] || (cols[s] = s.split(',').map(v => v / 255)), pics = {};
+  const flush = () => { if (!n) return; g.useProgram(SHAPE.p); g.uniform4fv(SHAPE.u.V, V); g.uniform1f(SHAPE.u.S, Sc); g.bindVertexArray(va); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferSubData(g.ARRAY_BUFFER, 0, data, 0, n * 10); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, n); n = 0; g.bindVertexArray(none); };
+  const put = (x, y, w, h, c, a, k, p = 0) => { if (n === MAX) flush(); const i = n++ * 10; data[i] = x; data[i + 1] = y; data[i + 2] = w; data[i + 3] = h; data[i + 4] = c[0]; data[i + 5] = c[1]; data[i + 6] = c[2]; data[i + 7] = a * fade; data[i + 8] = k; data[i + 9] = p; };
+  const quad = (P, x, y, w, h, v = V) => { g.useProgram(P.p); g.uniform4fv(P.u.V, v); g.uniform4f(P.u.Q, x, y, w, h); }, sheet = (q, a, dy, v) => { const P = W3[q.name]; quad(P, q.x, q.y, q.w, q.h, v); g.uniform1f(P.u.al2, a); g.uniform1f(P.u.dy, dy); for (const k in q.vals) { const u = P.u[k]; if (u) Array.isArray(q.vals[k]) ? g.uniform1fv(u, q.vals[k]) : g.uniform1f(u, q.vals[k]); } g.bindVertexArray(none); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
+  return { g, get lost() { return g.isContextLost(); }, wait() { g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }, get fade() { return fade; }, set fade(f) { fade = f; },
+    // view: device px per game px, and where game 0,0 lands
+    begin(s, ox, oy) { const w = cv.width, h = cv.height; Sc = s; V = [2 * s / w, -2 * s / h, 2 * ox / w - 1, 1 - 2 * oy / h]; n = 0; fade = 1; g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, w, h); g.disable(g.SCISSOR_TEST); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); const x0 = Math.max(0, Math.round(ox)), x1 = Math.min(w, Math.round(ox + VW * s)), y0 = Math.max(0, Math.round(oy)), y1 = Math.min(h, Math.round(oy + VH * s)); g.scissor(x0, h - y1, Math.max(0, x1 - x0), Math.max(0, y1 - y0)); g.enable(g.SCISSOR_TEST); },
+    end: flush, glow(x, y, rx, ry, c, a) { if (a > .002 && rx > .2) put(x, y, rx, ry, rgb(c), a, 0); }, dim(a) { if (a > 0) put(VW / 2, VH / 2, VW, VH, [4 / 255, 3 / 255, 8 / 255], a, 1); }, pool(x, y, rx, ry, a) { if (a > .01) put(x, y, rx, ry, [1 / 255, 4 / 255, 12 / 255], a, 2); },
+    shaft(x, y0, w, h, c, a) { if (a > .004) put(x, y0 - h / 2, w, h / 2, rgb(c), a, 3); }, line(x, y, w, h, c, a) { put(x, y + h / 2, w, h / 2, rgb(c), a, 4); }, bead(x, y, r, len, ang, c, a) { if (a > .004) put(x, y, r * 2.2, r * 1.6 + len, rgb(c), a, 6, ang); }, thread(x, y, r, len, ang, c, a) { if (a > .004) put(x, y, r * 2.1, len + r, rgb(c), a, 7, ang); }, drop(x, y0, y1, up, a) { if (a > .004) put(x, (y0 + y1) / 2, 6, Math.abs(y1 - y0) / 2, [1, 1, 1], a, 5, up); },
+    // a picture from a canvas, made once; soft: shown at other sizes too, so it gets smaller copies to stay crisp
+    make(id, c, soft) { g.activeTexture(g.TEXTURE3); const t = pics[id] ||= g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, soft ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR); if (soft) g.generateMipmap(g.TEXTURE_2D); },
+    pic(id, x, y, w, h, a = 1, tint, amt = 0, light = false) { a *= fade; if (a <= .003) return; flush(); quad(PIC, x, y, w, h); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, pics[id]); const c = tint ? rgb(tint) : [0, 0, 0]; g.uniform4f(PIC.u.C, c[0], c[1], c[2], amt); g.uniform2f(PIC.u.M, a, light ? 0 : 1); g.bindVertexArray(none); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); },
+    water(q, a = 1, dy = 0) { a *= fade; if (a <= .004) return; flush(); sheet(q, Math.min(1, a), dy); },
+    // called before begin(): the ring's far and near half, small and softened; then laid down as light
+    ringGlow(q, a, x, y, w, h) { const view = (t, X, Y, Wd, Hd) => { g.bindFramebuffer(g.FRAMEBUFFER, t.f); g.viewport(0, 0, t.w, t.h); return [2 / Wd, 2 / Hd, -2 * X / Wd - 1, -2 * Y / Hd - 1]; }; g.disable(g.SCISSOR_TEST); g.clearColor(0, 0, 0, 0); let v = view(F0, x, y, w, h); g.clear(g.COLOR_BUFFER_BIT); sheet(q, a, 0, v); sheet(q, a, 120, v); g.disable(g.BLEND); g.activeTexture(g.TEXTURE4); const pass = (from, to, dx, dy) => { const v = view(to, 0, 0, 1, 1); g.bindTexture(g.TEXTURE_2D, from.t); quad(SOFT, 0, 0, 1, 1, v); g.uniform2f(SOFT.u.D, dx, dy); g.bindVertexArray(none); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }; pass(F0, F1, 2.8 / w, 0); pass(F1, F2, 0, 2.8 / h); pass(F2, F3, 8.6 / w, 0); pass(F3, F4, 0, 8.6 / h); g.enable(g.BLEND); pics.near = F2.t; pics.far = F4.t; },
+    laid(x, y, w, h, near, far) { G.pic('near', x, y, w, h, near, null, 0, true); G.pic('far', x, y, w, h, far, null, 0, true); } };
+})();
+defSound('ED', 3, () => { const p = .44; tone(520, .16, .16, 'sine', p, 1.9, .003); tone(98, .3, .16, 'sine', p, .7, .004); [[659, .06, .035], [523, .16, .028], [440, .28, .02]].forEach(([f, a, g]) => bell(f, .7, g, p + a)); tone(82, .24, .16, 'triangle', .86, 2.2, .18); const h = 1.08; tone(56, .6, .52, 'sine', h, .55, .003); tone(116, .3, .2, 'triangle', h, .6, .003); noise(.45, .05, 340, .5, h, 'lowpass'); [[523, 0, .08], [659, .04, .06], [784, .09, .055], [1047, .18, .03]].forEach(([f, a, g]) => bell(f, 1.6, g, h + a)); });
+// ================= Elemental, Rare: The Drop (round 6, for comparing) =================
+OPTS.E6 = { q: 3, name: 'The Drop', make(_, tx, y) {
+  const T = { hit: .44, turn: .77, rel: 1.08, name: .50 }, h = HQ[3], CY = y - 18, gy = CY + h / 2 + 26, NY = CY + h / 2 + 73, KY = .30, Rp = 214, TOP = gy - 262, G0 = '36,128,255', G1 = '196,226,255', EDGE = '4,30,110', MOTE = ['80,160,255', '150,205,255'];
+  const st = { age: 0, out: -1, dead: false }, PS = R10parts(), hold = 3; let rs = -1, ph = 0, ec = 0;
+  // the rings: [leaves the middle this long after the drop lands, brightness, width]. Uneven, as the water bounces
+  const RG = [[0, 1, 5.4], [.040, .50, 3.0], [.066, .22, 2.2], [.165, .80, 4.6], [.198, .28, 2.4], [.300, .55, 3.4], [.335, .20, 2.2]], spread = u => 470 * (u - .55 * u * u);
+  // one clock for the water: it runs, slows, turns round without ever standing still, and races back
+  const tau = t => { const k = t - T.hit, a = T.turn - T.hit, b = T.rel - T.turn, m = .425; if (k <= 0) return 0; if (k < a) return m * (1 - (1 - k / a) ** 1.7); const z = clamp((k - a) / b); return m * (1 - z ** 1.5); };
+  const rings = t => { const w = tau(t), bk = t > T.turn ? clamp((t - T.turn) / (T.rel - T.turn)) : 0, o = []; for (const [d, a, wd] of RG) { const u = w - d; if (u <= 0) { o.push(0, 0, 3); continue; } const r = spread(u), age = u / .425; o.push(r, a * 2.3 * Math.min(1, u / .03) * ((1 - age) ** 1.4 * .95 + .07) * (1 + 2.2 * bk * bk), wd * (1 + .55 * age) * (1 - .25 * bk)); } return { rg: o, bk: ss(0, .35, bk) }; };
+  const pool = vals => ({ name: 'rings6', x: tx - Rp, y: gy - Rp * KY - 3, w: Rp * 2, h: Rp * KY * 2 + 6, vals: { cx: tx, cy: gy, ky: KY, Rp, t: st.age, ...vals } });
+  const splash = (ly, o, y0 = gy) => { let top = 0, W = o.fw; for (let i = 0; i < 25; i += 5) { top = Math.max(top, o.fg[i + 2]); W = Math.max(W, Math.abs(o.fg[i] + o.fg[i + 1]) + o.fg[i + 3]); } for (let i = 0; i < 12; i += 3) if (o.bd[i + 2] > .3) { top = Math.max(top, o.bd[i + 1] + o.bd[i + 2]); W = Math.max(W, Math.abs(o.bd[i]) + o.bd[i + 2]); } top += 32; W += 32; return { name: 'splash6', x: tx - W, y: y0 - top, w: W * 2, h: top + o.fh + 8, vals: { cx: tx, cy: y0, t: st.age, ly, ...o } }; }, NOF = [0, 0, 0, 1, 1], NOB = [0, 0, 0];
+  // the item: thrown up inside the jet, let go when the water falls away
+  const toss = z => { const k = clamp(z / .62); return 40 * Math.exp(-z * 26) - 62 * Math.sin(Math.PI * k ** .46) * (1 - k * .15); };
+  const item = () => { const kk = 1 + .16 * Math.exp(-rs * 14) - .0256 * Math.exp(-(((rs - .22) / .07) ** 2)), hp = h * kk, hov = 2.2 * Math.sin((rs - .8) * 1.7) * clamp(rs - .8), sx = Math.cos(.22 * Math.sin(Math.max(0, rs - .4) * .8)), hot = Math.exp(-rs * 4.4), cy = CY + hov + toss(rs);
+    const at = (m, a, c, amt, light) => { const H = hp * m * SWORD.k, Wd = H * SWORD.r * sx; G.pic('sword', tx - Wd / 2, cy - H / 2, Wd, H, a, c, amt, light); };
+    if (rs < .6) for (const [m, v] of [[1.15, .30], [1.08, .45], [1.035, .6]]) at(m, v * Math.exp(-rs * 5), EDGE, 1); at(1, 1); const lit = Math.max(hot, .16 * clamp((rs - .1) / .3)); if (hot + lit > .02) at(1, lit, G1, .9, true); };
+  // the ring that stays. It comes up thin and low, and only fills once the water has fallen back into it
+  const ring = () => { const a = ss(.10, .30, rs), rise = ss(.10, .40, rs); if (a <= 0) return null; const p = nowAndThen(rs, 3.1, .3, .8, 17, .8), m = eInOut(clamp((rs - .26) / 1.1)), fed = Math.exp(-(((rs - .56) / .13) ** 2)), R = lerp(112 * (1 - Math.exp(-rs * 9)), 70, m);
+    return { a, p, q: { name: 'ring2', x: tx - 130, y: gy - 74, w: 260, h: 120, vals: { oy: gy - 74, hh: 120, cx: tx, cy: lerp(lerp(gy, gy - 5, rise), gy - 2, m), fl: .10, kf: lerp(.27, .17, m), t: st.age * .45, fs: .5, er: 0, ht: .10 * p - .06 + .12 * fed, rg: 1, tn: 1.6 * (1 - p), tl0: .24, tl1: .28, q0: -.1, q1: 1.1, fo: .55 + .3 * p, ph, Rt: R, H: lerp(lerp(6, 11, rise), 11, m) + 4 * fed, n: 1, w: lerp(lerp(3.2, 6, rise), 7.5, m) + 1.8 * fed } } }; };
+  // the splash's life: at its height at once, slows, hangs, lets go of a few beads, and drops with its own weight, the short fingers first
+  // fingers: [foot, lean, height, width at the foot, at the tip, when it starts to fall]
+  const FAR = [[1, 13, 200, 38, 7.6, .155, 2300], [-37, -44, 122, 20, 6.4, .16, 1500], [-15, -10, 92, 34, 17, .11, 1300], [40, 30, 78, 20, 7.6, .12, 1200], [62, 34, 38, 15, 6, .08, 1200]], NEAR = [[-38, -22, 36, 18, 8, .08, 1200], [36, 16, 22, 16, 7, .06, 1200]],
+    BD = [[14, 200, 140, 30, 6.0, .15], [-82, 118, 120, -50, 4.6, .13], [76, 74, 95, 52, 3.6, .10], [-4, 206, 235, -16, 3.0, .14]];
+  const reach = ([x, l, A, r1, r2, f, g], z) => { const sag = ss(f, f + .34, z), H = A * (1 - Math.exp(-(z + .055) * 15)) - g * Math.max(0, z - f) ** 2; return H < 3 ? NOF : [x * (1 + .35 * sag), l * (.55 + .45 * ss(0, .2, z)) * lerp(.25, 1, clamp(H / A * 1.15)), H, r1 * (1 + .25 * sag) * ss(-4, 34, H), Math.min(r2 * (1 + 1.5 * ss(f + .10, f + .30, z)), H * .5)]; };
+  const splashNow = near => { const z = rs, sag = ss(.14, .60, z), fg = (near ? [...NEAR, 0, 0, 0] : FAR).flatMap(q => q ? reach(q, z) : NOF), bd = near ? [NOB, NOB, NOB, NOB].flat() : BD.flatMap(([x, h0, v, vx, r, f]) => { const u = Math.max(0, z - f), bh = h0 + v * u - 1550 * u * u; return [x + vx * u, bh, r * ss(f, f + .07, z) * ss(-4, 26, bh)]; });
+    return { fg, bd, fw: lerp(62, 88, sag), fh: near ? 7 : lerp(12, 8, sag), wb: ss(.0, .20, z), bl: 1 - ss(.55, .67, z), hc: near ? 0 : .95 * (1 - ss(.08, .27, z)), ln: near ? .25 : 1 - .75 * ss(.28, .44, z), lt: 1.05 * Math.exp(-z * 10), dk: near ? .22 : .46, al: (1 - ss(.37, .48, z)) * (near ? .7 : 1) }; };
+  const flat = (r, c, a, ky) => G.glow(tx, gy, r, r * ky, c, a);
+  const before = () => { const t = st.age, u = clamp((t - .10) / (T.hit - .10)), k = t - T.hit, bk = clamp((t - T.turn) / (T.rel - T.turn)), up = eInOut(clamp(t / .24)), fl = k >= 0 ? Math.exp(-k * 8) : 0; G.pool(tx, gy, Rp, Rp * KY, up); flat(230, '18,84,230', .10 * up + .46 * fl + .42 * bk ** 3, KY);
+    G.water(pool({ ...rings(t), lt: 2.4 * (k >= 0 ? Math.exp(-k * 11) : 0) + 2.6 * bk ** 5, al: up }));
+    // the drop's own little jet: the same water, small
+    if (k >= 0 && k < .26) { const j = k / .26, H = 62 * Math.sin(Math.PI * (.20 + .80 * j)), q = (x, l, m, a, b) => H * m < 3 ? NOF : [x, l, H * m, a, Math.min(b, H * m * .4)]; G.water(splash(0, { fg: [q(0, 2, 1, 8, 3.4), q(-13, -9, .55, 6, 2.8), q(14, 10, .42, 6, 2.6), NOF, NOF].flat(), bd: [2.5, 48 + 62 * j - 78 * j * j, 3.6 * ss(.25, .5, j) * ss(1, .8, j), NOB, NOB, NOB].flat(), fw: 26 + 14 * j, fh: 6, wb: .4 * j, bl: 1 - ss(.78, 1, j), hc: .5 * (1 - j), ln: 1, lt: 1.3 * (1 - j) ** 2, dk: .4, al: 1 - ss(.78, 1, j) })); }
+    if (u > 0 && k < 0) { const y = lerp(TOP, gy, u * u), L = 10 + 74 * u, a = clamp(u * 6); G.glow(tx, y, 34, 34, '70,160,255', .55 * a); G.glow(tx, y - 2, 11, 11, '190,228,255', .8 * a); G.drop(tx, y - L, y, -1, a); const y2 = gy + (gy - y) * KY; G.drop(tx, y2, y2 + L * KY, 1, .5 * u * u); flat(60, '70,160,255', .6 * u ** 5, KY); }
+    if (k >= 0) { G.glow(tx, gy - 2, 80, 80 * .42, '70,160,255', .9 * Math.exp(-k * 13)); const r = 30 + 60 * bk ** 3; G.glow(tx, gy - 2, r, r * .42, '80,170,255', .9 * bk ** 4); } };
+  const after = R => { const e = k => Math.exp(-rs * k), a = eInOut(clamp((rs - .02) / .25)) * lerp(1, .74, eInOut(clamp((rs - .6) / 1.2))) * (.95 + .05 * Math.sin(st.age * 2.1));
+    G.glow(tx, CY, h * 1.05, h * 1.05, G0, .40 * a); G.glow(tx, CY + h * .1, h * .6, h * .6, G0, .26 * a); flat(h * .95, G0, .34 * a, .22); G.pool(tx, gy, Rp, Rp * KY, 1 - ss(.35, 1.0, rs));
+    G.glow(tx, CY - 8, 290, 290, '40,120,255', .66 * e(5)); G.glow(tx, gy - 26, 150, 150, '130,204,255', .80 * e(9)); flat(310, '36,120,255', .95 * e(4), .26);
+    if (rs < .95) { const land = Math.max(0, rs - .43), r = (d, v, a, w, k) => { const z = Math.max(0, rs - d); return [v * (1 - Math.exp(-z * 5.2)), z > 0 ? a * Math.exp(-z * k) * (1 - ss(.30, .62, rs)) : 0, w * (1 + z * 2.2)]; }; G.water(pool({ rg: [112 * (1 - e(9)), 3.6 * e(1.5) * (1 - ss(.16, .34, rs)), 5.5, ...r(0, 206, 2.0, 4, 5), ...r(.06, 184, 1.1, 3.4, 5), ...r(.10, 172, .8, 3, 5), 18 + 92 * (1 - Math.exp(-land * 5)), 1.0 * ss(0, .06, land) * (1 - ss(.06, .30, land)), 6 + 6 * land, 0, 0, 3, 0, 0, 3], bk: 0, lt: 2.2 * e(7) + .5 * ss(0, .06, land) * Math.exp(-land * 9), al: 1 })); }
+    for (const [x, w, k, b] of [[0, 1, 1, .5], [-.22, .34, .82, .5], [.30, .26, .64, .4]]) G.shaft(tx + x * 84, gy + 6, w * 84, 300 * k, '80,160,255', clamp(1.25 * e(6) * b));
+    if (R) { G.laid(tx - 170, gy - 114, 340, 200, .30, .26); G.water(R.q, R.a * .92); }
+    const wet = rs < .49; if (rs < .68) G.water(splash(0, splashNow(false), gy - 5)); if (R) flat(130, '40,130,255', (.22 + .14 * R.p) * R.a, .26);
+    item(); if (wet) G.water(splash(1, splashNow(true), gy + 14)); if (R) G.water(R.q, R.a * .92, 120); };
+  const sparks = () => { for (const p of PS.P) { const k = p.age / p.life, a = Math.sin(Math.PI * Math.min(1, k * 1.15)) * (.7 + .3 * Math.sin(p.age * 30 + p.ph)), s = p.s * (1 - .5 * k); G.glow(p.x, p.y, s * 4.2, s * 4.2, p.rgb, a * .4); G.glow(p.x, p.y, s * 1.3, s * 1.3, '255,255,255', a); } };
+  const name = u => { if (u <= 0) return; const ny = NY + (1 - eOut(u)) * 10; G.glow(tx, ny - 6, 150, 33, '36,110,230', .25 * u); nameLine(tx, ny, u); G.line(tx, ny + 6, 130, 1.5, '150,200,255', .8 * u); };
+  return { T, get done() { return st.dead; }, get out() { return st.out; },
+    update(dt) { const t = st.age += dt; if (st.rel === undefined && t >= T.rel) { st.rel = st.age;
+        // beads of light thrown up with it, that hang round the item and drift
+        for (let i = 0; i < 46; i++) { const z = Math.random(), a = -Math.PI / 2 + (Math.random() + Math.random() - 1) * (.5 + .5 * z), v = lerp(120, 620, Math.random() ** 1.5); PS.add({ kind: 'ember', x: tx + rnd(-20, 20), y: gy - rnd(4, 40), vx: Math.cos(a) * v * .8, vy: Math.sin(a) * v, drag: rnd(3.2, 5.6), g: rnd(14, 60), wob: 14, s: lerp(.8, 3.0, Math.random() ** 2.6), life: rnd(.5, 1.6), rgb: pick(['80,160,255', '150,210,255', '220,242,255']) }); } }
+      rs = st.rel !== undefined ? t - st.rel : -1; PS.step(dt);
+      if (AURA) { if (rs > .3 && st.out < 0) ph -= dt * .16; } else if (rs > .5 && st.out < 0) { ec += dt * 3.4; while (ec >= 1) { ec--; const sd = Math.random() < .5 ? -1 : 1; PS.add({ kind: 'ember', x: tx + sd * rnd(6, h * .5), y: gy - rnd(0, h * .7), vx: sd * rnd(1, 8), vy: -rnd(14, 38), drag: .5, g: -6, wob: 18, s: rnd(.8, 1.8), life: rnd(1, 2.2), rgb: pick(MOTE) }); } }
+      if (st.rel !== undefined && st.out < 0 && !STAY() && rs > .8 + HOLD[hold]) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out > .8) st.dead = true; } },
+    // view(): sets the picture up and lays the background. The ring's soft glow is made first, off to the side
+    draw(view) { const f = fadeOf(st), R = rs >= 0 && AURA ? ring() : null; if (R) G.ringGlow(R.q, R.a * .92, tx - 170, gy - 114, 340, 200); view(); G.dim(.42 * clamp(st.age / .4) * (rs < 0 ? 1 : 1 - clamp((rs - 1.0) / .8)) * f); G.fade = f; if (rs < 0) before(); else after(R); sparks(); name(clamp((rs - T.name) / .3)); G.fade = 1; } }; } };
+// ================= Elemental, Rare: The Drop (round 7: light first, and water made of light) =================
+OPTS.ED = { q: 3, name: 'The Drop', make(_, tx, y) {
+  const T = { hit: .44, turn: .77, rel: 1.08, name: .50 }, h = HQ[3], CY = y - 18, gy = CY + h / 2 + 26, NY = CY + h / 2 + 73, KY = .30, Rp = 214, TOP = gy - 262, G0 = '36,128,255', G1 = '196,226,255', EDGE = '4,30,110', MOTE = ['80,160,255', '150,205,255'];
+  const st = { age: 0, out: -1, dead: false }, PS = R10parts(), hold = 3; let rs = -1, ph = 0, ec = 0;
+  // the rings: [leaves the middle this long after the drop lands, brightness, width]. Uneven, as the water bounces
+  const RG = [[0, 1.15, 2.7], [.034, .50, 1.6], [.058, .30, 1.2], [.082, .16, 1.1], [.170, .85, 2.3], [.202, .34, 1.4], [.312, .55, 1.9]], spread = u => 470 * (u - .55 * u * u);
+  // one clock for the water: it runs, slows, turns round without ever standing still, and races back
+  const tau = t => { const k = t - T.hit, a = T.turn - T.hit, b = T.rel - T.turn, m = .425; if (k <= 0) return 0; if (k < a) return m * (1 - (1 - k / a) ** 1.7); const z = clamp((k - a) / b); return m * (1 - z ** 1.5); };
+  const rings = t => { const w = tau(t), bk = t > T.turn ? clamp((t - T.turn) / (T.rel - T.turn)) : 0, o = []; for (const [d, a, wd] of RG) { const u = w - d; if (u <= 0) { o.push(0, 0, 3); continue; } const r = spread(u), age = u / .425; o.push(r, a * 2.3 * Math.min(1, u / .03) * ((1 - age) ** 1.4 * .95 + .07) * (1 + 2.2 * bk * bk), wd * (1 + .55 * age) * (1 - .25 * bk)); } return { rg: o, bk: ss(0, .35, bk) }; };
+  const pool = vals => ({ name: 'rings', x: tx - Rp, y: gy - Rp * KY - 3, w: Rp * 2, h: Rp * KY * 2 + 6, vals: { cx: tx, cy: gy, ky: KY, Rp, t: st.age, ...vals } });
+  const splash = (ly, o, y0 = gy) => { let top = 0, W = o.fw; for (let i = 0; i < 20; i += 5) { top = Math.max(top, o.fg[i + 2]); W = Math.max(W, Math.abs(o.fg[i] + o.fg[i + 1]) + o.fg[i + 3]); } for (let i = 0; i < 50; i += 5) { top = Math.max(top, o.jt[i + 2]); W = Math.max(W, Math.abs(o.jt[i] + o.jt[i + 1])); } top += 34; W += 36; return { name: 'splash', x: tx - W, y: y0 - top, w: W * 2, h: top + o.fh + 8, vals: { cx: tx, cy: y0, t: st.age, ly, k1: Math.min(1.7, Math.max(1, SC * .5)), ...o } }; }, NOF = [0, 0, 0, 1, 1];
+  // the item: thrown up inside the jet, let go when the water falls away
+  const toss = z => { const k = clamp(z / .62); return 40 * Math.exp(-z * 26) - 62 * Math.sin(Math.PI * k ** .46) * (1 - k * .15); };
+  const item = () => { const kk = 1 + .16 * Math.exp(-rs * 14) - .0256 * Math.exp(-(((rs - .22) / .07) ** 2)), hp = h * kk, hov = 2.2 * Math.sin((rs - .8) * 1.7) * clamp(rs - .8), sx = Math.cos(.22 * Math.sin(Math.max(0, rs - .4) * .8)), hot = Math.exp(-rs * 4.4), cy = CY + hov + toss(rs);
+    const at = (m, a, c, amt, light) => { const H = hp * m * SWORD.k, Wd = H * SWORD.r * sx; G.pic('sword', tx - Wd / 2, cy - H / 2, Wd, H, a, c, amt, light); };
+    if (rs < .6) for (const [m, v] of [[1.15, .30], [1.08, .45], [1.035, .6]]) at(m, v * Math.exp(-rs * 5), EDGE, 1); at(1, 1); const lit = Math.max(hot, .16 * clamp((rs - .1) / .3)); if (hot + lit > .02) at(1, lit, G1, .9, true); };
+  // the ring that stays. It comes up thin and low, and only fills once the water has fallen back into it
+  const ring = () => { const a = ss(.10, .30, rs), rise = ss(.10, .40, rs); if (a <= 0) return null; const p = nowAndThen(rs, 3.1, .3, .8, 17, .8), m = eInOut(clamp((rs - .26) / 1.1)), fed = Math.exp(-(((rs - .56) / .13) ** 2)), R = lerp(112 * (1 - Math.exp(-rs * 9)), 70, m);
+    return { a, p, q: { name: 'ring2', x: tx - 130, y: gy - 74, w: 260, h: 120, vals: { oy: gy - 74, hh: 120, cx: tx, cy: lerp(lerp(gy, gy - 5, rise), gy - 2, m), fl: .10, kf: lerp(.27, .17, m), t: st.age * .45, fs: .5, er: 0, ht: .10 * p - .06 + .12 * fed, rg: 1, tn: 1.6 * (1 - p), tl0: .24, tl1: .28, q0: -.1, q1: 1.1, fo: .55 + .3 * p, ph, Rt: R, H: lerp(lerp(6, 11, rise), 11, m) + 4 * fed, n: 1, w: lerp(lerp(3.2, 6, rise), 7.5, m) + 1.8 * fed } } }; };
+  // the splash is made of jets: thin runs of water, bunched and uneven, a few tall ones round the item and some thrown wide
+  // [foot, how far it is thrown sideways, how high, how thick at the foot, at the tip, when it starts to fall]
+  const JETS = [[-8, -10, 196, 10, 2.0, .12], [11, 10, 234, 8, 1.4, .13], [18, 24, 168, 12, 2.4, .11], [-19, -34, 150, 12, 2.3, .11], [-24, -44, 112, 7, 1.3, .10], [-40, -84, 74, 8, 1.7, .08], [27, 78, 128, 8, 1.4, .10], [3, -2, 142, 9, 1.2, .10], [40, 40, 54, 9, 2.0, .07], [24, 50, 92, 6, 1.1, .09]], FRONT = [[-28, -26, 78, 7, 1.6, .09], [20, 22, 54, 7, 1.7, .08], [-6, -14, 38, 7, 1.3, .07]], TINY = [[0, 2, 64, 5, 1.5, .11], [-6, -16, 38, 4, 1.3, .09], [7, 21, 30, 4, 1.4, .08], [3, 9, 45, 3, 1.0, .10]];
+  const jets = (S, z, g = 2500) => { const o = []; for (let i = 0; i < 10; i++) { const q = S[i]; if (!q) { o.push(...NOF); continue; } const [x, l, A, r1, r2, f] = q, e = 1 - Math.exp(-(z + .055) * 17), H = A * e - g * Math.max(0, z - f) ** 2; H < 5 ? o.push(...NOF) : o.push(x, l * e * (1 + 1.1 * Math.max(0, z - .05)), H, r1 * lerp(1, .6, ss(0, .16, z)) * lerp(1, 1.9, ss(.18, .32, z)), r2); } return { jt: o, bz: 1.25 * ss(.03, .20, z), ct: lerp(1.35, .12, ss(.09, .33, z)), ja: 1 - ss(.19, .32, z) }; };
+  // and a low, torn wall of water at their foot: [foot, lean, height, width at the foot, at the tip, when it starts to fall, how fast]
+  const FAR = [[-6, -6, 84, 34, 14, .12, 1500], [-38, -24, 52, 21, 8, .10, 1200], [25, 18, 66, 26, 9, .13, 1500], [52, 24, 32, 17, 6, .08, 1200]], NEAR = [[-34, -14, 24, 22, 9, .06, 1000], [22, 10, 17, 24, 8, .05, 1000]];
+  const reach = ([x, l, A, r1, r2, f, g], z) => { const sag = ss(f, f + .34, z), H = A * (1 - Math.exp(-(z + .06) * 17)) - g * Math.max(0, z - f) ** 2; return H < 3 ? NOF : [x * (1 + .35 * sag), l * (.55 + .45 * ss(0, .2, z)) * lerp(.25, 1, clamp(H / A * 1.15)), H, r1 * (1 + .25 * sag) * ss(-4, 34, H), Math.min(r2 * (1 + ss(f + .10, f + .30, z)), H * .5)]; };
+  const splashNow = near => { const z = rs, fg = [0, 1, 2, 3].flatMap(i => { const q = (near ? NEAR : FAR)[i]; return q ? reach(q, z) : NOF; }), hm = 100;
+    return { fg, ...jets(near ? FRONT : JETS, z), fw: lerp(62, 88, ss(.14, .60, z)), fh: near ? 7 : 10, hn: clamp((near ? 40 : hm) / (near ? 40 : 170), .55, 1.2), fl: .55 * (1 - Math.exp(-z * 9)) + .10 * z, sf: 20 * Math.exp(-z * 24), fine: 1 - ss(.22, .38, z), th0: 0, ln: .25, lt: 1.5 * Math.exp(-z * 17), hc: near ? 0 : .9 * (1 - ss(.02, .22, z)), al: (1 - ss(.26, .42, z)) * (near ? .8 : 1) }; };
+  const flat = (r, c, a, ky) => G.glow(tx, gy, r, r * ky, c, a);
+  const before = () => { const t = st.age, u = clamp((t - .10) / (T.hit - .10)), k = t - T.hit, bk = clamp((t - T.turn) / (T.rel - T.turn)), up = eInOut(clamp(t / .24)), fl = k >= 0 ? Math.exp(-k * 8) : 0; G.pool(tx, gy, Rp * .9, Rp * KY * .9, .30 * up); flat(230, '18,84,230', .10 * up + .46 * fl + .42 * bk ** 3, KY);
+    G.water(pool({ ...rings(t), lt: 2.4 * (k >= 0 ? Math.exp(-k * 11) : 0) + 2.6 * bk ** 5, al: up }));
+    // the drop's own little jet: the same water, small
+    if (k >= 0 && k < .38) { G.water(splash(0, { fg: [NOF, NOF, NOF, NOF].flat(), ...jets(TINY, k, 1300), fw: 20 + 40 * k, fh: 5, hn: .5, fl: k, sf: 0, fine: 1, th0: 0, ln: .3, lt: 1.4 * Math.exp(-k * 22), hc: .8 * Math.exp(-k * 14), al: 1 - ss(.16, .30, k) })); G.glow(tx, gy - 6, 62, 40, '225,241,255', Math.exp(-k * 24)); }
+    if (u > 0 && k < 0) { const y = lerp(TOP, gy, u * u), L = 10 + 74 * u, a = clamp(u * 6); G.glow(tx, y, 34, 34, '70,160,255', .55 * a); G.glow(tx, y - 2, 11, 11, '190,228,255', .8 * a); G.drop(tx, y - L, y, -1, a); const y2 = gy + (gy - y) * KY; G.drop(tx, y2, y2 + L * KY, 1, .5 * u * u); flat(60, '70,160,255', .6 * u ** 5, KY); }
+    if (k >= 0) { G.glow(tx, gy - 2, 80, 80 * .42, '70,160,255', .9 * Math.exp(-k * 13)); const r = 30 + 60 * bk ** 3; G.glow(tx, gy - 2, r, r * .42, '80,170,255', .9 * bk ** 4); } };
+  // the hit is light first: white in the middle, pale round it, blue only at its edge. It stays round the spot
+  const flare = () => { const e = k => Math.exp(-rs * k); if (rs > .5) return; G.glow(tx, gy - 62, 104, 140, '150,208,255', .80 * e(13)); G.glow(tx, gy - 58, 74, 122, '236,246,255', .9 * e(17)); G.glow(tx, gy - 40, 46, 80, '255,255,255', .95 * e(15)); G.glow(tx, gy, 122, 34, '214,236,255', .85 * e(14)); G.glow(tx, CY + toss(rs), 46, 74, '226,242,255', .75 * e(6)); };
+  const after = R => { const e = k => Math.exp(-rs * k), a = eInOut(clamp((rs - .02) / .25)) * lerp(1, .74, eInOut(clamp((rs - .6) / 1.2))) * (.95 + .05 * Math.sin(st.age * 2.1));
+    G.glow(tx, CY, h * 1.05, h * 1.05, G0, .40 * a); G.glow(tx, CY + h * .1, h * .6, h * .6, G0, .26 * a); flat(h * .95, G0, .34 * a, .22); G.pool(tx, gy, Rp * .9, Rp * KY * .9, .30 * (1 - ss(.35, 1.0, rs)));
+    G.glow(tx, CY - 8, 215, 215, '40,120,255', .66 * e(5)); G.glow(tx, gy - 26, 150, 150, '130,204,255', .80 * e(9)); flat(240, '36,120,255', .95 * e(4), .26);
+    if (rs < .95) { const land = Math.max(0, rs - .43), r = (d, v, a, w, k) => { const z = Math.max(0, rs - d); return [v * (1 - Math.exp(-z * 5.2)), z > 0 ? a * Math.exp(-z * k) * (1 - ss(.30, .62, rs)) : 0, w * (1 + z * 2.2)]; }; G.water(pool({ rg: [112 * (1 - e(9)), 3.6 * e(1.5) * (1 - ss(.16, .34, rs)), 5.5, ...r(0, 206, 2.0, 4, 5), ...r(.06, 184, 1.1, 3.4, 5), ...r(.10, 172, .8, 3, 5), 18 + 92 * (1 - Math.exp(-land * 5)), .7 * ss(0, .06, land) * (1 - ss(.06, .30, land)), 6 + 6 * land, 0, 0, 3, 0, 0, 3], bk: 0, lt: 2.2 * e(7) + .5 * ss(0, .06, land) * Math.exp(-land * 9), al: 1 })); }
+    for (const [x, w, k, b] of [[0, 1, 1, .5], [-.22, .34, .82, .5], [.30, .26, .64, .4]]) G.shaft(tx + x * 84, gy + 6, w * 84, 300 * k, '80,160,255', clamp(1.25 * e(6) * b));
+    if (R) { G.laid(tx - 170, gy - 114, 340, 200, .30, .26); G.water(R.q, R.a * .92); }
+    const wet = rs < .49; if (rs < .50) { G.water(splash(0, splashNow(false), gy - 5)); } flare(); if (R) flat(130, '40,130,255', (.22 + .14 * R.p) * R.a, .26);
+    item(); if (wet) G.water(splash(1, splashNow(true), gy + 14)); if (R) G.water(R.q, R.a * .92, 120); };
+  const sparks = () => { for (const p of PS.P) { const k = p.age / p.life, a = Math.sin(Math.PI * Math.min(1, k * 1.15)) * (.7 + .3 * Math.sin(p.age * 30 + p.ph)), s = p.s * (1 - .5 * k); G.glow(p.x, p.y, s * 4.2, s * 4.2, p.rgb, a * .4); G.glow(p.x, p.y, s * 1.3, s * 1.3, '255,255,255', a); } };
+  const name = u => { if (u <= 0) return; const ny = NY + (1 - eOut(u)) * 10; G.glow(tx, ny - 6, 150, 33, '36,110,230', .25 * u); nameLine(tx, ny, u); G.line(tx, ny + 6, 130, 1.5, '150,200,255', .8 * u); };
+  return { T, get done() { return st.dead; }, get out() { return st.out; },
+    update(dt) { const t = st.age += dt; if (st.rel === undefined && t >= T.rel) { st.rel = st.age;
+        // beads of light thrown up with it, that hang round the item and drift
+        for (let i = 0; i < 118; i++) { const z = Math.random(), clump = [-2.05, -1.62, -1.2, -.72, -2.5][Math.floor(Math.random() ** 1.3 * 5)], a = clump + (Math.random() + Math.random() - 1) * .42, v = lerp(140, 980, Math.random() ** 1.35), big = Math.random(); PS.add({ kind: 'ember', x: tx + rnd(-26, 26), y: gy - rnd(4, 60), vx: Math.cos(a) * v * .8, vy: Math.sin(a) * v, drag: rnd(4.2, 7.2), g: rnd(-6, 26), wob: 16, s: big > .93 ? rnd(2.4, 3.4) : big > .6 ? rnd(1.3, 2.0) : rnd(.7, 1.2), life: rnd(.45, 1.1) + (z > .72 ? rnd(.4, 1.1) : 0), rgb: pick(['80,160,255', '130,200,255', '190,228,255']) }); } }
+      rs = st.rel !== undefined ? t - st.rel : -1; PS.step(dt);
+      if (AURA) { if (rs > .3 && st.out < 0) ph -= dt * .16; } else if (rs > .5 && st.out < 0) { ec += dt * 3.4; while (ec >= 1) { ec--; const sd = Math.random() < .5 ? -1 : 1; PS.add({ kind: 'ember', x: tx + sd * rnd(6, h * .5), y: gy - rnd(0, h * .7), vx: sd * rnd(1, 8), vy: -rnd(14, 38), drag: .5, g: -6, wob: 18, s: rnd(.8, 1.8), life: rnd(1, 2.2), rgb: pick(MOTE) }); } }
+      if (st.rel !== undefined && st.out < 0 && !STAY() && rs > .8 + HOLD[hold]) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out > .8) st.dead = true; } },
+    // view(): sets the picture up and lays the background. The ring's soft glow is made first, off to the side
+    draw(view) { const f = fadeOf(st), R = rs >= 0 && AURA ? ring() : null; if (R) G.ringGlow(R.q, R.a * .92, tx - 170, gy - 114, 340, 200); view(); G.fade = f; if (rs < 0) before(); else after(R); sparks(); name(clamp((rs - T.name) / .3)); G.fade = 1; } }; } };
+// ---------- pictures made once for the view on screen: background, item, name ----------
+const SWORD = { k: 1.12, r: .40 }; let SC = 1, OX = 0, OY = 0, MADE = '';
+const paint = (w, h, fn) => { const c = document.createElement('canvas'), keep = ctx; c.width = Math.ceil(w); c.height = Math.ceil(h); ctx = c.getContext('2d'); try { fn(ctx); } finally { ctx = keep; } return c; };
+function prepare() { const key = [W, H, DPR, GROUND, CLOSE].join(); if (key === MADE || !W) return; MADE = key; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  const nar = W < 760, R = nar ? { x: 500, y: 26, w: 720, h: 500 } : { x: 0, y: 0, w: VW, h: VH }; let s = Math.min(W / R.w, H / R.h), x = (W - R.w * s) / 2 - R.x * s, y = (H - R.h * s) / 2 - R.y * s; if (CLOSE) { x -= SPOT.x * s; y -= (SPOT.y + 24) * s; s *= 2; } SC = s * DPR; OX = x * DPR; OY = y * DPR;
+  G.make('world', paint(cv.width, cv.height, c => { c.setTransform(SC, 0, 0, SC, OX, OY); c.beginPath(); c.rect(0, 0, VW, VH); c.clip(); world(false); }));
+  const px = Math.min(1600, Math.max(400, HQ[3] * SWORD.k * SC * 2)); G.make('sword', paint(px * SWORD.r, px, c => { const k = px / (HQ[3] * SWORD.k); c.setTransform(k, 0, 0, k, 0, 0); drawModel(3, HQ[3] * SWORD.k * SWORD.r / 2, HQ[3] * SWORD.k / 2, HQ[3], 0, Math.PI, 0); }), true);
+  G.make('name', paint(300 * SC, 48 * SC, c => { c.setTransform(SC, 0, 0, SC, 0, 0); namePlain(3, 150, 24, { age: 9, out: -1 }, 0, 1); })); }
+// the name sits on whole pixels, so its letters stay as sharp as the browser draws them
+function nameLine(x, y, a) { const px = Math.round((x - 150) * SC + OX), py = Math.round((y - 24) * SC + OY); G.pic('name', (px - OX) / SC, (py - OY) / SC, Math.ceil(300 * SC) / SC, Math.ceil(48 * SC) / SC, a); }
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.style.width = W + 'px'; cv.style.height = H + 'px'; if (G) prepare(); }
+addEventListener('resize', resize);
+const view = () => { G.begin(SC, OX, OY); G.pic('world', -OX / SC, -OY / SC, cv.width / SC, cv.height / SC); };
+
+// ---------- the page ----------
+OPTS.ED.desc = '<b>Rare: The Drop.</b> One drop falls in silence onto the ground, which answers like water. The ripples run out, thin and fade, then turn and race back to the middle. A white burst of light, and the water shoots your item up out of it, hangs, and falls back into the ring. <i>New</i> is this round, <i>Last</i> is the one before.'; SOUNDS.E6 = SOUNDS.ED;
+let OPT = 'ED', SPEED = 1, last = performance.now(), READY = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(OPTS[opt].q, SPOT.x, SPOT.y) }; if (!mute) { METER.start(); snd(opt, SOUNDS[opt][0]); } }
+function step(dt) { S.t += dt; S.p.update(dt); if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .3 && document.getElementById('loop').checked) begin(OPT); } }
+function render() { prepare(); if (S.p.done) { view(); G.end(); } else { S.p.draw(view); G.end(); } }
+// the little line after each play: how fast it really ran, its slowest frame, and when that was. After a slow play the next one is drawn a step less sharp; never in the middle of one
+const METER = (() => { const el = document.getElementById('fps'); let on = false, n = 0, sum = 0, worst = 0, at = 0, from = 0; return { start() { on = true; n = sum = worst = 0; from = -1; el.classList.remove('on'); },
+  tick(gap, t) { if (!on) return; if (from < 0) { from = t; return; } n++; sum += gap; if (gap > worst) { worst = gap; at = t; } if (S.t < S.p.T.rel + 2.2) return; on = false; const avg = sum / n; el.textContent = `${Math.round(1000 / avg)} fps · slowest frame ${Math.round(worst)} ms at ${at.toFixed(1)} s · sharpness ${+DPR.toFixed(1)}x`; el.classList.add('on'); if (SPEED === 1 && avg > 24 && DPR > 1.5) easeTo = DPR > 2 ? 2 : 1.5; } }; })(); let easeTo = 0;
+function frame(now) { requestAnimationFrame(frame); const gap = now - last; last = now; if (!S || window.__frozen) return; if (easeTo && S.p.done) { DPR = easeTo; easeTo = 0; } try { METER.tick(gap, S.t); step(Math.min(.07, gap / 1000) * SPEED); render(); } catch (e) { console.error(e); } }
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+const mark = id => document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id));
+pickTab.innerHTML = `<div class="prow"><b><span style="color:#3a9cff">Rare</span> The Drop</b><div class="opts" style="flex-wrap:nowrap"><button class="pbtn" data-p="ED">New</button><button class="pbtn" data-p="E6">Last</button></div></div><div class="prow"><b>On the item</b><div class="opts" style="flex-wrap:nowrap"><div class="seg" id="auras" style="flex-wrap:nowrap"><button data-a="1" class="on">Aura</button><button data-a="">Sparks</button></div></div></div><div class="prow"><b>View</b><div class="opts" style="flex-wrap:nowrap"><div class="seg" id="zoom" style="flex-wrap:nowrap"><button data-z="" class="on">Game</button><button data-z="1">Close</button></div></div></div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { const go = () => { begin(b.dataset.p); mark(b.dataset.p); }; if (AC || !document.getElementById('snd').checked) go(); else { ac(); setTimeout(go, 60); } /* the browser needs a moment to open the speaker the first time */ } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#zoom button', b => { CLOSE = !!b.dataset.z; }); group('#auras button', b => { AURA = !!b.dataset.a; }); group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info'); fdesc.innerHTML = OPTS.ED.desc;
+const wait = document.getElementById('wait');
+if (!G) { wait.style.padding = '24px'; wait.textContent = 'This browser can\u2019t draw the water here (it needs WebGL 2). Please open the page in Chrome.'; }
+else { // everything the piece ever draws is drawn once behind the loading note, so nothing is met for the first time while it plays
+  resize(); cv.addEventListener('webglcontextlost', () => { wait.textContent = 'The picture was lost. Please reload the page.'; screenEl.append(wait); });
+  const warm = [8, 20, 29, 34, 45, 60], go = (n, id) => requestAnimationFrame(() => { if (!n) begin(id, true); if (n < 60) { for (let i = 0; i < 1;) { S.p.update(.05); if (warm.includes(++n)) { render(); G.wait(); i = 1; } } go(n, id); } else if (id === 'E6') go(0, 'ED'); else { autoLevel(SOUNDS).catch(() => {}).then(() => { wait.remove(); READY = true; begin('ED', true); mark('ED'); last = performance.now(); requestAnimationFrame(frame); }); } }); go(0, 'E6'); }
+</script>
+</body>
+</html>

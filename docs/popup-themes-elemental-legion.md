@@ -440,3 +440,19 @@ Page r6, sources in `src/popup-themes-elemental/r6/` (built by `mk6.sh`): `water
   Software timing (390x844, scale 2, median / worst): 20 / 47 ms, but that did not predict r5's lag on a real phone, so it proves little.
 - **The first press of Play** also opened the browser's sound, which held up a frame by 333 ms in one run here. Now sound opens first, then it plays.
 - After each play the page shows its frames per second, its slowest frame and when that was.
+
+## The Drop r7: light first, then the water
+
+Verdict on r6: "Agree drop is better but seems a little off still compared to our other effects". Page r7 has New (`ED`) and Last (`E6`, r6
+unchanged); sources in `src/popup-themes-elemental/r7/` (`mk7.sh`). Filmed at one zoom beside The Bargain, The Summoning and the shooting stars.
+
+- **White heat.** The locked blues go through pale blue to pure white; r6 stayed one saturated blue. The light curve now whitens sooner
+  (`LITV` in stage.js), and the hit starts as a white burst round the spot, out of which the water comes. No screen-wide flash.
+- **Jets, not a body.** One smooth body with a lit edge read as a drawn, glassy object however it was filled. Now ten thin curved jets,
+  uneven in height, lean and thickness, over a low wall of water. Each swells and narrows along its length, more and more, until it comes
+  apart into beads: that is how a real jet breaks up. They go dark from the tip down and are gone about 0.3 s after the hit.
+- **Tried and dropped:** a torn sheet with many small holes (reads as fire); contour lines inside the body (reads as marble); jets made of
+  separate short pieces (reads as dashed lines and fireworks); teardrop beads (reads as rice grains, and as rain once they fall).
+- **Spray:** about 120 fine bright points that brake hard and hang, joining what stays round the item.
+- **No dimming:** the scene dim is gone and the dark pool is a third as strong. Ripples are half as wide, brighter and broken.
+- The ring at rest is unchanged.

@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; cat shell_top7.html core.js kit.js waters.js stage.js snd7.js drop6.js drop7.js shell_bot7.html > ../../../popup-themes-elemental-r7.html; wc -c ../../../popup-themes-elemental-r7.html
