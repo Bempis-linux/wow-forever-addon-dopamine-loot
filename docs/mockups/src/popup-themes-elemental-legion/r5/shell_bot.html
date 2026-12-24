@@ -1,0 +1,24 @@
+
+// ---------- the page ----------
+OPTS.DP.desc = '<b>The Dark Portal.</b> Green light cracks the ground open. The spikes push through first, then the whole gate heaves up in three uneven shoves and stops dead, and a low bank of dust rolls away from it. Silence. The two stone guardians open their eyes. Then the gate ignites and your weapon comes through it at you, in one hit. The gate burns behind it while the name writes itself, then sinks back into the dark, and the guardians\' eyes go out last.';
+OPTS.XBi.name = 'Locked sky Legendary'; OPTS.XBi.desc = '<b>For comparison: your locked sky Legendary.</b> Unchanged. Its weapon shows up at about the same moment as the Dark Portal\'s, so you can weigh the two hits against each other.';
+let SEQ = [], OPT = 'DP', SPEED = 1, last = performance.now(), READY = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(5, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
+function step(dt) { S.t += dt; S.p.update(dt); if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .8 && SEQ.length) { const n = SEQ.shift(); begin(n); mark(n); } else if (S.gap > .3 && document.getElementById('loop').checked && !SEQ.length) begin(OPT); } }
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip(); world(false); if (!S.p.done) { ctx.save(); try { S.p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!S || window.__frozen) return; try { step(dt); render(); } catch (e) { console.error(e); } }
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+function mark(id) { document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id)); fdesc.innerHTML = OPTS[id].desc; }
+const rowOf = (id, label, cls = '') => `<div class="prow ${cls}"><b>${label}</b><div class="opts"><button class="pbtn" data-p="${id}">Play</button></div></div>`;
+pickTab.innerHTML = rowOf('DP', 'The Dark Portal') + rowOf('XBi', 'Locked sky Legendary');
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { SEQ = []; begin(b.dataset.p); mark(b.dataset.p); } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+if (W < 760) LIVE_RES = 1.25;
+fdesc.innerHTML = OPTS.DP.desc;
+ARTREADY.then(() => { READY = true; const w = document.getElementById('wait'); w.remove(); autoLevel(SOUNDS).catch(() => {}); begin('DP', true); mark('DP'); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

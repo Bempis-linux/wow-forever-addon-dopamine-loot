@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot popup themes: Elemental and Burning Legion</title>
+<meta name="claude:search" content="An animated mockup of a Legendary loot popup for a game addon: a stone gate rises from the cracked ground, is swallowed by its own portal, and bursts back out with the weapon. Press Play on each.">
+
+
+<style>
+:root { --panel: rgba(14, 14, 20, 0.96); --line: #3a3426; --text: #e8e2d0; --muted: #9a927e; --gold: #ffd100; --accent: #ffd36a; --dock: 250px; }
+html, body { margin: 0; height: 100%; background: #0b0b10; color: var(--text); font: 13px/1.35 system-ui, sans-serif; overflow: hidden; }
+#screen { position: fixed; left: 10px; top: 10px; right: 10px; bottom: calc(var(--dock) + 20px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #08080b; }
+canvas { position: absolute; inset: 0; }
+#stills { display: none; z-index: 30; background: #000; }
+body.stills #stills { display: block; }
+#panel { position: fixed; left: 10px; right: 10px; bottom: 10px; height: var(--dock); z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 9px 14px 0; min-width: 0; }
+#head h1 { font-size: 15px; margin: 0; color: var(--gold); font-weight: 600; white-space: nowrap; }
+#head small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#infoBtn { display: none; }
+#tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 12px 7px; color: var(--muted); white-space: nowrap; }
+#tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+#body { overflow: auto; padding: 10px 14px 12px; min-height: 0; }
+.tab { display: none; } .tab.on { display: block; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 7px; }
+.row > span { color: var(--muted); font-size: 12px; }
+#side { grid-column: 2; grid-row: 2 / 4; border-left: 1px solid var(--line); padding: 10px 14px; overflow: auto; color: var(--muted); line-height: 1.45; }
+#side b { color: var(--text); }
+button { background: #2a2418; color: var(--text); border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { background: #3a3020; }
+button.on { background: #4a3c1c; border-color: #b08a3a; }
+button.play { background: #3a3014; border-color: #b08a3a; color: var(--accent); font-weight: 600; }
+button.q2 { color: #1eff00; } button.q3 { color: #3a9cff; } button.q4 { color: #c06cff; } button.q5 { color: #ff8000; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.prow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.prow > b { font-weight: 600; font-size: 13px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { display: inline-flex; gap: 2px; }
+.pbtn { background: #3a3014; border: 1px solid #b08a3a; color: var(--accent); font-weight: 600; border-radius: 6px; padding: 5px 10px; }
+.pbtn::before { content: '▶ '; }
+.pbtn:hover { background: #4a3c1c; }
+.pbtn .ic { display: none; }
+.opt.today .pbtn { background: #2a2418; border-color: #5a4a28; color: var(--text); font-weight: 400; }
+.pbtn.playing { border-color: #ffd36a; }
+.star { background: #2a2418; border: 1px solid #5a4a28; border-radius: 6px; padding: 5px 8px; color: #6e6450; }
+.star.on { color: #ffd36a; border-color: #b08a3a; }
+.bigplay { margin-top: 10px; }
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+.sgrid .row { grid-template-columns: 118px minmax(0, 1fr); margin-bottom: 6px; }
+.sgrid .seg button { padding: 3px 8px; font-size: 12px; }
+.sgrid h3 { grid-column: 1 / -1; margin: 6px 0 6px; font: 600 11px system-ui; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); opacity: .8; }
+.sgrid input[type=range] { width: 150px; accent-color: #b08a3a; vertical-align: middle; }
+.sgrid .val { color: var(--muted); margin-left: 8px; font-size: 12px; }
+@media (max-width: 760px) { .sgrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .prow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .opts { gap: 6px; } }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { width: 17px; height: 17px; accent-color: #b08a3a; }
+@media (max-width: 760px) {
+  :root { --dock: 42%; }
+  #infoBtn { display: inline-block; margin-left: auto; padding: 6px 10px; font-size: 13px; }
+  #side { display: none; }
+  body.info #side { display: block; position: fixed; left: 8px; right: 8px; top: 8px; max-height: 45%; border: 1px solid var(--line); border-radius: 8px; background: rgba(14,14,20,.92); z-index: 20; }
+  #screen { left: 0; right: 0; top: 0; bottom: var(--dock); border-radius: 0; border: 0; }
+  #panel { left: 0; right: 0; bottom: 0; height: var(--dock); border-radius: 12px 12px 0 0; grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  button { padding: 8px 11px; font-size: 14px; }
+  #head small { display: none; }
+}
+.prow { grid-template-columns: 210px minmax(0, 1fr); } .ref { opacity: .8; }
+#wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="panel">
+<div id="head"><h1>Burning Legion: the Legendary</h1><button id="infoBtn">ⓘ About</button><small>The Dark Portal opens too hard and swallows its own gate.</small></div>
+<div id="tabs"><button data-tab="pick" class="on">Deciding now</button><button data-tab="view">Sound &amp; view</button></div>
+<div id="body">
+<div class="tab on" data-tab="pick" id="pickTab"></div>
+<div class="tab" data-tab="view">
+  <div class="row"><span>Sound</span><div class="toggles"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="boost"> Phone boost</label></div></div>
+  <div class="row"><span>Ground</span><div class="seg" id="grounds"><button data-g="dark" class="on">Dark</button><button data-g="dirt">Dirt</button><button data-g="grass">Grass</button><button data-g="bright">Bright</button></div></div>
+  <div class="row"><span>Speed</span><div class="seg" id="speeds"><button data-s="1" class="on">Normal</button><button data-s=".25">¼</button><button data-s=".1">⅒</button></div></div>
+  <div class="row"><span>Loop</span><div class="toggles"><label><input type="checkbox" id="loop"> Replay the last one</label><label><input type="checkbox" id="stay"> Stay on screen</label></div></div>
+</div>
+</div>
+<div id="side"><div id="fdesc"></div></div>
+</div>
+<div id="screen"><canvas id="cv"></canvas><div id="wait">Loading the art…</div></div>
+<script>
+const cv = document.getElementById('cv'), screenEl = document.getElementById('screen'); let ctx = cv.getContext('2d');
+let W = 0, H = 0; const DPR = Math.min(2, window.devicePixelRatio || 1);
+function resize() { const r = screenEl.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+addEventListener('resize', resize); resize();
+let S = null, MOM = 'spot'; const MOMENTS = { spot: {} }, STAY = () => document.getElementById('stay').checked;
+// ---------- math ----------
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - t, 3), eIn = t => t * t * t, eBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+const eInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- the light kit (wow-animation-craft); colors are given per particle (rgb) ----------
+const LP = []; let CB = '255,211,106'; const CW = '255,255,255';
+function lglow(x, y, r, rgb, a) { if (a <= 0 || r <= .2) return; if (CURP && CURP.cover && CURP.n > 0 && r > 30 && y > CURP.cover) { const lim = Math.max(20, y - CURP.cover - 2); if (r > lim) r = lerp(r, lim, eInOut(clamp(CURP.n / .5))); } const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.4, `rgba(${rgb},${a * .35})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function lspark(x, y, s, a, rgb = CB) { lglow(x, y, s * 3.4, rgb, a * .5); lglow(x, y, s * 1.2, CW, a); }
+function lglint(x, y, s, rot, a, rgb = CB) { if (a <= 0 || s <= .5) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); lglow(0, 0, s * .7, rgb, a * .6); ctx.fillStyle = `rgba(255,255,255,${a})`;
+  for (const [w, h] of [[s * .08, s], [s, s * .08]]) { ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function lstreak(x0, y0, x1, y1, w, a, rgb = CB) { if (a <= 0) return; ctx.lineCap = 'round'; for (const [ww, col, aa] of [[w, rgb, a * .55], [w * .38, CW, a]]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${aa})`); ctx.strokeStyle = g; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); } }
+function lp(o) { LP.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, delay: 0, life: .6, s: 2, kind: 'spark', tw: rnd(0, 6.28), rot: rnd(-.4, .4) }, o)); }
+function drawLP(dt) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of LP) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; if (p.upd) p.upd(p, dt); const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { p.y = p.land; p.age = p.life; if (p.onLand) p.onLand(p); continue; }
+    const k = clamp(p.age / p.life), rgb = p.rgb || CB;
+    if (p.kind === 'spark') { const sp = Math.hypot(p.vx, p.vy), L = Math.min(p.maxL || 26, sp * .04), a = (1 - k * k) * (p.a || 1); if (L > 1.5) lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, p.s * 1.5, a * .8, rgb); lspark(p.x, p.y, p.s * (1 - k * .5), a, rgb); }
+    else if (p.kind === 'ember') lspark(p.x, p.y, p.s, (1 - k) * (.55 + .45 * Math.sin(p.age * 34 + p.tw)) * (p.a || 1), rgb);
+    else if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), sc = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * sc * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, 1 - clamp((k - .5) / .5), rgb); }
+    else if (p.kind === 'flash') lglow(p.x, p.y, p.s * (.35 + .65 * eOut(clamp(k * 3))), p.rgb || CW, (1 - k) ** 2 * (p.a || 1)); }
+  ctx.restore(); for (let i = LP.length - 1; i >= 0; i--) if (LP[i].age >= LP[i].life) LP.splice(i, 1); }
+function trailOf(o, key, x, y, n = 8) { const tr = (o.tr ||= {})[key] ||= []; tr.push([x, y]); if (tr.length > n) tr.shift(); return tr; }
+
+// ---------- sound: every node goes through out() so autoLevel can render it offline ----------
+let AC = null, MASTER = null, CUR = null, LEVEL = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; MASTER.connect(comp).connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+function out() { if (CUR) return CUR; if (!document.getElementById('snd').checked || (S && S.mute) || window.__mute) return null; const a = ac(); MASTER.gain.value = document.getElementById('boost').checked ? 2 : 1; return { a, dest: MASTER, gain: 1 }; }
+function tone(f, dur, gain, type = 'sine', at = 0, bend = 1, attack = .006) {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, osc = o.a.createOscillator(), g = o.a.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(f, t0); if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f * bend, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain * o.gain, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(o.dest); osc.start(t0); osc.stop(t0 + dur + 0.02); }
+function noise(dur, gain, freq = 800, q = 1, at = 0, type = 'bandpass') {
+  const o = out(); if (!o) return; const t0 = o.a.currentTime + at, n = Math.ceil(o.a.sampleRate * dur), buf = o.a.createBuffer(1, n, o.a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = o.a.createBufferSource(), bp = o.a.createBiquadFilter(), g = o.a.createGain(); src.buffer = buf; bp.type = type; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(gain * o.gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp).connect(g).connect(o.dest); src.start(t0); }
+// a bell-like warm ping: a sine, a slightly detuned twin, a soft octave (the addon's chime recipe)
+function bell(f, dur, gain, at = 0) { tone(f, dur, gain, 'sine', at); tone(f * 1.004, dur * .9, gain * .5, 'sine', at); tone(f * 2, dur * .45, gain * .2, 'sine', at); }
+function sndK(name, fn, k) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) * k }; try { fn(); } finally { CUR = prev; } }
+function snd(name, fn, arg) { const o = out(); if (!o) return; const prev = CUR; CUR = { ...o, gain: o.gain * (LEVEL[name] ?? 1) }; try { fn(arg); } finally { CUR = prev; } }
+// SOUNDS: name -> [fn, target loudness]. Every option's tiers step up in loudness with rarity.
+const SOUNDS = {};
+async function autoLevel(sounds) { for (const [name, [fn, target]] of Object.entries(sounds)) { const oc = new OfflineAudioContext(1, 44100 * 3, 44100); CUR = { a: oc, dest: oc.destination, gain: 1 }; try { fn(0); } finally { CUR = null; }
+    const d = (await oc.startRendering()).getChannelData(0), win = 2205; let best = 0, sum = 0; for (let i = 0; i < d.length; i++) { sum += d[i] * d[i]; if (i >= win) sum -= d[i - win] * d[i - win]; if (i >= win) best = Math.max(best, Math.sqrt(sum / win)); }
+    LEVEL[name] = best > 0 ? target / best : 1; } }
+const CURP = null, fadeOf = st => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+const TIER_LOUD = { 2: .07, 3: .1, 4: .13, 5: .15 };   // Uncommon is heard thousands of times: the quietest
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];   // C major pentatonic: repeats pick a note, never climb
+
+// ---------- the game: a 1280 x 720 screen, your character mid-screen ----------
+const VW = 1280, VH = 720;
+const GROUNDS = { dark: ['#26262e', '#121218', '#08080b'], dirt: ['#6a5a44', '#43382a', '#241e16'], grass: ['#4f7a3a', '#2f4f24', '#1b2c15'], bright: ['#e6dcc0', '#c9bb96', '#9c8e6a'] };
+let GROUND = 'dark';
+let FIT = { s: 1, x: 0, y: 0 };
+function fit() { const nar = W < 760 && typeof MOMENTS !== 'undefined' && MOM && MOMENTS[MOM] && !MOMENTS[MOM].wide, R = nar ? { x: 500, y: 26, w: 720, h: 500 } : { x: 0, y: 0, w: VW, h: VH }; const s = Math.min(W / R.w, H / R.h); FIT = { s, x: (W - R.w * s) / 2 - R.x * s, y: (H - R.h * s) / 2 - R.y * s }; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * FIT.x, DPR * FIT.y); }
+function txt(s, x, y, font, col, align = 'left', a = 1, ls = '0px') { if (a <= 0) return 0; ctx.save(); ctx.globalAlpha *= a; ctx.font = font; ctx.textAlign = align; ctx.letterSpacing = ls; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; ctx.fillStyle = col; ctx.fillText(s, x, y); const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function tw(s, font) { ctx.save(); ctx.font = font; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+const MORPH = 'Georgia, "Palatino Linotype", serif', FRIZ = 'system-ui, sans-serif';   // stand-ins for Morpheus and Friz Quadrata
+function world(lanes) {
+  const g = GROUNDS[GROUND], gr = ctx.createRadialGradient(VW * .45, VH * .72, 0, VW * .45, VH * .72, VW * .8); gr.addColorStop(0, g[0]); gr.addColorStop(.6, g[1]); gr.addColorStop(1, g[2]); ctx.fillStyle = gr; ctx.fillRect(-VW, -VH, VW * 3, VH * 3);
+  if (lanes) { for (let i = 0; i < 4; i++) { const x = LANES[i]; txt(['UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'][i], x, 46, `600 11px ${FRIZ}`, `rgb(${QC[i + 2]})`, 'center', .75, '2px'); if (i) { ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x - 160, 60, 1, VH - 110); } } return; }
+  // the character (a stand-in shape) with the action bars below
+  const c = ctx.createLinearGradient(0, 374, 0, 494); c.addColorStop(0, '#6d5a44'); c.addColorStop(1, '#3b2f22'); ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(612, 374, 56, 120, [28, 28, 8, 8]); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 12; i++) { const s = 34, x = VW / 2 - 6 * (s + 3) + i * (s + 3); ctx.fillStyle = 'rgba(20,18,14,.92)'; ctx.fillRect(x, VH - 30, s, 26); ctx.strokeStyle = '#4a4234'; ctx.strokeRect(x + .5, VH - 29.5, s - 1, 25); }
+}
+
+// ---------- the test items (content shared by every option: the game draws the real model and icon) ----------
+const QC = { 2: '30,255,0', 3: '0,112,221', 4: '163,53,238', 5: '255,128,0' };      // the game's quality colors
+const QL = { 2: '160,255,150', 3: '130,195,255', 4: '216,168,255', 5: '255,205,130' }; // the same, lifted (light)
+const QHEX = { 2: '#1eff00', 3: '#0070dd', 4: '#a335ee', 5: '#ff8000' };
+const ITEMS = {
+  2: { name: 'Tarnished Militia Blade', info: 'One-Hand Sword', ilvl: 18 },
+  3: { name: 'Edge of the Quiet Vale', info: 'One-Hand Sword', ilvl: 33 },
+  4: { name: 'Duskforged Greatsword', info: 'Two-Hand Sword', ilvl: 61 },
+  5: { name: 'Emberheart, Oath of Ash', info: 'Two-Hand Sword', ilvl: 80 },
+};
+// the 3D model stand-in: a sword, tip up, drawn about its center, `h` tall; turn = model yaw (squeezes the width)
+const MODELS = {
+  2: { bw: 6.5, steel: [150, 150, 150], guard: '#6b5a44', guardW: 22, grip: '#4a3220', pom: '#7a6a54', gem: null },
+  3: { bw: 7, steel: [170, 182, 200], guard: '#8a96aa', guardW: 26, grip: '#2b3550', pom: '#9aa6ba', gem: '60,140,255' },
+  4: { bw: 9.5, steel: [120, 112, 140], guard: '#3a2c4c', guardW: 34, grip: '#251a30', pom: '#5a4870', gem: '190,90,255' },
+  5: { bw: 10, steel: [190, 170, 150], guard: '#c8902c', guardW: 38, grip: '#3a1c10', pom: '#e0a840', gem: '255,140,30', glow: true },
+};
+function drawModel(q, x, y, h, turn = 0, rot = 0, light = 0) {
+  if (CURP && CURP.kind !== 'sword' && Math.abs(rot) > 3) return drawKind(CURP.kind, q, x, y, h, turn, light);
+  if (CURP && CURP.wep && Math.abs(rot) > 3) return drawWep(CURP.wep, q, x, y, h, turn, rot, light);
+  const M = MODELS[q], k = h / 140, cs = Math.cos(turn), sx = Math.max(.07, Math.abs(cs)), sh = .7 + .3 * sx;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx * k, k);
+  const [r, g, b] = M.steel, bw = M.bw, st = ctx.createLinearGradient(-bw, 0, bw, 0), side = cs >= 0 ? 1 : -1;
+  st.addColorStop(0, `rgb(${r * .55 * sh | 0},${g * .55 * sh | 0},${b * .58 * sh | 0})`); st.addColorStop(.5 - .2 * side * (1 - sx), `rgb(${Math.min(255, r * 1.45 * sh) | 0},${Math.min(255, g * 1.45 * sh) | 0},${Math.min(255, b * 1.4 * sh) | 0})`); st.addColorStop(1, `rgb(${r * .4 * sh | 0},${g * .4 * sh | 0},${b * .45 * sh | 0})`);
+  ctx.fillStyle = st; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-1, -52, 2, 70);   // the fuller
+  if (M.glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const eg = ctx.createLinearGradient(0, -70, 0, 22); eg.addColorStop(0, 'rgba(255,170,60,.85)'); eg.addColorStop(1, 'rgba(255,90,20,.2)'); ctx.fillStyle = eg; ctx.fillRect(-1.6, -60, 3.2, 78); ctx.restore(); }
+  const gw = M.guardW; ctx.fillStyle = M.guard; ctx.beginPath(); ctx.roundRect(-gw / 2, 20, gw, 8, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-gw / 2 + 2, 21, gw - 4, 2);
+  if (M.gem) { lglowF(0, 24, 5, M.gem); }
+  ctx.fillStyle = M.grip; ctx.fillRect(-3.6, 28, 7.2, 30); ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 5; i++) ctx.fillRect(-3.6, 31 + i * 6, 7.2, 1.5);
+  ctx.fillStyle = M.pom; ctx.beginPath(); ctx.arc(0, 63, 6, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(-1.5, 61.5, 2, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(bw, -56); ctx.lineTo(bw * .86, 22); ctx.lineTo(gw / 2, 22); ctx.lineTo(gw / 2, 28); ctx.lineTo(4, 28); ctx.lineTo(4, 69); ctx.lineTo(-4, 69); ctx.lineTo(-4, 28); ctx.lineTo(-gw / 2, 28); ctx.lineTo(-gw / 2, 22); ctx.lineTo(-bw * .86, 22); ctx.lineTo(-bw, -56); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function lglowF(x, y, r, rgb) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.35, `rgb(${rgb})`); g.addColorStop(1, `rgba(${rgb},.6)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// the icon stand-in (the game's square item icon, its quality border drawn by whoever uses it)
+const ICONS = {};
+function iconCanvas(q, kind = 'sword') {
+  const key = q + kind; if (ICONS[key]) return ICONS[key]; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), keep = ctx;
+  const bg = g.createRadialGradient(54, 50, 4, 64, 64, 96); const hue = { 2: ['#3c4a2e', '#10160c'], 3: ['#2c3e5c', '#0a1020'], 4: ['#3e2a58', '#120a1c'], 5: ['#6a3a14', '#1c0c04'] }[q];
+  bg.addColorStop(0, hue[0]); bg.addColorStop(1, hue[1]); g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  ctx = g; try { if (kind === 'helm') drawHelm(q, 64, 68, 92); else if (kind === 'ring') drawRingItem(q, 64, 60, 78); else drawModel(q, 64, 64, 150, 0, Math.PI / 4); } finally { ctx = keep; }
+  const sh = g.createLinearGradient(0, 0, 0, 128); sh.addColorStop(0, 'rgba(255,255,255,.14)'); sh.addColorStop(.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = sh; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
+  return (ICONS[key] = c);
+}
+function drawIcon(q, x, y, s, a = 1, border = true, kind = 'sword') {
+  const c = iconCanvas(q, kind); ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, s * .08); ctx.save(); ctx.clip(); ctx.drawImage(c, x - s / 2, y - s / 2, s, s); ctx.restore();
+  if (border) { ctx.lineWidth = Math.max(1.5, s * .05); ctx.strokeStyle = QHEX[q]; ctx.stroke(); }
+  ctx.restore();
+}
+
+// more test items (content, used by B's item-type moments): a helmet and a ring, drawn about their center, `h` tall
+function drawHelm(q, x, y, h, rot = 0, light = 0) {
+  const k = h / 100, M = { 2: ['#8a8f96', '#4a4e54'], 3: ['#9fb0c8', '#46566e'], 4: ['#6a5a86', '#2c2238'], 5: ['#d8a84a', '#6a4414'] }[q];
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  const g = ctx.createLinearGradient(-40, -50, 40, 50); g.addColorStop(0, M[0]); g.addColorStop(.55, M[1]); g.addColorStop(1, '#16141a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-38, 40); ctx.lineTo(-40, -6); ctx.bezierCurveTo(-40, -44, -20, -52, 0, -52); ctx.bezierCurveTo(20, -52, 40, -44, 40, -6); ctx.lineTo(38, 40); ctx.lineTo(16, 50); ctx.lineTo(-16, 50); ctx.closePath(); ctx.fill(); ctx.strokeStyle = `rgba(${QL[q]},.55)`; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(-28, -6, 56, 7); ctx.fillRect(-3, 1, 6, 30);   // the visor slit and nose guard gap
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(-16, -30, 9, 14, -.5, 0, 7); ctx.fill();
+  ctx.fillStyle = M[0]; ctx.fillRect(-4, -60, 8, 14); ctx.fillStyle = `rgb(${QC[q]})`; ctx.beginPath(); ctx.arc(0, -20, 4.5, 0, 7); ctx.fill();
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-38, 40); ctx.lineTo(-40, -6); ctx.bezierCurveTo(-40, -44, -20, -52, 0, -52); ctx.bezierCurveTo(20, -52, 40, -44, 40, -6); ctx.lineTo(38, 40); ctx.lineTo(16, 50); ctx.lineTo(-16, 50); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
+function drawRingItem(q, x, y, h, rot = 0, light = 0) {
+  const k = h / 60; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  ctx.lineWidth = 7; const g = ctx.createLinearGradient(-24, -24, 24, 24); g.addColorStop(0, '#ffe7a0'); g.addColorStop(.5, '#b8862c'); g.addColorStop(1, '#ffe08a'); ctx.strokeStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 6, 22, 22, 0, 0, 7); ctx.stroke(); lglowF(0, -18, 8, QC[q]);
+  if (light > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = light; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 6, 22, 22, 0, 0, 7); ctx.stroke(); }
+  ctx.restore(); }
+
+const SPOT = { x: 860, y: 300 }, HOLD = { 2: 3.0, 3: 4.0, 4: 5.0, 5: 6.5 };
+const OPTS = {};
+const HQ = { 2: 76, 3: 104, 4: 124, 5: 140 }, NFS = { 2: 18, 3: 20, 4: 21, 5: 24 };
+function namePlain(q, x, y, st, from, sc = 1) { const u = clamp((st.age - from) / .3); if (u <= 0) return; const a = u * fadeOf(st), off = (1 - eOut(u)) * 10;
+  const it = ITEMS[q]; txt(it.name, x, y + off, `${Math.round(NFS[q] * (sc < 1 ? .9 : 1))}px ${MORPH}`, QHEX[q], 'center', a); txt(`${it.info}  ·  item level ${it.ilvl}`, x, y + 19 * sc + off, `${sc < 1 ? 11 : 12}px ${FRIZ}`, '#ccc2ad', 'center', a * .9); }
+// the model tinted (hot metal, silhouette): drawn offscreen at 2x, tinted source-atop, then placed
+const TC = document.createElement('canvas'); TC.width = TC.height = 720;
+let TINTING = false;   // the light goes on the item itself, not on an icon's black edge or its shadow: lit, those draw a pale line around it
+function tintModel(q, x, y, h, turn, rot, rgb, amt, light = 0, alpha = 1, soft = 0) { const g = TC.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 360, 360); const keep = ctx; ctx = g;
+  TINTING = true; try { drawModel(q, 180, 180, h, turn, rot, light); } finally { ctx = keep; TINTING = false; }
+  if (amt > 0) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(${rgb},${amt})`; g.fillRect(0, 0, 360, 360); g.globalCompositeOperation = 'source-over'; }
+  if (soft) { const m = g.createLinearGradient(0, 180 + h * (.5 - soft * 1.7), 0, 180 + h * (.5 - soft * .3)); for (const u of [0, .25, .5, .75, 1]) m.addColorStop(u, `rgba(0,0,0,${u * u * (3 - 2 * u)})`); g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, 360, 360); g.globalCompositeOperation = 'source-over'; }   // only the low part, fading in over a long stretch
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(TC, x - 180, y - 180, 360, 360); ctx.restore(); }
+// a column of light in the current fill, brightest down its middle, with no hard sides: slices under a bell curve, same light in all
+function softColumn(x, y, w, h) { const T = ctx.getTransform(), px = 1 / T.a, a0 = ctx.globalAlpha, l = Math.round((x - w) * T.a + T.e), r = Math.round((x + w) * T.a + T.e), st = Math.max(1, Math.round((r - l) / 48)); for (let i = l; i < r; i += st) { const u = ((i + st / 2 - T.e) * px - x) / w; if (Math.abs(u) >= 1) continue; ctx.globalAlpha = a0 * Math.pow(1 - u * u, 2); ctx.fillRect((i - T.e) * px, y, st * px, h); } ctx.globalAlpha = a0; }
+function ellipseRing(x, y, rx, ry, w, a, rgb) { if (a <= 0 || rx < 1) return; ctx.save(); if (CURP && CURP.behind) CURP.behind(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${rgb},${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${a * .5})`; ctx.lineWidth = Math.max(.6, w * .35); ctx.stroke(); ctx.restore(); }
+function defSound(id, q, fn) { SOUNDS[id] = [fn, TIER_LOUD[q]]; }
+// the stuck item: tip at (tx, ty), leaning by `lean` from point-down; clipped at the ground line
+// how much of the weapon's low end is hidden in the ground: nothing any more (it was 9 or 13 px until the name came in)
+const HIDE = px => 0;
+function stuck(q, tx, ty, h, lean, light, sink = 0, turn = 0) { const rot = Math.PI + lean, cx = tx - Math.sin(rot) * h / 2, cy = ty + Math.cos(rot) * h / 2 + sink;
+  drawModel(q, cx, cy, h, turn, rot, light); }
+
+
+const HEAT = [[1, [255, 250, 235]], [.78, [255, 222, 140]], [.55, [255, 160, 60]], [.32, [230, 80, 28]], [.12, [140, 30, 12]], [0, [60, 12, 6]]];
+function heatRGB(T) { T = clamp(T); for (let i = 1; i < HEAT.length; i++) { const [t1, c1] = HEAT[i - 1], [t0, c0] = HEAT[i]; if (T >= t0) { const k = (T - t0) / (t1 - t0); return `${c0[0] + (c1[0] - c0[0]) * k | 0},${c0[1] + (c1[1] - c0[1]) * k | 0},${c0[2] + (c1[2] - c0[2]) * k | 0}`; } } return '60,12,6'; }
+function R10parts() { const P = [];
+  return { P, add(p) { P.push(Object.assign({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, life: 1, s: 2, heat: 1, cool: 1, kind: 'spark', ph: rnd(0, 6), rot: 0, vr: 0 }, p)); },
+    step(dt, onLand) { for (const p of P) { if (p.delay > 0) { p.delay -= dt; continue; } p.age += dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.g * dt;
+        if (p.wob) p.vx += Math.sin(p.age * 3 + p.ph) * p.wob * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.land !== undefined && p.vy > 0 && p.y >= p.land) { if (p.kind === 'chunk' && p.vy > 120) { p.vy *= -.3; p.vx *= .5; p.y = p.land; p.vr *= .5; } else { p.y = p.land; if (onLand) onLand(p); p.age = p.life; } } }
+      for (let i = P.length - 1; i >= 0; i--) if (P[i].age >= P[i].life) P.splice(i, 1); },
+    draw(f) { for (const p of P) if (p.kind === 'dust' && !(p.delay > 0)) { const k = p.age / p.life, r = p.s * (.6 + .9 * k), a = (p.a || .3) * Math.sin(Math.PI * k) * f; const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, `rgba(${p.rgb || '34,24,18'},${a})`); g.addColorStop(1, `rgba(${p.rgb || '34,24,18'},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); }
+      for (const p of P) if (p.kind === 'chunk' && !(p.delay > 0)) { const k = p.age / p.life, a = f * (1 - clamp((k - .8) / .2)); ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c || '#1d1410'; ctx.beginPath(); ctx.moveTo(-p.s, -p.s * .5); ctx.lineTo(p.s * .3, -p.s * .8); ctx.lineTo(p.s, p.s * .2); ctx.lineTo(-p.s * .2, p.s * .7); ctx.closePath(); ctx.fill(); ctx.restore();
+          if (p.hot) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(p.x, p.y, p.s * 2.2, heatRGB(.6 * (1 - k)), .5 * a * (1 - k)); ctx.restore(); } }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const p of P) { if (p.delay > 0 || p.kind === 'dust' || p.kind === 'chunk') continue; const k = p.age / p.life;
+        if (p.kind === 'glint') { const u = clamp(p.age / (p.life * .3)), s2 = u < 1 ? Math.max(0, eBack(u)) : 1; lglint(p.x, p.y, p.s * s2 * (1 - clamp((k - .55) / .45)), p.rot + p.age * 1.6, f * (1 - clamp((k - .5) / .5)), p.rgb || '255,215,130'); continue; }
+        const T = p.heat * Math.pow(1 - k, p.cool), rgb = p.rgb || heatRGB(T), a = f * (p.kind === 'ember' ? Math.sin(Math.PI * Math.min(1, k * 1.15)) * (.7 + .3 * Math.sin(p.age * 30 + p.ph)) : 1 - k * k), s = p.s * (p.rgb ? 1 - .5 * k : .55 + .45 * T);
+        const sp = Math.hypot(p.vx, p.vy); if (sp > 120 && p.kind !== 'ember') { const L = Math.min(34, sp * .035); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, s * 1.6, a * .7, rgb); }
+        lglow(p.x, p.y, s * 4.2, rgb, a * .4); lglow(p.x, p.y, s * 1.3, p.rgb ? '255,255,255' : heatRGB(Math.min(1, T + .25)), a); }
+      ctx.restore(); } }; }
+function R10name(x, ny, sc, u, f, out, q = 5, NC) { if (CURP) { CURP.nameOn(u, f); return; } if (u <= 0) return; const a = u * f, off = (1 - eOut(u)) * 10; ny += off;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150 * sc, NC ? NC[0] : '255,120,30', .25 * a); ctx.restore(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = u; namePlain(q, x, ny, { age: 9, out }, 0, sc); ctx.restore();
+  const hl = ctx.createLinearGradient(x - 130 * sc, 0, x + 130 * sc, 0); hl.addColorStop(0, `rgba(${NC ? NC[0] : '255,128,0'},0)`); hl.addColorStop(.5, `rgba(${NC ? NC[1] : '255,190,110'},${.8 * a})`); hl.addColorStop(1, `rgba(${NC ? NC[0] : '255,128,0'},0)`); ctx.fillStyle = hl; ctx.fillRect(x - 130 * sc, ny + 6 * sc, 260 * sc, 1.5); }
+const popIn = ht => { const u = clamp(ht / .34); return u < .6 ? lerp(1.28, .96, eOut(u / .6)) : lerp(.96, 1, (u - .6) / .4); };   // today's item pop
+function shakeOf(sh, t) { if (!sh) return [0, 0]; const k = t - sh.t, a = sh.a * Math.exp(-k * sh.k); return [a * .6 * Math.sin(k * 61), a * Math.cos(k * 47)]; }
+function fullFlash(a, rgb = '255,255,255') { if (a <= 0) return; ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); }
+function dimAll(a) { if (a > 0) { ctx.fillStyle = `rgba(4,3,8,${a})`; ctx.fillRect(-VW, -VH, VW * 3, VH * 3); } if (CURP && CURP.late && CURP.n >= 0) drawBack(CURP); }   // the style's backdrop goes over the dim, under the landing's light
+function boltPath(x0, y0, x1, y1, rough, n = 5) { let pts = [[x0, y0], [x1, y1]];
+  for (let k = 0; k < n; k++) { const np = []; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], len = Math.hypot(bx - ax, by - ay); np.push([ax, ay], [(ax + bx) / 2 + rnd(-1, 1) * len * rough, (ay + by) / 2 + rnd(-.15, .15) * len * rough]); } np.push(pts[pts.length - 1]); pts = np; } return pts; }
+function skyBase(q, x, y, o) { const sc = o.lanes ? .8 : 1, h = HQ[q] * sc, bite = (q >= 4 ? 17 : 11) * sc, yL = y + h / 2 - bite; return { sc, h, bite, yL, tx: x, ty: yL + bite, side: o.third ? .42 : o.side ? .6 : 1, PS: R10parts(), FY: .24, st: { age: 0, out: -1, dead: false } }; }
+function skyLife(B, dt0, hit, q) { const st = B.st; if (hit !== undefined && st.out < 0 && !STAY() && st.age > hit + .5 + HOLD[q]) st.out = 0; if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !B.PS.P.length) || st.out > 3) st.dead = true; } }
+const skyFade = st => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+OPTS.XBi = { q: 5, name: 'Ember burst + the name ignites', desc: '<b>The name ignites.</b> The ember burst you liked, unchanged until the name. Then the name burns in from left to right like a lit fuse: a hot white-gold head runs along it, the letters behind it glow and cool to Legendary orange, and tiny embers lift off them. The item type fades in once it has burned through. Only Legendaries get this.<br><br><b>Ember burst.</b> The build-up and the slam you like, no shake. Then the beam cuts out and only the burnt ring smoulders in the dark around one point of light. Then one release: a crisp burst of sharp glowing embers, gold cooling to deep orange, one clean ring along the ground, and the sword revealed inside. A few embers rise afterwards.<br><br><b>Sky beam (the build-up).</b> No meteor. A ring of golden light draws itself on the ground around the spot and starts to tighten; motes of light are pulled in toward it and a hairline of light comes down from above, aiming. As the ring closes, time slows. Then the beam slams down: a column of light the full height of the screen, a white-gold flash, a shockwave along the ground blowing dust and sparks outward, and the sword is standing in the column as it narrows to a thread and fades. It settles in a ring burnt into the ground, its molten edge cooling, gold motes drifting up.',
+  make(q, x, y, o) {
+    const sc = o.lanes ? .8 : 1, h = 140 * sc, HR = h * 1.15, bite = 17 * sc, yL = y + h / 2 - bite, tx = x, ty = yL + bite, side = o.side ? .6 : 1, st = { age: 0, out: -1, dead: false };
+    const PS = R10parts(), FY = .24, RA = 230 * sc * side, RZ = 34 * sc, GOLDB = '255,214,120';
+    const T = { draw: .12, close: .62, slowB: .84 }; T.hit = T.slowB + .04;
+    const slowNow = t => st.hit === undefined && t >= T.close && t < T.slowB ? .3 : 1;
+    const ringR = t => { if (t < T.draw) return RA; const u = clamp((t - T.draw) / (T.hit - T.draw)); return lerp(RA, RZ, u * .35 + eIn(u) * .65); };
+    const CUT = .22, REL = .62; const EMB = [];
+    function release() { st.rel = st.age; for (let i = 0; i < 92; i++) { const an = rnd(0, 6.283), cls = i < 7 ? 2 : i < 32 ? 1 : 0, big = cls === 2 ? 0 : cls === 1 ? .3 : 1, v = (cls === 2 ? rnd(380, 620) : cls === 1 ? rnd(320, 800) : rnd(260, 1000)) * sc * side ** .4; EMB.push({ x: tx, y: yL - HR * .4, vx: Math.cos(an) * v, vy: Math.sin(an) * v * .72 - rnd(40, 140) * sc, cls, s: (cls === 2 ? rnd(5, 7) : cls === 1 ? rnd(2.4, 3.6) : rnd(.8, 1.5)) * sc, life: cls === 2 ? rnd(1, 1.4) : cls === 1 ? rnd(.7, 1.1) : rnd(.45, .8), age: 0, d: rnd(0, .04), up: Math.random() < .3 }); } }
+    function slam() { const t = st.age; st.hit = t; }
+    function slamOld() { const t = st.age;
+      for (let i = 0; i < 90; i++) { const a = rnd(0, 6.28), v = rnd(300, 950) * sc; PS.add({ x: tx + Math.cos(a) * RZ, y: yL + Math.sin(a) * RZ * FY, vx: Math.cos(a) * v, vy: Math.sin(a) * v * FY - rnd(40, 180), g: 900, drag: 2, s: rnd(1.5, 2.8) * sc, life: rnd(.5, 1), heat: 1, cool: rnd(.8, 1.2), land: yL + Math.sin(a) * 40 * sc * FY + rnd(0, 10) }); }
+      for (let i = 0; i < 18; i++) { const a = rnd(0, 6.28); PS.add({ kind: 'dust', x: tx + Math.cos(a) * RZ * 1.4, y: yL + Math.sin(a) * RZ * FY, vx: Math.cos(a) * rnd(260, 480) * sc, vy: Math.sin(a) * 60 - rnd(0, 30), drag: 2.2, s: rnd(26, 42) * sc, life: rnd(1, 1.6), a: .34 }); }
+      for (let i = 0; i < 10; i++) PS.add({ kind: 'glint', x: tx + rnd(-60, 60) * sc, y: yL - rnd(40, 300) * sc, life: .5, delay: .05 + i * .06, s: rnd(14, 22) * sc, rot: rnd(-.4, .4) }); }
+    const fade = () => st.out >= 0 ? 1 - eIn(clamp(st.out / .5)) : 1;
+    return { get done() { return st.dead; },
+      cam() { return null; },
+      update(dt0) { const dt = dt0 * slowNow(st.age); st.age += dt; const t = st.age;
+        if (st.hit === undefined && t > T.draw) { st.mc = (st.mc || 0) + dt * 40; while (st.mc >= 1) { st.mc--; const a = rnd(0, 6.28), r = ringR(t) * rnd(1.15, 1.8); PS.add({ x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * FY * 2.2, drag: 0, s: rnd(.9, 1.5) * sc, life: .3, rgb: GOLDB }); } }
+        if (st.hit === undefined && t >= T.hit) slam();
+        if (st.hit !== undefined && st.rel === undefined && t - st.hit >= REL) release();
+        for (const p of EMB) { if (st.rel === undefined) break; if (p.d > 0) { p.d -= dt; continue; } p.age += dt; p.vx *= Math.exp(-2.9 * dt); p.vy = p.vy * Math.exp(-2.9 * dt) + (p.up && p.age > .25 ? -120 : 170) * sc * dt; if (p.up && p.age > .25) p.life = Math.max(p.life, 1.6); p.x += p.vx * dt; p.y += p.vy * dt; }
+        if (st.rel !== undefined && st.out < 0) { st.em = (st.em || 0) + dt * 7; while (st.em >= 1) { st.em--; const a = rnd(0, 6.28), r = rnd(6, 46) * sc; PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-6, 6), vy: -rnd(22, 50), drag: .5, g: -8, wob: 20, s: rnd(1.4, 2.6) * sc, life: rnd(2.2, 3.4), heat: rnd(.6, .85), cool: .8 }); }
+          st.gl = 0; if (false) { PS.add({ kind: 'glint', x: tx + rnd(-5, 5) * sc, y: yL - HR * rnd(.55, .9), life: .7, s: rnd(14, 20) * sc, rot: rnd(-.4, .4) }); } }
+        if (st.fuse && st.fuse.on) { st.fe = (st.fe || 0) + dt * 55; while (st.fe >= 1) { st.fe--; PS.add({ kind: 'ember', x: st.fuse.x - rnd(0, 26) * sc, y: st.fuse.y - rnd(4, 18) * sc, vx: rnd(-12, 12), vy: -rnd(30, 75) * sc, drag: .8, g: -12, wob: 18, s: rnd(.8, 1.6) * sc, life: rnd(.5, 1), heat: rnd(.75, .95), cool: 1 }); } }
+        PS.step(dt);
+        if (st.hit !== undefined && st.out < 0 && !STAY() && t > st.hit + REL + .8 + HOLD[5] + 1) st.out = 0;
+        if (st.out >= 0) { st.out += dt0; if ((st.out > .55 && !PS.P.length) || st.out > 3) st.dead = true; } },
+      draw() { const t = st.age, f = fade(), ht = st.hit !== undefined ? t - st.hit : -1, slow = slowNow(t) < 1;
+        dimAll((.55 * clamp(t / .25) + (slow || (ht >= CUT && ht < REL) ? .15 : 0)) * (ht >= 0 ? 1 - clamp((ht - REL - 1.6) / .5) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        // before: the ring drawing itself and tightening, the aiming hairline, the sky opening
+        if (ht < 0 && t > .04) { const r = ringR(t), dr = clamp((t - .04) / T.draw), u = clamp((t - T.draw) / (T.hit - T.draw)); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, r * 1.1, '255,190,90', .14 + .3 * u); ctx.restore();
+          ctx.lineCap = 'round'; for (const [w, a, col] of [[9 * sc, .25, '255,170,70'], [3 * sc, .8, GOLDB], [1.2 * sc, .9, '255,255,240']]) { ctx.strokeStyle = `rgba(${col},${a * (.8 + .2 * Math.sin(t * 30))})`; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(tx, yL, r, r * FY, 0, -Math.PI / 2, -Math.PI / 2 + 6.283 * dr); ctx.stroke(); }
+          for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + 6.283 * dr * ((k / 6 + t * .9) % 1); lglint(tx + Math.cos(a) * r, yL + Math.sin(a) * r * FY, 9 * sc, t * 3, .8, GOLDB); }
+          const hl = .15 + .55 * u * u; const g = ctx.createLinearGradient(0, -VH, 0, yL); g.addColorStop(0, `rgba(255,230,170,${hl})`); g.addColorStop(1, `rgba(255,210,130,${hl * .6})`); ctx.fillStyle = g; ctx.fillRect(tx - (1.5 + 2 * u) * sc, -VH, (3 + 4 * u) * sc, yL + VH); const g2 = ctx.createLinearGradient(tx - 14 * sc, 0, tx + 14 * sc, 0); g2.addColorStop(0, 'rgba(255,190,90,0)'); g2.addColorStop(.5, `rgba(255,190,90,${hl * .25})`); g2.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = g2; ctx.fillRect(tx - 14 * sc, -VH, 28 * sc, yL + VH);
+          lglow(tx, -20, (120 + 200 * u) * sc, '255,200,120', .2 + .4 * u); ctx.restore(); }
+        // after: the burnt ring
+        if (ht >= 0) { const rk0 = st.rel !== undefined ? t - st.rel : -1, bra = rk0 < 0 ? 1 : 0; ctx.save(); ctx.globalAlpha *= bra; const rk = rk0, cool = rk < 0 ? .55 + .15 * Math.sin(t * 9) * Math.sin(t * 5.3) : Math.exp(-rk * .7), R = RZ + 46 * sc * Math.min(1, eOut(ht * 2)), fl = .9 + .1 * Math.sin(t * 13) * Math.sin(t * 7.3);
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); ctx.strokeStyle = 'rgba(6,3,2,.8)'; ctx.lineWidth = 34 * sc; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.9); sg.addColorStop(0, 'rgba(10,5,3,.35)'); sg.addColorStop(1, 'rgba(10,5,3,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, 7); ctx.fill();
+          ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${heatRGB(.4 + .55 * cool)},${(.45 + .5 * cool) * fl})`; ctx.lineWidth = (4 + 8 * cool) * sc; ctx.stroke(); ctx.strokeStyle = `rgba(255,240,200,${.6 * cool})`; ctx.lineWidth = 2 * sc; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); lglow(0, 0, R * 1.3, heatRGB(.3 + .5 * cool), .45 * (.35 + .65 * cool)); ctx.restore(); ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rk2 = st.rel !== undefined ? t - st.rel : -1; if (rk2 >= 0) lglow(x, y - h * .1, 120 * sc, '255,150,60', .3 * Math.exp(-rk2 * .8) + .12);
+          if (rk2 >= 0 && rk2 < .65) { const u = rk2 / .65, rr = RZ + 210 * sc * side ** .5 * eOut(u); ellipseRing(tx, yL, rr, rr * FY, 14 * (1 - u) + 2, .35 * (1 - u), '255,150,50'); ellipseRing(tx, yL, rr, rr * FY, 6 * (1 - u) + 1.2, (1 - u), '255,215,130'); }
+          if (rk2 < 0 && ht >= CUT) { const k = (ht - CUT) / (REL - CUT), pu = .85 + .15 * Math.sin(t * 40); lglow(tx, yL - HR * .4, (5 + 7 * k * k) * sc, '255,252,240', pu); lglow(tx, yL - HR * .4, (22 + 30 * k * k) * sc, '255,185,80', (.4 + .4 * k) * pu); }
+          if (rk2 >= 0) { const bx = tx, by = yL - HR * .4, gr = eOut(Math.min(1, rk2 / .1)), bk = Math.exp(-rk2 * 4.5); lglow(bx, by, 400 * sc * gr, '255,115,30', .5 * bk); lglow(bx, by, 230 * sc * gr, '255,175,65', .85 * bk); lglow(bx, by, 80 * sc * gr, '255,235,170', Math.min(1, 1.1 * bk)); lglow(bx, by, 34 * sc, '255,252,240', Math.exp(-rk2 * 9));
+            lglow(tx, yL - HR * .45, 95 * sc, '255,150,55', .38 * Math.min(1, rk2 * 3)); lglow(tx, yL - HR * .2, 55 * sc, '255,190,90', .22 * Math.min(1, rk2 * 3) * (.85 + .15 * Math.sin(t * 3))); } ctx.restore(); }
+        PS.draw(f);
+        // the ember burst: sharp bright cores, short tails, gold cooling to deep orange, dark space between
+        if (st.rel !== undefined) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of EMB) { if (p.d > 0) continue; const k = p.age / p.life; if (k >= 1) continue; const c = k < .07 ? '255,240,200' : k < .35 ? '255,196,85' : k < .7 ? '255,138,40' : '215,75,20', cc = k < .07 ? '255,252,240' : k < .35 ? '255,232,160' : k < .7 ? '255,190,100' : '250,130,60', a = (1 - k * k) * f, sp = Math.hypot(p.vx, p.vy), r = p.s * (1 - k * .45);
+            if (sp > 60) { const L = Math.min(26 * sc, sp * .04); lstreak(p.x - p.vx / sp * L, p.y - p.vy / sp * L, p.x, p.y, r * 1.3, a * .8, c); } lglow(p.x, p.y, r * (p.cls === 2 ? 4.5 : 3.2), c, a * (p.cls === 2 ? .6 : .45)); ctx.fillStyle = `rgba(${cc},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); } ctx.restore(); }
+        const rs = st.rel !== undefined ? t - st.rel : -1;
+        if (rs >= 0) { const ht = rs, hp = HR * popIn(ht), turn = .22 * Math.sin(ht * .8), heat = Math.exp(-ht * 1.2); stuck(5, tx, ty, hp, 0, 0, 0, turn);
+          if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(tx - 300, -800, 600, ty + 800 - HIDE(17 * sc) + .5); ctx.clip(); tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '255,235,180', .9, 0, heat * .8); ctx.restore(); } }
+        // the beam: full width at the slam, narrowing to a thread, gone by 1.8 s
+        if (ht >= 0 && ht < CUT + .05) { const u = ht < .1 ? 0 : eOut(clamp((ht - .1) / .4)), w = lerp(150, 60, u) * sc * side ** .3, a = ht < CUT ? 1 : 1 - clamp((ht - CUT) / .05); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const [ww, col, aa] of [[w * 2.4, '255,170,70', .25], [w, '255,214,130', .55], [w * .35, '255,250,235', .95]]) { const g = ctx.createLinearGradient(tx - ww / 2, 0, tx + ww / 2, 0); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},${aa * a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(tx - ww / 2, -VH, ww, yL + VH); }
+          ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, (w * 1.6 + 40 * sc), '255,230,170', .9 * a); ctx.restore(); ctx.restore(); }
+        ctx.restore();
+        if (ht >= 0 && ht < .2) fullFlash(.4 * (ht < .05 ? 1 : 1 - eOut((ht - .05) / .15)), '255,246,222');
+        if (rs >= 0 && rs < .16) fullFlash(.22 * (rs < .04 ? 1 : 1 - eOut((rs - .04) / .12)), '255,220,160');
+        if (rs >= .45 && CURP) { CURP.nameOn(1, f); st.fuse = CURP.fuse; } else if (rs >= .45) { // the name: a lit fuse from left to right
+          const ny = yL + 62 * sc, it = ITEMS[5], font = `${Math.round(NFS[5] * (sc < 1 ? .9 : 1))}px ${MORPH}`; ctx.save(); ctx.font = font; const W = ctx.measureText(it.name).width, x0 = x - W / 2, dur = clamp(W / 330, .55, 1.1), k = clamp((rs - .45) / dur), fx = x0 + W * k, burning = k < 1;
+          st.fuse = { on: burning && st.out < 0, x: fx, y: ny };
+          // the warm wash under the name and the underline, lit as far as the fuse
+          ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150 * sc, '255,120,30', .25 * f * k); ctx.restore();
+          ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.rect(x0 - 8, ny - 40 * sc, fx - x0 + 8, 60 * sc); ctx.clip();
+          ctx.globalAlpha = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = QHEX[5]; ctx.fillText(it.name, x, ny);
+          if (burning || rs - .45 - dur < .4) { const cool = burning ? 0 : (rs - .45 - dur) / .4, g = ctx.createLinearGradient(fx - 70 * sc, 0, fx, 0); g.addColorStop(0, 'rgba(255,200,110,0)'); g.addColorStop(.7, `rgba(255,225,150,${.75 * (1 - cool)})`); g.addColorStop(1, `rgba(255,250,235,${1 - cool})`); ctx.fillStyle = g; ctx.fillText(it.name, x, ny); }
+          ctx.restore();
+          const hl = ctx.createLinearGradient(x - 130 * sc, 0, x + 130 * sc, 0); hl.addColorStop(0, 'rgba(255,128,0,0)'); hl.addColorStop(.5, `rgba(255,190,110,${.8 * f})`); hl.addColorStop(1, 'rgba(255,128,0,0)'); ctx.save(); ctx.beginPath(); ctx.rect(x - 130 * sc, ny, Math.max(0, fx - x + 130 * sc), 20 * sc); ctx.clip(); ctx.fillStyle = hl; ctx.fillRect(x - 130 * sc, ny + 6 * sc, 260 * sc, 1.5); ctx.restore();
+          if (burning) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fl = .8 + .2 * Math.sin(t * 47); lglow(fx, ny, 22 * sc, '255,160,60', .6 * fl * f); lglow(fx, ny, 8 * sc, '255,250,230', fl * f); ctx.restore(); }
+          const ia = clamp((rs - .45 - dur + .05) / .35) * f; if (ia > 0) txt(`${it.info}  ·  item level ${it.ilvl}`, x, ny + 19 * sc, `${sc < 1 ? 11 : 12}px ${FRIZ}`, '#ccc2ad', 'center', ia * .9); } } };
+  } };
+defSound('XBi', 5, () => { const close = .62, hit = close + .22 / .3 + .04;
+  tone(196, hit - .1, .025, 'sine', .1, 1.12, .5); tone(293.66, hit - .3, .015, 'sine', .3, 1.08, .5);   // a soft pad as the ring draws and tightens
+  tone(55, hit - close, .08, 'sine', close, 1.4, .3);   // the hush of the slow beat
+  tone(75, .5, .36, 'sine', hit, .45); tone(150, .1, .14, 'sine', hit, .35);   // the slam, cut short
+  tone(55, .4, .05, 'sine', hit + .25, 1.3, .3);   // the dark beat: a low swell
+  const rl = hit + .62; tone(70, 1.6, .44, 'sine', rl, .5); tone(35, 2.2, .34, 'sine', rl); tone(140, .12, .16, 'sine', rl, .35);   // the release
+  [1, 1.25, 1.5, 2].forEach((m, i) => bell(SCALE[4] * m / 2, 2.4, .08, rl + .04 + i * .04)); bell(SCALE[4] * 1.5, 1.4, .04, rl + .4);
+  [0, .15, .32, .5, .7].forEach((d, i) => tone(SCALE[i % 5] * 2, .18, .012, 'sine', rl + .5 + d, 1, .02));   // the fuse: soft little crackles along the name
+  bell(SCALE[4] * 2, 1.6, .03, rl + 1.35); });
+
+
+
+// ---------- the flat hand: every drawn thing here is a few flat shapes in two or three shades, like the addon's mining
+// stone (gathering-p2.html), with glow around it. Fire and water are nested flat shapes too. No rendered surfaces. ----------
+const h01 = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const ARTREADY = Promise.resolve(); let LIVE_RES = 1;
+function poly(P) { ctx.beginPath(); for (let i = 0; i < P.length; i++) i ? ctx.lineTo(P[i][0], P[i][1]) : ctx.moveTo(P[i][0], P[i][1]); ctx.closePath(); }
+function fillP(P, c) { ctx.fillStyle = c; poly(P); ctx.fill(); }
+const mixC = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], clamp(k)))), rgbS = c => `rgb(${c.join(',')})`;
+// smooth wandering value, -1..1 (a few sines that never line up)
+const wave = (x, s) => (Math.sin(x * 1.0 + s * 5.1) + .6 * Math.sin(x * 2.17 + s * 9.7) + .35 * Math.sin(x * 4.3 + s * 3.3)) / 1.95;
+// a closed smooth shape through points
+function smoothPath(P) { const n = P.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let s = m(P[n - 1], P[0]); ctx.moveTo(...s); for (let i = 0; i < n; i++) { const e = m(P[i], P[(i + 1) % n]); ctx.quadraticCurveTo(P[i][0], P[i][1], e[0], e[1]); } ctx.closePath(); }
+// one lick of flame standing on (x, y): a leaf with a hooked tip. dx, dy point where it burns to (unit), bend hooks the tip sideways
+function lickPath(x, y, w, h, dx, dy, bend) { const nx = -dy, ny = dx, at = (u, v) => [x + dx * h * u + nx * v, y + dy * h * u + ny * v];
+  const a = at(0, -w * .5), b = at(.30, -w * .72), c = at(.62, -w * .10 + bend * .25), tip = at(1, bend), d = at(.55, w * .52 + bend * .30), e = at(.22, w * .72), f = at(0, w * .5), g = at(-.10, 0);
+  ctx.moveTo(...a); ctx.bezierCurveTo(...b, ...c, ...tip); ctx.bezierCurveTo(...d, ...e, ...f); ctx.quadraticCurveTo(...g, ...a); }
+// many licks painted as one fire: all the outer shapes first, then the middle ones, then the cores, so they melt into one flat flame
+const FIRE3 = [[[158, 40, 18], 1, 1], [[240, 116, 30], .70, .74], [[255, 226, 150], .40, .46]], FEL3 = [[[22, 104, 20], 1, 1], [[96, 218, 34], .70, .74], [[226, 255, 140], .40, .46]];
+function licks(L, C, a) { if (a <= 0) return; const A0 = ctx.globalAlpha; for (const [c, kw, kh] of C) { ctx.fillStyle = rgbS(c); ctx.globalAlpha = A0 * a; ctx.beginPath(); for (const l of L) if (l.h > 1) lickPath(l.x, l.y, l.w * kw, l.h * kh, l.dx || 0, l.dy === undefined ? -1 : l.dy, l.b * kh); ctx.fill('nonzero'); } ctx.globalAlpha = A0; }
+// ---------- what every Legendary shares (content, already picked): the burst's ember bodies and the name that ignites ----------
+const FIREC = { hot: ['255,240,200', '255,196,85', '255,138,40', '215,75,20'], core: ['255,252,240', '255,232,160', '255,190,100', '250,130,60'], head: '255,160,60', trail: '255,225,150', emb: null };
+function drawEmbers(L, f, C) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const p of L) { const k = p.age / p.life; if (k >= 1 || p.age < 0) continue; const i = k < .07 ? 0 : k < .35 ? 1 : k < .7 ? 2 : 3, a = (1 - k * k) * f, sp = Math.hypot(p.vx, p.vy), r = p.s * (1 - k * .45); if (sp > 60) { const l = Math.min(26, sp * .04); lstreak(p.x - p.vx / sp * l, p.y - p.vy / sp * l, p.x, p.y, r * 1.3, a * .8, C.hot[i]); } lglow(p.x, p.y, r * (p.c === 2 ? 4.5 : 3.2), C.hot[i], a * (p.c === 2 ? .6 : .45)); ctx.fillStyle = `rgba(${C.core[i]},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); } ctx.restore(); }
+function fuseStep(st, PS, dt, rgb) { if (!(st.fuse && st.fuse.on)) return; st.fe = (st.fe || 0) + dt * 55; while (st.fe >= 1) { st.fe--; PS.add({ kind: 'ember', x: st.fuse.x - rnd(0, 26), y: st.fuse.y - rnd(4, 18), vx: rnd(-12, 12), vy: -rnd(30, 75), drag: .8, g: -12, wob: 18, s: rnd(.8, 1.6), life: rnd(.5, 1), heat: rnd(.75, .95), cool: 1, rgb: rgb || undefined }); } }
+function fuseName(st, x, ny, k0, f, t, C) { const it = ITEMS[5], font = `${NFS[5]}px ${MORPH}`; ctx.save(); ctx.font = font; const W1 = ctx.measureText(it.name).width, x0 = x - W1 / 2, dur = clamp(W1 / 330, .55, 1.1), k = clamp(k0 / dur), fx = x0 + W1 * k, burning = k < 1; st.fuse = { on: burning && st.out < 0, x: fx, y: ny };
+  ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, ny - 6); ctx.scale(1, .22); lglow(0, 0, 150, '255,120,30', .25 * f * k); ctx.restore(); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.rect(x0 - 8, ny - 40, fx - x0 + 8, 60); ctx.clip(); ctx.globalAlpha = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1; ctx.fillStyle = QHEX[5]; ctx.fillText(it.name, x, ny); ctx.shadowColor = 'transparent';
+  if (burning || k0 - dur < .4) { const cool = burning ? 0 : (k0 - dur) / .4, g = ctx.createLinearGradient(fx - 70, 0, fx, 0); g.addColorStop(0, `rgba(${C.trail},0)`); g.addColorStop(.7, `rgba(${C.trail},${.75 * (1 - cool)})`); g.addColorStop(1, `rgba(255,250,235,${1 - cool})`); ctx.fillStyle = g; ctx.fillText(it.name, x, ny); } ctx.restore();
+  const hl = ctx.createLinearGradient(x - 130, 0, x + 130, 0); hl.addColorStop(0, 'rgba(255,128,0,0)'); hl.addColorStop(.5, `rgba(255,190,110,${.8 * f})`); hl.addColorStop(1, 'rgba(255,128,0,0)'); ctx.save(); ctx.beginPath(); ctx.rect(x - 130, ny + 8, Math.max(0, fx - x + 130), 20); ctx.clip(); ctx.fillStyle = hl; ctx.fillRect(x - 130, ny + 14, 260, 1.5); ctx.restore();
+  if (burning) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fl = .8 + .2 * Math.sin(t * 47); lglow(fx, ny, 22, C.head, .6 * fl * f); lglow(fx, ny, 8, '255,250,230', fl * f); ctx.restore(); }
+  const ia = clamp((k0 - dur + .05) / .35) * f; if (ia > 0) txt(`${it.info}  ·  item level ${it.ilvl}`, x, ny + 32, `12px ${FRIZ}`, '#ccc2ad', 'center', ia * .9); }
+// ---------- BURNING LEGION, Legendary: something looks at you, then hellfire ----------
+// Dark flames run in from both sides and stand up behind the spot as one horned shape. Two burning eyes part, find you, and
+// blaze: their own light catches the inner edges of the horns. They snap shut. Black. One fel spark at your feet, then the
+// ground gives way. Drawn flat: the shape is a silhouette, the fire is nested flat licks, the light does the rest.
+const FELC = { hot: ['250,255,215', '205,255,70', '110,235,35', '30,130,20'], core: ['255,255,235', '240,255,170', '185,255,95', '80,190,40'], head: '130,240,50', trail: '225,255,150' };
+// the horn: a curve with a width, sampled once. Points of its outer and inner edge from root to tip
+const HORN = (() => { const A = [44, 148], B = [184, 146], C = [126, 266], O = [], I = [], M = []; for (let i = 0; i <= 26; i++) { const t = i / 26, u = 1 - t, x = u * u * A[0] + 2 * u * t * B[0] + t * t * C[0], y = u * u * A[1] + 2 * u * t * B[1] + t * t * C[1], dx = 2 * u * (B[0] - A[0]) + 2 * t * (C[0] - B[0]), dy = 2 * u * (B[1] - A[1]) + 2 * t * (C[1] - B[1]), l = Math.hypot(dx, dy), w = 23 * Math.pow(u, .72); O.push([x + dy / l * w, y - dx / l * w]); I.push([x - dy / l * w, y + dx / l * w]); M.push([x, y, w, -dy / l, dx / l]); } return { O, I, M }; })();
+// flat: one ink shape, a flat dark-green face on the side the eyes light, a clean edge on it; both die out toward the tip
+function horns(tx, yL, grow, light, a) { if (grow <= 0 || a <= 0) return; for (const s of [-1, 1]) { ctx.save(); ctx.globalAlpha *= a; ctx.translate(tx, yL); ctx.scale(s, -1); const cnt = Math.max(3, Math.round(27 * eOut(clamp(grow))));
+    ctx.fillStyle = '#04070a'; ctx.beginPath(); HORN.O.slice(0, cnt).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); HORN.I.slice(0, cnt).reverse().forEach(p => ctx.lineTo(...p)); ctx.closePath(); ctx.fill();
+    const face = (k, c, al, a0) => { const a1 = Math.min(25, cnt - 1), P = [], Q = []; if (a1 - a0 < 3) return; for (let i = a0; i <= a1; i++) { const [mx, my, w, nx, ny] = HORN.M[i], q = Math.sin(Math.PI * clamp((i - a0) / (a1 - a0))) ** .5; P.push([mx + nx * w * .98, my + ny * w * .98]); Q.push([mx + nx * w * (.98 - k * q), my + ny * w * (.98 - k * q)]); } const g = ctx.createLinearGradient(80, 150, 128, 256); g.addColorStop(0, `rgba(${c},${al})`); g.addColorStop(1, `rgba(${c},${al * .15})`); fillP(P.concat(Q.reverse()), g); };
+    if (light > 0) { face(1.05, '24,84,22', .95 * light, 5); face(.20, '120,230,54', .62 * light, 7); } ctx.restore(); } }
+// fire: tongues that run and curl on a common bed, painted as three flat shapes inside each other so they melt into one.
+// a tongue: foot (x, y), w, h, lean (sideways drift at the tip), curl (size of the running S), ph, sp
+function tongue(l, kw, kh, t) { const n = 14, A = [], B = [], h = l.h * kh; for (let i = 0; i <= n; i++) { const v = i / n, c = v * v, X = l.x + l.lean * c * kh + l.curl * v * Math.sin(v * 4.4 - t * l.sp + l.ph) * (.35 + .65 * v), w = l.w * kw * .5 * (1 + .55 * Math.sin(Math.PI * Math.min(1, v * 2.6))) * (1 - v) ** .85 * (1 + .16 * Math.sin(v * 9 - t * l.sp * 1.6 + l.ph * 2)), Y = l.y - h * v; A.push([X - w, Y]); B.push([X + w, Y]); } A.concat(B.reverse()).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); }
+function lglowBed(x, y, r, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.scale(1, .26); lglow(0, 0, r, '190,255,90', .8 * a); ctx.restore(); }
+const FLAT = [['rgba(34,150,28,.62)', 1, 1], ['rgb(78,214,34)', .80, .84], ['rgb(180,248,70)', .54, .58], ['rgb(246,255,190)', .24, .30]];
+function flames(L, t, a, bed) { if (a <= 0) return; const A0 = ctx.globalAlpha; ctx.globalAlpha = A0 * a; FLAT.forEach(([c, kw, kh], ci) => { ctx.fillStyle = c; for (const l of L) if (l.h > 2 && !(ci === 3 && l.h < 30)) { ctx.beginPath(); tongue(l, kw, kh, t); ctx.fill(); } if (bed) bed(ci, c); }); ctx.globalAlpha = A0; }
+// the head: crown, cheek, long jaw (right half, y up); mirrored
+const HEAD = [[0, 168], [22, 176], [50, 170], [76, 158], [92, 138], [90, 116], [98, 98], [80, 76], [66, 46], [46, 40], [34, 14], [16, 20], [0, 2]];
+const EYE = (o, sq) => { const a = 36, up = (11 - 4 * sq) * o, lo = 14 * o; return { up, lo, a }; };
+OPTS.BL5 = { q: 5, name: 'Burning Legion', desc: '',
+  make(q, x, y, o) { const h = 140, HR = h * 1.15, bite = 17, yL = y + h / 2 - bite, tx = x, ty = yL + bite, FY = .24, st = { age: 0, out: -1, dead: false }, PS = R10parts(), EMB = [];
+    const T = { peek: .72, wide: 1.12, blaze: 1.46, shut: 1.84, rel: 2.20 }, CORE = 14;
+    // the shape's crown: dark tongues burning up off the head, uneven, slow
+    const DK = [[-62, 30, 26], [-38, 26, 40], [-14, 30, 30], [12, 28, 46], [36, 28, 28], [62, 30, 36]].map(([x, w, h], i) => ({ x, w, h, ph: h01(i) * 9 }));
+    // the flames of the ring: clumps and gaps, uneven sizes
+    const tongues = seed => { const L = []; let u = .015, i = 0; while (u < .99) { const z = h01(seed + i * 3), b = z > .74 ? 2 : z > .36 ? 1 : 0; L.push({ u, w: [11, 17, 24][b] * (.8 + .5 * h01(seed + i)), h: [.24, .48, .92][b] * (.75 + .5 * h01(seed + i * 5)), ph: h01(seed + i * 7) * 9, sp: 7 + 4 * h01(seed + i * 11), g: h01(seed + i * 13), b: h01(seed + i * 23) - .5 }); u += h01(seed + i * 17) > .84 ? .07 + .04 * h01(i) : .018 + .030 * h01(seed + i * 19); i++; } return L; }, RB = tongues(3), RF = tongues(41);
+    const COL = [[-58, 14, 50, 6], [-46, 20, 84, 2], [-33, 26, 142, 5], [-17, 34, 226, 1], [3, 42, 330, 7], [20, 34, 250, 3], [36, 26, 150, 8], [48, 20, 96, 4], [61, 13, 44, 9]].map(([x, w, h, ph]) => ({ x, w, h, ph }));
+    // the ground: uneven cells; a crack is the seam between two of them, wide near the middle and closing outward
+    const CR = []; { const S = []; for (let i = 0; i < 58; i++) { const a = i * 2.39996 + rnd(-.35, .35), r = 1.18 * Math.sqrt((i + .5) / 58); S.push([Math.cos(a) * r + rnd(-.05, .05), Math.sin(a) * r + rnd(-.05, .05)]); }
+      S.forEach((p, i) => { let P = [[-2, -2], [2, -2], [2, 2], [-2, 2]].map(v => ({ v, n: -1 })); S.forEach((q, j) => { if (i === j) return; const nx = q[0] - p[0], ny = q[1] - p[1], c = (q[0] ** 2 + q[1] ** 2 - p[0] ** 2 - p[1] ** 2) / 2, N = []; for (let k = 0; k < P.length; k++) { const A = P[k], B = P[(k + 1) % P.length], da = A.v[0] * nx + A.v[1] * ny - c, db = B.v[0] * nx + B.v[1] * ny - c, X = () => { const m = da / (da - db); return [A.v[0] + (B.v[0] - A.v[0]) * m, A.v[1] + (B.v[1] - A.v[1]) * m]; }; if (da <= 0) { N.push(A); if (db > 0) N.push({ v: X(), n: j }); } else if (db <= 0) N.push({ v: X(), n: A.n }); } P = N; });
+        for (let k = 0; k < P.length; k++) if (P[k].n > i) { const A = P[k].v, B = P[(k + 1) % P.length].v, ra = Math.hypot(...A), rb = Math.hypot(...B); if (Math.min(ra, rb) < .9 && Math.max(ra, rb) < 1.12 && h01(i * 31 + k) > .10 + .45 * Math.min(ra, rb) ** 2) CR.push({ A, B, ra, rb, k: .55 + .9 * h01(i * 7 + k) }); } }); }
+    const crackPath = W => { ctx.beginPath(); for (const c of CR) { const dx = c.B[0] - c.A[0], dy = c.B[1] - c.A[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, sq = W * c.k * lerp(.34, 1, Math.abs(ny)), wa = sq * clamp(1.02 - c.ra), wb = sq * clamp(1.02 - c.rb), mx = (c.A[0] + c.B[0]) / 2 + nx * .09 * (c.k - 1), my = (c.A[1] + c.B[1]) / 2 + ny * .09 * (c.k - 1), wm = (wa + wb) * .62; ctx.moveTo(c.A[0] + nx * wa, c.A[1] + ny * wa); ctx.lineTo(mx + nx * wm, my + ny * wm); ctx.lineTo(c.B[0] + nx * wb, c.B[1] + ny * wb); ctx.lineTo(c.B[0] - nx * wb, c.B[1] - ny * wb); ctx.lineTo(mx - nx * wm, my - ny * wm); ctx.lineTo(c.A[0] - nx * wa, c.A[1] - ny * wa); ctx.closePath(); } };
+    function release() { st.rel = st.age; for (let i = 0; i < 84; i++) { const c = i < 7 ? 2 : i < 30 ? 1 : 0, a = -Math.PI / 2 + (Math.random() < .7 ? rnd(-.55, .55) : rnd(-1.35, 1.35)), v = c === 2 ? rnd(360, 640) : rnd(260, 980); EMB.push({ x: tx + rnd(-14, 14), y: yL - 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, s: c === 2 ? rnd(4, 5.8) : c ? rnd(2.2, 3.3) : rnd(.8, 1.5), age: -rnd(0, .09), life: c === 2 ? rnd(1, 1.5) : rnd(.5, 1.1), up: true }); } }
+    function demon(t, open, blaze, light, sq, a) { const A0 = ctx.globalAlpha, g = eInOut(clamp(t / .95)); ctx.save(); ctx.globalAlpha = A0 * a; ctx.translate(tx, yL); ctx.scale(1, -1);
+      const ink = '#04070a', rise = 1 - eOut(clamp(t / .7)), hg = 1; ctx.fillStyle = ink; ctx.translate(0, -46 * rise); ctx.globalAlpha = A0 * a * clamp(t / .45);
+      for (const d of DK) { const e = 1 - (d.x / 100) ** 2; ctx.beginPath(); lickPath(d.x, 146 + 20 * e, d.w, d.h * (.35 + .65 * eOut(clamp((t - .15) / .6))) * (.86 + .2 * wave(t * 3.4 + d.ph, d.ph)), d.x / 260, 1, 9 * wave(t * 2.6 + d.ph, d.ph + 3)); ctx.fill(); }
+      { const n = HEAD.length; ctx.beginPath(); for (let i = 0; i < n; i++) ctx[i ? 'lineTo' : 'moveTo'](HEAD[i][0], HEAD[i][1]); for (let i = n - 2; i > 0; i--) ctx.lineTo(-HEAD[i][0], HEAD[i][1]); ctx.closePath(); ctx.fill(); }
+      ctx.globalAlpha = A0 * a;
+      // brow and cheek: two flat planes each side that only exist while the eyes burn
+      if (light > 0) for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); fillP([[9, 126], [26, 143], [62, 157], [88, 152], [68, 145], [34, 131]], `rgba(26,92,22,${.80 * light})`); fillP([[26, 98], [48, 96], [78, 108], [70, 88], [56, 66], [44, 82]], `rgba(12,46,12,${.6 * light})`); ctx.restore(); }
+      ctx.restore();
+      if (open <= .01) return; const E = EYE(open, sq), fl = 1 + .05 * wave(t * 21, 2);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) { lglow(tx + s * 49, yL - 126, (62 + 76 * blaze) * fl, '70,220,36', (.30 + .24 * blaze) * open * a); } ctx.restore();
+      for (const s of [-1, 1]) { ctx.save(); ctx.globalAlpha = A0 * a; ctx.translate(tx + s * 49, yL - 126); ctx.scale(s, 1); ctx.rotate(-.27 - .07 * sq);
+        // the blaze: licks off the outer half of the lid, swept up and back
+        if (blaze > .02) flames([[-14, 15, 22, 2], [0, 17, 38, 5], [13, 19, 62, 1], [25, 18, 82, 7], [33, 13, 48, 3]].map(([x, w, h, ph]) => ({ x, y: 1 - Math.max(0, x) * .16, w, h: h * blaze * (.9 + .16 * wave(t * 9 + ph, ph)), lean: h * .42, curl: 9, ph: ph + (s > 0 ? 0 : 3), sp: 11 })), t, 1);
+        const lid = k => { const a0 = E.a * lerp(1, k, .75), uy = E.up * k, ly = E.lo * k; ctx.beginPath(); ctx.moveTo(-a0, 2.5 * k); ctx.quadraticCurveTo(-a0 * .1, -uy * 1.75, a0, -uy * .55); ctx.quadraticCurveTo(a0 * .35, ly * 1.75, -a0 * .35, ly * 1.02); ctx.quadraticCurveTo(-a0 * .8, ly * .72, -a0, 2.5 * k); ctx.closePath(); };
+        for (const [k, c] of [[1, 'rgb(40,150,26)'], [.84, 'rgb(122,232,42)'], [.60, 'rgb(208,255,104)'], [.34, 'rgb(250,255,214)']]) { lid(k); ctx.fillStyle = c; ctx.fill(); } ctx.restore(); } }
+    return { get done() { return st.dead; }, T, cam() { return null; },
+      update(dt) { st.age += dt; const t = st.age; if (st.rel === undefined && t >= T.rel) release();
+        for (const p of EMB) { p.age += dt; if (p.age < 0) continue; const d = Math.exp(-3.1 * dt); p.vx = p.vx * d + Math.sin(p.age * 5 + p.s * 9) * 60 * dt; p.vy = p.vy * d + -40 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+        if (st.rel !== undefined && st.out < 0) { const k = t - st.rel; st.em = (st.em || 0) + dt * (k < 1.6 ? 20 : 7); while (st.em >= 1) { st.em--; const a = rnd(0, 6.28), r = rnd(14, 96) * (k < 1.6 ? 1 : .6); PS.add({ kind: 'ember', x: tx + Math.cos(a) * r, y: yL + Math.sin(a) * r * FY, vx: rnd(-8, 8), vy: -rnd(30, 70), drag: .5, g: -10, wob: 24, s: rnd(1.1, 2.3), life: rnd(1.4, 2.8), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } }
+        fuseStep(st, PS, dt, null); PS.step(dt);
+        if (st.rel !== undefined && st.out < 0 && !STAY() && t > st.rel + .8 + HOLD[5] + 1) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out > 1) st.dead = true; } },
+      draw() { const t = st.age, f = fadeOf(st), rs = st.rel !== undefined ? t - st.rel : -1, dark = t >= T.shut + .07 && rs < 0;
+        dimAll((.58 * clamp(t / .4) + (dark ? .16 : 0)) * (rs >= 0 ? 1 - clamp((rs - 1.5) / .5) : 1) * f);
+        ctx.save(); ctx.globalAlpha = f;
+        const ease = (a, b, k) => lerp(a, b, eInOut(clamp(k)));
+        let open = 0; if (t > T.peek) open = ease(0, .30, (t - T.peek) / .16); if (t > T.wide) open = ease(.30, 1, (t - T.wide) / .13); if (t > T.blaze) open = ease(1, .92, (t - T.blaze) / .1); if (t > T.shut) open = .92 * (1 - clamp((t - T.shut) / .055));
+        const blaze = t > T.blaze ? eOut(clamp((t - T.blaze) / .2)) * (1 - clamp((t - T.shut) / .06)) : 0, light = (t > T.wide ? ease(0, .5, (t - T.wide) / .2) + .5 * blaze : 0) * (t > T.shut ? 1 - clamp((t - T.shut) / .06) : 1);
+        const gone = rs >= 0 ? 1 - clamp(rs / .10) : 1; if (gone > 0) horns(tx, yL, (t - T.wide + .04) / .18, light, gone); if (gone > 0) demon(t, open, blaze, light, t > T.blaze ? clamp((t - T.blaze) / .1) * .8 : 0, gone);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        if (dark) { const d = clamp((t - T.shut - .1) / (T.rel - T.shut - .1)), pu = .86 + .14 * Math.sin(t * 53) * Math.sin(t * 37); if (d > 0) { lglow(tx, yL - CORE, 14 + 26 * d * d, '120,240,50', .7 * pu); lglow(tx, yL - CORE, 4 + 6 * d * d, '250,255,225', pu); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, 60 * d, '90,220,40', .35 * d); ctx.restore(); } }
+        ctx.restore();
+        const ringR = 22 + 118 * eOut(clamp(rs / .34)), ringH = 92 * eOut(clamp(rs / .12)) * lerp(1, .36, eInOut(clamp((rs - .25) / .8))) * (1 - eInOut(clamp((rs - .8) / 1.4)));
+        const ring = near => { if (ringH < 2) return; const die = clamp((rs - .5) / 1.7), gr = clamp(ringR / 90, .35, 1), P = u => { const a = Math.PI * (1 - u), w = 1 + .05 * wave(u * 9, near ? 3 : 7); return [tx + Math.cos(a) * ringR * w, yL + (near ? 1 : -1) * Math.sin(a) * ringR * w * FY + 2, Math.cos(a)]; };
+          const L = (near ? RF : RB).map(k => { const [x, y, c] = P(k.u), q = clamp(1.15 - die * (1.35 + 1.1 * k.g)), h = ringH * 1.12 * (near ? .56 : 1) * k.h * (.85 + .2 * wave(t * k.sp * .8 + k.ph, k.ph)) * q ** .7; return { x, y: y + 2, w: k.w * gr * (.45 + .55 * q), h, lean: h * (.30 * c + .5 * k.b), curl: Math.min(15, h * .22), ph: k.ph, sp: k.sp, q }; });
+          flames(L, t, 1, (ci, c) => { if (ci > 2) return; const U = [], D = []; for (let i = 0; i <= 60; i++) { const u = i / 60, [x, y] = P(u); let m = 0; for (const [j, k] of (near ? RF : RB).entries()) m = Math.max(m, L[j].q ** 1.5 * clamp(1.5 - Math.abs(u - k.u) / .030)); const e = [6.5, 4.4, 2.2][ci] * Math.min(1, m) * gr * (1 + .3 * wave(u * 40 - t * 5, 2)); U.push([x, y - e]); D.push([x, y + e * .8]); } fillP(U.concat(D.reverse()), c); });
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const l of L) if (l.h > 12) lglow(l.x + l.lean * .2, l.y - l.h * .35, l.h * .8 + 10, '80,220,36', .15 * l.q); ctx.restore(); };
+        if (rs >= 0) { // the ground: scorched, then cracked, the cracks cooling from the outside in
+          const g = eOut(clamp(rs / .3)), R = 150 * (.3 + .7 * g), heat = .30 + .95 * Math.exp(-rs * .55); ctx.save(); ctx.translate(tx, yL); ctx.scale(R, R * FY); const sg = ctx.createRadialGradient(0, 0, .2, 0, 0, 1.12); sg.addColorStop(0, 'rgba(8,10,7,.86)'); sg.addColorStop(.7, 'rgba(8,10,7,.6)'); sg.addColorStop(1, 'rgba(8,10,7,0)'); ctx.fillStyle = sg; ctx.globalAlpha = f * clamp(rs / .06); ctx.beginPath(); ctx.arc(0, 0, 1.12, 0, 7); ctx.fill();
+          for (const [w, c, k] of [[.074, 'rgb(20,92,18)', 1], [.046, 'rgb(98,220,36)', heat], [.022, 'rgb(236,255,160)', heat * 1.1 - .25]]) if (k > 0) { ctx.globalAlpha = f * clamp(rs / .06) * clamp(k); ctx.fillStyle = c; crackPath(w * lerp(.55, 1, clamp(heat))); ctx.fill(); } ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; const e = eOut(Math.min(1, rs / .08)), b = Math.exp(-rs * 5); lglow(tx, yL - 60, 330 * e, '95,215,35', .36 * b); lglow(tx, yL - 40, 175 * e, '185,255,80', .60 * b); ctx.save(); ctx.translate(tx, yL); ctx.scale(1, FY); lglow(0, 0, R, '90,225,40', .30 * clamp(heat)); ctx.restore(); ctx.restore();
+          ring(false);
+          // the column: a few tall licks from one root, torn off at the foot as it burns out
+          const up = eOut(clamp(rs / .10)), die = eIn(clamp((rs - .12) / .50)); if (die < 1) { flames(COL.map(k => ({ x: tx + k.x * (1 - .35 * die), y: yL + 10 - Math.abs(k.x) * .13, w: k.w * 1.25 * (1 - .45 * die), h: k.h * up * (1 - .78 * die), lean: k.x * .5, curl: 9 + k.h * .045, ph: k.ph, sp: 15 })), t, 1 - die ** 4); lglowBed(tx, yL + 2, 80 * up * (1 - .5 * die), 1 - die); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, yL - 110, 170 * up, '90,225,40', .30 * (1 - die)); lglow(tx, yL - 12, 60 * up, '250,255,215', Math.exp(-rs * 16)); ctx.restore(); }
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; lglow(tx, yL - HR * .45, 92, '255,150,55', .40 * clamp((rs - .1) * 2.5)); lglow(tx, yL - 30, 55, '255,190,90', .2 * clamp((rs - .1) * 2.5)); ctx.restore(); }
+        PS.draw(f); drawEmbers(EMB, f, FELC);
+        if (rs >= 0) { const hp = HR * popIn(rs), turn = .22 * Math.sin(rs * .8), heat = Math.exp(-rs * 1.7); stuck(5, tx, ty, hp, 0, 0, 0, turn); if (heat > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; tintModel(5, tx, ty - hp / 2, hp, turn, Math.PI, '235,255,185', .9, 0, heat * .8); ctx.restore(); } ring(true); }
+        ctx.restore();
+        if (rs >= .42) fuseName(st, x, yL + 68, rs - .42, f, t, FELC); } }; } };
+defSound('BL5', 5, () => { const T = { peek: .72, wide: 1.12, blaze: 1.46, shut: 1.84, rel: 2.20 };
+  tone(41, 1.8, .16, 'sine', .05, 1.18, 1.0); tone(61.7, 1.5, .07, 'triangle', .25, 1.06, .9);   // the dark piling up: two low notes that don't agree
+  tone(92.5, .5, .07, 'triangle', T.peek, .94, .08); tone(98, .5, .05, 'triangle', T.peek, .95, .08);   // the lids part
+  tone(55, .7, .22, 'sawtooth', T.wide, .82, .05); tone(110, .45, .06, 'triangle', T.wide, .9, .03); tone(233, .8, .035, 'sine', T.wide + .02, .97, .06); tone(247, .8, .03, 'sine', T.wide + .02, .97, .06);   // they open
+  tone(65, .42, .14, 'sawtooth', T.blaze, 1.35, .16);   // the blaze: a growl that climbs
+  tone(150, .07, .22, 'sine', T.shut, .4); tone(48, .22, .2, 'sine', T.shut, .6);   // snap shut
+  tone(660, .28, .018, 'sine', T.shut + .12, 1.3, .1);   // the spark
+  const h = T.rel; tone(62, 1.7, .5, 'sine', h, .45); tone(31, 2.3, .34, 'sine', h); tone(124, .16, .2, 'triangle', h, .35); tone(82, .9, .12, 'sawtooth', h + .02, .55, .01);   // hellfire
+  [1, 1.189, 1.498, 2].forEach((m, i) => bell(220 * m, 2.4, .075, h + .05 + i * .045)); bell(554.4, 1.8, .045, h + .42);   // minor, ending on a bright major third
+  [0, .15, .32, .5, .7].forEach((d, i) => tone(SCALE[i % 5] * 2, .18, .012, 'sine', h + .47 + d, 1, .02)); bell(880, 1.6, .03, h + 1.35); });
+// ---------- BURNING LEGION, round 4: three scenes of fel magic, no demons ----------
+// LR1 The ritual: a circle of fire is drawn on the ground and burning runes stand up out of it, one after another, faster and
+//     faster. The centre pulls all of it in. Dark, one point; then the ground erupts and throws the weapon up.
+// LR2 The fel portal: a point of fire eats a wide, round, broken gate through the air. It drinks what is near, then collapses.
+//     Dark, one point; then it blows open: the edge breaks into burning pieces and the weapon comes out of the depth at you.
+// LR3 The breaking seal: iron chains shoot in from the dark and bind a fel core. It heaves against them, they glow, they crush
+//     it. Dark, one point; then every link snaps at once and the fire goes out along the lines the chains held.
+// Drawn flat like the rest of the addon: shapes in two to four shades, light around them. Three causes, three silhouettes.
+
+// flames that burn in any direction: l.a is where they point (-PI/2 is up)
+const rotAt = (x, y, a, fn) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); fn(); ctx.restore(); };
+function dflames(L, t, a, C = FLAT) { if (a <= 0) return; const A0 = ctx.globalAlpha; ctx.globalAlpha = A0 * a; C.forEach(([c, kw, kh], ci) => { ctx.fillStyle = c; for (const l of L) if (l.h > 2 && !(ci === 3 && l.h < 30)) rotAt(l.x, l.y, l.a === undefined ? -Math.PI / 2 : l.a, () => { ctx.beginPath(); if (l.pt) { ctx.moveTo(l.w * kw * .5, -1); ctx.lineTo(0, l.h * .55 * l.pt * kh); ctx.lineTo(-l.w * kw * .5, -1); ctx.closePath(); } tongue({ ...l, x: 0, y: 0 }, kw, kh, t); ctx.fill(); }); }); ctx.globalAlpha = A0; }
+// a ribbon along points [x, y, half width]
+function ribbon(P, k, c, close) { const n = P.length, A = [], B = []; for (let i = 0; i < n; i++) { const p = P[close ? (i - 1 + n) % n : Math.max(0, i - 1)], q = P[close ? (i + 1) % n : Math.min(n - 1, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, w = P[i][2] * k; A.push([P[i][0] - dy / l * w, P[i][1] + dx / l * w]); B.push([P[i][0] + dy / l * w, P[i][1] - dx / l * w]); } if (close) { ctx.fillStyle = c; ctx.beginPath(); A.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); B.reverse().forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); ctx.fill('evenodd'); } else fillP(A.concat(B.reverse()), c); }
+const FEL4 = ['rgb(24,112,22)', 'rgb(84,214,34)', 'rgb(180,248,70)', 'rgb(246,255,195)'];
+const add = fn => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; fn(); ctx.restore(); };
+// broad flat rays that open and thin out: uneven widths, lengths and gaps
+function rays(x, y, r0, r1, seed, n, w, a, c = '120,235,50') { if (a <= 0) return; add(() => { let th = h01(seed) * 6; for (let i = 0; i < n; i++) { const L = lerp(r0, r1, .35 + .65 * h01(seed + i * 3)), W = w * (.4 + 1.1 * h01(seed + i * 7)), g = ctx.createRadialGradient(x, y, 0, x, y, L); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); fillP([[x + Math.cos(th - W * .2) * 8, y + Math.sin(th - W * .2) * 8], [x + Math.cos(th - W) * L, y + Math.sin(th - W) * L], [x + Math.cos(th + W) * L, y + Math.sin(th + W) * L]], g); th += 6.283 / n * (.45 + 1.1 * h01(seed + i * 11)); } }); }
+// sparks are burnt slivers: flat, crooked, pointed at both ends, no round head
+function slivers(L, f) { for (const p of L) { const k = p.age / p.life; if (k >= 1) continue; const sp = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / sp, uy = p.vy / sp, l = clamp(sp * .030, 3, 20) * (.6 + p.s * .22), w = p.s * (1 - k * .5), z = p.s % 1 - .5, Q = m => [[p.x + ux * l * m, p.y + uy * l * m], [p.x - uy * w * m + ux * l * z * .5, p.y + ux * w * m + uy * l * z * .5], [p.x - ux * l * m, p.y - uy * l * m], [p.x + uy * w * .55 * m - ux * l * z * .4, p.y - ux * w * .55 * m - uy * l * z * .4]]; ctx.save(); ctx.globalAlpha *= clamp((1 - k) * 2.2); if (p.c) add(() => lglow(p.x, p.y, w * 5, '110,235,35', .35)); fillP(Q(1.35), FEL4[k > .5 ? 0 : 1]); fillP(Q(.8), FEL4[k > .6 ? 1 : 3]); ctx.restore(); } }
+// the frame all three share: time, fades, the item, its name. A scene brings build(B), which returns { upd, back, front }
+function felScene(T, o, build) { return { q: 5, name: o.name, desc: o.desc, make(q, x, y) { const st = { age: 0, out: -1, dead: false }, B = { st, T, tx: x, cy: y - 10, yL: y + 53, HR: 161, PS: R10parts(), EMB: [], t: 0, rs: -1, f: 1 }, s = build(B), ny = B.yL + (o.ny || 68);
+    B.spark = (x, y, a, v, c) => B.EMB.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, s: c === 2 ? rnd(3.6, 5.4) : c ? rnd(2.1, 3.2) : rnd(.8, 1.5), age: 0, life: c === 2 ? rnd(.5, .75) : rnd(.35, .85) });
+    // the light that waits alone in the dark
+    B.point = (x, y, d) => add(() => { const pu = .86 + .14 * Math.sin(B.t * 53) * Math.sin(B.t * 37); lglow(x, y, 15 + 28 * d * d, '120,240,50', .75 * pu); lglow(x, y, 4 + 7 * d * d, '250,255,225', pu); });
+    B.item = (x, tip, k, hot) => { const hp = B.HR * k, turn = .20 * Math.sin(Math.max(0, B.rs) * .8); if (!B.slv) { B.slv = true; slivers(B.EMB, B.f); } if (hp < 3) return; stuck(5, x, tip, hp, 0, 0, 0, turn); if (hot > .02) add(() => tintModel(5, x, tip - hp / 2, hp, turn, Math.PI, '235,255,185', .9, 0, hot)); };
+    B.own = k => add(() => { lglow(x, B.cy, 96, '255,150,55', .40 * clamp(k)); lglow(x, B.cy + 34, 56, '255,190,90', .18 * clamp(k)); });
+    return { get done() { return st.dead; }, T, cam() { return null; },
+      update(dt) { st.age += dt; const t = B.t = st.age; if (st.rel === undefined && t >= T.rel) { st.rel = st.age; s.release && s.release(); } B.rs = st.rel !== undefined ? t - st.rel : -1;
+        for (const p of B.EMB) { p.age += dt; const d = Math.exp(-3.4 * dt); p.vx = p.vx * d + Math.sin(p.age * 5 + p.s * 9) * 50 * dt; p.vy = p.vy * d - 36 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } s.upd && s.upd(dt);
+        fuseStep(st, B.PS, dt, null); B.PS.step(dt); if (st.rel !== undefined && st.out < 0 && !STAY() && B.rs > 1.4 + HOLD[5]) st.out = 0; if (st.out >= 0) { st.out += dt; if (st.out > 1) st.dead = true; } },
+      draw() { const t = B.t, rs = B.rs, f = B.f = fadeOf(st); dimAll((.58 * clamp(t / .4) + .18 * (rs < 0 ? clamp((t - T.dark) / .06) : 0)) * (rs >= 0 ? 1 - clamp((rs - 1.0) / .7) : 1) * f); ctx.save(); ctx.globalAlpha = f; s.draw(); B.PS.draw(f); if (!B.slv) slivers(B.EMB, f); B.slv = false; s.front && s.front(); ctx.restore(); if (rs >= T.name) fuseName(st, x, ny, rs - T.name, f, t, FELC); } }; } }; }
+
+// ===== 1. the ritual =====
+// the runes: a few blades each [from, bend, to, width], in a box one high. Our own marks
+const RUNES = [
+  [[-.06, 1.10, .04, -.04, .20], [-.06, .98, .46, .60, .17], [.04, .36, -.40, .62, .16], [.26, .30, .48, .14, .13]],
+  [[.38, 1.06, -.34, .54, .18], [-.34, .62, .34, -.02, .18], [.02, .40, .48, .58, .14]],
+  [[-.44, .88, .46, 1.02, .17], [.32, 1.04, -.06, -.04, .19], [.14, .48, -.40, .20, .15], [-.46, .64, -.22, .50, .12]],
+  [[-.32, 1.08, -.20, -.02, .19], [-.32, 1.0, .44, .54, .17], [.44, .60, -.10, .24, .15]],
+  [[-.42, 1.06, .04, -.02, .19], [.44, 1.0, .0, .08, .18], [-.18, .50, .50, .62, .14]],
+  [[-.32, .0, .12, 1.10, .19], [.08, 1.06, .46, .34, .17], [.48, .40, .06, .22, .14], [-.46, .72, -.20, .86, .12]]];
+// each cut is a wedge: blunt where the chisel went in, narrowing to a point, one side a little fuller
+function runePath(g, k, w) { ctx.beginPath(); for (const [x0, y0, x1, y1, ww] of RUNES[g]) { const dx = (x1 - x0) * k, dy = (y1 - y0) * k, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, h = ww * .55 * w, e = .10 * ww * w * 3, P = (u, v) => [x0 + ux * u - uy * v, -(y0 + uy * u + ux * v)]; [P(-e * .9, 0), P(l * .13, h), P(l * .5, h * .74), P(l + e * .9, 0), P(l * .5, -h * .62), P(l * .10, -h * .80)].forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); } }
+OPTS.LR1 = felScene({ draw: .15, rune: .62, suck: 2.02, dark: 2.40, rel: 2.62, name: .74 }, { name: 'The ritual', ny: 82 }, B => { const { T, tx } = B, gy = B.yL + 8, FY = .25, R = 186, tip = gy - 34;
+    const tongues = seed => { const L = []; let u = .015, i = 0; while (u < .99) { const z = h01(seed + i * 3), b = z > .74 ? 2 : z > .36 ? 1 : 0; L.push({ u, w: [11, 17, 24][b] * (.8 + .5 * h01(seed + i)), h: [.24, .48, .92][b] * (.75 + .5 * h01(seed + i * 5)), ph: h01(seed + i * 7) * 9, sp: 7 + 4 * h01(seed + i * 11), g: h01(seed + i * 13), b: h01(seed + i * 23) - .5 }); u += h01(seed + i * 17) > .84 ? .07 + .04 * h01(i) : .018 + .030 * h01(seed + i * 19); i++; } return L; }, RB = tongues(3), RF = tongues(41);
+    // the ground: uneven cells; a crack is the seam between two of them, wide near the middle and closing outward
+    const CR = []; { const S = []; for (let i = 0; i < 58; i++) { const a = i * 2.39996 + rnd(-.35, .35), r = 1.18 * Math.sqrt((i + .5) / 58); S.push([Math.cos(a) * r + rnd(-.05, .05), Math.sin(a) * r + rnd(-.05, .05)]); }
+      S.forEach((p, i) => { let P = [[-2, -2], [2, -2], [2, 2], [-2, 2]].map(v => ({ v, n: -1 })); S.forEach((q, j) => { if (i === j) return; const nx = q[0] - p[0], ny = q[1] - p[1], c = (q[0] ** 2 + q[1] ** 2 - p[0] ** 2 - p[1] ** 2) / 2, N = []; for (let k = 0; k < P.length; k++) { const A = P[k], B = P[(k + 1) % P.length], da = A.v[0] * nx + A.v[1] * ny - c, db = B.v[0] * nx + B.v[1] * ny - c, X = () => { const m = da / (da - db); return [A.v[0] + (B.v[0] - A.v[0]) * m, A.v[1] + (B.v[1] - A.v[1]) * m]; }; if (da <= 0) { N.push(A); if (db > 0) N.push({ v: X(), n: j }); } else if (db <= 0) N.push({ v: X(), n: A.n }); } P = N; });
+        for (let k = 0; k < P.length; k++) if (P[k].n > i) { const A = P[k].v, B = P[(k + 1) % P.length].v, ra = Math.hypot(...A), rb = Math.hypot(...B); if (Math.min(ra, rb) < .9 && Math.max(ra, rb) < 1.12 && h01(i * 31 + k) > .10 + .45 * Math.min(ra, rb) ** 2) CR.push({ A, B, ra, rb, k: .55 + .9 * h01(i * 7 + k) }); } }); }
+    const crackPath = W => { ctx.beginPath(); for (const c of CR) { const dx = c.B[0] - c.A[0], dy = c.B[1] - c.A[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, sq = W * c.k * lerp(.34, 1, Math.abs(ny)), wa = sq * clamp(1.02 - c.ra), wb = sq * clamp(1.02 - c.rb), mx = (c.A[0] + c.B[0]) / 2 + nx * .09 * (c.k - 1), my = (c.A[1] + c.B[1]) / 2 + ny * .09 * (c.k - 1), wm = (wa + wb) * .62; ctx.moveTo(c.A[0] + nx * wa, c.A[1] + ny * wa); ctx.lineTo(mx + nx * wm, my + ny * wm); ctx.lineTo(c.B[0] + nx * wb, c.B[1] + ny * wb); ctx.lineTo(c.B[0] - nx * wb, c.B[1] - ny * wb); ctx.lineTo(mx - nx * wm, my - ny * wm); ctx.lineTo(c.A[0] - nx * wa, c.A[1] - ny * wa); ctx.closePath(); } };
+    // where the runes stand (0 is the front), when each one lights (faster and faster, jumping about), how big it is
+    const N = [[.40, .00, 1.06, 0], [3.16, .34, 1.0, 3], [5.62, .60, 1.0, 2], [1.24, .82, .96, 4], [4.56, 1.00, .94, 1], [2.34, 1.15, .98, 5]].map(([a, d, s, g], i) => { const c = Math.sin(a), n = Math.cos(a); return { a, at: T.rune + d, s: s * (66 + 9 * n), g, x: c, y: n, i, tilt: .14 * (h01(i * 5) - .5), out: h01(i * 13) * .12 }; }).sort((p, q) => p.y - q.y);
+    const ang0 = -2.5, run = t => { const u = clamp((t - T.draw) / .62); return 6.283 * (u * .45 + .55 * u * u); }, P = (a, r) => [tx + Math.sin(a) * r, gy + Math.cos(a) * r * FY];
+    const COL = [[-98, 34, 96, 6], [-66, 46, 236, 2], [-34, 40, 150, 5], [-6, 88, 380, 1], [36, 60, 262, 7], [64, 34, 118, 3], [92, 44, 172, 8]];
+    const pull = t => clamp((t - T.suck) / (T.dark - T.suck));
+    const circ = near => { const t = B.t, rs = B.rs, p = pull(t), lit = run(t); if (t < T.draw) return; let r = R, hh, al = 1; if (rs < 0) { r = lerp(R, 5, eIn(p)); hh = lerp(26, 40, clamp((t - T.rune) / 1.3)) * (1 - eIn(clamp((p - .6) / .4))); if (p >= 1) return; } else { const o = eOut(clamp(rs / .28)); r = lerp(30, R + 12, o); hh = 104 * eOut(clamp(rs / .10)) * lerp(1, .13, eInOut(clamp((rs - .22) / .75))) * (1 - eInOut(clamp((rs - 1.1) / 1.3))); al = clamp((2.1 - rs) * 4); if (rs > 2.1) return; }
+      const sp = rs >= 0 ? 0 : eIn(p) * 1.7, L = (near ? RF : RB).map(k => { const a = near ? Math.PI / 2 - Math.PI * k.u : Math.PI / 2 + Math.PI * k.u, d = ((a - ang0) % 6.283 + 6.283) % 6.283, on = rs >= 0 ? 1 : clamp((lit - d) * 4), [x, y] = P(a + sp, r * (1 + .03 * wave(k.u * 9, near ? 3 : 7))), h = hh * 1.2 * (near ? .7 : 1) * k.h * on * (.85 + .2 * wave(t * k.sp * .8 + k.ph, k.ph)); return { x, y: y + 2, w: k.w * clamp(r / 90, .4, 1), h, lean: rs >= 0 ? h * .55 * Math.sin(a) : h * .4 * k.b - Math.sin(a + sp) * h * 1.5 * eInOut(clamp(p * 2.5)), curl: Math.min(14, h * .22), ph: k.ph, sp: k.sp, on, a }; });
+      // the line itself, burnt in as the fire runs: thick and thin, never a drawn ring
+      const seg = [], m = 70; for (let i = 0; i <= m; i++) { const a = near ? Math.PI / 2 - Math.PI * i / m : Math.PI / 2 + Math.PI * i / m, d = ((a - ang0) % 6.283 + 6.283) % 6.283, on = rs >= 0 ? 1 : clamp((lit - d) * 6), [x, y] = P(a + sp, r * (1 + .012 * wave(i * .35, near ? 1 : 5))); seg.push([x, y, (5.4 + 2.6 * wave(i * .5, near ? 2 : 6)) * on * clamp(r / 80, .4, 1) * (rs < .5 ? 1 : clamp(1.9 * (1 - clamp((rs - .5) / 1.5)) + .9 * wave(i * .42 + (near ? 0 : 9), 7) - .55 * clamp((rs - .5) * 2)))]); }
+      ctx.save(); ctx.globalAlpha *= al; for (const [k, c] of [[1.25, FEL4[0]], [.80, FEL4[1]], [.34, FEL4[3]]]) ribbon(seg, k, c); flames(L, t, 1); ctx.restore(); add(() => { for (const l of L) if (l.h > 12) lglow(l.x, l.y - l.h * .35, l.h * .8 + 12, '80,220,36', .15); });
+      if (rs < 0 && t < T.draw + .64) { const a = ang0 + lit, [x, y] = P(a, R); if ((Math.cos(a) > 0) === near) { flames([[-6, 14, 40, 1], [2, 20, 66, 4], [8, 13, 34, 7]].map(([dx, w, h, ph]) => ({ x: x + dx, y: y + 4, w, h: h * (.9 + .2 * wave(t * 12, ph)), lean: -Math.cos(a) * 34, curl: 8, ph, sp: 16 })), t, clamp((T.draw + .64 - t) / .06)); add(() => lglow(x, y - 8, 52, '150,245,60', .6)); } } };
+    // a rune: burnt into the ground, then standing over it in fire
+    const mark = (n, heat, a) => { if (a <= 0) return; const [x, y] = P(n.a, R * .80); ctx.save(); ctx.translate(x, y + 6); ctx.scale(n.s * 1.15, n.s * .52); ctx.globalAlpha *= a; for (const [w, c, k] of [[1.9, 'rgb(6,18,7)', 1], [1.15, 'rgb(26,104,22)', 1], [.95, FEL4[1], heat], [.40, FEL4[3], heat * 1.5 - .6]]) if (k > 0) { ctx.save(); ctx.globalAlpha *= clamp(k); ctx.fillStyle = c; runePath(n.g, 1, w); ctx.fill(); ctx.restore(); } ctx.restore(); };
+    const stand = near => { const t = B.t; if (B.rs >= 0) return; for (const n of N) { if ((n.y > 0) !== near || t < n.at) continue; const k = t - n.at, u = clamp((t - T.suck - n.out) / (T.dark - T.suck - .13)), e = eIn(u), pop = eOut(clamp(k / .16)), hot = .55 + .6 * Math.exp(-k * 5) + .25 * clamp((t - T.suck + .5) / .5); if (u >= 1) continue;
+        const a = n.a + 1.5 * e, r = R * .80 * (1 - e), [gx, gy2] = P(a, r), x = gx, y = lerp(gy2 - 5 + 1.5 * wave(t * 2 + n.i, n.i), gy - 42, e), s = n.s * (1 - .82 * e) * (.7 + .3 * pop) * (1 + .22 * Math.exp(-k * 9));
+        add(() => { lglow(x, y - s * .5, s * 1.25, '90,225,40', .34 * hot * (1 - .5 * e)); ctx.save(); ctx.translate(gx, gy2 + 4); ctx.scale(1, .3); lglow(0, 0, s * (.8 + .9 * Math.exp(-k * 7)), '150,245,60', .5 * (1 - e)); ctx.restore(); });
+        // it catches with a burst at its foot, and keeps burning off its top edge
+        const fl = Math.exp(-k * 6), Lf = [[-.30, 15, .50, 2], [.02, 20, .95, 5], [.28, 14, .62, 8]].map(([dx, w, h, ph]) => ({ x: x + dx * s, y: y + 3, w: w * (1 - .6 * e), h: s * h * (.36 + 1.5 * fl) * (.85 + .25 * wave(t * 8 + ph, ph + n.i)), lean: 6 * dx, curl: 7, ph: ph + n.i, sp: 11 })); flames(Lf, t, .85);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(n.tilt + e * 1.1); ctx.scale(s, s); for (const [w, c] of [[2.25, 'rgba(8,40,10,.80)'], [1.65, FEL4[0]], [1.08, FEL4[1]], [.70, FEL4[2]], [.36, FEL4[3]]]) { ctx.fillStyle = c; runePath(n.g, clamp(k / .13 + .15), w); ctx.fill(); } ctx.restore(); } };
+    return { release() { for (let i = 0; i < 58; i++) { const c = i < 20 ? 1 : 0; B.spark(tx + rnd(-30, 30), gy - rnd(5, 30), -Math.PI / 2 + (Math.random() < .7 ? rnd(-.42, .42) : rnd(-1.2, 1.2)), rnd(300, c === 2 ? 760 : 1150), c); } },
+      upd(dt) { if (B.rs > .7 && B.st.out < 0) { B.em = (B.em || 0) + dt * (B.rs < 2 ? 15 : 7); while (B.em >= 1) { B.em--; const n = pick(N), [x, y] = P(n.a, R * .80); B.PS.add({ kind: 'ember', x: x + rnd(-14, 14), y, vx: rnd(-6, 6), vy: -rnd(20, 52), drag: .5, g: -9, wob: 20, s: rnd(1, 2), life: rnd(1.1, 2.3), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } } },
+      draw() { const t = B.t, rs = B.rs, f = B.f, p = pull(t);
+        // the ground darkens inside the circle
+        const gk = clamp((t - T.draw) / .7); ctx.save(); ctx.translate(tx, gy); ctx.scale(R * 1.16, R * 1.16 * FY); const sg = ctx.createRadialGradient(0, 0, .2, 0, 0, 1); sg.addColorStop(0, 'rgba(8,10,7,.84)'); sg.addColorStop(.78, 'rgba(8,10,7,.62)'); sg.addColorStop(1, 'rgba(8,10,7,0)'); ctx.fillStyle = sg; ctx.globalAlpha = f * gk; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore();
+        if (rs >= 0) { const heat = .22 + 1.05 * Math.exp(-rs * .75), g = eOut(clamp(rs / .24)), RR = R * .92 * (.25 + .75 * g); ctx.save(); ctx.translate(tx, gy); ctx.scale(RR, RR * FY); for (const [w, c, k] of [[.066, 'rgb(20,92,18)', 1], [.042, 'rgb(98,220,36)', heat], [.020, 'rgb(236,255,160)', heat * 1.1 - .25]]) if (k > 0) { ctx.globalAlpha = f * clamp(rs / .05) * clamp(k); ctx.fillStyle = c; crackPath(w * lerp(.5, 1, clamp(heat))); ctx.fill(); } ctx.restore(); }
+        // the runes' marks stay in the ground: dark while they stand, all lit by the eruption, then each cools in its own time
+        for (const n of N) { const k = t - n.at; if (k > 0) mark(n, rs < 0 ? .25 * (1 - p) : (1.25 * Math.exp(-Math.max(0, rs - .15) * (.35 + .35 * h01(n.i * 3))) + .22 + .12 * wave(t * 2.2 + n.i, n.i)), rs < 0 ? clamp(k / .1) * .9 : 1); }
+        circ(false); stand(false);
+        // everything goes to the middle
+        if (rs < 0 && t > T.suck) { const e = eIn(p); add(() => { lglow(tx, gy - 34, 30 + 90 * e * (1 - clamp((t - T.dark) / .05)), '130,240,50', .55 * e); }); if (t > T.dark - .08) B.point(tx, gy - 34, clamp((t - T.dark) / (T.rel - T.dark))); }
+        stand(true); if (rs < 0) circ(true);
+        if (rs >= 0) { const up = eOut(clamp(rs / .13)), die = eInOut(clamp((rs - .30) / .50)), b = Math.exp(-rs * 4.5); add(() => { lglow(tx, gy - 110, 330 * up, '95,215,35', .42 * b); lglow(tx, gy - 60, 200 * up, '185,255,80', .55 * b); });
+          if (die < 1) { flames(COL.map(([x, w, h, ph]) => ({ x: tx + x * (1 - .5 * die), y: gy + 12 - Math.abs(x) * .10, w: w * 1.2 * (1 - .5 * die), h: h * up * (1 - .85 * die), lean: x * .42, curl: 10 + h * .045, ph, sp: 15 })), t, 1 - die ** 4); lglowBed(tx, gy + 2, 120 * up * (1 - .5 * die), 1 - die); }
+          B.own((rs - .35) * 2);
+          // thrown up by the eruption, hangs, comes down to its place over the circle and stays in the air
+          const v = clamp(rs / .20), dn = eInOut(clamp((rs - .30) / .42)), lift = rs < .20 ? lerp(-26, 84, eOut(v)) : rs < .30 ? 84 + 4 * Math.sin((rs - .2) * 31) : 84 * (1 - dn), hov = 3 * Math.sin((rs - .72) * 1.7) * clamp((rs - .72) * 2); B.item(tx, tip - lift + hov, lerp(.35, 1, eOut(clamp(rs / .12))), Math.exp(-rs * 1.9) * .95);
+          // it meets the air over the circle: the fire answers once, low
+          if (rs > .70) add(() => { ctx.save(); ctx.translate(tx, gy); ctx.scale(1, FY); lglow(0, 0, 150, '110,235,45', .55 * Math.exp(-(rs - .70) * 5)); ctx.restore(); }); circ(true);
+          // four of the runes keep a little fire
+          const kf = clamp((rs - .8) / .5); if (kf > 0) for (const i of [0, 2, 3, 5]) { const n = N.find(n => n.i === i), [x, y] = P(n.a, R * .80); flames([[-9, 9, 15, 1], [2, 13, 27, 4], [11, 8, 12, 7]].map(([dx, w, h, ph]) => ({ x: x + dx, y: y + 3, w, h: h * kf * (.65 + .35 * h01(i)) * (.8 + .3 * wave(t * 5 + ph + i, ph)), lean: 4, curl: 5, ph: ph + i, sp: 7 })), t, 1); } } } }; });
+
+// ===== 2. the fel portal =====
+// A wide round gate that burns open from a point, the way a hole eats through paper: hard broken edges, always as wide as it is tall
+OPTS.LR2 = felScene({ lit: .15, rip: 1.02, close: 2.00, dark: 2.18, rel: 2.42, name: .50 }, { name: 'The fel portal' }, B => { const { T, tx, cy } = B, RX = 142, RY = 126, SP = .9;
+    // the broken edge: uneven corners. Each eats outward at its own pace; ow and iw are how thick the burning edge is there
+    const V = []; { let a = .2, i = 0; while (a < 6.36) { V.push({ a, r: .88 + .24 * h01(i * 7 + 3), lag: h01(i * 5 + 1), ow: 5 + 19 * (.5 + .5 * wave(a * 1.3, 6)) ** 1.5 + 7 * h01(i * 11), iw: 4 + 6 * h01(i * 13) + 5 * (.5 + .5 * wave(a * 1.3, 6)), i }); a += .14 + .20 * h01(i * 3 + 9); i++; } }
+    const NV = V.length;
+    // spikes of fire off some corners, swept the way it turns
+    const SPK = V.filter(v => h01(v.i * 19 + 2) > .22).map(v => ({ v, h: h01(v.i * 23) > .72 ? 62 + 34 * h01(v.i) : 20 + 24 * h01(v.i * 29), w: 18 + 18 * h01(v.i * 31), ph: h01(v.i * 37) * 9 }));
+    const ARM = [[0, .62, 1.9, 0], [1.05, .40, 2.3, 1], [2.3, .74, 1.7, 0], [3.25, .30, 2.5, 2], [4.0, .58, 2.0, 1], [5.2, .66, 1.8, 0], [5.75, .26, 2.6, 2], [1.75, .22, 2.4, 2]];
+    // burnt flakes that it pulls in: small hard-cornered chips, tumbling
+    const IN = [...Array(24)].map((_, i) => ({ at: T.rip + .10 + .70 * h01(i * 3 + 1), a: h01(i * 7 + 2) * 6.283, r: 215 + 100 * h01(i * 11), d: .32 + .26 * h01(i * 13), s: h01(i * 17) > .75 ? 13 : 5 + 5 * h01(i * 19), w: .9 + .8 * h01(i * 23), k: 3 + Math.floor(h01(i * 29) * 3), sp: (h01(i * 31) - .5) * 22, i }));
+    // the pieces the edge breaks into: runs of corners, uneven
+    const PC = []; { let i = 0, n = 0; while (i < NV) { const c = 1 + Math.floor(h01(n * 7 + 4) * 2.1), z = h01(n * 11 + 1); PC.push({ i0: i, i1: Math.min(NV, i + c), v: 250 + 330 * z, life: .20 + .30 * h01(n * 13), rot: (h01(n * 17) - .5) * 4.2, up: 10 + 26 * h01(n * 19), n }); i += c; n++; } }
+    const chip = (x, y, s, k, rot, seed, hot) => { const Q = m => [...Array(k)].map((_, j) => { const a = rot + (j + .55 * h01(seed + j * 3)) / k * 6.283, r = s * m * (.65 + .6 * h01(seed + j * 7)); return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }); fillP(Q(1.35), FEL4[0]); fillP(Q(1), FEL4[1]); if (hot > .4) fillP(Q(.55), FEL4[3]); };
+    // corner i of the hole, moved out (d > 0) or in by d px. size 0..1 is how far it has burnt
+    const grow = (v, t) => { const e = (at, d, k) => k * eOut(clamp((t - at - v.lag * .10) / d)); return e(T.lit + .12, .12, .10) + e(.46, .12, .10 + .06 * v.lag) + e(.74, .13, .13 + .08 * (1 - v.lag)); };
+    const corner = (v, sz, d, j = 0) => { const c = Math.cos(v.a), s = Math.sin(v.a), q = v.r * sz * (1 + j); return [tx + c * (RX * q + d), cy + s * (RY * q + d)]; };
+    function gate(sizeOf, spin, burn, wind, fire) { const t = B.t, S = V.map(sizeOf), m = S.reduce((a, b) => a + b, 0) / NV, k = clamp(m * 1.5, .18, 1), E = (o, w) => V.map((v, i) => corner(v, S[i], o * (w ? v.iw : v.ow) * k * (1 + .16 * wave(t * 7 + v.i * 2, v.i)) * burn));
+      add(() => lglow(tx, cy, 40 + 230 * m, '70,215,36', .34 * burn));
+      // spikes first, so that they grow out of the edge
+      dflames(SPK.map(({ v, h, w, ph }) => { const [x, y] = corner(v, S[v.i], 0); return { x, y, a: v.a + SP * (.55 + .3 * h01(v.i)), w: w * k, h: h * k * fire * (.72 + .36 * wave(t * 9 + ph, ph)), lean: 4, curl: 4, ph, sp: 13 }; }), t, 1);
+      fillP(E(1.45), FEL4[0]); fillP(E(.95), FEL4[1]); fillP(E(.45), FEL4[2]);
+      // through it: black, with arms of fire turning down into the dark
+      const H = E(-.25, 1); fillP(H, FEL4[3]); const I = E(-1.0, 1); ctx.save(); poly(I); ctx.fillStyle = 'rgb(3,10,5)'; ctx.fill(); ctx.clip(); if (m > .10) { ctx.translate(tx, cy); ctx.scale(RX * m * 1.12, RY * m * 1.12); const D = ['rgb(12,50,14)', 'rgb(26,104,22)', 'rgb(92,212,38)'];
+        for (const [th, w, tw, sh] of ARM) { const A = [], Q = []; for (let i = 0; i <= 26; i++) { const r = 1.08 * (1 - i / 26) ** 1.15 + .05, a = th + spin * (1 + .12 * sh) + (tw + wind) * Math.log(1.1 / r), hw = w * .5 * (sh === 2 ? .55 : 1) * Math.min(1, (r - .04) * 3.2) * (1 + .18 * wave(r * 9 + th, th)); A.push([Math.cos(a - hw) * r, Math.sin(a - hw) * r]); Q.push([Math.cos(a + hw) * r, Math.sin(a + hw) * r]); } fillP(A.concat(Q.reverse()), D[sh]); }
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, .5); g.addColorStop(0, 'rgba(2,6,3,.96)'); g.addColorStop(1, 'rgba(2,6,3,0)'); ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); } ctx.restore(); }
+    return { release() { for (let i = 0; i < 40; i++) { const c = i < 14 ? 1 : 0, a = rnd(0, 6.283); B.spark(tx + Math.cos(a) * 24, cy + Math.sin(a) * 24, a, rnd(240, 900), c); } },
+      upd(dt) { if (B.rs > .6 && B.st.out < 0) { B.em = (B.em || 0) + dt * 6; while (B.em >= 1) { B.em--; const s = Math.random() < .5 ? -1 : 1; B.PS.add({ kind: 'ember', x: tx + s * rnd(12, 60), y: cy + rnd(-60, 70), vx: s * rnd(2, 14), vy: -rnd(16, 44), drag: .5, g: -8, wob: 22, s: rnd(.9, 1.9), life: rnd(1.1, 2.2), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } } },
+      draw() { const t = B.t, rs = B.rs;
+        if (rs < 0 && t > T.lit && t < T.dark) { const o = clamp((t - T.rip) / .26), c = eIn(clamp((t - T.close) / (T.dark - T.close))), puff = t > T.rip ? .10 * Math.exp(-(t - T.rip - .12) * 9) * clamp((t - T.rip) / .12) : 0, hold = 1 + .015 * wave(t * 5, 3) - .07 * Math.sin(Math.PI * clamp((t - T.close + .20) / .22)), dt1 = Math.max(0, t - T.rip), spin = -(1.8 * t + 2.2 * dt1 + 4.0 * dt1 ** 2 + 6 * c);
+          // it catches: a point of fire in the air
+          { const k = clamp((t - T.lit) / .1); add(() => { lglow(tx, cy, 34 * k, '120,240,50', .7 * (1 - clamp((t - .5) / .3))); lglow(tx, cy, 8 * k, '250,255,225', 1 - clamp((t - .34) / .2)); }); }
+          for (const q of IN) { const u = clamp((t - q.at) / q.d); if (u <= 0 || u >= 1) continue; const e = u * u, r = lerp(q.r, 60, e); if (r < 128) continue; const a = q.a - q.w * 1.7 * e, x = tx + Math.cos(a) * r * 1.08, y = cy + Math.sin(a) * r * .96; ctx.save(); ctx.globalAlpha *= clamp(u * 5); add(() => lglow(x, y, q.s * 2.6, '110,235,45', .35)); chip(x, y, q.s * (1 - .3 * u), q.k, q.sp * u, q.i * 31, u); ctx.restore(); }
+          gate(v => Math.max(.02, lerp(grow(v, t), 1 + puff, eOut(clamp(o * 1.12 - v.lag * .12))) * hold * (1 - c)), spin, lerp(1, .15, c), 2 * c, lerp(.45, 1, o) * (1 + .9 * Math.exp(-dt1 * 6) * o) * (1 - c));
+          if (t > T.rip) add(() => lglow(tx, cy, 270, '110,230,45', .34 * Math.exp(-dt1 * 7)));
+          if (t > T.rip + .2) add(() => { const d = clamp((t - T.rip - .2) / (T.close - T.rip - .2)); lglow(tx, cy, 10 + 18 * d, '150,245,60', .6 * d); lglow(tx, cy, 3 + 3 * d, '250,255,225', d); }); }
+        if (rs < 0 && t >= T.dark - .05) B.point(tx, cy, clamp((t - T.dark) / (T.rel - T.dark)));
+        if (rs >= 0) { const b = Math.exp(-rs * 5), g = eOut(clamp(rs / .12)); add(() => { lglow(tx, cy, 330 * g, '95,215,35', .42 * b); lglow(tx, cy, 170 * g, '190,255,90', .60 * b); }); rays(tx, cy, 90 * g, 340 * g, 21, 11, .10 * (1 - .7 * clamp(rs / .4)), .55 * (1 - clamp(rs / .42)));
+          // the edge comes back all at once and keeps going: it breaks at the corners, and the pieces burn down from their inner side
+          const open = eOut(clamp(rs / .10)); for (const p of PC) { const u = clamp((rs - .10) / p.life); if (u >= 1) continue; const L = V.slice(p.i0, p.i1 + 1); if (p.i1 >= NV) L.push({ ...V[0], a: V[0].a + 6.283 }); const am = (L[0].a + L[L.length - 1].a) / 2, k = Math.max(0, rs - .07), go = p.v * (1 - Math.exp(-k * 4)) / 4, mx = tx + Math.cos(am) * RX * .92 * open, my = cy + Math.sin(am) * RY * .92 * open, rot = p.rot * (1 - Math.exp(-k * 1.8)) * .5, cr = Math.cos(rot), sr = Math.sin(rot), sc = lerp(1, .22, u ** 1.5), ox = Math.cos(am) * go, oy = Math.sin(am) * go - p.up * Math.max(0, rs - .3), thin = 1 + .5 * u;
+            const pt = (v, d) => { const q = v.r * .92 * open, x = tx + Math.cos(v.a) * (RX * q + d) - mx, y = cy + Math.sin(v.a) * (RY * q + d) - my; return [mx + ox + (x * cr - y * sr) * sc, my + oy + (x * sr + y * cr) * sc]; }, slab = (o0, o1) => L.map(v => pt(v, o0 * v.ow * thin)).concat(L.slice().reverse().map(v => pt(v, o1 * v.iw * thin)));
+            const al = clamp((1 - u) * 3.5); add(() => lglow(mx + ox, my + oy, 30 + 16 * L.length, '90,225,40', .34 * al * thin)); ctx.save(); ctx.globalAlpha *= al; fillP(slab(2.0, -1.8), FEL4[0]); fillP(slab(1.2, -1.5), FEL4[1]); fillP(slab(.35, -1.2), FEL4[2]); fillP(slab(-.15, -.95), FEL4[3]); ctx.restore(); }
+          for (const s of SPK) { const u = clamp(rs / (.22 + .2 * h01(s.v.i))); if (u < 1) { const [x, y] = corner(s.v, .92 * open + 1.1 * rs, 4); dflames([{ x, y, a: s.v.a + .25, w: s.w * (1 - u), h: s.h * 1.25 * (1 - .5 * u), lean: 3, curl: 4, ph: s.ph, sp: 13 }], t, 1 - u); } }
+          // a few flakes of the edge stay, circling slowly where the gate was
+          { const k = clamp((rs - .35) / .5); if (k > 0) [[.42, 112, 7.5, 4, .9], [-.12, 88, 4.5, 3, 1.2], [-.66, 124, 6, 4, .8], [3.30, 102, 9, 5, .7], [2.72, 120, 4, 3, 1.1], [3.95, 118, 5.5, 4, 1.0]].forEach(([a, r, z, n, sp], i) => { const q = a - .26 * Math.sin(rs * sp * .6 + i), x = tx + Math.cos(q) * r * 1.06, y = cy + Math.sin(q) * r * .86 + 3 * wave(t + i, i), h = .5 + .5 * wave(t * 2.1 + i * 2, i); ctx.save(); ctx.globalAlpha *= k; add(() => lglow(x, y, z * 3.2, '110,235,45', .30 + .2 * h)); chip(x, y, z, n, rs * (.5 + .4 * h01(i)) * (i % 2 ? 1 : -1) + i, i * 17, h); ctx.restore(); }); }
+          B.own((rs - .1) * 2.5); const hov = 3 * Math.sin(rs * 1.7) * clamp(rs - .5);
+          // out of the depth, toward you
+          const k = rs < .15 ? lerp(.10, 1.20, eOut(rs / .15)) : lerp(1.20, 1, eInOut(clamp((rs - .15) / .26))); B.item(tx, cy + B.HR * k / 2 + hov, k, Math.exp(-rs * 2.2) * .95); } } }; });
+
+// ===== 3. the breaking seal =====
+// an iron link, flat: seen from the front (a ring with cut corners) or from the side (a bar). heat 0..1 colours it from iron to white-green
+function link(x, y, a, s, side, heat, al) { if (al <= 0) return; ctx.save(); ctx.globalAlpha *= al; ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const oct = (l, w, c) => [[-l + c, -w], [l - c, -w], [l, -w + c], [l, w - c], [l - c, w], [-l + c, w], [-l, w - c], [-l, -w + c]], hc = (cold, h1, h2) => rgbS(heat < .5 ? mixC(cold, h1, heat * 2) : mixC(h1, h2, heat * 2 - 1)), body = hc([30, 38, 34], [34, 150, 28], [150, 244, 60]), top = hc([92, 108, 98], [110, 232, 44], [248, 255, 205]), ink = heat > .5 ? rgbS(mixC([6, 14, 8], [22, 104, 20], heat * 2 - 1)) : 'rgb(5,10,7)';
+  if (side) { fillP(oct(.60, .20, .10), ink); fillP(oct(.55, .145, .08), body); fillP([[-.47, -.135], [.47, -.135], [.42, -.03], [-.42, -.03]], top); }
+  else { const ring = (l, w, c, il, iw, ic, col) => { ctx.fillStyle = col; ctx.beginPath(); oct(l, w, c).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); oct(il, iw, ic).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.closePath(); ctx.fill('evenodd'); }; ring(.66, .42, .20, .36, .13, .08, ink); ring(.61, .37, .18, .41, .18, .10, body); fillP([[-.43, -.36], [.43, -.36], [.36, -.26], [-.36, -.26]], top); fillP([[-.60, -.19], [-.52, -.14], [-.52, .10], [-.60, .16]], top); }
+  ctx.restore(); }
+OPTS.LR3 = felScene({ core: .12, crush: 2.16, dark: 2.28, rel: 2.52, name: .50 }, { name: 'The breaking seal' }, B => { const { T, tx, cy } = B, R0 = 42;
+    // the chains: from which side, how heavy, when they strike, where they cross the core, how far they reach out into the dark
+    const CH = [[-2.62, 40, .56, -9, 350], [.42, 42, .84, 7, 340], [-.98, 31, 1.06, 13, 300], [2.38, 35, 1.20, -14, 310], [-1.78, 25, 1.30, 4, 270]].map(([a, s, at, off, len], i) => ({ a, s, at, off, len, i, sag: (h01(i * 7) - .5) * 26 }));
+    const CORE = [[-1.60, 1.30, 2.35, .30], [-1.18, .95, 1.55, .42], [-2.05, 1.0, 1.85, .40], [-.72, .80, 1.15, .52], [-2.52, .78, 1.30, .50], [-.15, .74, .95, .46], [3.30, .70, .85, .50], [.80, .62, .52, .34], [2.40, .70, .62, .36], [1.62, .74, .46, .30]];
+    const HE = [[1.50, .20], [1.74, .34], [1.95, .62]];   // it heaves: when, how hard
+    const heave = t => HE.reduce((m, [at, k]) => { const d = t - at; return d < 0 ? m : Math.max(m, k * eOut(clamp(d / .06)) * Math.exp(-Math.max(0, d - .08) * 7)); }, 0), press = t => HE.reduce((m, [at, k], i) => m + (t > at ? [.10, .14, .20][i] * eOut(clamp((t - at) / .1)) : 0), 0);
+    const crush = t => eIn(clamp((t - T.crush) / (T.dark - T.crush)));
+    const radius = t => { const g = eOut(clamp((t - T.core) / .4)), hit = CH.reduce((m, c) => { const d = t - c.at; return d < 0 ? m : m + .16 * Math.exp(-d * 11); }, 0); return R0 * g * (1 + .9 * heave(t) + press(t) - hit + .04 * wave(t * 5, 1)) * (1 - crush(t)); };
+    const heatOf = (t, d) => { const b = .10 * clamp((t - 1.2) / .3) + .9 * press(t) + .55 * heave(t); return clamp((b * 2.5 - d / 150) * 1.0) * (1 - eOut(clamp((t - T.crush - .04) / .10))); };
+    // where a chain runs: straight in from the dark, over the front of the core, gone behind its far side. v is the distance from the core's middle
+    const at = (c, t, v) => { const ca = Math.cos(c.a), sa = Math.sin(c.a), r = radius(t), k = t - c.at, taut = clamp(k / .5), over = Math.abs(v) < r * 1.25 ? Math.sqrt(Math.max(0, 1 - (v / (r * 1.25)) ** 2)) : 0, wv = v > 0 ? Math.sin(v * .030 - k * 34) * 17 * Math.exp(-k * 7) * Math.sin(Math.PI * clamp(v / c.len)) : 0, sh = v > 0 ? 3.4 * heave(t) * Math.sin(t * 91 + v * .06 + c.i * 2) : 0, sag = c.sag * (1 - taut) * Math.sin(Math.PI * clamp(v / c.len)), off = (c.off * (r / R0) + Math.sign(c.off) * over * r * .16) + wv + sh + sag; return [tx + ca * v - sa * off, cy + sa * v + ca * off]; };
+    const chain = c => { const t = B.t; if (t < c.at - .13) return; const r = radius(t), pitch = c.s * .92, head = t < c.at ? lerp(c.len, -r, (t - c.at + .13) / .13) : -Math.max(r * .92, 4), slip = 10 * heave(t) + 14 * crush(t); let n = Math.ceil(c.len / pitch), L = []; for (let j = n; j >= -4; j--) { const v = j * pitch - slip * (j > 0 ? 1 : 0) + pitch * .3; if (v < head) break; const p = at(c, t, v), q = at(c, t, v + 6), a = Math.atan2(q[1] - p[1], q[0] - p[0]), fa = 1 - clamp((v - c.len * .50) / (c.len * .48)), curve = v < r ? .82 + .18 * Math.sqrt(Math.max(0, 1 - (v / (r + 1)) ** 2)) : 1; L.push([p[0], p[1], a, c.s * curve * lerp(1, .8, clamp(-v / 40)), (j + 40) % 2 === 1, heatOf(t, Math.abs(v)), fa]); }
+      const dk = 1 - .55 * clamp((t - T.dark) / .06); add(() => { for (const l of L) if (l[5] > .15) lglow(l[0], l[1], c.s * 1.1, '90,230,40', .26 * l[5] * l[6]); }); for (const s of [false, true]) for (const l of L) if (l[4] === s) link(l[0], l[1], l[2], l[3], s, l[5], l[6] * dk); };
+    const BIT = [];
+    return { release() { for (const c of CH) { const pitch = c.s * .92, n = Math.ceil(c.len / pitch); for (let j = -1; j <= n; j++) { const v = j * pitch + pitch * .3; if (v < 40) continue; const p = at(c, T.dark + .05, v), near = clamp(1 - v / 190), z = h01(c.i * 31 + j * 7), sp = (near > 0 ? 340 + 620 * z : 520 + 160 * z) * (.75 + .5 * near), da = near > 0 ? (h01(c.i * 17 + j * 3) - .5) * .95 * near : 0; BIT.push({ x: p[0], y: p[1], a: c.a, vx: Math.cos(c.a + da) * sp, vy: Math.sin(c.a + da) * sp, w: near > 0 ? (h01(c.i * 5 + j * 11) - .5) * 26 * near : 0, s: c.s, side: (j + 40) % 2 === 1, h: .35 + .75 * near, life: .34 + .42 * z * near + (j < 1 ? .1 : 0), age: 0, fa: 1 - clamp((v - c.len * .50) / (c.len * .48)) }); } }
+        for (let i = 0; i < 50; i++) { const e = i < 18 ? 1 : 0, c = pick(CH), a = Math.random() < .7 ? c.a + rnd(-.22, .22) : rnd(0, 6.283); B.spark(tx + Math.cos(a) * 20, cy + Math.sin(a) * 20, a, rnd(260, 1100), e); } },
+      upd(dt) { for (const b of BIT) { b.age += dt; const d = Math.exp(-3.0 * dt); b.vx *= d; b.vy *= d; b.w *= Math.exp(-1.6 * dt); b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; }
+        if (B.rs > .5 && B.st.out < 0) { B.em = (B.em || 0) + dt * 6; while (B.em >= 1) { B.em--; const s = Math.random() < .5 ? -1 : 1; B.PS.add({ kind: 'ember', x: tx + s * rnd(8, 26), y: cy + rnd(-40, 70), vx: s * rnd(2, 12), vy: -rnd(20, 50), drag: .5, g: -9, wob: 20, s: rnd(.9, 1.9), life: rnd(1, 2), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } } },
+      draw() { const t = B.t, rs = B.rs, f = B.f;
+        if (rs < 0) { const r = radius(t), hv = heave(t), pr = press(t), cr = crush(t);
+          if (t > T.core && r > 1.5) { add(() => { lglow(tx, cy, r * 3.4, '80,220,36', (.30 + .4 * hv + .25 * pr)); }); 
+            // the core: a knot of fel fire. Uneven points in every direction, longest upward, melting into one hot mass off its middle
+            dflames(CORE.map(([a, w, h, d], i) => { const a2 = a + .16 * wave(t * 1.6 + i, i); return { x: tx + r * .12 + Math.cos(a2) * r * d, y: cy + r * .34 + Math.sin(a2) * r * d, a: a2 - .62 * Math.cos(a2), w: w * r, h: h * r * (.86 + .22 * wave(t * 7 + i * 2, i)) * (1 + .35 * hv), lean: 4 * Math.sin(i * 3), curl: 6, ph: i * 1.7, sp: 10 }; }), t, 1);
+            for (const [k, c, sd] of [[.86, FEL4[1], 2], [.62, FEL4[2], 5], [.34, FEL4[3], 9]]) fillP([...Array(9)].map((_, i) => { const a = (i + .7 * h01(i + sd)) / 9 * 6.283, q = r * k * (.62 + .5 * h01(i * 3 + sd)) * (1 + .08 * wave(t * 6 + i, i)); return [tx + r * (.06 + .10 * (1 - k)) + Math.cos(a) * q, cy + r * (.22 + .12 * (1 - k)) + Math.sin(a) * q * .82]; }), c);
+            // where a chain has it, it is pinched dark
+          }
+          if (r > .5 || t > T.crush) for (const c of [CH[4], CH[2], CH[3], CH[0], CH[1]]) chain(c); else for (const c of CH) chain(c);
+          for (const c of CH) { const k = t - c.at; if (k > 0 && k < .25) { const [x, y] = at(c, t, r * .9); add(() => lglow(x, y, 48 * (c.s / 36), '190,255,90', .8 * (1 - k / .25) ** 2)); } }
+          if (t > T.dark - .04) B.point(tx, cy, clamp((t - T.dark) / (T.rel - T.dark))); }
+        else { const b = Math.exp(-rs * 5), g = eOut(clamp(rs / .10)), die = eInOut(clamp((rs - .10) / .28)); add(() => { lglow(tx, cy, 310 * g, '95,215,35', .42 * b); lglow(tx, cy, 150 * g, '190,255,90', .60 * b); });
+          // the fire leaves along the lines the chains held, longest where the heaviest were
+          if (die < 1) { const J = []; for (const c of CH) { J.push([c.a, 5.6 * c.s, 1.5 * c.s, c.i]); J.push([c.a + .26 + .1 * h01(c.i), 2.9 * c.s, .95 * c.s, c.i + 6]); J.push([c.a - .22 - .16 * h01(c.i * 3), 2.1 * c.s, .8 * c.s, c.i + 12]); } J.push([1.45, 92, 34, 21], [-3.05, 74, 26, 23], [-.35, 84, 28, 25]); dflames(J.map(([a, h, w, ph]) => ({ x: tx + Math.cos(a) * 4, y: cy + Math.sin(a) * 4, a, w: w * (1 - die) ** .8, h: h * g * (1 - .25 * die), lean: 5 * Math.sin(ph), curl: 7, ph, sp: 14 })), t, 1 - die ** 1.3); add(() => lglow(tx, cy, 60 * g, '250,255,215', Math.exp(-rs * 13))); }
+          for (const s of [false, true]) for (const q of BIT) if (q.side === s && q.age < q.life) { const u = q.age / q.life; link(q.x, q.y, q.a, q.s * (1 - .25 * u), s, clamp(q.h * (1.25 - u * 1.1)), q.fa * clamp((1 - u) * 2.6)); }
+          // three broken links are left turning in the air, cooling back to iron
+          { const k = clamp((rs - .30) / .4) * (1 - clamp((rs - 4.2) / 1.6)); if (k > 0) [[-92, 44, 34, .5, false, .40], [84, -52, 27, 2.2, true, -.55], [106, 34, 30, 1.1, false, -.30]].forEach(([x, y, z, a, sd, w], i) => { const X = tx + x * (1 + .10 * (1 - Math.exp(-rs))), Y = cy + y + 4 * wave(t * .9 + i * 2, i), h = clamp(.85 * Math.exp(-rs * (.45 + .2 * i))); add(() => lglow(X, Y, z * 1.2, '90,230,40', .4 * h * k)); link(X, Y, a + w * (1.6 * (1 - Math.exp(-rs * 1.2)) + .25 * rs), z, sd, h, k); }); }
+          B.own((rs - .1) * 2.5); B.item(tx, cy + B.HR * popIn(rs) / 2 + 3 * Math.sin(rs * 1.7) * clamp(rs - .5), popIn(rs) * lerp(.7, 1, eOut(clamp(rs / .05))), Math.exp(-rs * 2.0) * .95); } } }; });
+
+// ---------- sounds: each scene its own material. Fire and low notes, a hum that is torn, struck iron ----------
+defSound('LR1', 5, () => { const T = {}; tone(49, 2.0, .13, 'sine', .1, 1.2, .8); tone(98, .7, .05, 'triangle', .15, 1.5, .1);
+  [[.62, 146.8], [.92, 174.6], [1.16, 155.6], [1.36, 196], [1.52, 220], [1.65, 207.7], [1.75, 261.6], [1.83, 233.1], [1.89, 293.7]].forEach(([a, f], i) => { tone(f / 2, .20, .13, 'triangle', a, .7); bell(f, .7, .045 + .004 * i, a + .01); tone(70, .10, .14, 'sine', a, .5); });   // each rune: a low thump and a dark bell, never a scale going up
+  tone(82, .42, .13, 'sawtooth', 2.0, 1.9, .3); tone(660, .2, .014, 'sine', 2.42, 1.25, .08);
+  const h = 2.62; tone(58, 1.8, .52, 'sine', h, .42); tone(29, 2.4, .34, 'sine', h); tone(116, .2, .22, 'triangle', h, .35); tone(78, 1.0, .13, 'sawtooth', h + .02, .55, .01); [1, 1.189, 1.498, 2].forEach((m, i) => bell(196 * m, 2.4, .07, h + .06 + i * .05)); bell(493.9, 1.9, .05, h + .70); tone(98, .3, .12, 'sine', h + .70, .7); });
+defSound('LR2', 5, () => { [[.15, 1], [.40, 1.25], [.70, 1.6]].forEach(([a, k]) => { tone(180 * k, .09, .10 * k, 'sawtooth', a, .45); tone(66, .16, .12 * k, 'sine', a, .6); });   // three tears
+  tone(70, .5, .26, 'sawtooth', 1.0, .6, .02); tone(55, .4, .26, 'sine', 1.0, .6); [110, 116.5, 165].forEach((f, i) => tone(f, 1.05, .045, 'triangle', 1.05 + i * .03, 1.32, .25));   // ripped wide; it hums, and the hum climbs
+  tone(330, .20, .09, 'triangle', 1.98, .22); tone(120, .2, .2, 'sine', 2.10, .4); tone(740, .22, .014, 'sine', 2.2, 1.2, .08);
+  const h = 2.42; tone(74, 1.4, .46, 'sine', h, .45); tone(37, 2.0, .32, 'sine', h); tone(220, .12, .16, 'sawtooth', h, .3); [1, 1.26, 1.498, 1.888].forEach((m, i) => bell(233 * m, 2.2, .07, h + .04 + i * .035)); bell(698.5, 1.8, .04, h + .38); });
+defSound('LR3', 5, () => { tone(55, 2.0, .11, 'sine', .1, 1.15, .5);
+  const iron = (a, k, g) => { [1, 2.76, 5.4].forEach((m, i) => tone(172 * k * m, [.34, .22, .12][i], g * [.13, .06, .025][i], i ? 'sine' : 'triangle', a, .985)); tone(80, .11, g * .2, 'sine', a, .5); };   // a struck bar: three tones that don't agree
+  [[.56, .82, 1], [.84, .76, 1.1], [1.06, 1.12, .8], [1.20, .95, .9], [1.30, 1.3, .7]].forEach(q => iron(...q));
+  [[1.50, .9], [1.74, 1.15], [1.95, 1.5]].forEach(([a, k]) => { tone(62 * k, .22, .16 * k, 'sawtooth', a, 1.25, .02); tone(310 * k, .18, .022, 'triangle', a + .02, 1.08, .03); }); tone(98, .14, .2, 'triangle', 2.16, .5); tone(700, .2, .013, 'sine', 2.32, 1.2, .08);
+  const h = 2.52; tone(66, 1.3, .48, 'sine', h, .45); tone(33, 2.0, .32, 'sine', h); iron(h, .7, 1.7); iron(h + .015, 1.05, 1.2); iron(h + .035, 1.45, .9); [1, 1.26, 1.498, 2].forEach((m, i) => bell(207.7 * m, 2.2, .07, h + .06 + i * .04)); bell(622, 1.8, .045, h + .42); });
+// ---------- THE DARK PORTAL: the gate's art ----------
+// Painted once into two pictures of the same stone: dead (cold violet, light from above) and lit (green light out of the opening).
+// The landing only fades between them, so in the game it is two textures. y goes up from the ground, x from the middle.
+const GATE = { S: 2.4, W: 520, H: 420, OX: 260, OY: 14, HW: 88, Y0: 34, Y1: 234, C: [0, 134] };
+const VIO = [[7, 6, 12], [15, 13, 23], [27, 24, 39], [42, 37, 58], [62, 55, 82], [90, 81, 113], [130, 120, 152]], GRN = [[8, 26, 12], [20, 66, 21], [44, 124, 33], [104, 200, 52], [198, 252, 112], [244, 255, 206]];
+const ramp = (R, v) => { v = clamp(v, 0, R.length - 1.001); const i = Math.floor(v); return mixC(R[i], R[i + 1], v - i); };
+function paintGate(lit) { const c = document.createElement('canvas'); c.width = GATE.W * GATE.S; c.height = GATE.H * GATE.S; const keep = ctx; ctx = c.getContext('2d'); ctx.setTransform(GATE.S, 0, 0, -GATE.S, GATE.OX * GATE.S, (GATE.H - GATE.OY) * GATE.S);
+  let sd = 1, side = 1; const R = () => h01(sd++ * 1.37), [CX, CY] = GATE.C;
+  const col = (v, k, a = 1) => { const q = lit ? mixC(ramp(VIO, v * 1.02), ramp(GRN, v * .48 + k * 2.3), clamp(k * 1.7)) : ramp(VIO, v); return `rgba(${q.join(',')},${a})`; };
+  const near = (x, y) => 1 / (1 + (Math.hypot(Math.max(0, Math.abs(x) - 70), Math.max(0, Math.abs(y - CY) - 84)) / 62) ** 2);   // how much of the opening's light gets there
+  // one stone: flat tone, painted strokes inside it, and each edge lighter or darker by where it faces
+  function stone(P, v, k = 0, o = {}) { let A = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); const s = A > 0 ? 1 : -1;
+    ctx.save(); poly(P); ctx.fillStyle = col(v, k); ctx.fill(); ctx.clip();
+    // broad strokes: the brush follows the longer side
+    const n = o.n ?? Math.min(70, Math.max(4, (x1 - x0) * (y1 - y0) / 95)), tall = o.tall ?? (y1 - y0 > x1 - x0); for (let i = 0; i < n; i++) { const x = lerp(x0, x1, R()), y = lerp(y0, y1, R()), L = (7 + 22 * R()) * (o.fine ? .5 : 1), w = (1.2 + 3.6 * R()) * (o.fine ? .5 : 1), d = (R() - .5) * 5, up = (y - y0) / (y1 - y0 || 1), dv = (R() - .52) * 1.15 + (lit ? 0 : (up - .5) * .7), kk = k * (.75 + .5 * R()); fillP(tall ? [[x, y - L / 2], [x + w, y - L * .1], [x + d * .4 + w * .6, y + L / 2], [x + d * .4 - w * .3, y + L * .2]] : [[x - L / 2, y], [x - L * .1, y + w], [x + L / 2, y + d * .3 + w * .5], [x + L * .2, y + d * .3 - w * .3]], col(v + dv, kk, .42)); }
+    // edges
+    const e = o.e ?? 1; if (e > 0) P.forEach((p, i) => { const q = P[(i + 1) % P.length], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); if (l < 1.5) return; const nx = dy / l * s, ny = -dx / l * s, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, sky = nx * -.25 + ny * .97; let dv = sky > .25 ? 1.35 * sky : sky < -.3 ? -1.0 : .15, kk = k; if (lit) { const tx = CX - mx, ty = CY - my, tl = Math.hypot(tx, ty) || 1, fc = (nx * tx + ny * ty) / tl, g = near(mx, my); dv = fc > .2 ? .6 + 1.4 * fc * g : -.7; kk = fc > .1 ? Math.max(k, (.25 + .95 * fc) * g) : k * .6; }
+        const w = (o.w ?? 1.7) * e, j = (R() - .5) * .8; ctx.fillStyle = col(v + dv, kk, .92); poly([p, q, [q[0] - nx * w * (.5 + R() * .7) - dx / l * w * .7, q[1] - ny * w * .8 - dy / l * w * .7], [mx - nx * (w * 1.25 + j), my - ny * (w * 1.25 + j)], [p[0] - nx * w * (.5 + R() * .7) + dx / l * w * .7, p[1] - ny * w * .8 + dy / l * w * .7]]); ctx.fill(); });
+    ctx.restore(); }
+  const dark = (P, a = 1) => fillP(P, lit ? `rgba(5,10,7,${a})` : `rgba(4,3,8,${a})`);
+  // a cut in the stone: dark wedge, with the lip that catches light
+  function cut(x0, y0, x1, y1, w, v = 3, k = 0) { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, mx = lerp(x0, x1, .45) + nx * l * .06 * (R() - .5) * 2, my = lerp(y0, y1, .45) + ny * l * .06 * (R() - .5) * 2; fillP([[x0 + nx * w * .5, y0 + ny * w * .5 - w * .8], [mx + nx * w * .5, my + ny * w * .5 - w * .8], [x1, y1 - w * .4], [mx - nx * w * .5, my - ny * w * .5 - w * .4], [x0 - nx * w * .4, y0 - ny * w * .4 - w * .4]], col(v + 1.1, k, .8)); dark([[x0 + nx * w * .5, y0 + ny * w * .5], [mx + nx * w * .55, my + ny * w * .55], [x1, y1], [mx - nx * w * .45, my - ny * w * .45], [x0 - nx * w * .5, y0 - ny * w * .5]], .92); }
+  function crack(x, y, a, len, w, v, k) { let n = 3 + Math.floor(R() * 2); for (let i = 0; i < n; i++) { const l = len / n * (.7 + .6 * R()), x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; cut(x, y, x2, y2, w * (1 - i / n), v, k); if (R() > .55) cut(x2, y2, x2 + Math.cos(a + 1) * l * .6, y2 + Math.sin(a + 1) * l * .6, w * .6 * (1 - i / n), v, k); x = x2; y = y2; a += (R() - .5) * 1.1; } }
+  // a thorn of stone from base b to tip e, bowed by q; two faces
+  function thorn(bx, by, ex, ey, w, q, v, k = 0) { const dx = ex - bx, dy = ey - by, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l, at = (u, s) => { const o = q * Math.sin(Math.PI * u) , ww = w * (1 - u) ** .8 * s; return [bx + dx * u + nx * (o + ww), by + dy * u + ny * (o + ww)]; }, U = [0, .2, .42, .65, .84, 1]; const L = U.map(u => at(u, .5)), M = U.map(u => at(u, -.08)), Rr = U.map(u => at(u, -.5)); stone(L.concat(Rr.slice().reverse()), v, k, { n: 6, e: .8 }); ctx.save(); poly(M.concat(Rr.slice().reverse())); ctx.fillStyle = lit ? col(v - .9, k * .6, .85) : col(v - 1.2, 0, .85); ctx.fill(); ctx.restore(); }
+  const both = fn => { for (const s of [-1, 1]) { side = s; ctx.save(); ctx.scale(s, 1); fn(s); ctx.restore(); } };
+
+  // --- the pillars and the inside of the frame
+  both(s => { stone([[100, 30], [100, 240], [190, 240], [195, 30]], 2.1, .10, { n: 60 });
+    // courses of blocks, none the same height
+    for (const [y, a, b] of [[84, 100, 193], [139, 100, 191], [197, 100, 190]]) cut(b, y + (s > 0 ? 2 : -3), a, y, 1.7, 2.2, .1); cut(166, 84, 168, 139, 1.4, 2.2); cut(176, 139, 175, 197, 1.3, 2.2); cut(181, 32, 180, 84, 1.3, 2.2);
+    // the carved strip on the outer edge
+    stone([[177, 36], [177, 236], [189, 236], [193, 36]], 2.7, 0, { n: 26 }); for (let y = 46, i = 0; y < 228; i++) { const h = 10 + 6 * R(); dark([[180, y], [186, y + h * .45], [181, y + h], [183.5, y + h * .5]], .75); y += h + 4 + 3 * R(); }
+    stone([[88, 34], [88, 236], [101, 238], [101, 28]], 3.4, .95, { n: 34, tall: true, w: 2.4 }); for (const y of [70, 118, 160, 205]) cut(89, y + 4 * R(), 100, y - 2 + 5 * R(), 1.5, 3.6, .9); });
+  // --- the podium, the stairs
+  both(s => { stone([[70, 0], [76, 16], [228, 16], [240, 0]], 2.4, .12, { n: 40, tall: false }); stone([[78, 14], [82, 28], [204, 28], [212, 14]], 2.8, .22, { n: 34, tall: false }); for (const x of [112, 151, 189]) cut(x, 15, x + 3, 1, 1.4, 2.6); for (const x of [101, 140, 176]) cut(x, 27, x - 2, 15, 1.2, 2.8); });
+  { const ST = [[34, 74], [29.5, 76], [24.4, 79], [18.6, 82], [12.6, 86], [6, 90], [-1.5, 95]]; for (let i = 0; i < 6; i++) { const [ya, wa] = ST[i], [yb, wb] = ST[i + 1], m = lerp(ya, yb, .46); stone([[-wa, ya], [wa, ya], [wa + 1.4, m], [-wa - 1.4, m]], 3.6 - i * .16, .95 - i * .10, { n: 16, tall: false, e: .5 }); stone([[-wa - 1.4, m], [wa + 1.4, m], [wb, yb], [-wb, yb]], 1.5, .22, { n: 10, tall: false, e: 0 }); for (let q = 0; q < 3; q++) { const x = (q - 1) * wa * .62 + 34 * (R() - .5), v = 7 + 16 * R(); dark([[x, ya + .4], [x + 1.3, ya + .4], [x + 1, yb], [x - .4, yb]], .75); if (R() > .35) fillP([[x + 1.3, ya + .2], [x + v, ya + .2], [x + v - 3, m], [x + 1.6, m]], col(2.0, .1, .7)); } } }
+  both(s => { stone([[73, 35], [83, 41], [90, 37], [112, 0], [94, -2]], 3.0, .35, { n: 16 }); for (const [x, y, h, w] of [[82, 38, 17, 7], [90.5, 23, 15, 6.5], [100, 8, 16, 7.5]]) thorn(x, y, x + 3, y + h, w, 1.2, 4, .4); });
+  // --- the two guardians: hooded, robed, hands on a sword. Stone, part of the wall
+  both(s => { ctx.save(); ctx.translate(140, 0); const k0 = .20; dark([[-40, 28], [-42, 160], [-30, 214], [30, 214], [44, 160], [42, 28]], .55);
+    stone([[-38, 26], [-36, 45], [38, 45], [42, 26]], 3.0, .3, { n: 18, tall: false }); cut(8, 44, 11, 27, 1.2, 3);
+    // robe
+    stone([[-30, 44], [-34, 58], [-29, 98], [-25, 140], [-22, 178], [22, 178], [26, 140], [30, 98], [36, 58], [33, 44]], 3.3, k0, { n: 60, tall: true, w: 2.4 });
+    for (const [x0, x1, y, w, dv] of [[-24, -17, 128, 7, 0], [-13, -10, 118, 6, 0], [9, 8, 116, 7, 0], [17, 13, 126, 5, 0], [27, 20, 120, 6, 0]]) { dark([[x0 - w / 2, 45], [x0 + w / 2, 45], [x1 + .6, y - 20 * R()], [x1 - .4, y]], .60); fillP([[x0 + w / 2, 45], [x0 + w / 2 + 3.4, 45], [x1 + 1.4, y - 22], [x1 + .6, y - 16]], col(4.7, x0 < 0 ? .42 : .08, .8)); }
+    // the hem breaks over the plinth
+    for (const x of [-28, -19, -7, 4, 14, 23]) fillP([[x, 44], [x + 7, 44], [x + 5, 49 + 3 * R()], [x + 2, 50]], col(4.3, x < 0 ? .45 : .1, .7));
+    // sleeves hang from the wrists
+    for (const q of [-1, 1]) { const kk = q < 0 ? .34 : .06; stone([[q * 20, 182], [q * 35, 170], [q * 38, 142], [q * 33, 112], [q * 24, 104], [q * 14, 124], [q * 5, 139], [q * 6, 151], [q * 15, 160]], 3.8, kk, { n: 26, tall: true, w: 2 }); dark([[q * 14, 125], [q * 24, 106], [q * 29, 116], [q * 20, 132], [q * 9, 141]], .72); fillP([[q * 33, 166], [q * 35, 142], [q * 30, 118], [q * 31, 142]], col(4.9, kk, .75)); fillP([[q * 25, 170], [q * 27, 148], [q * 19, 134], [q * 22, 150]], col(2.2, kk, .7)); }
+    // the sword, point down
+    stone([[-5.4, 133], [5.4, 133], [4.6, 72], [0, 50], [-4.6, 72]], 5.0, .3, { n: 8, tall: true, w: 1 }); fillP([[0, 132], [5, 132], [4.3, 72], [0, 52]], col(3.2, .05, .9)); stone([[-19, 131], [-20, 137], [-6, 140], [6, 140], [20, 137], [19, 131], [5, 133], [-5, 133]], 5, .25, { n: 6, e: .8 }); stone([[-2.6, 138], [-2.6, 160], [2.6, 160], [2.6, 138]], 3, .1, { n: 3 }); stone([[0, 158], [-4.6, 163], [0, 169], [4.6, 163]], 5.2, .2, { n: 2, e: .7 });
+    // two fists, one over the other, fingers cut in
+    for (const [y, w, kk] of [[141, 9.5, .30], [149.5, 8.6, .22]]) { stone([[-w, y - 3.4], [-w - 1, y + 1], [-w + 2, y + 4.4], [w - 2, y + 4.6], [w + 1, y + 1], [w, y - 3.2], [0, y - 4.4]], 4.6, kk, { n: 5, e: 0 }); fillP([[-w + 1, y + 2.4], [w - 1, y + 2.8], [w - 2, y + 4.6], [-w + 2, y + 4.4]], col(5.5, kk, .8)); for (const x of [-4.6, -.2, 4.4]) dark([[x - .5, y - 4], [x + .7, y - 4], [x + .4, y + 2.4]], .6); }
+    // shoulders, hood
+    for (const q of [-1, 1]) { stone([[q * 12, 186], [q * 27, 188], [q * 40, 175], [q * 41, 164], [q * 30, 161], [q * 15, 172]], 4.2, q < 0 ? .36 : .05, { n: 12, w: 2 }); cut(q * 38, 170, q * 18, 180, 1.2, 4.2); }
+    stone([[-19, 168], [-21, 190], [-16, 208], [-7, 221], [1, 230], [9, 221], [17, 207], [21, 190], [18, 168], [0, 160]], 4.3, .18, { n: 26, tall: true, w: 2.6 }); fillP([[1, 229], [9, 220], [17, 206], [21, 190], [18, 169], [13, 176], [14, 193], [8, 210]], col(2.7, .02, .75));
+    ctx.fillStyle = lit ? 'rgb(3,7,4)' : 'rgb(3,2,6)'; poly([[-12.5, 176], [-13, 194], [-9, 206], [0, 212], [9, 206], [13, 194], [12.5, 176], [5, 172], [-5, 172]]); ctx.fill(); fillP([[-13, 193], [-9, 206], [0, 212], [0, 209], [-7, 203], [-10.6, 193]], col(5.2, .4, .8));
+    // the face: cut stone, deep in the shade: a brow, a long nose, hollow cheeks, a collar
+    fillP([[-10, 199], [-3, 202], [3, 202], [10, 199], [9, 195], [2.4, 196], [1.8, 185], [-1.8, 185], [-2.4, 196], [-9, 195]], col(1.7, .2, 1)); fillP([[-9, 190], [-3.4, 187], [-2.2, 180], [2.2, 180], [3.4, 187], [9, 190], [7.4, 178], [0, 174], [-7.4, 178]], col(1.2, .1, 1)); stone([[-14, 178], [-5, 173], [5, 173], [14, 178], [11, 166], [0, 162], [-11, 166]], 3.7, .15, { n: 6, tall: false });
+    crack(20, 120, -1.9, 34, 1.5, 3.4, .1); ctx.restore(); });
+  // --- the lintel
+  both(s => { const chip = s > 0; stone([[0, 238], [0, 310], [222, 310], [230, 282], chip ? [238, 262] : [240, 268], chip ? [231, 258] : [241, 250], [220, 238]], 2.5, .06, { n: 90, tall: false, w: 2.4 });
+    // the end stone with its round carving
+    dark([[180, 253], [179, 301], [217, 301], [226, 262], [220, 253]], .55); stone([[183, 256], [182, 298], [214, 298], [222, 262], [217, 256]], 2.9, .03, { n: 18 }); { const X = 200, Y = 277, ring = (r0, r1, v) => { const P = [], Q = []; for (let i = 0; i <= 22; i++) { const a = i / 22 * 6.283, j = 1 + .03 * (R() - .5); P.push([X + Math.cos(a) * r1 * j, Y + Math.sin(a) * r1 * j]); Q.push([X + Math.cos(a) * r0 * j, Y + Math.sin(a) * r0 * j]); } fillP(P.concat(Q.reverse()), v); }; ring(0, 16.5, col(1.0, 0)); ring(12, 16, col(3.7, .04)); ring(14.6, 16.2, col(5, .04, .8)); fillP([[X - 7, Y + 6], [X, Y + 9], [X + 7, Y + 6], [X + 5, Y - 1], [X + 1.5, Y - 9], [X, Y - 4], [X - 1.5, Y - 9], [X - 5, Y - 1]], col(4, .04)); dark([[X - 5, Y + 4], [X - 1.4, Y + 2], [X - 4, Y + 1]]); dark([[X + 5, Y + 4], [X + 1.4, Y + 2], [X + 4, Y + 1]]); }
+    // three short columns in front of a dark recess
+    dark([[108, 250], [108, 306], [176, 306], [176, 250]], .75); for (const [x, w] of [[126, 7], [148.5, 7.6]]) { stone([[x - w, 252], [x - w * .4, 268], [x, 298], [x + w * .5, 270], [x + w, 252]], 2.5, .08, { n: 5, e: .8 }); dark([[x - 2, 256], [x, 278], [x + 2, 256]], .6); } for (const [x, w] of [[113, 5.6], [137, 5], [161, 5.2], [173, 4.4]]) stone([[x - w, 246], [x - w * .8, 308], [x + w * .8, 308], [x + w, 246]], 3.7, .09, { n: 12, tall: true, w: 2 });
+    // the serpent's coil, cut beside the head
+    dark([[34, 252], [33, 303], [103, 303], [103, 252]], .5); stone([[37, 254], [36, 301], [100, 301], [100, 254]], 1.9, .10, { n: 22 }); { const B = [[22, 262], [40, 274], [54, 291], [74, 296], [90, 288], [92, 273], [80, 263], [66, 266], [60, 276], [68, 282], [76, 278]], S2 = []; for (let i = 0; i < 60; i++) { const v = i / 59 * (B.length - 1), a = Math.min(B.length - 2, Math.floor(v)), f = v - a, g = j => B[clamp(j, 0, B.length - 1)], cr = d => { const [p0, p1, p2, p3] = [g(a - 1)[d], g(a)[d], g(a + 1)[d], g(a + 2)[d]]; return .5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); }; S2.push([cr(0), cr(1), 6.4 * (1 - (i / 59) ** 2.2) + .4]); } ribbon(S2.map(p => [p[0] + .6, p[1] - 1.8, p[2] + 1.2]), 1, lit ? 'rgba(4,9,6,.85)' : 'rgba(4,3,8,.85)'); ribbon(S2, 1, col(3.6, .16)); ribbon(S2.map(p => [p[0], p[1] + p[2] * .42, p[2] * .42]), 1, col(5.1, .16, .85)); for (let i = 3; i < 52; i += 4) { const p = S2[i]; dark([[p[0] - 1, p[1] - p[2] * .8], [p[0] + 1.5, p[1] + p[2] * .1], [p[0] + .6, p[1] - p[2] * .9]], .5); } }
+    // mouldings above and below
+    stone([[0, 306], [0, 320], [chip ? 208 : 214, 320], [226, 307]], 3.5, .04, { n: 30, tall: false }); for (let x = 40, i = 0; x < 206; i++) { const w = 5 + 4 * R(); dark([[x, 309], [x + w, 309], [x + w - 1, 314], [x + 1, 314]], .55); x += w + 3 + 3 * R(); }
+    stone([[0, 232], [0, 248], [231, 248], [chip ? 216 : 221, 235], [100, 232]], 3.3, .20, { n: 34, tall: false }); stone([[0, 229], [0, 236], [101, 238], [88, 229]], 3.8, 1, { n: 14, tall: false, e: .6 });
+    crack(chip ? 232 : 170, chip ? 262 : 306, chip ? 3.5 : -1.7, chip ? 44 : 34, 2.2, 2.8, .05); crack(104, 246, 1.9, 22, 1.4, 2.8, .1);
+    // --- on top: a block each side, with the stone claw that grips it and its thorns
+    thorn(192, 322, 210, 383, 19, -7, 4.0, .02); thorn(112, 330, 106, 360, 9, 2, 3.6, .02); stone([[108, 318], [104, 333], [200, 333], [196, 318]], 3.2, .02, { n: 24, tall: false }); for (let x = 112; x < 192;) { const w = 6 + 5 * R(); dark([[x, 322], [x + w, 322], [x + w, 326], [x, 326]], .5); x += w + 3 + 2 * R(); }
+    stone([[118, 332], [122, 343], [135, 352], [152, 355], [170, 350], [183, 341], [187, 332]], 3.6, .02, { n: 20, w: 2.4 }); cut(140, 352, 134, 336, 1.6, 3.6); cut(160, 352, 158, 337, 1.6, 3.6); for (const [x, y, ex, ey] of [[126, 343, 117, 314], [142, 345, 138, 310], [159, 344, 160, 312], [176, 342, 183, 316]]) thorn(x, y, ex, ey, 9, x < 150 ? -3 : 3, 4.6, .02);
+  });
+  // --- the great head over the middle: carved stone, thorns for a crown
+  both(s => { thorn(33, 322, 56, 344, 9, 3, 3.7, .03); thorn(27, 338, 47, 371, 10, 3, 4, .03); });
+  both(s => thorn(14, 346, 24, 388, 11, 2, 4.2, .03)); thorn(0, 348, 0, 397, 12, 0, 4.6, .03);
+  both(s => { dark([[0, 226], [12, 238], [26, 268], [38, 300], [38, 322], [0, 322]], .55); stone([[0, 354], [15, 351], [28, 340], [35, 320], [32, 299], [23, 284], [18, 262], [10, 243], [0, 230]], 4.0, .12, { n: 40, w: 2.4 });
+    stone([[0, 348], [9, 336], [13, 318], [8, 300], [7, 262], [0, 236]], 4.7, .14, { n: 14, tall: true, w: 1.4 }); dark([[10, 306], [27, 318], [29, 307], [17, 299]], .96); stone([[8, 311], [12, 320], [33, 328], [35, 320], [27, 317], [12, 306]], 5.2, .06, { n: 6, w: 1.6 }); stone([[17, 297], [32, 303], [30, 290], [21, 282]], 4.8, .14, { n: 6 }); dark([[3.4, 256], [7.6, 262], [6.8, 252]], .9); cut(19, 280, 9, 246, 1.8, 4, .15); for (const [x, y, h] of [[18.5, 268, 9], [15, 257, 8], [11, 247, 7]]) thorn(x, y, x + 2, y - h, 4.4, 0, 5.6, .2); cut(4, 340, 7, 322, 1.3, 4.4); cut(20, 345, 17, 330, 1.2, 4.2); });
+  // --- fire bowls
+  both(s => { stone([[204, 14], [208, 53], [226, 53], [231, 14]], 2.9, .06, { n: 20, tall: true }); stone([[200, 8], [202, 18], [233, 18], [236, 8]], 3.2, .06, { n: 8 }); stone([[203, 52], [205, 60], [229, 60], [231, 52]], 3.6, .06, { n: 8 }); stone([[206, 59], [200, 73], [234, 73], [228, 59]], 3.0, .12, { n: 10, w: 2 }); cut(219, 50, 217, 20, 1.2, 3); });
+  // --- the spiked weight that hangs on one side only
+  { for (let y = 236, i = 0; y > 196; i++) { if (i % 2) stone([[-216, y], [-216, y - 9], [-213, y - 9], [-213, y]], 3.6, 0, { n: 0, e: .6 }); else { stone([[-218.5, y], [-219, y - 8], [-216, y - 10], [-213, y - 10], [-210, y - 8], [-210.5, y], [-213, y + 1.5], [-216, y + 1.5]], 3.3, 0, { n: 0, e: .8 }); dark([[-216.4, y - 1], [-216.4, y - 7], [-212.6, y - 7], [-212.6, y - 1]]); } y -= 8; } for (const [x, y, ex, ey, w] of [[-224, 182, -246, 183, 11], [-205, 182, -186, 181, 11], [-214.5, 174, -214, 148, 12]]) thorn(x, y, ex, ey, w, 0, 3.8, .05); stone([[-226, 172], [-228, 190], [-222, 197], [-207, 197], [-201, 190], [-203, 172], [-209, 167], [-220, 167]], 3.3, .05, { n: 10, w: 2 }); stone([[-220, 176], [-220, 189], [-209, 189], [-209, 176]], 4.2, .08, { n: 3 }); }
+  // the opening is cut out: what is in it is drawn live
+  ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillRect(-GATE.HW, GATE.Y0, GATE.HW * 2, GATE.Y1 - GATE.Y0 - 5); ctx.globalCompositeOperation = 'source-over';
+  // the head and its jaw hang in front of the opening's top
+  ctx = keep; return c; }
+
+// ---------- what is drawn live ----------
+let GATEART = null;
+function gateArt() { if (GATEART) return GATEART; const mk = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c; };
+  // soft light the shape of the opening, and the shafts that leave it: light, no edges
+  const bloom = mk(600, 600, g => { for (const [b, a, k] of [[64, .55, 1.15], [30, .6, 1], [12, .5, .97]]) { g.filter = `blur(${b}px)`; g.fillStyle = `rgba(120,240,50,${a})`; g.fillRect(300 - 81 * k, 300 - 90 * k, 162 * k, 180 * k); } });
+  const shafts = mk(1000, 1000, g => { g.filter = 'blur(5px)'; g.globalCompositeOperation = 'lighter'; let a = .1, i = 0; while (a < 6.3) { const w = .02 + .11 * h01(i * 3 + 1) ** 1.6, L = 260 + 230 * h01(i * 7 + 2), al = .10 + .30 * h01(i * 11 + 5), gr = g.createRadialGradient(500, 500, 60, 500, 500, L); gr.addColorStop(0, `rgba(190,255,110,${al})`); gr.addColorStop(.4, `rgba(120,240,50,${al * .55})`); gr.addColorStop(1, 'rgba(70,210,30,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(500, 500); g.lineTo(500 + Math.cos(a - w) * L, 500 + Math.sin(a - w) * L); g.lineTo(500 + Math.cos(a + w) * L, 500 + Math.sin(a + w) * L); g.closePath(); g.fill(); a += .05 + .24 * h01(i * 13 + 3); i++; } });
+  const rim = mk(324, 360, g => { g.fillStyle = 'rgb(28,112,34)'; g.fillRect(0, 0, 324, 360); g.globalCompositeOperation = 'source-atop'; g.filter = 'blur(12px)'; g.strokeStyle = 'rgb(150,244,66)'; g.lineWidth = 34; g.strokeRect(0, 0, 324, 360); g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(30px)'; g.fillStyle = '#000'; g.beginPath(); g.moveTo(70, 82); g.bezierCurveTo(130, 44, 210, 50, 256, 76); g.bezierCurveTo(290, 140, 280, 230, 250, 290); g.bezierCurveTo(200, 322, 110, 318, 66, 282); g.bezierCurveTo(40, 220, 42, 140, 70, 82); g.fill(); });
+  const dead = paintGate(false), night = mk(dead.width, dead.height, g => { g.drawImage(dead, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgb(8,7,13)'; g.globalAlpha = .70; g.fillRect(0, 0, dead.width, dead.height); });
+  return GATEART = { dead, night, lit: paintGate(true), bloom, shafts, rim }; }
+// what every scene with this gate shares: its place, the rise, the ground it breaks, the dust, the eyes and the green inside
+function gateKit(T, tx, A) { const K = .92, G0 = 409, X = x => tx + x * K, Y = y => G0 - y * K, CY = Y(131.5), HW = 81, HH = 90;
+    const STAR = [...Array(58)].map((_, i) => ({ a: h01(i * 3 + 1) * 6.283, z: h01(i * 7 + 2), s: h01(i * 11) > .86 ? 1.7 : .5 + .7 * h01(i * 13), v: .05 + .07 * h01(i * 17), c: h01(i * 19) > .8 ? '170,255,150' : h01(i * 23) > .8 ? '255,196,150' : '225,238,255', r: .55 + .75 * h01(i * 29) }));
+    const art = (img, a, y0 = 0, y1 = GATE.H) => { if (a <= 0) return; const s = GATE.S; ctx.save(); ctx.globalAlpha *= clamp(a); ctx.drawImage(img, 0, (GATE.H - y1) * s, GATE.W * s, (y1 - y0) * s, tx - GATE.OX * K, G0 - (y1 - GATE.OY) * K, GATE.W * K, (y1 - y0) * K); ctx.restore(); };
+    // the inner edge burns in uneven lengths, thick and thin, never a ruled line
+    const EDGE = []; { let p = 0, i = 0; const per = 4 * (HW + HH), at = d => { d %= per; return d < 2 * HW ? [tx - HW + d, CY - HH, 0, 1] : d < 2 * HW + 2 * HH ? [tx + HW, CY - HH + d - 2 * HW, -1, 0] : d < 4 * HW + 2 * HH ? [tx + HW - (d - 2 * HW - 2 * HH), CY + HH, 0, -1] : [tx - HW, CY + HH - (d - 4 * HW - 2 * HH), 1, 0]; }; while (p < per) { const l = 16 + 46 * h01(i * 3 + 1), w = .8 + 2.6 * h01(i * 7 + 2), A0 = [], B0 = []; for (let j = 0; j <= 8; j++) { const [x, y, nx, ny] = at(p + l * j / 8), h = w * Math.sin(Math.PI * j / 8) ** .7; A0.push([x, y]); B0.unshift([x + nx * h, y + ny * h]); } EDGE.push({ P: [...A0, ...B0], p: i * 1.7 }); p += l * (.8 + .5 * h01(i * 5)); i++; } }
+    const WISP = [...Array(34)].map((_, i) => { const z = h01(i * 3 + 5), lv = i < 13 ? 0 : i < 25 ? 1 : 2; return { a: i * 2.399 + 1.1 * h01(i * 7), l: .9 + 1.5 * h01(i * 11 + 1), v: .34 + .30 * z, r: [.74, .88, 1.0][lv] + .10 * (z - .5), d: [.30, .34, .26][lv] * (.5 + .9 * h01(i * 13)), w: [5, 6.2, 5][lv] * (.45 + .9 * h01(i * 17 + 3)), o: [.75, .85, .95][lv], c: ['rgb(20,92,34)', 'rgb(52,164,36)', 'rgb(122,230,52)'][lv], hi: [null, 'rgb(98,212,46)', 'rgb(214,255,130)'][lv], p: i * 1.3 }; });
+    // in the opening. fill: how much green there is (0 black .. 1), hot: the surge, inn: everything drawn to the middle
+    function inside(t, fill, hot, inn, mid) { ctx.save(); ctx.beginPath(); ctx.rect(tx - HW, CY - HH, HW * 2, HH * 2); ctx.clip(); ctx.fillStyle = 'rgb(3,5,9)'; ctx.fillRect(tx - HW, CY - HH, HW * 2, HH * 2);
+      if (fill > .01) { ctx.save(); ctx.globalAlpha *= clamp(fill * 4);
+        // the whole square burns, then the green draws back to the frame and leaves the dark open
+        const op = lerp(.80, 1, clamp(mid)) * lerp(1.45, 1, fill), ro = Math.max(1, op); ctx.fillStyle = 'rgb(3,8,12)'; ctx.fillRect(tx - HW, CY - HH, HW * 2, HH * 2); ctx.drawImage(A.rim, tx - HW * ro, CY - HH * ro, HW * 2 * ro, HH * 2 * ro); if (mid < 1) { ctx.save(); ctx.globalAlpha *= (1 - mid) ** 1.3; ctx.fillStyle = 'rgb(140,238,62)'; ctx.fillRect(tx - HW, CY - HH, HW * 2, HH * 2); ctx.restore(); }
+        // long wisps of it wind inward from the frame, all one way, no two alike
+        for (const w of WISP) { const a0 = w.a + t * w.v, P = [], n = 26, br = .75 + .25 * wave(t * 1.7 + w.p, w.p); for (let j = 0; j <= n; j++) { const u = j / n, a = a0 + w.l * u, ca = Math.cos(a), sa = Math.sin(a), R = (w.r - w.d * u ** 1.5 + .025 * wave(u * 5 + t * 1.3 + w.p, w.p)) * op, pw = lerp(2.2, 7, clamp((R - .45) / .5)), sq = (Math.abs(ca) ** pw + Math.abs(sa) ** pw) ** (-1 / pw); P.push([tx + ca * sq * HW * R, CY + sa * sq * HH * R, w.w * br * Math.min(1, u * 5) ** .7 * (1 - u) ** .8 + .1]); } ctx.save(); ctx.globalAlpha *= w.o * clamp(mid * 2 - .3); ribbon(P, 1, w.c); if (w.hi) ribbon(P.map(p => [p[0], p[1], p[2]]), .38, w.hi); ctx.restore(); }
+        ctx.restore(); add(() => { lglow(tx - 26, CY + 24, 58, '18,110,104', .26 * fill * mid); lglow(tx + 24, CY - 20, 46, '140,62,30', .24 * fill * mid); }); }
+      add(() => { for (const s of STAR) { const z = (s.z + t * s.v) % 1, q = s.r * (.18 + .90 * z ** 1.1) * (1 - inn), x = tx + Math.cos(s.a + .4 * inn) * HW * .80 * q, y = CY + Math.sin(s.a + .4 * inn) * HH * .80 * q, al = Math.min(1, z * 5, (1 - z) * 5) * clamp(fill * 2 + inn) * (1 - eIn(inn)) * (.7 + .3 * Math.sin(t * 5 + s.a * 9)); if (al > .02) { lglow(x, y, s.s * 3, s.c, .5 * al); lglow(x, y, s.s, '255,255,255', al); } } });
+      if (hot > 0) add(() => { ctx.save(); ctx.translate(tx, CY); ctx.scale(1, HH / HW); lglow(0, 0, HW * 2.2 * clamp(hot * 1.6), '96,226,44', clamp(hot * .8)); lglow(0, 0, HW * .95 * clamp(hot * 1.6), '244,255,205', clamp(hot * 1.15)); ctx.restore(); }); ctx.restore(); }
+    const eye = (x, y, w, h, tilt, a) => { if (a <= 0) return; add(() => lglow(X(x), Y(y), w * 5.5, '110,240,45', .55 * a)); ctx.save(); ctx.globalAlpha *= clamp(a); ctx.translate(X(x), Y(y)); ctx.rotate(tilt); fillP([[-w, 0], [-w * .2, -h], [w, -h * .5], [w * .5, h * .8], [-w * .4, h]], 'rgb(120,238,50)'); fillP([[-w * .6, 0], [0, -h * .55], [w * .6, -h * .2], [w * .2, h * .5]], 'rgb(240,255,190)'); ctx.restore(); };
+    // --- the rise ---------------------------------------------------------------------------------------------------------
+    // three heaves out of the ground, none alike: a shove, a longer grind, then it drives home and stops dead
+    const up = t => { const p = (a, d) => clamp((t - a) / d); return .27 * eOut(p(T.h1, .20)) + .03 * p(T.h1 + .2, T.h2 - T.h1 - .2) + .30 * eInOut(p(T.h2, .24)) + .40 * p(T.h3, T.lock - T.h3) ** 1.7; }, SUNK = 408 * K, moving = t => (t > T.h1 && t < T.h1 + .18) || (t > T.h2 && t < T.h2 + .24) || (t > T.h3 && t < T.lock);
+    // the split in the ground: one crooked main line and a few short ones off it toward us; uneven, wide where it opens
+    const FIS = (() => { const P = [], n = 30; for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1; P.push([u * 232, 4.5 * wave(u * 3.1, 2) + 1.6 * (h01(i * 3 + 7) - .5), (3.4 + 3 * h01(i * 5 + 1)) * (1 - Math.abs(u) ** 3) + .3]); } const B = [[-176, 26, 15], [-118, -22, 22], [-64, -44, 13], [-22, 12, 26], [38, -14, 15], [86, 46, 24], [139, 20, 12], [188, 38, 17]].map(([x, dx, dy], i) => [0, .35, .7, 1].map((v, j) => [x + dx * v + (j % 3 ? 5 * (h01(i * 7 + j) - .5) : 0), dy * v, 3.4 * (1 - v) + .2])); return { P, B }; })();
+    // slabs of earth it shoulders aside: x, width, height, lean
+    const SLAB = [[-226, 34, 19, -.5], [-196, 26, 27, -.25], [-160, 44, 16, -.4], [-121, 24, 24, .2], [-92, 46, 13, -.15], [-68, 22, 25, .3], [-50, 30, 11, -.1], [24, 52, 10, -.08], [57, 26, 24, -.35], [76, 18, 13, .3], [128, 42, 20, .3], [171, 28, 28, .15], [205, 40, 17, .5], [234, 20, 12, .6]].map(([x, w, h, l], i) => { const P = [[-.5, -.25], [-.42 + .1 * h01(i), .55], [-.10 + .3 * (h01(i * 3) - .5), 1], [.30, .72 + .2 * h01(i * 5)], [.5, -.2]].map(([a, b]) => [a * w, b * h]); return { x, w, h, l, P, d: .02 + .10 * Math.abs(x) / 230 + .05 * h01(i * 7), i }; });
+    const slabs = (t, pull) => { const lk = clamp((t - T.lock) / .16); for (const q of SLAB) { const side = Math.abs(q.x) > 118, k = eOut(clamp((t - T.h1 - q.d) / .14)) * (.72 + .16 * eOut(clamp((t - T.h2) / .15)) + .12 * eOut(clamp((t - T.h3) / .15))) * (side ? 1 - .42 * eIn(lk) : 1 - eIn(lk)); if (k <= .02) continue; const jt = moving(t) ? 1.2 * Math.sin(t * 83 + q.i * 2) : 0, a = q.l * (.4 + .6 * k) * (side ? 1 : .8), ca = Math.cos(a), sa = Math.sin(a), M = (dx, dy, m = 1) => q.P.map(([x, y]) => [tx + q.x + (x * m * ca - y * m * sa) + dx, G0 + 7 - (x * m * sa + y * m * ca) * k + dy + jt]), Z = pull ? pull(M(0, 0), q.i) : M(0, 0); fillP(Z, 'rgb(17,15,25)'); fillP([Z[0], Z[1], Z[2], [lerp(Z[2][0], Z[0][0], .45) + 3, lerp(Z[2][1], Z[0][1], .55)]], 'rgb(38,34,52)'); fillP([Z[1], Z[2], Z[3], [lerp(Z[2][0], Z[3][0], .5), lerp(Z[2][1], Z[3][1], .5) + 3.4]], 'rgb(62,56,80)'); const gl = clamp((t - T.crack) / .3) * (1 - lk) * .8; if (gl > 0) fillP([Z[0], [lerp(Z[0][0], Z[1][0], .35), lerp(Z[0][1], Z[1][1], .35)], [lerp(Z[4][0], Z[3][0], .28), lerp(Z[4][1], Z[3][1], .28)], Z[4]], `rgba(96,214,44,${.55 * gl})`); } };
+    const fissure = t => { const gr = eOut(clamp((t - T.crack) / .30)), br = clamp((t - T.crack - .10) / .22), a = (1 - eInOut(clamp((t - T.lock) / .35))) * (.75 + .25 * wave(t * 13, 3)) * (moving(t) ? 1.25 : .9); if (a <= .02) return; const w = 1 + 1.3 * eOut(clamp((t - T.h1) / .2)), cutP = FIS.P.filter(p => Math.abs(p[0]) <= 236 * gr); ctx.save(); ctx.translate(tx, G0 + 4); add(() => { ctx.save(); ctx.globalAlpha *= clamp(a); ctx.scale(1, .16); lglow(0, 0, 250 * gr + 1, '90,230,40', .55); ctx.restore(); });
+      // light stands up out of it in uneven sheets
+      add(() => { for (let i = 0; i < 15; i++) { const x = (h01(i * 3 + 2) * 2 - 1) * 205, hh = (26 + 74 * h01(i * 5 + 3)) * (.55 + .45 * w / 2.3) * (.8 + .3 * wave(t * 5 + i, i)), ww = 5 + 17 * h01(i * 7 + 1); if (Math.abs(x) > 232 * gr) continue; const g = ctx.createLinearGradient(0, 0, 0, -hh); g.addColorStop(0, `rgba(140,245,60,${.34 * clamp(a)})`); g.addColorStop(1, 'rgba(90,220,40,0)'); fillP([[x - ww * .5, 0], [x + ww * .5, 0], [x + ww * .8 + x * .05, -hh], [x - ww * .7 + x * .05, -hh]], g); } });
+      ctx.globalAlpha *= clamp(a); for (const [k, c] of [[1.5, FEL4[0]], [1, FEL4[1]], [.45, FEL4[3]]]) { if (cutP.length > 2) ribbon(cutP.map(p => [p[0], p[1], p[2] * w * clamp((236 * gr - Math.abs(p[0])) / 40 + .1)]), k, c); if (br > 0) for (const b of FIS.B) if (Math.abs(b[0][0]) < 220 * gr) ribbon(b.map((p, j) => [p[0], p[1], p[2] * clamp(br * 4 - j + .2)]), k, c); } ctx.restore(); };
+    // dust: a low bank that rolls out along the ground from the foot of the gate, highest behind its front, and lies down as it goes
+    const BANK = [[T.h1, .32, 90, 70], [T.h2, .42, 150, 80], [T.lock, .85, 175, 92]].map(([at, pw, x0, go], i) => ({ at, pw, x0, go, i }));
+    const dust = (t, lit) => { for (const d of BANK) for (const s of [-1, 1]) { const life = .42 + .24 * d.pw, k = (t - d.at) / life; if (k <= 0 || k >= 1) continue; const go = 1 - Math.exp(-k * 3.4), xf = d.x0 + (d.go + (s > 0 ? 14 : 0)) * go, xb = d.x0 * .35 + d.go * .75 * k * k, H = 46 * d.pw ** .7 * Math.sin(Math.PI * Math.min(.5, k * 3)) * (1 - .72 * k), sd = d.i * 9 + (s > 0 ? 5 : 0);
+      [[1, [25, 22, 34], [19, 38, 23], .80], [.66, [45, 40, 59], [30, 66, 34], .85], [.40, [68, 61, 87], [46, 98, 44], .75]].forEach(([m, c0, c1, al], li) => { const n = 46, L = []; for (let j = 0; j <= n; j++) { const u = j / n, w = lerp(xb + li * (12 + 34 * d.pw), xf, u) - li * 5 * u, q = u * (2.2 + 4.2 * d.pw) - go * 1.1, bill = .30 + .70 * Math.abs(Math.sin(q * 1.9 + sd + li * .5)) ** .55 * (.50 + .50 * h01(Math.floor((q * 1.9 + sd + li * .5) / Math.PI) + 40 + sd)), env = Math.min(1, u * 2.2) * (.22 + .78 * u ** 1.6) * (1 - clamp((u - .93) / .07) ** 3); L.push([tx + s * (w + 5 * bill * u), G0 + 8 - H * m * bill * env]); } const Z = [...L, ...L.slice().reverse().filter((_, i) => i % 5 === 0).map(([x], i) => [x, G0 + 9 + (4 + 7 * d.pw) * h01(i * 3 + sd + li) * Math.min(1, i / 2, Math.abs(x - tx - s * xb) / 90)])]; ctx.save(); ctx.globalAlpha *= al * clamp((1 - k) * 1.9); ctx.fillStyle = rgbS(mixC(c0, c1, lit)); ctx.beginPath(); smoothPath(Z); ctx.fill(); ctx.restore(); }); } };
+    return { K, G0, X, Y, CY, HW, HH, art, inside, eye, up, SUNK, moving, slabs, fissure, dust, EDGE, STAR }; }
+OPTS.DP = felScene({ crack: .02, h1: .26, h2: .60, h3: .94, lock: 1.22, eyeL: 1.46, eyeR: 1.56, dark: 1.56, rel: 1.96, name: .66 }, { name: 'The Dark Portal', ny: 78 }, B => { const { T, tx } = B, A = gateArt(), { K, G0, X, Y, CY, HW, HH, art, inside, eye, up, SUNK, moving, slabs, fissure, dust, EDGE } = gateKit(T, tx, A), BITS = [];
+    return { release() { for (let i = 0; i < 22; i++) { const big = i < 7, a = (i % 2 ? 0 : Math.PI) + (i % 2 ? -1 : 1) * rnd(-.15, 1.45), v = rnd(big ? 380 : 260, big ? 760 : 900); BITS.push({ x: tx + Math.cos(a) * rnd(30, 76), y: CY + Math.sin(a) * rnd(24, 80), vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: big ? rnd(2.8, 4.8) : rnd(.7, 1.3), age: -rnd(0, .07), life: rnd(big ? .6 : .35, big ? 1.05 : .7), z: rnd(-1, 1) }); } },
+      upd(dt) { for (const p of BITS) { p.age += dt; if (p.age < 0) continue; const d = Math.exp(-3.1 * dt); p.vx *= d; p.vy = p.vy * d - 40 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } if (B.rs > 1.3 && B.st.out < 0) { B.em = (B.em || 0) + dt * 7; while (B.em >= 1) { B.em--; const s = Math.random() < .5 ? -1 : 1; B.PS.add({ kind: 'ember', x: tx + s * rnd(8, 34), y: CY + rnd(-40, 74), vx: s * rnd(2, 12), vy: -rnd(18, 46), drag: .5, g: -9, wob: 20, s: rnd(.9, 1.9), life: rnd(1, 2.1), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } } },
+      draw() { const t = B.t, rs = B.rs, k = (a, d) => clamp((t - a) / d), D = SUNK * (1 - up(t)), rise = t < T.lock, born = t > T.h1 ? 1 : 0, hush = rs < 0 ? eInOut(k(T.lock + .08, T.rel - T.lock - .16)) : 0, gone = rs >= 0 ? eInOut(clamp((rs - 1.35) / .95)) : 0, fl = 1 + .035 * wave(t * 9, 2);
+        // how lit the stone is
+        const L = rs < 0 ? 0 : (.74 + .95 * Math.exp(-rs * 3.2)) * fl * (1 - eInOut(clamp((rs - .95) / .9)));
+        const vis = born * (1 - gone);   // before the gate opens the stone sinks into the dark, all but the eyes
+        if (t < T.lock + .4) fissure(t);
+        if (vis > 0) { ctx.save(); ctx.globalAlpha *= vis;
+          // it stands on something: a dark floor, and the light on it
+          if (!rise) {           ctx.save(); ctx.translate(tx, G0 - 3); ctx.scale(1, .09); const g = ctx.createRadialGradient(0, 0, 60, 0, 0, 262); g.addColorStop(0, 'rgba(3,3,7,.85)'); g.addColorStop(1, 'rgba(3,3,7,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 262, 0, 7); ctx.fill(); ctx.restore(); }
+          if (L > .02) add(() => { ctx.save(); ctx.globalAlpha *= clamp(L * .55); ctx.drawImage(A.bloom, tx - 420, CY - 420, 840, 840); ctx.restore(); });
+          if (rise) { const jx = moving(t) ? 1.1 * Math.sin(t * 97) : 0, yg = D / K; ctx.save(); ctx.beginPath(); ctx.rect(tx - 300, -200, 600, G0 + 204); ctx.clip(); ctx.translate(jx, D); ctx.fillStyle = 'rgb(3,4,8)'; ctx.fillRect(tx - HW, CY - HH, HW * 2, HH * 2); art(A.dead, 1); const n = 140; for (let i = 0; i < n; i++) { const y0 = GATE.H * i / n, q = .85 * clamp(1 - (y0 - GATE.OY - yg) / 95) ** 1.6; if (q > .01 && y0 + 4 > yg) art(A.lit, q, y0, GATE.H * (i + 1) / n); } ctx.restore(); }
+          const fill = rs >= 0 ? 1 : 0, sg = rs >= 0 ? .95 * Math.exp(-rs * 15) : 0, dying = rs >= 0 ? eInOut(clamp((rs - .95) / .8)) : 0; if (!rise) inside(t, fill * (1 - dying), sg, 0, eOut(clamp((rs - .01) / .20)));
+          if (!rise) { art(A.dead, 1); art(A.night, hush); } if (!rise && rs < 0) { const q = .85 * (1 - eInOut(clamp((t - T.lock) / .3))); if (q > .01) for (let i = 0; i < 36; i++) art(A.lit, q * clamp(1 - i / 33) ** 1.6, GATE.H * i / 140, GATE.H * (i + 1) / 140); } if (L > 0) art(A.lit, L);
+          if (L > 1 && rs >= 0) add(() => art(A.lit, (L - 1) * .75));
+          // the frame's inner edge while the gate burns
+          const ed = rs < 0 ? 0 : 1 - dying; if (ed > .02) add(() => { ctx.save(); ctx.globalAlpha *= ed * (.7 + .3 * fl); for (const q of EDGE) { const a = clamp(.35 + .65 * wave(t * 3 + q.p, q.p)); fillP(q.P, `rgba(206,255,120,${a})`); } ctx.restore(); });
+          // the blast lights the bowls: one, then the other
+          { const bs = s => rs < 0 ? 0 : eOut(clamp((rs - (s < 0 ? .03 : .10)) / .12)) * (1 - dying), sg2 = rs >= 0 ? Math.exp(-rs * 4) : 0; for (const s of [-1, 1]) { const b = bs(s); if (b <= .02) continue; flames([[-9, 11, 17, 2], [-2, 15, 31, 5], [6, 13, 24, 1], [11, 8, 13, 8]].map(([dx, w, h, ph]) => ({ x: X(s * 217) + dx, y: Y(72), w: w * b ** .4, h: h * b * (1 + .8 * sg2) * (.85 + .25 * wave(t * 7 + ph + s, ph)), lean: s * (3 + 22 * sg2), curl: 5, ph: ph + s * 2, sp: 9 })), t, 1); add(() => lglow(X(s * 217), Y(84), 44, '100,230,45', .36 * b)); } }
+          ctx.restore(); }
+        if (t > T.h1 && gone < 1) { ctx.save(); ctx.globalAlpha *= 1 - gone; slabs(t); ctx.restore(); }
+        dust(t, t < T.lock ? .55 : .15);
+        // eyes: the guardians wake first and go out last; the serpent's when the gate does
+        const wake = at => t < at ? 0 : (1 + 1.1 * Math.exp(-(t - at) * 7)) * eOut(k(at, .08)), off = at => rs >= 0 ? 1 - clamp((rs - at) / .16) : 1; for (const [s, at, o] of [[-1, T.eyeL, 1.76], [1, T.eyeR, 1.90]]) for (const e of [-1, 1]) eye(s * 140 + e * 5, 193, 3.5, 1.9, -e * -.32, wake(at) * off(o) * (.9 + .1 * wave(t * 6 + s, e)));
+        if (rs >= 0) for (const e of [-1, 1]) eye(e * 20.5, 309, 6, 3.2, e * -.42, (.75 + .9 * Math.exp(-rs * 5)) * (1 - gone) * (1 - eInOut(clamp((rs - .95) / .7))));
+        if (rs >= 0) { const b = Math.exp(-rs * 5.2), g = eOut(clamp(rs / .16)); add(() => { ctx.save(); ctx.globalAlpha *= clamp(b * 1.25); const w = 1000 * lerp(.55, 1.12, g); ctx.drawImage(A.shafts, tx - w / 2, CY - w / 2, w, w); ctx.restore(); ctx.save(); ctx.globalAlpha *= clamp(b * b * .38); const q = 600 * lerp(.9, 1.75, g); ctx.drawImage(A.bloom, tx - q / 2, CY - q / 2, q, q); ctx.restore(); lglow(tx, CY, 80, '250,255,225', Math.exp(-rs * 26)); });
+          for (const p of BITS) { const q = p.age / p.life; if (q <= 0 || q >= 1) continue; const sp = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / sp, uy = p.vy / sp, l = clamp(sp * .017, 2.4, 11) + p.w * 1.3, w = p.w * (1 - q * .6), c = mixC([244, 255, 190], [84, 214, 34], clamp(q * 1.5)); ctx.save(); ctx.globalAlpha *= clamp((1 - q) * 2); add(() => lglow(p.x, p.y, w * 5, '110,235,35', .4)); fillP([[p.x + ux * l, p.y + uy * l], [p.x - uy * w + ux * l * .2 * p.z, p.y + ux * w + uy * l * .2 * p.z], [p.x - ux * l * .8, p.y - uy * l * .8], [p.x + uy * w * .7, p.y - ux * w * .7]], rgbS(c)); ctx.restore(); }
+          B.own((rs - .25) * 1.6);
+          // through the gate, at you
+          const kk = rs < .035 ? 0 : rs < .17 ? lerp(.04, 1.05, eOut(rs / .17)) : lerp(1.05, 1, eInOut(clamp((rs - .17) / .30))), hov = 3 * Math.sin((rs - .5) * 1.7) * clamp(rs - .5); B.item(tx, CY + B.HR * kk / 2 + hov, kk, Math.exp(-rs * 2) * .95); } } }; });
+defSound('DP', 5, () => { tone(41, 1.22, .16, 'sine', .02, 1.25, .2); tone(82, .24, .05, 'triangle', .03, .8, .04);   // the ground gives
+  [[.26, .20, 1], [.60, .24, .9], [.94, .27, 1.25]].forEach(([a, d, k]) => { tone(49 * k, d + .08, .20, 'sawtooth', a, 1.25, .02); tone(34, d + .12, .30, 'sine', a, 1.1, .02); for (let i = 0; i < 4; i++) tone([98, 116.5, 87.3, 103.8][i] * k, .055, .06, 'triangle', a + d * [0, .22, .55, .81][i], .7, .004); });   // three heaves: stone on stone
+  tone(52, .6, .50, 'sine', 1.22, .5); tone(104, .13, .26, 'triangle', 1.22, .4); tone(208, .06, .10, 'triangle', 1.225, .5);   // it locks. Then nothing
+  [[1.46, 92.5], [1.56, 87.3]].forEach(([a, f]) => { tone(f, .32, .11, 'triangle', a, .92, .02); tone(f * 4, .3, .024, 'sine', a, .97, .05); });   // two pairs of eyes
+  const h = 1.96; tone(55, 1.9, .60, 'sine', h, .42); tone(27.5, 2.5, .36, 'sine', h); tone(110, .18, .24, 'triangle', h, .35); tone(73.4, 1.2, .14, 'sawtooth', h + .01, .7, .01); [73.4, 110, 146.8].forEach((f, i) => tone(f, 1.3, [.08, .06, .04][i], 'triangle', h + .06, 1.01, .08));   // the gate opens: an open fifth, held while it burns
+  [[.05, 146.8], [.12, 164.8]].forEach(([a, f]) => tone(f, .22, .06, 'triangle', h + a, .75, .01)); [1, 1.189, 1.498, 2, 2.997].forEach((m, i) => bell(146.8 * m, 2.6, .075 - .006 * i, h + .05 + i * .05)); bell(740, 2, .045, h + .62); [[1.76, 87.3], [1.90, 92.5]].forEach(([a, f]) => tone(f, .3, .05, 'triangle', h + a, .8, .02)); });
+// ===== 6. the gate gets swallowed =====
+// The same gate and rise as the Dark Portal (gate.js). Then it opens too hard: its own stone cracks and is dragged in,
+// piece by piece, until one star is left. What went in comes out in one burst, with the weapon.
+
+// the gate broken into big pieces along jagged cracks: [x, y, weight] in gate units; weight pushes the cracks away from it
+const GSEED = [[0, 312, 5200], [-104, 272, 3000], [101, 268, 2600], [-203, 318, 5600], [200, 322, 5400], [-141, 136, 6400], [140, 126, 6800], [-204, 38, 600], [207, 34, 700], [-6, 14, 1500]];
+// when each goes: the ones that hold the opening first, then the beam, the head, the corners last. In uneven waves
+const GWHEN = [.225, .13, .175, .285, .315, .035, .07, .24, .20, 0];
+let GPARTS = null; const PS = 1.4, HWG = 81;   // the pieces' own size: near what the screen shows, so thin edges stay whole
+function gateParts() { if (GPARTS) return GPARTS; const A = gateArt(), S = PS, W = GATE.W, H = GATE.H, OX = GATE.OX, OY = GATE.OY, mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+  // under strain: half lit by what is behind it
+  const base = mk(W * S, H * S), bg = base.getContext('2d'); bg.imageSmoothingQuality = 'high'; bg.drawImage(A.dead, 0, 0, W * S, H * S); bg.globalAlpha = .55; bg.drawImage(A.lit, 0, 0, W * S, H * S);
+  const crack = mk(W * S, H * S), kg = crack.getContext('2d'), cells = [];
+  GSEED.forEach(([sx, sy, sw], i) => { let P = [[-OX, -OY], [W - OX, -OY], [W - OX, H - OY], [-OX, H - OY]];
+    GSEED.forEach(([qx, qy, qw], j) => { if (i === j || !P.length) return; const nx = qx - sx, ny = qy - sy, c = (qx * qx + qy * qy - sx * sx - sy * sy + sw - qw) / 2, f = p => nx * p[0] + ny * p[1] - c, O = []; P.forEach((p, k) => { const q = P[(k + 1) % P.length], a = f(p), b = f(q); if (a <= 0) O.push(p); if ((a < 0 && b > 0) || (a > 0 && b < 0)) { const u = a / (a - b); O.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]); } }); P = O; });
+    if (P.length < 3) return;
+    // jagged, the same from both sides of a crack
+    const J = []; P.forEach((p, k) => { const q = P[(k + 1) % P.length], fl = p[0] + p[1] * 1.37 > q[0] + q[1] * 1.37, [a, b] = fl ? [q, p] : [p, q], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 15)), sd = Math.round(a[0]) * 3 + Math.round(a[1]) * 7 + Math.round(b[0]) * 11, seg = [], dx = (b[0] - a[0]) / (l || 1), dy = (b[1] - a[1]) / (l || 1); for (let m = 1; m < n; m++) { const u = (m + .5 * (h01(sd + m * 3) - .5)) / n, o = 9 * (h01(sd + m * 5 + 1) - .5); seg.push([a[0] + (b[0] - a[0]) * u - dy * o, a[1] + (b[1] - a[1]) * u + dx * o]); } if (fl) seg.reverse(); J.push(p, ...seg); });
+    const px = J.map(([x, y]) => [(x + OX) * S, (H - OY - y) * S]), xs = px.map(p => p[0]), ys = px.map(p => p[1]), x0 = Math.max(0, Math.floor(Math.min(...xs))), y0 = Math.max(0, Math.floor(Math.min(...ys))), x1 = Math.min(W * S, Math.max(...xs)), y1 = Math.min(H * S, Math.max(...ys)), c = mk(x1 - x0, y1 - y0), g = c.getContext('2d'), path = h => { h.beginPath(); px.forEach((p, k) => h[k ? 'lineTo' : 'moveTo'](...p)); h.closePath(); };
+    g.translate(-x0, -y0); path(g); g.save(); g.clip(); g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-atop'; g.lineJoin = 'round'; path(g); g.strokeStyle = 'rgba(8,16,12,.9)'; g.lineWidth = 6; g.stroke(); g.restore();
+    path(kg); kg.strokeStyle = 'rgba(70,196,34,1)'; kg.lineWidth = 4.2; kg.stroke(); kg.strokeStyle = 'rgba(220,255,140,1)'; kg.lineWidth = 1.7; kg.stroke();
+    // what of it is really stone, in squares that can bend
+    const N = 30 * S, D = g.getImageData(0, 0, c.width, c.height).data, Q = []; let mx = 0, my = 0, mn = 0; for (let qy = 0; qy < c.height; qy += N) for (let qx = 0; qx < c.width; qx += N) { const w = Math.min(N, c.width - qx), h = Math.min(N, c.height - qy); let any = false; for (let yy = qy | 0; yy < qy + h - 1; yy += 3) for (let xx = qx | 0; xx < qx + w - 1; xx += 3) if (D[(yy * c.width + xx) * 4 + 3] > 40) { any = true; mx += xx; my += yy; mn++; } if (any) Q.push([qx, qy, w, h]); }
+    if (mn) cells.push({ i, c, x: x0 / S - OX, y: H - OY - y0 / S, Q, cx: (mx / mn + x0) / S - OX, cy: H - OY - (my / mn + y0) / S }); });
+  const ghost = mk(300, 320), hg = ghost.getContext('2d'); for (const [b, w, a, c] of [[20, 34, .62, '58,172,38'], [9, 9, .5, '110,220,58']]) { hg.filter = `blur(${b}px)`; hg.strokeStyle = `rgba(${c},${a})`; hg.lineWidth = w; hg.strokeRect(150 - HWG, 160 - 90, HWG * 2, 180); }
+  hg.globalCompositeOperation = 'destination-out'; hg.filter = 'blur(15px)'; for (const [x, y, q, a] of [[118, 66, 24, .8], [236, 128, 20, .75], [196, 254, 30, .85], [66, 206, 22, .7], [74, 96, 12, .5], [226, 226, 14, .6]]) { hg.fillStyle = `rgba(0,0,0,${a})`; hg.beginPath(); hg.arc(x, y, q, 0, 7); hg.fill(); }
+  kg.globalCompositeOperation = 'destination-in'; kg.drawImage(A.dead, 0, 0, W * S, H * S);
+  return GPARTS = { ghost, base, crack, cells }; }
+// a picture's triangle s[0..2] (its own px) drawn onto d[0..2]
+function texTri(img, s, d) { const [[x0, y0], [x1, y1], [x2, y2]] = s, [[u0, v0], [u1, v1], [u2, v2]] = d, k = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (!k) return; const a = ((u1 - u0) * (y2 - y0) - (u2 - u0) * (y1 - y0)) / k, c = ((u2 - u0) * (x1 - x0) - (u1 - u0) * (x2 - x0)) / k, b = ((v1 - v0) * (y2 - y0) - (v2 - v0) * (y1 - y0)) / k, e = ((v2 - v0) * (x1 - x0) - (v1 - v0) * (x2 - x0)) / k;
+  const mx = (u0 + u1 + u2) / 3, my = (v0 + v1 + v2) / 3, G = ([u, v]) => { const l = Math.hypot(u - mx, v - my) || 1; return [u + (u - mx) / l * .7, v + (v - my) / l * .7]; }; ctx.save(); ctx.beginPath(); ctx.moveTo(...G(d[0])); ctx.lineTo(...G(d[1])); ctx.lineTo(...G(d[2])); ctx.closePath(); ctx.clip(); ctx.transform(a, b, c, e, u0 - a * x0 - c * y0, v0 - b * x0 - e * y0); ctx.drawImage(img, 0, 0); ctx.restore(); }
+
+OPTS.DS = felScene({ crack: .02, h1: .18, h2: .42, h3: .66, lock: .88, eyeL: .99, eyeR: 1.05, open: 1.12, pull: 1.23, dark: 1.90, rel: 2.13, name: .62 }, { name: 'The gate gets swallowed', ny: 78 }, B => { const { T, tx } = B, A = gateArt(), GP = gateParts(), KIT = gateKit(T, tx, A), { K, G0, X, Y, CY, HW, HH, art, eye, up, SUNK, moving, slabs, fissure, dust, STAR } = KIT, S = PS, BITS = [];
+    // --- the pull: nearer goes first, so a piece stretches toward the middle and bends round it before it is gone
+    const PC = GP.cells.map(c => { const d = Math.hypot(c.cx * K, Y(c.cy) - CY); return { ...c, d, at: T.pull + .05 + GWHEN[c.i], dur: .30 - .05 * GWHEN[c.i] + .04 * h01(c.i * 5) }; }).sort((a, b) => b.at - a.at);
+    const drag = (x, y, u, d) => { const dx = x - tx, dy = y - CY, r = Math.hypot(dx, dy) || 1, near = clamp((d + 80 - r) / 160), v = clamp(u * 1.35 - .35 * (1 - near)), g = v ** 1.8, th = Math.atan2(dy, dx) + 1.25 * v ** 2, R = r * (1 - g); return [tx + Math.cos(th) * R, CY + Math.sin(th) * R]; };
+    // half of a point's way is its own (that bends the piece), half is the piece's as one lump, turning and shrinking (that keeps it a piece)
+    const lump = (c, x, y, u) => { const p = drag(x, y, u, c.d); if (u <= 0) return p; const mx = X(c.cx), my = Y(c.cy), m = drag(mx, my, u, c.d), an = 1.25 * u ** 2, q = (1 - u ** 2.2), ca = Math.cos(an) * q, sa = Math.sin(an) * q, k = .46; return [lerp(p[0], m[0] + (x - mx) * ca - (y - my) * sa, k), lerp(p[1], m[1] + (x - mx) * sa + (y - my) * ca, k)]; };
+    const pc = (c, t) => { const u = clamp((t - c.at) / c.dur); if (u >= 1) return; const ox = X(c.x), oy = Y(c.y), k = K / S, st = clamp((t - T.open - .06) / (c.at - T.open)) ** 2 * (1 - Math.min(1, u * 4)), jx = st * .9 * Math.sin(t * 91 + c.i * 2), jy = st * .7 * Math.sin(t * 77 + c.i * 3); if (u <= 0) { ctx.drawImage(c.c, ox + jx, oy + jy, c.c.width * k, c.c.height * k); return; }
+      ctx.save(); ctx.globalAlpha *= clamp((1 - u) * 6); for (const [qx, qy, w, h] of c.Q) { const s = [[qx, qy], [qx + w, qy], [qx + w, qy + h], [qx, qy + h]], d = s.map(([a, b]) => lump(c, ox + a * k, oy + b * k, u)); texTri(c.c, [s[0], s[1], s[2]], [d[0], d[1], d[2]]); texTri(c.c, [s[0], s[2], s[3]], [d[0], d[2], d[3]]); } ctx.restore(); };
+    const guard = s => PC.find(c => c.i === (s < 0 ? 5 : 6)), headP = PC.find(c => c.i === 0);
+    // --- the whirl: a square of green while the frame holds it, round once it has eaten the frame
+    const WH = [...Array(30)].map((_, i) => { const z = h01(i * 3 + 5), lv = i < 10 ? 0 : i < 21 ? 1 : 2; return { a: i * 2.399 + 1.1 * h01(i * 7), l: 1.0 + 1.5 * h01(i * 11 + 1), v: .7 + .5 * z, r: [.70, .86, 1][lv] + .10 * (z - .5), d: [.34, .40, .34][lv] * (.5 + .9 * h01(i * 13)), w: [4.6, 6, 4.8][lv] * (.45 + .9 * h01(i * 17 + 3)), o: [.75, .85, .95][lv], c: ['rgb(20,92,34)', 'rgb(52,164,36)', 'rgb(122,230,52)'][lv], hi: [null, 'rgb(98,212,46)', 'rgb(214,255,130)'][lv], p: i * 1.3 }; });
+    const whirl = (spin, rd, sc, al, every = 1) => { for (let m = 0; m < WH.length; m += every) { const w = WH[m]; const a0 = w.a + spin * w.v, P = [], n = 24; for (let j = 0; j <= n; j++) { const u = j / n, a = a0 + w.l * u, ca = Math.cos(a), sa = Math.sin(a), R = (w.r - w.d * u ** 1.5) * sc, pw = lerp(lerp(2.2, 7, clamp((w.r - .45) / .5)), 2, rd), sq = (Math.abs(ca) ** pw + Math.abs(sa) ** pw) ** (-1 / pw); P.push([tx + ca * sq * HW * R, CY + sa * sq * lerp(HH, HW, rd) * R, w.w * Math.min(1, .35 + sc * .65) * Math.min(1, u * 5) ** .7 * (1 - u) ** .8 + .1]); } ctx.save(); ctx.globalAlpha *= w.o * al; ribbon(P, 1, w.c); if (w.hi) ribbon(P, .38, w.hi); ctx.restore(); } };
+    // --- the release: the whirl itself blows open and flies out past you, a ring of fel fire that breaks up as it goes
+    const GAP = [[.7, .34], [2.9, .22], [4.75, .46]], UN = [...Array(52)].map((_, i) => { const z = h01(i * 5 + 2), big = i < 16; return { a: i * 2.399 + 1.2 * h01(i * 3 + 1), l: (big ? .4 : .22) + 1.25 * h01(i * 7 + 4) ** 1.8, r: (big ? .90 : .74) + .24 * z, d: .10 + .26 * h01(i * 11), w: big ? 6 + 7 * h01(i * 13) : 2.6 + 3 * h01(i * 13), life: .26 + .18 * h01(i * 17), v: 2.2 + 1.6 * h01(i * 19), hot: h01(i * 23) }; }).filter(w => !GAP.some(([g, d]) => Math.abs(((w.a - g) % 6.283 + 9.425) % 6.283 - 3.1416) < d));
+    return { release() { for (let i = 0; i < 17; i++) { const z = i < 3 ? 2 : i < 8 ? 1 : 0, a = i * 2.399 + rnd(-.8, .8), v = rnd([620, 760, 860][z], [1700, 1500, 1300][z]), w = [rnd(1.2, 1.9), rnd(2.8, 4), rnd(5.2, 7.4)][z]; BITS.push({ x: tx + Math.cos(a) * 14, y: CY + Math.sin(a) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w, age: -rnd(0, .05), life: rnd(.32, .5) + z * .12, r: rnd(0, 6), vr: rnd(-9, 9), P: [0, 1, 2, 3, 4].map(q => [q * 1.257 + rnd(-.35, .35), rnd(.55, 1.15)]) }); } },
+      upd(dt) { for (const p of BITS) { p.age += dt; if (p.age < 0) continue; const d = Math.exp(-3.1 * dt); p.vx *= d; p.vy = p.vy * d - 30 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+        if (B.rs > .9 && B.st.out < 0) { B.em = (B.em || 0) + dt * 5; while (B.em >= 1) { B.em--; const s = Math.random() < .5 ? -1 : 1; B.PS.add({ kind: 'ember', x: tx + s * rnd(14, 60), y: CY + rnd(-30, 74), vx: s * rnd(2, 10), vy: -rnd(14, 40), drag: .5, g: -8, wob: 20, s: rnd(.9, 1.8), life: rnd(1, 2.1), rgb: pick(['190,255,70', '120,235,40', '225,255,130']) }); } } },
+      draw() { const t = B.t, rs = B.rs, k = (a, d) => clamp((t - a) / d), rise = t < T.lock, D = SUNK * (1 - up(t)), op = t - T.open, gulp = clamp((t - T.pull) / (T.dark - T.pull));
+        if (t < T.lock + .4) fissure(t);
+        if (t > T.h1 && rise) { const jx = moving(t) ? 1.1 * Math.sin(t * 97) : 0, yg = D / K; ctx.save(); ctx.beginPath(); ctx.rect(tx - 300, -200, 600, G0 + 204); ctx.clip(); ctx.translate(jx, D); ctx.fillStyle = 'rgb(3,4,8)'; ctx.fillRect(tx - HW, CY - HH, HW * 2, HH * 2); art(A.dead, 1); for (let i = 0; i < 140; i++) { const y0 = GATE.H * i / 140, q = .85 * clamp(1 - (y0 - GATE.OY - yg) / 95) ** 1.6; if (q > .01 && y0 + 4 > yg) art(A.lit, q, y0, GATE.H * (i + 1) / 140); } ctx.restore(); }
+        if (!rise && rs < 0) { // the floor it stands on goes with it
+          const fl = 1 - eInOut(clamp((gulp - .35) / .5)); if (fl > 0) { ctx.save(); ctx.globalAlpha *= fl; ctx.translate(tx, G0 - 3); ctx.scale(1, .09); const g = ctx.createRadialGradient(0, 0, 60, 0, 0, 262); g.addColorStop(0, 'rgba(3,3,7,.85)'); g.addColorStop(1, 'rgba(3,3,7,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 262, 0, 7); ctx.fill(); ctx.restore(); }
+          // it opens, and does not stop opening: the green winds faster and faster
+          const on = eOut(clamp(op / .16)), rd = eInOut(clamp((gulp - .10) / .34)), sc = (op > 0 ? 1 + .10 * Math.sin(Math.PI * clamp(gulp / .5)) : 1) * (1 - eIn(clamp((gulp - .62) / .38)) ** 1.3), spin = t * .5 + 7 * Math.max(0, t - T.open) ** 1.9, flick = 1 + .10 * wave(t * 31, 4) * clamp(op * 6);
+          // light on what is round it: held well under the burst to come
+          if (on > 0) add(() => { ctx.save(); ctx.globalAlpha *= clamp(.36 * on * flick * (1 - gulp ** 2)); ctx.drawImage(A.bloom, tx - 380, CY - 380, 760, 760); ctx.restore(); });
+          if (sc > .02) { const w2 = HW * sc, h2 = lerp(HH, HW, rd) * sc; ctx.save(); ctx.beginPath(); const N = 48; for (let i = 0; i < N; i++) { const a = i / N * 6.283, ca = Math.cos(a), sa = Math.sin(a), pw = lerp(40, 2, rd ** .5), sq = (Math.abs(ca) ** pw + Math.abs(sa) ** pw) ** (-1 / pw), j = 1 - .13 * rd + .03 * rd * wave(a * 3 + t * 9, 2); ctx[i ? 'lineTo' : 'moveTo'](tx + ca * sq * w2 * j, CY + sa * sq * h2 * j); } ctx.closePath(); ctx.fillStyle = 'rgb(3,6,10)'; ctx.fill(); if (on > 0) { ctx.clip(); ctx.save(); ctx.globalAlpha *= on * (1 - rd) * .9; ctx.drawImage(A.rim, tx - w2, CY - h2, w2 * 2, h2 * 2); ctx.restore(); } ctx.restore(); if (on > 0) { whirl(spin, rd, sc * lerp(1.12, 1, on), on); add(() => { for (const s of STAR) { const z = (s.z + t * s.v * 5) % 1, q = s.r * (1 - z) * sc, x = tx + Math.cos(s.a + spin * .3) * w2 * .8 * q, y = CY + Math.sin(s.a + spin * .3) * h2 * .8 * q, al = Math.min(1, z * 5, (1 - z) * 5) * on; if (al > .03) lglow(x, y, s.s * 2, s.c, al * .8); } }); } }
+          // the stone: whole until it cracks, then in pieces
+          if (t < T.open + .05) { art(A.dead, 1); if (op < 0) { const q = .85 * (1 - eInOut(clamp((t - T.lock) / .2))); if (q > .01) for (let i = 0; i < 36; i++) art(A.lit, q * clamp(1 - i / 33) ** 1.6, GATE.H * i / 140, GATE.H * (i + 1) / 140); } else art(A.lit, .55 * on); }
+          else for (const c of PC) pc(c, t);
+          if (op > 0) { const ck = eOut(clamp((op - .02) / .2)) * (1 - clamp((t - T.pull - .06) / .16)); if (ck > 0) add(() => { ctx.save(); const R = 60 + 330 * eOut(clamp((op - .02) / .22)); ctx.beginPath(); ctx.arc(tx, CY, R, 0, 7); ctx.clip(); ctx.globalAlpha *= clamp(ck * .85 * flick); ctx.drawImage(GP.crack, tx - GATE.OX * K, G0 - (GATE.H - GATE.OY) * K, GATE.W * K, GATE.H * K); ctx.restore(); }); }
+          // eyes ride the stone they are cut in
+          for (const [s, at] of [[-1, T.eyeL], [1, T.eyeR]]) { const g = guard(s), u = clamp((t - g.at) / g.dur); if (t > at && u < .8) for (const e of [-1, 1]) { const p = lump(g, X(s * 140 + e * 5), Y(193), u); eye((p[0] - tx) / K, (G0 - p[1]) / K, 3.5 * (1 - u * .5), 1.9 * (1 - u * .5), e * .32 + u, eOut(k(at, .08)) * (1 + Math.exp(-(t - at) * 7)) * (1 - u)); } }
+          if (op > 0) { const u = clamp((t - headP.at) / headP.dur); if (u < .8) for (const e of [-1, 1]) { const p = lump(headP, X(e * 20.5), Y(309), u); eye((p[0] - tx) / K, (G0 - p[1]) / K, 6 * (1 - u * .5), 3.2 * (1 - u * .5), e * -.42 + u, on * .9 * (1 - u)); } }
+          // the point that has eaten it all
+          if (gulp > 0) add(() => { const g = eIn(gulp) * (1 - clamp((t - T.dark + .06) / .06)); lglow(tx, CY, 26 + 54 * g, '104,232,44', .75 * g); lglow(tx, CY, 6 + 14 * g, '236,255,190', .85 * g); });
+          if (t > T.dark - .08) B.point(tx, CY, clamp((t - T.dark) / (T.rel - T.dark))); }
+        // the broken ground goes in too
+        if (t > T.h1 && rs < 0) slabs(t, (Z, i) => { const cx = Z.reduce((s, p) => s + p[0], 0) / Z.length - tx, u = clamp((t - T.pull - .16 - .10 * h01(i * 3) - .0004 * Math.abs(cx)) / .28); return u > 0 ? Z.map(p => { const q = drag(p[0], p[1], u, Math.hypot(cx, 120)); return u >= 1 ? [tx, CY] : q; }) : Z; });
+        if (t < T.pull + .3) dust(t, .55);
+        if (rs >= 0) { const b = Math.exp(-rs * 5.2), g = eOut(clamp(rs / .16));
+          // the trace of the whirl
+          { const a = eInOut(clamp((rs - .06) / .26)) * lerp(.30, .15, eInOut(clamp((rs - .32) / .9))); if (a > .01) { add(() => lglow(tx, CY, 130, '46,160,32', .5 * a)); add(() => { ctx.globalAlpha *= a * 1.5 * (.94 + .06 * wave(rs * 2.2, 3)); ctx.drawImage(GP.ghost, tx - 150, CY - 160); for (const s of STAR) if (s.r > .7) { const z = (s.z + rs * s.v * .6) % 1, q = .25 + .75 * z; lglow(tx + Math.cos(s.a) * HW * q, CY + Math.sin(s.a) * HH * q, s.s * 2.2, s.c, Math.sin(Math.PI * z)); } }); whirl(3 + rs * .45, 0, .93, a * .32); } }
+          add(() => { ctx.save(); ctx.globalAlpha *= clamp(b * 1.3); const w = 1120 * lerp(.45, 1.15, g); ctx.drawImage(A.shafts, tx - w / 2, CY - w / 2, w, w); ctx.restore(); lglow(tx, CY, 110 + 250 * g, '96,226,44', .95 * b); lglow(tx, CY, 40 + 80 * g, '214,255,130', .9 * Math.exp(-rs * 9)); lglow(tx, CY, 74, '250,255,228', Math.exp(-rs * 17)); });
+          { const R = 14 + 400 * (1 - Math.exp(-rs * 5.6)); if (rs < .7) { add(() => { const q = Math.exp(-rs * 6), g = ctx.createRadialGradient(tx, CY, R * .45, tx, CY, R * 1.22); g.addColorStop(0, 'rgba(80,220,40,0)'); g.addColorStop(.62, `rgba(104,232,44,${.55 * q})`); g.addColorStop(.72, `rgba(190,255,110,${.60 * q})`); g.addColorStop(1, 'rgba(80,220,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, CY, R * 1.25, 0, 7); ctx.fill(); });
+            for (const w of UN) { const q = rs / w.life; if (q >= 1) continue; const P = [], n = 20, a0 = w.a + 1.3 * (1 - Math.exp(-rs * w.v)); for (let j = 0; j <= n; j++) { const u = j / n, a = a0 + w.l * u, rr = R * (w.r - w.d * u ** 1.5); P.push([tx + Math.cos(a) * rr, CY + Math.sin(a) * rr, w.w * Math.min(1, .3 + R / 170) * (1 - q) ** .45 * Math.min(1, u * 4) ** .8 * (1 - u) ** .8 + .05]); }
+              add(() => { ctx.globalAlpha *= clamp((1 - q) * 1.8); ribbon(P, 1.7, 'rgba(52,160,30,.22)'); ribbon(P, 1, rgbS(mixC([150, 246, 66], [54, 168, 34], clamp(q * 1.3)))); ribbon(P, .42, rgbS(mixC([244, 255, 200], [130, 224, 60], clamp(q * 1.5)))); }); } } }
+          for (const p of BITS) { const q = p.age / p.life; if (q <= 0 || q >= 1) continue; const w = p.w * (1 - q * .55), an = p.r + p.vr * p.age, G = m => p.P.map(([a, d]) => [p.x + Math.cos(a + an) * d * w * m, p.y + Math.sin(a + an) * d * w * m]); ctx.save(); ctx.globalAlpha *= clamp((1 - q) * 2.4) * clamp(p.age * 12); add(() => lglow(p.x, p.y, w * 4.5, '110,235,35', .6)); fillP(G(1.25), rgbS(mixC([128, 236, 54], [30, 104, 30], q))); fillP(G(.72), rgbS(mixC([250, 255, 220], [124, 226, 56], clamp(q * 1.3)))); ctx.restore(); }
+          B.own((rs - .25) * 1.6); const kk = rs < .02 ? 0 : rs < .16 ? lerp(.10, 1.14, eOut(rs / .16)) : lerp(1.14, 1, eInOut(clamp((rs - .16) / .30))), hov = 3 * Math.sin((rs - .5) * 1.7) * clamp(rs - .5); B.item(tx, CY + B.HR * kk / 2 + hov, kk, Math.exp(-rs * 2.2) * .95); } } }; });
+defSound('DS', 5, () => { tone(41, .9, .16, 'sine', .02, 1.25, .2); tone(82, .2, .05, 'triangle', .03, .8, .04);   // the ground gives
+  [[.18, .18, 1], [.42, .22, .9], [.66, .21, 1.25]].forEach(([a, d, k]) => { tone(49 * k, d + .06, .20, 'sawtooth', a, 1.25, .02); tone(34, d + .1, .30, 'sine', a, 1.1, .02); for (let i = 0; i < 4; i++) tone([98, 116.5, 87.3, 103.8][i] * k, .055, .06, 'triangle', a + d * [0, .22, .55, .81][i], .7, .004); });   // three heaves
+  tone(52, .4, .46, 'sine', .88, .5); tone(104, .13, .24, 'triangle', .88, .4);   // it locks
+  tone(92.5, .16, .09, 'triangle', .99, .92, .02); tone(73.4, .5, .12, 'sawtooth', 1.12, 1.5, .03); tone(110, .5, .07, 'triangle', 1.12, 1.45, .03);   // it opens, and climbs past where it should stop
+  [[1.17, 196], [1.24, 174.6], [1.33, 185], [1.41, 164.8], [1.48, 155.6], [1.60, 146.8], [1.67, 138.6]].forEach(([a, f]) => { tone(f, .06, .08, 'triangle', a, .6, .003); tone(f / 2, .08, .08, 'sine', a, .6, .003); });   // stone cracking, uneven
+  tone(36, .68, .34, 'sine', 1.22, 2.1, .25); tone(55, .64, .10, 'sawtooth', 1.24, 2.4, .3); tone(110, .30, .07, 'triangle', 1.60, 1.9, .1);   // the pull winds up and is cut off. Then only the star
+  tone(880, .22, .013, 'sine', 1.91, 1.12, .08);
+  const h = 2.13; tone(55, 2, .62, 'sine', h, .40); tone(27.5, 2.6, .38, 'sine', h); tone(110, .2, .26, 'triangle', h, .33); tone(146.8, .5, .10, 'sawtooth', h, .45, .005); [73.4, 110, 146.8].forEach((f, i) => tone(f, 1.2, [.08, .06, .04][i], 'triangle', h + .05, 1.01, .08)); [1, 1.189, 1.498, 2, 2.997].forEach((m, i) => bell(146.8 * m, 2.6, .08 - .006 * i, h + .04 + i * .05)); bell(740, 2, .045, h + .58); });
+
+// ---------- the page ----------
+OPTS.DS.desc = '<b>The gate gets swallowed.</b> The gate heaves up as before and the guardians open their eyes. Then the portal opens too hard. The stone cracks, and the gate is dragged into its own whirl piece by piece: the statues and the steps, the beams, the serpent, the corners last. Dark, one green star. Then the whirl blows back open and flies out past you, and only your weapon is left, with a faint glow of the portal behind it.';
+OPTS.DP.name = 'First Dark Portal';
+OPTS.DP.desc = '<b>The first Dark Portal.</b> Last round, unchanged. Green light cracks the ground open. The spikes push through first, then the whole gate heaves up in three uneven shoves and stops dead, and a low bank of dust rolls away from it. Silence. The two stone guardians open their eyes. Then the gate ignites and your weapon comes through it at you, in one hit. The gate burns behind it while the name writes itself, then sinks back into the dark, and the guardians\' eyes go out last.';
+OPTS.XBi.name = 'Locked sky Legendary'; OPTS.XBi.desc = '<b>For comparison: your locked sky Legendary.</b> Unchanged. Its weapon shows up at about the same moment as the Dark Portal\'s, so you can weigh the two hits against each other.';
+let SEQ = [], OPT = 'DS', SPEED = 1, last = performance.now(), READY = false;
+function begin(opt, mute = false) { OPT = opt; S = { t: 0, mute, p: OPTS[opt].make(5, SPOT.x, SPOT.y, { room: VW - SPOT.x }) }; if (!mute) snd(opt, SOUNDS[opt][0]); }
+function step(dt) { S.t += dt; S.p.update(dt); if (S.p.done) { S.gap = (S.gap || 0) + dt; if (S.gap > .8 && SEQ.length) { const n = SEQ.shift(); begin(n); mark(n); } else if (S.gap > .3 && document.getElementById('loop').checked && !SEQ.length) begin(OPT); } }
+function render() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); fit(); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip(); world(false); if (!S.p.done) { ctx.save(); try { S.p.draw(); } catch (e) { console.error(e); } ctx.restore(); } ctx.restore();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); txt(OPTS[OPT].name, W - 14, 22, `600 13px ${FRIZ}`, 'rgba(255,211,106,.8)', 'right'); }
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000) * SPEED; last = now; if (!S || window.__frozen) return; try { step(dt); render(); } catch (e) { console.error(e); } }
+const fdesc = document.getElementById('fdesc'), pickTab = document.getElementById('pickTab');
+function mark(id) { document.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('playing', b.dataset.p === id)); fdesc.innerHTML = OPTS[id].desc; }
+const rowOf = (id, label, cls = '') => `<div class="prow ${cls}"><b>${label}</b><div class="opts"><button class="pbtn" data-p="${id}">Play</button></div></div>`;
+pickTab.innerHTML = rowOf('DS', 'The gate gets swallowed') + rowOf('DP', 'First Dark Portal') + rowOf('XBi', 'Locked sky Legendary');
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && READY) { SEQ = []; begin(b.dataset.p); mark(b.dataset.p); } });
+const group = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(q => q.classList.toggle('on', q === b)); fn(b); });
+group('#tabs button', b => document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === b.dataset.tab))); group('#speeds button', b => SPEED = +b.dataset.s); group('#grounds button', b => GROUND = b.dataset.g);
+document.getElementById('infoBtn').onclick = () => document.body.classList.toggle('info');
+if (W < 760) LIVE_RES = 1.25;
+fdesc.innerHTML = OPTS.DS.desc;
+ARTREADY.then(() => { READY = true; const w = document.getElementById('wait'); w.remove(); autoLevel(SOUNDS).catch(() => {}); begin('DS', true); mark('DS'); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

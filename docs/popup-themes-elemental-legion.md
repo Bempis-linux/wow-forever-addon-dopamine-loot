@@ -123,3 +123,29 @@ Lessons:
 
 Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
 tried in game.
+
+## Round 6 (2026-12-24): the gate gets swallowed
+
+Verdict on round 5: "really really cool but its just not hitting for me as much as i want to like it". Our guess, not confirmed by
+the user: the hit never left the frame, so the rise was the biggest moment. The user picked "the gate gets swallowed" out of
+three pitches (the others: thrown through, the Legion's mark). Page: `docs/mockups/popup-themes-elemental-legion-r6.html` (this one,
+round 5's portal unchanged, XBi). Code: `swallow.js`; `gate.js` now shares the rise through `gateKit`. Round 5's page files are in
+`src/.../r5/`.
+
+- **The gate gets swallowed** (DS): the same rise, faster (stops at 0.88 s); eyes (0.99, 1.05); the portal opens too hard (1.12)
+  and the stone cracks; it is dragged in from 1.28: statues and steps, beams, serpent, corners last; one star (1.90); release
+  (2.13, the weapon shows at 2.15; XBi's at 2.0). The whirl blows back open as a broken ring of fel fire that flies off the
+  stage. A soft glow of the portal stays behind the weapon.
+- The pieces: ten jagged pieces cut from the same gate picture. Each point goes half its own way (that bends the stone) and half
+  with its piece as a lump (that keeps it a piece). In the game: one texture per piece, moved, turned, scaled and bent with
+  vertex offsets; untested.
+
+Lessons:
+- 24 pieces bent fully toward the middle turned into dark claws and feathers. Ten chunky ones in waves read at once.
+- Outward curved strokes with a dark outline read as grass blades and pea pods. The same strokes laid along a ring, as light, read as
+  the portal bursting.
+- A trace drawn with lines reads as a frame or a logo; a blurred, broken glow does not.
+- The backing of the whirl must stay inside its green edge, or black crescents show on bright ground.
+
+Checked on film strips (dark and bright), at phone and PC size, and at three frame rates. Not watched at live speed, heard, or
+tried in game.
