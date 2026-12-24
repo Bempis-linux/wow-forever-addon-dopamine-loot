@@ -1,0 +1,2 @@
+# The Firestorm, The Phoenix King, The Avatar State and The Twin Dragons on one page; legion/ is the locked Burning Legion page (untouched)
+cd "$(dirname "$0")"; (cat shell_top20.html; cd legion; cat core5.js flat.js legend.js legion.js spells.js storm.js kindle.js sky.js magic.js hell2.js hell3.js auras.js; cd ..; echo '{ // the four oranges'; cat kitprime.js stones.js primal.js firestorm.js kitend.js phoenix.js $(ls avatar.js dragons.js 2>/dev/null); echo '}'; cat shell_bot20.html) > ../popup-themes-elemental-r20.html; wc -c ../popup-themes-elemental-r20.html

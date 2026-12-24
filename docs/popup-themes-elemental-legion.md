@@ -608,7 +608,7 @@ On the page beside Hellfire (`MC`), the original orange (`XBi`) and The Lodeston
 **Verdict on r18 (2026-12-24):** "The explosion is cool but the whole thing isnt very cohesive to me". Set aside, files kept; its explosion is
 reused in The Firestorm. Four new tries follow: The Firestorm, The Phoenix King, The Avatar State, The Twin Dragons.
 
-### Page r19: The Firestorm (orange, waiting for the user's verdict)
+### Page r19: The Firestorm (orange, liked, compared with three more in r20)
 
 `FS` in `firestorm.js`, built with `mk19.sh` (needs `legion/` from the locked Burning Legion page). Beside Primal Might, Hellfire and the
 original orange.
@@ -621,3 +621,22 @@ original orange.
   sword tip, and the start of the column looked like a campfire.
 - Checked: no page errors on phone and PC, plays to the end at three time steps, all four grounds, close view, 22 frames a second in the cloud
   browser without a graphics chip (Hellfire 19). Not checked: sound by ear, a real screen, in game (frame sheets).
+
+**First reaction to r19 (2026-12-24):** "Fire storm did turn out pretty dang cool especially the aura ring. But i wanna see the other 3 before i
+decide". The Firestorm stays as it is.
+
+### Page r20: four oranges (waiting for the user's pick)
+
+The Firestorm (`FS`, unchanged) beside three new ones, each with its own build-up, explosion and aura; Hellfire and the original orange to
+compare. Built with `mk20.sh` (needs `legion/` from the locked Burning Legion page); shared parts in `kitend.js`.
+
+- **The Phoenix King** (`PK`, `phoenix.js`): a tilted sliver of flame, a see-through ball of heat swells round it in three breaths; closes
+  (1.52 s), dark beat, hit at 1.90 s as one pair of wings of fire, which draws in to small wings behind the item.
+- **The Avatar State** (`AV`, `avatar.js`): rings of fire, water and stone wake at the same moment, melt into one gold ring that closes
+  (1.56 s); hit at 1.88 s tears the three outward; one ring made of all three stays.
+- **The Twin Dragons** (`TD`, `dragons.js`): a red and a blue dragon of fire circle into one knot (1.60 s); hit at 1.90 s: two huge orange
+  dragons tear away in opposite directions; a small red and a small blue ribbon stay, chasing each other.
+- Picture brightness in one frame: 16 to 118 (FS), 16 to 104 (PK), 15 to 116 (AV), 15 to 101 (TD), 14 to 101 (Hellfire).
+- Checked: no page errors on phone and PC, all play to the end at three time steps, four grounds, close view. A critic saw an earlier
+  build of the three; its must-fixes are changed. Frames a second in the cloud browser without a graphics chip: 22, 21, 23, 11 (Hellfire 17).
+  Not checked: sound by ear, a real screen, in game (frame sheets).
