@@ -501,3 +501,12 @@ kit9 in another color); `echo2.js`, `kit9.js`, `snd9.js` and `legion/` are the l
   white at the foot, that thin out to nothing at the top.
 - **Next:** Primal Might (Legendary) brings back the wisps, the rings and the pillars; it waits until these two are liked.
 Checked on film strips beside the locked greens, purples and The Echo, and on all grounds. Not seen live on a real screen, sounds not heard.
+
+## Elemental, page r11: the third wisp (2026-12-24)
+
+Verdict on r10: The Pillars is dropped ("read more like purple fire or a summoning spell"; the user wants earth: boulders, pebbles,
+earthbending). The Wisps is "pretty good", but the third "just sits there waiting for the animation instead of being a part of it".
+- **New** (`W4` in `src/popup-themes-elemental/r11/wisps.js`, `mk11.sh`): the third is off screen until .54, tears in from the right, passes
+  just over the spot as two goes off (.75), overshoots, whips round one tight turn (.80 to .905) and dives in at 1.00. The rest and the
+  total length are unchanged. **Last** (`W3`) is r10's.
+- Tried first: one and a half turns of the loop. Its own tail closed the ring, which looked like a still circle, so waiting again.
