@@ -510,3 +510,11 @@ earthbending). The Wisps is "pretty good", but the third "just sits there waitin
   just over the spot as two goes off (.75), overshoots, whips round one tight turn (.80 to .905) and dives in at 1.00. The rest and the
   total length are unchanged. **Last** (`W3`) is r10's.
 - Tried first: one and a half turns of the loop. Its own tail closed the ring, which looked like a still circle, so waiting again.
+
+### Page r12: The Wisps as one dance
+
+The late third wisp of r11 (`W4`) was turned down: it came out of nowhere, shot across and arced back in. In `W5`
+(`wisps.js`, option `dance`) all three come in together from different sides on one shared, tightening spiral. The first
+dives in and goes off, then the second; after each pop a few strands of its light run into the third, which gets brighter
+and faster, keeps to its circle, and winds into the middle for the hit. Length, hit and settle are unchanged.
+`src/r12/path.js` (project files) plots the three paths as dots, which shows kinks and turn-backs at a glance.
