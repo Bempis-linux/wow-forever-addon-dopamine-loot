@@ -422,3 +422,21 @@ The Drop r4 87 / 229 ms, r5 21 / 80. The Blink 48 / 96, The Bargain 35 / 81, The
 - What stays should grow out of the hit: the water ring rises from the outgoing ripple instead of fading in above it.
 - Seen on strips: thin arcs of water read as grass going up and a wire tent coming down; short glowing beads don't. One thin jet reads
   as a stalk. A flared top of threads reads as a plume of feathers. A fine web of light on the water reads as cracked ice when bright.
+
+## The Drop r6: the splash is water, and one canvas
+
+Verdict on r5: "Much much better on the drop its almost there but it lags quite a bit and the water splash upwards reads more like flame".
+Page r6, sources in `src/popup-themes-elemental/r6/` (built by `mk6.sh`): `waters.js` (the shaders), `drop6.js` (the piece), `stage.js` (drawing).
+
+- **Why r5 read as flame:** streaks that taper and fade as they rise, with a hot core. Water keeps one body with an edge. The new splash is a
+  single distance field: a tall jet, a wall and three uneven arms with rounded ends, joined with a smooth minimum, so the water webs between
+  them and a bead draws out a neck before it lets go. Lit from one side: near white where the surface turns to the light, almost gone elsewhere.
+- **Weight:** full height at once, slows, hangs, then falls faster and faster; the middle drops first; one ripple runs out to the ring where it
+  lands. Four beads, no rain.
+- **Shapes that turned into something else:** one rounded column = a finger; five even arms = a hand; pointed tips = a crown or flame; a
+  sinking cone = a tent; the same line all round = neon.
+- **Ring:** comes up thin and low; at rest its values are r5's.
+- **Drawing:** one visible WebGL canvas for everything. No copying between canvases, no reading back, no blur filters while it plays.
+  Software timing (390x844, scale 2, median / worst): 20 / 47 ms, but that did not predict r5's lag on a real phone, so it proves little.
+- **The first press of Play** also opened the browser's sound, which held up a frame by 333 ms in one run here. Now sound opens first, then it plays.
+- After each play the page shows its frames per second, its slowest frame and when that was.
