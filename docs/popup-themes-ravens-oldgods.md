@@ -3,7 +3,7 @@
 Beside the locked "From the sky" set (docs/popups.md on the popup branches). Two sibling threads have the other themes.
 This round is the **Legendary of each theme only**; the user then decides which themes get all four rarities.
 
-- **Newest Old Gods: `docs/mockups/popup-oldgods-r8.html`** (Round 8 below).
+- **Old Gods is LOCKED: `docs/mockups/popup-oldgods-locked.html`** (end of this file).
 - **Newest Ravens: `docs/mockups/popup-ravens-oldgods-r2.html`** (Ravens, Old Gods, the locked sky Legendary to compare).
 - Sources, film strip and checks: `/mnt/project-files/1.7.0/popups/themes/ravens-oldgods/src-r2/` (`mk.sh` builds the
   page, `film.js` makes strips; they expect the files in `/tmp/pw/nt2`). Round 1 is in `src/`.
@@ -242,7 +242,8 @@ Open: sounds were never listened to. In the game (not tested) the shader parts w
 
 Page `docs/mockups/popup-oldgods-r8.html` (`src-r8/`). The user on round 7: "Really really really cool good job!!", of the Whispers and
 the Blink "i dont want to loose either of them", and of the Bargain "the 2nd grab at the very end is unecessary and looses some of the
-momentum". Then "Ok lets see them" to two polish ideas, shown beside the current versions. Verdict on those two: open.
+momentum". Then "Ok lets see them" to two polish ideas, shown beside the current versions. Verdict: "Keep
+scorched words but don't keep the updated tendrils i actually like the shadow one better".
 
 - **The Bargain (NB7):** the second grab is out. The name now starts .50 s after the hit, like the locked blue, and the aura fades in
   at .40, so nothing is left waiting where the grab was. Up to the hit it is unchanged.
@@ -255,3 +256,18 @@ momentum". Then "Ok lets see them" to two polish ideas, shown beside the current
 
 Lessons: torn letters tip into a Halloween font fast; the third line carries the damage and the first stays nearly clean. A hold must
 keep creeping, or a drawn grip looks like a logo.
+
+# Old Gods LOCKED (2026-12-24)
+
+Page `docs/mockups/popup-oldgods-locked.html`; frozen with its sources in `/mnt/project-files/1.7.0/popups/locked/oldgods/`.
+
+| Rarity | Name | Key |
+|---|---|---|
+| Uncommon | Y'Shaarj, The Last Breath | `YG` |
+| Rare | N'Zoth, The Bargain (shadow strands, no second grab) | `NB7` |
+| Epic | Yogg-Saron, The Madness | `YM` |
+| Legendary | C'Thun, The Whispers (scorched words) | `CW2` |
+| Legendary | C'Thun, The Blink | `CB` |
+
+The two C'Thuns are separate options. Set aside: `NB8` (smooth tendrils), `CW` (clean letters), `CL` (the Lights). Lessons for the next themes are in
+`popup-theme-lessons.md` beside the theme folders. Next theme is Elemental; Ravens comes after it.
