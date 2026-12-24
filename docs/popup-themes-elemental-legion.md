@@ -407,6 +407,10 @@ The Drop r4 87 / 229 ms, r5 21 / 80. The Blink 48 / 96, The Bargain 35 / 81, The
   explosion. Now up to 70 ms count. The other theme pages, the locked Old Gods one included, share this page code.
 - **The picture was resized mid-play.** On a slow phone the page dropped its resolution during the animation, a visible hitch. Now only
   between plays. Same shared page code.
+- **The warm-up missed what comes after the hit.** One slow frame (160 to 215 ms) on the first play after loading, as the water ring first
+  appeared. The clock after the hit starts when the hit is passed, so jumping the warm-up straight to 1.4 s only drew the hit's first
+  frame. Step there in small steps and draw a frame in each phase, in both views. Check with `first.js`: a fresh load's first play must
+  peak like the later ones (now 80 to 89 ms against 81 to 92, in software drawing).
 - **Held shapes read as choppy too.** Ripples that stopped for 0.14 s looked frozen. One clock that runs, turns round and speeds up
   back never stands still.
 
