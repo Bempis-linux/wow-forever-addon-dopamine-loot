@@ -534,3 +534,19 @@ and picked these two pitches. Sources in `src/popup-themes-elemental/r13/`:
 What made it read as rock: a mid-brown stone with violet only on edges and in cracks; big, medium and small pieces; heavy
 falls that land. What broke it on stills: a regular grid of blocks (herringbone), thin wedges (paper), wide violet slopes or
 white-hot seams (crystal), a light column or a violet ring (a spell), and a hit where the light came before the stones met.
+
+### Page r14: a bigger Stomp, and the end of the Wisps' spiral
+
+The Clap was scrapped ("really awkward"). The Stomp was liked, with more punch wanted. `stomp2.js` (`S2`):
+
+- Three thuds in steps (pebbles hop, the ground splits and boulder crowns show, five boulders burst out), in sound as well.
+- The boulders hang in a close ring, strain out of step, pull back while the light dims, and go in within three to four frames.
+- 95 ms of dark and near silence with one point of light in the crushed stone, then the blast at full strength on one frame.
+- Half the debris fans up, half goes out low; three chunks pass the viewer in perspective and leave the picture solid.
+- The crater's slabs are thrown up and land one after the other, the tall cracked one last. The item stands in the crater.
+
+Mean brightness round the spot jumps by about 43 on the hit, against 23 for the version before (`lum14.js`).
+
+The Wisps (`W6`, option `flow`): measured per frame, the third wisp's speed fell from about 1,150 to 400 px/s over the last
+tenth of a second, which is what looked stiff. Its last turns are now worked out step by step from a target speed, so it holds
+about 1,000 to 1,100 px/s while the turn per frame keeps growing up to the hit (`path2.js` prints both).
