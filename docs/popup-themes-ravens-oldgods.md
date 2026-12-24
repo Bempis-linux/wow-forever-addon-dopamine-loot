@@ -314,3 +314,7 @@ yoggsaron but maybe a little too big on the explosion". `YM3` is shown beside `Y
 - Light just after the hit: The Bargain 7.6, `YM3` 10.8, `YM2` 13.1, C'Thun's eye 20.
 - **Missing sound, fixed.** The Whispers (`CW2`) had been silent since round 8, also in the frozen copy, and `YM2` was silent in round 9: a renamed option needs
   its own line in `SOUNDS`, and every check ran muted. `snd.js` now presses each Play button with sound on.
+
+**Locked (2026-12-24, evening):** the user, asked whether to lock the smaller one: "Yes on yoggsaron". `YM3` is now `YM` in the frozen copy and in
+`docs/mockups/popup-oldgods-locked.html`, which the live page shows, with The Whispers' sound back. Every compared frame of all five matches round 10 (`same11.js`).
+The frozen copy from before is in `locked/oldgods/before-closer/`. The bigger one (`YM2`) stays in `src-r10/`. The Old Gods set is complete.
