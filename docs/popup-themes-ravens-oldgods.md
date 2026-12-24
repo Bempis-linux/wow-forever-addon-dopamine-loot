@@ -100,3 +100,32 @@ Lessons:
   and thorns fix it, and the creature must be gone before the item appears.
 - **A creature breaks in solid pieces, it never fades** behind the item.
 - Rounded overlapping scales read as leaves; straight-edged kites read as scales.
+
+# Round 4: Yogg-Saron in chains, and a stronger C'Thun (Legendary only)
+
+Page `docs/mockups/popup-oldgods-r4.html`: both beside the locked orange (XBif). The user on the themes so far: "The
+animations are a little weak compared to our others, seems a little messy. But the chain one is cool but that would fit
+yoggsaron pretty well with blue celestial chains". Both now follow the locked orange's build: one hit, dark with one
+point, one release that reveals the item.
+
+**Yogg-Saron in chains (OGY).** 0-0.38 four heavy pale-blue chains shoot in and a titan lock closes over a wide olive head
+that is mostly mouth. 0.56, 0.84 and 1.14 he strains, each time harder; the chains bend unevenly. 1.52 the chains win:
+the jaws are slammed shut and all four flare white-blue. 1.66 dark, one gold point in the lock. 2.00 the lock gives: the
+chains whip away along their own lines, light eats his black silhouette from the middle out (gone by 2.11), and the item
+stands there. 2.50 two thin chains lock together under the name and light it; they stay as its underline.
+
+**C'Thun (OGC).** The eye rises in its claws, its gaze sweeps the floor (0.44-0.84) and turns to you. 1.24 it fires
+straight at you; the light collapses into one green point by 1.38, everything else dark. 1.86 light eats the dark eye
+inside a short, broken gold-green ring, and the item stands there. 2.32 one stalk burns the name in; two keep watch.
+
+In the game (not tested): links, lock, skull, jaw and fangs are separate textures, moved, turned and scaled; the light
+eating the silhouette is a growing mask, with the glow drawn behind it.
+
+What the critic changed: a harder slam, a dark silhouette in place of a creature flying apart, no ring for Yogg-Saron, a
+darker beat before C'Thun's release, and a round shot at you instead of a lens flare. The sounds have not been listened to.
+
+Lessons:
+- **Replaces round 3's "breaks in solid pieces":** pieces of a creature read as mess. Black it out, then let the light eat
+  it from the middle; the item is the only thing left.
+- **Horns and a brow turn Yogg-Saron into a generic demon.** A low dome, a crown of small mouths and one huge maw are him.
+- **Dim just before a slam** so that its light jumps.
