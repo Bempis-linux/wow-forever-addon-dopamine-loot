@@ -470,3 +470,18 @@ sources in `docs/mockups/src/popup-themes-elemental/r8/` (`mk8.sh`):
 - **The Frozen Rain** (`rain.js`, 1.24 s): needles stop in one frame, 0.36 s of silence, all shoot into one point and go back out the
   way they came. Rest: a few needles hanging beside the item.
 The page also has the original blue (XRsL). Checked on film strips beside XRsL and XBi; not seen live on a real screen.
+
+## Elemental, page r9: The Echo, with streams (2026-12-24)
+
+Verdict on r8: they match the original 4 "more", but feel "pale in comparison to burning legion". The bar is now both: the original 4 for
+crispness, Burning Legion for the level of animation. The Breaker is dropped, The Frozen Rain is set aside; The Echo goes on.
+Sources in `src/popup-themes-elemental/r9/` (`echo2.js`, `kit9.js`, `mk9.sh`; `legion/` is the locked page's code, so The Summoning plays
+as locked). `breaker2.js` there is an unfinished, never shown version. Hit at 1.56 s.
+- **Streams:** each ring that snaps home drags arms of fine strands with it (two, three, four arms; one arm of each sea-green). They keep
+  turning until the middle has swallowed them.
+- **The middle grows in steps:** a point, then a ball of light arcs running round it, bigger with each ring. The third strains it, it
+  folds to one point, 0.1 s of dark, then the hit.
+- **The hit in layers:** white burst and item, short shaft of light, one ring, five arms flung outward, sparks.
+- **At rest:** three lights circling under the item, each with a braided tail.
+Checked on film strips beside XRsL, The Summoning and Hellfire at one zoom, and on all four grounds (on the very bright one the
+streams turn mostly white). Not seen live on a real screen; sounds measured, not heard.

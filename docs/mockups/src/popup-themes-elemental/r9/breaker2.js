@@ -1,0 +1,44 @@
+// ===== The Breaker: a long thin horizon. A swell lifts out of it, made of many strands of light running up its face; it comes, grows, only its crest curls; it hangs, strains, and crashes past the item =====
+OPTS.B2 = { q: 3, name: 'The Breaker', make(q, x, y, o) { const B = skyBase(q, x, y, o), { h, yL, ty, st } = B, tx = x, T = { go: .12, up: 1.0, fall: 1.22, hit: 1.32 }; T.rel = T.hit;
+  const HZ = yL - 58, SP = [], DR = [];
+  // the wave in section, near and full grown: its back (long and round) and its face (hollow, with the lip thrown over). Every strand runs between the two
+  const BACK = [[-196, 0], [-150, -13], [-112, -44], [-84, -86], [-50, -124], [-8, -143], [36, -136], [72, -110], [84, -84]], FACE = [[104, 0], [44, -2], [-8, -14], [-44, -44], [-52, -82], [-28, -112], [6, -124], [40, -112], [55, -90]];
+  // the same strands while it is only a swell: a low hump, the face hardly steeper than the back
+  const hump = X => -46 * Math.exp(-(X + 6) * (X + 6) / 4200);
+  const cr = (a, b, c, d, u) => .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
+  const S0 = [[-196], [-140], [-96], [-62], [-36], [-14], [6], [24], [40]].map(([X]) => [X, hump(X)]), S1 = [[150], [104], [74], [52], [36], [24], [18], [28], [42]].map(([X]) => [X, hump(X)]);
+  const state = t => { const u = clamp((t - T.go) / (T.up - T.go)), z = lerp(4.2, 1, u), near = (1 / z - .238) / .762, k = clamp((t - T.up) / (T.fall - T.up)), v = clamp((t - T.fall) / (T.hit - T.fall));
+    return { near, curl: Math.pow(near, 1.5) * .94 + .1 * k, base: lerp(HZ, yL, near), size: lerp(.16, 1, near) * (1 + .05 * k), hang: k, v }; };
+  // a point on strand m (0 the back, 1 the face) at s along it
+  const at = (S, m, s) => { const g = clamp(s, 0, .9999) * 8, i = g | 0, u = g - i, out = []; for (const d of [0, 1]) { const c = j => { j = clamp(j, 0, 8); return lerp(lerp(S0[j][d], S1[j][d], m), lerp(BACK[j][d], FACE[j][d], m), S.curl); }; out.push(cr(c(i - 1), c(i), c(i + 1), c(i + 2), u)); }
+    const p = S.v ? clamp(S.v * 1.6 - (1 - s) * .6) ** 2 : 0, X = tx + out[0] * S.size, Y = S.base + Math.min(0, out[1]) * S.size; return [lerp(X, tx + (X - tx) * .25, p), lerp(Y, yL - 1, p)]; };
+  const ST = Array.from({ length: 74 }, (_, i) => ({ m: clamp((i + rnd(-.8, .8)) / 73), ph: Math.random(), sp: rnd(.75, 1.35), len: rnd(.22, .46), w: Math.random() < .2 ? rnd(2, 3) : rnd(.7, 1.5), c: Math.random(), b: rnd(.45, 1) }));
+  const wave = (S, t, a) => { const run = .35 + .65 * (1 - S.hang); st.flow = st.flow || 0;
+    // light through the thin top
+    { const [cx, cy] = at(S, .5, .72), k = clamp((S.near - .25) / .6) * a; glow(cx, cy, 74 * S.size, SEA, .5 * k, 1.15, .72); const [lx, ly] = at(S, .6, .52); glow(lx, ly, 90 * S.size, BLU, .5 * k); }
+    for (const s of ST) { const L = 1 + s.len, hd = (s.ph + st.flow * s.sp) % 1 * L, n = 17, P = []; for (let j = 0; j < n; j++) { const q2 = hd - s.len * j / (n - 1); if (q2 > 1 || q2 < 0) { if (P.length && q2 < 0) break; continue; } const [X, Y] = at(S, s.m, q2); P.push(X, Y); }
+      const top = clamp((hd - .55) / .3), c = s.c < .2 + .3 * top ? SEA : s.c < .62 ? BLU : '110,180,255'; strand(P, s.w * lerp(.55, 1, S.near), c, s.b * a * lerp(1, .55, S.hang) * clamp(S.near * 5), s.w > 2 ? .85 : .4, .3); }
+    // the crest: the one crisp edge, over the top and down to the lip
+    for (const [m, s0, s1, w, al] of [[0, .3, 1, 4.6, 1], [1, .5, 1, 2.6, .85], [.5, .55, .97, 1.7, .7]]) { const P = [], n = 30; for (let j = 0; j < n; j++) { const [X, Y] = at(S, m, lerp(s1, s0, j / (n - 1)) - (m === .5 ? .02 * Math.sin(t * 9) : 0)); P.push(X, Y); } strand(P, w * lerp(.35, 1 + .25 * S.hang, S.near), m === .5 ? SEAP : PALE, al * a, 1, .34); } };
+  // the horizon: a long line, light running along it
+  const horizon = (Y, hw, w, a, t, swell) => { glow(tx, Y, hw, BLU, .55 * a, 1, 5 / hw * (1 + w)); for (const [k, m, ww, c, al] of [[0, 0, w, HOT, 1], [1.7, 1, w * .7, BLU, .9], [3.9, 1.3, w * .6, SEA, .7]]) { const P = [], n = 64; for (let j = 0; j < n; j++) { const u = j / (n - 1) * 2 - 1, X = u * hw, e = 1 - u * u; let dy = m * e * 1.3 * Math.sin(u * 9 + k + t * 3); if (swell) for (const [sp, ph, H, W] of [[.21, .1, 4.6, .17], [.15, .62, 3.2, .12], [-.18, .35, 3.6, .14]]) { const c2 = ((t * sp + ph) % 1 + 1) % 1 * 2.4 - 1.2, d = (u - c2) / W; dy -= swell * H * (m ? .5 + .75 * m : 1) * Math.exp(-d * d) * e; } P.push(tx + X, Y + dy); } strand(P, ww, c, al * a, m ? .2 : 0, .5); } };
+  const WASH = Array.from({ length: 30 }, (_, i) => { const r = Math.random() < .68; return { sd: r ? 1 : -1, L: (r ? rnd(80, 190) : rnd(55, 130)), up: Math.pow(Math.random(), 1.8) * (r ? 27 : 20), d: rnd(0, .1), D: rnd(.3, .5), w: Math.random() < .25 ? rnd(2.2, 3.4) : rnd(.8, 1.7), c: tint(Math.random()), b: rnd(.55, 1), fr: rnd(-3, 9) }; });
+  function crash() { st.hit = st.age; const bun = [-2.3, -1.16, -.95, -.7, -.42, -.2]; for (let i = 0; i < 40; i++) { const cls = i < 5 ? 2 : i < 17 ? 1 : 0, back = Math.random() < .26, an = cls === 2 ? clear(back ? rnd(-2.7, -2.1) : pick(bun)) : back ? rnd(-2.95, -1.9) : Math.random() < .75 ? pick(bun) + rnd(-.16, .16) : rnd(-1.9, -.1), v = (cls === 2 ? rnd(300, 480) : cls === 1 ? rnd(300, 740) : rnd(240, 900)) * (back ? .8 : 1.1); SP.push({ x: tx + rnd(-20, 20), y: ty - 4, vx: Math.cos(an) * v, vy: Math.sin(an) * v * .86, r: cls === 2 ? rnd(2.4, 3.1) : cls === 1 ? rnd(1.4, 2.1) : rnd(.7, 1.1), life: cls === 2 ? rnd(.55, .75) : cls === 1 ? rnd(.4, .68) : rnd(.26, .52), age: -rnd(0, .05), sea: Math.random() < .18 }); } }
+  return { T, get done() { return st.dead; },
+    update(dt) { st.age += dt; const t = st.age, S = state(t); st.flow = (st.flow || 0) + dt * (1.5 - 1.15 * S.hang + 2.5 * S.v); if (st.hit === undefined && t >= T.hit) crash();
+      if (t > .7 && t < T.fall) { st.m = (st.m || 0) + dt * 90 * clamp((t - .7) / .25); while (st.m >= 1) { st.m--; const [px, py2] = at(S, 0, rnd(.45, .85)); DR.push({ x: px, y: py2 - 2, vx: -rnd(20, 130) * S.near, vy: -rnd(20, 90) * S.near, r: rnd(.5, 1.3) * (.5 + .5 * S.near), life: rnd(.18, .42), age: 0 }); } }
+      for (const L of [SP, DR]) { for (const p of L) { p.age += dt; if (p.age < 0) continue; const d = Math.exp(-(L === SP ? 3.4 : 2) * dt); p.vx *= d; p.vy *= d; p.x += p.vx * dt; p.y += p.vy * dt; } for (let i = L.length - 1; i >= 0; i--) if (L[i].age >= L[i].life) L.splice(i, 1); }
+      skyLife(B, dt, st.hit, q); },
+    draw() { const t = st.age, f = skyFade(st), ht = st.hit === undefined ? -1 : t - st.hit; ctx.save(); ctx.globalAlpha = f;
+      if (ht < 0) lit(() => { const S = state(t), a = clamp(t / .22), pool = S.near * S.near; horizon(S.base, lerp(150, 205, S.near) * eOut(clamp(t / .3)), lerp(1.7, 2.2, S.near), a * lerp(1, .6, S.near), t, .7 * (1 - clamp(S.near / .3)));
+        glow(tx, yL, 110, BLU, .28 * pool * (1 - .6 * S.hang) + .5 * S.v, 1, .24); glow(tx, yL, 44, PALE, .4 * pool * S.hang + .5 * S.v, 1, .24);
+        wave(S, t, a * clamp((S.near - .01) / .09)); for (const p of DR) body(p.x, p.y, p.r, .3 + p.age / p.life * .6, 1 - (p.age / p.life) ** 2); });
+      if (ht >= 0) { lit(() => { const a = 1 - eOut(clamp(ht / .46)), w = flare(ht);
+          glow(tx, yL - 36, 182, BLU, .95 * a); glow(tx, yL - h * .4, 98, '140,190,255', a); glow(tx + 10, ty - 10, 120, SEA, .4 * a, 1.2, .5); glow(tx + 8, ty - 12, 92, '255,255,255', w, 2.1, .62); glow(tx + 5, ty - 26, 78, '255,255,255', w, 1.35, 1); glow(tx + 40, ty - 4, 100, HOT, .8 * w, 1.9, .2);
+          // what is left of the wave runs on past the item, low along the ground, in strands
+          for (const s of WASH) { const u = (ht - s.d) / s.D; if (u <= 0 || u >= 1) continue; const P = []; for (let j = 0; j < 18; j++) { const v = (ht - s.d - j * .011) / s.D; if (v < 0) break; const e = eOut(v); P.push(tx + s.sd * (6 + s.L * e), ty + 2 + s.fr * e - s.up * Math.sin(Math.min(1, e * 1.08) * 3.1416)); } strand(P, s.w, s.c, s.b * (1 - u * u), s.w > 2 ? .9 : .5, .3); }
+          const k = clamp(ht / .16), wd = eInOut(clamp((ht - .2) / .6)), br = .5 + .5 * Math.sin(ht * 1.7), hw = lerp(lerp(30, 182, eOut(k)), 104, wd); horizon(ty + 5, hw, lerp(4.2, 1.5, clamp(ht / .55)), 1, ht, clamp((ht - .35) / .5));
+          glow(tx, ty - h * .5, h * .78, BLU, (.26 + .1 * br) * clamp(ht / .3)); glow(tx, ty - 6, 52, SEA, .2 * clamp(ht / .3), 1.2, .3);
+          for (const p of SP) { if (p.age < 0) continue; const c = p.age / p.life, sp = Math.hypot(p.vx, p.vy) || 1, L = Math.min(46, sp * .075, Math.hypot(p.x - tx, p.y - ty + 4) * .7); body(p.x, p.y, p.r * (1 - c * .5), c, 1 - c * c, p.x - p.vx / sp * L, p.y - p.vy / sp * L); if (p.sea) glow(p.x, p.y, p.r * 4, SEA, .7 * (1 - c)); } });
+        reveal(q, tx, ty, h, ht); R10name(x, yL + 58, 1, clamp((ht - .5) / .3), f, st.out, q, ['40,120,255', '150,200,255']); }
+      ctx.restore(); } }; } };
