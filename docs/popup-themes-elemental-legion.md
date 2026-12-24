@@ -569,3 +569,19 @@ Picked from three new earth pitches after The Stomp was turned down. One boulder
 
 Mean brightness jumps from 35 to 67 in one frame (`lum16.js`). Checked on stills on all four grounds and at phone and PC size;
 sounds not heard, not seen on a real screen.
+
+**Verdict on r16 (2026-12-24):** The Heave is "still not hitting"; set aside, files in `src/popup-themes-elemental/r16/`.
+
+### Page r17: The Lodestone (purple, waiting for the user's verdict; the last try before earth is dropped for purple)
+
+`lode.js` (`LS`): a small dark stone hums over the spot and pulls the ground to it.
+
+- Seventeen stones, cut from one lump, each fly to their own place in it. The clicks run from 0.50 to 1.305 s, each gap about an
+  eighth shorter than the last.
+- Each path is worked out backward from its landing (`flight`): speed only rises and the circle only tightens. Measured with
+  `path17.js`: speed and turn per frame both climb up to the click.
+- The lump crushes itself to a point (1.42 s), 75 ms of dark, hit at 1.495 s. The stones fly out the way the lump was turning, each
+  dragging its light. Five pebbles stay circling low round the item.
+
+Mean brightness jumps from 25 to 64 in one frame. Checked on stills on four grounds and at phone and PC size; sounds not heard, not
+seen on a real screen.
