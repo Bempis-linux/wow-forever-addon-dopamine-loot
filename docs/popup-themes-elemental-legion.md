@@ -473,7 +473,7 @@ The page also has the original blue (XRsL). Checked on film strips beside XRsL a
 
 ## Elemental, page r9: The Echo, with streams (2026-12-24)
 
-Verdict on r8: they match the original 4 "more", but feel "pale in comparison to burning legion". The bar is now both: the original 4 for
+**LOCKED as the Rare (2026-12-24).** Verdict on r8: they match the original 4 "more", but feel "pale in comparison to burning legion". The bar is now both: the original 4 for
 crispness, Burning Legion for the level of animation. The Breaker is dropped, The Frozen Rain is set aside; The Echo goes on.
 Sources in `src/popup-themes-elemental/r9/` (`echo2.js`, `kit9.js`, `mk9.sh`; `legion/` is the locked page's code, so The Summoning plays
 as locked). `breaker2.js` there is an unfinished, never shown version. Hit at 1.56 s.
@@ -485,3 +485,19 @@ as locked). `breaker2.js` there is an unfinished, never shown version. Hit at 1.
 - **At rest:** three lights circling under the item, each with a braided tail.
 Checked on film strips beside XRsL, The Summoning and Hellfire at one zoom, and on all four grounds (on the very bright one the
 streams turn mostly white). Not seen live on a real screen; sounds measured, not heard.
+
+## Elemental, page r10: The Wisps and The Pillars (2026-12-24)
+
+Sources in `src/popup-themes-elemental/r10/` (`mk10.sh`): `wisps.js` on `kitgreen.js`, `pillars.js` on `kitviolet.js` (both kits are
+kit9 in another color); `echo2.js`, `kit9.js`, `snd9.js` and `legion/` are the locked pieces, unchanged. The page also plays XGL, MG, E2, XPL, MP.
+- **The Wisps** (`W3`, Uncommon, hit at 1.00 s): the eager one shoots in and overshoots, the second circles, the third dawdles off to
+  the side. One goes off (.56) and leaves a seed, two (.75) makes it bigger, it folds to a point; the late one jumps and dashes in
+  (.89). Tails are five strands along each one's own path. Plain sparks at rest. Hit ring half the width of The Echo's.
+- **The Pillars** (`PI`, Epic, hit at 1.59 s): seven columns at .05, .33, .60, .82, .99, 1.12 and 1.20 s, each taller and closer; light
+  runs from every foot into the middle, which grows; all drop at 1.37, dark till 1.59, then a shaft straight up with the item in it.
+  At rest: low glowing blades where the pillars stood.
+- **Tried and dropped:** columns with two shaded faces, a cut top and a shine across (cut amethyst, a 3D look); stubs as low prisms
+  (gift boxes), as flat glowing tiles (floor lights), as round-footed needles (claws). Now each column is a few upright blades of light,
+  white at the foot, that thin out to nothing at the top.
+- **Next:** Primal Might (Legendary) brings back the wisps, the rings and the pillars; it waits until these two are liked.
+Checked on film strips beside the locked greens, purples and The Echo, and on all grounds. Not seen live on a real screen, sounds not heard.
