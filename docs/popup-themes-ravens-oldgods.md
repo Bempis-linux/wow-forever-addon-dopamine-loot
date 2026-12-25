@@ -318,3 +318,25 @@ yoggsaron but maybe a little too big on the explosion". `YM3` is shown beside `Y
 **Locked (2026-12-24, evening):** the user, asked whether to lock the smaller one: "Yes on yoggsaron". `YM3` is now `YM` in the frozen copy and in
 `docs/mockups/popup-oldgods-locked.html`, which the live page shows, with The Whispers' sound back. Every compared frame of all five matches round 10 (`same11.js`).
 The frozen copy from before is in `locked/oldgods/before-closer/`. The bigger one (`YM2`) stays in `src-r10/`. The Old Gods set is complete.
+
+# Ravens, round 3: all four built (2026-12-25)
+
+Page `docs/mockups/popup-ravens-r3.html`. Sources in the project files, `1.7.0/popups/themes/ravens-oldgods/src-ravens-r3/`: `mk.sh` builds the
+page (the shared files are in `shared/`; the paths inside the scripts point to `/tmp/pw/rv` and `/tmp/pw/og7`), `rkit.js` holds the raven and the light kit.
+Each landing has buttons for the original and the Burning Legion landing of its rarity beside it.
+
+- **The Shiny (`RS`, Uncommon, hit .47 s):** a raven swoops through and drops a glint, which lands as the item. A shine runs up the blade, plain sparks.
+- **The Crossing (`RC`, Rare, .80 s):** two ravens slice past each other; their cuts run back into the crossing, a dark beat, a burst along both cuts.
+  The same two circle behind the item afterwards.
+- **The Murder (`RM`, Epic, 1.71 s):** 175 ravens rise, fold and close into one black spear, which hangs and dives. Sixteen of them stay.
+- **The Eclipse (`RE`, Legendary, 2.08 s):** 330 ravens cover a gold light until a thin ring is left; silence; they scatter and the light blows through. A
+  burning crescent and three ravens stay.
+
+Checked: light just after the hit climbs 1.2, 6.4, 12.4, 26.2 (Burning Legion 2.8, 9.2, 15.9, 26.2); same picture at 20 and 240 frames a second; no page
+errors; every button plays with sound; hardly any sound above 5 kHz. The sounds were never judged by ear.
+
+The mockup critic asked for: a spear that isn't a bulb on a shaft (now one long barbed blade in full view), shorter blue cuts, no lines behind the blue
+ravens, bigger birds among the small ones, a livelier light that is covered sooner, the item darker behind at the hit, no ring in the purple burst (the orange
+one has it). All in. Kept against its advice: the birds that stay do pass behind the item, never in front.
+
+Broken on purpose: The Murder's quiet beat is the spear hanging, not a dark moment after contact; The Eclipse opens with something big and bright.
