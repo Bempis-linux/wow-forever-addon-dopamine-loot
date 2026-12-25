@@ -646,7 +646,7 @@ Avatar State "is cool"). Three changes asked: the storm "gets awkwardly skinny t
 picture in a word document"; more emphasis on "the little fire core/start right before the explosion after the storm"; the opening pinwheel
 "is turning akwwardly", maybe counterclockwise.
 
-### Page r21: The Firestorm, new (waiting for the user's verdict)
+### Page r21: The Firestorm, new (locked 2026-12-25)
 
 `FS2` in `firestorm2.js` beside `FS` (unchanged) and Hellfire, built with `mk21.sh`.
 
@@ -660,3 +660,9 @@ picture in a word document"; more emphasis on "the little fire core/start right 
 - A critic's three must-fixes on stills are changed (core round like a sun, core shrinking as a scaled picture, two prongs like horns at 1.54).
 - Checked: no page errors on phone and PC, plays to the end at three time steps, four grounds, close view, brightness 17 to 118 in one frame,
   22 frames a second in the cloud browser (before 23, Hellfire 19). Not checked: sound by ear, a real screen, in game.
+
+**Verdict on r21 (2026-12-25):** "Much better let's lock it". `FS2` is the locked Legendary and the Elemental set is complete: The Wisps (`W6`), The
+Echo (`E2`), The Lodestone (`LS`), The Firestorm (`FS2`).
+
+All four play in `docs/mockups/popup-elemental-locked.html`, one by one or in order (sources in `src/popup-elemental-locked/`, built with `mk22.sh`).
+30 of 30 stills of each piece are identical to the version that was locked, with the random numbers fixed. In game: nothing of the set is built yet.

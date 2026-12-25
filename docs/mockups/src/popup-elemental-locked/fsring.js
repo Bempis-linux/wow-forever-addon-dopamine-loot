@@ -1,0 +1,4 @@
+// the ribbon that stays, as the first Firestorm drew it; firestorm2 mirrors it
+SHADERS.fsring = `float er(vec2 p) { return length(vec2(p.x - tx, (p.y - gy) / .29)); }
+float heat(vec2 p) { vec2 c = vec2(p.x - tx, (p.y - gy) / .29); float r = length(c), a = atan(c.y, c.x); if (r < Rr * .3 || a * side < 0.) return 0.; vec2 g = vec2(er(p + vec2(1., 0.)) - r, er(p + vec2(0., 1.)) - r); float gl = length(g), dn = (r - Rr) / gl, up1 = max(0., -g.y / gl * sign(dn)), k = mod(hd - a, 6.283185) / len; if (k >= 1.) return 0.;
+  float grow = ss(-.03, .22, k) * (1. - k * .82), n = nz(a * .955 * .3 + hd * .12, dn * .004 + t * .55), n2 = nz(a * .955 + hd * .3, dn * .011 + t * 1.05), W = 4.6 * grow * Wd, q = dn / (W * (1. + (1.2 + 4.2 * n2) * up1)); return (1.14 - q * q * .98 + (n - .5) * .8 + (n2 - .5) * .9 * min(1., abs(q) + .2) - k * k * .55) * amt; }`;
