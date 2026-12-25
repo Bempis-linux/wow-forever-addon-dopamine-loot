@@ -355,3 +355,17 @@ changed:
 - **The birds in the burst had no link to the spear or the rays.** Each now leaves from its own place in the spear, some dragging a blade of light.
 - **What stayed looked like gnats.** Now eight bigger ravens on one string sweep round behind the item with three feathers of violet light.
 Light just after the hit: 13.9 (last version 12.4, The Unstable Core 15.9, The Crossing 6.4). Same picture at 20 and 240 frames a second.
+
+# Ravens, round 5: The Feather Blades and The Black Sun (2026-12-25)
+
+The user on round 4's Murder: "Purple is very cool lets keep for now". The Crossing and The Eclipse are replaced by two new ideas. Page
+`docs/mockups/popup-ravens-r5.html` (`mk5.sh`), each beside the original and the Burning Legion landing of its rarity.
+
+- **The Feather Blades (`RF`, `feathers.js`, Rare, hit .945 s):** seven black feathers stick in the ground round the spot (.19, .32, .43, .475, .515, .55, .60 s), hum, tear
+  loose and take aim, slash in together from .895 s. The burst is the same seven cuts going on through. Three feathers drift behind the item.
+- **The Black Sun (`RB`, `blacksun.js`, Legendary, hit 1.90 s):** starts dark. A raven brings a spark to the rim of a black sun and drags a line of fire round it, faster and
+  faster; the ring closes in one blinding point (1.24 s); the fire is drunk back, the spark falls into the black (1.36-1.68 s); nothing for .2 s; a blast of fire with nine
+  dark ravens against it. The burning crescent aura of The Eclipse stays as it was, with its three ravens bigger.
+- Light just after the hit: The Feather Blades 6.8, The Murder 13.9, The Black Sun 36 (Burning Legion 9.2, 15.9, 26.2). Same picture at 20 and 240 frames a second.
+- The critic's fixes, all in: the blast was a butterfly with four lobes, a gray oval round the sword made it an eye, no raven before the hit (now one carries the fire), the
+  blue cuts looked like horns, two drifting feathers made scissors.
