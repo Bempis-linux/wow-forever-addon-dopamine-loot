@@ -1,0 +1,2 @@
+# The Firestorm, new and before, with Hellfire, on one page; legion/ is the locked Burning Legion page (untouched)
+cd "$(dirname "$0")"; (cat shell_top21.html; cd legion; cat core5.js flat.js legend.js legion.js spells.js storm.js kindle.js sky.js magic.js hell2.js hell3.js auras.js; cd ..; echo '{ // the firestorms'; cat kitprime.js stones.js primal.js firestorm.js firestorm2.js; echo '}'; cat shell_bot21.html) > ../popup-themes-elemental-r21.html; wc -c ../popup-themes-elemental-r21.html

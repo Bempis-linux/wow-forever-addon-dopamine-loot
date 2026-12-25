@@ -625,7 +625,7 @@ original orange.
 **First reaction to r19 (2026-12-24):** "Fire storm did turn out pretty dang cool especially the aura ring. But i wanna see the other 3 before i
 decide". The Firestorm stays as it is.
 
-### Page r20: four oranges (waiting for the user's pick)
+### Page r20: four oranges (The Firestorm picked; the other three set aside, files kept)
 
 The Firestorm (`FS`, unchanged) beside three new ones, each with its own build-up, explosion and aura; Hellfire and the original orange to
 compare. Built with `mk20.sh` (needs `legion/` from the locked Burning Legion page); shared parts in `kitend.js`.
@@ -640,3 +640,23 @@ compare. Built with `mk20.sh` (needs `legion/` from the locked Burning Legion pa
 - Checked: no page errors on phone and PC, all play to the end at three time steps, four grounds, close view. A critic saw an earlier
   build of the three; its must-fixes are changed. Frames a second in the cloud browser without a graphics chip: 22, 21, 23, 11 (Hellfire 17).
   Not checked: sound by ear, a real screen, in game (frame sheets).
+
+**Verdict on r20 (2026-12-24):** The Firestorm is the pick ("i like firestorm still best"; the Phoenix King "didnt turn out very good", the
+Avatar State "is cool"). Three changes asked: the storm "gets awkwardly skinny toward the end like its just transformed like shrinking a
+picture in a word document"; more emphasis on "the little fire core/start right before the explosion after the storm"; the opening pinwheel
+"is turning akwwardly", maybe counterclockwise.
+
+### Page r21: The Firestorm, new (waiting for the user's verdict)
+
+`FS2` in `firestorm2.js` beside `FS` (unchanged) and Hellfire, built with `mk21.sh`.
+
+- **Turn:** everything runs counterclockwise. In `FS` the outer end of each ribbon ran ahead of its head; reversing alone fixes that, since the
+  spiral's shape stays. Explosion and aura are the same drawings, mirrored.
+- **Storm's end:** the column keeps its width. From 1.08 s it becomes a funnel that runs down into the core, each ribbon's top leaving a little
+  after the last (`topEnd`, `PULL`), thickness kept (`tk`).
+- **Core:** catches inside the column, is bare from about 1.65 s, strains with uneven arms to 2.06 s, goes out from the rim inward to a bright
+  bead (2.15 s), quiet beat, hit at 2.36 s (was 1.88).
+- The turn's top speed is lower (17 rad/s, was 25): at 30 frames a second five ribbons at 25 can look like they run backwards.
+- A critic's three must-fixes on stills are changed (core round like a sun, core shrinking as a scaled picture, two prongs like horns at 1.54).
+- Checked: no page errors on phone and PC, plays to the end at three time steps, four grounds, close view, brightness 17 to 118 in one frame,
+  22 frames a second in the cloud browser (before 23, Hellfire 19). Not checked: sound by ear, a real screen, in game.
