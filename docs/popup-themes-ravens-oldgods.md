@@ -340,3 +340,18 @@ ravens, bigger birds among the small ones, a livelier light that is covered soon
 one has it). All in. Kept against its advice: the birds that stay do pass behind the item, never in front.
 
 Broken on purpose: The Murder's quiet beat is the spear hanging, not a dark moment after contact; The Eclipse opens with something big and bright.
+
+# Ravens, round 4: The Murder polished (2026-12-25)
+
+The user on round 3: purple is the strongest and its idea stays, but "could use a little work"; orange is the weakest but its aura (the burning crescent) is
+liked; blue is weak; green waits until the other three are settled. New ideas for blue and orange are being pitched.
+
+Page `docs/mockups/popup-ravens-r4.html` (`mk4.sh`; `RM2` in `murder2.js`), the new version beside the last (`RM`), the lightning and The Unstable Core. What was weak, and what
+changed:
+- **The flock hovered** in one spot, small and all alike. Now one river, up and over and down, always speeding up, with much bigger birds up close.
+- **The spear snapped together** in .14 s. Now it is built point first as the birds pour in, with the last few folding in while it hangs. New shape: a long black
+  blade, uneven wing feathers behind it, light from the right.
+- **No beat after contact.** The spear sticks, light cracks through it for .13 s, then it bursts (hit 1.76 s).
+- **The birds in the burst had no link to the spear or the rays.** Each now leaves from its own place in the spear, some dragging a blade of light.
+- **What stayed looked like gnats.** Now eight bigger ravens on one string sweep round behind the item with three feathers of violet light.
+Light just after the hit: 13.9 (last version 12.4, The Unstable Core 15.9, The Crossing 6.4). Same picture at 20 and 240 frames a second.
