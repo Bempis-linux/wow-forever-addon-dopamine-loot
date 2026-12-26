@@ -383,3 +383,7 @@ Dark Souls becomes a theme of its own later; Ravens stays Ravens.
   place (1.90 s). Nothing for .2 s. Then a wave of darkness with a gold edge, strongest on the bead's side. Ash drifts down. The crescent aura is unchanged.
 - Same picture at 20 and 240 frames a second. Critic's fixes, all in: the wave was an even oval with rays all round (an eye), its edge a map coastline; blue's
   cuts were antlers, its mist a square.
+
+**Verdict (2026-12-26):** The Vanish is LOCKED ("Blue is good we can definitely lock it"), frozen in the project files under `1.7.0/popups/locked/ravens/`.
+The Black Sun is "not super hitting": the sun "is just there" and would pop up out of nowhere in game, and the raven "awkwardly comes out toches the edge
+with little impact and leaves". It needs a new lead-up and impact, or a new idea; the pick is open.
