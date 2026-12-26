@@ -432,3 +432,14 @@ It also plays the whole Ravens set in order: The Shiny, The Vanish, The Murder, 
 **Verdict (2026-12-26): "Yeah both changes are really good let's lock".** The Shiny (`RS2`) is the Ravens green, frozen in `/mnt/project-files/1.7.0/popups/locked/ravens/green-the-shiny/`.
 The Bargain's new opening is now the locked Old Gods blue: it took over the key `NB7` in `docs/mockups/popup-oldgods-locked.html` and in `locked/oldgods/`; the one before is in
 `locked/oldgods/before-opening/`. The other four Old Gods pieces run the same code as before. Still open in Ravens: The Murder (`RM2`).
+
+# Ravens LOCKED (2026-12-26)
+
+"Yes lock murder": the set is complete. Page `docs/mockups/popup-ravens-locked.html`, frozen with its sources in `/mnt/project-files/1.7.0/popups/locked/ravens/` (`src-set/`).
+
+| Rarity | Name | Key |
+|---|---|---|
+| Uncommon | The Shiny | `RS2` |
+| Rare | The Vanish | `RV` |
+| Epic | The Murder | `RM2` |
+| Legendary | The Blotting | `RT` |
