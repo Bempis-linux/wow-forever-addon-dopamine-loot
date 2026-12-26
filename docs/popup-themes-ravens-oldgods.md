@@ -369,3 +369,17 @@ The user on round 4's Murder: "Purple is very cool lets keep for now". The Cross
 - Light just after the hit: The Feather Blades 6.8, The Murder 13.9, The Black Sun 36 (Burning Legion 9.2, 15.9, 26.2). Same picture at 20 and 240 frames a second.
 - The critic's fixes, all in: the blast was a butterfly with four lobes, a gray oval round the sword made it an eye, no raven before the hit (now one carries the fire), the
   blue cuts looked like horns, two drifting feathers made scissors.
+
+# Ravens, round 6: The Vanish and a darker Black Sun (2026-12-26)
+
+The user on round 5: The Black Sun "really cool", but the raven looked on rails, the small star before the blast came out of nowhere, and it might read
+too flamey next to Hellfire and The Firestorm; The Feather Blades "kinda cool but not hitting". Page `docs/mockups/popup-ravens-r6.html` (`mk6.sh`).
+Dark Souls becomes a theme of its own later; Ravens stays Ravens.
+
+- **The Vanish (`RV`, `vanish.js`, Rare, hit .745 s):** a raven dives, bursts into 17 feathers and blue mist (.34 s), they hang, snap together point down into
+  the shape of the weapon (.71 s), and the weapon is there. The raven stays, gliding behind the item, vanishing in a puff now and then.
+- **The Black Sun (`RK`, `blacksun2.js`, Legendary, hit 2.10 s):** a raven swoops in fast, brakes, one wingtip grazes the rim and lights it (.46 s), and it kicks
+  off and away. Thin pale light runs round both ways and meets in a full eclipse (1.42 s), drains to one bead where the ends met, which winks out in
+  place (1.90 s). Nothing for .2 s. Then a wave of darkness with a gold edge, strongest on the bead's side. Ash drifts down. The crescent aura is unchanged.
+- Same picture at 20 and 240 frames a second. Critic's fixes, all in: the wave was an even oval with rays all round (an eye), its edge a map coastline; blue's
+  cuts were antlers, its mist a square.
