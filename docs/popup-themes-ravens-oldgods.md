@@ -387,3 +387,18 @@ Dark Souls becomes a theme of its own later; Ravens stays Ravens.
 **Verdict (2026-12-26):** The Vanish is LOCKED ("Blue is good we can definitely lock it"), frozen in the project files under `1.7.0/popups/locked/ravens/`.
 The Black Sun is "not super hitting": the sun "is just there" and would pop up out of nowhere in game, and the raven "awkwardly comes out toches the edge
 with little impact and leaves". It needs a new lead-up and impact, or a new idea; the pick is open.
+
+# Ravens, round 7: two new oranges, The Blotting and The Last Feather (2026-12-26)
+
+The user picked pitches 1 and 3 ("Let's see 1 and 3"). In both, the black sun is made on screen. Page `docs/mockups/popup-ravens-r7.html` (`mk7.sh`; `gen7.py` builds the two
+pieces from the `.src.js` files, with the crescent aura copied word for word from `blacksun.js`).
+
+- **The Blotting (`RT`, `blotting.src.js`, hit 2.36 s):** a mote of light lifts off the ground and flares into a small sun (.34 s). 128 ravens dive in from every side and cover it
+  from one edge to the other, light squeezed out in shafts. It heaves and shoves them back once (1.34 s), the rest slam in, the pile melts into a clean black disc and
+  the rim catches (1.84 s). Quiet. Sunlight bursts out; the ravens are already burning on the first frame and are ash within .3 s.
+- **The Last Feather (`RL`, `lastfeather.src.js`, hit 1.84 s):** one big black feather swings down, rights itself and drops. Where it touches (.88 s) the air burns away in a torn ring,
+  wider than tall, that rounds into the black sun (1.32 s) while the feather burns up from its point. The ring trembles, snaps shut to a point (1.64 s), nothing, then
+  a storm of black feathers on the light, burning from the tip in.
+- Light just after the hit: The Blotting 32, The Last Feather 36, last round 26, Hellfire 26. The Vanish and The Murder draw the same pictures as on page r6 (`same7.js`).
+- Critic's fixes, all in: the pile swapped to a disc in one jump, two clumps of birds looked like The Murder's hit, white with black patches read as a football;
+  The Last Feather reused last round's wave, its feather was small, its touch light.
