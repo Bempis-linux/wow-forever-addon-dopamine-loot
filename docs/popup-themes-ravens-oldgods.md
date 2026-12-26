@@ -416,3 +416,15 @@ The user likes the locked piece, but its water and arms were simply there. Page 
 - .84 grab, 1.12 throw, 1.22 hit: the locked drawing, .18 s later than before. Hit and aura are unchanged.
 - How the arms join the locked grip: `reach` draws 14 points an arm; at `cl` 1 those points are the grip's own curve with the same noise, so nothing is swapped.
 - Critic's fixes: two smooth outer hooks were pincers (one arm now bends outward, all are as ragged as the grip), roots stood outside the dark, the touch had a round halo.
+
+# Ravens, round 8: the green, The Shiny remade (2026-12-26)
+
+The user had "a raven dropping the item" in mind. Page `docs/mockups/popup-ravens-r8.html` (`mk8.sh`), new piece `RS2` in `shiny2.js`, the raven for close up in `ravenhero.js`.
+It also plays the whole Ravens set in order: The Shiny, The Vanish, The Murder, The Blotting.
+
+- A raven comes from far off with the item in its claws, throws its wings up to brake (.23-.39), lets go (.36) and beats away into the distance. The item turns three quarters
+  and lands point first (.55): one green flash, four splinters of light, a few sparks. A shine runs up the blade and winks at the pommel.
+- One feather comes loose, swings down for 1.75 s and stays lying beside the item. That is the green's "what stays".
+- The raven: two wings of 15 broad feathers in three dark tones, a row of coverts, one thin lit edge. Wing angles, pitch and claws are posed by hand.
+- Critic's fixes: the trail and the sword read as a scythe, the letting go was hidden by the wing, the feather appeared in empty air, the bird stood on the sword instead of holding it.
+- The Vanish, The Murder and The Blotting draw the same pictures as on page r7 (`same8.js`).
