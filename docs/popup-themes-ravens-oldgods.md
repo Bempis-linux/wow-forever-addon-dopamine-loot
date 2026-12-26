@@ -428,3 +428,7 @@ It also plays the whole Ravens set in order: The Shiny, The Vanish, The Murder, 
 - The raven: two wings of 15 broad feathers in three dark tones, a row of coverts, one thin lit edge. Wing angles, pitch and claws are posed by hand.
 - Critic's fixes: the trail and the sword read as a scythe, the letting go was hidden by the wing, the feather appeared in empty air, the bird stood on the sword instead of holding it.
 - The Vanish, The Murder and The Blotting draw the same pictures as on page r7 (`same8.js`).
+
+**Verdict (2026-12-26): "Yeah both changes are really good let's lock".** The Shiny (`RS2`) is the Ravens green, frozen in `/mnt/project-files/1.7.0/popups/locked/ravens/green-the-shiny/`.
+The Bargain's new opening is now the locked Old Gods blue: it took over the key `NB7` in `docs/mockups/popup-oldgods-locked.html` and in `locked/oldgods/`; the one before is in
+`locked/oldgods/before-opening/`. The other four Old Gods pieces run the same code as before. Still open in Ravens: The Murder (`RM2`).
