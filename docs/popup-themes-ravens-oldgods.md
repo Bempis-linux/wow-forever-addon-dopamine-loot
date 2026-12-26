@@ -402,3 +402,17 @@ pieces from the `.src.js` files, with the crescent aura copied word for word fro
 - Light just after the hit: The Blotting 32, The Last Feather 36, last round 26, Hellfire 26. The Vanish and The Murder draw the same pictures as on page r6 (`same7.js`).
 - Critic's fixes, all in: the pile swapped to a disc in one jump, two clumps of birds looked like The Murder's hit, white with black patches read as a football;
   The Last Feather reused last round's wave, its feather was small, its touch light.
+
+**Verdict (2026-12-26): "Yeah lock blotting".** The Blotting (`RT`) is the Ravens orange, frozen with its sources in
+`/mnt/project-files/1.7.0/popups/locked/ravens/orange-the-blotting/`. The Last Feather is set aside. Next for Ravens: the green.
+
+# Old Gods: a new opening for The Bargain (2026-12-26)
+
+The user likes the locked piece, but its water and arms were simply there. Page `docs/mockups/popup-oldgods-bargain-opening.html`, new piece `NB9` in `bargain2.js`
+(sources in project files, `themes/ravens-oldgods/src-bargain2/`), beside the untouched `NB7`.
+
+- 0 s: nothing. A light falls. .17 it touches, and the deep bleeds open from that point (`sink2`: a ragged front, lit while it spreads, dragged down by the light).
+- .45-.60 the bottom fills and a darkness passes under the light. .48-.84 four arms grow from roots in that dark with curled tips that unroll (`reach`), then close one after the other.
+- .84 grab, 1.12 throw, 1.22 hit: the locked drawing, .18 s later than before. Hit and aura are unchanged.
+- How the arms join the locked grip: `reach` draws 14 points an arm; at `cl` 1 those points are the grip's own curve with the same noise, so nothing is swapped.
+- Critic's fixes: two smooth outer hooks were pincers (one arm now bends outward, all are as ragged as the grip), roots stood outside the dark, the touch had a round halo.
