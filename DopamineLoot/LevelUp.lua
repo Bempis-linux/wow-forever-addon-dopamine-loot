@@ -188,7 +188,7 @@ end
 local function Rect4(f, o) -- (o: a table to fill, so a frame's redraw makes no garbage)
   if not f or not f.GetRect then return nil end
   local ok, l, b, w, h = pcall(f.GetRect, f)
-  if not ok or not l or ns.Secret(l) or ns.Secret(w) then return nil end
+  if not ok or ns.Secret(l) or ns.Secret(b) or ns.Secret(w) or ns.Secret(h) or not l then return nil end
   local s = f:GetEffectiveScale() / UIParent:GetEffectiveScale()
   o = o or {}
   o.L, o.B, o.R, o.T, o.W, o.H = l * s, b * s, (l + w) * s, (b + h) * s, w * s, h * s
@@ -203,6 +203,27 @@ local function Bars()
   local mb = (PlayerFrame_GetManaBar and PlayerFrame_GetManaBar()) or pf.manabar or _G.PlayerFrameManaBar
     or Path(pf, "PlayerFrameContent", "PlayerFrameContentMain", "ManaBarArea", "ManaBar")
   return hb, mb
+end
+
+-- The game at times makes the health bar's rect a secret value (seen in game 2026-12-27, build 71619, out of combat)
+-- while the frame's own stays readable: the bar's place is then worked out from the player frame. SPOT = the bars' left,
+-- bottom, width and height as shares of the frame's (Forever's default frame, measured in game: 232 x 100), kept up to
+-- date from every readable rect.
+local SPOT = { hp = { 87 / 232, 37 / 100, 124 / 232, 20 / 100 }, mp = { 87 / 232, 29 / 100, 124 / 232, 10 / 100 } }
+local pfR = {}
+local function BarRect(f, key, o)
+  local r = Rect4(f, o)
+  local p = Rect4(PlayerFrame, pfR)
+  if not p or p.W <= 0 or p.H <= 0 then return r end
+  local s = SPOT[key]
+  if r then
+    if r.W > 0 and r.H > 0 then s[1], s[2], s[3], s[4] = (r.L - p.L) / p.W, (r.B - p.B) / p.H, r.W / p.W, r.H / p.H end
+    return r
+  end
+  o.W, o.H = s[3] * p.W, s[4] * p.H
+  o.L, o.B = p.L + s[1] * p.W, p.B + s[2] * p.H
+  o.R, o.T = o.L + o.W, o.B + o.H
+  return o
 end
 
 -- Over the player frame, in its strata (other windows still cover us as they cover it)
@@ -278,21 +299,22 @@ function L.Size()
   return sz
 end
 
+local function AloneGeo()
+  local sz = L.Size()
+  local a = Rect4(alone, g.ralone)
+  if not a then return nil end
+  g.alone, g.k = true, sz * alone:GetEffectiveScale() / UIParent:GetEffectiveScale()
+  g.sx, g.sw, g.stop, g.mp, g.lv = a.L, a.W, a.T, nil, nil
+  return g
+end
 local function Geo()
   local pf = PlayerFrame
-  if ns.settings.levelUpAlone or not pf or not pf:IsVisible() then
-    local sz = L.Size()
-    local a = Rect4(alone, g.ralone)
-    if not a then return nil end
-    g.alone, g.k = true, sz * alone:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    g.sx, g.sw, g.stop, g.mp, g.lv = a.L, a.W, a.T, nil, nil
-    return g
-  end
-  g.alone = nil
+  if ns.settings.levelUpAlone or not pf or not pf:IsVisible() then return AloneGeo() end
   local hb, mb = Bars()
-  local hp = Rect4(hb, g.rhp)
-  if not hp or hp.W < 20 then return nil end
-  local mp = (mb and mb:IsVisible()) and Rect4(mb, g.rmp) or nil
+  local hp = hb and BarRect(hb, "hp", g.rhp)
+  if not hp or hp.W < 20 then return AloneGeo() end -- (no place for the bars to be had: the sheet still plays)
+  g.alone = nil
+  local mp = (mb and mb:IsVisible()) and BarRect(mb, "mp", g.rmp) or nil
   g.k = pf:GetEffectiveScale() / UIParent:GetEffectiveScale()
   local k = g.k
   g.S = hp.W / 168
