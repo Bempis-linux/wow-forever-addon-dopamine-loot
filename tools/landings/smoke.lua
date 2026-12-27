@@ -13,7 +13,7 @@ function M:SetShown(v) assert(v ~= nil); self.shown = v end function M:IsShown()
 function M:GetFrameLevel() return 5 end function M:GetEffectiveScale() return 0.64 end
 function M:GetCenter() return 900, 450 end function M:GetWidth() return 1365 end function M:GetHeight() return 768 end
 function M:GetStringWidth() return self.txt and #self.txt * 9 or 0 end function M:GetStringHeight() return 22 end
-function M:SetText(t) assert(type(t) == "string"); self.txt = t end
+function M:SetText(t) assert(self.font, "Font not set"); assert(type(t) == "string"); self.txt = t end
 function M:SetSize(a, b) assert(a == a and b == b and a > 0 and b > 0, "size") self.sz = { a, b } end
 function M:SetPoint(...) for i = 1, select("#", ...) do local v = select(i, ...); assert(v ~= nil, "nil point"); if type(v) == "number" then assert(v == v and math.abs(v) < 1e5) end end self.pt = { ... } end
 function M:SetAlpha(v) assert(type(v) == "number" and v >= 0 and v <= 1.0001, tostring(v)); self.a = v end
@@ -26,7 +26,7 @@ function M:CreateActor() return Obj("actor") end function M:SetModelByFileID() e
 function M:GetActiveBoundingBox() return { x = -1.2, y = -.1, z = -.2 }, { x = .3, y = .1, z = .2 } end M.GetMaxBoundingBox = M.GetActiveBoundingBox
 function M:SetScript(n, f) self[n] = f end function M:IsOwned() return self.owned end function M:SetOwner() self.owned = true end
 function M:SetPosition() end M.SetPitch = function() end M.SetFacing = function(_, v) assert(v) end M.IsObjectLoaded = function() return now > 0.2 end
-function M:SetFont(f, s) assert(f and s > 0) end
+function M:SetFont(f, s) assert(f and s > 0); self.font = s end
 local frames = {}
 CreateFrame = function(k) local f = Obj(k); frames[#frames + 1] = f; return f end
 UIParent = Obj("ui"); STANDARD_TEXT_FONT = "x"; GetCursorPosition = function() return CX or 0, CY or 0 end; InCombatLockdown = function() return false end

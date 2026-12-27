@@ -111,6 +111,7 @@ local function Create()
   p.clip = CreateFrame("Frame", nil, w)
   p.clip:SetClipsChildren(true)
   p.name = p.clip:CreateFontString(nil, "ARTWORK")
+  p.name:SetFont(ns.TITLE_FONT, 21, "") -- (text without a font is an error)
   p.name:SetShadowOffset(1, -1)
   p.name:SetShadowColor(0, 0, 0, 0.9)
   p.name:SetJustifyH("LEFT")
@@ -305,7 +306,7 @@ local function Line(item)
   return s
 end
 
-local NAME_PX = { [2] = 21, 22.5, 24, 26 }
+local NAME_PX = { [2] = 21, [3] = 22.5, [4] = 24, [5] = 26 }
 local function SetWords(p)
   local item, k = p.item, p.k
   local r, g, b = ns.QualityColor(item.quality)
