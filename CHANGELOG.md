@@ -1,5 +1,10 @@
 # Dopamine Loot
 
+## 1.6.1 (2026-12-27)
+
+- **Level-ups play again**: the game sometimes keeps your health bar's position from addons, and the level-up then
+  didn't play at all (neither did its Test button). It now works the position out from the rest of your player frame.
+
 ## 1.6.0 (2026-12-21)
 
 The level-up release: every level now pays out on your player frame.

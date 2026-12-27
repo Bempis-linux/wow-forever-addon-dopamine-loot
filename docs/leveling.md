@@ -3515,6 +3515,10 @@ in a badge at its bottom-left, the name banner above slim health/mana bars in a 
   hidden (ElvUI, SUF, ...), or the first-page switch "Level-up sheet on its own" (`levelUpAlone`, the user asked for a
   toggle) is on, only the sheet plays (no bars, starts at 0.4 s), 190 px wide at a Move frames spot ("levelup",
   default TOPLEFT 110, -110), its top closed by the gold hairline instead of the join.
+- **Health bar rect can be secret** (2026-12-27, build 71619): `GetRect` on the player's health bar at times returns four
+  secret values, out of combat too, while the player frame, mana bar, name and level stay readable; the moment then
+  quit without an error. `BarRect` works the bars' place out from the player frame (`SPOT`, the last readable spot or
+  the measured default); if that can't be read either, the sheet plays alone.
 - **To check in game**: the PLAYER_LEVEL_UP payload (spirit? talents?), whether UnitStat has updated 0.4 s after the
   ding, the sheet's join under the box, sizes at real scale, sound levels.
 

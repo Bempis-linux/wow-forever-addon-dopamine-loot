@@ -1,6 +1,7 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-21. 1.6.0 released (tag v1.6.0); 1.7.0 under way (#5 done; plan docs/release-1.7.md). Read this first, then
+_Last checkpoint: 2026-12-27. 1.6.1 released (tag v1.6.1, on 1.6.0 plus the level-up fix only: main also holds #5, which
+ships with 1.7.0); 1.7.0 under way (#5 done; plan docs/release-1.7.md). Read this first, then
 CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive" sections._
 
 ## NOW: 1.7.0 = player requests, bugs and additions (user, 2026-12-21)
