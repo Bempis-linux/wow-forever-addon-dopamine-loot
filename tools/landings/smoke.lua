@@ -1,0 +1,50 @@
+-- plays the whole new popup on a stand-in for the game, to catch errors
+local now = 0
+GetTime = function() return now end
+wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
+math.random = math.random
+local log = {}
+local M = {}
+local function Obj(kind) return setmetatable({ kind = kind, shown = true, w = 100, h = 14, a = 1 }, { __index = function(_, k) return M[k] or (type(k) == "string" and k:match("^[SEHC]%u?%l") and function() end) or nil end }) end
+function M:CreateTexture() return Obj("tex") end
+function M:CreateFontString() return Obj("fs") end
+function M:Show() self.shown = true end function M:Hide() self.shown = false end
+function M:SetShown(v) assert(v ~= nil); self.shown = v end function M:IsShown() return self.shown end
+function M:GetFrameLevel() return 5 end function M:GetEffectiveScale() return 0.64 end
+function M:GetCenter() return 900, 450 end function M:GetWidth() return 1365 end function M:GetHeight() return 768 end
+function M:GetStringWidth() return self.txt and #self.txt * 9 or 0 end function M:GetStringHeight() return 22 end
+function M:SetText(t) assert(type(t) == "string"); self.txt = t end
+function M:SetSize(a, b) assert(a == a and b == b and a > 0 and b > 0, "size") self.sz = { a, b } end
+function M:SetPoint(...) for i = 1, select("#", ...) do local v = select(i, ...); assert(v ~= nil, "nil point"); if type(v) == "number" then assert(v == v and math.abs(v) < 1e5) end end self.pt = { ... } end
+function M:SetAlpha(v) assert(type(v) == "number" and v >= 0 and v <= 1.0001, tostring(v)); self.a = v end
+function M:SetVertexColor(r, g, b, a) assert(b) end
+function M:SetCamDistanceScale(v) assert(v > 0); self.cam = v end
+function M:GetModelFileID() return self.item and NOMODEL == nil and 123 or nil end
+function M:SetItem(id) self.item = id end function M:ClearModel() end
+function M:GetLight() return true, { ambientIntensity = .7, diffuseIntensity = .8 } end function M:SetLight(_, l) assert(l.ambientIntensity) end
+function M:CreateActor() return Obj("actor") end function M:SetModelByFileID() end function M:IsLoaded() return true end
+function M:GetActiveBoundingBox() return { x = -1.2, y = -.1, z = -.2 }, { x = .3, y = .1, z = .2 } end M.GetMaxBoundingBox = M.GetActiveBoundingBox
+function M:SetScript(n, f) self[n] = f end function M:IsOwned() return self.owned end function M:SetOwner() self.owned = true end
+function M:SetPosition() end M.SetPitch = function() end M.SetFacing = function(_, v) assert(v) end M.IsObjectLoaded = function() return now > 0.2 end
+function M:SetFont(f, s) assert(f and s > 0) end
+local frames = {}
+CreateFrame = function(k) local f = Obj(k); frames[#frames + 1] = f; return f end
+UIParent = Obj("ui"); STANDARD_TEXT_FONT = "x"; GetCursorPosition = function() return CX or 0, CY or 0 end; InCombatLockdown = function() return false end
+CreateVector3D = function() return {} end CreateColor = function() return { SetRGB = function(_, r, g, b) assert(b) end } end
+PlaySoundFile = function(f, c) print("sound", f:match("[^\\]+$"), c, ("%.2f"):format(now)) end
+C_Item = { GetItemInfoInstant = function() return 1, "", "", "INVTYPE_2HWEAPON", 1, 2, 8 end, GetItemStats = function(l) return { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = l == "worn" and 40 or 53.8 } end, GetItemInfo = function() return "a", "b", 5, 60 end }
+GetInventoryItemLink = function() return "worn" end
+local tip = Obj("tip"); local acts = {}
+local ns = { settings = {}, PopupScale = function() return .8 end, HoldTime = function() return 8 end, TITLE_FONT = "f", QualityColor = function() return 1, .5, 0 end, Tooltip = function() return tip end, AddAction = function(n, f) acts[n] = f end }
+local D = "DopamineLoot/"
+for _, f in ipairs({ "Landing.lua", "Landings/WQ5.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
+local driver = frames[#frames]
+local function Run(item, secs)
+  assert(ns.WantsNewPopup(item)); ns.ShowNewPopup(item); local mark = {}
+  for i = 1, secs * 60 do now = now + 1 / 60; if driver.OnUpdate then driver.OnUpdate(driver, 1 / 60) else print("over at", ("%.2f"):format(now)); break end end
+end
+local it = { id = 1, link = "x", quality = 5, name = "Emberheart, Oath of Ash", equipLoc = "INVTYPE_2HWEAPON", newPopup = true, test = true, icon = 1 }
+Run(it, 20)
+for _, f in ipairs(frames) do if f.cam then print("model size", f.sz[1], "cam", f.cam, "at", f.pt[4], f.pt[5]) end end
+NOMODEL = true; CX, CY = 900 * .64, 450 * .64; Run(it, 25)
+NOMODEL = nil; CX = 0; Run(it, 3); Run(it, 20)

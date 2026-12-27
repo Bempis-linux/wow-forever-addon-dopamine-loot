@@ -27,6 +27,9 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   Styles.lua               more popup styles as kits hooked into View: Achievement (Capsule), Rune decode,
                            Forged letters
   Popup.lua                popup stack, motion, waiting queue (uses View)
+  Landing.lua              the player for the 1.7.0 landings: draws a landing's data (Landings/*.lua + *.blp, made by
+                           tools/landings from the locked mockups) with pooled textures placed by their corners
+  LootShow.lua             the new popup (being built): landing, measured 3D item, name and one line; one at a time
   RainCore.lua             loot rain, the pure part: ns.RainCore (physics, timing, spacing, coins; tools/test_rain.lua)
   Rain.lua                 loot rain drawing: sprites and every effect (ns.RAIN_FX switches)
   LootFeed.lua             CHAT_MSG_LOOT -> item data -> burst collector (+ looted money) -> popup or rain

@@ -22,6 +22,17 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
   `docs/curseforge.md` (one "What's new" for 1.5 and 1.6, "Coming next" = 1.7.0) given to the user to paste.
 - The game is on the **dev files** (switched 2026-12-21 for #5).
 
+## NOW, step 2: the new popups are being built (2026-12-27, branch claude/project-thread-s3v4kl)
+- All 42 landings and their sounds are locked. They are **converted**, not redrawn: `tools/landings/README.md` (record
+  the mockup, compile to texture pages + a data file, `Landing.lua` plays it). First one in: Barrage (`WQ5`), the
+  heaviest to draw. New popup: `LootShow.lua` (Field notes look so far, no hover); Popups page, "New popup: Barrage".
+- To prove in game: `SetVertexOffset` placing every picture (nothing else we ship uses it), raw bytes in the Lua data
+  file, frame rate at the final blow (up to about 1,450 pictures), the item's size and light.
+- Size: all 42 come to about 380 MB of textures at the first settings (zipped about a third); six make up most of it
+  (RT, UX, RM2, PJ, PH2, WQ5) and need trimming. `elemental` set: the converter still stops on it.
+- Then: the rest one theme at a time, the ten styles with their hovers, the new Popups page with the Old popups switch
+  (existing installs must keep their popups: 1.6.x saves no version), What's new, the other settings pages, transmog.
+
 ## Mockup contract (read before ANY mockup work; user + Claude, 2026-12-20)
 Why: 1.5.x and 1.6.0 rounds ran long. The installed kit was 0.9.8, so the kickoff, critic, taste and animation-craft
 lessons (0.9.9-0.11.0) never loaded, and the tenth-level session didn't read them from source. Every round:

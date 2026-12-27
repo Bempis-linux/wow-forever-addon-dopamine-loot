@@ -17,6 +17,9 @@ Sounds.lua
 View.lua
 Styles.lua
 Popup.lua
+Landing.lua
+Landings\WQ5.lua
+LootShow.lua
 RainCore.lua
 Rain.lua
 LootFeed.lua

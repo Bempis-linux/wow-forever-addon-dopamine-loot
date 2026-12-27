@@ -47,6 +47,8 @@ local function Position()
   if key == "custom" then return anchor and Custom() or POS.midright end
   return POS[key] or POS.midright
 end
+-- the middle of the dragged Popups box, for the new popup (LootShow.lua)
+function ns.PopupAnchor() if anchor then return anchor:GetCenter() end end
 function ns.PopupMax() return ns.settings.popupMax or 2 end
 local function ClickThrough() return (ns.settings.popupMouse or "through") == "through" end
 
@@ -384,6 +386,7 @@ end
 -- popups until the fight is over.
 function ns:ShowLoot(item, onModel)
   if ns.settings.noPopup and not item.test then return end -- popups off (the rain still plays)
+  if ns.WantsNewPopup(item) then return ns.ShowNewPopup(item) end -- (LootShow.lua)
   if ns.settings.popupCombat == "defer" and InCombatLockdown() and not item.test then
     afterCombat[#afterCombat + 1] = { item = item, onModel = onModel }
     return

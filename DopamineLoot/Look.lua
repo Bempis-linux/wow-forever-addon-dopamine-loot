@@ -245,6 +245,17 @@ local function Create()
   end)
   idGo:SetPoint("LEFT", idBox, "RIGHT", 6, 0)
   UI.Tip(idGo, "Shows the item with that ID as a real popup.")
+
+  -- The new popup, being built (LootShow.lua): play it with an item of yours, or with the ID above
+  local new = UI.Button(panel, "New popup: Barrage", 170, function() ns.RunAction("newpopup", "5") end)
+  UI.Tip(new, "Plays the new Legendary popup with the Barrage animation, using one of your Legendary items or a well-known one.")
+  new:SetPoint("TOPLEFT", idLabel, "BOTTOMLEFT", 0, -14)
+  local newID = UI.Button(panel, "With that item ID", 130, function()
+    idBox:ClearFocus()
+    ns.RunAction("newpopup", "5 " .. itemID)
+  end)
+  UI.Tip(newID, "Plays the new popup with the item whose ID is typed above, whatever its rarity.")
+  newID:SetPoint("LEFT", new, "RIGHT", 6, 0)
   Mark(qButtons, pick.quality)
   Mark(kButtons, pick.kind)
 

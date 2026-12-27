@@ -1,0 +1,19 @@
+const {chromium}=require('playwright'),fs=require('fs');
+const D='/mnt/project-files/1.7.0/popups/all-together/sets/';
+exports.IDS={sky:'XGLf XRsLf XPLf XBif',legion:'MG MB MP MC',oldgods:'YG NB7 YM CW2 CB',elemental:'W6 E2 LS FS2',ravens:'RS2 RV RM2 RT',uldum:'UG UN4 US5 UH5 UX UO',pirates:'PD5 PC PR PH2 PJ',crew:'WA YC WJ4 JW BV WZ5 ZS3 SP2 WK4 WQ5'};
+exports.src=k=>{let s=fs.readFileSync(D+k+'.js','utf8');
+ // the game draws the world, the item and the text; here they only leave a note
+ s=s.replace('function world(lanes) {','function world(lanes) { return;').replace(/function txt\(([^)]*)\) \{/,(m,a)=>`function txt(${a}) { return 0;`);
+ s=s.replace(/function drawModel\(q, x, y, h, turn = 0, rot = 0, light = 0([^)]*)\) \{/,(m)=>m+` if (window.REC.item && ctx === window.REC.ctx) { window.REC.item(q, x, y, h, turn, rot, null, 0, light, 1); return; }`);
+ s=s.replace(/function tintModel\(([^)]*)\) \{/,(m)=>m+` if (window.REC.item && ctx === window.REC.ctx) { window.REC.item(q, x, y, h, turn, rot, rgb, amt, light, alpha); return; }`);
+ s=s.replace(/function stuck\(([^)]*)\) \{/,(m)=>m); // (kept: it calls drawModel)
+ s=s.replace('function R10name(x, ny, sc, u, f, out, q = 5, NC) {',m=>m+' if (window.REC.on) { if (u > 0) window.REC.ev("name", u, x, ny); return; }');
+ s=s.replace('function fuseName(st, x, ny, k0, f, t, C) {',m=>m+' if (window.REC.on) { window.REC.ev("fuse", k0, x, ny); return; }');
+ const i=s.lastIndexOf('return { play(');if(i<0)throw Error('adapter');s=s.slice(0,i)+'window.INNER = { get S() { return S; }, ctx, OPTS, begin, get CURP() { return typeof CURP === "undefined" ? null : CURP; }, fix(d) { try { DPR = d; } catch (e) {} resize(); }, lp(dt) { if (typeof drawLP === "function") drawLP(dt); } };\n'+s.slice(i);
+ return s;};
+exports.open=async(k,args)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log(k,'ERR',e.message));p.on('console',m=>{if(m.type()=='error'||m.text().startsWith('!'))console.log(k,m.text().slice(0,300))});
+ await p.setContent('<body style="margin:0"><style>#h>*{} .screen,#screen{width:1280px;height:720px}</style><div id=h></div></body>');
+ await p.addScriptTag({content:fs.readFileSync(__dirname+'/rec.js','utf8')});await p.evaluate(()=>{window.SETS={}});await p.addScriptTag({content:exports.src(k)});
+ await p.evaluate(k=>{let sd=12345;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};document.getElementById('h').innerHTML=SETS[k].html;window.A=SETS[k].run(document,()=>0,()=>{},OfflineAudioContext)},k);
+ for(let i=0;i<600;i++){if(await p.evaluate(()=>window.INNER&&A.ready()))break;await p.waitForTimeout(100)}
+ await p.addScriptTag({content:fs.readFileSync(__dirname+'/fit.js','utf8')});return{b,p}};
