@@ -95,6 +95,12 @@ SHEET LOCKED", "2b build (1.6.0)".
 - 2026-12-18: 1.5.2 (herb pops once, #6). 2026-12-17: 2b bars + sheet locked; 1.5.1 released.
 - 2026-12-16: 2b rounds 1-4. 2026-12-15/16: 1h finales, 1d rested. Earlier: leveling.md, skillup.md, git log.
 
+## 1.7.0 landings, first in-game test (2026-12-27)
+
+Fixed after it, to be confirmed in game: the weapon stood there from the start (now it waits off screen, `ParkModel` in LootShow.lua;
+`SetAlpha(0)` was not enough), it stuttered as it appeared (camera set once, size not rounded, motion glides between the 60 recorded
+frames a second in `Player:Item`), the mockup's sword in the four From the Sky landings, spikes in Shooting Stars.
+
 ## Paused 2026-12-27: the ten popup styles (1.7.0)
 
 On hold until the user says to go on. Only `tools/styles/` exists so far, nothing in the addon yet and nothing tested: `pieces.js` cuts

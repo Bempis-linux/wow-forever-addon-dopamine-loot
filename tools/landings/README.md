@@ -24,6 +24,10 @@ bash tools/landings/one.sh crew WQ5 auto    # set, id, moments for the compariso
 drawings that weren't the same the second time the landing ran. Then `lua5.1 tools/landings/smoke.lua` from the repo root.
 
 - Small pictures are kept whole beside each other; only big ones are cut into cells.
+- A mockup leaves out its item, world and text by patches in `load.js`, one per function name. A set that defines a function
+  twice needs every copy patched (the sky set's `tintModel`: its placeholder sword got into the pictures).
+- A streak with a round end is only reused for one with the same share of end to length (`fit.js`): stretched, the end becomes
+  a spike.
 - Light (added) pictures are stored brightened and dimmed again by the player, or their dark colors would turn gray.
 - The recording ends at the top of the mockup's screen; art fades out towards it. The sky set records further up.
 - The long lists and the drawing travel zlib-compressed in the Lua file (`C_EncodingUtil.DecompressString`).

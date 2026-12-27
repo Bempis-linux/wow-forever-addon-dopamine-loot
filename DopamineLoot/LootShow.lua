@@ -6,7 +6,7 @@ local _, ns = ...
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local DIR = "Interface\\AddOns\\DopamineLoot\\Landings\\"
-local max, min, floor, sin, exp, pi = math.max, math.min, math.floor, math.sin, math.exp, math.pi
+local max, min, sin, exp, pi = math.max, math.min, math.sin, math.exp, math.pi
 
 -- UI units per mockup pixel at the default Size. The mockup's own share of the screen (768 / 720) was too big in game:
 -- it reached the quest tracker (user, 2026-12-27)
@@ -133,14 +133,24 @@ local function Create()
     for _, l in ipairs(self.names) do l.clip:SetFrameLevel(base + 61) end
   end
 
+  -- Before its moment the model waits past the edge of the screen: it has to be shown to load, and see-through
+  -- alone doesn't hide it (in game the weapon stood there from the start)
+  function p:ParkModel()
+    local m = self.model
+    self.lastAlpha = nil
+    m:SetSize(200, 200)
+    m:ClearAllPoints()
+    m:SetPoint("BOTTOMRIGHT", UIParent, "TOPLEFT", -100, 100)
+  end
+
   -- Load the item's model. Until it is measured the popup waits (Update)
   function p:LoadModel()
     local item, m = self.item, self.model
     self.pose, self.kind, self.actorAge = nil, Kind(item), nil
     self.mode = self.kind and m.SetItem and "loading" or "card"
     if self.mode == "card" then return end
+    self:ParkModel()
     m:Show()
-    m:SetAlpha(0)
     m:ClearModel()
     if not pcall(m.SetItem, m, item.id) then self.mode = "card" end
   end
@@ -194,7 +204,8 @@ local function Create()
       local ok, _, light = pcall(m.GetLight, m)
       if ok and type(light) == "table" then self.ownLight = light end
     end
-    self.lastScale = nil
+    -- set once: only the frame grows and shrinks with the item (a camera that follows along jitters)
+    m:SetCamDistanceScale(2 * 35 * 2 / 170 / o.per)
   end
 
   return p
@@ -228,7 +239,7 @@ end
 -- Put the item where the landing has it this frame
 local function PlaceItem(p, x, y, h, turn, _, light, alpha, glow, r, g, b)
   if not x then
-    p.model:SetAlpha(0)
+    p:ParkModel()
     p.card:Hide()
     for _, t in ipairs(p.heat) do t:Hide() end
     return
@@ -238,13 +249,14 @@ local function PlaceItem(p, x, y, h, turn, _, light, alpha, glow, r, g, b)
   if p.mode == "model" then
     local o, m = p.pose, p.model
     tall = h * o.tall
-    local side = floor(h * 2 + 0.5)
-    m:SetAlpha(alpha)
-    m:SetSize(side, side)
+    if alpha ~= p.lastAlpha then
+      p.lastAlpha = alpha
+      m:SetAlpha(alpha)
+      if m.SetModelAlpha then m:SetModelAlpha(alpha) end
+    end
+    m:SetSize(h * 2, h * 2)
     m:ClearAllPoints()
     m:SetPoint("CENTER", p, "CENTER", x, ground + tall / 2 + o.low * o.per * h)
-    local scale = floor(2 * (35 * side / 170) / (o.per * h) * 200 + 0.5) / 200
-    if scale ~= p.lastScale then p.lastScale = scale; m:SetCamDistanceScale(scale) end
     m:SetFacing(o.facing + turn)
     Light(p, r, g, b, min(1, glow))
   else

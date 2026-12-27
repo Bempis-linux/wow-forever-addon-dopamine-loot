@@ -211,7 +211,7 @@ local LOOP, FADE = 90, 30
 function Player:Load(id, scale)
   local L = ns.LANDINGS and ns.LANDINGS[id]
   if not L or not Unpack(L) then return false end
-  self.L, self.k, self.f = L, scale or 1, nil
+  self.L, self.k, self.f, self.count = L, scale or 1, nil, nil
   self.files = {}
   -- load its pages now, on 1 x 1 textures nobody can see, so nothing is missing when it plays
   self.warm = self.warm or {}
@@ -245,16 +245,21 @@ end
 function Player:ItemTime() return (self.L.itemAt - 1) / FPS end
 function Player:NameTime() local n = self.L.name; return n > 0 and n / FPS or self:ItemTime() + 0.25 end
 
+-- The recorded frame for a frame counted from the start, and the one it fades into (with how far) as a round ends
+local function FrameAt(L, f)
+  local last = L.frames
+  if f <= last - FADE then return f, nil, 0 end
+  local start = last - FADE - LOOP -- the round starts here
+  if f > last then f = start + FADE + (f - start - FADE - 1) % LOOP + 1 end
+  if f > last - FADE then return f, f - LOOP, (f - (last - FADE)) / (FADE + 1) end
+  return f, nil, 0
+end
+
 -- Show the moment t (seconds from the start)
 function Player:Draw(t)
   local L = self.L
-  local f, last = floor(t * FPS) + 1, L.frames
-  local mix, other = 0, nil
-  if f > last - FADE then
-    local start = last - FADE - LOOP -- the round starts here
-    if f > last then f = start + FADE + (f - start - FADE - 1) % LOOP + 1 end
-    if f > last - FADE then mix = (f - (last - FADE)) / (FADE + 1); other = f - LOOP end
-  end
+  self.count = t * FPS + 1
+  local f, other, mix = FrameAt(L, floor(self.count))
   if f == self.f then return end
   self.f, self.other, self.mix = f, other, mix
   Begin(self)
@@ -265,15 +270,28 @@ end
 
 -- Where the item is at the moment drawn last, in UI units from the spot (y up), or nil before it shows:
 -- x, y (its middle), h (height), turn, tilt (radians), light, alpha, glow (0-1), and the glow's color
-local out = {}
-function Player:Item()
-  local L, f = self.L, self.f
-  if not f or f < L.itemAt or L.itemAt == 0 then return end
+-- The item glides between the recorded frames: at more than 60 frames a second it would step otherwise.
+local out, after = {}, {}
+local function ReadItem(L, count, to)
+  local f, other, mix = FrameAt(L, count)
   local n = (f - L.itemAt) * 11
-  for i = 1, 11 do out[i] = L.items[n + i] end
-  if self.other and self.other >= L.itemAt then
-    local m = (self.other - L.itemAt) * 11
-    for i = 1, 8 do out[i] = out[i] + (L.items[m + i] - out[i]) * self.mix end
+  if n < 0 or not L.items[n + 11] then return false end
+  for i = 1, 11 do to[i] = L.items[n + i] end
+  if other and other >= L.itemAt then
+    local m = (other - L.itemAt) * 11
+    for i = 1, 8 do to[i] = to[i] + (L.items[m + i] - to[i]) * mix end
+  end
+  return true
+end
+
+function Player:Item()
+  local L = self.L
+  if not self.count or L.itemAt == 0 then return end
+  local count = floor(self.count)
+  if not ReadItem(L, count, out) then return end
+  local part = self.count - count
+  if part > 0 and ReadItem(L, count + 1, after) then
+    for i = 1, 8 do out[i] = out[i] + (after[i] - out[i]) * part end
   end
   local k = self.k
   return (out[1] - SPOT_X) * k, (SPOT_Y - out[2]) * k, out[3] * k, out[4], out[5], out[6], out[7], out[8],

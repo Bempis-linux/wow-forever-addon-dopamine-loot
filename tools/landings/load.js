@@ -4,8 +4,9 @@ exports.IDS={sky:'XGLf XRsLf XPLf XBif',legion:'MG MB MP MC',oldgods:'YG NB7 YM 
 exports.src=k=>{let s=fs.readFileSync(D+k+'.js','utf8');
  // the game draws the world, the item and the text; here they only leave a note
  s=s.replace('function world(lanes) {','function world(lanes) { return;').replace(/function txt\(([^)]*)\) \{/,(m,a)=>`function txt(${a}) { return 0;`);
- s=s.replace(/function drawModel\(q, x, y, h, turn = 0, rot = 0, light = 0([^)]*)\) \{/,(m)=>m+` if (window.REC.item && ctx === window.REC.ctx) { window.REC.item(q, x, y, h, turn, rot, null, 0, light, 1); return; }`);
- s=s.replace(/function tintModel\(([^)]*)\) \{/,(m)=>m+` if (window.REC.item && ctx === window.REC.ctx) { window.REC.item(q, x, y, h, turn, rot, rgb, amt, light, alpha); return; }`);
+ s=s.replace(/function drawModel\(q, x, y, h, turn = 0, rot = 0, light = 0([^)]*)\) \{/g,(m)=>m+` if (window.REC.item && ctx === window.REC.ctx) { window.REC.item(q, x, y, h, turn, rot, null, 0, light, 1); return; }`);
+ // (every copy of it: the sky set defines tintModel twice and the last one counts)
+ s=s.replace(/function tintModel\(([^)]*)\) \{/g,(m)=>m+` if (window.REC.item && ctx === window.REC.ctx) { window.REC.item(q, x, y, h, turn, rot, rgb, amt, light, alpha); return; }`);
  s=s.replace(/function stuck\(([^)]*)\) \{/,(m)=>m); // (kept: it calls drawModel)
  s=s.replace('function R10name(x, ny, sc, u, f, out, q = 5, NC) {',m=>m+' if (window.REC.on) { if (u > 0) window.REC.ev("name", u, x, ny); return; }');
  s=s.replace('function fuseName(st, x, ny, k0, f, t, C) {',m=>m+' if (window.REC.on) { window.REC.ev("fuse", k0, x, ny); return; }');
