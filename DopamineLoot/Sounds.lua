@@ -1,4 +1,4 @@
--- Dopamine Loot sounds. Popups: per rarity a game sound (picked on the Sounds settings page, played
+-- Dopamine Loot sounds. Popups: per rarity a game sound (picked on the Loot popups page, played
 -- by ID, nothing shipped) plus, for Rare and up, our own chime with the arrival effects. The rain:
 -- our pitch-climbing sets (the game can't change a sound's pitch) and a game sound for the burst.
 local _, ns = ...
@@ -19,7 +19,7 @@ ns.POPUP_SOUNDS = {
   { key = "UI_LEGENDARY_LOOT_TOAST", label = "Legendary loot toast" },
   { key = "UI_GARRISON_COMMAND_TABLE_CHEST_UNLOCK_GOLD_SUCCESS", label = "Gold chest unlock" },
 }
-ns.SOUND_ROWS = { -- the rows on the Sounds page: rarity, label, default sound
+ns.SOUND_ROWS = { -- the sound rows on the Loot popups page: rarity, label, default sound
   { q = 2, label = "Uncommon and lower", default = "UI_TRANSMOG_ITEM_CLICK" },
   { q = 3, label = "Rare", default = "UI_RAID_LOOT_TOAST_LESSER_ITEM_WON" },
   { q = 4, label = "Epic", default = "UI_EPICLOOT_TOAST" },
@@ -75,7 +75,7 @@ ns.OnInit(function()
   end
 end)
 
--- What a popup of this quality sounds like, both layers (the Play buttons on the Sounds page)
+-- What a popup of this quality sounds like, both layers (the Loot popups page)
 function ns:PreviewPopupSound(q)
   self:PlayTierSound(q, true)
   local tier = q >= 5 and "legendary" or q == 4 and "epic" or q == 3 and "rare" or nil

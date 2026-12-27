@@ -28,8 +28,9 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
   leaves `out/<id>.jpg`, the mockup beside the game. All 42 are in; `Themes.lua` lists them.
 - First in-game test (Barrage, 2026-12-27): look, size and speed good. Sound was too quiet twice; `sounds.sh` now lifts
   every landing (more for the rarer ones, less bass). Vertex offsets, raw bytes in Lua data and BLP pages work in game.
-- New popup: `LootShow.lua` (Field notes look so far, no hover); "New popups" page: switch for real loot, theme or
-  shuffle, a Play button per landing. In a fight and for compact popups the old popups still show.
+- New popup: `LootShow.lua` (Field notes look so far, no hover). Settings: the "Loot popups" page (`Look.lua` on `PageKit.lua`,
+  docs/settings-pages.md): New / Old popups, theme or Shuffle, an animation per rarity, tests in a preview or on the screen.
+  Existing installs keep the old popups (`newPopup` is stored on the first 1.7.0 load, Core.lua); new installs get the new ones.
 - Left out: C'Thun's whispers always say the same three lines (the mockup picks from eight).
 - Then: the ten styles with their hovers, the new Popups page with the Old popups switch
   (existing installs must keep their popups: 1.6.x saves no version), What's new, the other settings pages, transmog.

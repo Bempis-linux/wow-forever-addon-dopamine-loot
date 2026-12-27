@@ -30,12 +30,17 @@ local inits = {}
 function ns.OnInit(fn) inits[#inits + 1] = fn end
 
 local function InitDB()
+  local first = DopamineLootDB == nil -- (never installed before)
   DopamineLootDB = DopamineLootDB or {}
   DopamineLootCharDB = DopamineLootCharDB or {}
   DopamineLootDB.settings = DopamineLootDB.settings or {}
   DopamineLootCharDB.version = DopamineLootCharDB.version or DB_VERSION
   -- gone before 1.0: the dev tools' results and debug logging
   DopamineLootDB.assetCheck, DopamineLootDB.armorTest, DopamineLootDB.settings.debug = nil, nil, nil
+  -- 1.7.0 brought the new popups: only a first install starts with them. Everyone else keeps the ones they have until
+  -- they switch on the Loot popups page. Saved right away, so nobody's popups ever change by themselves
+  local s = DopamineLootDB.settings
+  if s.newPopup == nil then s.newPopup = first end
   ns.settings, ns.db = DopamineLootDB.settings, DopamineLootCharDB
 end
 

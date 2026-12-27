@@ -1,5 +1,5 @@
 -- Dopamine Loot popup arrivals: the show a popup makes as it lands, picked per rarity on the
--- Arrivals settings page (designed in docs/mockups/popup-designs.html, rounds 1-8).
+-- Loot popups page, By rarity (designed in docs/mockups/popup-designs.html, rounds 1-8).
 --   Uncommon  Fireflies, Emerald flare, Geyser
 --   Rare      Sapphire flare, Aurora arch, Reverse disintegration, Light pool (all with a ring wave)
 --   Epic      Implosion (then the galaxy), Eclipse, Starfall
@@ -676,48 +676,3 @@ function ns.PlayArrival(view, q)
   driver:SetScript("OnUpdate", Update)
   return true
 end
-
----------------------------------------------------------------------------
--- The Arrivals settings page: a choice per rarity and a Test button for each
----------------------------------------------------------------------------
-local sub
-local TIERS = {
-  { 2, "|cff1eff00Uncommon|r", "uncommon" }, { 3, "|cff0070ddRare|r", "rare" },
-  { 4, "|cffa335eeEpic|r", "epic" }, { 5, "|cffff8000Legendary|r", "legendary" },
-}
-local TIPS = {
-  fireflies = "A swarm of fireflies bursts out, gathers into a ring around the item, then drifts up and away, blinking.",
-  emerald = "A soft green light streak and star flare across the item, with pollen drifting out.",
-  geyser = "A column of light shoots up through the item, thins and dissolves upward; a mist ring at its base.",
-  sapphire = "A big horizontal lens flare across the item with a bright star and small ghost rings.",
-  aurora = "Ribbons of northern lights ripple up off an arch over the item.",
-  implode = "Motes rush into the item, blast out with a shake, then a galaxy swirls up behind it.",
-  eclipse = "A dark disc slides in front of a corona of light; it flares across the screen, then bursts.",
-  starfall = "Stars streak down at angles onto the item one after another, each bursting as it hits.",
-  supernova = "After the comet: a flash, a screen-wide golden flare, three shockwaves, a blast of gold and a lingering halo.",
-  disint = "Specks of light swirl in from all around onto the item, which appears as a glowing scanline sweeps up it.",
-  pool = "The item rises out of a glowing pool of light: ripples spread, its reflection shimmers, droplets fall back in.",
-  meteors = "After the comet: golden meteors rain down around the item, each with a small burst; the last hits the item with a flash.",
-  seal = "After the comet: a huge ring of golden light stamps down behind the item, spins as it settles, then bursts into gold dust.",
-  simple = "The quieter arrival: a burst of sparks, with star glints from Epic and shockwaves for Legendary.",
-}
-local function Create()
-  local N = ns.Native
-  local cat, layout = N.Page("Arrivals", ns.settingsCategory)
-  sub = cat
-  for _, tier in ipairs(TIERS) do
-    local q, label, word = tier[1], tier[2], tier[3]
-    N.Header(layout, label .. " popups")
-    local opts, tipList = {}, {}
-    for i, o in ipairs(ns.ARRIVALS[q]) do
-      opts[i] = { o[1], o[2] .. (i == 1 and " (default)" or ""), TIPS[o[1]] }
-      tipList[#tipList + 1] = o[2] .. ": " .. TIPS[o[1]]
-    end
-    N.Choice(cat, "arrival" .. q, "Arrival", opts, ns.ARRIVALS[q][1][1],
-      "How " .. (q == 2 and "an Uncommon" or q == 5 and "a Legendary" or q == 4 and "an Epic" or "a Rare") ..
-      " popup arrives.\n\n" .. table.concat(tipList, "\n"))
-    N.Button(layout, "See it", "Test", function() ns.RunAction("arrivaltest", tostring(q)) end,
-      "Shows " .. word .. " test popup with the arrival picked above.")
-  end
-end
-ns.OnInit(function() if not sub then Create() end end)

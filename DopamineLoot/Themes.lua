@@ -33,6 +33,8 @@ function ns.LandingTakes(id) return id == "BV" and 5 or 3 end
 local lastShuffle
 function ns.LandingFor(q)
   q = math.min(q or 1, 5)
+  local own = ns.settings["landing" .. q] -- (one picked for this rarity, whatever the theme)
+  if own and ns.LANDING_NAMES[own] then return own end
   local pick = ns.settings.popupTheme or "sky"
   if pick == "shuffle" then
     local all = {}

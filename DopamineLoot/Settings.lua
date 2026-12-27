@@ -1,14 +1,14 @@
 -- Dopamine Loot settings (Options > AddOns > Dopamine Loot; also /dl). One topic
 -- per page (docs/mockups/settings.html): Dopamine Loot (the main switches, quick tests), Popups
--- (Look.lua, custom: it has the live preview), Loot rain (RainFx.lua), Sounds
--- (Pages.lua). All are custom (canvas) pages with our own frames: Popups (Look.lua) with ns.UI, the
+-- (Look.lua, on PageKit.lua: it has the live preview), Loot rain (RainFx.lua), Sounds
+-- (Pages.lua). All are custom (canvas) pages with our own frames: Loot popups with ns.Kit, the
 -- others laid out by ns.Native below (not the game's native layout: see there).
 local _, ns = ...
 
 local category
 local refreshers = {} -- each custom control re-reads its setting when its page opens
 
--- "Show popups for" choices, shared with the Popups page
+-- "Show popups for" choices, shared with the Loot popups page
 ns.QUALITY_CHOICES = {
   { 0, "|cff9d9d9dPoor|r and up" },
   { 1, "|cffffffffCommon|r and up" },
@@ -350,7 +350,7 @@ local function CreateGeneral()
   ns.settingsCategory = cat
   N.Header(layout, "Features")
   N.Toggle(cat, "noPopup", "Loot popups",
-    "Shows a card beside your character for each item you loot, with the item turning in 3D. More settings on the Popups page.", true)
+    "Every good item you loot gets its moment beside your character, with the item in 3D. More settings on the Loot popups page.", true)
   N.Toggle(cat, "noRain", "Loot rain",
     "When you loot several items at once (or a lot of money), they spray up and bounce down at the bottom of the screen; the best item lands last and becomes a popup. In combat it waits until the fight is over. More settings on the Loot rain page.", true)
   N.Toggle(cat, "noFeed", "Small loot in the side column",
@@ -404,7 +404,7 @@ local function CreateGeneral()
   N.Button(layout, "Show a popup", "Test popup", function() ns.RunAction("test", TEST_WORDS[ns.settings.testQuality or 4]) end,
     "Shows a test popup of the rarity picked above, using one of your own items when you have one.")
   N.Button(layout, "Show a popup in combat", "Test combat", function() ns.RunAction("test", TEST_WORDS[ns.settings.testQuality or 4] .. " combat") end,
-    "The same test popup as it looks during a fight. What popups do in combat is set on the Popups page, under In combat.")
+    "The same test popup as it looks during a fight. What popups do in combat is set on the Loot popups page, under When.")
   N.Button(layout, "Show two popups", "Test pair", function() ns.RunAction("testpair") end,
     "An Uncommon looted together with a Rare: the Rare shows as a full popup and the Uncommon as a compact one-line popup.")
   N.Button(layout, "Start a loot rain", "Test rain", function() ns.RunAction("rain", tostring(ns.settings.testRain or 8)) end,

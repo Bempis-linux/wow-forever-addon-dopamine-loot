@@ -1003,7 +1003,7 @@ function ns.CreateView(f)
     if not self.arrived then -- first frame: show what this tier uses
       self.arrived = true
       ns:PlayArrivalSound(tier)
-      -- a real popup plays the arrival picked for its rarity (Arrivals page), unless it's "Simple"
+      -- a real popup plays the arrival picked for its rarity (Loot popups page), unless it's "Simple"
       if self.isPopup and ns.PlayArrival and ns.PlayArrival(self, self.q) then
         self.bigArrival = true
         return

@@ -81,9 +81,9 @@ SkillBar.lua
 SkillScene.lua
 Skill.lua
 Settings.lua
-Look.lua
-NewPopups.lua
 Arrivals.lua
+PageKit.lua
+Look.lua
 RainFx.lua
 Pages.lua
 GatherPage.lua

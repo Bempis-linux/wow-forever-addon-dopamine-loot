@@ -294,9 +294,8 @@ local function TestItem(q) -- an item of this quality: one of yours first, else 
 end
 
 -- Test popup: "epic", or "epic combat" for how it looks in a fight
--- A full popup of this rarity for the Arrivals page's Test buttons: the first item that loads (yours
--- of that rarity, else well-known ones), shown at that rarity
-local function TestRarity(q, new)
+-- fn(data) gets an item of this rarity: the first that loads (yours, else well-known ones), shown at that rarity
+function ns.TestItemData(q, fn)
   local cands = {}
   local own = OwnItems(q)
   if own then cands[1] = own end
@@ -309,13 +308,13 @@ local function TestRarity(q, new)
     ns.ItemData(it, 1, "loot", function(d)
       if done then return end
       done = true
-      d.quality, d.test, d.push, d.newPopup, d.landing = q, true, true, new ~= nil, new
-      ns:ShowLoot(d)
+      d.quality, d.test, d.push = q, true, true
+      fn(d)
     end)
   end
 end
+local function TestRarity(q) ns.TestItemData(q, function(d) ns:ShowLoot(d) end) end
 ns.AddAction("arrivaltest", function(arg) TestRarity(math.min(math.max(tonumber(arg) or 4, 2), 5)) end)
-function ns.TestNewPopup(q, landing) TestRarity(q, landing) end -- (landing: which animation, Themes.lua)
 
 ns.AddAction("test", function(arg)
   local word, extra = arg:match("^(%S*)%s*(%S*)")
@@ -324,7 +323,7 @@ ns.AddAction("test", function(arg)
   if it then Preview(it, nil, opts) end
 end)
 
--- an Uncommon looted beside a Rare: the Rare comes full, the Uncommon compact (Popups page: Low rarities)
+-- an Uncommon looted beside a Rare: the Rare comes full, the Uncommon compact (the "A pair" test)
 ns.AddAction("testpair", function()
   Preview(TestItem(3), nil, { best = 3 })
   Preview(TestItem(2), nil, { best = 3 })
@@ -425,15 +424,5 @@ ns.AddAction("testquest", function()
   ns.ItemData(pick, 1, "received", function(d)
     d.test = true
     ns:Rain({ d }, math.random(3, 25) * 1000, true)
-  end)
-end)
-
--- Popups page, "Check any item ID": that item as a real popup, its model forced
-ns.AddAction("model", function(arg)
-  local id = tonumber(arg)
-  if not id then return end
-  ns.ItemData(id, 1, "loot", function(d)
-    d.test, d.forceModel, d.push = true, true, true
-    ns:ShowLoot(d)
   end)
 end)

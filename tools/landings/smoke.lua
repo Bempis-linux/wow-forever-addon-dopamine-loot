@@ -11,7 +11,7 @@ function M:CreateTexture() return Obj("tex") end
 function M:CreateFontString() return Obj("fs") end
 function M:Show() self.shown = true end function M:Hide() self.shown = false end
 function M:SetShown(v) assert(v ~= nil); self.shown = v end function M:IsShown() return self.shown end
-function M:GetFrameLevel() return 5 end function M:GetEffectiveScale() return 0.64 end
+function M:GetFrameLevel() return 5 end function M:GetFrameStrata() return "MEDIUM" end function M:GetEffectiveScale() return 0.64 end
 function M:GetCenter() return 900, 450 end function M:GetWidth() return 1365 end function M:GetHeight() return 768 end
 function M:GetStringWidth() return self.txt and #self.txt * 9 or 0 end function M:GetStringHeight() return 22 end
 function M:SetText(t) assert(self.font, "Font not set"); assert(type(t) == "string"); self.txt = t end
@@ -36,7 +36,7 @@ PlaySoundFile = function(f, c) print("sound", f:match("[^\\]+$"), c, ("%.2f"):fo
 C_Item = { GetItemInfoInstant = function() return 1, "", "", "INVTYPE_2HWEAPON", 1, 2, 8 end, GetItemStats = function(l) return { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = l == "worn" and 40 or 53.8 } end, GetItemInfo = function() return "a", "b", 5, 60 end }
 GetInventoryItemLink = function() return "worn" end
 local tip = Obj("tip"); local acts = {}
-local ns = { settings = {}, PopupScale = function() return .8 end, HoldTime = function() return 8 end, TITLE_FONT = "f", QualityColor = function() return 1, .5, 0 end, Tooltip = function() return tip end, AddAction = function(n, f) acts[n] = f end }
+local ns = { settings = {}, PopupScale = function() return SCALE or .8 end, PopupCompact = function() return false end, HoldTime = function() return 8 end, TITLE_FONT = "f", QualityColor = function() return 1, .5, 0 end, Tooltip = function() return tip end, AddAction = function(n, f) acts[n] = f end }
 local D = "DopamineLoot/"
 for _, f in ipairs({ "Landing.lua", "Themes.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
 for id in pairs(ns.LANDING_NAMES) do
@@ -71,4 +71,17 @@ ns.settings = { newPopup = true, popupTheme = "shuffle" }
 for q = 2, 5 do for _ = 1, 20 do assert(ns.LandingRarity(ns.LandingFor(q)) == q) end end
 ns.settings.popupTheme = "uldum"
 assert(ns.LandingFor(3) == "UN4" and ns.LandingFor(5) == "UX" and not ns.WantsNewPopup({ quality = 1 }))
+-- the settings page: a preview in its box, a real one that cuts in, and the popup that stands still while its size changes
+ns.settings = { newPopup = true, popupTheme = "legion", landing4 = "LS" }
+assert(ns.LandingFor(4) == "LS" and ns.LandingFor(5) == "MC")
+local box = Obj("box")
+local mine = { id = 1, link = "x", quality = 4, name = "Oath", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }
+local function Steps(secs) for _ = 1, secs * 60 do now = now + 1 / 60; if driver.OnUpdate then driver.OnUpdate(driver, 1 / 60) end end end
+ns.PreviewNewPopup(mine, box); Steps(20)
+assert(not ns.NewPopupBusy(), "a preview doesn't count as on the screen")
+ns.ShowNewPopup(mine); assert(ns.NewPopupBusy()); Steps(25); assert(not ns.NewPopupBusy())
+ns.PreviewNewPopup(mine, box, true); Steps(1); ns.StopPreview(); Steps(1)
+ns.ShowNewPopup(ns.StillPopup(mine)); Steps(15); assert(ns.NewPopupBusy())
+for i = 5, 16 do SCALE = i / 10; ns.ResizeNewPopup(); Steps(0.1) end
+ns.LetGoNewPopup(); Steps(2); assert(not ns.NewPopupBusy())
 print("all played")

@@ -1,6 +1,6 @@
 -- Dopamine Loot, the new popup (1.7.0, being built): a landing (Landing.lua) brings the item in, then its name and
--- one line about it show below. Look so far: Field notes, without its hover. Off unless settings.newPopup is set;
--- which landing plays comes from the theme (Themes.lua). Gray and white loot keeps the popup from Popup.lua.
+-- one line about it show below. Look so far: Field notes, without its hover. On with settings.newPopup (Core.lua);
+-- which landing plays comes from the theme or the pick for its rarity (Themes.lua). Gray and white loot keeps the popup from Popup.lua.
 -- Everything moves by hand in one OnUpdate: 3D models don't follow animation groups.
 local _, ns = ...
 
@@ -67,17 +67,13 @@ local function Create()
   p:SetFrameStrata("HIGH")
   p:EnableMouse(false)
   p.landing = ns.CreateLanding(p)
-  local base = p:GetFrameLevel()
-  p.landing:SetLevels(base + 1, base + 30) -- (a landing uses a handful of levels on each side)
 
   p.model = CreateFrame("PlayerModel", nil, p)
-  p.model:SetFrameLevel(base + 20)
   p.model:Hide()
   p.model:SetScript("OnModelLoaded", function() if p.item and p.pose then p:Pose() end end)
 
   -- no 3D model: its icon on a card with the rarity's edge
   p.card = CreateFrame("Frame", nil, p)
-  p.card:SetFrameLevel(base + 20)
   p.card.edge = p.card:CreateTexture(nil, "BACKGROUND")
   p.card.edge:SetAllPoints()
   p.card.icon = p.card:CreateTexture(nil, "ARTWORK")
@@ -86,7 +82,7 @@ local function Create()
 
   -- the white heat on the item as it lands: soft light in front of it (the game can't tint a model)
   local f = CreateFrame("Frame", nil, p)
-  f:SetFrameLevel(base + 21)
+  p.front = f
   f:SetSize(2, 2)
   p.heat = {}
   for i = 1, 2 do
@@ -99,7 +95,6 @@ local function Create()
 
   -- the words: a breath of shade, the name (it burns in from the left), one line under it
   local w = CreateFrame("Frame", nil, p)
-  w:SetFrameLevel(base + 60)
   w:SetSize(2, 2)
   p.words = w
   p.shade = w:CreateTexture(nil, "BACKGROUND")
@@ -124,6 +119,19 @@ local function Create()
   p.line:SetFont(STANDARD_TEXT_FONT, 13, "")
   p.line:SetShadowOffset(1, -1)
   p.line:SetTextColor(1, 0.96, 0.88)
+
+  -- It lives on the screen, or in the settings page's preview box
+  function p:Home(parent, strata, base)
+    self:SetParent(parent)
+    self:SetFrameStrata(strata)
+    self:SetFrameLevel(base)
+    self.landing:SetLevels(base + 1, base + 30) -- (a landing uses a handful of levels on each side)
+    self.model:SetFrameLevel(base + 20)
+    self.card:SetFrameLevel(base + 20)
+    self.front:SetFrameLevel(base + 21)
+    self.words:SetFrameLevel(base + 60)
+    for _, l in ipairs(self.names) do l.clip:SetFrameLevel(base + 61) end
+  end
 
   -- Load the item's model. Until it is measured the popup waits (Update)
   function p:LoadModel()
@@ -309,7 +317,7 @@ end
 
 local NAME_PX = { [2] = 21, [3] = 22.5, [4] = 24, [5] = 26 }
 local function SetWords(p)
-  local item, k = p.item, p.k
+  local item, k = p.item, p.wk
   local r, g, b = ns.QualityColor(item.quality)
   p.r, p.g, p.b = r, g, b
   local size = (NAME_PX[item.quality] or 21) * k
@@ -343,7 +351,7 @@ end
 local function EaseInOut(t) t = min(1, max(0, t)); return t * t * (3 - 2 * t) end
 local function Words(p, n) -- n: seconds since the name started
   if n < 0 or not p.ground then return end
-  local k, w = p.k, p.words
+  local k, w = p.wk, p.words
   if not w:IsShown() then
     w:Show()
     w:ClearAllPoints()
@@ -397,25 +405,34 @@ local function PlayTake(id)
   PlaySoundFile(DIR .. id .. "-" .. i .. ".ogg", ns.settings.soundChannel or "SFX")
 end
 
--- The spot: where the popups start if you moved them, else where the mockup had it (right of you, above the middle)
+-- The spot (the item's middle): where the popups start if you moved them, else the position picked. The default is where
+-- the mockup had it, right of you and above the middle. Share of the width, units added, units from the bottom or top
+local SPOTS = {
+  midright = { 0.5, 210, -245 }, upleft = { 0.24, 0, -245 }, upper = { 0.5, 0, -260 }, top = { 0.5, 0, -205 }, bottom = { 0.5, -160, 300 },
+}
 local function Place(p)
+  p:ClearAllPoints()
+  if p.item.box then p:SetPoint("CENTER", p.item.box, "CENTER", 0, 14); return end
   local W, H = UIParent:GetWidth(), UIParent:GetHeight()
-  local x, y = W / 2 + 210, H - 245
+  local spot = SPOTS[ns.settings.popupPos or ""] or SPOTS.midright
+  local x, y = W * spot[1] + spot[2], spot[3] < 0 and H + spot[3] or spot[3]
   if ns.settings.popupPos == "custom" and ns.PopupAnchor then
     local ax, ay = ns.PopupAnchor()
     if ax then x, y = ax, ay end
   end
-  p:ClearAllPoints()
   p:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
 end
 
+local PREVIEW_K = 0.52 -- the settings preview: units per mockup pixel
 local function Start(item)
   local p = popup or Create()
   popup = p
-  p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, Scale(), nil, 0, nil, 0, false
+  p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, item.box and PREVIEW_K or Scale(), nil, 0, nil, 0, false
+  p.wk = max(p.k, item.box and 0.66 or 0) -- the words: readable in the small preview too
   p.ground, p.hold = nil, ns.HoldTime(item.quality)
   p.id = item.landing or ns.LandingFor(item.quality)
-  p:SetFrameStrata(item.test and "DIALOG" or "HIGH") -- a test shows above the settings window
+  if item.box then p:Home(item.box, item.box:GetFrameStrata(), item.box:GetFrameLevel() + 2)
+  else p:Home(UIParent, item.test and "DIALOG" or "HIGH", 5) end -- (a test shows above the settings window)
   Place(p)
   p:SetAlpha(1)
   p:Show()
@@ -461,7 +478,7 @@ local function Update(_, dt)
     if not ready and p.wait < READY_WAIT then return end
     if p.mode ~= "model" then p.mode = "card"; p.model:Hide() end
     p.t = 0
-    PlayTake(p.id)
+    if p.item.still then p.t = p.landing:NameTime() + 2.5 elseif not p.item.quiet then PlayTake(p.id) end
   else
     p.t = p.t + dt
   end
@@ -469,7 +486,7 @@ local function Update(_, dt)
   PlaceItem(p, p.landing:Item())
   local at = p.landing:NameTime()
   Words(p, p.t - at)
-  if p.t > at and not p.out then
+  if p.t > at and not p.out and not p.item.box and not p.item.still then -- (a preview stays until the page closes or plays another)
     local over = Over(p)
     if over ~= p.hover then
       p.hover = over
@@ -499,26 +516,51 @@ end
 -- Does this item get the new popup? (Popup.lua asks; in a fight and for compact ones the old popups stay)
 function ns.WantsNewPopup(item)
   if (item.quality or 1) < 2 then return false end
-  return item.newPopup or ns.settings.newPopup and not item.compact and not InCombatLockdown()
+  if item.newPopup then return true end
+  if not ns.settings.newPopup then return false end
+  if InCombatLockdown() and ns.settings.popupCombat ~= "same" then return false end -- (one line, or it waits: Popup.lua)
+  if item.test then return not item.compact end
+  return not ns.PopupCompact(item)
 end
 
 function ns.ShowNewPopup(item)
-  if item.test and popup and popup.item then -- a test doesn't wait for the one on screen
+  if popup and popup.item and (item.test or popup.item.box) then -- a test doesn't wait for the one on screen
     Stop(popup)
-    wipe(waiting)
+    if item.test then wipe(waiting) end
   end
   if #waiting >= MAX_WAITING then table.remove(waiting, 1) end
   waiting[#waiting + 1] = item
   driver:SetScript("OnUpdate", Update)
 end
 
--- Settings: play one landing with an item of yours of its rarity or a well-known one ("WQ5"), or the picked theme's
--- landing for any item ID ("19019")
-ns.AddAction("newpopup", function(arg)
-  local id = tonumber(arg)
-  if not id then return ns.TestNewPopup(ns.LandingRarity(arg) or 5, arg) end
-  ns.ItemData(id, 1, "loot", function(d)
-    d.quality, d.test, d.newPopup = max(d.quality or 2, 2), true, true
-    ns:ShowLoot(d)
-  end)
-end)
+function ns.NewPopupBusy() return popup and popup.item and not popup.item.box or #waiting > 0 end
+
+-- The settings page: play an item in its preview box with the landing your settings pick (quiet: no sound)
+function ns.PreviewNewPopup(item, box, quiet)
+  local d = {}
+  for k, v in pairs(item) do d[k] = v end
+  d.box, d.quiet, d.test, d.newPopup = box, quiet, true, true
+  ns.ShowNewPopup(d)
+end
+-- While the Size slider is held: a popup already settled, no sound, that follows the size and goes when it's let go
+function ns.StillPopup(item)
+  local d = {}
+  for k, v in pairs(item) do d[k] = v end
+  d.still, d.test, d.newPopup = true, true, true
+  return d
+end
+function ns.ResizeNewPopup()
+  local p = popup
+  if not (p and p.item and p.item.still) then return end
+  p.k = Scale()
+  p.wk, p.landing.k, p.landing.f = p.k, p.k, nil
+  SetWords(p)
+end
+function ns.LetGoNewPopup()
+  if waiting[1] and waiting[1].still then wipe(waiting) end
+  if popup and popup.item and popup.item.still then popup.out = 0 end
+end
+function ns.StopPreview()
+  if waiting[1] and waiting[1].box then wipe(waiting) end
+  if popup and popup.item and popup.item.box then Stop(popup) end
+end

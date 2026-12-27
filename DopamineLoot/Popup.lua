@@ -310,7 +310,7 @@ end
 -- Compact (one line) for low rarities: Poor and Common always; an Uncommon unless it's the best of
 -- what was looted with it (setting popupLow: "smart", "always", "never"); in combat everything
 -- (setting popupCombat "compact", the default)
-function ns.PopupCompact(item, fight) -- the rule itself (the Popups page's preview and tests use it too;
+function ns.PopupCompact(item, fight) -- the rule itself (the Loot popups page's preview and tests use it too;
   -- fight: as if in combat)
   if (ns.settings.popupCombat or "compact") == "compact" and (fight or InCombatLockdown()) then return true end
   local q, low = item.quality or 1, ns.settings.popupLow or "smart"
@@ -406,6 +406,9 @@ function ns:ShowLoot(item, onModel)
   return Pop(item, onModel)
 end
 
+-- Is one on screen or waiting? (the settings page comes back when a test is over)
+function ns.PopupsBusy() return #shown > 0 or #waiting > 0 or ns.NewPopupBusy() end
+
 -- The fight is over (LootFeed's PLAYER_REGEN_ENABLED calls this): the held popups, one by one
 function ns.PopupsAfterCombat()
   local list = afterCombat
@@ -414,7 +417,7 @@ function ns.PopupsAfterCombat()
 end
 
 -- Popups in Move frames (Mover.lua): a box where the stack starts. Dragging it makes the position
--- "custom" (Popups page: "Where you put it"); right-click (reset) goes back to the default.
+-- "custom" (Loot popups page: "Where you put it"); right-click (reset) goes back to the default.
 ns.OnInit(function()
   if not ns.Mover then return end
   local W, H = UIParent:GetWidth(), UIParent:GetHeight()

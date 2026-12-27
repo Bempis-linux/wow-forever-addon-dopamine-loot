@@ -31,7 +31,6 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
                            tools/landings from the locked mockups) with pooled textures placed by their corners
   Themes.lua               the 8 themes of the new popup, their landings per rarity and names; ns.LandingFor(q)
   LootShow.lua             the new popup (being built): landing, measured 3D item, name and one line; one at a time
-  NewPopups.lua            "New popups" page (native, for the 1.7.0 build): switch, theme, a Play button per landing
   RainCore.lua             loot rain, the pure part: ns.RainCore (physics, timing, spacing, coins; tools/test_rain.lua)
   Rain.lua                 loot rain drawing: sprites and every effect (ns.RAIN_FX switches)
   LootFeed.lua             CHAT_MSG_LOOT -> item data -> burst collector (+ looted money) -> popup or rain
@@ -63,10 +62,12 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   GatherPage.lua           "Professions" page (native): gathering, crafting, skill-up look, tests
   Settings.lua             first page + helpers: ns.Native (plain pages on our own frames: Toggle, Slider, Choice, Button),
                            ns.UI (custom controls incl. Dropdown)
-  Look.lua                 "Popups" page (custom: live preview): when, style, size, the 3D item, item ID check
-  Arrivals.lua             popup arrivals per rarity (ns.ARRIVALS, ns.ArrivalFor) and the "Arrivals" page
+  PageKit.lua              ns.Kit: the 1.7.0 settings pages (docs/settings-pages.md): test bar, live preview, tabs, rows, our own
+                           list of choices; fades the game's panel while a test plays on the screen
+  Look.lua                 "Loot popups" page (PageKit): New or Old popups, theme, animation per rarity, when, place
+  Arrivals.lua             popup arrivals per rarity (ns.ARRIVALS, ns.ArrivalFor), old popups only
   RainFx.lua               "Loot rain" page (native): when, where, afterwards, effects by group, tests
-  Pages.lua                "Sounds" page (native): popup sound picker
+  Pages.lua                "Sounds" page (native): the switch, volume slider, rain burst
   XPBar.lua                the XP bar (1.5.0): owns the game's fill, positions = level + fraction, scenes, pooled
                            per-frame drawing (X.D); XPKill.lua kills (its test page set aside in deprecated/xp-test-page/, 1.5.1); XPKit.lua the light kit
                            (additive glows, particles, mockup units, the flip); XPQuest/XPTenth/XPDiscover.lua the moments
@@ -79,6 +80,8 @@ docs/skillup.md          the skill-up workstream (current focus): status, locked
 docs/mockups/            HTML mockups (rain.html: the rain prototype, same physics, effect toggles)
 docs/STATE.md            session handoff
 docs/side-projects/      parked side projects (murloc/: the murloc + peon companion); not part of any release, read only when asked
+tools/uimock/            draws a settings page outside the game (page.lua, draw.js); load.lua loads the whole addon and checks
+                         that no saved setting changes
 tools/                   gen_textures.lua, gen_sounds.sh, test_*.lua (run by wow-preflight),
                          addon-mode.ps1 (switch the game between the dev files and a released copy)
 deprecated/chest-show/   the set-aside chest show (Rain.lua as of 0.4.5, media, README); not loaded
@@ -131,7 +134,7 @@ Decisions (don't undo without asking; details in `docs/plan.md`):
   show (containers, shake, rarity tease) was set aside 2026-10-14: `deprecated/chest-show/`, not loaded.
 - Seen set and loot history per character; settings account-wide. No login toast.
 - **Settings layout** (0.4.15, from docs/mockups/settings.html; 1.3.0): pages Dopamine Loot (a main switch
-  for every feature, Move frames, quick tests), Popups (custom), Arrivals, Loot rain, Sounds, Professions
+  for every feature, Move frames, quick tests), Loot popups (PageKit, 1.7.0; it took in Arrivals and the popup sounds), Loot rain, Sounds, Professions
   (native: gathering details, Create All pile, skill-up bar look Crafted/Simple, tests); Advanced and Blizzard
   assets removed for 1.0. Main on/off switches live on the first page only; a feature's page holds its details.
   Native unless a page needs a live preview.
