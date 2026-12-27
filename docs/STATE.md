@@ -29,7 +29,8 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
 - To prove in game: `SetVertexOffset` placing every picture (nothing else we ship uses it), raw bytes in the Lua data
   file, frame rate at the final blow (up to about 1,450 pictures), the item's size and light.
 - Size: all 42 come to about 380 MB of textures at the first settings (zipped about a third); six make up most of it
-  (RT, UX, RM2, PJ, PH2, WQ5) and need trimming. `elemental` set: the converter still stops on it.
+  (RT, UX, RM2, PJ, PH2, WQ5) and need trimming. First in-game test (2026-12-27): look good, but too big and far too
+  quiet: now a third smaller by default and every landing's sound goes through `tools/landings/sounds.sh` (one shared lift). `elemental` set: the converter still stops on it.
 - Then: the rest one theme at a time, the ten styles with their hovers, the new Popups page with the Old popups switch
   (existing installs must keep their popups: 1.6.x saves no version), What's new, the other settings pages, transmog.
 

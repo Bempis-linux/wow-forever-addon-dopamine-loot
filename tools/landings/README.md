@@ -25,4 +25,6 @@ node cmp.js crew WQ5 out/cmp.jpg
 cd ../.. && lua5.1 tools/landings/smoke.lua
 ```
 
+`sounds.sh` makes the OGG files from the final WAVs, all with the same lift.
+
 Needs Playwright with Chromium, Python with numpy, pillow and etcpak. `lines.py` makes `Media/Lines.tga`.

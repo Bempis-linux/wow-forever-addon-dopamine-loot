@@ -12,8 +12,9 @@ local max, min, floor, sin, exp, pi = math.max, math.min, math.floor, math.sin, 
 local LANDING = { [5] = "WQ5" }
 local TAKES = { WQ5 = 3 }
 
--- The mockup's screen was 720 high and the game's UI is 768, so at the default size it takes the same share of yours
-local PER_PX = 768 / 720
+-- UI units per mockup pixel at the default Size. The mockup's own share of the screen (768 / 720) was too big in game:
+-- it reached the quest tracker (user, 2026-12-27)
+local PER_PX = 0.71
 local function Scale() return PER_PX * ns.PopupScale() / 0.8 end
 local OUT_T, HOVER_MAX, MAX_WAITING = 0.8, 10, 12
 local READY_WAIT = 1 -- seconds the pictures and the model get to load before it plays anyway
@@ -108,13 +109,17 @@ local function Create()
   p.shade = w:CreateTexture(nil, "BACKGROUND")
   p.shade:SetTexture(MEDIA .. "Glow")
   p.shade:SetVertexColor(0.015, 0.015, 0.03)
-  p.clip = CreateFrame("Frame", nil, w)
-  p.clip:SetClipsChildren(true)
-  p.name = p.clip:CreateFontString(nil, "ARTWORK")
-  p.name:SetFont(ns.TITLE_FONT, 21, "") -- (text without a font is an error)
-  p.name:SetShadowOffset(1, -1)
-  p.name:SetShadowColor(0, 0, 0, 0.9)
-  p.name:SetJustifyH("LEFT")
+  p.names = {} -- one or two lines, each in a frame that widens as the name burns in
+  for i = 1, 2 do
+    local clip = CreateFrame("Frame", nil, w)
+    clip:SetClipsChildren(true)
+    local t = clip:CreateFontString(nil, "ARTWORK")
+    t:SetFont(ns.TITLE_FONT, 21, "") -- (text without a font is an error)
+    t:SetShadowOffset(1, -1)
+    t:SetShadowColor(0, 0, 0, 0.9)
+    t:SetPoint("LEFT", 8, 0)
+    p.names[i] = { clip = clip, text = t, w = 0 }
+  end
   p.fuse = w:CreateTexture(nil, "OVERLAY")
   p.fuse:SetTexture(MEDIA .. "Glow")
   p.fuse:SetBlendMode("ADD")
@@ -312,19 +317,30 @@ local function SetWords(p)
   local r, g, b = ns.QualityColor(item.quality)
   p.r, p.g, p.b = r, g, b
   local size = (NAME_PX[item.quality] or 21) * k
-  p.name:SetWidth(0)
-  p.name:SetText("")
-  repeat -- (long names get smaller, to about two thirds, before they run wide)
-    p.name:SetFont(ns.TITLE_FONT, size, "")
-    p.name:SetText((item.name or "") .. ((item.count or 1) > 1 and " x" .. item.count or ""))
-    size = size - 1
-  until p.name:GetStringWidth() <= 260 * k or size < 15 * k
-  p.nameW, p.nameH = p.name:GetStringWidth(), p.name:GetStringHeight()
+  local name = (item.name or "") .. ((item.count or 1) > 1 and " x" .. item.count or "")
+  local one, two = p.names[1], p.names[2]
+  local function Fit(line, text, px)
+    line.text:SetFont(ns.TITLE_FONT, px, "")
+    line.text:SetText(text)
+    line.w = text ~= "" and line.text:GetStringWidth() or 0
+  end
+  Fit(one, name, size)
+  Fit(two, "", size)
+  if one.w > 236 * k then -- too wide: two lines, split at the space nearest the middle
+    local at, mid = nil, #name / 2
+    for i in name:gmatch("() ") do if not at or math.abs(i - mid) < math.abs(at - mid) then at = i end end
+    local first, second = at and name:sub(1, at - 1) or name, at and name:sub(at + 1) or ""
+    repeat
+      Fit(one, first, size)
+      Fit(two, second, size)
+      size = size - 1
+    until max(one.w, two.w) <= 236 * k or size < 14 * k
+  end
+  p.nameW, p.lineH = max(one.w, two.w), one.text:GetStringHeight()
+  p.lines = two.w > 0 and 2 or 1
   p.line:SetFont(STANDARD_TEXT_FONT, 13 * k, "")
   p.line:SetText(Line(item))
-  p.name:ClearAllPoints()
-  p.name:SetPoint("LEFT", p.clip, "LEFT", 8, 0)
-  p.burn = min(1.1, max(0.6, p.nameW / k / 420)) -- seconds it takes to burn in
+  p.burn = min(1.1, max(0.6, (one.w + two.w) / k / 420)) -- seconds it takes to burn in
   p.words:Hide()
 end
 
@@ -336,26 +352,35 @@ local function Words(p, n) -- n: seconds since the name started
     w:Show()
     w:ClearAllPoints()
     w:SetPoint("CENTER", p, "CENTER", p.groundX, p.ground - 22 * k)
-    p.clip:ClearAllPoints()
-    p.clip:SetPoint("LEFT", w, "CENTER", -p.nameW / 2 - 8, 0)
-    p.clip:SetHeight(p.nameH + 12)
+    for i, l in ipairs(p.names) do
+      l.y = -(i - 1) * p.lineH
+      l.clip:ClearAllPoints()
+      l.clip:SetPoint("LEFT", w, "CENTER", -l.w / 2 - 8, l.y)
+      l.clip:SetHeight(p.lineH + 12)
+    end
     p.line:ClearAllPoints()
-    p.line:SetPoint("CENTER", w, "CENTER", 0, -p.nameH / 2 - 9 * k)
+    p.line:SetPoint("CENTER", w, "CENTER", 0, -(p.lines - 0.5) * p.lineH - 9 * k)
     p.shade:ClearAllPoints()
-    p.shade:SetPoint("CENTER", w, "CENTER", 0, -8 * k)
-    p.shade:SetSize((max(p.nameW, p.line:GetStringWidth()) + 110 * k), 110 * k)
+    p.shade:SetPoint("CENTER", w, "CENTER", 0, -8 * k - (p.lines - 1) * p.lineH / 2)
+    p.shade:SetSize(max(p.nameW, p.line:GetStringWidth()) + 110 * k, 110 * k + (p.lines - 1) * p.lineH)
   end
   p.shade:SetAlpha(0.55 * EaseInOut(n / 0.5))
   local lit = min(1, n / p.burn)
-  p.clip:SetWidth(max(1, 8 + p.nameW * lit + (lit >= 1 and 8 or 0)))
   -- hot while it burns, then it cools to the rarity's color
   local hot = lit < 1 and 1 or max(0, 1 - (n - p.burn) / 0.6)
-  p.name:SetTextColor(p.r + (1 - p.r) * hot * 0.8, p.g + (0.92 - p.g) * hot * 0.8, p.b + (0.62 - p.b) * hot * 0.8)
+  local cr, cg, cb = p.r + (1 - p.r) * hot * 0.8, p.g + (0.92 - p.g) * hot * 0.8, p.b + (0.62 - p.b) * hot * 0.8
+  local at = (p.names[1].w + p.names[2].w) * lit -- how far along the words the flame is
   p.fuse:SetShown(lit < 1)
-  if lit < 1 then
-    local s = (30 + 6 * sin(n * 47)) * k
-    p.fuse:SetSize(s, s)
-    p.fuse:SetPoint("CENTER", w, "CENTER", -p.nameW / 2 + p.nameW * lit, 0)
+  for _, l in ipairs(p.names) do
+    l.text:SetTextColor(cr, cg, cb)
+    l.clip:SetShown(l.w > 0 and at > 0)
+    l.clip:SetWidth(max(1, 8 + min(l.w, max(0, at)) + (at >= l.w and 8 or 0)))
+    if lit < 1 and at >= 0 and at < l.w then
+      local s = (30 + 6 * sin(n * 47)) * k
+      p.fuse:SetSize(s, s)
+      p.fuse:SetPoint("CENTER", w, "CENTER", -l.w / 2 + at, l.y)
+    end
+    at = at - l.w
   end
   p.line:SetAlpha(EaseInOut((n - p.burn * 0.85) / 0.3))
 end
@@ -378,7 +403,7 @@ end
 -- The spot: where the popups start if you moved them, else where the mockup had it (right of you, above the middle)
 local function Place(p)
   local W, H = UIParent:GetWidth(), UIParent:GetHeight()
-  local x, y = W / 2 + 220 * PER_PX, H - 300 * PER_PX
+  local x, y = W / 2 + 210, H - 245
   if ns.settings.popupPos == "custom" and ns.PopupAnchor then
     local ax, ay = ns.PopupAnchor()
     if ax then x, y = ax, ay end
