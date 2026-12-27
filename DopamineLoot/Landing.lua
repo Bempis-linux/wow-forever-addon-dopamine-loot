@@ -232,6 +232,29 @@ function Player:Load(id, scale)
   return true
 end
 
+-- Make the textures the busiest moment needs before it plays, a part of them each call: made all at once in the
+-- middle of an impact, thousands of them stop the game for a moment. Returns true when there is nothing left to make
+local AT_ONCE = 250
+function Player:Prepare()
+  local left = AT_ONCE
+  for i = 1, 2 do
+    local side = self.sides[i]
+    for n, most in ipairs(self.L.slots[i]) do
+      local slot = n - 1
+      local list = side.pool[slot]
+      if not list then list = {}; side.pool[slot] = list end
+      for j = #list + 1, most do
+        if left == 0 then return false end
+        left = left - 1
+        local t = NewTexture(self, side, i, slot)
+        t:Hide()
+        list[j] = t
+      end
+    end
+  end
+  return true
+end
+
 -- Are all its pages in memory?
 function Player:Ready()
   for i = 1, #self.L.pages do

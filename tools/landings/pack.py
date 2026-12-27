@@ -35,6 +35,9 @@ for i, (kind, used) in enumerate(D['pages']):
         if not five: im[..., 3] = 255
         Image.fromarray(im).save(f'{src}/dec{i + 1}.png', compress_level=1)
 
+n = len(pages) + 1  # (pages an earlier, bigger recording left)
+while os.path.exists(f'{dst}/{ID}{n}.blp'): os.remove(f'{dst}/{ID}{n}.blp'); n += 1
+
 ESC = {0: b'\\000', 10: b'\\n', 13: b'\\r', 26: b'\\026', 34: b'\\"', 92: b'\\\\'}
 TAB = [ESC.get(i, bytes([i])) for i in range(256)]
 num = lambda v: ('%.3f' % v).rstrip('0').rstrip('.') if isinstance(v, float) else str(v)
@@ -56,6 +59,6 @@ body += line([len(regs), len(ops), len(cells)]) + regs + ops + cells
 data = zlib.compress(body, 9)
 out = open(f'{dst}/{ID}.lua', 'wb'); w = lambda s: out.write(s.encode())
 w(f'-- Made by tools/landings (don\'t edit): the landing {ID}, recorded from its locked mockup\nlocal _, ns = ...\nns.LANDINGS = ns.LANDINGS or {{}}\nns.LANDINGS.{ID} = {{\n')
-w(f"frames={D['frames']},itemAt={first or 0},name={(D['ev'].get('fuse') or D['ev'].get('name') or [0])[0]},cell={D['cell']},pages={flat(pages)},nSprites={D['nS']},\ndata=")
+w(f"frames={D['frames']},itemAt={first or 0},name={(D['ev'].get('fuse') or D['ev'].get('name') or [0])[0]},cell={D['cell']},pages={flat(pages)},nSprites={D['nS']},slots={{{flat(D['slots'][0])},{flat(D['slots'][1])}}},\ndata=")
 out.write(b'"' + b''.join(TAB[c] for c in data) + b'"}\n'); out.close()
 print(ID, 'textures MB %.1f' % (total / 1048576), 'lua KB', os.path.getsize(f'{dst}/{ID}.lua') // 1024, 'unpacked KB', len(body) // 1024)

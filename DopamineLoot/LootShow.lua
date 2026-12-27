@@ -20,7 +20,7 @@ local READY_WAIT = 1 -- seconds the pictures and the model get to load before it
 -- shield sit evenly (docs/popups.md, "Item sizes"). Shares of a two-hander's height; the width it may take.
 ---------------------------------------------------------------------------
 local KINDS = {
-  twohand = { 1, 0.6 }, onehand = { 0.88, 0.55 }, dagger = { 0.72, 0.5 }, ranged = { 0.88, 0.65 },
+  twohand = { 1, 0.6 }, onehand = { 0.88, 0.55 }, fist = { 0.88, 0.55 }, dagger = { 0.72, 0.5 }, ranged = { 0.88, 0.65 },
   crossbow = { 0.66, 0.75 }, wand = { 0.66, 0.45 }, shield = { 0.72, 0.72 }, offhand = { 0.6, 0.6 }, shoulder = { 0.5, 0.65 },
 }
 local BY_SLOT = {
@@ -30,6 +30,7 @@ local BY_SLOT = {
 }
 local function Kind(item)
   local class, sub = select(6, C_Item.GetItemInfoInstant(item.id))
+  if class == 2 and sub == 13 then return "fist" end
   if class == 2 and sub == 15 then return "dagger" end
   if class == 2 and sub == 19 then return "wand" end
   if class == 2 and sub == 18 then return "crossbow" end
@@ -56,6 +57,12 @@ local function Stand(kind, x, y, z, mid, maxMid)
   local low = (maxMid or mid) - mid
   if kind == "shield" then return 0, half * 3, z, x, low end
   if kind == "shoulder" then return 0, half, z, x, low end
+  if kind == "twohand" or kind == "onehand" or kind == "dagger" then
+    -- These always lie along x. One whose box is nearly as wide as it is long has an effect around it (flames) that
+    -- the box counts too, like Teebu's Blazing Longsword: go by its length alone, or it comes out tiny, tip to you
+    local wide = max(y, z)
+    return half, half, x, wide > x * 0.75 and 0 or wide, low
+  end
   if z >= x and z >= y then return 0, half, z, x, low end -- already upright (fist weapons)
   if kind == "crossbow" then return half, 0, x, y, low end -- arms spread
   return half, half, x, max(y, z), low -- point down
@@ -486,7 +493,8 @@ local function Update(_, dt)
   if p.mode == "loading" or p.mode == "measuring" then p:CheckModel() end
   if not p.t then
     p.wait = p.wait + dt
-    local ready = p.landing:Ready() and (p.mode == "model" or p.mode == "card")
+    local made = p.landing:Prepare()
+    local ready = made and p.landing:Ready() and (p.mode == "model" or p.mode == "card")
     if not ready and p.wait < READY_WAIT then return end
     if p.mode ~= "model" then p.mode = "card"; p.model:Hide() end
     p.t = 0

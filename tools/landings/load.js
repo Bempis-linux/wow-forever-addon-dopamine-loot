@@ -7,6 +7,10 @@ exports.src=k=>{let s=fs.readFileSync(D+k+'.js','utf8');
  s=s.replace(/function drawModel\(q, x, y, h, turn = 0, rot = 0, light = 0([^)]*)\) \{/g,(m)=>m+` if (window.REC.item && ctx === window.REC.ctx) { window.REC.item(q, x, y, h, turn, rot, null, 0, light, 1); return; }`);
  // (every copy of it: the sky set defines tintModel twice and the last one counts)
  s=s.replace(/function tintModel\(([^)]*)\) \{/g,(m)=>m+` if (window.REC.item && ctx === window.REC.ctx) { window.REC.item(q, x, y, h, turn, rot, rgb, amt, light, alpha); return; }`);
+ // fire is only drawn where the mockup's screen is; the game shows more around it
+ s=s.replace('c0 = ctx.canvas, P = 24,','c0 = ctx.canvas, P = 400,');
+ s=s.replace('ctx.drawImage(GLF.cv, 0, GLF.cv.height - last.px[1], last.px[0], last.px[1], x + last.L, y + last.U, last.px[0] / last.s, last.px[1] / last.s);',m=>'window.REC.fire = 1; '+m+' window.REC.fire = 0;');
+ s=s.replace('x0 = Math.max(0, Math.floor(X - r * c)), y0 = Math.max(0, Math.floor(Y - r * c)), x1 = Math.min(W, Math.ceil(X + r * c)), y1 = Math.min(H, Math.ceil(Y + r * c))','x0 = Math.floor(X - r * c), y0 = Math.floor(Y - r * c), x1 = Math.ceil(X + r * c), y1 = Math.ceil(Y + r * c)');
  s=s.replace(/function stuck\(([^)]*)\) \{/,(m)=>m); // (kept: it calls drawModel)
  s=s.replace('function R10name(x, ny, sc, u, f, out, q = 5, NC) {',m=>m+' if (window.REC.on) { if (u > 0) window.REC.ev("name", u, x, ny); return; }');
  s=s.replace('function fuseName(st, x, ny, k0, f, t, C) {',m=>m+' if (window.REC.on) { window.REC.ev("fuse", k0, x, ny); return; }');

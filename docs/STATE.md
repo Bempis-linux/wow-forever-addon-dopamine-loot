@@ -100,6 +100,10 @@ SHEET LOCKED", "2b build (1.6.0)".
 Fixed after it, to be confirmed in game: the weapon stood there from the start (now it waits off screen, `ParkModel` in LootShow.lua;
 `SetAlpha(0)` was not enough), it stuttered as it appeared (camera set once, size not rounded, motion glides between the 60 recorded
 frames a second in `Player:Item`), the mockup's sword in the four From the Sky landings, spikes in Shooting Stars.
+Second round, same day, also to be confirmed in game: big landings were cut off in a square (more room, soft sides), painted parts ran at
+30 frames a second (now 60; Jolly Roger was the user's example), textures are made before a landing plays (`Player:Prepare`), and
+weapons with an effect around them, like Teebu's Blazing Longsword, came out tiny and turned (`Stand` in LootShow.lua).
+Left for the styles: Flambé's name sits on top of the bowl.
 
 ## Paused 2026-12-27: the ten popup styles (1.7.0)
 
