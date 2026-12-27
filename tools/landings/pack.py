@@ -1,5 +1,5 @@
 """Turns a baked landing (data.json + pg*.png) into game files: BLP texture pages and one Lua data file."""
-import sys, json, base64, struct, os
+import sys, json, base64, struct, os, zlib
 import numpy as np, etcpak
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]
@@ -37,21 +37,25 @@ for i, (kind, used) in enumerate(D['pages']):
 
 ESC = {0: b'\\000', 10: b'\\n', 13: b'\\r', 26: b'\\026', 34: b'\\"', 92: b'\\\\'}
 TAB = [ESC.get(i, bytes([i])) for i in range(256)]
-lua = lambda b64: b'"' + b''.join(TAB[c] for c in base64.b64decode(b64)) + b'"'
 num = lambda v: ('%.3f' % v).rstrip('0').rstrip('.') if isinstance(v, float) else str(v)
 flat = lambda L: '{' + ','.join(num(v) for v in L) + '}'
 items = []; first = None
 for f, it in enumerate(D['items']):
-    if it:
-        if first is None: first = f + 1
-        items.append(it)
-gap = [f for f in range(first - 1, D['frames']) if not D['items'][f]] if first else []
-assert not gap, 'the item goes away and comes back: %s' % gap[:5]
+    if not it and first is None: continue
+    if first is None: first = f + 1
+    if not it:  # gone for a moment: a single frame is a hiccup of the recording, longer means out of sight
+        it = list(items[-1]) if f + 1 < D['frames'] and D['items'][f + 1] and D['items'][f - 1] else items[-1][:6] + [0, 0] + items[-1][8:]
+    items.append(it)
+# everything big travels in one compressed string (zlib): number lists as text, one per line, then the raw bytes.
+# Landing.lua unpacks it when the landing is about to play, so the ones that don't play take little memory
+line = lambda L: ' '.join(num(v) for v in L).encode() + b'\n'
+ops, cells = base64.b64decode(D['ops']), base64.b64decode(D['cells'])
+regs = b''.join(struct.pack('>BHHHH', r[0] + 1, *r[1:]) for r in D['regs'])
+body = line(D['off']) + line([v for p in D['pics'] for v in p]) + line(D['poff']) + line([float(v or 0) for it in items for v in it])
+body += line([len(regs), len(ops), len(cells)]) + regs + ops + cells
+data = zlib.compress(body, 9)
 out = open(f'{dst}/{ID}.lua', 'wb'); w = lambda s: out.write(s.encode())
 w(f'-- Made by tools/landings (don\'t edit): the landing {ID}, recorded from its locked mockup\nlocal _, ns = ...\nns.LANDINGS = ns.LANDINGS or {{}}\nns.LANDINGS.{ID} = {{\n')
-w(f"frames={D['frames']},itemAt={first or 0},name={(D['ev'].get('fuse') or D['ev'].get('name') or [0])[0]},cell={D['cell']},pages={flat(pages)},nSprites={D['nS']},\n")
-w('sprites=' + flat([v if k else v + 1 for r in D['regs'] for k, v in enumerate(r)]) + ',\n')
-w('off=' + flat(D['off']) + ',\npics=' + flat([v for p in D['pics'] for v in p]) + ',\npicOff=' + flat(D['poff']) + ',\n')
-w('items=' + flat([float(v or 0) for it in items for v in it]) + ',\nops=')
-out.write(lua(D['ops'])); w(',\ncells='); out.write(lua(D['cells'])); w('}\n'); out.close()
-print(ID, 'textures MB %.1f' % (total / 1048576), 'lua KB', os.path.getsize(f'{dst}/{ID}.lua') // 1024)
+w(f"frames={D['frames']},itemAt={first or 0},name={(D['ev'].get('fuse') or D['ev'].get('name') or [0])[0]},cell={D['cell']},pages={flat(pages)},nSprites={D['nS']},\ndata=")
+out.write(b'"' + b''.join(TAB[c] for c in data) + b'"}\n'); out.close()
+print(ID, 'textures MB %.1f' % (total / 1048576), 'lua KB', os.path.getsize(f'{dst}/{ID}.lua') // 1024, 'unpacked KB', len(body) // 1024)

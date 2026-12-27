@@ -17,13 +17,17 @@ and turn that into files the addon's player (`DopamineLoot/Landing.lua`) can sho
    `smoke.lua` plays the whole popup (`LootShow.lua`) on a stand-in, to catch errors.
 
 ```
-cd tools/landings
-node bake.js crew WQ5 4 '{uses:20,many:150,resOver:0.8,cell:30}' out/WQ5   # set, id, seconds after the item shows, plan
-python3 pack.py out/WQ5 ../../DopamineLoot/Landings dec                     # dec: also what the game will see, for cmp.js
-lua5.1 sim.lua ../../DopamineLoot WQ5 0.5 1 2 3.5 4 > out/WQ5/sim.json
-node cmp.js crew WQ5 out/cmp.jpg
-cd ../.. && lua5.1 tools/landings/smoke.lua
+bash tools/landings/one.sh crew WQ5 auto    # set, id, moments for the comparison: everything below for one landing
 ```
+`one.sh` runs `bake.js`, `pack.py` (with `dec`: also writes what the game will see), `sim.lua` and `cmp.js`; the result is
+`out/<id>.jpg`. Three at a time is what a 16 GB machine takes. `bad` and `other` in its output must be 0: they count
+drawings that weren't the same the second time the landing ran. Then `lua5.1 tools/landings/smoke.lua` from the repo root.
+
+- Small pictures are kept whole beside each other; only big ones are cut into cells.
+- Light (added) pictures are stored brightened and dimmed again by the player, or their dark colors would turn gray.
+- The recording ends at the top of the mockup's screen; art fades out towards it. The sky set records further up.
+- The long lists and the drawing travel zlib-compressed in the Lua file (`C_EncodingUtil.DecompressString`).
+- Georgia in the mockups is drawn with Gelasio (`gelasio-*.woff2`, SIL Open Font License), which has the same shapes.
 
 `sounds.sh` makes the OGG files from the final WAVs, all with the same lift.
 

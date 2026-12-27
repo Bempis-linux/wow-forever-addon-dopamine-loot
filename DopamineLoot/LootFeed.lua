@@ -309,13 +309,13 @@ local function TestRarity(q, new)
     ns.ItemData(it, 1, "loot", function(d)
       if done then return end
       done = true
-      d.quality, d.test, d.push, d.newPopup = q, true, true, new
+      d.quality, d.test, d.push, d.newPopup, d.landing = q, true, true, new ~= nil, new
       ns:ShowLoot(d)
     end)
   end
 end
 ns.AddAction("arrivaltest", function(arg) TestRarity(math.min(math.max(tonumber(arg) or 4, 2), 5)) end)
-function ns.TestNewPopup(q) TestRarity(q, true) end
+function ns.TestNewPopup(q, landing) TestRarity(q, landing) end -- (landing: which animation, Themes.lua)
 
 ns.AddAction("test", function(arg)
   local word, extra = arg:match("^(%S*)%s*(%S*)")

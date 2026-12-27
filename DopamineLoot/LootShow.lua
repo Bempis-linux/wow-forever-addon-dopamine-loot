@@ -1,16 +1,12 @@
 -- Dopamine Loot, the new popup (1.7.0, being built): a landing (Landing.lua) brings the item in, then its name and
 -- one line about it show below. Look so far: Field notes, without its hover. Off unless settings.newPopup is set;
--- rarities without a landing in Landings/ still get the popup from Popup.lua.
+-- which landing plays comes from the theme (Themes.lua). Gray and white loot keeps the popup from Popup.lua.
 -- Everything moves by hand in one OnUpdate: 3D models don't follow animation groups.
 local _, ns = ...
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local DIR = "Interface\\AddOns\\DopamineLoot\\Landings\\"
 local max, min, floor, sin, exp, pi = math.max, math.min, math.floor, math.sin, math.exp, math.pi
-
--- The landing of each rarity, and how many takes its sound has (played at random, never the same twice in a row)
-local LANDING = { [5] = "WQ5" }
-local TAKES = { WQ5 = 3 }
 
 -- UI units per mockup pixel at the default Size. The mockup's own share of the screen (768 / 720) was too big in game:
 -- it reached the quest tracker (user, 2026-12-27)
@@ -391,9 +387,10 @@ end
 local popup, waiting, lastTake = nil, {}, {}
 local driver = CreateFrame("Frame")
 
+-- (takes of a landing's sound play at random, never the same twice in a row)
 local function PlayTake(id)
   if ns.settings.noSound then return end
-  local n, last = TAKES[id] or 1, lastTake[id]
+  local n, last = ns.LandingTakes(id), lastTake[id]
   local i = math.random(last and n > 1 and n - 1 or n)
   if last and n > 1 and i >= last then i = i + 1 end
   lastTake[id] = i
@@ -417,7 +414,7 @@ local function Start(item)
   popup = p
   p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, Scale(), nil, 0, nil, 0, false
   p.ground, p.hold = nil, ns.HoldTime(item.quality)
-  p.id = LANDING[item.quality]
+  p.id = item.landing or ns.LandingFor(item.quality)
   p:SetFrameStrata(item.test and "DIALOG" or "HIGH") -- a test shows above the settings window
   Place(p)
   p:SetAlpha(1)
@@ -501,8 +498,8 @@ end
 
 -- Does this item get the new popup? (Popup.lua asks; in a fight and for compact ones the old popups stay)
 function ns.WantsNewPopup(item)
-  if item.newPopup then return LANDING[item.quality or 1] ~= nil end
-  return ns.settings.newPopup and not item.compact and not InCombatLockdown() and LANDING[item.quality or 1] ~= nil
+  if (item.quality or 1) < 2 then return false end
+  return item.newPopup or ns.settings.newPopup and not item.compact and not InCombatLockdown()
 end
 
 function ns.ShowNewPopup(item)
@@ -515,14 +512,13 @@ function ns.ShowNewPopup(item)
   driver:SetScript("OnUpdate", Update)
 end
 
--- Popups page: play the new popup with one of your items of that rarity or a well-known one ("5"), or with any
--- item, shown at a rarity that has a landing ("5 19019")
+-- Settings: play one landing with an item of yours of its rarity or a well-known one ("WQ5"), or the picked theme's
+-- landing for any item ID ("19019")
 ns.AddAction("newpopup", function(arg)
-  local q, id = arg:match("^(%d+)%s*(%d*)")
-  q, id = tonumber(q) or 5, tonumber(id)
-  if not id then return ns.TestNewPopup(q) end
+  local id = tonumber(arg)
+  if not id then return ns.TestNewPopup(ns.LandingRarity(arg) or 5, arg) end
   ns.ItemData(id, 1, "loot", function(d)
-    d.quality, d.test, d.newPopup = q, true, true
+    d.quality, d.test, d.newPopup = max(d.quality or 2, 2), true, true
     ns:ShowLoot(d)
   end)
 end)

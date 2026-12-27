@@ -16,6 +16,7 @@ local FM = {}; FM.__index = function(t, k) return rawget(FM, k) or function() en
 function FM:CreateTexture(_, layer, _, sub) local t = setmetatable({ v = {}, col = { 1, 1, 1, 1 }, mode = "BLEND", on = true, f = self, z = ORD[layer] * 16 + (sub or 0) + 8 }, TM); all[#all + 1] = t; t.n = #all; return t end
 function FM:SetFrameLevel(n) self.lv = n end
 CreateFrame = function() return setmetatable({ lv = 0 }, FM) end
+dofile("unzip.lua")
 local ns = {}
 assert(loadfile(addon .. "/Landing.lua"))("DopamineLoot", ns)
 assert(loadfile(addon .. "/Landings/" .. id .. ".lua"))("DopamineLoot", ns)

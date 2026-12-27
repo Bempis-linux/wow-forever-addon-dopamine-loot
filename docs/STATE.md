@@ -24,14 +24,14 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
 
 ## NOW, step 2: the new popups are being built (2026-12-27, branch claude/project-thread-s3v4kl)
 - All 42 landings and their sounds are locked. They are **converted**, not redrawn: `tools/landings/README.md` (record
-  the mockup, compile to texture pages + a data file, `Landing.lua` plays it). First one in: Barrage (`WQ5`), the
-  heaviest to draw. New popup: `LootShow.lua` (Field notes look so far, no hover); Popups page, "New popup: Barrage".
-- To prove in game: `SetVertexOffset` placing every picture (nothing else we ship uses it), raw bytes in the Lua data
-  file, frame rate at the final blow (up to about 1,450 pictures), the item's size and light.
-- Size: all 42 come to about 380 MB of textures at the first settings (zipped about a third); six make up most of it
-  (RT, UX, RM2, PJ, PH2, WQ5) and need trimming. First in-game test (2026-12-27): look good, but too big and far too
-  quiet: now a third smaller by default and every landing's sound goes through `tools/landings/sounds.sh` (one shared lift). `elemental` set: the converter still stops on it.
-- Then: the rest one theme at a time, the ten styles with their hovers, the new Popups page with the Old popups switch
+  the mockup, compile to texture pages + a data file, `Landing.lua` plays it). `one.sh <set> <id> auto` does one and
+  leaves `out/<id>.jpg`, the mockup beside the game. All 42 are in; `Themes.lua` lists them.
+- First in-game test (Barrage, 2026-12-27): look, size and speed good. Sound was too quiet twice; `sounds.sh` now lifts
+  every landing (more for the rarer ones, less bass). Vertex offsets, raw bytes in Lua data and BLP pages work in game.
+- New popup: `LootShow.lua` (Field notes look so far, no hover); "New popups" page: switch for real loot, theme or
+  shuffle, a Play button per landing. In a fight and for compact popups the old popups still show.
+- Left out: C'Thun's whispers always say the same three lines (the mockup picks from eight).
+- Then: the ten styles with their hovers, the new Popups page with the Old popups switch
   (existing installs must keep their popups: 1.6.x saves no version), What's new, the other settings pages, transmog.
 
 ## Mockup contract (read before ANY mockup work; user + Claude, 2026-12-20)

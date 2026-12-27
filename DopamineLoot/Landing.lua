@@ -26,7 +26,7 @@ Player.__index = Player
 -- parent: the frame the landing lives in; its CENTER is the spot
 function ns.CreateLanding(parent)
   local p = setmetatable({ parent = parent, k = 1, sides = {} }, Player)
-  for i = 1, 2 do p.sides[i] = { frames = {}, pool = {}, used = {}, was = {} } end -- behind the item, in front of it
+  for i = 1, 2 do p.sides[i] = { frames = {}, pool = {}, used = {}, was = {}, spare = {} } end -- behind the item, in front of it
   return p
 end
 
@@ -50,7 +50,11 @@ local function NewTexture(self, side, i, slot)
     side.frames[n] = f
   end
   local s = slot % PER_FRAME
-  local t = f:CreateTexture(nil, LAYERS[floor(s / 16) + 1], nil, s % 16 - 8)
+  local layer, step = LAYERS[floor(s / 16) + 1], s % 16 - 8
+  local spare = side.spare[n]
+  local t = spare and table.remove(spare)
+  if t then t:SetDrawLayer(layer, step); return t end -- (one an earlier landing left)
+  t = f:CreateTexture(nil, layer, nil, step)
   -- a 1 x 1 texture at the spot; its corners are then moved to where the picture goes
   t:SetSize(1, 1)
   t:SetPoint("TOPLEFT", f, "CENTER")
@@ -114,7 +118,8 @@ local function DrawFrame(self, f, alpha)
       local kind, slot = byte(ops, o, o + 1)
       if kind == 255 then
         local p1, p2, add = byte(ops, o + 2, o + 4)
-        DrawPicture(self, i, slot, p1 * 256 + p2, add == 1, alpha)
+        -- (light is stored brightened, so that its colors survive; add says how bright it really is)
+        DrawPicture(self, i, slot, p1 * 256 + p2, add > 0, add > 0 and alpha * add / 255 or alpha)
         o = o + 5
       else
         local r1, r2, x1, x2, y1, y2, a1, a2, b1, b2, c1, c2, d1, d2, r, g, bl, al = byte(ops, o + 2, o + 19)
@@ -124,9 +129,8 @@ local function DrawFrame(self, f, alpha)
         if t.sprite ~= id or t.land ~= L then
           t.sprite, t.land, t.cell = id, L, nil
           if id < L.nSprites then
-            local S, j = L.sprites, id * 5
-            local pg, x, y, w, h = S[j + 1], S[j + 2], S[j + 3], S[j + 4], S[j + 5]
-            t.page = nil -- (sprites may move between pages of one name)
+            local pg, x1, x2, y1, y2, w1, w2, h1, h2 = byte(L.sprites, id * 9 + 1, id * 9 + 9)
+            local x, y, w, h = x1 * 256 + x2, y1 * 256 + y2, w1 * 256 + w2, h1 * 256 + h2
             SetLook(t, self.files[pg], kind == 1)
             t:SetTexCoord(x / PAGE_W, (x + w) / PAGE_W, y / L.pages[pg], (y + h) / L.pages[pg])
           else
@@ -172,6 +176,33 @@ local function Finish(self)
   end
 end
 
+-- A landing's file holds its long lists and its drawing in one compressed string; this takes them out, once.
+-- They stay until another landing is loaded.
+local open
+local function Numbers(line)
+  local list, n = {}, 0
+  for v in line:gmatch("%S+") do n = n + 1; list[n] = tonumber(v) end
+  return list
+end
+local function Unpack(L)
+  if open == L then return true end
+  if open then open.off, open.pics, open.picOff, open.items, open.sprites, open.ops, open.cells = nil, nil, nil, nil, nil, nil, nil end
+  open = nil
+  local s = C_EncodingUtil.DecompressString(L.data, Enum.CompressionMethod.Zlib)
+  if not s then return false end
+  local at, lines = 1, {}
+  for i = 1, 5 do
+    local e = s:find("\n", at, true)
+    lines[i] = Numbers(s:sub(at, e - 1))
+    at = e + 1
+  end
+  L.off, L.pics, L.picOff, L.items = lines[1], lines[2], lines[3], lines[4]
+  local a, b, c = unpack(lines[5])
+  L.sprites, L.ops, L.cells = s:sub(at, at + a - 1), s:sub(at + a, at + a + b - 1), s:sub(at + a + b, at + a + b + c - 1)
+  open = L
+  return true
+end
+
 -- What stays on the item goes round once the landing is over: the last LOOP frames, with the end of one round
 -- fading into the start of the next
 local LOOP, FADE = 90, 30
@@ -179,7 +210,7 @@ local LOOP, FADE = 90, 30
 -- Choose the landing. scale: UI units per mockup pixel. Returns false if we don't have it.
 function Player:Load(id, scale)
   local L = ns.LANDINGS and ns.LANDINGS[id]
-  if not L then return false end
+  if not L or not Unpack(L) then return false end
   self.L, self.k, self.f = L, scale or 1, nil
   self.files = {}
   -- load its pages now, on 1 x 1 textures nobody can see, so nothing is missing when it plays
@@ -254,13 +285,24 @@ function Player:Clear()
   Begin(self)
   Finish(self)
   for _, t in ipairs(self.warm) do t:SetTexture(nil); t:Hide() end
-  -- let go of the big pages: a texture that still names one keeps it in memory
+  -- let go of the big pages (a texture that still names one keeps it in memory), and keep the textures for the next
+  -- landing, whatever its slots: frames keep theirs, only the draw layer changes
   for i = 1, 2 do
-    for _, list in pairs(self.sides[i].pool) do
+    local side = self.sides[i]
+    for slot, list in pairs(side.pool) do
+      local n = floor(slot / PER_FRAME)
+      local spare = side.spare[n]
+      if not spare then spare = {}; side.spare[n] = spare end
       for _, t in ipairs(list) do
-        if t.page and t.page ~= LINES then t:SetTexture(nil); t.page, t.sprite, t.cell = nil, nil, nil end
+        if t.page ~= LINES then t:SetTexture(nil); t.page = nil end
+        t.sprite, t.cell, t.land = nil, nil, nil
+        t:Hide()
+        spare[#spare + 1] = t
       end
     end
+    wipe(side.pool)
+    wipe(side.used)
+    wipe(side.was)
   end
   self.L, self.f, self.other = nil, nil, nil
 end

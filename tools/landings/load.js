@@ -9,11 +9,13 @@ exports.src=k=>{let s=fs.readFileSync(D+k+'.js','utf8');
  s=s.replace(/function stuck\(([^)]*)\) \{/,(m)=>m); // (kept: it calls drawModel)
  s=s.replace('function R10name(x, ny, sc, u, f, out, q = 5, NC) {',m=>m+' if (window.REC.on) { if (u > 0) window.REC.ev("name", u, x, ny); return; }');
  s=s.replace('function fuseName(st, x, ny, k0, f, t, C) {',m=>m+' if (window.REC.on) { window.REC.ev("fuse", k0, x, ny); return; }');
+ // C'Thun's whispers pick their lines at random and never the same twice running: every run here must draw the same thing
+ s=s.replace('const whisperPick = () => {','const whisperPick = () => { WSAY = [0, 2, 1]; return;');
  const i=s.lastIndexOf('return { play(');if(i<0)throw Error('adapter');s=s.slice(0,i)+'window.INNER = { get S() { return S; }, ctx, OPTS, begin, get CURP() { return typeof CURP === "undefined" ? null : CURP; }, fix(d) { try { DPR = d; } catch (e) {} resize(); }, lp(dt) { if (typeof drawLP === "function") drawLP(dt); } };\n'+s.slice(i);
  return s;};
 exports.open=async(k,args)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log(k,'ERR',e.message));p.on('console',m=>{if(m.type()=='error'||m.text().startsWith('!'))console.log(k,m.text().slice(0,300))});
- await p.setContent('<body style="margin:0"><style>#h>*{} .screen,#screen{width:1280px;height:720px}</style><div id=h></div></body>');
- await p.addScriptTag({content:fs.readFileSync(__dirname+'/rec.js','utf8')});await p.evaluate(()=>{window.SETS={}});await p.addScriptTag({content:exports.src(k)});
+ await p.setContent('<body style="margin:0"><style>@font-face{font-family:Georgia;src:url(data:font/woff2;base64,'+fs.readFileSync(__dirname+'/gelasio-latin-400-normal.woff2','base64')+')}#h>*{} .screen,#screen{width:1280px;height:720px}</style><div id=h></div></body>');
+ await p.evaluate(()=>document.fonts.load('30px Georgia'));await p.addScriptTag({content:fs.readFileSync(__dirname+'/rec.js','utf8')});await p.evaluate(()=>{window.SETS={}});await p.addScriptTag({content:exports.src(k)});
  await p.evaluate(k=>{let sd=12345;Math.random=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};document.getElementById('h').innerHTML=SETS[k].html;window.A=SETS[k].run(document,()=>0,()=>{},OfflineAudioContext)},k);
  for(let i=0;i<600;i++){if(await p.evaluate(()=>window.INNER&&A.ready()))break;await p.waitForTimeout(100)}
  await p.addScriptTag({content:fs.readFileSync(__dirname+'/fit.js','utf8')});return{b,p}};

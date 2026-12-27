@@ -14,8 +14,13 @@ const B = { // builders: into {s, p} with a transform m
     let a = a0; const st = pt(Math.cos(a), Math.sin(a)); if (o.x === undefined || !o.s) B.M(o, m, ...st); else B.L(o, m, ...st);
     for (let i = 0; i < n; i++) { const b = a + h, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); B.C(o, m, ...pt(ca - k * sa, sa + k * ca), ...pt(cb + k * sb, sb - k * cb), ...pt(cb, sb)); a = b; } },
   R(o, m, x, y, w, h) { B.M(o, m, x, y); B.L(o, m, x + w, y); B.L(o, m, x + w, y + h); B.L(o, m, x, y + h); B.Z(o); },
-  RR(o, m, x, y, w, h, r) { r = Array.isArray(r) ? r[0] : r || 0; r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2); const q = r * (1 - KP); B.M(o, m, x + r, y); B.L(o, m, x + w - r, y); B.C(o, m, x + w - q, y, x + w, y + q, x + w, y + r); B.L(o, m, x + w, y + h - r); B.C(o, m, x + w, y + h - q, x + w - q, y + h, x + w - r, y + h); B.L(o, m, x + r, y + h); B.C(o, m, x + q, y + h, x, y + h - q, x, y + h - r); B.L(o, m, x, y + r); B.C(o, m, x, y + q, x + q, y, x + r, y); B.Z(o); },
+  RR(o, m, x, y, w, h, r) { // (one radius, or a list of up to four as in CSS: top left, top right, bottom right, bottom left)
+    const l = Array.isArray(r) ? r : [r || 0]; let [a, b = a, c = a, d = b] = l; if (l.length > 1 && l.some(v => v !== a)) window.RRN = (window.RRN || 0) + 1;
+    const W = Math.abs(w), H = Math.abs(h), k = Math.min(1, W / (a + b || 1), H / (b + c || 1), W / (c + d || 1), H / (d + a || 1)); a *= k; b *= k; c *= k; d *= k;
+    const q = v => v * (1 - KP); // (corner control points)
+    B.M(o, m, x + a, y); B.L(o, m, x + w - b, y); B.C(o, m, x + w - q(b), y, x + w, y + q(b), x + w, y + b); B.L(o, m, x + w, y + h - c); B.C(o, m, x + w, y + h - q(c), x + w - q(c), y + h, x + w - c, y + h); B.L(o, m, x + d, y + h); B.C(o, m, x + q(d), y + h, x, y + h - q(d), x, y + h - d); B.L(o, m, x, y + a); B.C(o, m, x, y + q(a), x + q(a), y, x + a, y); B.Z(o); },
 };
+for (const k of ['M', 'L', 'C', 'Q', 'E', 'R']) { const o = B[k]; B[k] = (t, m, ...a) => { for (let i = 0; i < a.length; i++) if (typeof a[i] === 'number' && !Number.isFinite(a[i])) return; return o(t, m, ...a); }; } // (a canvas skips a point that isn't a number)
 const MAP = { moveTo: 'M', lineTo: 'L', bezierCurveTo: 'C', quadraticCurveTo: 'Q', closePath: 'Z', rect: 'R', roundRect: 'RR' };
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 // Path2D that remembers

@@ -1,4 +1,5 @@
 -- plays the whole new popup on a stand-in for the game, to catch errors
+dofile("tools/landings/unzip.lua")
 local now = 0
 GetTime = function() return now end
 wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
@@ -37,14 +38,37 @@ GetInventoryItemLink = function() return "worn" end
 local tip = Obj("tip"); local acts = {}
 local ns = { settings = {}, PopupScale = function() return .8 end, HoldTime = function() return 8 end, TITLE_FONT = "f", QualityColor = function() return 1, .5, 0 end, Tooltip = function() return tip end, AddAction = function(n, f) acts[n] = f end }
 local D = "DopamineLoot/"
-for _, f in ipairs({ "Landing.lua", "Landings/WQ5.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
+for _, f in ipairs({ "Landing.lua", "Themes.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
+for id in pairs(ns.LANDING_NAMES) do
+  local f = loadfile(D .. "Landings/" .. id .. ".lua")
+  if f then f("DopamineLoot", ns) else print("no landing yet", id) end
+end
 local driver = frames[#frames]
 local function Run(item, secs)
   assert(ns.WantsNewPopup(item)); ns.ShowNewPopup(item); local mark = {}
   for i = 1, secs * 60 do now = now + 1 / 60; if driver.OnUpdate then driver.OnUpdate(driver, 1 / 60) else print("over at", ("%.2f"):format(now)); break end end
 end
-local it = { id = 1, link = "x", quality = 5, name = "Emberheart, Oath of Ash", equipLoc = "INVTYPE_2HWEAPON", newPopup = true, test = true, icon = 1 }
+local it = { id = 1, link = "x", quality = 5, name = "Emberheart, Oath of Ash", equipLoc = "INVTYPE_2HWEAPON", newPopup = true, landing = "WQ5", test = true, icon = 1 }
 Run(it, 20)
 for _, f in ipairs(frames) do if f.cam then print("model size", f.sz[1], "cam", f.cam, "at", f.pt[4], f.pt[5]) end end
 NOMODEL = true; CX, CY = 900 * .64, 450 * .64; Run(it, 25)
 NOMODEL = nil; CX = 0; Run(it, 3); Run(it, 20)
+
+-- every landing, short, at its rarity
+NOMODEL = nil
+for _, t in ipairs(ns.THEMES) do
+  for q = 2, 5 do
+    for _, id in ipairs(t[q]) do
+      if ns.LANDINGS[id] then
+        it.landing, it.quality = id, q
+        Run(it, 8)
+      end
+    end
+  end
+end
+-- and what the settings pick
+ns.settings = { newPopup = true, popupTheme = "shuffle" }
+for q = 2, 5 do for _ = 1, 20 do assert(ns.LandingRarity(ns.LandingFor(q)) == q) end end
+ns.settings.popupTheme = "uldum"
+assert(ns.LandingFor(3) == "UN4" and ns.LandingFor(5) == "UX" and not ns.WantsNewPopup({ quality = 1 }))
+print("all played")
