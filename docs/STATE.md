@@ -94,3 +94,13 @@ SHEET LOCKED", "2b build (1.6.0)".
   updated to 0.11.0, restart planned. Stop point.
 - 2026-12-18: 1.5.2 (herb pops once, #6). 2026-12-17: 2b bars + sheet locked; 1.5.1 released.
 - 2026-12-16: 2b rounds 1-4. 2026-12-15/16: 1h finales, 1d rested. Earlier: leveling.md, skillup.md, git log.
+
+## Paused 2026-12-27: the ten popup styles (1.7.0)
+
+On hold until the user says to go on. Only `tools/styles/` exists so far, nothing in the addon yet and nothing tested: `pieces.js` cuts
+the styles' artwork out of the locked mockups' own drawing code, `bake.js` saves it (103 pieces came out, not looked at yet).
+The page it reads is the locked `chests/src` files joined, with `papers.js` from `r8/src` added after `poster2.js`.
+Plan: pack the pieces into BLP pages plus a Lua table (as tools/landings/pack.py does); a drawing kit in Lua with mockup
+coordinates (pictures placed by their corners as in Landing.lua, lines, nine-part panels, text, clips); port each style's
+lay/back/front by hand; name, stats and triangles stay live text; hovers open and close as in `stepPop`; then the Style row in
+Look.lua, one-line strips for older popups, and the mock game in tools/uimock extended to draw it for comparison.
