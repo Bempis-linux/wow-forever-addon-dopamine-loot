@@ -81,6 +81,16 @@ Page: `docs/mockups/rain-remaster-r4.html`: one Slingshot with two drawbacks, be
 Critic: a full ring at the release read as a bubble and copied Big bang (removed); the loot was still in the air when the best
 landed, so it threw nothing; the hold stood still; the three hits were evenly spaced and the last one travelled least.
 
-Next: Hungry Bag and Drawstring, two low-key endings (first versions built).
+## Low-key endings, round 1 (2026-12-31), awaiting the verdict
+
+`docs/mockups/rain-lowkey-r1.html`, its own page, no locked parts touched.
+
+- **Hungry Bag** (3.4 s, any haul): the bag leaves its slot and hops to at most three spots; each landing knocks the loot up and
+  into it. It gets fatter and heavier. The best piece of the last mouthful is too big and sticks out: two chews, a gulp, home.
+- **Drawstring** (2.3 s, any haul): a roll of cloth hops out of the bag and unrolls under the pile. The cord pulls the bag's side up
+  first, the loot slides to the middle, the neck shuts, two hops and a leap home. The sack is flat drawn, two tones.
+
+Critic: the chew showed nothing being chewed, the lid vanished as it turned over, one coin got its own stop; the cloth closed like a
+stiff mirrored bowl and a second cord ran through it. All fixed.
 
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
