@@ -44,7 +44,7 @@ more than up (now a real arc); ordinary loot already filled the sling, so the be
 Verdict: Slingshot much better, but its physics are off: loot falls down and the sling throws to the side. Magnet: The pull is
 cool; combine the Horseshoe's action with a round magnetic force like the pull's, in place of the horseshoe.
 
-## Round 3 (2026-12-31): Slingshot physics and the round field, awaiting a verdict
+## Round 3 (2026-12-31): Slingshot physics and the round field
 
 Page: `docs/mockups/rain-remaster-r3.html`; "All three magnets" shows the new one with both of round 2.
 
@@ -63,6 +63,24 @@ landing is a dark stone with rubble whipping round it, so the two don't look ali
 Critic: ring gaps ran round the circle and read as spinning; the field held its size, then closed softly (now it tightens as it
 fills and snaps shut on the last piece); the load hardly sank as it grew; a huge haul stacked into a tower.
 
-Next: Hungry Bag and Drawstring, two low-key endings. No other new starts from that round of pitches are wanted.
+Verdict: **the Round field Magnet is LOCKED** ("super cool, that's a keeper"; `class Field` in the r3 page). Slingshot: better
+technically, worse to look at: little impact, a weak drawback.
+
+## Round 4 (2026-12-31): Slingshot with power, awaiting a verdict
+
+Page: `docs/mockups/rain-remaster-r4.html`: one Slingshot with two drawbacks, beside round 1's and today's Big bang.
+
+- The band is strung high. The best item hits the load like a weight and drives it into the ground (4 times round 3's sag); it is
+  held there 0.3 s, the sides trembling and drawn in, light running down into the pile.
+- The haul goes from the ground to the band's line in 0.07 s and on past the top of the screen. A beat of empty sky, then it slams
+  down, light and plain first, the best alone and last; its landing throws the loot near it back up.
+- **One big drop** (lets go at 1.8 s): one plunge. **Three hits** (2.3 s): the last three good items each drive it a step deeper.
+- Biggest change between two frames at the release, average over the picture: 15 for both, 7 for round 1, 5 for Big bang, 4 for
+  round 3.
+
+Critic: a full ring at the release read as a bubble and copied Big bang (removed); the loot was still in the air when the best
+landed, so it threw nothing; the hold stood still; the three hits were evenly spaced and the last one travelled least.
+
+Next: Hungry Bag and Drawstring, two low-key endings (first versions built).
 
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
