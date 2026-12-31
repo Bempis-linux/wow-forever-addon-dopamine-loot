@@ -9,7 +9,10 @@ defaults so they wont know until they stumble into the settings".
 
 ## How it behaves (agreed for round 1)
 
-- Opens by itself once per update, a few seconds after login, never in a fight, an instance or a cinematic.
+- Lands by itself once per update, a few seconds after login, never in a fight, an instance or a cinematic. The closed case **waits for your
+  click** (user, 2026-12-31: it said "click to open" but opened within a second or two). Nobody clicks for 20 seconds, or Escape: it goes to the
+  glowing minimap button unopened and lands again at the next login, until it has been opened and closed once. A fight or your loot takes its
+  place at once; it lands once more after it.
 - Closing it (button, X, Escape) counts as seen. **Remind me next time** shows it again at the next login.
 - **No settings for it.** The user: "The hover tooltip will show on the minimap button we could do that instead of a setting i would
   rather have that". Ctrl-click on the minimap button reopens it, and the button's tooltip says so. The button glows a little

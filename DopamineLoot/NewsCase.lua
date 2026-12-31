@@ -288,6 +288,7 @@ local function Mark(seen) -- closed: it won't come back by itself. "Remind me" a
 end
 function News.Close(seen, after)
   if A.busy or not A.vis then return end
+  if not seen then News.later = true end -- (the next login, not the next loading screen)
   Mark(seen)
   local x, y = ButtonSpot()
   Shut(x, y, 0.05 * HomeScale(), { arc = 60, fade = true }, function() HideAll(); Sound("home"); if after then after() end end)
@@ -328,8 +329,30 @@ local function Unpack() -- the case that landed comes to the middle and opens
   land.gone = 0
   Open(land.x, land.y, land.s)
 end
+local PATIENCE = 20 -- seconds the closed case waits for your click
+local function PutAway() -- nobody clicked: it goes to the glowing minimap button unopened and lands again at the next login
+  if not land.on or land.gone then return end
+  News.later = true
+  Mark(false)
+  if not land.x then HideAll() return end
+  land.gone = 0
+  A.vis, A.ui, A.doorL, A.doorR, A.al = true, 0, 0, 0, 1
+  local x, y = ButtonSpot()
+  local ax, ay, as, s = land.x, land.y, land.s, 0.05 * HomeScale()
+  Move(0.62, function(u)
+    local e = EaseInOut(u)
+    A.x, A.y, A.s, A.al = Lerp(ax, x, e), Lerp(ay, y, e) + 60 * sin(pi * e), Lerp(as, s, e), 1 - Seg(u, 0.9, 1)
+  end, function() HideAll(); Sound("home") end)
+end
+-- A fight or your own loot wants the place where the closed case waits: it is gone at once and lands again when it is calm,
+-- but only once more, so that it doesn't keep falling between your loot
+function News.MakeRoom()
+  if not win or not win:IsShown() or not land.on or land.gone then return end
+  HideAll()
+  if News.landedTwice then News.later = true else News.landedTwice = true; News.Soon(3) end
+end
 local function Escape()
-  if land.on and not land.gone then Unpack(); return
+  if land.on and not land.gone then PutAway(); return
   elseif A.busy then return
   elseif A.aside then Open()
   elseif A.vis then News.Close(true) end
@@ -560,7 +583,7 @@ local function DrawLanding(dt)
     end
   end
   Pen.Finish()
-  if n > 2.05 then Unpack() end -- (it opens by itself after a moment)
+  if n > 0 and hot ~= "land" then land.idle = land.idle + dt; if land.idle > PATIENCE then PutAway() end end
 end
 
 local function Update(_, dt)
@@ -668,7 +691,7 @@ function News.Land()
   land.k = ns.PopupUnit()
   land.sx, land.sy = x - UIParent:GetWidth() / 2, y - UIParent:GetHeight() / 2
   land.spot:ClearAllPoints(); land.spot:SetPoint("CENTER", win, "CENTER", land.sx, land.sy)
-  land.on, land.gone, land.t, land.wait, land.x = true, nil, nil, 0, nil
+  land.on, land.gone, land.t, land.wait, land.x, land.idle = true, nil, nil, 0, nil, 0
   land.player:Load(LANDING, land.k); land.player:SetFade(1)
   Pen.Measure(land.k)
   local s = "Dopamine Loot " .. entries[1].version
@@ -703,6 +726,7 @@ local function Wait(secs)
     if Calm() then News.Land() else Wait(3) end
   end)
 end
+News.Soon = Wait
 
 ns.OnInit(function()
   local db = DopamineLootDB
@@ -716,6 +740,7 @@ ns.OnInit(function()
   f:RegisterEvent("PLAYER_ENTERING_WORLD"); f:RegisterEvent("PLAYER_REGEN_DISABLED"); f:RegisterEvent("PLAYER_REGEN_ENABLED")
   f:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_REGEN_DISABLED" then -- a fight: out of the way at once, and back when it is over
+      News.MakeRoom()
       if win and win:IsShown() then News.again = true; HideAll() end
     elseif event == "PLAYER_REGEN_ENABLED" then
       if News.again then News.again = false; C_Timer.After(1.5, function() if not InCombatLockdown() then News.Reopen() end end) end

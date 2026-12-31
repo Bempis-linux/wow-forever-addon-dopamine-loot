@@ -51,8 +51,16 @@ return function(ns, Dump, Now, R)
   local up = {}; for i = 1, 20 do local n, v = debug.getupvalue(catch._OnMouseUp, i); if n then up[n] = v end end
   local hits, A = up.hits, up.A
   local function Press(id) for _, h in ipairs(hits) do if h[1] == id then cx, cy = 960 + A.x + (h[2] + h[4] / 2) * A.s, 540 + A.y - (h[3] + h[5] / 2) * A.s; Run(0.05); catch._OnMouseUp(catch); cx, cy = 0, 0; return end end error("nothing to click: " .. id) end
+  local function driver_shown() for _, f in ipairs(frames) do if f._OnUpdate then return true end end return false end
   local function Now2(what) log[#log + 1] = what .. ": new popups " .. tostring(ns.settings.newPopup) .. ", style " .. tostring(ns.settings.newStyle) .. ", seen " .. tostring(DopamineLootDB.newsSeen) end
-  Run(0.75); Snap(); Run(1.5); Snap(); Run(1.35); Snap(); Run(0.3); Snap(); Run(1); Snap()
+  Run(0.75); Snap(); Run(1.5); Snap()
+  Run(15); assert(not A.vis, "it opened by itself") -- it waits for the click, then goes to the minimap button until the next login
+  Run(9); assert(not driver_shown() and N.later and DopamineLootDB.newsSeen == nil, "it stayed")
+  N.later = nil; N.Land(); Run(2); N.MakeRoom(); assert(not driver_shown()); ns.later(); Run(2); assert(driver_shown()) -- loot in between: it lands once more
+  N.MakeRoom(); assert(N.later and not driver_shown()); N.later = nil; N.Land(); Run(2.3)
+  for _, h in ipairs(hits) do if h[1] == "land" then cx, cy = 960 + h[2] + h[4] / 2, 540 - h[3] - h[5] / 2 end end
+  Run(25); assert(not A.vis, "opened under the cursor"); catch._OnMouseUp(catch); cx, cy = 0, 0
+  Run(0.4); Snap(); Run(0.3); Snap(); Run(1); Snap()
   if os.getenv("MISSED") then print("[" .. table.concat(res, ",\n") .. "]"); return end
   for i = 2, 5 do Press("f" .. i); Run(i == 5 and 4.9 or 1); Snap() end
   Press("f2"); Run(0.3); Press("next"); Run(0.3)

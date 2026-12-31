@@ -128,6 +128,7 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
 - Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
   with a made-up piece. The settings preview opens too.
 - Hover sounds are the mockup's own (`tools/styles/sounds.js`), one small file per beat; War banner has none, as locked.
+- **Not on the PC yet:** the What's new case waits for your click (NewsCase.lua, docs/whats-new.md); goes with the next install.
 - **Transmog (2026-12-31), built, never seen in game:** the hanger and "New appearance" on every style and one-line popup (`NewLook.lua`),
   the clothes rail for looks without the item (`ClothesRail.lua`), detection (`Appearances.lua`), a settings page and a What's new entry.
   Words and hanger are made of the same thing in each style, Bounty stays rose (locked 2026-12-31: "matched definitely"); the rail's heading is brass.

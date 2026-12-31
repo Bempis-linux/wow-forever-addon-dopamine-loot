@@ -387,6 +387,7 @@ end
 function ns:ShowLoot(item, onModel)
   if ns.settings.noPopup and not item.test then return end -- popups off (the rain still plays)
   ns.TakeLook(item) -- (Appearances.lua)
+  if ns.News then ns.News.MakeRoom() end -- (NewsCase.lua)
   if ns.WantsNewPopup(item) then return ns.ShowNewPopup(item) end -- (LootShow.lua)
   if ns.settings.popupCombat == "defer" and InCombatLockdown() and not item.test then
     afterCombat[#afterCombat + 1] = { item = item, onModel = onModel }
