@@ -38,7 +38,7 @@ Kit.Gear = function(item) return item.g end
 local K = 1
 local function Dump(cv, front, out)
   local L = {}
-  for _, s in ipairs(cv.sheets) do for _, t in pairs(s.tex) do if t._on then L[#L + 1] = t end end for _, t in pairs(s.txt) do if t._on then L[#L + 1] = t end end end
+  for _, s in ipairs(cv.sheets) do for _, t in pairs(s.tex) do if t._on then L[#L + 1] = t end end for _, t in pairs(s.ico) do if t._on then L[#L + 1] = t end end for _, t in pairs(s.txt) do if t._on then L[#L + 1] = t end end end
   table.sort(L, function(a, b) local x, y = a._f._lv * 200 + math.floor(a._z / 16) * 40 + (a._kind == "txt" and 20 or 0) + a._z % 16, b._f._lv * 200 + math.floor(b._z / 16) * 40 + (b._kind == "txt" and 20 or 0) + b._z % 16; return x < y end)
   for _, t in ipairs(L) do
     local c, f = t._col, t._f
