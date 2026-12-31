@@ -128,7 +128,11 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
 - Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
   with a made-up piece. The settings preview opens too.
 - Hover sounds are the mockup's own (`tools/styles/sounds.js`), one small file per beat; War banner has none, as locked.
-- **Next install (Lua only):** the New appearances preview plays a loot popup with the hanger (any rarity, any style); Loot popups
+- **Next step: release prep for 1.7.0, only once the user says their usage limit has reset** (user, 2026-12-31: "after the new fix and then
+  prep for the new release ... we can start the release after it resets"). It ships without Blood Moon, Horde and Alliance (next
+  release). For the prep: version, CHANGELOG.md, What's new text, README/CurseForge page; remind the user of the CurseForge line that
+  says helms show in 3D (they don't).
+- **On the PC (2e8deb2, then facfcaa: the gap in "N ew appearance"):** the New appearances preview plays a loot popup with the hanger (any rarity, any style); Loot popups
   has "Own settings for this character" (user, 2026-12-31: "some people may want to theme them for their character/class"):
   `DopamineLootCharDB.popups` = { on, set, pos }, `ns.settings` reads those keys there while it is on (Core.lua, `OWN`: a new key
   on that page goes in the list; `tools/uimock/own.lua` checks it). Off by default, the shared settings are never touched.
