@@ -51,7 +51,10 @@ The largest landings: RT 11.4, UH5 9.5, UX 7.4, WK4 6.7, PJ 6.1.
 
 ## Picking it up again
 
-1. If no landing changed since `ff58994`, merge the branch. If some did, take `tools/landings` and `release.yml` from the branch,
-   and run `python3 tools/landings/shrink.py DopamineLoot/Landings <id>...` on the unshrunk files of every landing.
+1. **Don't rely on merging the branch.** Its commit `4877ebe` was already merged into the 1.7.0 branch once and is to be taken out there
+   again, so git counts it as merged and would bring nothing back. Take the files instead:
+   `git checkout origin/claude/project-thread-umoi8k -- tools/landings .github/workflows/release.yml docs/addon-size.md`
+   (look at the difference first if those changed since), and `DopamineLoot/Landings` too if no landing changed since `ff58994`.
+   Otherwise run `python3 tools/landings/shrink.py DopamineLoot/Landings <id>...` on the unshrunk files of every landing.
 2. Compare with `ab.js`, run `smoke.lua` and wow-preflight, then test in game after a full restart (big glows and Sunbreak first).
 3. Correct the download size in `CHANGELOG.md` and `docs/STATE.md`.
