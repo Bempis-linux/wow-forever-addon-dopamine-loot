@@ -75,7 +75,7 @@ local function NewSheet() -- the next one up, cut to the current rectangle if th
     local f = CreateFrame("Frame", nil, cur.root)
     f:EnableMouse(false)
     f:SetFrameLevel(cur.level + cur.at - 1)
-    s = { frame = f, tex = {}, txt = {} }
+    s = { frame = f, tex = {}, ico = {}, txt = {} }
     cur.sheets[cur.at] = s
   end
   cur.sheet = s
@@ -106,6 +106,7 @@ function Pen.Finish() -- what this frame didn't use goes away
   local now = cur.stamp
   for _, s in ipairs(cur.sheets) do
     for _, t in pairs(s.tex) do if t.on and t.stamp ~= now then t.on = false; t:Hide() end end
+    for _, t in pairs(s.ico) do if t.on and t.stamp ~= now then t.on = false; t:Hide() end end
     for _, t in pairs(s.txt) do if t.on and t.stamp ~= now then t.on = false; t:Hide() end end
   end
 end
@@ -152,17 +153,20 @@ end
 ---------------------------------------------------------------------------
 -- Pictures
 ---------------------------------------------------------------------------
-local function Texture()
+-- The game's icons get textures of their own. A texture of the pool can be a line now and an icon the next frame, and
+-- letting go of an icon while the game still reads it from the disk is the likely cause of a crash of the whole game.
+local function Texture(icon)
   if cur.wrote then cur.step, cur.wrote = ceil(cur.step / 16) * 16, false end -- (a text lies over its whole layer)
   if cur.step >= 64 then NewSheet() end
   local o = cur.step
   cur.step = o + 1
   local s = cur.sheet
-  local t = s.tex[o]
+  local pool = icon and s.ico or s.tex
+  local t = pool[o]
   if not t then
     t = s.frame:CreateTexture(nil, LAYERS[floor(o / 16)], nil, o % 16 - 8)
     if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
-    s.tex[o] = t
+    pool[o] = t
   end
   t.stamp = cur.stamp
   if not t.on then t.on = true; t:Show() end
@@ -170,10 +174,13 @@ local function Texture()
   return t
 end
 
-local PIECES_ON = {} -- our own pages; anything else is a picture of the game's (an icon)
+local PIECES_ON = {} -- our own pages; anything else is a picture of the game's (an icon), loaded the way the game does
 for _, p in pairs(ns.PIECES) do PIECES_ON[p[1]] = true end
 local function Look(t, page, l, r, tp, b, cr, cg, cb, a, add)
-  if t.page ~= page then t.page = page; t:SetTexture(PIECES_ON[page] and DIR .. page or page, nil, nil, "TRILINEAR") end
+  if t.page ~= page then
+    t.page = page
+    if PIECES_ON[page] then t:SetTexture(DIR .. page, nil, nil, "TRILINEAR") else t:SetTexture(page) end
+  end
   add = add and true or false
   if t.add ~= add then t.add = add; t:SetBlendMode(add and "ADD" or "BLEND") end
   if t.l ~= l or t.r ~= r or t.t ~= tp or t.b ~= b then t.l, t.r, t.t, t.b = l, r, tp, b; t:SetTexCoord(l, r, tp, b) end
@@ -198,7 +205,7 @@ local function Corners(t, x0, y0, x1, y1, x2, y2, x3, y3)
 end
 
 local function Quad(page, x, y, w, h, l, r, tp, b, col, a, add)
-  local t = Texture()
+  local t = Texture(not PIECES_ON[page])
   local cr, cg, cb = 1, 1, 1
   if col then cr, cg, cb = col[1], col[2], col[3] end
   if abs(mb) < 1e-4 and abs(mc) < 1e-4 then -- upright: an ordinary texture

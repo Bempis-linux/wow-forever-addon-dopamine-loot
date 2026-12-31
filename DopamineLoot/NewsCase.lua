@@ -170,8 +170,9 @@ SCENES.settings = { draw = function(t)
   Pen.Glow(0, 0, 74, TINT[4], 0.5)
   Pen.Rect(-31, -31, 62, 62, TINT[4]); Pen.Icon(item.icon, -29, -29, 58, 58)
   local f = Kit.FitBox(item.name, 14, 118, 34)
-  for i, s in ipairs(f) do Say(s, 0, 40 + f.y + (i - 1) * f.lh, floor(f.px), TINT[4], "center", 1, "M") end
   Pen.Restore()
+  -- (one font size, grown: a size of its own for every frame of the slider would leave the game with hundreds of fonts)
+  for i, s in ipairs(f) do Say(s, 274, 150 + z * (40 + f.y + (i - 1) * f.lh), floor(f.px), TINT[4], "center", sw, "M", nil, z) end
 end }
 -- the XP bar: its box is moved and stretched, then a kill strikes it
 SCENES.xp = { draw = function(t)
