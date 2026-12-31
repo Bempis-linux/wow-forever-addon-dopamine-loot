@@ -106,7 +106,7 @@ function Pen.Finish() -- what this frame didn't use goes away
   local now = cur.stamp
   for _, s in ipairs(cur.sheets) do
     for _, t in pairs(s.tex) do if t.on and t.stamp ~= now then t.on = false; t:Hide() end end
-    for _, t in pairs(s.ico) do if t.on and t.stamp ~= now then t.on = false; t:Hide() end end
+    for _, t in ipairs(s.ico) do if t.on and t.stamp ~= now then t.on, t.rest = false, GetTime(); t:Hide() end end
     for _, t in pairs(s.txt) do if t.on and t.stamp ~= now then t.on = false; t:Hide() end end
   end
 end
@@ -153,20 +153,38 @@ end
 ---------------------------------------------------------------------------
 -- Pictures
 ---------------------------------------------------------------------------
--- The game's icons get textures of their own. A texture of the pool can be a line now and an icon the next frame, and
--- letting go of an icon while the game still reads it from the disk is the likely cause of a crash of the whole game.
+local function Order(t, o) if t.order ~= o then t.order = o; t:SetDrawLayer(LAYERS[floor(o / 16)], o % 16 - 8) end end
+local function NewTexture(o)
+  local t = cur.sheet.frame:CreateTexture(nil, LAYERS[floor(o / 16)], nil, o % 16 - 8)
+  if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+  t.order = o
+  return t
+end
+-- The game's icons get textures of their own, and one stays the same icon until it has been hidden for a while. Letting
+-- go of an icon while the game still reads it from the disk is the likely cause of a crash of the whole game.
+local REST = 10
+local function IconTexture(icon, o)
+  local list, old = cur.sheet.ico, nil
+  for _, t in ipairs(list) do
+    if t.stamp ~= cur.stamp then
+      if t.page == icon then return t end
+      if not old and not t.on and t.rest and GetTime() - t.rest > REST then old = t end
+    end
+  end
+  if not old then old = NewTexture(o); list[#list + 1] = old end
+  return old
+end
 local function Texture(icon)
   if cur.wrote then cur.step, cur.wrote = ceil(cur.step / 16) * 16, false end -- (a text lies over its whole layer)
   if cur.step >= 64 then NewSheet() end
   local o = cur.step
   cur.step = o + 1
   local s = cur.sheet
-  local pool = icon and s.ico or s.tex
-  local t = pool[o]
-  if not t then
-    t = s.frame:CreateTexture(nil, LAYERS[floor(o / 16)], nil, o % 16 - 8)
-    if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
-    pool[o] = t
+  local t
+  if icon then t = IconTexture(icon, o); Order(t, o)
+  else
+    t = s.tex[o]
+    if not t then t = NewTexture(o); s.tex[o] = t end
   end
   t.stamp = cur.stamp
   if not t.on then t.on = true; t:Show() end
@@ -205,7 +223,7 @@ local function Corners(t, x0, y0, x1, y1, x2, y2, x3, y3)
 end
 
 local function Quad(page, x, y, w, h, l, r, tp, b, col, a, add)
-  local t = Texture(not PIECES_ON[page])
+  local t = Texture(not PIECES_ON[page] and page)
   local cr, cg, cb = 1, 1, 1
   if col then cr, cg, cb = col[1], col[2], col[3] end
   if abs(mb) < 1e-4 and abs(mc) < 1e-4 then -- upright: an ordinary texture
