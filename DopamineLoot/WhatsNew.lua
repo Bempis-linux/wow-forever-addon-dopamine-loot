@@ -15,7 +15,7 @@ ns.WHATS_NEW = {
     { name = "New appearances", icon = "wardrobe", scene = "wardrobe",
       text = "Collect a new look and the popup says so. Looks you get without the item come in on a clothes rail." },
     { name = "Easier settings", icon = "settings", scene = "settings",
-      text = "One page for each feature, a short line under every setting, and a preview beside it." },
+      text = "One page for each feature, a short line under every setting, and a live preview. Loot popups can be different for each character." },
     { name = "XP effects anywhere", icon = "xp", scene = "xp",
       text = "Using another XP bar? Move and size our effects to fit it." },
   } },

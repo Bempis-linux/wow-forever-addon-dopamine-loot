@@ -131,10 +131,10 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
 - **Sunbreak's beam fixed (2026-12-31), not seen in game yet**: it was cut short in some frames and whole in others. Now one stretched
   picture from past the top of the screen, and the glow where it enters hangs at the screen's top (`SkyLift` in Landing.lua). New
   `.blp` files: full restart of the game. The other From the Sky landings don't change length; no other landing has such a beam.
-- **Next step: release prep for 1.7.0, only once the user says their usage limit has reset** (user, 2026-12-31: "after the new fix and then
-  prep for the new release ... we can start the release after it resets"). It ships without Blood Moon, Horde and Alliance (next
-  release). For the prep: version, CHANGELOG.md, What's new text, README/CurseForge page; remind the user of the CurseForge line that
-  says helms show in 3D (they don't).
+- **1.7.0 release prep done (2026-12-31), nothing published.** Written: .toc version, CHANGELOG.md, WhatsNew.lua, README.md,
+  docs/curseforge.md. Before the tag: the user's in-game OK (Sunbreak's beam first) and their go to publish; put the real date in
+  CHANGELOG.md. Then: merge the PR into main, tag v1.7.0 there, check the zip (about 115 MB, was 7; CurseForge's size limit isn't
+  confirmed), the user pastes the CurseForge description (it corrects the helms line), close #2 and #5, move #1 to 1.8.0.
 - **On the PC (2e8deb2, then facfcaa: the gap in "N ew appearance"):** the New appearances preview plays a loot popup with the hanger (any rarity, any style); Loot popups
   has "Own settings for this character" (user, 2026-12-31: "some people may want to theme them for their character/class"):
   `DopamineLootCharDB.popups` = { on, set, pos }, `ns.settings` reads those keys there while it is on (Core.lua, `OWN`: a new key

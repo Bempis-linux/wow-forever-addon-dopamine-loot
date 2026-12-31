@@ -30,48 +30,45 @@ Paste with the editor in Markdown mode. The "What's new" block at the top is rep
 ```markdown
 # ✨ Loot that feels like loot ✨
 
-Every drop gets its moment. Items pop up beside you **turning in 3D**, big hauls **burst out of the ground** as a rain of loot and coins, your professions get their own little shows, and your **XP and level-ups land on the game's own UI** with a hit you can feel.
+Every drop gets its moment. Items **land in style** beside you, big hauls **burst out of the ground** as a rain of loot and coins, your professions get their own little shows, and your **XP and level-ups land on the game's own UI** with a hit you can feel.
 
 ---
 
-## 🆕 What's new in 1.5 and 1.6: leveling
+## 🆕 What's new in 1.7: new loot popups
 
-Your XP and your level-ups now land on the game's own UI. Nothing is replaced: it's Blizzard's XP bar and player frame, with light and sound added on top.
+- 🎁 **41 new animations in eight themes:** every rarity from Uncommon to Legendary lands its own way, with its own sounds.
+- 🎨 **Ten new styles** for the item and its name, from inked field notes to a cloth war banner.
+- 🔺 **Better or worse at a glance:** a triangle shows if it beats what you're wearing. Point at the popup to see the stats you'd gain or lose.
+- 👗 **New appearances:** collect a new look and the popup says so. Looks you get without the item slide in on a clothes rail.
+- 🧙 **Per character:** give each character its own theme and style.
+- ⚙️ **New settings pages:** one page per feature, with a live preview.
+- 📐 **XP effects anywhere:** move and size them to fit another addon's XP bar.
 
-- 🆙 **Level-ups (new in 1.6):** your player frame charges up and blows, your new level pops in, and gold strikes the edges of your bars. A sheet grows under them with your new health and mana filling up, each stat counting up point by point, and your talent point stamped in. Hover it to keep it open; click your level number to see it again. With another unit frame addon, the sheet plays on its own at a spot and size you choose.
-- ⚔️ **Kills:** each kill's XP strikes the end of the XP bar as a shooting star. A big pull comes as one volley, and the sound gets softer while you grind.
-- 📜 **Quest turn-ins:** light blasts out of the end of your XP, hangs over the bar, and gets pulled back in. Big quests burst along the bar first.
-- 📊 **Every 10%:** crossing a tenth of a level throws up a wall of sparks off the bar.
-- 🗺️ **Discovering an area:** the bar takes a soft breath of light.
-- 🔄 **The bar on a new level:** a shine runs over the full bar, it rewinds, and your new level fills in.
-- 💤 **Rested XP:** rested kills flare up to the rested marker, the bar turns blue as you gain rested, breathes slowly while you rest in an inn or a city, and lets go of a blue ghost when rested runs out.
-- Also: loot rains that follow each other join into one, chest loot no longer lands in the herbs pocket, and every herb you gather gets its own pop.
-
-"XP bar effects" and "Level-up" on the first settings page turn them off. Full notes in the changelog.
+**Updating? Your popups and settings stay as they are.** A What's new window lets you try the new popups and switch with one click. Full notes in the changelog.
 
 ---
 
 ## 🔭 Coming next
 
-**Working on now: 1.7.0, your requests and fixes**
-
-- 🥷 **Pickpocketing gains:** a session list of everything you've pickpocketed and what it's worth.
-- 👗 **Collected appearances:** a moment when you collect a new appearance.
-- 📐 **XP effects:** size and position options.
+- 🎁 More popup themes.
+- 🌧️ A new look for the loot rain.
+- 🥷 **Pickpocketing gains:** what you've pickpocketed and what it's worth.
 - 🐞 Bugs you've reported, and other requests as they come in.
 
 Later: reputation and a dungeon recap.
 
-The old designs stay available as options. Got an idea? [Open an issue on GitHub](https://github.com/Bempis-linux/wow-forever-addon-dopamine-loot/issues).
+Got an idea? [Open an issue on GitHub](https://github.com/Bempis-linux/wow-forever-addon-dopamine-loot/issues).
 
 ---
 
 ## 🎁 Loot popups
 
-- 🗡️ **The real item, in 3D:** weapons, shields, helms and shoulders turn beside your character; everything else shows as a tilting card.
-- 🎨 **Eight styles:** Relic, Beam, Banner, Splash, Aura, Achievement, Rune decode and Forged letters, each with a live preview.
-- 💎 **Arrivals by rarity**, your pick for each: fireflies or an emerald flare for green, a sapphire flare or an aurora for blue, an implosion, eclipse or starfall for purple. A **Legendary** dims the screen and a comet streaks down before a supernova.
-- 🤫 **Out of your way:** clicks pass straight through, hover a card to keep it, and in a fight it stays small.
+- 🗡️ **The real item, in 3D:** weapons, shields and shoulders show as 3D models. Everything else, helms included, shows as its icon.
+- 🌠 **Eight themes:** From the Sky, Burning Legion, Old Gods, Elemental, Ravens, Uldum, Pirates and Grand Voyage. Use one, mix your own per rarity, or shuffle them all.
+- 🎨 **Ten styles:** Field notes, War banner, Storybook letter, Vault lock, Power bars, Velvet case, Coin strap, Bounty, Explorer's journal and Embers, each with a live preview.
+- 📚 **Several at once:** older popups fold into one line under the newest.
+- 🤫 **Out of your way:** clicks pass straight through, point at a popup to keep it, and in a fight it stays to one line.
+- 🕰️ **Liked the old ones?** They're still there, with all eight of their styles.
 
 ## 🌧️ Loot rain
 
@@ -115,21 +112,22 @@ The old designs stay available as options. Got an idea? [Open an issue on GitHub
 
 ## ⚙️ Settings
 
-Type **`/dl`** (or Options › AddOns › Dopamine Loot). Every feature has its own switch on the first page, and every page has **Test buttons**, so you can see it all without looting a thing.
+Type **`/dl`** (or Options › AddOns › Dopamine Loot). Every feature has its own switch on the first page, and every page has a **live preview** and a test on your screen, so you can see it all without looting a thing.
 
 | Page | What's there |
 |---|---|
-| **Dopamine Loot** | every feature on or off, move frames, quick tests |
-| **Popups** | style, size, placement, the 3D item, with a live preview |
-| **Arrivals** | how each rarity arrives |
+| **Dopamine Loot** | every feature on or off, move frames, sound |
+| **Loot popups** | theme and style, an animation per rarity, when and where they show, settings per character |
+| **New appearances** | the mark on popups and the clothes rail |
 | **Loot rain** | when it rains, the animation, where it flies from, every effect |
-| **Sounds** | the sound for each rarity |
-| **Loot window** | when the backpack opens, its size and sounds, the tools, worth from vendor or auction prices, the minimap button |
-| **Professions** | gathering, the Create All pile, the skill-up bar look |
+| **Loot window** | the backpack, the small-finds rows, the minimap button |
+| **Gathering**, **Crafting**, **Skill-ups**, **Bulging bag** | each with its own switch, tests and preview |
+| **XP bar**, **Level-up** | tests, and where the effects play |
+
 
 ---
 
 - 🎮 Made for **WoW: Forever**
-- 🔒 Saves only your settings. Sends nothing anywhere, prints nothing to chat.
+- 🔒 Saves only your settings and loot history, on your computer. Sends nothing anywhere, prints nothing to chat.
 - 🐞 Bugs and ideas: [open an issue on GitHub](https://github.com/Bempis-linux/wow-forever-addon-dopamine-loot/issues)
 ```
