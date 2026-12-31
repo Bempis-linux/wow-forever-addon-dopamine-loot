@@ -138,6 +138,14 @@ SCENES.better = { popup = true,
     return { { id = "up", label = "Better", on = not A.worse, fn = Pick(false) }, { id = "dn", label = "Worse", on = A.worse, fn = Pick(true) } }
   end }
 
+SCENES.wardrobe = { popup = true, -- the hanger, on a style of theirs
+  start = function() WithItem(3, function(d)
+    local look = {}
+    for k, v in pairs(d) do look[k] = v end
+    look.look = true
+    Preview(look, { style = StyleKey(), quiet = true })
+  end) end }
+
 local function Panel(x, y, w, h, col, a, line, la)
   Pen.Nine("btn", x, y, w, h, a, col)
   if line then Pen.Nine("btnLine", x, y, w, h, la, line) end

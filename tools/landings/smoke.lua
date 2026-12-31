@@ -77,7 +77,7 @@ for _, S in ipairs(ns.POPUP_STYLES) do
   for q = 2, 5 do
     for _, icon in ipairs { false, true } do
       NOMODEL, CX = icon or nil, 0
-      it.style, it.quality, it.landing = S.key, q, ns.THEMES[1][q][1]
+      it.look = q > 2; it.style, it.quality, it.landing = S.key, q, ns.THEMES[1][q][1]
       Run(it, 5)
       CX = 900 * .64; Steps(1.5); CX = 0; Steps(0.3); CX = 900 * .64; Steps(1); CX = 0; Steps(12)
       assert(not ns.NewPopupBusy(), S.key)
@@ -125,7 +125,7 @@ ns.StyleKit.DrawStrip = function(P, y) assert(y == y); draw(P, y); seen[P.S.key 
 for _, pos in ipairs { "midright", "bottom" } do
   for _, S in ipairs(ns.POPUP_STYLES) do
     ns.settings = { newPopup = true, newStyle = S.key, popupPos = pos }
-    for q = 2, 5 do ns.ShowNewPopup({ id = 1, link = "x", quality = q, name = "Oath of the Long Winter Moon", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }) end
+    for q = 2, 5 do ns.ShowNewPopup({ id = 1, link = "x", quality = q, look = q > 3, name = "Oath of the Long Winter Moon", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }) end
     for q = 0, 5 do ns.ShowLine({ id = 1, link = "x", quality = q, name = "Oath", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }) end
     for i = 1, 240 do
       Steps(0.1); most = math.max(most, #ns.LootStack.list)
@@ -139,6 +139,6 @@ for _, pos in ipairs { "midright", "bottom" } do
     ns.LootStack.Preview({ id = 1, link = "x", quality = 2, name = "Oath", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }, box)
   end
 end
-for _, f in ipairs(frames) do if f.OnUpdate and f ~= driver then for _ = 1, 60 do f.OnUpdate(f, 1 / 60) end end end
+for _, f in ipairs(frames) do if f.OnUpdate and f ~= driver and f:IsShown() then for _ = 1, 60 do f.OnUpdate(f, 1 / 60) end end end
 print("lines at once, at most", most)
 print("all played")

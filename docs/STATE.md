@@ -128,6 +128,10 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
 - Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
   with a made-up piece. The settings preview opens too.
 - Hover sounds are the mockup's own (`tools/styles/sounds.js`), one small file per beat; War banner has none, as locked.
-- Not done: transmog's Hanger mark.
+- **Transmog (2026-12-31), built, never seen in game:** the hanger and "New appearance" on every style and one-line popup (`NewLook.lua`),
+  the clothes rail for looks without the item (`ClothesRail.lua`), detection (`Appearances.lua`), a settings page and a What's new entry.
+  Timing and places are locked. **The label's colors and the rail's heading color are open** (the user picks between the words matching each
+  style's hanger and all rose); the art is baked by `tools/styles/look.js` from the locked page, `LOOK=1` for `shot.js` shows it beside the mockup.
+  To check in game: when the game reports a look next to its loot message, and how real models fit and swing on the rail (`TILT`).
 - The Madness draws a sword-shaped shadow by design; it stays a sword for other items.
 
