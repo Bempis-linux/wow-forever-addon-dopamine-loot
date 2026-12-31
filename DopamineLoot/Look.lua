@@ -58,10 +58,13 @@ local function Play(quiet, landing, style)
       Say(combat == "compact" and "In a fight: one line" or combat == "defer" and "It waits, and shows when the fight ends"
         or "In a fight: the same as always")
     elseif pick.what == "pair" then
-      Say(q > 2 and ns.settings.popupLow ~= "never" and "An Uncommon looted with it comes as one line" or "They show one after another")
+      Say(New() and "On screen shows several: older ones fold into one line" or q > 2 and ns.settings.popupLow ~= "never" and "An Uncommon looted with it comes as one line" or "They show one after another")
     elseif landing or style then Say("Trying " .. (landing and ns.LANDING_NAMES[landing] or ns.POPUP_STYLE[style].label))
     else Say(New() and "Preview: point at it to open it") end
     if New() and not d.compact then ns.PreviewNewPopup(d, page.box, quiet)
+    elseif New() then
+      ns.LootStack.Preview(d, page.box, style and ns.POPUP_STYLE[style])
+      if not quiet and not ns.settings.noSound then ns:PreviewPopupSound(q) end
     else
       ShowOld(d)
       if not quiet and not ns.settings.noSound then ns:PreviewPopupSound(d.compact and 2 or q) end
@@ -90,7 +93,7 @@ local function Bar(p, bar)
   local rarity = K.Segments(bar, { { 2, "Uncommon" }, { 3, "Rare" }, { 4, "Epic" }, { 5, "Legendary" } },
     function() return not pick.own and pick.q end, function(q) pick.q, pick.own = q, nil; Play() end, ns.QualityColor)
   rarity:SetPoint("LEFT", 8, 0)
-  local what = K.Segments(bar, { { "one", "One" }, { "combat", "In combat" }, { "pair", "A pair" } },
+  local what = K.Segments(bar, { { "one", "One" }, { "combat", "In combat" }, { "pair", "Several" } },
     function() return pick.what end, function(v) pick.what = v; Play() end)
   what:SetPoint("LEFT", rarity, "RIGHT", 8, 0)
   local screen = K.Button(bar, "On screen", OnScreen, "WinPlay")
@@ -323,7 +326,7 @@ local when = {
     get = ns.MinQuality, set = function(v) ns.settings.minQuality = v ~= 2 and v or nil end },
   About(Choice({ name = "One-line popups", choices = { { "smart", "Automatic" }, { "always", "Uncommon and lower" }, { "never", "Never" } } }, "popupLow", "smart"), {
     smart = "Poor and Common come as one line. Uncommon too, unless it's your best find.",
-    always = "Poor, Common and Uncommon always come as one line.", never = "Every item gets the full popup." }),
+    always = "Poor, Common and Uncommon always come as one line.", never = "Uncommon and better always get the full popup." }),
   About(Choice({ name = "In combat", fight = true, choices = { { "compact", "One line" }, { "same", "Same as always" }, { "defer", "Wait" } } }, "popupCombat", "compact"), {
     compact = "Every popup is a single line until the fight is over.", same = "Popups show as usual during a fight.",
     defer = "Popups wait and show when the fight ends." }),
@@ -334,6 +337,9 @@ local when = {
       for q = 2, 5 do s[#s + 1] = ("%s %.1f s"):format(RARITY[q], ns.HoldTime(q)):gsub("%.0 s", " s") end
       return table.concat(s, ", ") .. "."
     end },
+  { kind = "title", name = "Several at once", when = New },
+  { kind = "button", name = "Older popups", button = "See it", when = New, about = "They fold into one line under the newest. Point at one to open it.",
+    run = function() pick.what = "pair"; page:Sync(); OnScreen() end },
   { kind = "choice", name = "Popups at once", when = Old, choices = { { 1, "1" }, { 2, "2" }, { 3, "3" } }, get = ns.PopupMax,
     set = function(v) ns.settings.popupMax = v ~= 2 and v or nil end, about = "More wait their turn. A better item cuts in." },
 }

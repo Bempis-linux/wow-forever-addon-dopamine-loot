@@ -89,5 +89,17 @@ function pieces() {
     const wash = (k, a) => { g.beginPath(); for (let i = 0; i <= 80; i++) { const t = i / 80 * Math.PI * 2, o = 1 + (fbm(Math.cos(t) * 1.6 + 5 + q, Math.sin(t) * 1.6 + 5, 3) - .5) * .75; g.lineTo(Math.cos(t) * R * k * o, Math.sin(t) * R * k * o * 1.04); } g.closePath(); g.fillStyle = alphaHex(I, a); }; wash(1.02, .34); g.fill(); g.strokeStyle = alphaHex(I, .5); g.lineWidth = 1.6; g.stroke(); wash(.8, .32); g.fill(); }, { o: [68, 68] });
   for (const i of [0, 1]) add('Journal', 'slip' + i, 138, 128, 2, () => put(tornArt(114, 104, 25 + i * 6), 0, 0), { o: [12, 12], p: 12 });
   add('Journal', 'quill', 74, 86, 2.4, () => put(quillArt(), 0, 0), { o: [6, 80] });
+  // ---- the one-line versions (Strips.lua): what the whole popups' pieces can't be cut into, and a plain grey-brown for Poor and Common
+  { DYE[1] = ['#5b564c', '#2a2721', '#d8d2c4']; BLOCKC[1] = ['#2b2822', '#6d675b', '#cfc8b8', '#e6e2d8']; VELV[1] = [[30, 28, 25], [92, 87, 78], '#d6d0c2']; ENAM[1] = '#e6e2d8'; LIT[1] = '210,204,190'; QL[1] = '230,226,216';
+    const keep = DYE[1][1]; DYE[1][1] = DYE[1][0]; const A = clothArt(1, 196, 230, { top: -900, yL: -900, ry: 0, R: 30 }); DYE[1][1] = keep; add('Banner', 'cloth1', 196, 116, 2, g => g.drawImage(A.body, 0, 0, 196 * CK, 116 * CK, 0, 0, 196, 116)); }
+  add('Banner', 'dash', 85, 4, 3, g => { g.strokeStyle = white; g.lineWidth = 1.2; g.setLineDash([5, 3.5]); g.beginPath(); g.moveTo(0, 2); g.lineTo(85, 2); g.stroke(); }, { o: [0, 2] });
+  add('Banner', 'post', 8, 4, 3, g => { g.fillStyle = lin(g, 1, 0, 7, 0, [0, '#17150f'], [.35, '#8d8371'], [1, '#0d0b08']); g.fillRect(1, 0, 6, 4); }, { o: [0, 0] });
+  add('Banner', 'postEnd', 12, 9, 3, g => { g.fillStyle = '#c69a4a'; g.beginPath(); g.moveTo(2.500, 1); g.quadraticCurveTo(1, 4, 5.500, 7); g.quadraticCurveTo(10, 4, 8.500, 1); g.closePath(); g.fill(); }, { o: [6, 1] });
+  add('Story', 'block1', 112, 112, 1.9, g => put(blockArt(1), 0, 0), { o: [6, 6] });
+  add('Velvet', 'quilt1', 60, 50, 1.6, () => put(quilt3(1, 60, 50, .42), 0, 0));
+  add('Chest', 'strapS', SW2 + 24, 59, 1.5, () => put(strapArt(35, 2), 0, 0), { o: [12, 12] });
+  { const W = 232, H = 104; add('Bounty', 'noticeS', W + 24, H + 24, 2, b => { b.translate(12, 12); b.save(); b.shadowColor = 'rgba(0,0,0,.6)'; b.shadowBlur = 5 * 2; b.shadowOffsetY = 4; roughPath(b, 0, 0, W, H, 2.2, 13, 28); b.fillStyle = '#e7c893'; b.fill(); b.restore(); roughPath(b, 1.2, 1.2, W - 2.4, H - 2.4, 2.2, 11, 31); b.clip(); from(b, noticeSheet(), -4, -4, W + 8, H + 8, 67, 90); softPatch(b, 42, 6, W - 60, 28, 'rgba(255,228,176,.5)', 14); }, { o: [12, 12] }); }
+  add('Journal', 'pageS', 256, 64, 2, () => put(tornArt(232, 40, 44), 0, 0), { o: [12, 12] });
+  add('Journal', 'pageU', 234, 98, 2, () => put(tornArt(210, 74, 54), 0, 0), { o: [12, 12] });
   return L;
 }

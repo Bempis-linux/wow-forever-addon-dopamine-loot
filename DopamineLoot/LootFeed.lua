@@ -324,7 +324,19 @@ ns.AddAction("test", function(arg)
 end)
 
 -- an Uncommon looted beside a Rare: the Rare comes full, the Uncommon compact (the "A pair" test)
+-- The new popups: a Rare, an Epic, then a Legendary, so you see the older ones fold into one line
 ns.AddAction("testpair", function()
+  if ns.settings.newPopup then
+    local function Next(q, follow, go)
+      ns.TestItemData(q, function(d)
+        d.burstBest, d.follow = 5, follow
+        d.compact = ns.PopupCompact(d)
+        ns:ShowLoot(d)
+        if go then go() end
+      end)
+    end
+    return Next(3, nil, function() Next(4, true, function() Next(5, true) end) end)
+  end
   Preview(TestItem(3), nil, { best = 3 })
   Preview(TestItem(2), nil, { best = 3 })
 end)

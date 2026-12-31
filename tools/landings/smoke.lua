@@ -27,6 +27,7 @@ function M:SetItem(id) self.item = id end function M:ClearModel() end
 function M:GetLight() return true, { ambientIntensity = .7, diffuseIntensity = .8 } end function M:SetLight(_, l) assert(l.ambientIntensity) end
 function M:CreateActor() return Obj("actor") end function M:SetModelByFileID() end function M:IsLoaded() return true end
 function M:GetActiveBoundingBox() return { x = -1.2, y = -.1, z = -.2 }, { x = .3, y = .1, z = .2 } end M.GetMaxBoundingBox = M.GetActiveBoundingBox
+function M:CreateMaskTexture() return Obj("mask") end function M:SetAllPoints() end function M:AddMaskTexture() end function M:RemoveMaskTexture() end
 function M:SetScript(n, f) self[n] = f end function M:IsOwned() return self.owned end function M:SetOwner() self.owned = true end
 function M:SetPosition() end M.SetPitch = function() end M.SetFacing = function(_, v) assert(v) end M.IsObjectLoaded = function() return now > 0.2 end
 function M:SetFont(f, s) assert(f and s > 0); self.font = s end
@@ -38,11 +39,11 @@ PlaySoundFile = function(f, c) print("sound", f:match("[^\\]+$"), c, ("%.2f"):fo
 C_Item = { GetItemInfoInstant = function() return 1, "", "", "INVTYPE_2HWEAPON", 1, 2, 8 end, GetItemStats = function(l) return { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = l == "worn" and 40 or 53.8 } end, GetItemInfo = function() return "a", "b", 5, 60 end }
 GetInventoryItemLink = function() return "worn" end
 local tip = Obj("tip"); local acts = {}
-local ns = { settings = {}, PopupScale = function() return SCALE or .8 end, PopupCompact = function() return false end, HoldTime = function() return 8 end, TITLE_FONT = "f", QualityColor = function() return 1, .5, 0 end, Tooltip = function() return tip end, AddAction = function(n, f) acts[n] = f end }
+local ns = { settings = {}, PopupScale = function() return SCALE or .8 end, PopupCompact = function() return false end, HoldTime = function() return 8 end, TITLE_FONT = "f", QualityColor = function() return 1, .5, 0 end, Tooltip = function() return tip end, AddAction = function(n, f) acts[n] = f end, PlayTierSound = function() end }
 local D = "DopamineLoot/"
 for _, f in ipairs({ "Landing.lua", "Themes.lua", "PopupStyles/Pieces.lua", "PopupStyles/Pen.lua", "PopupStyles/Shared.lua", "PopupStyles/FieldNotes.lua", "PopupStyles/WarBanner.lua",
   "PopupStyles/Storybook.lua", "PopupStyles/VaultLock.lua", "PopupStyles/PowerBars.lua", "PopupStyles/VelvetCase.lua", "PopupStyles/CoinStrap.lua", "PopupStyles/Bounty.lua",
-  "PopupStyles/Journal.lua", "PopupStyles/Embers.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
+  "PopupStyles/Journal.lua", "PopupStyles/Embers.lua", "PopupStyles/Strips.lua", "LootStack.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
 for id in pairs(ns.LANDING_NAMES) do
   local f = loadfile(D .. "Landings/" .. id .. ".lua")
   if f then f("DopamineLoot", ns) else print("no landing yet", id) end
@@ -106,4 +107,29 @@ ns.PreviewNewPopup(mine, box, true); Steps(1); ns.StopPreview(); Steps(1)
 ns.ShowNewPopup(ns.StillPopup(mine)); Steps(15); assert(ns.NewPopupBusy())
 for i = 5, 16 do SCALE = i / 10; ns.ResizeNewPopup(); Steps(0.1) end
 ns.LetGoNewPopup(); Steps(2); assert(not ns.NewPopupBusy())
+-- several at once, for every style: older ones fold into lines, a small find comes as one, pointing at them opens them
+SCALE = nil
+local widest, most = 0, 0
+local draw = ns.StyleKit.DrawStrip
+local seen, openedLine = {}, {}
+ns.StyleKit.DrawStrip = function(P, y) assert(y == y); draw(P, y); seen[P.S.key .. P.q] = true; if P.sh > 0.9 then openedLine[P.S.key] = true end end
+for _, pos in ipairs { "midright", "bottom" } do
+  for _, S in ipairs(ns.POPUP_STYLES) do
+    ns.settings = { newPopup = true, newStyle = S.key, popupPos = pos }
+    for q = 2, 5 do ns.ShowNewPopup({ id = 1, link = "x", quality = q, name = "Oath of the Long Winter Moon", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }) end
+    for q = 0, 5 do ns.ShowLine({ id = 1, link = "x", quality = q, name = "Oath", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }) end
+    for i = 1, 240 do
+      Steps(0.1); most = math.max(most, #ns.LootStack.list)
+      local s = ns.LootStack.list[math.floor(i / 20) % 3 + 1]; -- (the cursor goes from line to line)
+      if s and i % 20 > 6 then local T, k = s.P.T, 0.71; CX, CY = (900 + (T.x + 60) * k) * .64, (450 - (s.y + 10) * k) * .64 else CX, CY = 0, 0 end
+    end
+    CX, CY = 0, 0; Steps(30)
+    assert(not ns.NewPopupBusy(), S.key .. " stays")
+    assert(openedLine[S.key], S.key .. " line never opened")
+    for q = 0, 5 do assert(seen[S.key .. q], S.key .. q .. " never drawn as a line") end
+    ns.LootStack.Preview({ id = 1, link = "x", quality = 2, name = "Oath", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }, box)
+  end
+end
+for _, f in ipairs(frames) do if f.OnUpdate and f ~= driver then for _ = 1, 60 do f.OnUpdate(f, 1 / 60) end end end
+print("lines at once, at most", most)
 print("all played")

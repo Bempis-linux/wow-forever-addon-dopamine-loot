@@ -74,6 +74,8 @@ PopupStyles\CoinStrap.lua
 PopupStyles\Bounty.lua
 PopupStyles\Journal.lua
 PopupStyles\Embers.lua
+PopupStyles\Strips.lua
+LootStack.lua
 LootShow.lua
 RainCore.lua
 Rain.lua

@@ -317,11 +317,25 @@ local function PlayTake(id)
   PlaySoundFile(DIR .. id .. "-" .. i .. ".ogg", ns.settings.soundChannel or "SFX")
 end
 
+-- With another one waiting, a popup folds into its line (LootStack.lua) once it has stood there whole this long
+local WHOLE = { [2] = 1.6, [3] = 2, [4] = 2.6, [5] = 3.4 }
+local FOLD_T = 0.17
+
 -- The spot (the item's middle): where the popups start if you moved them, else the position picked. The default is where
 -- the mockup had it, right of you and above the middle. Share of the width, units added, units from the bottom or top
 local SPOTS = {
   midright = { 0.5, 210, -245 }, upleft = { 0.24, 0, -245 }, upper = { 0.5, 0, -260 }, top = { 0.5, 0, -205 }, bottom = { 0.5, -160, 300 },
 }
+local function Spot()
+  local W, H = UIParent:GetWidth(), UIParent:GetHeight()
+  local spot = SPOTS[ns.settings.popupPos or ""] or SPOTS.midright
+  local x, y = W * spot[1] + spot[2], spot[3] < 0 and H + spot[3] or spot[3]
+  if ns.settings.popupPos == "custom" and ns.PopupAnchor then
+    local ax, ay = ns.PopupAnchor()
+    if ax then x, y = ax, ay end
+  end
+  return x, y, y < H * 0.45
+end
 local function Place(p)
   p:ClearAllPoints()
   if p.item.box then
@@ -335,13 +349,7 @@ local function Place(p)
     p:SetPoint("CENTER", p.item.box, "CENTER", x * p.k, y * p.k)
     return
   end
-  local W, H = UIParent:GetWidth(), UIParent:GetHeight()
-  local spot = SPOTS[ns.settings.popupPos or ""] or SPOTS.midright
-  local x, y = W * spot[1] + spot[2], spot[3] < 0 and H + spot[3] or spot[3]
-  if ns.settings.popupPos == "custom" and ns.PopupAnchor then
-    local ax, ay = ns.PopupAnchor()
-    if ax then x, y = ax, ay end
-  end
+  local x, y = Spot()
   p:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x + (p.S.x or 0) * p.k, y) -- (a style that reaches to one side stands off to the other)
 end
 
@@ -350,6 +358,7 @@ local function Start(item)
   local p = popup or Create()
   popup = p
   p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, item.box and PREVIEW_K or Scale(), nil, 0, nil, 0, false
+  p.fold = nil
   p.S, p.P = ns.POPUP_STYLE[item.style or ""] or ns.PopupStyleNow(), nil
   p.hold = ns.HoldTime(item.quality)
   p.id = item.landing or ns.LandingFor(item.quality)
@@ -387,12 +396,40 @@ local function Over(p)
   return dx > 0 and dx < w and dy > 0 and dy < h
 end
 
+-- The lines under it (or over it, low on the screen): they lie past the edge of the whole popup, also while it's open
+local function PlaceLine(s, style)
+  local x, y = Spot()
+  s:ClearAllPoints()
+  s:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x + (style.x or 0) * Scale(), y)
+end
+local function StepLines(dt)
+  if not ns.LootStack.Busy() and not (popup and popup.item) then return end
+  local _, _, up = Spot()
+  local edge
+  local p = popup
+  if p and p.item and p.P and not p.item.box then
+    local _, y, _, h = p.S.hit(p.P)
+    edge = up and y or y + h
+  end
+  local cx, cy
+  if not (IsMouselooking and IsMouselooking()) then cx, cy = GetCursorPosition() end
+  ns.LootStack.Step(dt, edge, up, Scale(), PlaceLine, cx, cy)
+end
+-- It has faded: leave its line where it stood
+local function FoldAway(p)
+  local item, S, g, hold = p.item, p.S, p.P.g, p.hold
+  Stop(p)
+  local T = S.strip
+  ns.LootStack.Add(item, S, g, hold, -T.h / 2)
+end
+
 local function Update(_, dt)
   local p = popup
   dt = min(dt, 0.1)
+  StepLines(dt)
   if not p or not p.item then
     local nextItem = table.remove(waiting, 1)
-    if nextItem then Start(nextItem) else driver:SetScript("OnUpdate", nil) end
+    if nextItem then Start(nextItem) elseif not ns.LootStack.Busy() then driver:SetScript("OnUpdate", nil) end
     return
   end
   if p.mode == "loading" or p.mode == "measuring" then p:CheckModel() end
@@ -435,7 +472,12 @@ local function Update(_, dt)
     if p.hover then p.held = p.held + dt end
     if not p.hover then p.hold = p.hold - dt end -- hovering keeps it, for a while
     if P.ho > 0 then p.hold = max(p.hold, 1) end -- (it closes before it goes)
-    if p.hold <= 0 then
+    if waiting[1] and not waiting[1].box and P.ho <= 0 and not p.hover and P.n > (WHOLE[p.item.quality] or 2) then
+      p.fold = (p.fold or 0) + dt
+      p:SetAlpha(max(0, 1 - p.fold / FOLD_T))
+      if p.fold >= FOLD_T then return FoldAway(p) end
+    elseif p.fold then p.fold = nil; p:SetAlpha(1)
+    elseif p.hold <= 0 then
       p.out = 0
       if ns.Tooltip():IsOwned(p) then ns.Tooltip():Hide() end
     end
@@ -447,7 +489,7 @@ local function Update(_, dt)
   end
 end
 
--- Does this item get the new popup? (Popup.lua asks; in a fight and for compact ones the old popups stay)
+-- Does this item get the new popup whole? (Popup.lua asks; what comes as one line goes to ns.ShowLine)
 function ns.WantsNewPopup(item)
   if (item.quality or 1) < 2 then return false end
   if item.newPopup then return true end
@@ -457,17 +499,26 @@ function ns.WantsNewPopup(item)
   return not ns.PopupCompact(item)
 end
 
+-- One line in the style's material, without a landing: small finds, and loot in a fight
+function ns.ShowLine(item)
+  if popup and popup.item and popup.item.box then Stop(popup) end
+  ns.LootStack.Add(item, ns.POPUP_STYLE[item.style or ""] or ns.PopupStyleNow(), nil, ns.HoldTime(item.quality or 1))
+  ns:PlayTierSound(item.quality or 1)
+  driver:SetScript("OnUpdate", Update)
+end
+
 function ns.ShowNewPopup(item)
-  if popup and popup.item and (item.test or popup.item.box) then -- a test doesn't wait for the one on screen
+  if popup and popup.item and (item.test or popup.item.box) and not item.follow then -- a test doesn't wait for the one on screen
     Stop(popup)
     if item.test then wipe(waiting) end
   end
+  if item.test and not item.follow then ns.LootStack.Clear() end
   if #waiting >= MAX_WAITING then table.remove(waiting, 1) end
   waiting[#waiting + 1] = item
   driver:SetScript("OnUpdate", Update)
 end
 
-function ns.NewPopupBusy() return popup and popup.item and not popup.item.box or #waiting > 0 end
+function ns.NewPopupBusy() return popup and popup.item and not popup.item.box or #waiting > 0 or ns.LootStack.Busy() end
 
 -- The settings page: play an item in its preview box with the landing your settings pick (quiet: no sound)
 function ns.PreviewNewPopup(item, box, quiet)
@@ -495,6 +546,7 @@ function ns.LetGoNewPopup()
   if popup and popup.item and popup.item.still then popup.out = 0 end
 end
 function ns.StopPreview()
+  ns.LootStack.StopPreview()
   if waiting[1] and waiting[1].box then wipe(waiting) end
   if popup and popup.item and popup.item.box then Stop(popup) end
 end

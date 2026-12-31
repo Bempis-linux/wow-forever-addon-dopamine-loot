@@ -32,6 +32,7 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   Themes.lua               the 8 themes of the new popup, their landings per rarity and names; ns.LandingFor(q)
   PopupStyles/             the ten 1.7.0 styles (name, line, hover): Pieces.lua + *.blp (art, tools/styles/pack.py), Pen.lua (ns.Pen, a
                            canvas-like pen in mockup px), Shared.lua (ns.StyleKit: stat changes, opening, what landings leave), one file each
+  LootStack.lua            the new popups' older ones and small finds as one line each (drawn by PopupStyles/Strips.lua), newest first
   LootShow.lua             the new popup: landing, measured 3D item, then its style; one at a time, preview in the settings
   RainCore.lua             loot rain, the pure part: ns.RainCore (physics, timing, spacing, coins; tools/test_rain.lua)
   Rain.lua                 loot rain drawing: sprites and every effect (ns.RAIN_FX switches)

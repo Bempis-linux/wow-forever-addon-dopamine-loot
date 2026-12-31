@@ -28,8 +28,8 @@ local function Table(file, from) -- a data table out of a file that needs the wh
   local i = assert(s:find(from, 1, true)); local e = s:find("\n}\n", i, true)
   assert(loadstring("local ns = ...\n" .. s:sub(i, e + 1)))(ns)
 end
-for _, f in ipairs { "Themes", "PopupStyles/Pen", "PopupStyles/Shared", "PopupStyles/FieldNotes", "PopupStyles/WarBanner", "PopupStyles/Storybook", "PopupStyles/VaultLock", "PopupStyles/PowerBars",
-  "PopupStyles/VelvetCase", "PopupStyles/CoinStrap", "PopupStyles/Bounty", "PopupStyles/Journal", "PopupStyles/Embers", "Emblems", "PageKit" } do Load(f .. ".lua") end
+for _, f in ipairs { "Themes", "PopupStyles/Pieces", "PopupStyles/Pen", "PopupStyles/Shared", "PopupStyles/FieldNotes", "PopupStyles/WarBanner", "PopupStyles/Storybook", "PopupStyles/VaultLock", "PopupStyles/PowerBars",
+  "PopupStyles/VelvetCase", "PopupStyles/CoinStrap", "PopupStyles/Bounty", "PopupStyles/Journal", "PopupStyles/Embers", "PopupStyles/Strips", "LootStack", "Emblems", "PageKit" } do Load(f .. ".lua") end
 Table("Arrivals.lua", "ns.ARRIVALS = {"); Table("Sounds.lua", "ns.POPUP_SOUNDS = {"); Table("Sounds.lua", "ns.SOUND_ROWS = {"); Table("View.lua", "ns.STYLES = {"); Table("Settings.lua", "ns.QUALITY_CHOICES = {"); Table("Popup.lua", "ns.POPUP_POSITIONS = {")
 Load("Look.lua")
 for _, f in ipairs(inits) do f() end

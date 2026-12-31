@@ -166,11 +166,14 @@ local function Texture()
   end
   t.stamp = cur.stamp
   if not t.on then t.on = true; t:Show() end
+  if t.round then t.round = false; t:RemoveMaskTexture(t.mask) end
   return t
 end
 
+local PIECES_ON = {} -- our own pages; anything else is a picture of the game's (an icon)
+for _, p in pairs(ns.PIECES) do PIECES_ON[p[1]] = true end
 local function Look(t, page, l, r, tp, b, cr, cg, cb, a, add)
-  if t.page ~= page then t.page = page; t:SetTexture(DIR .. page, nil, nil, "TRILINEAR") end
+  if t.page ~= page then t.page = page; t:SetTexture(PIECES_ON[page] and DIR .. page or page, nil, nil, "TRILINEAR") end
   add = add and true or false
   if t.add ~= add then t.add = add; t:SetBlendMode(add and "ADD" or "BLEND") end
   if t.l ~= l or t.r ~= r or t.t ~= tp or t.b ~= b then t.l, t.r, t.t, t.b = l, r, tp, b; t:SetTexCoord(l, r, tp, b) end
@@ -217,6 +220,7 @@ local function Quad(page, x, y, w, h, l, r, tp, b, col, a, add)
     Corners(t, X, Y, X + ax, Y + ay, X + bx, Y + by, X + ax + bx, Y + ay + by)
   end
   Look(t, page, l, r, tp, b, cr, cg, cb, Clamp(ga * a), add)
+  return t
 end
 
 local P = ns.PIECES
@@ -257,6 +261,31 @@ function Pen.Nine(name, x, y, w, h, a, col)
     part(name, n, sy, pw - n * 2, sh, X + cx, dy, W - cx * 2, dh, a, col)
     part(name, pw - cx, sy, cx, sh, X + W - cx, dy, cx, dh, a, col)
   end
+end
+-- An item's own icon, square or cut round
+function Pen.Icon(icon, x, y, w, h, round)
+  if Hidden() then return end
+  local t = Quad(icon, x, y, w, h, 0.07, 0.93, 0.07, 0.93, nil, 1)
+  if not round or not t.AddMaskTexture then return end
+  if not t.mask then
+    t.mask = cur.sheet.frame:CreateMaskTexture()
+    t.mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    t.mask:SetAllPoints(t)
+  end
+  t.round = true
+  t:AddMaskTexture(t.mask)
+end
+-- A part of a piece between any four corners: top left, top right, bottom left, bottom right
+function Pen.Cut(name, sx, sy, sw, sh, x0, y0, x1, y1, x2, y2, x3, y3, a, col)
+  if Hidden() then return end
+  local p = P[name]
+  local du, dv = (p[3] - p[2]) / p[6], (p[5] - p[4]) / p[7]
+  local t = Texture()
+  t.w = nil
+  local function X(x, y) return ma * x + mc * y + me end
+  local function Y(x, y) return mb * x + md * y + mf end
+  Corners(t, X(x0, y0), Y(x0, y0), X(x1, y1), Y(x1, y1), X(x2, y2), Y(x2, y2), X(x3, y3), Y(x3, y3))
+  Look(t, p[1], p[2] + sx * du, p[2] + (sx + sw) * du, p[4] + sy * dv, p[4] + (sy + sh) * dv, col[1], col[2], col[3], Clamp(ga * (a or 1)))
 end
 -- Part of a piece with its top and bottom edge moved sideways: cloth that hangs
 function Pen.Slice(name, sx, sy, sw, sh, x0, x1, y, w, h, a, col)

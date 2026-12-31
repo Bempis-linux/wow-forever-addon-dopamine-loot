@@ -393,6 +393,7 @@ function ns:ShowLoot(item, onModel)
   end
   -- a small find goes to the Picked up list in the loot column instead of a one-line popup (Feed.lua)
   if ns.FeedOn and ns.FeedOn() and Compact(item) and ns.PickedUp(item) then return end
+  if ns.settings.newPopup and (Compact(item) or (item.quality or 1) < 2) then return ns.ShowLine(item) end -- (LootStack.lua)
   local n, oldest = Active()
   if n >= MaxShown() and oldest then
     local q, oq = item.quality or 1, oldest.item and oldest.item.quality or 1
