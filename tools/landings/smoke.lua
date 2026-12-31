@@ -13,6 +13,8 @@ function M:Show() self.shown = true end function M:Hide() self.shown = false end
 function M:SetShown(v) assert(v ~= nil); self.shown = v end function M:IsShown() return self.shown end
 function M:GetFrameLevel() return 5 end function M:GetFrameStrata() return "MEDIUM" end function M:GetEffectiveScale() return 0.64 end
 function M:GetCenter() return 900, 450 end function M:GetWidth() return 1365 end function M:GetHeight() return 768 end
+function M:SetFrameLevel(n) assert(n) end
+function M:SetVertexOffset(i, x, y) assert(i and x == x and y == y) end
 function M:GetStringWidth() return self.txt and #self.txt * 9 or 0 end function M:GetStringHeight() return 22 end
 function M:SetText(t) assert(self.font, "Font not set"); assert(type(t) == "string"); self.txt = t end
 function M:SetSize(a, b) assert(a == a and b == b and a > 0 and b > 0, "size") self.sz = { a, b } end
@@ -38,12 +40,15 @@ GetInventoryItemLink = function() return "worn" end
 local tip = Obj("tip"); local acts = {}
 local ns = { settings = {}, PopupScale = function() return SCALE or .8 end, PopupCompact = function() return false end, HoldTime = function() return 8 end, TITLE_FONT = "f", QualityColor = function() return 1, .5, 0 end, Tooltip = function() return tip end, AddAction = function(n, f) acts[n] = f end }
 local D = "DopamineLoot/"
-for _, f in ipairs({ "Landing.lua", "Themes.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
+for _, f in ipairs({ "Landing.lua", "Themes.lua", "PopupStyles/Pieces.lua", "PopupStyles/Pen.lua", "PopupStyles/Shared.lua", "PopupStyles/FieldNotes.lua", "PopupStyles/WarBanner.lua",
+  "PopupStyles/Storybook.lua", "PopupStyles/VaultLock.lua", "PopupStyles/PowerBars.lua", "PopupStyles/VelvetCase.lua", "PopupStyles/CoinStrap.lua", "PopupStyles/Bounty.lua",
+  "PopupStyles/Journal.lua", "PopupStyles/Embers.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
 for id in pairs(ns.LANDING_NAMES) do
   local f = loadfile(D .. "Landings/" .. id .. ".lua")
   if f then f("DopamineLoot", ns) else print("no landing yet", id) end
 end
 local driver = frames[#frames]
+local function Steps(secs) for _ = 1, secs * 60 do now = now + 1 / 60; if driver.OnUpdate then driver.OnUpdate(driver, 1 / 60) end end end
 local function Run(item, secs)
   assert(ns.WantsNewPopup(item)); ns.ShowNewPopup(item); local mark = {}
   for i = 1, secs * 60 do now = now + 1 / 60; if driver.OnUpdate then driver.OnUpdate(driver, 1 / 60) else print("over at", ("%.2f"):format(now)); break end end
@@ -53,6 +58,24 @@ Run(it, 20)
 for _, f in ipairs(frames) do if f.cam then print("model size", f.sz[1], "cam", f.cam, "at", f.pt[4], f.pt[5]) end end
 NOMODEL = true; CX, CY = 900 * .64, 450 * .64; Run(it, 25)
 NOMODEL = nil; CX = 0; Run(it, 3); Run(it, 20)
+
+local opened = {}
+local step = ns.StyleKit.Step
+ns.StyleKit.Step = function(P, ...) step(P, ...); if P.open > 0.9 then opened[P.S.key] = true end end
+-- every style, for every rarity: at rest, pointed at (it opens), left again; with a model and with the icon
+for _, S in ipairs(ns.POPUP_STYLES) do
+  for q = 2, 5 do
+    for _, icon in ipairs { false, true } do
+      NOMODEL, CX = icon or nil, 0
+      it.style, it.quality, it.landing = S.key, q, ns.THEMES[1][q][1]
+      Run(it, 5)
+      CX = 900 * .64; Steps(1.5); CX = 0; Steps(0.3); CX = 900 * .64; Steps(1); CX = 0; Steps(12)
+      assert(not ns.NewPopupBusy(), S.key)
+    end
+  end
+end
+it.style = nil
+for _, S in ipairs(ns.POPUP_STYLES) do assert(opened[S.key], S.key .. ' never opened') end
 
 -- every landing, short, at its rarity
 NOMODEL = nil
@@ -76,7 +99,6 @@ ns.settings = { newPopup = true, popupTheme = "legion", landing4 = "LS" }
 assert(ns.LandingFor(4) == "LS" and ns.LandingFor(5) == "MC")
 local box = Obj("box")
 local mine = { id = 1, link = "x", quality = 4, name = "Oath", equipLoc = "INVTYPE_2HWEAPON", icon = 1 }
-local function Steps(secs) for _ = 1, secs * 60 do now = now + 1 / 60; if driver.OnUpdate then driver.OnUpdate(driver, 1 / 60) end end end
 ns.PreviewNewPopup(mine, box); Steps(20)
 assert(not ns.NewPopupBusy(), "a preview doesn't count as on the screen")
 ns.ShowNewPopup(mine); assert(ns.NewPopupBusy()); Steps(25); assert(not ns.NewPopupBusy())

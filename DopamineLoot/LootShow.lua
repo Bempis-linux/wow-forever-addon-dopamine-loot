@@ -1,5 +1,5 @@
--- Dopamine Loot, the new popup (1.7.0, being built): a landing (Landing.lua) brings the item in, then its name and
--- one line about it show below. Look so far: Field notes, without its hover. On with settings.newPopup (Core.lua);
+-- Dopamine Loot, the new popup (1.7.0, being built): a landing (Landing.lua) brings the item in, then its
+-- style (PopupStyles/) shows its name and one line, and opens with what it changes for you when you point at it. On with settings.newPopup (Core.lua);
 -- which landing plays comes from the theme or the pick for its rarity (Themes.lua). Gray and white loot keeps the popup from Popup.lua.
 -- Everything moves by hand in one OnUpdate: 3D models don't follow animation groups.
 local _, ns = ...
@@ -61,7 +61,7 @@ local function Stand(kind, x, y, z, mid, maxMid)
     -- These always lie along x. One whose box is nearly as wide as it is long has an effect around it (flames) that
     -- the box counts too, like Teebu's Blazing Longsword: go by its length alone, or it comes out tiny, tip to you
     local wide = max(y, z)
-    return half, half, x, wide > x * 0.75 and 0 or wide, low
+    return half, half, x, wide > x * 0.75 and x * 0.2 or wide, low
   end
   if z >= x and z >= y then return 0, half, z, x, low end -- already upright (fist weapons)
   if kind == "crossbow" then return half, 0, x, y, low end -- arms spread
@@ -73,14 +73,18 @@ local function Create()
   p:SetSize(2, 2)
   p:SetFrameStrata("HIGH")
   p:EnableMouse(false)
-  p.landing = ns.CreateLanding(p)
+  p.stage = CreateFrame("Frame", nil, p) -- the landing and the item: a style may move them aside
+  p.stage:SetSize(2, 2)
+  p.stage:SetPoint("CENTER")
+  p.landing = ns.CreateLanding(p.stage)
+  p.back, p.over = ns.NewPenCanvas(p), ns.NewPenCanvas(p) -- the style's drawing behind the item and in front of everything
 
-  p.model = CreateFrame("PlayerModel", nil, p)
+  p.model = CreateFrame("PlayerModel", nil, p.stage)
   p.model:Hide()
   p.model:SetScript("OnModelLoaded", function() if p.item and p.pose then p:Pose() end end)
 
   -- no 3D model: its icon on a card with the rarity's edge
-  p.card = CreateFrame("Frame", nil, p)
+  p.card = CreateFrame("Frame", nil, p.stage)
   p.card.edge = p.card:CreateTexture(nil, "BACKGROUND")
   p.card.edge:SetAllPoints()
   p.card.icon = p.card:CreateTexture(nil, "ARTWORK")
@@ -88,7 +92,7 @@ local function Create()
   p.card:Hide()
 
   -- the white heat on the item as it lands: soft light in front of it (the game can't tint a model)
-  local f = CreateFrame("Frame", nil, p)
+  local f = CreateFrame("Frame", nil, p.stage)
   p.front = f
   f:SetSize(2, 2)
   p.heat = {}
@@ -100,44 +104,19 @@ local function Create()
     p.heat[i] = t
   end
 
-  -- the words: a breath of shade, the name (it burns in from the left), one line under it
-  local w = CreateFrame("Frame", nil, p)
-  w:SetSize(2, 2)
-  p.words = w
-  p.shade = w:CreateTexture(nil, "BACKGROUND")
-  p.shade:SetTexture(MEDIA .. "Glow")
-  p.shade:SetVertexColor(0.015, 0.015, 0.03)
-  p.names = {} -- one or two lines, each in a frame that widens as the name burns in
-  for i = 1, 2 do
-    local clip = CreateFrame("Frame", nil, w)
-    clip:SetClipsChildren(true)
-    local t = clip:CreateFontString(nil, "ARTWORK")
-    t:SetFont(ns.TITLE_FONT, 21, "") -- (text without a font is an error)
-    t:SetShadowOffset(1, -1)
-    t:SetShadowColor(0, 0, 0, 0.9)
-    t:SetPoint("LEFT", 8, 0)
-    p.names[i] = { clip = clip, text = t, w = 0 }
-  end
-  p.fuse = w:CreateTexture(nil, "OVERLAY")
-  p.fuse:SetTexture(MEDIA .. "Glow")
-  p.fuse:SetBlendMode("ADD")
-  p.fuse:SetVertexColor(1, 0.75, 0.35)
-  p.line = w:CreateFontString(nil, "ARTWORK")
-  p.line:SetFont(STANDARD_TEXT_FONT, 13, "")
-  p.line:SetShadowOffset(1, -1)
-  p.line:SetTextColor(1, 0.96, 0.88)
-
   -- It lives on the screen, or in the settings page's preview box
   function p:Home(parent, strata, base)
     self:SetParent(parent)
     self:SetFrameStrata(strata)
     self:SetFrameLevel(base)
-    self.landing:SetLevels(base + 1, base + 30) -- (a landing uses a handful of levels on each side)
-    self.model:SetFrameLevel(base + 20)
-    self.card:SetFrameLevel(base + 20)
-    self.front:SetFrameLevel(base + 21)
-    self.words:SetFrameLevel(base + 60)
-    for _, l in ipairs(self.names) do l.clip:SetFrameLevel(base + 61) end
+    -- a plain landing's light plays over the style's paper; an Epic's or Legendary's big burst stays behind it
+    ns.Pen.SetLevel(self.back, base + (self.item.quality >= 4 and not ns.LANDING_OVER[self.id] and 30 or 1))
+    self.stage:SetFrameLevel(base)
+    self.landing:SetLevels(base + 15, base + 60)
+    self.model:SetFrameLevel(base + 50)
+    self.card:SetFrameLevel(base + 50)
+    self.front:SetFrameLevel(base + 51)
+    ns.Pen.SetLevel(self.over, base + 75)
   end
 
   -- Before its moment the model waits past the edge of the screen: it has to be shown to load, and see-through
@@ -195,7 +174,7 @@ local function Create()
       local k = KINDS[self.kind]
       -- the item's height as a share of a two-hander's, unless its width runs out first
       local per = min(k[1] / h, k[2] / w)
-      self.pose = { pitch = pitch, facing = facing, tall = h * per, per = per, low = low }
+      self.pose = { pitch = pitch, facing = facing, tall = h * per, half = w * per / 2, per = per, low = low }
       self.mode = "model"
       self:Pose()
     end
@@ -263,7 +242,7 @@ local function PlaceItem(p, x, y, h, turn, _, light, alpha, glow, r, g, b)
     end
     m:SetSize(h * 2, h * 2)
     m:ClearAllPoints()
-    m:SetPoint("CENTER", p, "CENTER", x, ground + tall / 2 + o.low * o.per * h)
+    m:SetPoint("CENTER", p.stage, "CENTER", x, ground + tall / 2 + o.low * o.per * h)
     m:SetFacing(o.facing + turn)
     Light(p, r, g, b, min(1, glow))
   else
@@ -272,7 +251,7 @@ local function PlaceItem(p, x, y, h, turn, _, light, alpha, glow, r, g, b)
     c:Show()
     c:SetAlpha(alpha)
     c:SetSize(max(1, tall * max(0.2, math.abs(math.cos(turn)))), tall)
-    c:SetPoint("CENTER", p, "CENTER", x, ground + tall / 2)
+    c:SetPoint("CENTER", p.stage, "CENTER", x, ground + tall / 2)
     c.icon:ClearAllPoints()
     c.icon:SetPoint("TOPLEFT", 2, -2)
     c.icon:SetPoint("BOTTOMRIGHT", -2, 2)
@@ -284,7 +263,7 @@ local function PlaceItem(p, x, y, h, turn, _, light, alpha, glow, r, g, b)
     if a > 0.01 then
       local s = i == 1 and 1 or 0.6
       t:SetSize(tall * 0.95 * s, tall * 1.5 * s)
-      t:SetPoint("CENTER", p, "CENTER", x, ground + tall / 2)
+      t:SetPoint("CENTER", p.stage, "CENTER", x, ground + tall / 2)
       if i == 1 then t:SetVertexColor(r, g, b, a) else t:SetVertexColor(1, 1, 1, a) end
     end
   end
@@ -292,120 +271,34 @@ local function PlaceItem(p, x, y, h, turn, _, light, alpha, glow, r, g, b)
 end
 
 ---------------------------------------------------------------------------
--- The words
+-- The style (PopupStyles/): laid out once the item is measured, round the place where the landing leaves it
 ---------------------------------------------------------------------------
-local UP, DOWN = "|T" .. MEDIA .. "TriUp:9:9:0:0:32:32:0:32:0:32:112:224:104|t", "|T" .. MEDIA .. "TriDown:9:9:0:0:32:32:0:32:0:32:255:104:88|t"
-local SLOTS = {
-  INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 }, INVTYPE_CHEST = { 5 }, INVTYPE_ROBE = { 5 },
-  INVTYPE_WAIST = { 6 }, INVTYPE_LEGS = { 7 }, INVTYPE_FEET = { 8 }, INVTYPE_WRIST = { 9 }, INVTYPE_HAND = { 10 },
-  INVTYPE_FINGER = { 11, 12 }, INVTYPE_TRINKET = { 13, 14 }, INVTYPE_CLOAK = { 15 }, INVTYPE_WEAPON = { 16 },
-  INVTYPE_2HWEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 }, INVTYPE_WEAPONOFFHAND = { 17 }, INVTYPE_SHIELD = { 17 },
-  INVTYPE_HOLDABLE = { 17 }, INVTYPE_RANGED = { 18 }, INVTYPE_RANGEDRIGHT = { 18 }, INVTYPE_THROWN = { 18 },
-}
-local function Dps(link)
-  local fn = C_Item.GetItemStats or GetItemStats
-  if not fn then return end
-  local ok, stats = pcall(fn, link)
-  local v = ok and type(stats) == "table" and stats.ITEM_MOD_DAMAGE_PER_SECOND_SHORT
-  return type(v) == "number" and v > 0 and v or nil
+local SLIM = { twohand = true, onehand = true, dagger = true, ranged = true, wand = true }
+local function Dress(p)
+  local S, item = p.S, p.item
+  local _, y, h = p.landing:RestItem()
+  local scale = S.scale or 1
+  h, y = h * scale, y * scale
+  local real = p.mode == "model"
+  local tall, half = h * 0.6, h * 0.3 -- (the icon's card)
+  if real then tall, half = h * p.pose.tall, h * p.pose.half end
+  local sub = real and SLIM[p.kind] and select(7, C_Item.GetItemInfoInstant(item.id))
+  p.P = ns.StyleKit.Make(S, item, { q = min(5, item.quality), id = p.id, foot = y + h / 2, tall = tall, half = half, h = h,
+    model = real, slim = real and SLIM[p.kind] or false, wide = sub == 0 or sub == 1 }) -- (axes)
 end
-local function ItemLevel(link)
-  local ok, _, _, _, ilvl = pcall(C_Item.GetItemInfo or GetItemInfo, link)
-  return ok and type(ilvl) == "number" and ilvl > 1 and ilvl or nil
+local function DrawStyle(p)
+  local P, Pen = p.P, ns.Pen
+  p.stage:SetPoint("CENTER", (P.dx or 0) * p.k, 0)
+  Pen.Begin(p.back, p.k); p.S.back(P); Pen.Finish()
+  Pen.Begin(p.over, p.k); p.S.front(P); Pen.Finish()
 end
--- "53.8 dps" for a weapon, "item level 60" for other gear, with a triangle and the difference to what you wear
-local function Line(item)
-  local slots = SLOTS[item.equipLoc or ""]
-  if not slots or not item.link then return item.typeText or "" end
-  local value, read, text = Dps(item.link), Dps, "%.1f dps"
-  if not value then value, read, text = ItemLevel(item.link), ItemLevel, "item level %d" end
-  if not value then return item.typeText or "" end
-  local worn
-  for _, s in ipairs(slots) do -- two rings or trinkets: against the weaker one
-    local link = GetInventoryItemLink("player", s)
-    local v = link and read(link)
-    if v and (not worn or v < worn) then worn = v end
-  end
-  local s = text:format(value)
-  local d = worn and value - worn or 0
-  if math.abs(d) >= 0.05 then
-    s = s .. "   " .. (d > 0 and UP or DOWN) .. (read == Dps and " %.1f" or " %d"):format(math.abs(d))
-  end
-  return s
-end
-
-local NAME_PX = { [2] = 21, [3] = 22.5, [4] = 24, [5] = 26 }
-local function SetWords(p)
-  local item, k = p.item, p.wk
-  local r, g, b = ns.QualityColor(item.quality)
-  p.r, p.g, p.b = r, g, b
-  local size = (NAME_PX[item.quality] or 21) * k
-  local name = (item.name or "") .. ((item.count or 1) > 1 and " x" .. item.count or "")
-  local one, two = p.names[1], p.names[2]
-  local function Fit(line, text, px)
-    line.text:SetFont(ns.TITLE_FONT, px, "")
-    line.text:SetText(text)
-    line.w = text ~= "" and line.text:GetStringWidth() or 0
-  end
-  Fit(one, name, size)
-  Fit(two, "", size)
-  if one.w > 236 * k then -- too wide: two lines, split at the space nearest the middle
-    local at, mid = nil, #name / 2
-    for i in name:gmatch("() ") do if not at or math.abs(i - mid) < math.abs(at - mid) then at = i end end
-    local first, second = at and name:sub(1, at - 1) or name, at and name:sub(at + 1) or ""
-    repeat
-      Fit(one, first, size)
-      Fit(two, second, size)
-      size = size - 1
-    until max(one.w, two.w) <= 236 * k or size < 14 * k
-  end
-  p.nameW, p.lineH = max(one.w, two.w), one.text:GetStringHeight()
-  p.lines = two.w > 0 and 2 or 1
-  p.line:SetFont(STANDARD_TEXT_FONT, 13 * k, "")
-  p.line:SetText(Line(item))
-  p.burn = min(1.1, max(0.6, (one.w + two.w) / k / 420)) -- seconds it takes to burn in
-  p.words:Hide()
-end
-
-local function EaseInOut(t) t = min(1, max(0, t)); return t * t * (3 - 2 * t) end
-local function Words(p, n) -- n: seconds since the name started
-  if n < 0 or not p.ground then return end
-  local k, w = p.wk, p.words
-  if not w:IsShown() then
-    w:Show()
-    w:ClearAllPoints()
-    w:SetPoint("CENTER", p, "CENTER", p.groundX, p.ground - 22 * k)
-    for i, l in ipairs(p.names) do
-      l.y = -(i - 1) * p.lineH
-      l.clip:ClearAllPoints()
-      l.clip:SetPoint("LEFT", w, "CENTER", -l.w / 2 - 8, l.y)
-      l.clip:SetHeight(p.lineH + 12)
-    end
-    p.line:ClearAllPoints()
-    p.line:SetPoint("CENTER", w, "CENTER", 0, -(p.lines - 0.5) * p.lineH - 9 * k)
-    p.shade:ClearAllPoints()
-    p.shade:SetPoint("CENTER", w, "CENTER", 0, -8 * k - (p.lines - 1) * p.lineH / 2)
-    p.shade:SetSize(max(p.nameW, p.line:GetStringWidth()) + 110 * k, 110 * k + (p.lines - 1) * p.lineH)
-  end
-  p.shade:SetAlpha(0.55 * EaseInOut(n / 0.5))
-  local lit = min(1, n / p.burn)
-  -- hot while it burns, then it cools to the rarity's color
-  local hot = lit < 1 and 1 or max(0, 1 - (n - p.burn) / 0.6)
-  local cr, cg, cb = p.r + (1 - p.r) * hot * 0.8, p.g + (0.92 - p.g) * hot * 0.8, p.b + (0.62 - p.b) * hot * 0.8
-  local at = (p.names[1].w + p.names[2].w) * lit -- how far along the words the flame is
-  p.fuse:SetShown(lit < 1)
-  for _, l in ipairs(p.names) do
-    l.text:SetTextColor(cr, cg, cb)
-    l.clip:SetShown(l.w > 0 and at > 0)
-    l.clip:SetWidth(max(1, 8 + min(l.w, max(0, at)) + (at >= l.w and 8 or 0)))
-    if lit < 1 and at >= 0 and at < l.w then
-      local s = (30 + 6 * sin(n * 47)) * k
-      p.fuse:SetSize(s, s)
-      p.fuse:SetPoint("CENTER", w, "CENTER", -l.w / 2 + at, l.y)
-    end
-    at = at - l.w
-  end
-  p.line:SetAlpha(EaseInOut((n - p.burn * 0.85) / 0.3))
+-- The middle of the popup, closed or open: the settings preview keeps that in the middle of its box
+local function Middle(P, open)
+  local hv, long = P.hv, P.long
+  if open then P.hv, P.long = 1, P.H1 end
+  local x, y, w, h = P.S.hit(P)
+  P.hv, P.long = hv, long
+  return x + w / 2, y + h / 2
 end
 
 ---------------------------------------------------------------------------
@@ -431,7 +324,17 @@ local SPOTS = {
 }
 local function Place(p)
   p:ClearAllPoints()
-  if p.item.box then p:SetPoint("CENTER", p.item.box, "CENTER", 0, 14); return end
+  if p.item.box then
+    local x, y = 0, 14 / p.k
+    if p.P then
+      local ax, ay = Middle(p.P)
+      local bx, by = Middle(p.P, #p.P.g.stats > 0)
+      local u = p.P.open
+      x, y = -(ax + (bx - ax) * u), ay + (by - ay) * u
+    end
+    p:SetPoint("CENTER", p.item.box, "CENTER", x * p.k, y * p.k)
+    return
+  end
   local W, H = UIParent:GetWidth(), UIParent:GetHeight()
   local spot = SPOTS[ns.settings.popupPos or ""] or SPOTS.midright
   local x, y = W * spot[1] + spot[2], spot[3] < 0 and H + spot[3] or spot[3]
@@ -439,7 +342,7 @@ local function Place(p)
     local ax, ay = ns.PopupAnchor()
     if ax then x, y = ax, ay end
   end
-  p:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+  p:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x + (p.S.x or 0) * p.k, y) -- (a style that reaches to one side stands off to the other)
 end
 
 local PREVIEW_K = 0.52 -- the settings preview: units per mockup pixel
@@ -447,24 +350,25 @@ local function Start(item)
   local p = popup or Create()
   popup = p
   p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, item.box and PREVIEW_K or Scale(), nil, 0, nil, 0, false
-  p.wk = max(p.k, item.box and 0.66 or 0) -- the words: readable in the small preview too
-  p.ground, p.hold = nil, ns.HoldTime(item.quality)
+  p.S, p.P = ns.POPUP_STYLE[item.style or ""] or ns.PopupStyleNow(), nil
+  p.hold = ns.HoldTime(item.quality)
   p.id = item.landing or ns.LandingFor(item.quality)
   if item.box then p:Home(item.box, item.box:GetFrameStrata(), item.box:GetFrameLevel() + 2)
   else p:Home(UIParent, item.test and "DIALOG" or "HIGH", 5) end -- (a test shows above the settings window)
-  Place(p)
   p:SetAlpha(1)
   p:Show()
-  p.landing:Load(p.id, p.k)
+  p.stage:SetPoint("CENTER")
+  p.landing:Load(p.id, p.k * (p.S.scale or 1))
   p.card.icon:SetTexture(item.icon)
   p.card.edge:SetColorTexture(ns.QualityColor(item.quality))
   p:LoadModel()
-  SetWords(p)
   PlaceItem(p)
 end
 
 local function Stop(p)
   p.landing:Clear()
+  ns.Pen.Clear(p.back)
+  ns.Pen.Clear(p.over)
   p.model:ClearModel()
   p.model:Hide()
   if ns.Tooltip():IsOwned(p) then ns.Tooltip():Hide() end
@@ -472,14 +376,15 @@ local function Stop(p)
   p:Hide()
 end
 
--- Is the cursor on the item or its words? (by hand: clicks pass through to the world)
+-- Is the cursor on it? (by hand: clicks pass through to the world)
 local function Over(p)
-  if not p.ground or (IsMouselooking and IsMouselooking()) then return false end
+  if not p.P or (IsMouselooking and IsMouselooking()) then return false end
   local cx, cy = GetCursorPosition()
   local s = p:GetEffectiveScale()
   local px, py = p:GetCenter()
-  local dx, dy = cx / s - px - p.groundX, cy / s - py - p.ground
-  return math.abs(dx) < max(60 * p.k, p.nameW / 2) and dy > -60 * p.k and dy < 150 * p.k
+  local x, y, w, h = p.S.hit(p.P)
+  local dx, dy = (cx / s - px) / p.k - x, (py - cy / s) / p.k - y
+  return dx > 0 and dx < w and dy > 0 and dy < h
 end
 
 local function Update(_, dt)
@@ -498,19 +403,27 @@ local function Update(_, dt)
     if not ready and p.wait < READY_WAIT then return end
     if p.mode ~= "model" then p.mode = "card"; p.model:Hide() end
     p.t = 0
-    if p.item.still then p.t = p.landing:NameTime() + 2.5 elseif not p.item.quiet then PlayTake(p.id) end
+    Dress(p)
+    Place(p)
+    if p.item.still then
+      p.t = p.landing:NameTime() + 2.5
+      p.P.wait, p.P.n = 0, 5
+    elseif not p.item.quiet then PlayTake(p.id) end
   else
     p.t = p.t + dt
   end
   p.landing:Draw(p.t)
   PlaceItem(p, p.landing:Item())
   local at = p.landing:NameTime()
-  Words(p, p.t - at)
-  if p.t > at and not p.out and not p.item.box and not p.item.still then -- (a preview stays until the page closes or plays another)
-    local over = Over(p)
+  local P, landed = p.P, p.t > at
+  local over = landed and not p.out and not p.item.still and Over(p) and p.held <= HOVER_MAX
+  ns.StyleKit.Step(P, dt, landed, over)
+  DrawStyle(p)
+  if p.item.box and P.open ~= p.wasOpen then p.wasOpen = P.open; Place(p) end
+  if P.n >= 0 and not p.out and not p.item.box and not p.item.still then -- (a preview stays until the page closes or plays another)
     if over ~= p.hover then
       p.hover = over
-      if over and p.item.link then
+      if over and p.item.link and #P.g.stats == 0 then -- nothing to open: the game's own tooltip
         ns.Tooltip():SetOwner(p, "ANCHOR_NONE")
         ns.Tooltip():SetPoint("TOPLEFT", p, "CENTER", 130 * p.k, 40 * p.k)
         ns.Tooltip():SetHyperlink(p.item.link)
@@ -520,7 +433,8 @@ local function Update(_, dt)
       end
     end
     if p.hover then p.held = p.held + dt end
-    if not p.hover or p.held > HOVER_MAX then p.hold = p.hold - dt end -- hovering keeps it, for a while
+    if not p.hover then p.hold = p.hold - dt end -- hovering keeps it, for a while
+    if P.ho > 0 then p.hold = max(p.hold, 1) end -- (it closes before it goes)
     if p.hold <= 0 then
       p.out = 0
       if ns.Tooltip():IsOwned(p) then ns.Tooltip():Hide() end
@@ -573,8 +487,8 @@ function ns.ResizeNewPopup()
   local p = popup
   if not (p and p.item and p.item.still) then return end
   p.k = Scale()
-  p.wk, p.landing.k, p.landing.f = p.k, p.k, nil
-  SetWords(p)
+  p.landing.k, p.landing.f = p.k * (p.S.scale or 1), nil
+  if p.P then Place(p) end
 end
 function ns.LetGoNewPopup()
   if waiting[1] and waiting[1].still then wipe(waiting) end

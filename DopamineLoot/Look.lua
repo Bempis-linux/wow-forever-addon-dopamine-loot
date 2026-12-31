@@ -40,8 +40,8 @@ end
 
 local function Say(text) page.say:SetText(text or "Preview") end
 
--- quiet: without its sound (the page has just opened); landing: this one, not the one your settings pick
-local function Play(quiet, landing)
+-- quiet: without its sound (the page has just opened); landing, style: these, not the ones your settings pick
+local function Play(quiet, landing, style)
   gen = gen + 1
   local my, q = gen, pick.q
   local function Go(item)
@@ -49,7 +49,7 @@ local function Play(quiet, landing)
     if my ~= gen or not page.panel:IsVisible() then return end
     local d = {}
     for k, v in pairs(item) do d[k] = v end
-    d.landing = landing
+    d.landing, d.style = landing, style
     d.test, d.compact = true, pick.what == "combat" and ns.PopupCompact(d, true) or false
     ns.StopPreview()
     if view then view:Hide() end
@@ -59,7 +59,8 @@ local function Play(quiet, landing)
         or "In a fight: the same as always")
     elseif pick.what == "pair" then
       Say(q > 2 and ns.settings.popupLow ~= "never" and "An Uncommon looted with it comes as one line" or "They show one after another")
-    else Say(landing and "Trying " .. ns.LANDING_NAMES[landing]) end
+    elseif landing or style then Say("Trying " .. (landing and ns.LANDING_NAMES[landing] or ns.POPUP_STYLE[style].label))
+    else Say(New() and "Preview: point at it to open it") end
     if New() and not d.compact then ns.PreviewNewPopup(d, page.box, quiet)
     else
       ShowOld(d)
@@ -153,13 +154,25 @@ end
 local function Theme() return ns.settings.popupTheme or "sky" end
 
 -- Resting on a landing in an open list plays it, without a sound and without picking it
-local function Try(q, id)
+local function Try(q, id, style)
   if pick.q ~= q or pick.own or pick.what ~= "one" then
     pick.q, pick.own, pick.what = q, nil, "one"
     page:Sync()
   end
-  Play(true, id)
+  Play(true, id, style)
 end
+
+-- How the item is presented once it has landed (PopupStyles/)
+local newStyle = { kind = "choice", name = "Style", when = New, wide = 340, replay = true,
+  choices = function()
+    local list = {}
+    for i, st in ipairs(ns.POPUP_STYLES) do list[i] = { st.key, st.label, st.about } end
+    return list
+  end,
+  get = function() return ns.PopupStyleNow().key end,
+  set = function(v) ns.settings.newStyle = v ~= ns.POPUP_STYLES[1].key and v or nil end,
+  try = function(v) if v then Try(pick.q, nil, v) else Play(true) end end,
+  about = function() return ns.PopupStyleNow().about end }
 
 -- A new theme brings all four rarities along. What you had put together yourself can come back until you reload
 local mix
@@ -218,7 +231,7 @@ local look = {
       return New() and "Each rarity has its own animation and sound."
         or "The popups from before 1.7.0, just as you set them up."
     end },
-  themeRow, ThemeRow(2), ThemeRow(3), ThemeRow(4), ThemeRow(5),
+  newStyle, themeRow, ThemeRow(2), ThemeRow(3), ThemeRow(4), ThemeRow(5),
   { kind = "button", name = "Your own mix", button = "Put it back", when = function() return New() and mix ~= nil end,
     about = "The animations you had picked before this theme.",
     run = function()

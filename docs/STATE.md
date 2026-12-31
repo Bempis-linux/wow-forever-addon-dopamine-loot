@@ -103,14 +103,15 @@ frames a second in `Player:Item`), the mockup's sword in the four From the Sky l
 Second round, same day, also to be confirmed in game: big landings were cut off in a square (more room, soft sides), painted parts ran at
 30 frames a second (now 60; Jolly Roger was the user's example), textures are made before a landing plays (`Player:Prepare`), and
 weapons with an effect around them, like Teebu's Blazing Longsword, came out tiny and turned (`Stand` in LootShow.lua).
-Left for the styles: Flambé's name sits on top of the bowl.
 
-## Paused 2026-12-27: the ten popup styles (1.7.0)
+## The ten popup styles (1.7.0), in the addon since 2026-12-31
 
-On hold until the user says to go on. Only `tools/styles/` exists so far, nothing in the addon yet and nothing tested: `pieces.js` cuts
-the styles' artwork out of the locked mockups' own drawing code, `bake.js` saves it (103 pieces came out, not looked at yet).
-The page it reads is the locked `chests/src` files joined, with `papers.js` from `r8/src` added after `poster2.js`.
-Plan: pack the pieces into BLP pages plus a Lua table (as tools/landings/pack.py does); a drawing kit in Lua with mockup
-coordinates (pictures placed by their corners as in Landing.lua, lines, nine-part panels, text, clips); port each style's
-lay/back/front by hand; name, stats and triangles stay live text; hovers open and close as in `stepPop`; then the Style row in
-Look.lua, one-line strips for older popups, and the mock game in tools/uimock extended to draw it for comparison.
+In `DopamineLoot/PopupStyles/`, picked with the Style row of the Loot popups page (`settings.newStyle`, nil = Field notes). Compared
+with the locked mockups at rest, opening and open (`tools/styles/shot.js`) and with the landings round them (`whole.py`); not seen in game yet.
+- The name starts below what a landing leaves standing (`ns.LANDING_LEAVES`, mockup px, measured with `rest.py`). Flambé's bowl stays
+  over the style (`ns.LANDING_OVER`); other Epic/Legendary bursts stay behind it.
+- Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
+  with a made-up piece. The settings preview opens too.
+- Not done: hover sounds (hook `S.Beat`), one-line strips in the new look, the emblems (another workstream), transmog's Hanger mark.
+- The Madness draws a sword-shaped shadow by design; it stays a sword for other items.
+

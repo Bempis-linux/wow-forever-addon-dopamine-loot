@@ -321,6 +321,14 @@ function Player:Item()
     out[9] / 255, out[10] / 255, out[11] / 255
 end
 
+-- Where the item ends up, in mockup pixels from the spot: x, y (its middle, y down), height
+function Player:RestItem()
+  local I = self.L.items
+  local n = #I - 11
+  if n < 0 then return 0, 0, 104 end
+  return I[n + 1] - SPOT_X, I[n + 2] - SPOT_Y, I[n + 3]
+end
+
 function Player:Clear()
   if not self.L then return end
   Begin(self)

@@ -30,7 +30,9 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   Landing.lua              the player for the 1.7.0 landings: draws a landing's data (Landings/*.lua + *.blp, made by
                            tools/landings from the locked mockups) with pooled textures placed by their corners
   Themes.lua               the 8 themes of the new popup, their landings per rarity and names; ns.LandingFor(q)
-  LootShow.lua             the new popup (being built): landing, measured 3D item, name and one line; one at a time
+  PopupStyles/             the ten 1.7.0 styles (name, line, hover): Pieces.lua + *.blp (art, tools/styles/pack.py), Pen.lua (ns.Pen, a
+                           canvas-like pen in mockup px), Shared.lua (ns.StyleKit: stat changes, opening, what landings leave), one file each
+  LootShow.lua             the new popup: landing, measured 3D item, then its style; one at a time, preview in the settings
   RainCore.lua             loot rain, the pure part: ns.RainCore (physics, timing, spacing, coins; tools/test_rain.lua)
   Rain.lua                 loot rain drawing: sprites and every effect (ns.RAIN_FX switches)
   LootFeed.lua             CHAT_MSG_LOOT -> item data -> burst collector (+ looted money) -> popup or rain
@@ -80,6 +82,7 @@ docs/skillup.md          the skill-up workstream (current focus): status, locked
 docs/mockups/            HTML mockups (rain.html: the rain prototype, same physics, effect toggles)
 docs/STATE.md            session handoff
 docs/side-projects/      parked side projects (murloc/: the murloc + peon companion); not part of any release, read only when asked
+tools/styles/            packs the styles' art; shot.js draws styles beside their mockup, whole.py a landing with a style round it
 tools/uimock/            draws a settings page outside the game (page.lua, draw.js); load.lua loads the whole addon and checks
                          that no saved setting changes
 tools/                   gen_textures.lua, gen_sounds.sh, test_*.lua (run by wow-preflight),
