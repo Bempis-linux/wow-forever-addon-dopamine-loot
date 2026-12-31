@@ -68,6 +68,7 @@ for _, c in ipairs(W.cases) do
   local out = {}
   Dump(back, false, out); Dump(front, true, out)
   io.stderr:write(("%s q%d: %d on screen, %d back sheets, %d front, %.2f ms\n"):format(c.style, c.o.q, #out, #back.sheets, #front.sheets, (os.clock() - clock) * 1000 / frames))
+  out[#out + 1] = ('{"dx":%.2f}'):format(P.dx)
   res[#res + 1] = "[" .. table.concat(out, ",") .. "]"
 end
 print("[" .. table.concat(res, ",\n") .. "]")

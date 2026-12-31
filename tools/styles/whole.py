@@ -34,19 +34,20 @@ src = open('/tmp/shot-cases.lua').read(); open('/tmp/whole-cases.lua', 'w').writ
 D = json.loads(subprocess.run(['lua5.1', 'tools/styles/shot.lua', '/tmp/whole-cases.lua'], cwd='../..', capture_output=True, text=True).stdout); tiles = []
 for s, r, S in zip(specs, L, D):
     i, q = s[1], int(s[2]); P = np.ones((int(H * Z), int(W * Z), 3)) * np.array([.2, .23, .26]); k = scale.get(s[0], 1)
+    dx = S.pop()['dx']
     def land(front):
         for o in r['q']:
-            if o[2] == front: blit(P, page(i, o[0]), o[3:7], o[15:19], o[1], [(o[j] * k, -o[j + 1] * k) for j in (7, 9, 11)])
+            if o[2] == front: blit(P, page(i, o[0]), o[3:7], o[15:19], o[1], [(o[j] * k + dx, -o[j + 1] * k) for j in (7, 9, 11)])
     def style(front):
         for o in S:
             if o['front'] != front: continue
             if 's' not in o: p = o['p']; blit(P, page('', o['file']), o['tc'], o['c'], o['add'], [(p[0], p[1]), (p[2], p[3]), (p[4], p[5])], o['clip']); continue
-            im = Image.fromarray((P * 255).astype('uint8')); f = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf' if o['font'] == 'F' else 'DejaVuSerif.ttf', max(4, o['px'] * Z)); t = Image.new('L', im.size); xy = ((o['x'] + OX) * Z, (o['y'] + OY) * Z); an = {'LEFT': 'lm', 'RIGHT': 'rm', 'CENTER': 'mm'}[o['at']]
+            im = Image.fromarray((P * 255).astype('uint8')); f = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf' if o['font'] == 'F' else 'LiberationSerif-Regular.ttf', max(4, o['px'] * Z)); t = Image.new('L', im.size); xy = ((o['x'] + OX) * Z, (o['y'] + OY) * Z); an = {'LEFT': 'lm', 'RIGHT': 'rm', 'CENTER': 'mm'}[o['at']]
             if o['line']: ImageDraw.Draw(t).text(xy, o['s'], 255, f, an, stroke_width=1); im.paste((0, 0, 0), mask=t.point(lambda v: int(v * o['c'][3]))); t = Image.new('L', im.size)
             ImageDraw.Draw(t).text(xy, o['s'], 255, f, an); im.paste(tuple(int(c * 255) for c in o['c'][:3]), mask=t.point(lambda v: int(v * o['c'][3]))); P[:] = np.asarray(im).astype(float) / 255
     if q >= 4 and i not in OVER: land(0); style(False)
     else: style(False); land(0)
-    x, y, h = r['item'][0] * k, -r['item'][1] * k, r['item'][2] * k; im = Image.fromarray((P * 255).astype('uint8')); d = ImageDraw.Draw(im); X, B, T = (x + OX) * Z, (y + h / 2 + OY) * Z, (y - h / 2 + OY) * Z; w = h * .03 * Z
+    x, y, h = r['item'][0] * k + dx, -r['item'][1] * k, r['item'][2] * k; im = Image.fromarray((P * 255).astype('uint8')); d = ImageDraw.Draw(im); X, B, T = (x + OX) * Z, (y + h / 2 + OY) * Z, (y - h / 2 + OY) * Z; w = h * .03 * Z
     if len(s) > 3: d.rectangle((X - h * .3 * Z, B - h * .6 * Z, X + h * .3 * Z, B), (60, 50, 40), COL[q], 3)
     else: d.polygon([(X - w, T + (B - T) * .3), (X + w, T + (B - T) * .3), (X + w, B - 3 * w), (X, B), (X - w, B - 3 * w)], (215, 220, 230)); d.rectangle((X - h * .13 * Z, T + (B - T) * .26, X + h * .13 * Z, T + (B - T) * .3), COL[q]); d.rectangle((X - w * .6, T, X + w * .6, T + (B - T) * .26), (90, 60, 40))
     P[:] = np.asarray(im).astype(float) / 255; land(1); style(True); im = Image.fromarray((P * 255).astype('uint8')); ImageDraw.Draw(im).text((6, 6), ' '.join(s), 'yellow'); tiles.append(im)
