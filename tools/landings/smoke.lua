@@ -49,6 +49,15 @@ for id in pairs(ns.LANDING_NAMES) do
   if f then f("DopamineLoot", ns) else print("no landing yet", id) end
 end
 local driver = frames[#frames]
+ns.Stage, ns.Hosted, ns.PlayFile = function() return UIParent end, function() end, PlaySoundFile
+assert(loadfile(D .. "ClothesRail.lua"))("DopamineLoot", ns)
+do -- the clothes rail: models measured and hung, icons; then a popup wants its place, and the rail lets it have it
+  local list = {}
+  for i = 1, 3 do list[i] = { id = i, name = "Shoulders of the Long Watch", quality = i + 1, equipLoc = "INVTYPE_2HWEAPON", icon = 1, typeText = "Sword" } end
+  local function Rail(s) for _ = 1, s * 60 do now = now + 1 / 60; for _, f in ipairs(frames) do if f ~= driver and f.OnUpdate and f.shown then f.OnUpdate(f, 1 / 60) end end end end
+  for n = 1, 3 do NOMODEL = n == 2 or nil; ns.ClothesRail.Show({ list[1], list[2], n > 2 and list[3] or nil }, n); Rail(14); assert(not ns.ClothesRail.On(), "the rail stays") end
+  ns.ClothesRail.Show(list, 5); Rail(2); assert(ns.ClothesRail.Busy(true)); Rail(3); ns.ClothesRail.Busy(true); Rail(0.5); assert(not ns.ClothesRail.Busy(true)); Rail(2); assert(not ns.ClothesRail.On())
+end
 local function Steps(secs) for _ = 1, secs * 60 do now = now + 1 / 60; if driver.OnUpdate then driver.OnUpdate(driver, 1 / 60) end end end
 local function Run(item, secs)
   assert(ns.WantsNewPopup(item)); ns.ShowNewPopup(item); local mark = {}

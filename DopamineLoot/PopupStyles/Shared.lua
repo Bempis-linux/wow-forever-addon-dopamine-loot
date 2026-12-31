@@ -294,12 +294,17 @@ function Kit.Make(style, item, o)
   P.iconItem = item.icon
   local w = style.wait and style.wait[P.q]
   P.wait = w or style.calm and CALM[P.q] or 0
+  Kit.Relay(P, item)
+  return P
+end
+function Kit.Relay(P, item) -- lay it out (again, when the game says late that its look is new)
+  local style = P.S
+  P.look = item.look and not ns.settings.noLookMark or false -- (NewLook.lua)
   style.lay(P)
   if style.beats then
     P.beats = {}
     style.beats(P, function(t, name) P.beats[#P.beats + 1] = { t, name } end)
   end
-  return P
 end
 
 -- The sounds of opening: files of their own (tools/styles/sounds.js), so each plays when its stat lands. A style's beats(P, add)

@@ -48,6 +48,16 @@ function Stack.Add(item, style, g, hold, y)
   end
 end
 
+function Stack.Mark(id) -- this one's look is new
+  for _, s in ipairs(Stack.list) do
+    if s.item.id == id and not s.item.test and not s.out then
+      s.item.look = true
+      s.P = Kit.MakeStrip(s.style, s.item, s.P.g)
+      return true
+    end
+  end
+  return false
+end
 function Stack.Busy() return #Stack.list > 0 end
 function Stack.Clear()
   for i = #Stack.list, 1, -1 do Release(table.remove(Stack.list, i)) end

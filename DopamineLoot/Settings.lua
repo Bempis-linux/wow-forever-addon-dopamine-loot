@@ -14,9 +14,12 @@ ns.QUALITY_CHOICES = {
 
 -- The features in the order of their pages: ns.FEATURES[key]. flag: the "no..." setting that turns it off; icon: its cell on
 -- Media/Features.blp (tools/emblems/features.js); switched: what else happens then. Its page adds page (Look.lua, FeaturePages.lua)
-local ORDER = { "popups", "rain", "pack", "gather", "craft", "skill", "bag", "xp", "level" }
+local ORDER = { "popups", "looks", "rain", "pack", "gather", "craft", "skill", "bag", "xp", "level" }
+local CELL = { popups = 0, rain = 1, pack = 2, gather = 3, craft = 4, skill = 5, bag = 6, xp = 7, level = 8, looks = 9 }
 local F = {
   popups = { name = "Loot popups", intro = "A moment for each good item you loot.", flag = "noPopup" },
+  looks = { name = "New appearances", intro = "See it when you collect a look, also without the item.", flag = "noLooks",
+    switched = function(on) if not on then ns.ClothesRail.Stop() end end },
   rain = { name = "Loot rain", intro = "Big hauls shoot up and rain down in front of you.", flag = "noRain" },
   pack = { name = "Loot window", intro = "A backpack that fills while you gather, and rows for small finds.", flag = "noPack",
     switched = function(on) if not on and ns.Pack then ns.Pack.End() end end },
@@ -31,9 +34,9 @@ local F = {
     switched = function(on) if not on and ns.LevelUp then ns.LevelUp.Stop() end end },
 }
 ns.FEATURES = F
-for i, key in ipairs(ORDER) do
+for _, key in ipairs(ORDER) do
   local f = F[key]
-  f.key, f.icon = key, i - 1
+  f.key, f.icon = key, CELL[key]
   function f.On() return not ns.settings[f.flag] end
   function f.Set(on)
     ns.settings[f.flag] = not on or nil

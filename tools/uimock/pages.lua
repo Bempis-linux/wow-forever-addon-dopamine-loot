@@ -17,6 +17,7 @@ function GAME() -- the little of the game that the previews ask for
     IsItemDataCachedByID = function() return true end, GetItemStats = function() return {} end }, { __index = function() return function() end end })
 end
 dofile("tools/uimock/load.lua")
+NS.ShowNewPopup = function() end -- (the landings are not loaded here: page.lua tries those)
 SettingsPanel:SetSize(920, 724); SettingsPanel:SetPoint("CENTER")
 PlayerFrame:SetSize(232, 100); PlayerFrame:SetPoint("TOPLEFT", 200, -30); PlayerFrame.healthbar = CreateFrame("StatusBar", nil, PlayerFrame); PlayerFrame.healthbar:SetSize(124, 20); PlayerFrame.healthbar:SetPoint("TOPLEFT", 87, -43)
 PlayerFrame.manabar = CreateFrame("StatusBar", nil, PlayerFrame); PlayerFrame.manabar:SetSize(124, 10); PlayerFrame.manabar:SetPoint("TOPLEFT", 87, -61)

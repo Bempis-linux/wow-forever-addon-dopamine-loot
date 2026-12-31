@@ -1,13 +1,14 @@
 // Draws the What's new window outside the game: node news.js <pieces folder> <the What's new page .html, for its fonts> out.jpg [cols]. From the repo root.
+// VIEW=w,h: the size of each picture. MORE=<another .lua like news.lua> PAGES=Kit,Rail: what else is drawn with the pen (rail.lua, the clothes rail).
 const { chromium } = require('playwright'), fs = require('fs'), { execFileSync } = require('child_process');
 (async () => { const [, , pieces, page, out, cols = 2] = process.argv, b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log('page error', e.message)); await p.goto('file://' + page); await p.waitForTimeout(300);
   const wd = await p.evaluate(() => { FROZEN = true; const o = {}; for (const [k, f] of [['F', FRIZ], ['M', MORPH]]) { o[k] = {}; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = '100px ' + f; for (let i = 32; i < 127; i++) o[k][String.fromCharCode(i)] = ctx.measureText(String.fromCharCode(i)).width / 100; } return o; });
   const q = o => '{' + Object.entries(o).map(([k, v]) => `[${JSON.stringify(k)}]=${v}`).join(',') + '}';
-  fs.writeFileSync('/tmp/news-cases.lua', `return {cases={},more="tools/styles/news.lua",widths={F=${q(wd.F)},M=${q(wd.M)}},files={"Pieces.lua","Pen.lua","Shared.lua","FieldNotes.lua","WarBanner.lua","Storybook.lua"}}`);
+  fs.writeFileSync('/tmp/news-cases.lua', `return {cases={},more="${process.env.MORE || 'tools/styles/news.lua'}",widths={F=${q(wd.F)},M=${q(wd.M)}},files={"Pieces.lua","Pen.lua","Shared.lua","FieldNotes.lua","WarBanner.lua","Storybook.lua"}}`);
   const S = JSON.parse(execFileSync('lua5.1', ['tools/styles/shot.lua', '/tmp/news-cases.lua'], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] })), A = {};
-  for (const f of ['Kit', 'Case']) A[f] = 'data:image/png;base64,' + fs.readFileSync(`${pieces}/page-${f}.png`, 'base64');
-  const u = await p.evaluate(async ([S, A, cols]) => { const PG = {}; for (const n in A) { const i = new Image(); i.src = A[n]; await i.decode(); PG[n] = i; }
-    const W = 1200, H = 700, o = document.createElement('canvas'); o.width = W * cols; o.height = H * Math.ceil(S.length / cols); const O = o.getContext('2d'), tc = document.createElement('canvas'), tg = tc.getContext('2d', { willReadFrequently: true });
+  for (const f of (process.env.PAGES || 'Kit,Case').split(',')) A[f] = 'data:image/png;base64,' + fs.readFileSync(`${pieces}/page-${f}.png`, 'base64');
+  const u = await p.evaluate(async ([S, A, cols, VIEW]) => { const PG = {}; for (const n in A) { const i = new Image(); i.src = A[n]; await i.decode(); PG[n] = i; }
+    const [W, H] = VIEW, o = document.createElement('canvas'); o.width = W * cols; o.height = H * Math.ceil(S.length / cols); const O = o.getContext('2d'), tc = document.createElement('canvas'), tg = tc.getContext('2d', { willReadFrequently: true });
     S.forEach((L, n) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#26282c'; g.fillRect(0, 0, W, H); g.translate(W / 2, H / 2);
       for (const q of L) { g.save(); if (q.clip) { g.beginPath(); g.rect(...q.clip); g.clip(); } const [r, gg, bb, a] = q.c, col = `rgb(${r * 255},${gg * 255},${bb * 255})`; g.globalAlpha = a; if (q.add) g.globalCompositeOperation = 'lighter';
         if (q.s !== undefined) { g.font = `${q.px}px ${q.font === 'M' ? MORPH : FRIZ}`; g.textAlign = { LEFT: 'left', RIGHT: 'right', CENTER: 'center' }[q.at]; const y = q.y + q.px * .35; if (q.line) { g.lineWidth = 2; g.lineJoin = 'round'; g.strokeText(q.s, q.x, y); } g.fillStyle = col; g.fillText(q.s, q.x, y); g.restore(); continue; }
@@ -18,5 +19,5 @@ const { chromium } = require('playwright'), fs = require('fs'), { execFileSync }
         const [x0, y0, x1, y1, x2, y2, x3, y3] = q.p; if (Math.abs(x1 + x2 - x0 - x3) + Math.abs(y1 + y2 - y0 - y3) < .3) { g.transform((x1 - x0) / w, (y1 - y0) / w, (x2 - x0) / h, (y2 - y0) / h, x0, y0); g.drawImage(tc, 0, 0); }
         else for (const [tri, m] of [[[x0, y0, x1, y1, x2, y2], [(x1 - x0) / w, (y1 - y0) / w, (x2 - x0) / h, (y2 - y0) / h, x0, y0]], [[x1, y1, x3, y3, x2, y2], [(x3 - x2) / w, (y3 - y2) / w, (x3 - x1) / h, (y3 - y1) / h, x1 + x2 - x3, y1 + y2 - y3]]]) { g.save(); g.beginPath(); g.moveTo(tri[0], tri[1]); g.lineTo(tri[2], tri[3]); g.lineTo(tri[4], tri[5]); g.clip(); g.transform(...m); g.drawImage(tc, 0, 0); g.restore(); }
         g.restore(); }
-      O.drawImage(c, (n % cols) * W, Math.floor(n / cols) * H); }); return o.toDataURL('image/jpeg', .9); }, [S, A, +cols]);
+      O.drawImage(c, (n % cols) * W, Math.floor(n / cols) * H); }); return o.toDataURL('image/jpeg', .9); }, [S, A, +cols, (process.env.VIEW || '1200,700').split(',').map(Number)]);
   fs.writeFileSync(out, Buffer.from(u.split(',')[1], 'base64')); await b.close(); })();

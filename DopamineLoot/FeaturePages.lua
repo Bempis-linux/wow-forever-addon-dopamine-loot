@@ -415,6 +415,37 @@ local function Level()
     run = function() ns.RunAction("levelup"); return 7.5 end })
 end
 
+---------------------------------------------------------------------------
+-- New appearances
+---------------------------------------------------------------------------
+local function Looks()
+  local what = "3"
+  local page
+  local rail = TurnOn("Clothes rail", function() return not ns.settings.noLookRail end)
+  local function Play(screen)
+    if what ~= "popup" then ns.RunAction("looktest", what); return 8 end
+    if screen then ns.RunAction("lookpopup", "4"); return ns.PopupsBusy end
+    ns.TestItemData(4, function(d)
+      d.look = true
+      if page.panel:IsVisible() and what == "popup" then ns.PreviewNewPopup(d, page.box, ns.quiet, { boxK = 0.62, settled = true }) end
+    end)
+    return 6
+  end
+  page = Feature({ key = "looks", stage = "looks", scale = 1.1, height = 250,
+    stop = function() ns.ClothesRail.Stop(); ns.StopPreview(); ns.StopTest() end,
+    tabs = { { "When", {
+      Flag("noLookRail", "Clothes rail", "A look you get without the item slides in on a rail. Several come together."),
+      Choose("lookMin", "Looks on the rail", "The lowest rarity that gets the rail.", { { 0, "Everything" }, { 1, Up(1) }, { 2, Up(2) }, { 3, Up(3) }, { 4, Up(4) } }, 2, { need = rail }),
+      Flag("noLookMark", "Mark on loot popups", "When the item is yours too, its popup says the look is new.",
+        { play = true, need = function() if not ns.settings.newPopup then return "Only the new loot popups have it." end end }),
+    } } },
+    controls = function(_, bar, play)
+      return Row(K.Segments(bar, { { "1", "One look" }, { "2", "Two" }, { "3", "Three" }, { "popup", "On a popup" } }, function() return what end,
+        function(v) what = v; page:Sync(); play() end))
+    end,
+    run = Play })
+end
+
 ns.OnInit(function()
-  Rain(); Pack(); Gathering(); Crafting(); Skills(); Bag(); XP(); Level()
+  Looks(); Rain(); Pack(); Gathering(); Crafting(); Skills(); Bag(); XP(); Level()
 end)

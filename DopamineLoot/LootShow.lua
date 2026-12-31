@@ -68,6 +68,112 @@ local function Stand(kind, x, y, z, mid, maxMid)
   return half, half, x, max(y, z), low -- point down
 end
 
+-- An item's model: loading, measuring, posing and lighting it. Its owner has item, model (a PlayerModel) and gets these
+-- functions; mode says how far it is (the clothes rail in LookRail.lua hangs its pieces with them too)
+local Item3D = {}
+ns.Item3D = Item3D
+
+-- Before its moment the model waits past the edge of the screen: it has to be shown to load, and see-through
+-- alone doesn't hide it (in game the weapon stood there from the start)
+function Item3D:ParkModel()
+  local m = self.model
+  self.lastAlpha = nil
+  m:SetSize(200, 200)
+  m:ClearAllPoints()
+  m:SetPoint("BOTTOMRIGHT", UIParent, "TOPLEFT", -100, 100)
+end
+
+-- Load the item's model. Until it is measured the popup waits (Update)
+function Item3D:LoadModel()
+  local item, m = self.item, self.model
+  self.pose, self.kind, self.actorAge = nil, Kind(item), nil
+  self.mode = self.kind and m.SetItem and "loading" or "card"
+  if self.mode == "card" then return end
+  self:ParkModel()
+  m:Show()
+  m:ClearModel()
+  if not pcall(m.SetItem, m, item.id) then self.mode = "card" end
+end
+
+-- loading -> measuring -> model, or card when either takes too long
+function Item3D:CheckModel()
+  local m = self.model
+  if self.mode == "loading" then
+    local file = m.GetModelFileID and m:GetModelFileID()
+    if not file or file == 0 then return end
+    if not scene then
+      scene = CreateFrame("ModelScene", nil, UIParent) -- tiny but shown: a hidden one may never load its models
+      scene:SetSize(4, 4)
+      scene:SetPoint("BOTTOMRIGHT")
+    end
+    if not self.actor then
+      local ok, a = pcall(scene.CreateActor, scene)
+      self.actor = ok and a or nil
+    elseif self.actor.ClearModel then
+      self.actor:ClearModel() -- (or the last item's size could be read again)
+    end
+    if not self.actor or not pcall(self.actor.SetModelByFileID, self.actor, file) then self.mode = "card"; return end
+    self.mode, self.measured = "measuring", GetTime()
+  elseif self.mode == "measuring" then
+    local there = not self.actor.IsLoaded or self.actor:IsLoaded()
+    local x, y, z, mid
+    if there then x, y, z, mid = Box(self.actor, "GetActiveBoundingBox") end
+    if not x then
+      if GetTime() - self.measured > 0.5 then self.mode = "card" end
+      return
+    end
+    local _, _, _, maxMid = Box(self.actor, "GetMaxBoundingBox")
+    if maxMid and math.abs(maxMid - mid) > 1 then self.mode = "card"; return end -- it would be drawn out of view
+    local pitch, facing, h, w, low = Stand(self.kind, x, y, z, mid, maxMid)
+    local k = KINDS[self.kind]
+    -- the item's height as a share of a two-hander's, unless its width runs out first
+    local per = min(k[1] / h, k[2] / w)
+    self.pose = { pitch = pitch, facing = facing, tall = h * per, half = w * per / 2, per = per, low = low }
+    self.mode = "model"
+    self:Pose()
+  end
+end
+
+-- What doesn't change while it plays. The frame is a square twice a two-hander's height; a frame 170 high shows
+-- 35 units a yard at camera setting 2 (measured on 1.60.1), and that grows with the frame
+function Item3D:Pose()
+  local m, o = self.model, self.pose
+  m:SetPosition(0, 0, 0)
+  if m.SetPitch then m:SetPitch(o.pitch) end
+  if not self.ownLight and m.GetLight then
+    local ok, _, light = pcall(m.GetLight, m)
+    if ok and type(light) == "table" then self.ownLight = light end
+  end
+  -- set once: only the frame grows and shrinks with the item (a camera that follows along jitters)
+  m:SetCamDistanceScale(2 * 35 * 2 / 170 / o.per)
+end
+
+local HOT = 3 -- light strength when it is white-hot; about 1 is normal
+function Item3D:Shine(r, g, b, k)
+  local p = self
+  if (p.lit or 0) < 0.01 and k < 0.01 then return end
+  p.lit = k
+  local own, m = p.ownLight, p.model
+  if not own or not m.SetLight then return end
+  local L = p.light
+  if not L then
+    if not (CreateVector3D and CreateColor) then return end
+    L = { omnidirectional = own.omnidirectional or false, point = own.point or CreateVector3D(-1, 1, -1),
+      ambientColor = CreateColor(1, 1, 1), diffuseColor = CreateColor(1, 1, 1) }
+    p.light = L
+  end
+  local function Mix(c, to)
+    local cr, cg, cb = 1, 1, 1
+    if type(c) == "table" and c.r then cr, cg, cb = c.r, c.g, c.b end
+    to:SetRGB(cr + (r - cr) * k, cg + (g - cg) * k, cb + (b - cb) * k)
+  end
+  Mix(own.ambientColor, L.ambientColor)
+  Mix(own.diffuseColor, L.diffuseColor)
+  local a, d = own.ambientIntensity or 0.7, own.diffuseIntensity or 0.8
+  L.ambientIntensity, L.diffuseIntensity = a + (HOT - a) * k, d + (HOT - d) * k
+  pcall(m.SetLight, m, true, L)
+end
+
 local function Create()
   local p = CreateFrame("Frame", nil, UIParent)
   p:SetSize(2, 2)
@@ -118,108 +224,8 @@ local function Create()
     self.front:SetFrameLevel(base + 51)
     ns.Pen.SetLevel(self.over, base + 75)
   end
-
-  -- Before its moment the model waits past the edge of the screen: it has to be shown to load, and see-through
-  -- alone doesn't hide it (in game the weapon stood there from the start)
-  function p:ParkModel()
-    local m = self.model
-    self.lastAlpha = nil
-    m:SetSize(200, 200)
-    m:ClearAllPoints()
-    m:SetPoint("BOTTOMRIGHT", UIParent, "TOPLEFT", -100, 100)
-  end
-
-  -- Load the item's model. Until it is measured the popup waits (Update)
-  function p:LoadModel()
-    local item, m = self.item, self.model
-    self.pose, self.kind, self.actorAge = nil, Kind(item), nil
-    self.mode = self.kind and m.SetItem and "loading" or "card"
-    if self.mode == "card" then return end
-    self:ParkModel()
-    m:Show()
-    m:ClearModel()
-    if not pcall(m.SetItem, m, item.id) then self.mode = "card" end
-  end
-
-  -- loading -> measuring -> model, or card when either takes too long
-  function p:CheckModel()
-    local m = self.model
-    if self.mode == "loading" then
-      local file = m.GetModelFileID and m:GetModelFileID()
-      if not file or file == 0 then return end
-      if not scene then
-        scene = CreateFrame("ModelScene", nil, UIParent) -- tiny but shown: a hidden one may never load its models
-        scene:SetSize(4, 4)
-        scene:SetPoint("BOTTOMRIGHT")
-      end
-      if not self.actor then
-        local ok, a = pcall(scene.CreateActor, scene)
-        self.actor = ok and a or nil
-      elseif self.actor.ClearModel then
-        self.actor:ClearModel() -- (or the last item's size could be read again)
-      end
-      if not self.actor or not pcall(self.actor.SetModelByFileID, self.actor, file) then self.mode = "card"; return end
-      self.mode, self.measured = "measuring", GetTime()
-    elseif self.mode == "measuring" then
-      local there = not self.actor.IsLoaded or self.actor:IsLoaded()
-      local x, y, z, mid
-      if there then x, y, z, mid = Box(self.actor, "GetActiveBoundingBox") end
-      if not x then
-        if GetTime() - self.measured > 0.5 then self.mode = "card" end
-        return
-      end
-      local _, _, _, maxMid = Box(self.actor, "GetMaxBoundingBox")
-      if maxMid and math.abs(maxMid - mid) > 1 then self.mode = "card"; return end -- it would be drawn out of view
-      local pitch, facing, h, w, low = Stand(self.kind, x, y, z, mid, maxMid)
-      local k = KINDS[self.kind]
-      -- the item's height as a share of a two-hander's, unless its width runs out first
-      local per = min(k[1] / h, k[2] / w)
-      self.pose = { pitch = pitch, facing = facing, tall = h * per, half = w * per / 2, per = per, low = low }
-      self.mode = "model"
-      self:Pose()
-    end
-  end
-
-  -- What doesn't change while it plays. The frame is a square twice a two-hander's height; a frame 170 high shows
-  -- 35 units a yard at camera setting 2 (measured on 1.60.1), and that grows with the frame
-  function p:Pose()
-    local m, o = self.model, self.pose
-    m:SetPosition(0, 0, 0)
-    if m.SetPitch then m:SetPitch(o.pitch) end
-    if not self.ownLight and m.GetLight then
-      local ok, _, light = pcall(m.GetLight, m)
-      if ok and type(light) == "table" then self.ownLight = light end
-    end
-    -- set once: only the frame grows and shrinks with the item (a camera that follows along jitters)
-    m:SetCamDistanceScale(2 * 35 * 2 / 170 / o.per)
-  end
-
+  for name, fn in pairs(Item3D) do p[name] = fn end
   return p
-end
-
-local HOT = 3 -- light strength when it is white-hot; about 1 is normal
-local function Light(p, r, g, b, k)
-  if (p.lit or 0) < 0.01 and k < 0.01 then return end
-  p.lit = k
-  local own, m = p.ownLight, p.model
-  if not own or not m.SetLight then return end
-  local L = p.light
-  if not L then
-    if not (CreateVector3D and CreateColor) then return end
-    L = { omnidirectional = own.omnidirectional or false, point = own.point or CreateVector3D(-1, 1, -1),
-      ambientColor = CreateColor(1, 1, 1), diffuseColor = CreateColor(1, 1, 1) }
-    p.light = L
-  end
-  local function Mix(c, to)
-    local cr, cg, cb = 1, 1, 1
-    if type(c) == "table" and c.r then cr, cg, cb = c.r, c.g, c.b end
-    to:SetRGB(cr + (r - cr) * k, cg + (g - cg) * k, cb + (b - cb) * k)
-  end
-  Mix(own.ambientColor, L.ambientColor)
-  Mix(own.diffuseColor, L.diffuseColor)
-  local a, d = own.ambientIntensity or 0.7, own.diffuseIntensity or 0.8
-  L.ambientIntensity, L.diffuseIntensity = a + (HOT - a) * k, d + (HOT - d) * k
-  pcall(m.SetLight, m, true, L)
 end
 
 -- Put the item where the landing has it this frame
@@ -244,7 +250,7 @@ local function PlaceItem(p, x, y, h, turn, _, light, alpha, glow, r, g, b)
     m:ClearAllPoints()
     m:SetPoint("CENTER", p.stage, "CENTER", x, ground + tall / 2 + o.low * o.per * h)
     m:SetFacing(o.facing + turn)
-    Light(p, r, g, b, min(1, glow))
+    p:Shine(r, g, b, min(1, glow))
   else
     tall = h * 0.6
     local c = p.card
@@ -434,6 +440,7 @@ local function Update(_, dt)
   dt = min(dt, 0.1)
   StepLines(dt)
   if not p or not p.item then
+    if waiting[1] and not waiting[1].box and ns.ClothesRail.Busy(true) then return end -- (it leaves the place first)
     local nextItem = table.remove(waiting, 1)
     if nextItem then Start(nextItem) elseif not ns.LootStack.Busy() then driver:SetScript("OnUpdate", nil) end
     return
@@ -522,6 +529,7 @@ function ns.ShowLine(item)
 end
 
 function ns.ShowNewPopup(item)
+  if item.test and not item.box then ns.ClothesRail.Stop() end
   if popup and popup.item and (item.test or popup.item.box) and not item.follow then -- a test doesn't wait for the one on screen
     Stop(popup)
     if item.test then wipe(waiting) end
@@ -530,6 +538,18 @@ function ns.ShowNewPopup(item)
   if #waiting >= MAX_WAITING then table.remove(waiting, 1) end
   waiting[#waiting + 1] = item
   driver:SetScript("OnUpdate", Update)
+end
+
+-- The game says this item's look is new, after its popup came (Appearances.lua). False once it's too late to say so there
+function ns.MarkLook(id)
+  local p = popup
+  if p and p.item and p.item.id == id and not p.item.test and (not p.P or p.P.n < 0) then
+    p.item.look = true
+    if p.P then ns.StyleKit.Relay(p.P, p.item); Place(p) end
+    return true
+  end
+  for _, item in ipairs(waiting) do if item.id == id and not item.test then item.look = true; return true end end
+  return ns.LootStack.Mark(id)
 end
 
 function ns.NewPopupBusy() return popup and popup.item and not popup.item.box or #waiting > 0 or ns.LootStack.Busy() end

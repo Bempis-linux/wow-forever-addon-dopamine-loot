@@ -76,11 +76,13 @@ PopupStyles\Embers.lua
 PopupStyles\Strips.lua
 LootStack.lua
 LootShow.lua
+ClothesRail.lua
 WhatsNew.lua
 NewsCase.lua
 RainCore.lua
 Rain.lua
 LootFeed.lua
+Appearances.lua
 Bag.lua
 Gather.lua
 GatherHerb.lua
