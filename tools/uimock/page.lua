@@ -1,6 +1,7 @@
 -- The Loot popups page in the stand-in: lua5.1 tools/uimock/page.lua [new|old] [tab 1-4] [list]
 dofile("tools/uimock/mock.lua")
 local mode, tab, extra = arg[1] or "new", tonumber(arg[2] or 1), arg[3]
+THEME = os.getenv("THEME")
 wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
 GetTime = function() return 0 end
 STANDARD_TEXT_FONT = "f"
@@ -14,7 +15,7 @@ local r = SettingsPanel:CreateTexture(nil, "BACKGROUND"); r:SetColorTexture(0.06
 Settings = { RegisterCanvasLayoutSubcategory = function(_, panel) panel:SetParent(SettingsPanel); panel:SetPoint("TOPLEFT", 235, -80); panel:SetSize(665, 601); PANEL = panel; return { GetID = function() return 1 end } end }
 local inits, played = {}, {}
 local colors = { [0] = { .6, .6, .6 }, { 1, 1, 1 }, { .12, 1, 0 }, { 0, .44, .87 }, { .64, .21, .93 }, { 1, .5, 0 } }
-local ns = { settings = { newPopup = mode == "new" }, ItemData = function(id, _, _, f) f({ id = id, quality = 5, name = "x" }) end, Mover = { Unlock = function() end }, OnInit = function(f) inits[#inits + 1] = f end, AddAction = function() end, RunAction = function(...) played[#played + 1] = table.concat({ ... }, " ") end,
+local ns = { settings = { newPopup = mode == "new", popupTheme = THEME }, ItemData = function(id, _, _, f) f({ id = id, quality = 5, name = "x" }) end, Mover = { Unlock = function() end }, OnInit = function(f) inits[#inits + 1] = f end, AddAction = function() end, RunAction = function(...) played[#played + 1] = table.concat({ ... }, " ") end,
   QualityColor = function(q) local c = colors[q]; return c[1], c[2], c[3] end, ArrivalFor = function(q) return ({ [2] = "fireflies", [3] = "sapphire", [4] = "implode", [5] = "supernova" })[q] end,
   MinQuality = function() return 2 end, PopupMax = function() return 2 end, PopupScale = function() return 0.8 end, ModelZoom = function() return .7 end, WeaponTilt = function() return 90 end, SpinSpeed = function() return .9 end,
   PopupStyle = function() return "relic" end, HoldTime = function(q) return 5 * ({ .5, .5, .8, 1.2, 1.6 })[q] end, PopupCompact = function() return false end,
@@ -28,7 +29,7 @@ local function Table(file, from) -- a data table out of a file that needs the wh
   assert(loadstring("local ns = ...\n" .. s:sub(i, e + 1)))(ns)
 end
 for _, f in ipairs { "Themes", "PopupStyles/Pen", "PopupStyles/Shared", "PopupStyles/FieldNotes", "PopupStyles/WarBanner", "PopupStyles/Storybook", "PopupStyles/VaultLock", "PopupStyles/PowerBars",
-  "PopupStyles/VelvetCase", "PopupStyles/CoinStrap", "PopupStyles/Bounty", "PopupStyles/Journal", "PopupStyles/Embers", "PageKit" } do Load(f .. ".lua") end
+  "PopupStyles/VelvetCase", "PopupStyles/CoinStrap", "PopupStyles/Bounty", "PopupStyles/Journal", "PopupStyles/Embers", "Emblems", "PageKit" } do Load(f .. ".lua") end
 Table("Arrivals.lua", "ns.ARRIVALS = {"); Table("Sounds.lua", "ns.POPUP_SOUNDS = {"); Table("Sounds.lua", "ns.SOUND_ROWS = {"); Table("View.lua", "ns.STYLES = {"); Table("Settings.lua", "ns.QUALITY_CHOICES = {"); Table("Popup.lua", "ns.POPUP_POSITIONS = {")
 Load("Look.lua")
 for _, f in ipairs(inits) do f() end

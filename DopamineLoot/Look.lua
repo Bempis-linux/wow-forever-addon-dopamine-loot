@@ -145,9 +145,9 @@ local function Themes()
   for _, t in ipairs(ns.THEMES) do
     local names = {}
     for q = 2, 5 do names[#names + 1] = Colored(q, ns.LANDING_NAMES[t[q][1]]) end
-    list[#list + 1] = { t.key, t.name, table.concat(names, ", ") }
+    list[#list + 1] = { t.key, t.name, table.concat(names, ", "), t.key }
   end
-  list[#list + 1] = { "shuffle", "Shuffle", "A different animation every time, from every theme." }
+  list[#list + 1] = { "shuffle", "Shuffle", "A different animation every time, from every theme.", "shuffle" }
   return list
 end
 
@@ -206,10 +206,10 @@ local function ThemeRow(q)
     choices = function()
       local list, own = {}, ns.settings[key]
       for _, id in ipairs(ns.ThemeByKey(Theme())[q]) do
-        list[#list + 1] = { id, ns.LANDING_NAMES[id] }
+        list[#list + 1] = { id, ns.LANDING_NAMES[id], nil, id }
         if id == own then own = nil end
       end
-      if own and ns.LANDING_NAMES[own] then list[#list + 1] = { own, ns.LANDING_NAMES[own] } end -- (one from another theme)
+      if own and ns.LANDING_NAMES[own] then list[#list + 1] = { own, ns.LANDING_NAMES[own], nil, own } end -- (one from another theme)
       return list
     end,
     get = function() local own = ns.settings[key]; return own and ns.LANDING_NAMES[own] and own or First() end,
@@ -297,8 +297,9 @@ for q = 2, 5 do
       Try(q, id)
     end,
     choices = function()
-      local list = { { "theme", "From your theme" } }
-      for _, t in ipairs(ns.THEMES) do for _, id in ipairs(t[q]) do list[#list + 1] = { id, ns.LANDING_NAMES[id], t.name } end end
+      local t = ns.ThemeByKey(Theme())
+      local list = { { "theme", "From your theme", nil, t and t[q][1] or "shuffle" } }
+      for _, t in ipairs(ns.THEMES) do for _, id in ipairs(t[q]) do list[#list + 1] = { id, ns.LANDING_NAMES[id], t.name, id } end end
       return list
     end }, "landing" .. q, "theme")
 end

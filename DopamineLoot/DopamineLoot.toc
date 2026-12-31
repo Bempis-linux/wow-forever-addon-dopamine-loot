@@ -95,6 +95,7 @@ SkillScene.lua
 Skill.lua
 Settings.lua
 Arrivals.lua
+Emblems.lua
 PageKit.lua
 Look.lua
 RainFx.lua

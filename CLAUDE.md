@@ -64,6 +64,7 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   GatherPage.lua           "Professions" page (native): gathering, crafting, skill-up look, tests
   Settings.lua             first page + helpers: ns.Native (plain pages on our own frames: Toggle, Slider, Choice, Button),
                            ns.UI (custom controls incl. Dropdown)
+  Emblems.lua              the small emblems of landings and themes on the popups page (tools/emblems, Media/Emblems.blp)
   PageKit.lua              ns.Kit: the 1.7.0 settings pages (docs/settings-pages.md): test bar, live preview, tabs, rows, our own
                            list of choices; fades the game's panel while a test plays on the screen
   Look.lua                 "Loot popups" page (PageKit): New or Old popups, theme, animation per rarity, when, place

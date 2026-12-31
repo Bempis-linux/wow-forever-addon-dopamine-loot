@@ -6,7 +6,7 @@
 --
 -- ns.Kit.Page{ name, intro, switch, bar, preview, tabs } -> page. A row is a table:
 --   kind "check" | "choice" | "slider" | "item" | "button" | "title", name, about (text or function), get, set,
---   choices ({ { value, name, about } } or a function), min, max, step, text(v), when() (is it shown), tint(v), stay
+--   choices ({ { value, name, about, emblem } } or a function), min, max, step, text(v), when() (is it shown), tint(v), stay
 local _, ns = ...
 
 local K = {}
@@ -60,6 +60,21 @@ local function Art(parent, name, size, c)
   t:SetTexture(MEDIA .. name)
   t:SetSize(size, size)
   Tint(t, c)
+  return t
+end
+-- An emblem of a landing or theme (Emblems.lua), in its own colors
+local function Emblem(parent, size)
+  local t = parent:CreateTexture(nil, "ARTWORK")
+  t:SetSize(size, size)
+  function t:Set(id)
+    local at = id and ns.EMBLEMS[id]
+    self:SetShown(at ~= nil)
+    if not at then return false end
+    self:SetTexture(MEDIA .. "Emblems", nil, nil, "TRILINEAR")
+    local x, y = at % 8, floor(at / 8)
+    self:SetTexCoord(x / 8, (x + 1) / 8, y / 8, (y + 1) / 8)
+    return true
+  end
   return t
 end
 K.Rect, K.Text, K.Border = Rect, Text, Border
@@ -126,7 +141,7 @@ function K.Check(parent, get, set)
   return b
 end
 
--- A few choices side by side, the picked one lit. choices: { { value, name } }; tint(value) -> r, g, b
+-- A few choices side by side, the picked one lit. choices: { { value, name, nil, emblem } }; tint(value) -> r, g, b
 function K.Segments(parent, choices, get, set, tint, width)
   local f = CreateFrame("Frame", nil, parent)
   f:SetHeight(26)
@@ -141,9 +156,15 @@ function K.Segments(parent, choices, get, set, tint, width)
     b.bg:SetAllPoints()
     b.ring = Border(b, COL.line, 0.8)
     b.label = Text(b, width and 13 or 12.5, COL.muted, "CENTER")
-    b.label:SetPoint("CENTER")
+    b.label:SetPoint("CENTER", o[4] and 11 or 0, 0)
     b.label:SetText(o[2])
     b.wide = b.label:GetStringWidth()
+    if o[4] then
+      local e = Emblem(b, 18)
+      e:SetPoint("RIGHT", b.label, "LEFT", -4, 0)
+      e:Set(o[4])
+      b.wide = b.wide + 22
+    end
     sum = sum + b.wide
     function b:Draw()
       local on = get() == self.v
@@ -228,10 +249,10 @@ local function ListRow(i)
   r = CreateFrame("Button", nil, list.scroll.child)
   r.bg = Rect(r, "BACKGROUND", COL.hover)
   r.bg:SetAllPoints()
+  r.emblem = Emblem(r, 26)
+  r.emblem:SetPoint("LEFT", 8, 0)
   r.name = Text(r, 13, COL.text)
-  r.name:SetPoint("TOPLEFT", 10, -5)
   r.line = Text(r, 11.5, COL.muted)
-  r.line:SetPoint("TOPLEFT", 10, -21)
   r.line:SetWordWrap(true)
   function r:Draw()
     Tint(self.bg, self.on and COL.pick or COL.hover)
@@ -290,9 +311,12 @@ local function OpenList(row, at, pick)
     local r = ListRow(i)
     r.v, r.on, r.hot = o[1], o[1] == now, false
     r.name:SetText(o[2])
-    r.line:SetWidth(w - 34)
+    local x = r.emblem:Set(o[4]) and 44 or 10
+    r.name:SetPoint("TOPLEFT", x, o[4] and not o[3] and -13 or -5)
+    r.line:SetPoint("TOPLEFT", x, -21)
+    r.line:SetWidth(w - 24 - x)
     r.line:SetText(o[3] or "")
-    local h = o[3] and 28 + r.line:GetStringHeight() or 25
+    local h = o[3] and 28 + r.line:GetStringHeight() or o[4] and 40 or 25
     r:SetPoint("TOPLEFT", 0, -y)
     r:SetSize(w - 14, h)
     r:Draw()
@@ -349,16 +373,18 @@ local function Stepper(parent, row, set)
   v.bg:SetAllPoints()
   Border(v, COL.edge)
   v.label = Text(v, 13, COL.text)
-  v.label:SetPoint("LEFT", 10, 0)
   v.label:SetPoint("RIGHT", -26, 0)
+  v.emblem = Emblem(v, 20)
+  v.emblem:SetPoint("LEFT", 7, 0)
   local down = Art(v, "WinDown", 10, COL.gold)
   down:SetPoint("RIGHT", -9, 0)
   v:SetScript("OnEnter", function(self) Tint(self.bg, COL.hover) end)
   v:SetScript("OnLeave", function(self) Tint(self.bg, COL.bg) end)
   v:SetScript("OnClick", function(self) OpenList(row, self, set) end)
   function f:Sync()
-    local text = ""
-    for _, o in ipairs(Choices(row)) do if o[1] == row.get() then text = o[2] end end
+    local text, emblem = "", nil
+    for _, o in ipairs(Choices(row)) do if o[1] == row.get() then text, emblem = o[2], o[4] end end
+    v.label:SetPoint("LEFT", v.emblem:Set(emblem) and 34 or 10, 0)
     v.label:SetText(text)
   end
   return f
@@ -455,12 +481,15 @@ local function Options(parent, row, set)
   f.sets = {}
   local only = Text(f, 13, COL.text, "RIGHT")
   only:SetPoint("RIGHT", -11, 0)
+  local mark = Emblem(f, 18)
+  mark:SetPoint("RIGHT", only, "LEFT", -4, 0)
   function f:Sync()
     local options, key = Choices(row), ""
     for _, o in ipairs(options) do key = key .. o[1] .. " " end
     for k, s in pairs(self.sets) do s:SetShown(k == key) end
     only:SetText(#options == 1 and options[1][2] or "")
-    if #options < 2 then self:SetWidth(only:GetStringWidth() + 12); return end
+    local marked = mark:Set(#options == 1 and options[1][4] or nil)
+    if #options < 2 then self:SetWidth(only:GetStringWidth() + (marked and 34 or 12)); return end
     local s = self.sets[key]
     if not s then
       s = K.Segments(self, options, row.get, set)

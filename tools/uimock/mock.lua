@@ -116,6 +116,7 @@ function M:Click(b) self.scripts.OnClick(self, b or "LeftButton") end
 function M:SetAlpha(a) assert(a >= 0 and a <= 1.001, a); self.alpha = a end
 function M:GetAlpha() return self.alpha end
 function M:SetTexture(t) self.tex = t end
+function M:SetTexCoord(l, r, t, b) self.tc = b and { l, r, t, b } or nil end
 function M:SetColorTexture(r, g, b, a) self.tex = "Interface\\Buttons\\WHITE8X8"; self.v = { r, g, b, a or 1 } end
 function M:SetVertexColor(r, g, b, a) assert(b); self.v = { r, g, b, a or 1 } end
 function M:IsOwned() return false end
@@ -153,7 +154,7 @@ function Dump()
       if not o.wrap then lines = { o.text } end
       for i, s in ipairs(lines) do lines[i] = ("%q"):format(s):gsub("\\\n", "\\n") end
       t = (',"lines":[%s],"size":%g,"jh":"%s"'):format(table.concat(lines, ","), o.size * o:GetEffectiveScale(), o.jh or (o.kind == "EditBox" and "CENTER" or "LEFT"))
-    else t = (',"tex":%q'):format((o.tex and tostring(o.tex) or ""):gsub("\\", "/")) end
+    else t = (',"tex":%q'):format((o.tex and tostring(o.tex) or ""):gsub("\\", "/")); if o.tc then t = t .. (',"tc":[%g,%g,%g,%g]'):format(unpack(o.tc)) end end
     out[#out + 1] = ('{"x":%.1f,"y":%.1f,"w":%.1f,"h":%.1f,"c":[%.3f,%.3f,%.3f,%.3f]%s%s}'):format(e.l, UIParent.h - e.b - e.h, e.w, e.h, c[1], c[2], c[3], (c[4] or 1) * e.a, t,
       e.clip and (',"clip":[%.1f,%.1f,%.1f,%.1f]'):format(e.clip[1], UIParent.h - e.clip[4], e.clip[3] - e.clip[1], e.clip[4] - e.clip[2]) or "")
   end
