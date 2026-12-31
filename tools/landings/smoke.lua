@@ -11,7 +11,7 @@ function M:CreateTexture() return Obj("tex") end
 function M:CreateFontString() return Obj("fs") end
 function M:Show() self.shown = true end function M:Hide() self.shown = false end
 function M:SetShown(v) assert(v ~= nil); self.shown = v end function M:IsShown() return self.shown end
-function M:GetFrameLevel() return 5 end function M:GetFrameStrata() return "MEDIUM" end function M:GetEffectiveScale() return 0.64 end
+function M:GetFrameLevel() return 5 end function M:GetFrameStrata() return "MEDIUM" end function M:GetEffectiveScale() return 0.64 end function M:GetTop() return 768 end
 function M:GetCenter() return 900, 450 end function M:GetWidth() return 1365 end function M:GetHeight() return 768 end
 function M:SetFrameLevel(n) assert(n) end
 function M:SetVertexOffset(i, x, y) assert(i and x == x and y == y) end

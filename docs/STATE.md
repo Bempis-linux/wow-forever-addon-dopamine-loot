@@ -128,6 +128,9 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
 - Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
   with a made-up piece. The settings preview opens too.
 - Hover sounds are the mockup's own (`tools/styles/sounds.js`), one small file per beat; War banner has none, as locked.
+- **Sunbreak's beam fixed (2026-12-31), not seen in game yet**: it was cut short in some frames and whole in others. Now one stretched
+  picture from past the top of the screen, and the glow where it enters hangs at the screen's top (`SkyLift` in Landing.lua). New
+  `.blp` files: full restart of the game. The other From the Sky landings don't change length; no other landing has such a beam.
 - **Next step: release prep for 1.7.0, only once the user says their usage limit has reset** (user, 2026-12-31: "after the new fix and then
   prep for the new release ... we can start the release after it resets"). It ships without Blood Moon, Horde and Alliance (next
   release). For the prep: version, CHANGELOG.md, What's new text, README/CurseForge page; remind the user of the CurseForge line that

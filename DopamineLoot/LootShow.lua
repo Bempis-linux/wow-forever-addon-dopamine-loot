@@ -371,6 +371,7 @@ local function Start(item)
   p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, item.box and (item.boxK or PREVIEW_K) or Scale(), nil, 0, nil, 0, false
   p.fold, p.clear = nil, 0
   p.landing:SetFade(1)
+  p.landing.sky = item.box or UIParent
   p.S, p.P = ns.POPUP_STYLE[item.style or ""] or ns.PopupStyleNow(), nil
   p.hold = ns.HoldTime(item.quality)
   p.id = item.landing or ns.LandingFor(item.quality)

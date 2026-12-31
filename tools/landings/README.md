@@ -32,6 +32,9 @@ drawings that weren't the same the second time the landing ran. Then `lua5.1 too
 - More is recorded than the mockup's screen shows (`VX` in `comp.js`), and art fades out towards every side of that. Some mockups
   only paint what is on their screen; `load.js` lifts that where it is known (fire, `aglow`). Fire that runs into the side of
   its own box is softened there (`fire` in `comp.js`).
+- A beam from above the screen (`beam` in `comp.js`) is always one stretched sprite, 1800 px up from the spot. Painted in some frames,
+  it was cut there and jumped between long and short (Sunbreak). The glow where it enters (`SKY`) is hung at the top of the real
+  screen by the player (kind 3), or at the top of a preview's box.
 - Every painted picture is made anew for each of the 60 frames a second. Only big soft lights stay for two.
 - The long lists and the drawing travel zlib-compressed in the Lua file (`C_EncodingUtil.DecompressString`).
 - Georgia in the mockups is drawn with Gelasio (`gelasio-*.woff2`, SIL Open Font License), which has the same shapes.

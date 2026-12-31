@@ -108,9 +108,17 @@ local function DrawPicture(self, i, slot, pic, add, alpha)
   end
 end
 
+-- How much higher the top of the screen is over the spot than it was in the mockup (a preview: the top of its box)
+local function SkyLift(self)
+  local sky = self.sky or UIParent
+  local top, _, y = sky and sky:GetTop(), self.parent:GetCenter()
+  if not top or not y then return 0 end
+  return top * sky:GetEffectiveScale() / self.parent:GetEffectiveScale() - y - SPOT_Y * self.k
+end
+
 local function DrawFrame(self, f, alpha)
   local L, ops = self.L, self.L.ops
-  local k = self.k / 16
+  local k, lift = self.k / 16, nil
   local o = L.off[f] + 1
   for i = 1, 2 do
     local a, b = byte(ops, o, o + 1)
@@ -132,15 +140,15 @@ local function DrawFrame(self, f, alpha)
           if id < L.nSprites then
             local pg, x1, x2, y1, y2, w1, w2, h1, h2 = byte(L.sprites, id * 9 + 1, id * 9 + 9)
             local x, y, w, h = x1 * 256 + x2, y1 * 256 + y2, w1 * 256 + w2, h1 * 256 + h2
-            SetLook(t, self.files[pg], kind == 1)
+            SetLook(t, self.files[pg], kind % 2 == 1)
             t:SetTexCoord(x / PAGE_W, (x + w) / PAGE_W, y / L.pages[pg], (y + h) / L.pages[pg])
           else
             local s = STRIPS[id - L.nSprites + 1]
-            SetLook(t, LINES, kind == 1)
+            SetLook(t, LINES, kind % 2 == 1)
             t:SetTexCoord(0.25, 0.75, s[1] / 256, (s[1] + s[2]) / 256)
           end
         else
-          SetLook(t, t.page, kind == 1)
+          SetLook(t, t.page, kind % 2 == 1)
         end
         if kind == 2 then -- a shade over the whole screen
           t:SetVertexOffset(UL, -WIDE, WIDE)
@@ -150,6 +158,7 @@ local function DrawFrame(self, f, alpha)
         else
           -- the top left corner, then the way to the top right one (a, b) and to the bottom left one (c, d)
           local x, y = (x1 * 256 + x2 - 32768) * k, (32768 - y1 * 256 - y2) * k
+          if kind == 3 then lift = lift or SkyLift(self); y = y + lift end -- hangs at the top of the screen
           local ax, ay = (a1 * 256 + a2 - 32768) * k, (32768 - b1 * 256 - b2) * k
           local cx, cy = (c1 * 256 + c2 - 32768) * k, (32768 - d1 * 256 - d2) * k
           t:SetVertexOffset(UL, x, y)
