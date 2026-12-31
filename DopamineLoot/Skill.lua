@@ -5,6 +5,7 @@
 -- others the next rank cap (75, 150, 225, 300). Weapon and other skills are left out. Movable (Mover.lua).
 -- Shared by gathering and crafting (crafting bars: SkillBar.lua).
 local _, ns = ...
+local UIParent = ns.Stage("craft") -- (the whole screen, or a preview box: Core.lua)
 
 local BORDER = "Interface\\COMMON\\WhiteIconFrame"
 local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
@@ -267,7 +268,7 @@ local function Create()
     local life = revealing and revealAt + REVEAL_T or math.max(2.9, revealAt + 1.2) -- (a stop's finale, no reveal)
     -- (the banner's own fade leaves the reveal, a child, at full strength until its own fade)
     self:SetAlpha(1)
-    local own = math.min(1, t / 0.3, (life - t) / 0.4)
+    local own = math.max(0, math.min(1, t / 0.3, (life - t) / 0.4))
     shade:SetAlpha(own * flair * 0.55); title:SetAlpha(own); titleGlow:SetAlpha(own * flair * 0.8); bar:SetAlpha(scene and 0 or own); note:SetAlpha(own); unlock:SetAlpha(own); unlockBorder:SetAlpha(own); recipeLine:SetAlpha(own)
     if showing and not scene then
       local u = math.min(1, math.max(0, (t - 0.3) / 0.7))
@@ -282,7 +283,7 @@ local function Create()
     end
   end
   banner:SetScript("OnUpdate", Animate)
-  ns.Mover.Register({ key = "skill", frame = banner, label = "Skill-ups", point = "TOP", x = 0, y = -150, w = 310, h = 74,
+  ns.Mover.Register({ key = "skill", frame = banner, root = UIParent, label = "Skill-ups", point = "TOP", x = 0, y = -150, w = 310, h = 74,
     preview = function(on)
       if on then -- a still sample while it's being placed
         banner:SetScript("OnUpdate", nil); banner:SetAlpha(1); banner:Show(); reveal:Hide(); revealing = nil
@@ -398,6 +399,13 @@ function ns.ShowSkillUp(name, level, capped, recipeColor)
   if revealing then C_Timer.After(revealAt + 0.55, function() if revealing then ns:PlayGatherFx("Unlock") end end) end
 end
 
+ns.SkillBanner = function() return banner end
+function ns.HideSkillUp()
+  if not banner then return end
+  banner:Hide(); reveal:Hide(); revealing = nil
+  if scene then scene = nil; ns.SkillScene.Stop() end
+end
+
 function ns:CHAT_MSG_SKILL(text)
   if self.Secret(text) or type(text) ~= "string" then return end
   pattern = pattern or Pattern()
@@ -455,7 +463,7 @@ ns.AddAction("testskillup", function(arg)
     local steps = math.min(10, math.max(1, to - from))
     for i = 1, steps do
       local lv = (i == steps) and to or math.floor(from + (to - from) * i / steps)
-      C_Timer.After((i - 1) * 0.9, function() testLevel[name] = lv; ns.ShowSkillUp(name, lv, i == steps and RANKS[lv] ~= nil) end)
+      ns.TestAfter((i - 1) * 0.9, function() testLevel[name] = lv; ns.ShowSkillUp(name, lv, i == steps and RANKS[lv] ~= nil) end)
     end
   else
     testLevel[name] = level + 1
@@ -471,7 +479,7 @@ local CRAFTS = { "Tailoring", "Leatherworking", "Alchemy", "Engineering", "Cooki
 ns.AddAction("testcraftskill", function(arg)
   if arg == "all" then -- every crafting bar in turn, each at a different level
     for i, n in ipairs(CRAFTS) do
-      C_Timer.After((i - 1) * 3.2, function() testLevel[n] = math.random(20, 140); ns.ShowSkillUp(n, testLevel[n], false) end)
+      ns.TestAfter((i - 1) * 3.2, function() testLevel[n] = math.random(20, 140); ns.ShowSkillUp(n, testLevel[n], false) end)
     end
     return
   end

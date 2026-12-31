@@ -318,6 +318,8 @@ local function PlayTake(id)
   PlaySoundFile(DIR .. id .. "-" .. i .. ".ogg", ns.settings.soundChannel or "SFX")
 end
 
+ns.HearLanding = PlayTake
+
 -- With another one waiting, a popup folds into its line (LootStack.lua) once it has stood there whole this long
 local WHOLE = { [2] = 1.6, [3] = 2, [4] = 2.6, [5] = 3.4 }
 local FOLD_T = 0.17

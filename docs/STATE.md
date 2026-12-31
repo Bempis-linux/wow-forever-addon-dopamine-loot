@@ -36,7 +36,10 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
   Existing installs keep the old popups (`newPopup` is stored on the first 1.7.0 load, Core.lua); new installs get the new ones.
 - Left out: C'Thun's whispers always say the same three lines (the mockup picks from eight).
 - What's new window built 2026-12-31 (`WhatsNew.lua`, `NewsCase.lua`, docs/whats-new.md), not seen in game yet; its text is settled right before the
-  release (theme count, collected appearances). Next: the other settings pages on PageKit, then transmog.
+  release (theme count, collected appearances). Settings pages all built 2026-12-31 (docs/settings-pages.md), not
+  seen in game yet. **Next: transmog** (Hanger, Clothes Rail; locked by the user 2026-12-31), then three new themes.
+- Client crash 2026-12-31 (What's new, Easier settings): likely an item icon let go while still loading; `Pen.Icon` keeps icons on
+  textures of their own now (tools/test_icons.lua). Not confirmed in game.
 
 ## Mockup contract (read before ANY mockup work; user + Claude, 2026-12-20)
 Why: 1.5.x and 1.6.0 rounds ran long. The installed kit was 0.9.8, so the kickoff, critic, taste and animation-craft

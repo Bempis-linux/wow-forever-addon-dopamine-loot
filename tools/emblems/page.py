@@ -2,7 +2,7 @@
 import sys, struct, shutil
 import numpy as np, etcpak
 from PIL import Image
-src, dst = sys.argv[1:]
+src, dst = sys.argv[1:3]; name = (sys.argv[3:] or ['Emblems'])[0]  # (Features: features.js's icons)
 A = np.asarray(Image.open(src + '/emblems.png').convert('RGBA')).astype(np.float32); W = A.shape[0]
 pre = A.copy(); pre[..., :3] *= pre[..., 3:] / 255
 data, w = [], W
@@ -17,7 +17,7 @@ for m in range(int(W).bit_length()):  # down to one pixel (see tools/styles/pack
     pre = (pre[0::2, 0::2] + pre[1::2, 0::2] + pre[0::2, 1::2] + pre[1::2, 1::2]) / 4
 off, o = [], 1172
 for d in data: off.append(o); o += len(d)
-with open(dst + '/Media/Emblems.blp', 'wb') as f:
+with open(f'{dst}/Media/{name}.blp', 'wb') as f:
     f.write(b'BLP2' + struct.pack('<IBBBBII', 1, 2, 8, 7, 1, W, W) + struct.pack('<16I', *off, *[0] * (16 - len(data))) + struct.pack('<16I', *map(len, data), *[0] * (16 - len(data))) + b'\0' * 1024 + b''.join(data))
 Image.frombytes('RGBA', (W, W), data[0], 'bcn', (3, 'DXT5')).save(src + '/page.png')
-shutil.copy(src + '/Emblems.lua', dst + '/Emblems.lua')
+if name == 'Emblems': shutil.copy(src + '/Emblems.lua', dst + '/Emblems.lua')

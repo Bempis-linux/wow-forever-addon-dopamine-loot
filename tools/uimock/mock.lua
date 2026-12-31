@@ -60,9 +60,11 @@ function M:SetFont(f, s) assert(f and s > 0); self.font, self.size = f, s; retur
 function M:SetText(t) assert(self.kind ~= "fs" or self.font, "Font not set"); assert(type(t) == "string" or type(t) == "number", "text " .. type(t)); self.text = tostring(t) end
 function M:GetText() return self.text or "" end
 function M:SetTextColor(r, g, b, a) assert(b); self.c = { r, g, b, a or 1 } end
+function M:GetTextColor() local c = self.c or { 1, 1, 1, 1 }; return c[1], c[2], c[3], c[4] end
 function M:SetWordWrap(v) self.wrap = v end
 function M:SetJustifyH(v) self.jh = v end
 function M:GetStringWidth() local plain = (self.text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""); return #plain * self.size * 0.5 end
+function M:GetUnboundedStringWidth() return self:GetStringWidth() end
 function M:GetStringHeight() return #Lines(self) * self.size * 1.2 end
 -- left, bottom, width, height in screen units
 local function Rect(o)
@@ -95,6 +97,9 @@ M.Rect = Rect
 function M:GetLeft() local l = Rect(self); return l and l / self:GetEffectiveScale() end
 function M:GetBottom() local _, b = Rect(self); return b and b / self:GetEffectiveScale() end
 function M:GetTop() local _, b, _, h = Rect(self); return b and (b + h) / self:GetEffectiveScale() end
+function M:GetRight() local l, _, w = Rect(self); return l and (l + w) / self:GetEffectiveScale() end
+function M:GetRect() local l, b, w, h = Rect(self); if l then local s = self:GetEffectiveScale(); return l / s, b / s, w / s, h / s end end
+function M:IsMouseEnabled() return true end
 function M:GetWidth() local _, _, w = Rect(self); return (w or (self.w or 0) * self:GetEffectiveScale()) / self:GetEffectiveScale() end
 function M:GetHeight() local _, _, _, h = Rect(self); return (h or (self.h or 0) * self:GetEffectiveScale()) / self:GetEffectiveScale() end
 function M:GetCenter() local l, b, w, h = Rect(self); if l then local s = self:GetEffectiveScale(); return (l + w / 2) / s, (b + h / 2) / s end end
@@ -119,6 +124,16 @@ function M:SetTexture(t) self.tex = t end
 function M:SetTexCoord(l, r, t, b) self.tc = b and { l, r, t, b } or nil end
 function M:SetColorTexture(r, g, b, a) self.tex = "Interface\\Buttons\\WHITE8X8"; self.v = { r, g, b, a or 1 } end
 function M:SetVertexColor(r, g, b, a) assert(b); self.v = { r, g, b, a or 1 } end
+function M:GetVertexColor() local v = self.v or { 1, 1, 1, 1 }; return v[1], v[2], v[3], v[4] end
+function M:GetTexCoord() local t = self.tc or { 0, 1, 0, 1 }; return t[1], t[3], t[1], t[4], t[2], t[3], t[2], t[4] end
+function M:GetTexture() return self.tex end
+function M:GetFont() return self.font or "f", self.size or 12, "" end
+function M:SetStatusBarTexture(t) self.bar = self.bar or self:CreateTexture(nil, "ARTWORK"); self.bar.tex = t; self.bar:SetAllPoints(self) end
+function M:SetStatusBarColor(r, g, b, a) if self.bar then self.bar:SetVertexColor(r, g, b, a) end end
+function M:GetStatusBarTexture() return self.bar end
+local function Kin(o, tex) local out = {}; for _, c in ipairs(all) do if c.parent == o and (c.kind == "tex" or c.kind == "fs") == tex then out[#out + 1] = c end end; return unpack(out) end
+function M:GetChildren() return Kin(self, false) end
+function M:GetRegions() return Kin(self, true) end
 function M:IsOwned() return false end
 UIParent = New("Frame"); UIParent.w, UIParent.h = 1920, 1080
 

@@ -360,7 +360,7 @@ end
 local place = {
   Choice({ name = "Position", choices = Positions, about = "Or drag popups anywhere with Move frames." }, "popupPos", "midright"),
   { kind = "button", name = "Drag popups into place", button = "Move frames", about = "Shows a box for each frame you can move. Close this window to see them.",
-    run = function() ns.Mover.Unlock() end },
+    run = ns.MoveFrames },
   About(Choice({ name = "Mouse clicks", when = Old, choices = { { "through", "Click through" }, { "item", "Click popups" } } }, "popupMouse", "through"), {
     through = "Clicks reach the world behind. Pointing at a popup keeps it up.", item = "Click a popup to close it, Shift-click to link it in chat." }),
   { kind = "item", name = "Try any item", button = "Load", about = "Type an item ID to load it in the preview. On screen then shows it for real.",
@@ -394,12 +394,11 @@ end
 
 ns.OnInit(function()
   page = K.Page({
-    name = "Loot popups", intro = "A moment for each good item you loot.", preview = BOX_H, bar = Bar, changed = Changed,
-    switch = { get = function() return not ns.settings.noPopup end, set = function(on) ns.settings.noPopup = not on or nil end },
+    name = ns.FEATURES.popups.name, intro = ns.FEATURES.popups.intro, preview = BOX_H, bar = Bar, changed = Changed,
+    switch = { get = ns.FEATURES.popups.On, set = ns.FEATURES.popups.Set },
     tabs = { { "Look", look }, { "By rarity", rarity }, { "When", when }, { "Place", place } },
     shown = function() Play(true) end,
     hidden = function() gen = gen + 1; ns.StopPreview(); if view then view:Hide() end end,
   })
+  ns.FEATURES.popups.page = page
 end)
-
-function ns:OpenLook() if page then Settings.OpenToCategory(page.category:GetID()) end end

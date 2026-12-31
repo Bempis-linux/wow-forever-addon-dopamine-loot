@@ -75,6 +75,64 @@ end
 --   ns.AddAction("rain", function(arg) ... end)    ns.RunAction("rain", "8")
 -- The only slash command is /dl, which opens the settings; /dl new shows the What's new window again (the minimap button can be hidden).
 ---------------------------------------------------------------------------
+---------------------------------------------------------------------------
+-- Stages: what a feature draws on instead of UIParent (its file says local UIParent = ns.Stage("rain")). A stage lies
+-- over the whole screen; a settings page can put one in its preview box for a while (ns.HostStage), where the same
+-- effect plays small and cut off at the box's edges. Its frames are never handed to another parent: that would reset
+-- which layer they lie in.
+---------------------------------------------------------------------------
+-- The first preview of a settings page plays without its sound (ns.quiet): our sound files go through these
+function ns.PlayFile(...) if not ns.quiet then return PlaySoundFile(...) end end
+function ns.PlayGameSound(...) if not ns.quiet then return PlaySound(...) end end
+
+local stages = {}
+local era = 0
+-- A step of a test that comes later: dropped when a preview has started or ended since (it would play in the wrong place)
+function ns.TestAfter(secs, fn)
+  local my = era
+  C_Timer.After(secs, function() if my == era then fn() end end)
+end
+function ns.DropTests() era = era + 1 end -- what a test still had coming
+function ns.Stage(name)
+  local s = stages[name]
+  if not s then
+    s = CreateFrame("Frame", nil, UIParent)
+    s:SetAllPoints(UIParent)
+    stages[name] = s
+  end
+  return s
+end
+-- on(true) and on(false) dress the stage for the box and undo it (they run after the move, and before the way back)
+function ns.HostStage(name, box, k, on)
+  local s = ns.Stage(name)
+  if s.box then ns.HomeStage(name) end
+  era = era + 1
+  s:ClearAllPoints()
+  s:SetScale(k * box:GetEffectiveScale() / UIParent:GetEffectiveScale())
+  s:SetPoint("TOPLEFT", box, "TOPLEFT")
+  s:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT")
+  s:SetClipsChildren(true)
+  s.box, s.undress = box, on
+  if on then on(true, s) end
+end
+function ns.HomeStage(name)
+  local s = stages[name]
+  if not s or not s.box then return end
+  era = era + 1
+  local undress = s.undress
+  s.undress = nil
+  if undress then
+    local ok, err = pcall(undress, false, s) -- (whatever goes wrong, the stage goes home)
+    if not ok then geterrorhandler()(err) end
+  end
+  s.box = nil
+  s:SetClipsChildren(false)
+  s:SetScale(1)
+  s:ClearAllPoints()
+  s:SetAllPoints(UIParent)
+end
+function ns.Hosted(name) return stages[name] ~= nil and stages[name].box ~= nil end
+
 local actions = {}
 function ns.AddAction(name, fn) actions[name] = fn end
 function ns.RunAction(name, arg)

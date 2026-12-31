@@ -7,6 +7,7 @@
 --   bursts like a firework, the ores rain out). Rare: Gaps + Burst, dramatic (light spills from the gaps, the inhale,
 --   a big flash, shockwaves, the gem bursts into sparkles that stream to its row).
 local _, ns = ...
+local UIParent = ns.Stage("loot") -- (the whole screen, or a preview box: Core.lua)
 local D = ns.GDraw
 local MEDIA = D.MEDIA
 local clamp, lerp, eOut, eIn, eIO, eBack, rnd, R = D.clamp, D.lerp, D.eOut, D.eIn, D.eIO, D.eBack, D.rnd, D.R

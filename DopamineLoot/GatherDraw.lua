@@ -4,6 +4,7 @@
 -- x as the screen's, y DOWN from the node (the game's y = the node's y - page y). Three canvases on the effects
 -- strata: under (ground), one clipping frame per moment (a stone half sunk in its mound), over (sparks, flying pieces).
 local _, ns = ...
+local UIParent = ns.Stage("loot") -- (the whole screen, or a preview box: Core.lua)
 
 local D = {}
 ns.GDraw = D
@@ -169,12 +170,12 @@ function D.Target(m, p) -- the piece's row icon in page coordinates, else the to
   if row and row:IsShown() and row.icon:GetCenter() then
     local x, y = row.icon:GetCenter()
     local s = row:GetEffectiveScale() / k
-    return x * s, m.y - y * s
+    return x * s - UIParent:GetLeft(), m.y - y * s + UIParent:GetBottom()
   end
   local col = ns.LootColumn
   if col and col:GetLeft() then
     local s = col:GetEffectiveScale() / k
-    return (col:GetLeft() + 15) * s, m.y - (col:GetTop() - 60) * s
+    return (col:GetLeft() + 15) * s - UIParent:GetLeft(), m.y - (col:GetTop() - 60) * s + UIParent:GetBottom()
   end
   return m.x + 300, -200
 end
@@ -269,6 +270,18 @@ local function Create()
   driver = CreateFrame("Frame", nil, UIParent)
   driver:Hide()
   driver:SetScript("OnUpdate", Update)
+end
+-- A preview ended: its gathers go without counting
+function D.StopTests()
+  for i = #moments, 1, -1 do
+    local m = moments[i]
+    if m.test then
+      m.finished = true
+      if m.clip then m.clip.frame:Hide(); freeClips[#freeClips + 1] = m.clip; m.clip = nil end
+      table.remove(moments, i)
+    end
+  end
+  if driver then Update() end
 end
 function D.Clip(m) cv = m.clip or under end -- draw into this moment's clipping box
 

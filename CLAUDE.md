@@ -65,16 +65,14 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   SkillScene.lua           skill-up scenes per profession on the banner's bar (Mining first); Skill.lua runs them
   Skill.lua                skill-up banner (CHAT_MSG_SKILL): bar in the profession's color to the next unlock
   SkillBar.lua             skill bars: crafting ones made of the material with a tool at the tip (ns.MakeSkillBar)
-  GatherPage.lua           "Professions" page (native): gathering, crafting, skill-up look, tests
-  Settings.lua             first page + helpers: ns.Native (plain pages on our own frames: Toggle, Slider, Choice, Button),
-                           ns.UI (custom controls incl. Dropdown)
+  Settings.lua             the first page (PageKit): a switch per feature (ns.FEATURES), Move frames, sound
+  FeaturePages.lua         the page of every other feature: test bar, live preview (its stage moves into the box: ns.Stage,
+                           ns.HostStage in Core.lua), rows; tools/uimock/pages.lua opens and presses all of it
   Emblems.lua              the small emblems of landings and themes on the popups page (tools/emblems, Media/Emblems.blp)
   PageKit.lua              ns.Kit: the 1.7.0 settings pages (docs/settings-pages.md): test bar, live preview, tabs, rows, our own
                            list of choices; fades the game's panel while a test plays on the screen
   Look.lua                 "Loot popups" page (PageKit): New or Old popups, theme, animation per rarity, when, place
   Arrivals.lua             popup arrivals per rarity (ns.ARRIVALS, ns.ArrivalFor), old popups only
-  RainFx.lua               "Loot rain" page (native): when, where, afterwards, effects by group, tests
-  Pages.lua                "Sounds" page (native): the switch, volume slider, rain burst
   XPBar.lua                the XP bar (1.5.0): owns the game's fill, positions = level + fraction, scenes, pooled
                            per-frame drawing (X.D); XPKill.lua kills (its test page set aside in deprecated/xp-test-page/, 1.5.1); XPKit.lua the light kit
                            (additive glows, particles, mockup units, the flip); XPQuest/XPTenth/XPDiscover.lua the moments
@@ -141,11 +139,8 @@ Decisions (don't undo without asking; details in `docs/plan.md`):
   Vacuum (setting `rainGather`). The chest
   show (containers, shake, rarity tease) was set aside 2026-10-14: `deprecated/chest-show/`, not loaded.
 - Seen set and loot history per character; settings account-wide. No login toast.
-- **Settings layout** (0.4.15, from docs/mockups/settings.html; 1.3.0): pages Dopamine Loot (a main switch
-  for every feature, Move frames, quick tests), Loot popups (PageKit, 1.7.0; it took in Arrivals and the popup sounds), Loot rain, Sounds, Professions
-  (native: gathering details, Create All pile, skill-up bar look Crafted/Simple, tests); Advanced and Blizzard
-  assets removed for 1.0. Main on/off switches live on the first page only; a feature's page holds its details.
-  Native unless a page needs a live preview.
+- **Settings layout** (1.7.0, docs/settings-pages.md round 3): the first page holds the on/off switches, Move frames and sound;
+  every feature has its own page with its switch, tests, a live preview and details. All on `ns.Kit` (PageKit.lua).
 - **Settings pages only** (user, 2026-11-04; overrides the kit's command/page parity): `/dl` opens the
   settings and there are no other commands. Every setting and test is a control on a page (number field
   or drag slider, choice, Test button); visual settings update a live preview on the page. Test buttons

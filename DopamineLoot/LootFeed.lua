@@ -357,8 +357,9 @@ ns.AddAction("rain", function(arg)
   local picks = {}
   while #picks < n - 1 do picks[#picks + 1] = #own > 0 and own[math.random(#own)] or 2589 end -- Linen Cloth
   local items, waiting, started = {}, #picks + 1, false
+  local small = ns.Hosted("rain")
   local function Go()
-    if started then return end
+    if started or small ~= ns.Hosted("rain") then return end -- (its preview is over)
     started = true
     if #items > 0 then ns:Rain(items, n * math.random(150, 1800), true) end -- some test money too
   end
@@ -432,9 +433,10 @@ end)
 
 -- A quest reward: one of your green or blue items and some money, rained together
 ns.AddAction("testquest", function()
+  local small = ns.Hosted("rain")
   local pick = OwnItems(3) or OwnItems(2) or TEST_IDS[3][math.random(#TEST_IDS[3])]
   ns.ItemData(pick, 1, "received", function(d)
     d.test = true
-    ns:Rain({ d }, math.random(3, 25) * 1000, true)
+    if small == ns.Hosted("rain") then ns:Rain({ d }, math.random(3, 25) * 1000, true) end
   end)
 end)

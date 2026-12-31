@@ -10,6 +10,7 @@
 -- The moment starts at LOOT_READY from the loot slots (it knows the pieces and the rare up front); the
 -- chat lines (Gather.lua) make the rows, and each row counts when its piece lands.
 local _, ns = ...
+local UIParent = ns.Stage("loot") -- (the whole screen, or a preview box: Core.lua)
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local BORDER = "Interface\\COMMON\\WhiteIconFrame"
@@ -140,12 +141,12 @@ local function Target(m, p)
   if row and row:IsShown() and row.icon:GetCenter() then
     local x, y = row.icon:GetCenter()
     local s = row:GetEffectiveScale() / k
-    return x * s, Y0 - y * s
+    return x * s - UIParent:GetLeft(), Y0 - y * s + UIParent:GetBottom()
   end
   local col = ns.LootColumn
   if col and col:GetLeft() then
     local s = col:GetEffectiveScale() / k
-    return (col:GetLeft() + 15) * s, Y0 - (col:GetTop() - 60) * s
+    return (col:GetLeft() + 15) * s - UIParent:GetLeft(), Y0 - (col:GetTop() - 60) * s + UIParent:GetBottom()
   end
   return m.x + 300, -200
 end
@@ -532,6 +533,18 @@ local function Create()
   driver = CreateFrame("Frame", nil, UIParent)
   driver:Hide()
   driver:SetScript("OnUpdate", Update)
+end
+
+-- A preview ended: its gathers go without counting
+function H.StopTests()
+  for i = #moments, 1, -1 do
+    local m = moments[i]
+    if m.test then
+      m.finished = true
+      table.remove(moments, i)
+    end
+  end
+  if driver then Update() end
 end
 
 -- Starts a herb moment at (x, y) (screen, UIParent units). list: the loot, { key, icon, quality, count }

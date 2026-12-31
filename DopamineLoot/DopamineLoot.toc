@@ -96,14 +96,11 @@ CraftTray.lua
 SkillBar.lua
 SkillScene.lua
 Skill.lua
-Settings.lua
 Arrivals.lua
 Emblems.lua
 PageKit.lua
+Settings.lua
 Look.lua
-RainFx.lua
-Pages.lua
-GatherPage.lua
 XPBar.lua
 XPKill.lua
 XPKit.lua
@@ -112,3 +109,4 @@ XPTenth.lua
 XPDiscover.lua
 XPRest.lua
 LevelUp.lua
+FeaturePages.lua

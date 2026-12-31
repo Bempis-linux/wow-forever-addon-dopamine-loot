@@ -8,6 +8,7 @@
 -- Draw(st, now), Payoff(st, quiet) }. The rings are smooth textures (whole) and cooldown swipes (parts); the small
 -- shapes are pooled textures, redrawn each frame.
 local _, ns = ...
+local UIParent = ns.Stage("craft") -- (the whole screen, or a preview box: Core.lua)
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -180,6 +181,7 @@ end
 -- Where the ring goes: the middle of the game's cast bar (the window's own bar when the game uses it; also when
 -- moved in Edit Mode; read only)
 local function Spot()
+  if ns.Hosted("craft") then return UIParent:GetWidth() * (UIParent.aside and 0.27 or 0.5), UIParent:GetHeight() * 0.52 end
   local main = Bar()
   local attached = main and main.IsAttachedToPlayerFrame and main:IsAttachedToPlayerFrame()
   local bar = (attached and Overlay()) or main
@@ -1448,7 +1450,7 @@ function ns.CraftRing.Start(name, T, iconFile, loud, i, n, label)
   icon:SetAlpha(KIND[name].HideIcon and 0 or 1) -- (Disenchanting burns the item away in pieces: its own slices)
   st.iconFile = iconFile or 134400
   KIND[name].Start(st)
-  HideBar(true)
+  if not ns.Hosted("craft") then HideBar(true) end
   host:Show()
   return true
 end
@@ -1471,4 +1473,5 @@ end
 -- The batch is over: the made ring stays its moment, then goes
 function ns.CraftRing.Finish() if st then st.ending = true end end
 -- The cast was cancelled: the ring goes now
+function ns.CraftRing.Stop() if st then Stop() end end
 function ns.CraftRing.Cancel() if st and not st.madeAt then Stop() end end

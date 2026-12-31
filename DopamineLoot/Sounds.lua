@@ -2,6 +2,8 @@
 -- by ID, nothing shipped) plus, for Rare and up, our own chime with the arrival effects. The rain:
 -- our pitch-climbing sets (the game can't change a sound's pitch) and a game sound for the burst.
 local _, ns = ...
+local PlaySoundFile = ns.PlayFile
+local PlaySound = ns.PlayGameSound
 
 -- The popup sound choices: game sound kits (SOUNDKIT keys) by row. Row 2 covers Uncommon and below.
 -- "none" plays nothing. Kits the client doesn't have are left out of the list.

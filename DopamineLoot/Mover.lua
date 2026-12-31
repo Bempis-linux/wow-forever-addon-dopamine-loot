@@ -23,11 +23,11 @@ local function Saved() ns.settings.pos = ns.settings.pos or {}; return ns.settin
 -- Puts a registered frame where it belongs (its saved spot, else the default)
 function Mover.Apply(key)
   local d = list[key]
-  if not d then return end
+  if not d or d.root and d.root.box then return end -- (in a settings page's preview: it goes to its spot afterwards)
   local s = ns.settings and ns.settings.pos and ns.settings.pos[key]
   local p = s and s[1] or d.point
   d.frame:ClearAllPoints()
-  d.frame:SetPoint(p, UIParent, p, s and s[2] or d.x or 0, s and s[3] or d.y or 0)
+  d.frame:SetPoint(p, d.root or UIParent, p, s and s[2] or d.x or 0, s and s[3] or d.y or 0)
 end
 
 -- The x, y of a point ("TOPRIGHT", "CENTER", ...) on a frame's rectangle
@@ -160,8 +160,8 @@ function Mover.Reset(key)
   end
 end
 
--- def: key, frame, label, point (default "CENTER"), x, y, w, h (the box's size when the frame has
--- none yet), preview(on), moved() (after a drag), reset() (put back)
+-- def: key, frame, root (the stage it stands on, Core.lua), label, point (default "CENTER"), x, y, w, h (the box's size when the frame has
+-- none yet), root (its stage, Core.lua), preview(on), moved() (after a drag), reset() (put back)
 function Mover.Register(def)
   def.point = def.point or "CENTER"
   if not list[def.key] then order[#order + 1] = def.key end

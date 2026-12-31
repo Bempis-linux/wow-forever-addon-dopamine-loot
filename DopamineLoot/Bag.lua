@@ -13,6 +13,7 @@
 -- Special bags (herb, mining...) aren't counted. Nothing is drawn while 5+ slots are free, or while the
 -- backpack button is hidden; we only read the button's place, never touch it.
 local _, ns = ...
+local UIParent = ns.Stage("bag") -- (the whole screen, or a preview box: Core.lua)
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local BORDER = "Interface\\COMMON\\WhiteIconFrame" -- the game's item-slot quality border, tinted
@@ -58,14 +59,31 @@ local function CountFree()
   return total
 end
 
+-- In a settings page's preview it plays on a stand-in: the same icon in its box
+local double
 local function Button()
+  if ns.Hosted("bag") then
+    if not double then
+      double = CreateFrame("Frame", nil, UIParent)
+      double:SetSize(38, 38)
+      double:SetPoint("CENTER")
+      double:SetFrameStrata("HIGH")
+      double.icon = double:CreateTexture(nil, "ARTWORK")
+      double.icon:SetAllPoints()
+    end
+    local b = _G.MainMenuBarBackpackButton
+    local i = b and (b.icon or b.Icon or (b:GetName() and _G[b:GetName() .. "IconTexture"]))
+    if i and i.GetAtlas and i:GetAtlas() then double.icon:SetAtlas(i:GetAtlas()) else double.icon:SetTexture(i and i:GetTexture() or FALLBACK_ICON) end
+    double:Show()
+    return double
+  elseif double then double:Hide() end
   local b = _G.MainMenuBarBackpackButton
   if b and b:IsVisible() and b:GetCenter() then return b end
 end
 
 -- The backpack button's own icon (an atlas or a file), so the bag looks like the game's
 local function CopyIcon(b)
-  local i = b.icon or b.Icon or (b:GetName() and _G[b:GetName() .. "IconTexture"])
+  local i = b.icon or b.Icon or (b.GetName and b:GetName() and _G[b:GetName() .. "IconTexture"])
   if i and i.GetAtlas and i:GetAtlas() then icon:SetAtlas(i:GetAtlas()); return end
   local t = i and i:GetTexture()
   icon:SetTexture(t or FALLBACK_ICON)
@@ -207,7 +225,7 @@ local function OnUpdate(_, dt)
   -- follow the button (Edit Mode or a bag addon may move it)
   local r = b:GetEffectiveScale() / UIParent:GetEffectiveScale()
   local x, y = b:GetCenter()
-  x, y, W = x * r, y * r, b:GetWidth() * r
+  x, y, W = x * r - UIParent:GetLeft(), y * r - UIParent:GetBottom(), b:GetWidth() * r
   if x ~= lastX or y ~= lastY or W ~= lastW then
     lastX, lastY, lastW, dirty = x, y, W, true
     f:ClearAllPoints()
@@ -518,6 +536,13 @@ function ns:UI_ERROR_MESSAGE(errorType, msg)
 end
 
 -- Test bag (settings page): four items to full, three tries at a full bag, then a big release
+function ns.StopBagTest()
+  ClearFx()
+  testing = false
+  ns.lastLootIcon = nil
+  if f then f:Hide() end
+  Sync()
+end
 ns.AddAction("testbag", function()
   if testing or not Enabled() or not Button() then return end -- (one test at a time)
   testing = true
@@ -528,12 +553,12 @@ ns.AddAction("testbag", function()
   local ok, it = pcall(info or error, 0, 1)
   ns.lastLootIcon = ok and it and it.iconFileID or "Interface\\Icons\\INV_Misc_Coin_01"
   for i = 1, THRESHOLD do
-    C_Timer.After(0.75 * (i - 1), function() ns.lastLootT = GetTime(); Pump(THRESHOLD - i) end)
+    ns.TestAfter(0.75 * (i - 1), function() ns.lastLootT = GetTime(); Pump(THRESHOLD - i) end)
   end
   local t = 0.75 * THRESHOLD + 0.3
-  for i = 0, 2 do C_Timer.After(t + i * 1.3, function() ns.lastLootT = GetTime(); Full() end) end
-  C_Timer.After(t + 3 * 1.3 + 0.8, function() Release(6, 6) end)
-  C_Timer.After(t + 3 * 1.3 + 2.6, function() testing = false; ns.lastLootIcon = nil; Sync() end)
+  for i = 0, 2 do ns.TestAfter(t + i * 1.3, function() ns.lastLootT = GetTime(); Full() end) end
+  ns.TestAfter(t + 3 * 1.3 + 0.8, function() Release(6, 6) end)
+  ns.TestAfter(t + 3 * 1.3 + 2.6, function() testing = false; ns.lastLootIcon = nil; Sync() end)
 end)
 
 ns.OnInit(function()

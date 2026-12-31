@@ -13,6 +13,7 @@
 -- Deliberate differences: the game's marker vanishes the moment rested runs out (the page fades it over .2 s); turning
 -- blue fades the game's stretch and marker in (the page grows the stretch from the front); no screen shake.
 local _, ns = ...
+local UIParent = ns.Stage("xp") -- (the whole screen, or a preview box: Core.lua)
 local X = ns.XPBar
 local K = ns.XPKit
 local D = X.D

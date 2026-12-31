@@ -2,11 +2,12 @@
 
 Where this stands, newest first. The page: `docs/mockups/settings-pages-r3.html`.
 
-**Being built (2026-12-27, with the new popups).** Loot popups is in: `PageKit.lua` (the parts every page can use) and `Look.lua`.
-It has New / Old popups at the top of Look; New shows the theme and one animation per rarity, Old shows all the settings the old
-popups had. The other features' pages still use the plain layout of `Settings.lua` and move over one at a time; then the tests
-on the first page go. Checks outside the game: `tools/uimock/` (README lines in each file).
-Not seen in the game yet: the preview box (does it cut off the art at its edges?), the panel coming back when a fight starts,
+**Built (2026-12-31).** All pages: `Settings.lua` (first page), `Look.lua` (Loot popups), `FeaturePages.lua` (the other eight), on
+`PageKit.lua`. A preview plays the real effect: its frames hang on a "stage" (`ns.Stage`, normally the whole screen) that moves into
+the box while the page is open. The first preview after opening a page is silent. The old plain pages are gone (`RainFx.lua`,
+`Pages.lua`, `GatherPage.lua`, the block in `LootPack.lua`). Checked outside the game with `tools/uimock/pages.lua` (every page, tab
+and button; with the user's real settings nothing changes by looking or testing).
+Not seen in the game yet: the previews in their boxes (cut at the edges? right size?), the panel coming back when a fight starts,
 Escape while it is away, the game's own option pages after a fade, BugSack.
 
 **The hold it ended (user, 2026-12-23): "Lets wait to build everything all at once."** The settings pages get built together with the new

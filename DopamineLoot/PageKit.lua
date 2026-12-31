@@ -6,7 +6,9 @@
 --
 -- ns.Kit.Page{ name, intro, switch, bar, preview, tabs } -> page. A row is a table:
 --   kind "check" | "choice" | "slider" | "item" | "button" | "title", name, about (text or function), get, set,
---   choices ({ { value, name, about, emblem } } or a function), min, max, step, text(v), when() (is it shown), tint(v), stay
+--   choices ({ { value, name, about, emblem } } or a function), min, max, step, text(v), when() (is it shown), tint(v), stay,
+--   need() (why it does nothing right now, or nil: the row goes dim), off() (a "feature" row's name and icon go dim)
+-- One tab: its name is a heading. No bar: a page without tests or a preview (the first page; main = true).
 local _, ns = ...
 
 local K = {}
@@ -19,7 +21,7 @@ local floor, max, min = math.floor, math.max, math.min
 local function Hex(s) return { tonumber(s:sub(1, 2), 16) / 255, tonumber(s:sub(3, 4), 16) / 255, tonumber(s:sub(5, 6), 16) / 255 } end
 local COL = {
   text = Hex("f1ecdf"), muted = Hex("a79e89"), dim = Hex("8b8372"), gold = Hex("ffd36a"), white = { 1, 1, 1 },
-  bg = Hex("0b0a0c"), panel = Hex("15110f"), edge = Hex("433a2c"), line = Hex("b08a3a"), key = Hex("15110c"), keyHot = Hex("2b2010"),
+  bg = Hex("0b0a0c"), panel = Hex("15110f"), warn = Hex("e0a050"), edge = Hex("433a2c"), line = Hex("b08a3a"), key = Hex("15110c"), keyHot = Hex("2b2010"),
   keyDown = Hex("46340f"), hover = Hex("2b2630"), pick = Hex("3a2c10"), fill = Hex("a87e2c"), handle = Hex("e9e2d2"),
 }
 K.COL = COL
@@ -275,6 +277,7 @@ local function OpenList(row, at, pick)
   if not list then
     list = CreateFrame("Frame", nil, UIParent)
     list:SetFrameStrata("FULLSCREEN_DIALOG")
+    list:SetFrameLevel(500) -- (over a preview that plays in the same layer)
     list:EnableMouse(true)
     Rect(list, "BACKGROUND", COL.panel):SetAllPoints()
     Border(list, COL.line, 0.8)
@@ -353,6 +356,31 @@ local function Arrow(parent, art, onClick)
   return b
 end
 
+-- What is picked, and a click opens the list of all: also a small dropdown for the test bar
+function K.Drop(parent, row, set)
+  local v = CreateFrame("Button", nil, parent)
+  v:SetSize(row.width or 130, 26)
+  v.bg = Rect(v, "BACKGROUND", COL.bg)
+  v.bg:SetAllPoints()
+  Border(v, COL.edge)
+  v.label = Text(v, 13, COL.text)
+  v.label:SetPoint("RIGHT", -26, 0)
+  v.emblem = Emblem(v, 20)
+  v.emblem:SetPoint("LEFT", 7, 0)
+  local down = Art(v, "WinDown", 10, COL.gold)
+  down:SetPoint("RIGHT", -9, 0)
+  v:SetScript("OnEnter", function(self) Tint(self.bg, COL.hover) end)
+  v:SetScript("OnLeave", function(self) Tint(self.bg, COL.bg) end)
+  v:SetScript("OnClick", function(self) OpenList(row, self, set) end)
+  function v:Sync()
+    local text, emblem = "", nil
+    for _, o in ipairs(Choices(row)) do if o[1] == row.get() then text, emblem = o[2], o[4] end end
+    self.label:SetPoint("LEFT", self.emblem:Set(emblem) and 34 or 10, 0)
+    self.label:SetText(text)
+  end
+  return v
+end
+
 -- arrows to step through, and the value opens the list of all
 local function Stepper(parent, row, set)
   local f = CreateFrame("Frame", nil, parent)
@@ -366,27 +394,11 @@ local function Stepper(parent, row, set)
   local prev, nxt = Arrow(f, "WinPrev", function() Step(-1) end), Arrow(f, "WinNext", function() Step(1) end)
   prev:SetPoint("LEFT")
   nxt:SetPoint("RIGHT")
-  local v = CreateFrame("Button", nil, f)
+  local v = K.Drop(f, row, set)
+  v:ClearAllPoints()
   v:SetPoint("TOPLEFT", 24, 0)
   v:SetPoint("BOTTOMRIGHT", -24, 0)
-  v.bg = Rect(v, "BACKGROUND", COL.bg)
-  v.bg:SetAllPoints()
-  Border(v, COL.edge)
-  v.label = Text(v, 13, COL.text)
-  v.label:SetPoint("RIGHT", -26, 0)
-  v.emblem = Emblem(v, 20)
-  v.emblem:SetPoint("LEFT", 7, 0)
-  local down = Art(v, "WinDown", 10, COL.gold)
-  down:SetPoint("RIGHT", -9, 0)
-  v:SetScript("OnEnter", function(self) Tint(self.bg, COL.hover) end)
-  v:SetScript("OnLeave", function(self) Tint(self.bg, COL.bg) end)
-  v:SetScript("OnClick", function(self) OpenList(row, self, set) end)
-  function f:Sync()
-    local text, emblem = "", nil
-    for _, o in ipairs(Choices(row)) do if o[1] == row.get() then text, emblem = o[2], o[4] end end
-    v.label:SetPoint("LEFT", v.emblem:Set(emblem) and 34 or 10, 0)
-    v.label:SetText(text)
-  end
+  function f:Sync() v:Sync() end
   return f
 end
 
@@ -504,7 +516,7 @@ end
 
 local function Control(parent, row, set)
   if row.kind == "options" then return Options(parent, row, set) end
-  if row.kind == "check" then return K.Check(parent, row.get, set) end
+  if row.kind == "check" or row.kind == "feature" then return K.Check(parent, row.get, set) end
   if row.kind == "slider" then return Slider(parent, row, set) end
   if row.kind == "item" then return ItemField(parent, row, set) end
   if row.kind == "choice" then
@@ -520,6 +532,7 @@ end
 -- A page
 ---------------------------------------------------------------------------
 local pages = {}
+K.pages = pages
 
 -- One frame moves the game's panel out of the way and back
 local away = { alpha = 1, goal = 1 }
@@ -546,7 +559,7 @@ fader:SetScript("OnUpdate", function(self, dt)
 end)
 local fight = CreateFrame("Frame")
 fight:RegisterEvent("PLAYER_REGEN_DISABLED")
-fight:SetScript("OnEvent", function() if away.page or away.alpha < 1 then ComeBack(true) end end)
+fight:SetScript("OnEvent", function() if ns.EndPreviews then ns.EndPreviews() end; if away.page or away.alpha < 1 then ComeBack(true) end end)
 
 local Page = {}
 Page.__index = Page
@@ -584,10 +597,18 @@ function Page:BarHome()
   b.back:Hide()
 end
 
+-- What waits for a later moment on this page (a preview that plays once a slider rests)
+function Page:Later(secs, fn)
+  self.later = (self.later or 0) + 1
+  local my = self.later
+  C_Timer.After(secs, function() if my == self.later then fn() end end)
+end
+function Page:Pause() self.later = (self.later or 0) + 1 end
+
 -- Every row and control shows its setting again; rows that don't apply now go away
 function Page:Sync()
   if self.switch then self.switch:Sync() end
-  for _, c in ipairs(self.bar.controls) do c:Sync() end
+  for _, c in ipairs(self.bar and self.bar.controls or {}) do c:Sync() end
   for _, t in ipairs(self.tabs) do t.button:Draw() end
   self:Layout()
 end
@@ -600,14 +621,35 @@ local function RowFrame(self, tab, row)
     r.name:SetText(row.name)
     return r
   end
+  local x = row.kind == "feature" and 52 or 6
   r.name = Text(r, 13.5, COL.white)
-  r.name:SetPoint("TOPLEFT", 6, -8)
+  r.name:SetPoint("TOPLEFT", x, -8)
   r.about = Text(r, 11.5, COL.muted)
-  r.about:SetPoint("TOPLEFT", 6, -25)
+  r.about:SetPoint("TOPLEFT", x, -25)
   r.about:SetWordWrap(true)
   r.about:SetSpacing(2)
+  if row.kind == "feature" then -- a feature on the first page: its icon and name open its page, the check is its switch
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetTexture(MEDIA .. "Features", nil, nil, "TRILINEAR")
+    r.icon:SetSize(34, 34)
+    r.icon:SetPoint("LEFT", 8, 0)
+    local ix, iy = row.icon % 4, floor(row.icon / 4)
+    r.icon:SetTexCoord(ix / 4, (ix + 1) / 4, iy / 4, (iy + 1) / 4)
+    local go = Art(r, "WinNext", 9, COL.gold)
+    go:SetPoint("LEFT", r.name, "RIGHT", 7, 0)
+    local b = CreateFrame("Button", nil, r)
+    b:SetPoint("TOPLEFT")
+    b:SetPoint("BOTTOMRIGHT", -52, 0)
+    local hot = Rect(b, "BACKGROUND", COL.hover, 0.55)
+    hot:SetAllPoints()
+    hot:Hide()
+    b:SetScript("OnEnter", function() hot:Show(); Color(r.name, COL.gold) end)
+    b:SetScript("OnLeave", function() hot:Hide(); Color(r.name, COL.white) end)
+    b:SetScript("OnClick", row.open)
+  end
   r.c = Control(r, row, function(v) row.set(v); self:Sync(); if self.changed then self.changed(row, v) end end)
-  if row.kind == "check" then r.c:SetPoint("TOPRIGHT", -CONTROL_W - 8 + 24 + 24, -8) else r.c:SetPoint("TOPRIGHT", -14, -8) end
+  if row.kind == "feature" then r.c:SetPoint("RIGHT", -16, 0)
+  elseif row.kind == "check" then r.c:SetPoint("TOPRIGHT", -CONTROL_W - 8 + 24 + 24, -8) else r.c:SetPoint("TOPRIGHT", -14, -8) end
   return r
 end
 
@@ -626,8 +668,28 @@ function Page:Layout()
       if row.kind ~= "title" then
         r.name:SetText(type(row.name) == "function" and row.name() or row.name)
         if row.kind == "options" then r.c:Sync() end -- (as wide as its names)
-        r.about:SetWidth(w - (row.kind == "options" and r.c:GetWidth() or CONTROL_W) - 42)
-        r.about:SetText(type(row.about) == "function" and row.about() or row.about or "")
+        r.about:SetWidth(w - (row.kind == "options" and r.c:GetWidth() or row.kind == "feature" and 90 or CONTROL_W) - 42)
+        local need = row.need and row.need()
+        r.about:SetText(need or type(row.about) == "function" and row.about() or row.about or "")
+        if row.need then
+          Color(r.about, need and COL.warn or COL.muted)
+          Color(r.name, need and COL.dim or COL.white)
+          r.c:SetAlpha(need and 0.35 or 1)
+          if need and not r.cover then -- (nothing to click there)
+            r.cover = CreateFrame("Frame", nil, r)
+            r.cover:SetAllPoints(r.c)
+            r.cover:SetFrameLevel(r.c:GetFrameLevel() + 20)
+            r.cover:EnableMouse(true)
+          end
+          if r.cover then r.cover:SetShown(need ~= nil) end
+        end
+        if row.off then
+          local off = row.off()
+          r.icon:SetDesaturated(off)
+          r.icon:SetAlpha(off and 0.5 or 1)
+          r.name:SetAlpha(off and 0.6 or 1)
+          r.about:SetAlpha(off and 0.6 or 1)
+        end
         h = r.about:GetText() == "" and row.kind == "options" and 32 or max(44, 34 + r.about:GetStringHeight())
       end
       r:SetPoint("TOPLEFT", 0, -y)
@@ -647,7 +709,7 @@ function Page:Pick(tab)
 end
 
 -- spec: name, intro, switch = { get, set }, bar(page, bar) -> controls (they have Sync) after placing them,
--- preview = height, tabs = { { name, rows } }, shown(page), hidden(page), changed(row, value)
+-- preview = height, corner (a button's text and what it does, top right in place of the switch), tabs = { { name, rows } }, shown(page), hidden(page), changed(row, value)
 function K.Page(spec)
   local panel = CreateFrame("Frame")
   panel:Hide() -- the Options panel shows it, so OnShow fills it on every open
@@ -668,7 +730,14 @@ function K.Page(spec)
     on:SetText("On")
   end
 
-  local bar = CreateFrame("Frame", nil, panel)
+  if spec.corner then
+    local b = K.Button(panel, spec.corner[1], spec.corner[2])
+    b:SetPoint("TOPRIGHT", -18, -14)
+  end
+
+  local bar, box
+  if spec.bar then
+  bar = CreateFrame("Frame", nil, panel)
   bar:SetHeight(40)
   bar:EnableMouse(true)
   Rect(bar, "BACKGROUND", COL.panel):SetAllPoints()
@@ -678,7 +747,7 @@ function K.Page(spec)
   bar.back:SetPoint("TOP", bar, "BOTTOM", 0, -6)
   bar.controls = spec.bar(page, bar)
 
-  local box = CreateFrame("Frame", nil, panel)
+  box = CreateFrame("Frame", nil, panel)
   box:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, 1)
   box:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", 0, 1)
   box:SetHeight(spec.preview)
@@ -691,6 +760,12 @@ function K.Page(spec)
   say:SetFrameLevel(box:GetFrameLevel() + 90)
   page.say = Text(say, 12, COL.dim)
   page.say:SetPoint("TOPLEFT", 10, -8)
+  else -- (nothing to test: the rows start right under the title)
+    box = CreateFrame("Frame", nil, panel)
+    box:SetPoint("TOPLEFT", 14, -52)
+    box:SetPoint("TOPRIGHT", -14, -52)
+    box:SetHeight(1)
+  end
 
   local x = 0
   for i, t in ipairs(spec.tabs) do
@@ -702,20 +777,23 @@ function K.Page(spec)
     local w = tab.button.label:GetStringWidth() + 26
     tab.button:SetSize(w, 30)
     tab.button:SetPoint("TOPLEFT", box, "BOTTOMLEFT", x, -6)
+    local one = #spec.tabs == 1
+    if one then tab.button:EnableMouse(false); tab.button.label:SetPoint("CENTER", -11, 0) end
     x = x + w
     local under = Rect(tab.button, "ARTWORK", COL.gold)
     under:SetPoint("BOTTOMLEFT")
     under:SetPoint("BOTTOMRIGHT")
     under:SetHeight(2)
     function tab.button:Draw()
-      under:SetShown(page.tab == tab)
+      under:SetShown(page.tab == tab and not one)
       Color(self.label, page.tab == tab and COL.gold or self.hot and COL.white or COL.muted)
     end
     tab.button:SetScript("OnEnter", function(self) self.hot = true; self:Draw() end)
     tab.button:SetScript("OnLeave", function(self) self.hot = false; self:Draw() end)
     tab.button:SetScript("OnClick", function() page:Pick(tab) end)
     tab.scroll = K.Scroll(panel)
-    tab.scroll:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -40)
+    tab.scroll:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, bar and -40 or -2)
+    if not bar then tab.button:Hide() end
     tab.scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -10, 8)
     page.tabs[i] = tab
   end
@@ -723,14 +801,15 @@ function K.Page(spec)
   rule:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -36)
   rule:SetPoint("TOPRIGHT", box, "BOTTOMRIGHT", 0, -36)
   rule:SetHeight(1)
+  if not bar then rule:Hide() end
 
   local function Fit()
     page.w = max(560, (panel:GetWidth() or 665) - 28)
-    bar:SetWidth(page.w)
+    if bar then bar:SetWidth(page.w) end
   end
   panel:SetScript("OnShow", function()
     Fit()
-    if away.page ~= page then page:BarHome() end
+    if bar and away.page ~= page then page:BarHome() end
     if page.tab then page:Sync() else page:Pick(page.tabs[1]); page:Sync() end
     if spec.shown then spec.shown(page) end
   end)
@@ -738,11 +817,16 @@ function K.Page(spec)
   -- (Escape, Close or another page while the panel is away: never leave it invisible)
   panel:SetScript("OnHide", function()
     K.CloseList()
+    page:Pause()
     if away.page or away.alpha < 1 then ComeBack(true) end
     if spec.hidden then spec.hidden(page) end
   end)
 
-  page.category = Settings.RegisterCanvasLayoutSubcategory(ns.settingsCategory, panel, spec.name)
+  if spec.main then
+    page.category = Settings.RegisterCanvasLayoutCategory(panel, spec.name)
+    ns.settingsCategory = page.category
+    Settings.RegisterAddOnCategory(page.category)
+  else page.category = Settings.RegisterCanvasLayoutSubcategory(ns.settingsCategory, panel, spec.name) end
   pages[#pages + 1] = page
   return page
 end
