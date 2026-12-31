@@ -18,7 +18,8 @@ function GAME() -- the little of the game that the previews ask for
     IsItemDataCachedByID = function() return true end, GetItemStats = function() return {} end }, { __index = function() return function() end end })
 end
 dofile("tools/uimock/load.lua")
-NS.ShowNewPopup = function() end -- (the landings are not loaded here: page.lua tries those)
+LOOKS = {} -- (what the New appearances page plays: rarity and style)
+NS.ShowNewPopup = function(d) if d.box and d.look then LOOKS[d.quality .. (d.style or "")] = true end end -- (the landings are not loaded here: page.lua tries those)
 SettingsPanel:SetSize(920, 724); SettingsPanel:SetPoint("CENTER")
 PlayerFrame:SetSize(232, 100); PlayerFrame:SetPoint("TOPLEFT", 200, -30); PlayerFrame.healthbar = CreateFrame("StatusBar", nil, PlayerFrame); PlayerFrame.healthbar:SetSize(124, 20); PlayerFrame.healthbar:SetPoint("TOPLEFT", 87, -43)
 PlayerFrame.manabar = CreateFrame("StatusBar", nil, PlayerFrame); PlayerFrame.manabar:SetSize(124, 10); PlayerFrame.manabar:SetPoint("TOPLEFT", 87, -61)
@@ -141,7 +142,7 @@ for _, p in ipairs(PANELS) do
       if b:IsVisible() and (os.getenv("ALLOFIT") or Harmless(p[1], b)) then where = p[2] .. " / " .. name; Try("press", b.Click, b); Run(1.5, 0.05); Same() end
     end
     where = p[2]
-    if not drew[p[2]] and p[2] ~= "Dopamine Loot" then Tell("nothing drawn in the preview box") end
+    if not drew[p[2]] and p[2] ~= "Dopamine Loot" and not next(LOOKS) then Tell("nothing drawn in the preview box") end
     Try("close", p[1].Hide, p[1]); Run(0.3); Same()
     for k, n in pairs(Left()) do if n > (before[k] or 0) then Tell(n .. " pieces of the " .. k .. " preview stay on the screen") end end
   end

@@ -419,17 +419,25 @@ end
 -- New appearances
 ---------------------------------------------------------------------------
 local function Looks()
-  local what = "3"
-  local page
+  local what, q, many, style = "popup", 4, "3", nil -- style: tried here only, your own stays as it is
+  local page, take = nil, 0
   local rail = TurnOn("Clothes rail", function() return not ns.settings.noLookRail end)
   local function Play(screen)
-    if what ~= "popup" then ns.RunAction("looktest", what); return 8 end
-    if screen then ns.RunAction("lookpopup", "4"); return ns.PopupsBusy end
-    ns.TestItemData(4, function(d)
-      d.look = true
-      if page.panel:IsVisible() and what == "popup" then ns.PreviewNewPopup(d, page.box, ns.quiet, { boxK = 0.62, settled = true }) end
+    if what == "rail" then ns.RunAction("looktest", many); return 8 end
+    if screen then ns.RunAction("lookpopup", q .. " " .. (style or "")); return ns.PopupsBusy end
+    take = take + 1
+    local my, quiet = take, ns.quiet
+    ns.TestItemData(q, function(d)
+      if my ~= take or what ~= "popup" or not page.panel:IsVisible() then return end
+      d.look, d.style = true, style
+      ns.PreviewNewPopup(d, page.box, quiet, { boxK = 0.62 }) -- (its landing, then the style: point at it to open it)
     end)
     return 6
+  end
+  local function Styles()
+    local list = { { false, "Your style" } }
+    for _, S in ipairs(ns.POPUP_STYLES) do list[#list + 1] = { S.key, S.label } end
+    return list
   end
   page = Feature({ key = "looks", stage = "looks", scale = 1.1, height = 250,
     stop = function() ns.ClothesRail.Stop(); ns.StopPreview(); ns.StopTest() end,
@@ -438,10 +446,18 @@ local function Looks()
       Choose("lookMin", "Looks on the rail", "The lowest rarity that gets the rail.", { { 0, "Everything" }, { 1, Up(1) }, { 2, Up(2) }, { 3, Up(3) }, { 4, Up(4) } }, 2, { need = rail }),
       Flag("noLookMark", "Mark on loot popups", "When the item is yours too, its popup says the look is new.",
         { play = true, need = function() if not ns.settings.newPopup then return "Only the new loot popups have it." end end }),
+      { kind = "choice", name = "Try it on a style", about = "Plays the mark on that style in the preview. Your own style stays as it is.", choices = Styles, play = true,
+        get = function() return style or false end, set = function(v) style, what = v or nil, "popup" end },
     } } },
     controls = function(_, bar, play)
-      return Row(K.Segments(bar, { { "1", "One look" }, { "2", "Two" }, { "3", "Three" }, { "popup", "On a popup" } }, function() return what end,
-        function(v) what = v; page:Sync(); play() end))
+      local kind = K.Segments(bar, { { "popup", "Loot popup" }, { "rail", "Clothes rail" } }, function() return what end, function(v) what = v; page:Sync(); play() end)
+      local rarity = K.Drop(bar, { width = 112, wide = 150, choices = { { 2, Colored(2, NAMES[2]) }, { 3, Colored(3, NAMES[3]) }, { 4, Colored(4, NAMES[4]) }, { 5, Colored(5, NAMES[5]) } },
+        get = function() return q end }, function(v) q = v; page:Sync(); play() end)
+      local looks = K.Drop(bar, { width = 112, wide = 130, choices = { { "1", "One look" }, { "2", "Two looks" }, { "3", "Three looks" } }, get = function() return many end },
+        function(v) many = v; page:Sync(); play() end)
+      Row(kind, rarity)
+      looks:SetPoint("LEFT", kind, "RIGHT", 8, 0)
+      return { kind, rarity, looks, { Sync = function() rarity:SetShown(what == "popup"); looks:SetShown(what == "rail") end } }
     end,
     run = Play })
 end

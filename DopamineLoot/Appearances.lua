@@ -107,8 +107,9 @@ ns.AddAction("looktest", function(arg) -- how many looks, 1 to 3
 end)
 -- a popup whose item brought a new look
 ns.AddAction("lookpopup", function(arg)
-  ns.TestItemData(tonumber(arg) or 4, function(d)
-    d.look, d.newPopup = true, true
+  local q, style = arg:match("^(%d*)%s*(%a*)") -- (style: its key, else yours)
+  ns.TestItemData(tonumber(q) or 4, function(d)
+    d.look, d.newPopup, d.style = true, true, style ~= "" and style or nil
     ns:ShowLoot(d)
   end)
 end)
