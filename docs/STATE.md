@@ -132,8 +132,8 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
   picture from past the top of the screen, and the glow where it enters hangs at the screen's top (`SkyLift` in Landing.lua). New
   `.blp` files: full restart of the game. The other From the Sky landings don't change length; no other landing has such a beam.
 - **1.7.0 release prep done (2026-12-31), nothing published.** Written: .toc version, CHANGELOG.md, WhatsNew.lua, README.md,
-  docs/curseforge.md. **On hold: the user wants the download size looked at first** (2026-12-31). Before the tag: their go to publish; put the real date in
-  CHANGELOG.md. Then: merge the PR into main, tag v1.7.0 there, check the zip (about 115 MB, was 7; CurseForge's size limit isn't
+  docs/curseforge.md. The landing files were made smaller (`tools/landings/shrink.py`, 115 to 92 MB), **to be tested in game by the user first**; parts that switch on and off are for 1.8.0. Before the tag: their go to publish; put the real date in
+  CHANGELOG.md. Then: merge the PR into main, tag v1.7.0 there, check the zip (about 92 MB, 1.6.1 was 7; CurseForge's size limit isn't
   confirmed), the user pastes the CurseForge description (it corrects the helms line), close #2 and #5, move #1 to 1.8.0.
 - **On the PC (2e8deb2, then facfcaa: the gap in "N ew appearance"):** the New appearances preview plays a loot popup with the hanger (any rarity, any style); Loot popups
   has "Own settings for this character" (user, 2026-12-31: "some people may want to theme them for their character/class"):
