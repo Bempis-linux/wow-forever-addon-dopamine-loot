@@ -1,7 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-31. 1.6.1 released (tag v1.6.1, on 1.6.0 plus the level-up fix only: main also holds #5, which
-ships with 1.7.0); 1.7.0 under way (#5 done; plan docs/release-1.7.md). Read this first, then
+_Last checkpoint: 2026-12-31. 1.7.1 released (tag v1.7.1). Read this first, then
 CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive" sections._
 
 ## NOW: 1.7.0 = player requests, bugs and additions (user, 2026-12-21)
@@ -131,10 +130,14 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
 - **Sunbreak's beam fixed (2026-12-31), confirmed in game by the user** (as were the "New appearance" gap and the settings per character): it was cut short in some frames and whole in others. Now one stretched
   picture from past the top of the screen, and the glow where it enters hangs at the screen's top (`SkyLift` in Landing.lua). New
   `.blp` files: full restart of the game. The other From the Sky landings don't change length; no other landing has such a beam.
-- **1.7.0 release prep done (2026-12-31), nothing published.** Written: .toc version, CHANGELOG.md, WhatsNew.lua, README.md,
-  docs/curseforge.md. The user said to release without the smaller landing files (2026-12-31). That work (`tools/landings/shrink.py`, 115 to 92 MB, not seen in game) is kept on branch `claude/project-thread-umoi8k`, commit 4877ebe, for 1.8.0. It was reverted here, so **merging that branch again won't bring it back: revert the revert or cherry-pick it**. Before the tag: their go to publish; put the real date in
-  CHANGELOG.md. Then: merge the PR into main, tag v1.7.0 there, check the zip (about 115 MB, 1.6.1 was 7; CurseForge's size limit isn't
-  confirmed), the user pastes the CurseForge description (it corrects the helms line), close #2 and #5, move #1 to 1.8.0.
+- **1.7.1 is released (2026-12-31, tag v1.7.1).** 1.7.0 went out the same day with damaged data for all 41 landings (the packager drops
+  raw bytes 1 from .lua files) and the user archived it on CurseForge. `tools/check-package.py` now compares every packed file with the
+  repo, on pull requests and before the upload; the published 1.7.1 zip was checked the same way. Tags can only be pushed from the PC.
+  **Open:** close #2 and #5 with the release link and move #1 to 1.8.0 (asked the user), the CurseForge page text (PR 11).
+- **Smaller landing files, for 1.8.0** (user, 2026-12-31: "lets just release without these changes and we can go from there but keep in
+  mind what we did here"): `tools/landings/shrink.py`, 115 to 92 MB, not seen in game, commit 4877ebe on `claude/project-thread-umoi8k`. It
+  is in main's history and reverted there: cherry-pick it or revert the revert (cf32df2), merging that branch won't bring it back.
+  Its landing files were made before 1.7.1: write byte 1 as `\001` in them too (`pack.py` does).
 - **On the PC (2e8deb2, then facfcaa: the gap in "N ew appearance"):** the New appearances preview plays a loot popup with the hanger (any rarity, any style); Loot popups
   has "Own settings for this character" (user, 2026-12-31: "some people may want to theme them for their character/class"):
   `DopamineLootCharDB.popups` = { on, set, pos }, `ns.settings` reads those keys there while it is on (Core.lua, `OWN`: a new key
