@@ -5,7 +5,7 @@
 local _, ns = ...
 
 ns.WHATS_NEW = {
-  { version = "1.7.0", features = {
+  { version = "1.7.1", features = {
     { name = "New loot popups", icon = "popup", scene = "land", switches = true,
       text = "Eight themes, and every rarity lands its own way. Pick a rarity below to see it." },
     { name = "New looks", icon = "looks", scene = "looks", switches = true,

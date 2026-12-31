@@ -1,0 +1,33 @@
+# Packs the addon the way a release does, without uploading anything, and compares every packed file with the repo.
+name: Package check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone project
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Pack without uploading
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+
+      - name: Every packed file is what the repo has
+        run: python3 tools/check-package.py .release
+
+      - name: Keep the zip for a closer look
+        uses: actions/upload-artifact@v4
+        with:
+          name: packed-addon
+          path: .release/*.zip
+          retention-days: 3
+          compression-level: 0
