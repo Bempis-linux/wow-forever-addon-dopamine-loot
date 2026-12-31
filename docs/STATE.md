@@ -128,11 +128,11 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
 - Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
   with a made-up piece. The settings preview opens too.
 - Hover sounds are the mockup's own (`tools/styles/sounds.js`), one small file per beat; War banner has none, as locked.
-- **Sunbreak's beam fixed (2026-12-31), not seen in game yet**: it was cut short in some frames and whole in others. Now one stretched
+- **Sunbreak's beam fixed (2026-12-31), confirmed in game by the user** (as were the "New appearance" gap and the settings per character): it was cut short in some frames and whole in others. Now one stretched
   picture from past the top of the screen, and the glow where it enters hangs at the screen's top (`SkyLift` in Landing.lua). New
   `.blp` files: full restart of the game. The other From the Sky landings don't change length; no other landing has such a beam.
 - **1.7.0 release prep done (2026-12-31), nothing published.** Written: .toc version, CHANGELOG.md, WhatsNew.lua, README.md,
-  docs/curseforge.md. Before the tag: the user's in-game OK (Sunbreak's beam first) and their go to publish; put the real date in
+  docs/curseforge.md. **On hold: the user wants the download size looked at first** (2026-12-31). Before the tag: their go to publish; put the real date in
   CHANGELOG.md. Then: merge the PR into main, tag v1.7.0 there, check the zip (about 115 MB, was 7; CurseForge's size limit isn't
   confirmed), the user pastes the CurseForge description (it corrects the helms line), close #2 and #5, move #1 to 1.8.0.
 - **On the PC (2e8deb2, then facfcaa: the gap in "N ew appearance"):** the New appearances preview plays a loot popup with the hanger (any rarity, any style); Loot popups
