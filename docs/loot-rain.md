@@ -28,7 +28,7 @@ Verdict: Pressure, Slingshot and Mail Sort are keepers; Magnet isn't. The loot s
 magnetic force, then dragged up and over into the bag. Slingshot's loot should fall into the sling, not come from below. The
 sounds of Pressure and Slingshot need work (Slingshot's worst); placeholders are fine until the motion is settled.
 
-## Round 2 (2026-12-31): Slingshot and Magnet again, awaiting a verdict
+## Round 2 (2026-12-31): Slingshot and Magnet again
 
 Page: `docs/mockups/rain-remaster-r2.html`, with round 1 (Slingshot + Magnet) beside it. Pressure and Mail Sort are unchanged.
 
@@ -40,5 +40,29 @@ Page: `docs/mockups/rain-remaster-r2.html`, with round 1 (Slingshot + Magnet) be
 
 Critic's first look at this round: the pull filed along one arch like round 1 (now one lump); the horseshoe's haul went sideways
 more than up (now a real arc); ordinary loot already filled the sling, so the best one had no weight (now it does).
+
+Verdict: Slingshot much better, but its physics are off: loot falls down and the sling throws to the side. Magnet: The pull is
+cool; combine the Horseshoe's action with a round magnetic force like the pull's, in place of the horseshoe.
+
+## Round 3 (2026-12-31): Slingshot physics and the round field, awaiting a verdict
+
+Page: `docs/mockups/rain-remaster-r3.html`; "All three magnets" shows the new one with both of round 2.
+
+| Piece | What happens | Time (big mailbox haul) |
+|---|---|---|
+| Slingshot | band between two level anchors; loot falls straight down on it, the best drives it to the bottom, the band throws it all straight up and the squeezed pile spreads | releases at 2.3 s |
+| Magnet: Round field | a spark tied to the bag stops over the pile and opens into a round field of broken lines; the pile lifts and sticks, middle first; the field closes in, snaps shut and is reeled up and over | 2.3 s (small 2.2 s) |
+
+How the Slingshot moves (keep this in the build): the pouch is one body with the mass of what has landed, gravity, and a band
+force that grows with the stretch (`C * y^2.2`); each landing hands over its momentum. Nothing is timed after the best drops: the
+haul leaves where the band goes flat, at the pouch's own speed. Left of the pile goes left, right goes right.
+
+The field's rings close in and flicker in place. They never turn, and neither does loot (Whirlwind is scrapped). The Lodestone
+landing is a dark stone with rubble whipping round it, so the two don't look alike.
+
+Critic: ring gaps ran round the circle and read as spinning; the field held its size, then closed softly (now it tightens as it
+fills and snaps shut on the last piece); the load hardly sank as it grew; a huge haul stacked into a tower.
+
+Next: Hungry Bag and Drawstring, two low-key endings. No other new starts from that round of pitches are wanted.
 
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
