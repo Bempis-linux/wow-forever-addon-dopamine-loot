@@ -3,7 +3,7 @@
 Mockups only until a piece is locked. No addon code has changed. Page: `docs/mockups/rain-remaster-r1.html`
 (one file: rain physics ported from RainCore.lua and Rain.lua, every piece its own class).
 
-## Round 1 (2026-12-31): two starts, two endings, awaiting a verdict
+## Round 1 (2026-12-31): two starts, two endings
 
 Picked from pitches in words. Whirlwind is scrapped. Starts and endings combine freely, today's included.
 
@@ -23,5 +23,22 @@ Notes for the build:
 
 What the first pass got wrong (critic on film strips): Magnet as one smooth ribbon read as beads on a wire; dust at one angle
 read as rain; the hump emptied between knocks; Mail Sort's loot jumped with nothing pushing it (the rack now tosses it).
+
+Verdict: Pressure, Slingshot and Mail Sort are keepers; Magnet isn't. The loot should be lifted up together by a magnet or a
+magnetic force, then dragged up and over into the bag. Slingshot's loot should fall into the sling, not come from below. The
+sounds of Pressure and Slingshot need work (Slingshot's worst); placeholders are fine until the motion is settled.
+
+## Round 2 (2026-12-31): Slingshot and Magnet again, awaiting a verdict
+
+Page: `docs/mockups/rain-remaster-r2.html`, with round 1 (Slingshot + Magnet) beside it. Pressure and Mail Sort are unchanged.
+
+| Piece | What happens | Time (big mailbox haul) |
+|---|---|---|
+| Slingshot | the band is strung first; loot falls into it from above and each piece's weight stretches it; the best falls last and drives it back | releases at about 2.0 s |
+| Magnet: Horseshoe | a drawn magnet jumps out of the bag, switches on, the pile leaves the ground together and sticks to it in one bunch, swings up and over and drops in | 2.9 s |
+| Magnet: The pull | no magnet; the pile floats up together in an arch, is squeezed into one lump and hauled up and over | 2.0 s |
+
+Critic's first look at this round: the pull filed along one arch like round 1 (now one lump); the horseshoe's haul went sideways
+more than up (now a real arc); ordinary loot already filled the sling, so the best one had no weight (now it does).
 
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
