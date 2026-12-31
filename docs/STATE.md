@@ -35,7 +35,8 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
   docs/settings-pages.md): New / Old popups, theme or Shuffle, an animation per rarity, tests in a preview or on the screen.
   Existing installs keep the old popups (`newPopup` is stored on the first 1.7.0 load, Core.lua); new installs get the new ones.
 - Left out: C'Thun's whispers always say the same three lines (the mockup picks from eight).
-- Existing installs must keep their popups (1.6.x saves no version). Next: What's new, the other settings pages, transmog.
+- What's new window built 2026-12-31 (`WhatsNew.lua`, `NewsCase.lua`, docs/whats-new.md), not seen in game yet; its text is settled right before the
+  release (theme count, collected appearances). Next: the other settings pages on PageKit, then transmog.
 
 ## Mockup contract (read before ANY mockup work; user + Claude, 2026-12-20)
 Why: 1.5.x and 1.6.0 rounds ran long. The installed kit was 0.9.8, so the kickoff, critic, taste and animation-craft

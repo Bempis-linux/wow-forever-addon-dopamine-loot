@@ -98,7 +98,7 @@ function Kit.Gear(item)
   -- a test often shows something you wear, which changes nothing: then against a made-up piece
   if item.test and not item.stats then
     local same = true
-    for key, v in pairs(new) do if abs((old[key] or 0) - v) >= 0.1 then same = false end end
+    for key, v in pairs(new) do if not item.compare and abs((old[key] or 0) - v) >= 0.1 then same = false end end
     if same then
       local keys = {}
       for key in pairs(new) do keys[#keys + 1] = key end
@@ -106,6 +106,7 @@ function Kit.Gear(item)
       old, worn = {}, worn or item.link
       for i, key in ipairs(keys) do
         local k = SAMPLE[key == head and 1 or i % #SAMPLE + 1]
+        if item.compare == "worse" then k = 1.9 - k end
         old[key] = key == DPS and floor(new[key] * k * 10 + 0.5) / 10 or max(1, floor(new[key] * k + 0.5))
       end
     end
@@ -329,7 +330,7 @@ function Kit.Step(P, dt, began, hover)
     if P.out >= 1 then P.ho, P.hv, P.out, P.nib, P.pen = 0, 0, 0, nil, nil end
   end
   P.say, P.keep = 1 - EaseInOut(Seg(P.out, 0, 0.5)), 1 - EaseInOut(Seg(P.out, 0.22, 1))
-  if on and P.beats then
+  if on and P.beats and not P.mute then
     for _, b in ipairs(P.beats) do if before < b[1] and P.so >= b[1] then Kit.Play(S.key, b[2]) end end
   end
   local was = P.open

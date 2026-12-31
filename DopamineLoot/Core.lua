@@ -31,6 +31,7 @@ function ns.OnInit(fn) inits[#inits + 1] = fn end
 
 local function InitDB()
   local first = DopamineLootDB == nil -- (never installed before)
+  ns.firstInstall = first
   DopamineLootDB = DopamineLootDB or {}
   DopamineLootCharDB = DopamineLootCharDB or {}
   DopamineLootDB.settings = DopamineLootDB.settings or {}
@@ -72,7 +73,7 @@ end
 ---------------------------------------------------------------------------
 -- Actions: the settings pages' Test buttons run them by name. Feature files add their own:
 --   ns.AddAction("rain", function(arg) ... end)    ns.RunAction("rain", "8")
--- The only slash command is /dl, which opens the settings.
+-- The only slash command is /dl, which opens the settings; /dl new shows the What's new window again (the minimap button can be hidden).
 ---------------------------------------------------------------------------
 local actions = {}
 function ns.AddAction(name, fn) actions[name] = fn end
@@ -83,10 +84,14 @@ end
 
 local function OpenSettings() if ns.ToggleUI then ns:ToggleUI() end end
 SLASH_DOPAMINELOOT1 = "/dl"
-SlashCmdList.DOPAMINELOOT = OpenSettings
+SlashCmdList.DOPAMINELOOT = function(msg)
+  if (msg or ""):lower():match("^%s*new%s*$") and ns.News then ns.News.Reopen() else OpenSettings() end
+end
 
 -- Minimap addon-compartment entry (## AddonCompartmentFunc in the .toc)
--- (left: settings; right: show or hide the loot window; shift-right: end the gathering session, LootPack.lua)
+-- (left: settings; right: show or hide the loot window; shift-right: end the gathering session, LootPack.lua;
+-- Ctrl with either: the What's new window, NewsCase.lua)
 function DopamineLoot_OnCompartmentClick(_, button)
-  if ns.Pack and button == "RightButton" then ns.Pack.Click(button) else OpenSettings() end
+  if IsControlKeyDown() and ns.News then ns.News.Reopen()
+  elseif ns.Pack and button == "RightButton" then ns.Pack.Click(button) else OpenSettings() end
 end

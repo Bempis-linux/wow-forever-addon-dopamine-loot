@@ -337,6 +337,7 @@ local function Spot()
   end
   return x, y, y < H * 0.45
 end
+ns.PopupSpot, ns.PopupUnit = Spot, Scale -- (the What's new case lands there too)
 local function Place(p)
   p:ClearAllPoints()
   if p.item.box then
@@ -358,7 +359,7 @@ local PREVIEW_K = 0.52 -- the settings preview: units per mockup pixel
 local function Start(item)
   local p = popup or Create()
   popup = p
-  p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, item.box and PREVIEW_K or Scale(), nil, 0, nil, 0, false
+  p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, item.box and (item.boxK or PREVIEW_K) or Scale(), nil, 0, nil, 0, false
   p.fold, p.clear = nil, 0
   p.landing:SetFade(1)
   p.S, p.P = ns.POPUP_STYLE[item.style or ""] or ns.PopupStyleNow(), nil
@@ -449,6 +450,8 @@ local function Update(_, dt)
       p.t = p.landing:NameTime() + 2.5
       p.P.wait, p.P.n = 0, 5
     elseif not p.item.quiet then PlayTake(p.id) end
+    if p.item.settled then p.t = p.landing:NameTime() + 2.5 end -- (the landing is over: only its style comes in)
+    p.P.mute = p.item.mute
   else
     p.t = p.t + dt
   end
@@ -456,7 +459,7 @@ local function Update(_, dt)
   PlaceItem(p, p.landing:Item())
   local at = p.landing:NameTime()
   local P, landed = p.P, p.t > at
-  local over = landed and not p.out and not p.item.still and Over(p) and p.held <= HOVER_MAX
+  local over = landed and not p.out and not p.item.still and (Over(p) or p.item.auto and P.n > 1.1 and P.n < 6) and p.held <= HOVER_MAX
   ns.StyleKit.Step(P, dt, landed, over)
   if not ns.LANDING_OVER[p.id] then -- (Flambé's bowl holds the item: it stays)
     local on = P.ho > 0 and P.out == 0
@@ -530,9 +533,11 @@ end
 function ns.NewPopupBusy() return popup and popup.item and not popup.item.box or #waiting > 0 or ns.LootStack.Busy() end
 
 -- The settings page: play an item in its preview box with the landing your settings pick (quiet: no sound)
-function ns.PreviewNewPopup(item, box, quiet)
+-- more: boxK (its size), settled (without its landing), auto (it opens by itself), mute (no hover sounds), compare ("better"/"worse")
+function ns.PreviewNewPopup(item, box, quiet, more)
   local d = {}
   for k, v in pairs(item) do d[k] = v end
+  for k, v in pairs(more or {}) do d[k] = v end
   d.box, d.quiet, d.test, d.newPopup = box, quiet, true, true
   ns.ShowNewPopup(d)
 end
@@ -553,6 +558,15 @@ end
 function ns.LetGoNewPopup()
   if waiting[1] and waiting[1].still then wipe(waiting) end
   if popup and popup.item and popup.item.still then popup.out = 0 end
+end
+-- Is this box's popup playing or about to?
+function ns.PreviewIn(box)
+  return popup and popup.item and popup.item.box == box or waiting[1] and waiting[1].box == box or false
+end
+function ns.StopTest() -- a test on the screen, before its time
+  if waiting[1] and waiting[1].test then wipe(waiting) end
+  if popup and popup.item and popup.item.test then Stop(popup) end
+  ns.LootStack.Clear()
 end
 function ns.StopPreview()
   ns.LootStack.StopPreview()

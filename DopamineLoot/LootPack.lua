@@ -1511,7 +1511,8 @@ local function MinimapPos()
   mm:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
 end
 local function Click(button)
-  if button == "RightButton" and IsShiftKeyDown() then Pack.End()
+  if IsControlKeyDown() and ns.News then ns.News.Reopen()
+  elseif button == "RightButton" and IsShiftKeyDown() then Pack.End()
   elseif button == "RightButton" then Pack.ShowHide()
   else ns:OpenSettings() end
 end
@@ -1553,14 +1554,39 @@ local function CreateMinimapButton()
     tip:AddLine("Left-click: settings", 1, 1, 1)
     tip:AddLine("Right-click: show or hide the loot window", 1, 1, 1)
     tip:AddLine("Shift-right-click: end the gathering session", 1, 1, 1)
+    if ns.WHATS_NEW then
+      local new = mm.news and mm.news:IsShown()
+      tip:AddLine("Ctrl-click: what's new in " .. ns.WHATS_NEW[1].version, 1, new and 0.88 or 1, new and 0.54 or 1)
+    end
     tip:Show()
   end)
   mm:SetScript("OnLeave", function(self) if ns.Tooltip():IsOwned(self) then ns.Tooltip():Hide() end end)
   MinimapPos()
 end
+function Pack.MinimapButton() return mm and mm:IsVisible() and mm or nil end
+-- It glows a little until the What's new window has been closed once
+local glowing
+local function Glow()
+  if not mm then return end
+  if glowing and not mm.news then
+    local f = CreateFrame("Frame", nil, mm)
+    f:SetAllPoints()
+    local t = f:CreateTexture(nil, "OVERLAY", nil, 7)
+    t:SetTexture("Interface\\AddOns\\DopamineLoot\\Media\\Glow")
+    t:SetBlendMode("ADD")
+    t:SetVertexColor(1, 0.8, 0.4)
+    t:SetSize(62, 62)
+    t:SetPoint("CENTER", mm, "TOPLEFT", 15.5, -14.5)
+    f:SetScript("OnUpdate", function() t:SetAlpha(0.5 + 0.3 * math.sin(GetTime() * 2.1)) end)
+    mm.news = f
+  end
+  if mm.news then mm.news:SetShown(glowing) end
+end
+function Pack.GlowButton(on) glowing = on and true or false; Glow() end
 function Pack.SyncMinimap()
   if S().noMinimap then if mm then mm:Hide() end return end
   CreateMinimapButton()
+  Glow()
   if mm then mm:Show() end
 end
 

@@ -76,6 +76,8 @@ PopupStyles\Embers.lua
 PopupStyles\Strips.lua
 LootStack.lua
 LootShow.lua
+WhatsNew.lua
+NewsCase.lua
 RainCore.lua
 Rain.lua
 LootFeed.lua

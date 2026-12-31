@@ -10,7 +10,7 @@ A World of Warcraft addon. General WoW addon knowledge, house style, and tooling
 | Clients | WoW Forever |
 | `## Interface:` | `16001` (recompute with the kit's `clients.sh` after game patches) |
 | Addon folder | `DopamineLoot/` (linked into each client's `Interface\AddOns\` with a junction) |
-| Slash command | `/dl` only: opens the settings (1.0: every other command, the log window and debug logging were removed) |
+| Slash command | `/dl`: opens the settings; `/dl new`: the What's new window, agreed by the user 2026-12-23 (1.0: every other command, the log window and debug logging were removed) |
 | Saved data | `DopamineLootDB` (account: settings), `DopamineLootCharDB` (per character: seen items, recent loot, stats) |
 | Client folder | `_forever_` (product `wowf`; released 2026-11-04, the beta was `_classic_beta_`) |
 
@@ -34,6 +34,9 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
                            canvas-like pen in mockup px), Shared.lua (ns.StyleKit: stat changes, opening, what landings leave), one file each
   LootStack.lua            the new popups' older ones and small finds as one line each (drawn by PopupStyles/Strips.lua), newest first
   LootShow.lua             the new popup: landing, measured 3D item, then its style; one at a time, preview in the settings
+  WhatsNew.lua             what the What's new window says, one entry per release (tools/check-release-notes.sh wants it before a release)
+  NewsCase.lua             the What's new window (docs/whats-new.md): a leather case that lands as loot once per update; Ctrl-click the
+                           minimap button or /dl new reopens it; the version seen is DopamineLootDB.newsSeen
   RainCore.lua             loot rain, the pure part: ns.RainCore (physics, timing, spacing, coins; tools/test_rain.lua)
   Rain.lua                 loot rain drawing: sprites and every effect (ns.RAIN_FX switches)
   LootFeed.lua             CHAT_MSG_LOOT -> item data -> burst collector (+ looted money) -> popup or rain

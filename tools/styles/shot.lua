@@ -86,4 +86,4 @@ for _, c in ipairs(W.cases) do
   out[#out + 1] = ('{"dx":%.2f}'):format(P.dx)
   res[#res + 1] = "[" .. table.concat(out, ",") .. "]"
 end
-print("[" .. table.concat(res, ",\n") .. "]")
+if W.more then dofile(W.more)(ns, Dump, function(v) now = v or now; return now end, R) else print("[" .. table.concat(res, ",\n") .. "]") end
