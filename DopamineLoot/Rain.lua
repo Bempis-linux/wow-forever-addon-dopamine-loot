@@ -127,7 +127,7 @@ local function Layer()
   if layer then return layer end
   layer = CreateFrame("Frame", nil, UIParent)
   layer:SetAllPoints(UIParent)
-  layer:SetFrameStrata("FULLSCREEN_DIALOG")
+  ns.Layer(UIParent, layer, "FULLSCREEN_DIALOG")
   layer:EnableMouse(false)
   -- in front of the sprites: names, the counter, the money total, the bag glow, the edge pulse
   top = CreateFrame("Frame", nil, layer)

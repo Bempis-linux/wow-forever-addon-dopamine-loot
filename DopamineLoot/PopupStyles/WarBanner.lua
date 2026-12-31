@@ -40,13 +40,15 @@ function S.lay(P)
   P.parts = Kit.Parts(f, 0, P.n1)
   P.dur = Kit.BurnTime(P.parts)
 end
-function S.hit(P) return -P.W / 2 - 8, P.ry - 8, P.W + 16, P.len + 38 end
+-- how much cloth hangs down now (asked for before the first drawing too, to place it)
+local function Long(P) return Lerp(P.L0, P.L1, EaseOut(Seg(P.hv, 0, 0.8)) * P.keep) end
+function S.hit(P) return -P.W / 2 - 8, P.ry - 8, P.W + 16, Long(P) + 38 end
 
 local function Sway(P, y) return sin(P.t * 1.5 - y * 0.016) * (0.35 + P.sway) * y / 130 end
 local tint = {}
 function S.back(P)
   local n, q, W, y0 = P.n, P.q, P.W, P.ry
-  local x0, len = -W / 2, Lerp(P.L0, P.L1, EaseOut(Seg(P.hv, 0, 0.8)) * P.keep) * Lerp(0.9, 1, EaseOut(Seg(n, 0, 0.7)))
+  local x0, len = -W / 2, Long(P) * Lerp(0.9, 1, EaseOut(Seg(n, 0, 0.7)))
   P.len = len
   Pen.Save()
   Pen.Fade(EaseInOut(Seg(n, 0, 0.5)))

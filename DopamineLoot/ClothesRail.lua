@@ -384,7 +384,7 @@ function Rail.Show(list, count, silent)
   R.on, R.wait, R.seed = true, 0, math.random(1, 9999)
   R.last, R.hovered, R.mx, R.hk, R.idle, R.pointed, R.ease = nil, nil, nil, 0, 0, 0, 0.12
   local f, x, y = R.frame, nil, nil
-  f:SetFrameStrata(box and UIParent:GetFrameStrata() or list[1].test and "DIALOG" or "HIGH")
+  ns.Layer(UIParent, f, not box and list[1].test and "DIALOG" or "HIGH")
   local base = (box and UIParent:GetFrameLevel() or 0) + 5
   f:SetFrameLevel(base)
   Pen.SetLevel(R.back, base + 1)

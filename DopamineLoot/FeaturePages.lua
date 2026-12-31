@@ -233,7 +233,7 @@ local function Rain()
   page = Feature({ key = "rain", stage = "rain", scale = 0.5, height = 200, stop = ns.StopRain,
     tabs = { { "When", when }, { "The rain", rain }, { "Afterwards", after }, { "Effects", effects } },
     controls = function(_, bar, play)
-      local test = K.Segments(bar, { { "items", "Items" }, { "money", "Money" }, { "quest", "Quest reward" } }, function() return what end,
+      local test = K.Segments(bar, { { "items", "Items" }, { "money", "Money" }, { "quest", "Quest" } }, function() return what end,
         function(v) what = v; page:Sync(); play() end)
       local size = K.Drop(bar, { width = 100, wide = 130, choices = Sizes, get = Get("testRain", 8) }, function(v) Set("testRain", 8)(v); page:Sync(); play() end)
       local best = K.Drop(bar, { width = 112, wide = 150, choices = { { 2, Colored(2, NAMES[2]) }, { 3, Colored(3, NAMES[3]) }, { 4, Colored(4, NAMES[4]) }, { 5, Colored(5, NAMES[5]) } },
@@ -362,7 +362,7 @@ local function Skills()
         { { "crafted", "Crafted" }, { "simple", "Simple" } }, "crafted", { play = true }) } } },
     controls = function(_, bar, play)
       return Row(K.Drop(bar, { width = 138, wide = 170, choices = skills, get = Get("testSkill", "Mining") }, function(v) Set("testSkill", "Mining")(v); page:Sync(); play() end),
-        K.Segments(bar, { { "one", "One point" }, { "fill", "Fill the bar" }, { "unlock", "Next unlock" } }, function() return what end,
+        K.Segments(bar, { { "one", "One point" }, { "fill", "Fill the bar" }, { "unlock", "Unlock" } }, function() return what end,
           function(v) what = v; page:Sync(); play() end))
     end,
     run = function()

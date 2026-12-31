@@ -228,7 +228,7 @@ end
 local function Create()
   banner = CreateFrame("Frame", nil, UIParent)
   banner:SetSize(310, 74)
-  banner:SetFrameStrata("FULLSCREEN_DIALOG") -- (a short banner; above the settings window for the test)
+  ns.Layer(UIParent, banner, "FULLSCREEN_DIALOG") -- (a short banner; above the settings window for the test)
   banner:Hide()
   -- (docs/mockups/polish-r1.html, all six picked 2026-11-10: a soft shade so it reads on sunny ground,
   -- a stronger title glow, the bar centered unless the next unlock's icon sits at its end, room and an

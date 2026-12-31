@@ -63,7 +63,7 @@ function M:SetTextColor(r, g, b, a) assert(b); self.c = { r, g, b, a or 1 } end
 function M:GetTextColor() local c = self.c or { 1, 1, 1, 1 }; return c[1], c[2], c[3], c[4] end
 function M:SetWordWrap(v) self.wrap = v end
 function M:SetJustifyH(v) self.jh = v end
-function M:GetStringWidth() local plain = (self.text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""); return #plain * self.size * 0.5 end
+function M:GetStringWidth() local plain = (self.text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""); return #plain * self.size * (CHARW or 0.5) end
 function M:GetUnboundedStringWidth() return self:GetStringWidth() end
 function M:GetStringHeight() return #Lines(self) * self.size * 1.2 end
 -- left, bottom, width, height in screen units

@@ -1384,7 +1384,7 @@ end
 local function Create()
   host = CreateFrame("Frame", nil, UIParent)
   host:SetSize(1, 1)
-  host:SetFrameStrata("HIGH")
+  ns.Layer(UIParent, host, "HIGH")
   host:Hide()
   disk = host:CreateTexture(nil, "BACKGROUND")
   disk:SetTexture(CIRCLE)

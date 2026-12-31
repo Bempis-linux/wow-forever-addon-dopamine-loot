@@ -9,7 +9,7 @@ local INK = { [2] = C "#143f0e", [3] = C "#0c2c66", [4] = C "#4a0d88", [5] = C "
 local PRESS, SOFT, FAINT, LIGHT, BROWN, SHADOW = C "#2b1408", C "#4a2a12", C "#8a6238", C "#ffe6b4", C "#321806", { 0, 0, 0 }
 local WAX = { up = { C "#0f3d12", C "#eaffdf" }, dn = { C "#4d0805", C "#ffe6de" } }
 
-local S = ns.NewPopupStyle { key = "bounty", label = "Bounty", about = "A wanted notice. It unrolls and each stat is sealed in wax.",
+local S = ns.NewPopupStyle { key = "bounty", tail = 4, label = "Bounty", about = "A wanted notice. It unrolls and each stat is sealed in wax.",
   calm = true, settle = 0.6, x = 0 }
 
 function S.lay(P)
@@ -61,7 +61,7 @@ end
 
 function S.back(P)
   local n, g, q, ho, T = P.n, P.g, P.q, P.ho, P.T
-  local x0, open = -W / 2, P.H1 > P.H0 and P.H1 + 4 or P.H0
+  local x0, open = -W / 2, P.H1 > P.H0 and P.H1 + S.tail or P.H0
   local L = Lerp(P.H0, open, EaseOut(Clamp(ho / 0.3)) * P.keep)
   P.long = L
   Pen.Save(); Pen.Fade(EaseInOut(Clamp(n / 0.5))); Pen.Move(0, 6 * (1 - EaseOut(Clamp(n / 0.6))))

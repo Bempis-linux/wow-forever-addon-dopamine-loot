@@ -204,7 +204,7 @@ local function Double()
   local d = CreateFrame("Frame", nil, UIParent)
   d:SetSize(232, 66)
   d:SetPoint("TOP", 0, -8)
-  d:SetFrameStrata("HIGH")
+  ns.Layer(UIParent, d, "HIGH")
   local function Bar(r, gr, b, y, h)
     local s = CreateFrame("Frame", nil, d)
     s:SetPoint("BOTTOMLEFT", 87, y)
@@ -235,7 +235,7 @@ local function Double()
   d.name:SetPoint("BOTTOMLEFT", d.hb, "TOPLEFT", 2, 5)
   d.lv = d:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   d.lv:SetPoint("CENTER", ring, "BOTTOMLEFT", 10, 8)
-  double = d
+  double, UIParent.double = d, d -- (hidden when the box closes)
   return d
 end
 function L.AloneIn(stage)
@@ -307,7 +307,7 @@ local function Layer()
     TopLevel(pf, 0) -- (the frame's art sits on child frames: above all of them)
     strata, lvl = top.strata, top.lvl
   end
-  ov:SetFrameStrata(strata); clip:SetFrameStrata(strata); host:SetFrameStrata(strata); post:SetFrameStrata(strata)
+  ns.Layer(UIParent, ov, strata); ns.Layer(UIParent, clip, strata); ns.Layer(UIParent, host, strata); ns.Layer(UIParent, post, strata)
   -- the sheet over the frame, the bars' light (coins, sparks, glows) over the sheet
   clip:SetFrameLevel(lvl + 2); host:SetFrameLevel(lvl + 3); ov:SetFrameLevel(lvl + 10); post:SetFrameLevel(lvl + 12)
 end

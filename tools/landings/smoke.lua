@@ -50,6 +50,7 @@ for id in pairs(ns.LANDING_NAMES) do
 end
 local driver = frames[#frames]
 ns.Stage, ns.Hosted, ns.PlayFile = function() return UIParent end, function() end, PlaySoundFile
+ns.Layer = function(_, f, s) f:SetFrameStrata(s) end
 assert(loadfile(D .. "ClothesRail.lua"))("DopamineLoot", ns)
 do -- the clothes rail: models measured and hung, icons; then a popup wants its place, and the rail lets it have it
   local list = {}
@@ -113,6 +114,27 @@ ns.PreviewNewPopup(mine, box); Steps(20)
 assert(not ns.NewPopupBusy(), "a preview doesn't count as on the screen")
 ns.ShowNewPopup(mine); assert(ns.NewPopupBusy()); Steps(25); assert(not ns.NewPopupBusy())
 ns.PreviewNewPopup(mine, box, true); Steps(1); ns.StopPreview(); Steps(1)
+-- in every style the popup stands in the middle of its box from its first frame, closed or open (War banner began half its height too low)
+local make, laid = ns.StyleKit.Make, nil
+ns.StyleKit.Make = function(...) laid = make(...); return laid end
+for _, S in ipairs(ns.POPUP_STYLES) do
+  local d = { id = 1, link = "x", quality = 5, name = "Oath", equipLoc = "INVTYPE_2HWEAPON", icon = 1, look = true }
+  laid = nil
+  ns.PreviewNewPopup(d, box, true, { style = S.key, settled = true, auto = true, mute = true })
+  local wide
+  for _ = 1, 70 do
+    Steps(0.05)
+    if laid and (laid.open < 0.001 or laid.open > 0.999) then
+      local _, y, _, h = S.hit(laid)
+      local pt; for _, f in ipairs(frames) do if f.pt and f.pt[2] == box then pt = f.pt end end
+      assert(math.abs(pt[5] / 0.52 - (y + h / 2)) < 0.6, ("%s stands %.0f too low"):format(S.key, y + h / 2 - pt[5] / 0.52))
+      wide = wide or laid.open > 0.999
+    end
+  end
+  assert(wide, S.key .. " never opened in its box")
+  assert(laid, "no style"); ns.StopPreview(); Steps(0.2)
+end
+ns.StyleKit.Make = make
 ns.ShowNewPopup(ns.StillPopup(mine)); Steps(15); assert(ns.NewPopupBusy())
 for i = 5, 16 do SCALE = i / 10; ns.ResizeNewPopup(); Steps(0.1) end
 ns.LetGoNewPopup(); Steps(2); assert(not ns.NewPopupBusy())

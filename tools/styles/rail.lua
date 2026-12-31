@@ -9,6 +9,7 @@ return function(ns, Dump, Now, R)
   local cx, cy, log, canvases = 0, 0, {}, {}
   GetCursorPosition = function() return cx, cy end; InCombatLockdown = function() return false end
   ns.settings, ns.Stage, ns.Hosted = {}, function() return UIParent end, function() end
+  ns.Layer = function(_, f, s) f:SetFrameStrata(s) end
   ns.PopupSpot, ns.PopupUnit = function() return 1170, 835 end, function() return 0.71 end
   ns.PlayFile = function(f) log[#log + 1] = ("%.2f %s"):format(Now(), f:match("rail%-(.-)%.ogg")) end
   local POSE = { shoulder = { tall = 0.5, half = 0.3 }, onehand = { tall = 0.88, half = 0.12 }, ranged = { tall = 0.8, half = 0.3 } }

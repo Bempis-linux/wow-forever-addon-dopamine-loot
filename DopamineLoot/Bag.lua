@@ -67,7 +67,8 @@ local function Button()
       double = CreateFrame("Frame", nil, UIParent)
       double:SetSize(38, 38)
       double:SetPoint("CENTER")
-      double:SetFrameStrata("HIGH")
+      UIParent.double = double -- (hidden when the box closes)
+      ns.Layer(UIParent, double, "HIGH")
       double.icon = double:CreateTexture(nil, "ARTWORK")
       double.icon:SetAllPoints()
     end
@@ -308,7 +309,7 @@ end
 local function Create()
   if f then return end
   f = CreateFrame("Frame", nil, UIParent)
-  f:SetFrameStrata("HIGH")
+  ns.Layer(UIParent, f, "HIGH")
   f:SetSize(W, W)
   f:Hide()
   icon = f:CreateTexture(nil, "ARTWORK")

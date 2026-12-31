@@ -80,7 +80,7 @@ local function TickFlash(x, y, k, grow)
   if k <= 0.01 then return end
   local tick, nt = TickOf()
   if not nt then return end
-  if not flF then flF = CreateFrame("Frame", nil, UIParent); flF:SetAllPoints(UIParent); flF:SetFrameStrata("HIGH") end
+  if not flF then flF = CreateFrame("Frame", nil, UIParent); flF:SetAllPoints(UIParent); ns.Layer(UIParent, flF, "HIGH") end
   flN = flN + 1
   local t = flash[flN]
   if not t then t = flF:CreateTexture(nil, "ARTWORK"); t:SetBlendMode("ADD"); flash[flN] = t end

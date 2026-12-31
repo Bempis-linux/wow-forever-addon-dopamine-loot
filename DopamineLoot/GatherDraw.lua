@@ -43,7 +43,7 @@ local cv                   -- the canvas being drawn on
 
 local function NewCanvas(level, clip)
   local f = CreateFrame("Frame", nil, UIParent)
-  f:SetFrameStrata("FULLSCREEN_DIALOG")
+  ns.Layer(UIParent, f, "FULLSCREEN_DIALOG")
   f:SetFrameLevel(level)
   local host = f
   if clip then -- (a frame clips its child frames, not its own textures: the pieces go on a child)

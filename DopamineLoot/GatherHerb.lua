@@ -528,7 +528,7 @@ end
 local function Create()
   stage = CreateFrame("Frame", nil, UIParent)
   stage:SetAllPoints(UIParent)
-  stage:SetFrameStrata("FULLSCREEN_DIALOG") -- (above the settings window for tests, as the other bursts)
+  ns.Layer(UIParent, stage, "FULLSCREEN_DIALOG") -- (above the settings window for tests, as the other bursts)
   stage:SetFrameLevel(99)
   driver = CreateFrame("Frame", nil, UIParent)
   driver:Hide()

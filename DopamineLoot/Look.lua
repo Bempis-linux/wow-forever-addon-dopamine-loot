@@ -93,7 +93,7 @@ local function Bar(p, bar)
   local rarity = K.Segments(bar, { { 2, "Uncommon" }, { 3, "Rare" }, { 4, "Epic" }, { 5, "Legendary" } },
     function() return not pick.own and pick.q end, function(q) pick.q, pick.own = q, nil; Play() end, ns.QualityColor)
   rarity:SetPoint("LEFT", 8, 0)
-  local what = K.Segments(bar, { { "one", "One" }, { "combat", "In combat" }, { "pair", "Several" } },
+  local what = K.Segments(bar, { { "one", "One" }, { "combat", "Combat" }, { "pair", "Several" } },
     function() return pick.what end, function(v) pick.what = v; Play() end)
   what:SetPoint("LEFT", rarity, "RIGHT", 8, 0)
   local screen = K.Button(bar, "On screen", OnScreen, "WinPlay")

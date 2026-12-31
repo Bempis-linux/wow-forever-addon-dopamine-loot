@@ -301,10 +301,11 @@ local function DrawStyle(p)
 end
 -- The middle of the popup, closed or open: the settings preview keeps that in the middle of its box
 local function Middle(P, open)
-  local hv, long = P.hv, P.long
-  if open then P.hv, P.long = 1, P.H1 end
+  local hv, keep, long = P.hv, P.keep, P.long
+  P.hv, P.keep = open and 1 or 0, 1
+  if long then P.long = open and P.H1 > P.H0 and P.H1 + (P.S.tail or 0) or P.H0 end
   local x, y, w, h = P.S.hit(P)
-  P.hv, P.long = hv, long
+  P.hv, P.keep, P.long = hv, keep, long
   return x + w / 2, y + h / 2
 end
 

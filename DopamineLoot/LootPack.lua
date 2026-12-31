@@ -1397,9 +1397,9 @@ function Pack.Expect(d, k, id, test)
     if test then
       if not ses.valid then ses.valid, ses.testOnly = true, true end -- (a test shows the pack at once, above the settings window)
       ses.hidden = false -- (even after you closed it)
-      pack:SetFrameStrata("FULLSCREEN_DIALOG"); mini:SetFrameStrata("FULLSCREEN_DIALOG")
+      ns.Layer(UIParent, pack, "FULLSCREEN_DIALOG"); ns.Layer(UIParent, mini, "FULLSCREEN_DIALOG")
     else
-      pack:SetFrameStrata("MEDIUM"); mini:SetFrameStrata("MEDIUM")
+      ns.Layer(UIParent, pack, "MEDIUM"); ns.Layer(UIParent, mini, "MEDIUM")
       local win = (S().packMins or 10) * 60
       ses.times[#ses.times + 1] = now
       while ses.times[1] and now - ses.times[1] > win do table.remove(ses.times, 1) end
@@ -1507,7 +1507,7 @@ function Pack.EndTest()
     closing = false
     Reset()
   end
-  pack:SetFrameStrata("MEDIUM"); mini:SetFrameStrata("MEDIUM")
+  ns.Layer(UIParent, pack, "MEDIUM"); ns.Layer(UIParent, mini, "MEDIUM")
 end
 function Pack.Night(secs) tl.nightUntil = GetTime() + secs end
 
@@ -1662,7 +1662,7 @@ end
 
 local function CreateMini()
   mini = CreateFrame("Frame", "DopamineLootPackMini", UIParent)
-  mini:SetFrameStrata("MEDIUM")
+  ns.Layer(UIParent, mini, "MEDIUM")
   mini:SetSize(200, LY + 30)
   mini:SetClampedToScreen(true)
   mini:Hide()
@@ -1720,7 +1720,7 @@ local function CreateMini()
   mini:SetScript("OnUpdate", DrawMini)
   -- the little pack hopping in and out of the minimap button (above everything while it flies)
   hopF = CreateFrame("Frame", nil, UIParent)
-  hopF:SetFrameStrata("FULLSCREEN_DIALOG")
+  ns.Layer(UIParent, hopF, "FULLSCREEN_DIALOG")
   hopF:SetAllPoints(UIParent)
   hopF:Hide()
   hopTex = hopF:CreateTexture(nil, "ARTWORK")
@@ -1732,7 +1732,7 @@ end
 
 local function Create()
   pack = CreateFrame("Frame", "DopamineLootPack", UIParent)
-  pack:SetFrameStrata("MEDIUM")
+  ns.Layer(UIParent, pack, "MEDIUM")
   pack:SetSize(W, 160)
   pack:SetClampedToScreen(true)
   pack:SetHitRectInsets(PX, PX, 0, 0) -- (the side margins are room for the tools: they take no clicks)

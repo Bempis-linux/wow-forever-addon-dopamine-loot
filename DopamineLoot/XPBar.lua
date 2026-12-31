@@ -36,7 +36,7 @@ local st = { busy = {}, scenes = {}, hitUntil = 0 }
 local OWN_W, OWN_H = 570, 10
 local stand = CreateFrame("Frame", nil, UIParent)
 stand:SetSize(OWN_W, OWN_H)
-stand:SetFrameStrata("HIGH") -- (over the other addon's bar: the in-bar light draws on this bar)
+ns.Layer(UIParent, stand, "HIGH") -- (over the other addon's bar: the in-bar light draws on this bar)
 local standSB = CreateFrame("StatusBar", nil, stand)
 standSB:SetAllPoints()
 standSB:SetMinMaxValues(0, 1)
@@ -58,7 +58,8 @@ local function Double()
     double = CreateFrame("Frame", nil, UIParent)
     double:SetSize(500, 16)
     double:SetPoint("CENTER", 0, -10)
-    double:SetFrameStrata("HIGH")
+    UIParent.double = double -- (hidden when the box closes)
+    ns.Layer(UIParent, double, "HIGH")
     local edge, back = double:CreateTexture(nil, "BACKGROUND", nil, 0), double:CreateTexture(nil, "BACKGROUND", nil, 1)
     edge:SetPoint("TOPLEFT", -2, 2)
     edge:SetPoint("BOTTOMRIGHT", 2, -2)
@@ -402,7 +403,7 @@ local function FxFrame()
   if not fx then
     fx = CreateFrame("Frame", nil, UIParent)
     fx:SetAllPoints(UIParent)
-    fx:SetFrameStrata("HIGH")
+    ns.Layer(UIParent, fx, "HIGH")
   end
   return fx
 end

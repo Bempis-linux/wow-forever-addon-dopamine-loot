@@ -354,17 +354,17 @@ local function Open(b)
     -- strata down, where any level is under the window)
     local lv, sa = w:GetFrameLevel(), w:GetFrameStrata()
     if lv >= 3 then
-      strip:SetFrameStrata(sa); fr:SetFrameStrata(sa)
+      ns.Layer(UIParent, strip, sa); ns.Layer(UIParent, fr, sa)
       strip:SetFrameLevel(lv - 3); fr:SetFrameLevel(lv - 1)
     else
       local below = ({ MEDIUM = "LOW", HIGH = "MEDIUM", DIALOG = "HIGH", FULLSCREEN = "DIALOG", FULLSCREEN_DIALOG = "FULLSCREEN", TOOLTIP = "FULLSCREEN_DIALOG" })[sa] or "BACKGROUND"
-      strip:SetFrameStrata(below); fr:SetFrameStrata(below)
+      ns.Layer(UIParent, strip, below); ns.Layer(UIParent, fr, below)
       strip:SetFrameLevel(10); fr:SetFrameLevel(14)
     end
   else
     if small then strip:SetPoint("TOP", UIParent, "TOP", UIParent:GetWidth() * 0.2, -12)
     else strip:SetPoint("TOPLEFT", UIParent, "LEFT", 40, -60) end -- (a test from the settings window: above it)
-    strip:SetFrameStrata("FULLSCREEN_DIALOG"); fr:SetFrameStrata("FULLSCREEN_DIALOG")
+    ns.Layer(UIParent, strip, "FULLSCREEN_DIALOG"); ns.Layer(UIParent, fr, "FULLSCREEN_DIALOG")
     fr:SetFrameLevel(strip:GetFrameLevel() + 3)
   end
   content:SetFrameLevel(strip:GetFrameLevel() + 1)

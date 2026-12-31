@@ -98,9 +98,23 @@ function ns.Stage(name)
   if not s then
     s = CreateFrame("Frame", nil, UIParent)
     s:SetAllPoints(UIParent)
+    s.frames, s.layer = {}, {} -- (ns.Layer)
     stages[name] = s
   end
   return s
+end
+-- A stage's frames get their layer (strata) here. The game draws a frame that cuts off its children as one flat piece, in
+-- that frame's own layer, whatever layers the children ask for. So in a preview box the stage and everything on it share
+-- one layer over the settings window; left in its own it lay behind the window and every box looked empty (2026-12-31)
+local HOSTED = "FULLSCREEN"
+local function Lift(s)
+  s:SetFrameStrata(s.box and HOSTED or "MEDIUM")
+  for _, f in ipairs(s.frames) do f:SetFrameStrata(s.box and HOSTED or s.layer[f]) end
+end
+function ns.Layer(stage, f, strata)
+  if not stage.layer[f] then stage.frames[#stage.frames + 1] = f end
+  stage.layer[f] = strata
+  f:SetFrameStrata(stage.box and HOSTED or strata)
 end
 -- on(true) and on(false) dress the stage for the box and undo it (they run after the move, and before the way back)
 function ns.HostStage(name, box, k, on)
@@ -113,6 +127,8 @@ function ns.HostStage(name, box, k, on)
   s:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT")
   s:SetClipsChildren(true)
   s.box, s.undress = box, on
+  Lift(s)
+  if s.double then s.double:Show() end -- (a stand-in for the game's own frame, only for the box)
   if on then on(true, s) end
 end
 function ns.HomeStage(name)
@@ -126,6 +142,8 @@ function ns.HomeStage(name)
     if not ok then geterrorhandler()(err) end
   end
   s.box = nil
+  if s.double then s.double:Hide() end
+  Lift(s)
   s:SetClipsChildren(false)
   s:SetScale(1)
   s:ClearAllPoints()
