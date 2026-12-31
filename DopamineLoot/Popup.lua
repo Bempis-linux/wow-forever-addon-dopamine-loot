@@ -47,6 +47,8 @@ local function Position()
   if key == "custom" then return anchor and Custom() or POS.midright end
   return POS[key] or POS.midright
 end
+-- the middle of the dragged Popups box, for the new popup (LootShow.lua)
+function ns.PopupAnchor() if anchor then return anchor:GetCenter() end end
 function ns.PopupMax() return ns.settings.popupMax or 2 end
 local function ClickThrough() return (ns.settings.popupMouse or "through") == "through" end
 
@@ -308,7 +310,7 @@ end
 -- Compact (one line) for low rarities: Poor and Common always; an Uncommon unless it's the best of
 -- what was looted with it (setting popupLow: "smart", "always", "never"); in combat everything
 -- (setting popupCombat "compact", the default)
-function ns.PopupCompact(item, fight) -- the rule itself (the Popups page's preview and tests use it too;
+function ns.PopupCompact(item, fight) -- the rule itself (the Loot popups page's preview and tests use it too;
   -- fight: as if in combat)
   if (ns.settings.popupCombat or "compact") == "compact" and (fight or InCombatLockdown()) then return true end
   local q, low = item.quality or 1, ns.settings.popupLow or "smart"
@@ -384,12 +386,16 @@ end
 -- popups until the fight is over.
 function ns:ShowLoot(item, onModel)
   if ns.settings.noPopup and not item.test then return end -- popups off (the rain still plays)
+  ns.TakeLook(item) -- (Appearances.lua)
+  if ns.News then ns.News.MakeRoom() end -- (NewsCase.lua)
+  if ns.WantsNewPopup(item) then return ns.ShowNewPopup(item) end -- (LootShow.lua)
   if ns.settings.popupCombat == "defer" and InCombatLockdown() and not item.test then
     afterCombat[#afterCombat + 1] = { item = item, onModel = onModel }
     return
   end
   -- a small find goes to the Picked up list in the loot column instead of a one-line popup (Feed.lua)
   if ns.FeedOn and ns.FeedOn() and Compact(item) and ns.PickedUp(item) then return end
+  if ns.settings.newPopup and (Compact(item) or (item.quality or 1) < 2) then return ns.ShowLine(item) end -- (LootStack.lua)
   local n, oldest = Active()
   if n >= MaxShown() and oldest then
     local q, oq = item.quality or 1, oldest.item and oldest.item.quality or 1
@@ -403,6 +409,9 @@ function ns:ShowLoot(item, onModel)
   return Pop(item, onModel)
 end
 
+-- Is one on screen or waiting? (the settings page comes back when a test is over)
+function ns.PopupsBusy() return #shown > 0 or #waiting > 0 or ns.NewPopupBusy() end
+
 -- The fight is over (LootFeed's PLAYER_REGEN_ENABLED calls this): the held popups, one by one
 function ns.PopupsAfterCombat()
   local list = afterCombat
@@ -411,7 +420,7 @@ function ns.PopupsAfterCombat()
 end
 
 -- Popups in Move frames (Mover.lua): a box where the stack starts. Dragging it makes the position
--- "custom" (Popups page: "Where you put it"); right-click (reset) goes back to the default.
+-- "custom" (Loot popups page: "Where you put it"); right-click (reset) goes back to the default.
 ns.OnInit(function()
   if not ns.Mover then return end
   local W, H = UIParent:GetWidth(), UIParent:GetHeight()

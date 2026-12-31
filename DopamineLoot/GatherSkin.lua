@@ -9,6 +9,7 @@
 --   leaving a glowing scar; the screen dims in a still beat, one bright point waiting high above; then the drop slash:
 --   every scar flares, a white flash, shockwaves, the rare hide launched high with a golden trail.
 local _, ns = ...
+local UIParent = ns.Stage("loot") -- (the whole screen, or a preview box: Core.lua)
 local D = ns.GDraw
 local MEDIA = D.MEDIA
 local clamp, lerp, eOut, rnd, R = D.clamp, D.lerp, D.eOut, D.rnd, D.R

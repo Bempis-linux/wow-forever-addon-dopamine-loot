@@ -6,6 +6,7 @@
 -- you just picked up, never a log (the dungeon recap is for that). Big finds keep their popup right of
 -- your character. Setting noFeed: off brings the one-line popups back.
 local _, ns = ...
+local UIParent = ns.Stage("loot") -- (the whole screen, or a preview box: Core.lua)
 
 local MAX_ROWS, ROW_LIFE, ROW_OUT, ROW_H, ROW_GAP, HEAD_H = 6, 4, 0.4, 26, 2, 18
 
@@ -39,9 +40,11 @@ local function Clear()
   for _, row in ipairs(list) do row:Hide(); spare[#spare + 1] = row end
   wipe(list); wipe(rows)
   feed:Hide()
-  feed:SetFrameStrata("MEDIUM")
+  ns.Layer(UIParent, feed, "MEDIUM")
   ns.SetFeedHeight(0)
 end
+
+ns.ClearFeed = function() if feed then wipe(tweens); Clear() end end
 
 local function CountText(row) row.count:SetText(row.n > 1 and ("×" .. row.n) or "") end
 
@@ -80,7 +83,7 @@ function ns.PickedUp(d)
   if not feed or not ns.FeedOn() or not ns.NewLootRow or not d.icon then return false end
   if ns.Mover and ns.Mover.IsUnlocked() then return false end
   feed:SetAlpha(1)
-  if d.test then feed:SetFrameStrata("FULLSCREEN_DIALOG") end -- a test shows above the settings window
+  if d.test then ns.Layer(UIParent, feed, "FULLSCREEN_DIALOG") end -- a test shows above the settings window
   feed:Show()
   local key = d.id or d.name
   local row = rows[key]
@@ -122,7 +125,7 @@ end
 ns.OnInit(function()
   if not ns.LootColumn then return end
   feed = CreateFrame("Frame", nil, UIParent)
-  feed:SetFrameStrata("MEDIUM")
+  ns.Layer(UIParent, feed, "MEDIUM")
   feed:SetSize(230, 1)
   feed:SetPoint("TOPRIGHT", ns.LootColumn, "TOPRIGHT", 0, 0)
   feed:Hide()

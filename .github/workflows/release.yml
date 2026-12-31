@@ -25,5 +25,8 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: The changelog and the What's new window are written for this version
+        run: bash tools/check-release-notes.sh "$GITHUB_REF_NAME"
+
       - name: Package and release
         uses: BigWigsMods/packager@v2

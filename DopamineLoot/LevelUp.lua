@@ -10,6 +10,8 @@
 --   and its width the page's 168 px (S = UI units per page px);
 --   the sheet's space (px from the sheet's top-left, y down), at the player frame's own scale (k).
 local _, ns = ...
+local PlaySoundFile = ns.PlayFile
+local UIParent = ns.Stage("level") -- (the whole screen, or a preview box: Core.lua)
 local L = {}
 ns.LevelUp = L
 
@@ -191,13 +193,69 @@ local function Rect4(f, o) -- (o: a table to fill, so a frame's redraw makes no 
   if not ok or ns.Secret(l) or ns.Secret(b) or ns.Secret(w) or ns.Secret(h) or not l then return nil end
   local s = f:GetEffectiveScale() / UIParent:GetEffectiveScale()
   o = o or {}
-  o.L, o.B, o.R, o.T, o.W, o.H = l * s, b * s, (l + w) * s, (b + h) * s, w * s, h * s
+  local x, y = l * s - UIParent:GetLeft(), b * s - UIParent:GetBottom()
+  o.L, o.B, o.R, o.T, o.W, o.H = x, y, x + w * s, y + h * s, w * s, h * s
   return o
 end
+-- In a settings page's preview it plays on a stand-in: a small player frame of our own in the box
+local double
+local function Double()
+  if double then return double end
+  local d = CreateFrame("Frame", nil, UIParent)
+  d:SetSize(232, 66)
+  d:SetPoint("TOP", 0, -8)
+  ns.Layer(UIParent, d, "HIGH")
+  local function Bar(r, gr, b, y, h)
+    local s = CreateFrame("Frame", nil, d)
+    s:SetPoint("BOTTOMLEFT", 87, y)
+    s:SetSize(140, h)
+    local t = s:CreateTexture(nil, "ARTWORK")
+    t:SetAllPoints()
+    t:SetColorTexture(r, gr, b, 1)
+    return s
+  end
+  local edge = d:CreateTexture(nil, "BACKGROUND", nil, 0) -- (the gold edge the light runs round: FindBox takes it)
+  edge:SetPoint("BOTTOMLEFT", 83, 2)
+  edge:SetSize(148, 60)
+  edge:SetColorTexture(0.55, 0.45, 0.25, 1)
+  local back = d:CreateTexture(nil, "BACKGROUND", nil, 1)
+  back:SetPoint("TOPLEFT", edge, 1, -1)
+  back:SetPoint("BOTTOMRIGHT", edge, -1, 1)
+  back:SetColorTexture(0.05, 0.05, 0.07, 1)
+  d.hb, d.mb = Bar(0.1, 0.62, 0.16, 18, 20), Bar(0.12, 0.35, 0.85, 6, 10)
+  local ring = d:CreateTexture(nil, "ARTWORK", nil, 0)
+  ring:SetTexture(MEDIA .. "Circle.tga")
+  ring:SetVertexColor(0.55, 0.45, 0.25, 1)
+  ring:SetSize(66, 66)
+  ring:SetPoint("LEFT", 14, 0)
+  d.portrait = d:CreateTexture(nil, "ARTWORK", nil, 1)
+  d.portrait:SetSize(60, 60)
+  d.portrait:SetPoint("CENTER", ring)
+  d.name = d:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  d.name:SetPoint("BOTTOMLEFT", d.hb, "TOPLEFT", 2, 5)
+  d.lv = d:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  d.lv:SetPoint("CENTER", ring, "BOTTOMLEFT", 10, 8)
+  double, UIParent.double = d, d -- (hidden when the box closes)
+  return d
+end
+function L.AloneIn(stage)
+  L.alone:ClearAllPoints()
+  L.alone:SetPoint("TOP", stage, "TOP", 0, -14)
+end
+function L.ShowDouble(on)
+  local d = Double()
+  SetPortraitTexture(d.portrait, "player")
+  d.name:SetText(UnitName("player"))
+  d.lv:SetText(tostring(UnitLevel("player") or 1))
+  d:SetShown(on)
+end
+local function PF() if ns.Hosted("level") then return double end return PlayerFrame end
+local function LV() if ns.Hosted("level") then return double and double.lv end return _G.PlayerLevelText end
 local function Path(f, ...) for i = 1, select("#", ...) do f = f and f[(select(i, ...))] end return f end
 local function Bars()
-  local pf = PlayerFrame
+  local pf = PF()
   if not pf then return end
+  if pf == double then return pf.hb, pf.mb end
   local hb = (PlayerFrame_GetHealthBar and PlayerFrame_GetHealthBar()) or pf.healthbar or _G.PlayerFrameHealthBar
     or Path(pf, "PlayerFrameContent", "PlayerFrameContentMain", "HealthBarsContainer", "HealthBar")
   local mb = (PlayerFrame_GetManaBar and PlayerFrame_GetManaBar()) or pf.manabar or _G.PlayerFrameManaBar
@@ -213,6 +271,7 @@ local SPOT = { hp = { 87 / 232, 37 / 100, 124 / 232, 20 / 100 }, mp = { 87 / 232
 local pfR = {}
 local function BarRect(f, key, o)
   local r = Rect4(f, o)
+  if PF() == double then return r end
   local p = Rect4(PlayerFrame, pfR)
   if not p or p.W <= 0 or p.H <= 0 then return r end
   local s = SPOT[key]
@@ -240,7 +299,7 @@ local function TopLevel(f, depth)
   if f.GetChildren then for i = 1, select("#", f:GetChildren()) do TopLevel((select(i, f:GetChildren())), depth + 1) end end
 end
 local function Layer()
-  local pf = PlayerFrame
+  local pf = PF()
   local strata, lvl = "LOW", 10
   if pf then
     if run then run.pfLevel = pf:GetFrameLevel() end
@@ -248,7 +307,7 @@ local function Layer()
     TopLevel(pf, 0) -- (the frame's art sits on child frames: above all of them)
     strata, lvl = top.strata, top.lvl
   end
-  ov:SetFrameStrata(strata); clip:SetFrameStrata(strata); host:SetFrameStrata(strata); post:SetFrameStrata(strata)
+  ns.Layer(UIParent, ov, strata); ns.Layer(UIParent, clip, strata); ns.Layer(UIParent, host, strata); ns.Layer(UIParent, post, strata)
   -- the sheet over the frame, the bars' light (coins, sparks, glows) over the sheet
   clip:SetFrameLevel(lvl + 2); host:SetFrameLevel(lvl + 3); ov:SetFrameLevel(lvl + 10); post:SetFrameLevel(lvl + 12)
 end
@@ -279,14 +338,15 @@ local function FindBox(hp, mp, nm)
     end
     if f.GetChildren then for i = 1, select("#", f:GetChildren()) do Look((select(i, f:GetChildren())), depth + 1) end end
   end
-  Look(PlayerFrame, 0)
+  Look(PF(), 0)
   return best
 end
 
 -- another unit-frame addon hides Blizzard's player frame: then only the sheet plays, at its own movable spot
 local alone = CreateFrame("Frame", nil, UIParent)
 alone:SetSize(190, H0 + 28)
-ns.Mover.Register({ key = "levelup", frame = alone, label = "Level-up sheet",
+L.alone = alone
+ns.Mover.Register({ key = "levelup", frame = alone, root = UIParent, label = "Level-up sheet",
   point = "TOPLEFT", x = 110, y = -110 })
 
 -- its size (the frame resized, not scaled, so its saved spot holds); the Move frames box follows
@@ -308,7 +368,7 @@ local function AloneGeo()
   return g
 end
 local function Geo()
-  local pf = PlayerFrame
+  local pf = PF()
   if ns.settings.levelUpAlone or not pf or not pf:IsVisible() then return AloneGeo() end
   local hb, mb = Bars()
   local hp = hb and BarRect(hb, "hp", g.rhp)
@@ -325,7 +385,7 @@ local function Geo()
   g.hp, g.mp = hp, mp or nomp
   g.barsB = (mp or hp).B
   -- the box round the name and the bars (the frame's body; the charge light runs round it)
-  local nm = Rect4(_G.PlayerName, g.rnm)
+  local nm = Rect4(pf == double and pf.name or _G.PlayerName, g.rnm)
   local bd = g.body
   if run and run.box == nil then run.box = FindBox(hp, mp, nm) or false end
   local bx = run and run.box and Rect4(run.box, g.rbox)
@@ -336,10 +396,10 @@ local function Geo()
     if nm then bd.L = min(bd.L, nm.L - 3 * k) end
   end
   -- the portrait (the shockwave band stays off it) and the level number
-  local por = Rect4(Path(pf, "PlayerFrameContainer", "PlayerPortrait") or _G.PlayerPortrait or pf.portrait, g.rpor)
+  local por = Rect4(pf == double and pf.portrait or Path(pf, "PlayerFrameContainer", "PlayerPortrait") or _G.PlayerPortrait or pf.portrait, g.rpor)
   g.porR = por and por.R or hp.L - 4 * k
   g.por = por
-  local lv = _G.PlayerLevelText
+  local lv = LV()
   local lr = lv and lv:IsVisible() and Rect4(lv, g.rlv)
   g.lv = lr and lv or nil -- (Blizzard hides it at times: a role icon, a vehicle; then no level number of ours)
   if lr then g.lvx, g.lvy = (lr.L + lr.R) / 2, (lr.B + lr.T) / 2 else g.lvx, g.lvy = g.body.R - 10 * k, g.body.T - 8 * k end
@@ -967,7 +1027,7 @@ local function Finish()
   ClearLP()
   if drv then drv:Hide() end
   if ov then Begin(); End(); clip:Hide(); ov:Hide() end
-  local lv = _G.PlayerLevelText
+  local lv = LV()
   if lv and L.lvFaded then lv:SetAlpha(L.lvAlpha or 1); L.lvFaded = nil end
 end
 L.Stop = Finish
@@ -978,7 +1038,7 @@ local function Over()
   local cx, cy = GetCursorPosition()
   if not run.moved or (IsMouselooking and IsMouselooking()) then return false end
   local s = UIParent:GetEffectiveScale()
-  cx, cy = cx / s, cy / s
+  cx, cy = cx / s - UIParent:GetLeft(), cy / s - UIParent:GetBottom()
   return cx >= g.sx and cx <= g.sx + g.sw and cy <= g.stop and cy >= g.stop - (H0 + 28) * g.k
 end
 
@@ -997,10 +1057,10 @@ local function Tick(_, dt)
   if not Geo() then return Finish() end
   if g.alone and run.data.bars then -- (the frame went away mid-play: the sheet carries on alone)
     run.data.bars = false
-    local lv = _G.PlayerLevelText
+    local lv = LV()
     if lv and L.lvFaded then lv:SetAlpha(L.lvAlpha or 1); L.lvFaded = nil end
   end
-  if PlayerFrame:GetFrameLevel() ~= run.pfLevel then Layer() end -- (clicking the frame raises it: stay above it)
+  if PF():GetFrameLevel() ~= run.pfLevel then Layer() end -- (clicking the frame raises it: stay above it)
   local ph = GetPhysicalScreenSize and select(2, GetPhysicalScreenSize())
   local uh = UIParent:GetHeight()
   px = (ph and uh and uh > 0) and ph / uh or 1

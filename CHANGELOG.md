@@ -1,5 +1,33 @@
 # Dopamine Loot
 
+## 1.7.0 (2026-12-31)
+
+The loot popup release: every item you loot can now land its own way, and look the way you want.
+
+**Already using Dopamine Loot? Your popups stay as they are.** Nothing in your settings changes. The new What's new
+window lets you try the new popups and switch to them, or back, with one click.
+
+- **New loot popups**: 41 new animations in eight themes: From the Sky, Burning Legion, Old Gods, Elemental, Ravens,
+  Uldum, Pirates and Grand Voyage. Every rarity from Uncommon to Legendary has its own, with its own sounds. Pick a
+  theme, mix your own per rarity, or shuffle them all.
+- **Ten styles** for the item and its name: Field notes, War banner, Storybook letter, Vault lock, Power bars, Velvet
+  case, Coin strap, Bounty, Explorer's journal and Embers.
+- **Better or worse at a glance**: a triangle shows if the item beats what you're wearing. Point at the popup and it
+  opens to show the stats you'd gain or lose.
+- **Several at once**: older popups fold into one line under the newest. Point at a line to open it again.
+- **New appearances**: collect a new look and its loot popup says so. Looks you get without the item slide in on a
+  clothes rail instead. Thanks to sarifynna for the idea.
+- **Your own popups per character**: "Own settings for this character" on the Loot popups page gives a character its
+  own theme, style and spot.
+- **New settings pages**: one page for each feature, with a short line under every setting, test buttons and a live
+  preview. Everything you had set is still set.
+- **What's new window**: shows up once after an update with something new. Open it again by Ctrl-clicking the minimap
+  button, or with `/dl new`.
+- **XP effects anywhere**: using another addon's XP bar? "Separate XP bar" on the XP bar page puts the effects where you
+  want them, at the size you want. Thanks to agmoyer955 for the idea.
+- The old popups are still there: pick "Old popups" on the Loot popups page.
+- The download is much bigger than before, because of all the new artwork.
+
 ## 1.6.1 (2026-12-27)
 
 - **Level-ups play again**: the game sometimes keeps your health bar's position from addons, and the level-up then

@@ -6,6 +6,7 @@
 --   reached (the bar fills: the finale), t = seconds since the banner showed }
 -- Times follow Skill.lua: the skill-up lands at .3 s; the mockup's hit (HIT .15 later) at .45 s.
 local _, ns = ...
+local UIParent = ns.Stage("craft") -- (the whole screen, or a preview box: Core.lua)
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -123,7 +124,7 @@ local function Scr(x, y)
   local l, b = host:GetLeft(), host:GetBottom()
   if not l then return 0, 0 end
   local k = host:GetEffectiveScale() / UIParent:GetEffectiveScale()
-  return (l + x) * k, (b + H / 2 + y) * k
+  return (l + x) * k - UIParent:GetLeft(), (b + H / 2 + y) * k - UIParent:GetBottom()
 end
 
 -- A tumbling square bit (chunks, sparks): canvas-style velocity turned to y up, spinning

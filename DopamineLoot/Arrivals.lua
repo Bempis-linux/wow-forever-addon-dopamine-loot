@@ -1,5 +1,5 @@
 -- Dopamine Loot popup arrivals: the show a popup makes as it lands, picked per rarity on the
--- Arrivals settings page (designed in docs/mockups/popup-designs.html, rounds 1-8).
+-- Loot popups page, By rarity (designed in docs/mockups/popup-designs.html, rounds 1-8).
 --   Uncommon  Fireflies, Emerald flare, Geyser
 --   Rare      Sapphire flare, Aurora arch, Reverse disintegration, Light pool (all with a ring wave)
 --   Epic      Implosion (then the galaxy), Eclipse, Starfall
@@ -34,12 +34,30 @@ end
 local front, back, driver
 local pools, effects, parts = {}, {}, {}
 
-local function Layers(strata)
+local EndEffect, Put
+local home -- the box the layers are in now: a settings page's preview, or nil for the screen
+local function Layers(strata, box)
   if not front then
     front = CreateFrame("Frame", nil, UIParent)
     back = CreateFrame("Frame", nil, UIParent)
     for _, f in ipairs({ front, back }) do f:SetAllPoints(UIParent); f:EnableMouse(false) end
     driver = CreateFrame("Frame")
+  end
+  if home ~= box then -- between the preview and the screen: what still plays there ends
+    for i = #effects, 1, -1 do EndEffect(effects[i]); effects[i] = nil end
+    for i = #parts, 1, -1 do Put(parts[i].tex); Put(parts[i].haloTex); parts[i] = nil end
+    home = box
+    for _, f in ipairs({ front, back }) do
+      f:SetParent(box or UIParent)
+      f:SetScale(box and UIParent:GetEffectiveScale() / box:GetEffectiveScale() or 1)
+    end
+  end
+  if box then -- (the box cuts off what goes past its sides)
+    front:SetFrameStrata(box:GetFrameStrata())
+    front:SetFrameLevel(box:GetFrameLevel() + 60)
+    back:SetFrameStrata(box:GetFrameStrata())
+    back:SetFrameLevel(box:GetFrameLevel() + 1)
+    return
   end
   -- (shared by every arrival: re-strata only while nothing plays, or a test popup's effects would
   -- jump behind a real one's and back)
@@ -65,7 +83,7 @@ local function Get(where, file, blend, sub)
   t:Show()
   return t
 end
-local function Put(t)
+function Put(t)
   if not t then return end
   t:Hide()
   t:ClearAllPoints()
@@ -168,7 +186,7 @@ local function T(e, name, where, file, blend, sub) -- the effect's own texture b
   if not t then t = Get(where, file, blend, sub); e.tex[name] = t end
   return t
 end
-local function EndEffect(e) for _, t in pairs(e.tex) do Put(t) end; e.tex = {} end
+function EndEffect(e) for _, t in pairs(e.tex) do Put(t) end; e.tex = {} end
 
 -- a ring wave from x, y out to radius (a thin ring, round)
 local function Ring(view, r, g, b, radius, life, delay, width)
@@ -666,7 +684,7 @@ function ns.PlayArrival(view, q)
   local key = ns.ArrivalFor(q)
   local fn = A[key]
   if not fn then return false end
-  Layers(view:GetFrameStrata())
+  Layers(view:GetFrameStrata(), view.box)
   local st = view.stage
   local x, y = st:GetCenter()
   if not x then return false end
@@ -676,48 +694,3 @@ function ns.PlayArrival(view, q)
   driver:SetScript("OnUpdate", Update)
   return true
 end
-
----------------------------------------------------------------------------
--- The Arrivals settings page: a choice per rarity and a Test button for each
----------------------------------------------------------------------------
-local sub
-local TIERS = {
-  { 2, "|cff1eff00Uncommon|r", "uncommon" }, { 3, "|cff0070ddRare|r", "rare" },
-  { 4, "|cffa335eeEpic|r", "epic" }, { 5, "|cffff8000Legendary|r", "legendary" },
-}
-local TIPS = {
-  fireflies = "A swarm of fireflies bursts out, gathers into a ring around the item, then drifts up and away, blinking.",
-  emerald = "A soft green light streak and star flare across the item, with pollen drifting out.",
-  geyser = "A column of light shoots up through the item, thins and dissolves upward; a mist ring at its base.",
-  sapphire = "A big horizontal lens flare across the item with a bright star and small ghost rings.",
-  aurora = "Ribbons of northern lights ripple up off an arch over the item.",
-  implode = "Motes rush into the item, blast out with a shake, then a galaxy swirls up behind it.",
-  eclipse = "A dark disc slides in front of a corona of light; it flares across the screen, then bursts.",
-  starfall = "Stars streak down at angles onto the item one after another, each bursting as it hits.",
-  supernova = "After the comet: a flash, a screen-wide golden flare, three shockwaves, a blast of gold and a lingering halo.",
-  disint = "Specks of light swirl in from all around onto the item, which appears as a glowing scanline sweeps up it.",
-  pool = "The item rises out of a glowing pool of light: ripples spread, its reflection shimmers, droplets fall back in.",
-  meteors = "After the comet: golden meteors rain down around the item, each with a small burst; the last hits the item with a flash.",
-  seal = "After the comet: a huge ring of golden light stamps down behind the item, spins as it settles, then bursts into gold dust.",
-  simple = "The quieter arrival: a burst of sparks, with star glints from Epic and shockwaves for Legendary.",
-}
-local function Create()
-  local N = ns.Native
-  local cat, layout = N.Page("Arrivals", ns.settingsCategory)
-  sub = cat
-  for _, tier in ipairs(TIERS) do
-    local q, label, word = tier[1], tier[2], tier[3]
-    N.Header(layout, label .. " popups")
-    local opts, tipList = {}, {}
-    for i, o in ipairs(ns.ARRIVALS[q]) do
-      opts[i] = { o[1], o[2] .. (i == 1 and " (default)" or ""), TIPS[o[1]] }
-      tipList[#tipList + 1] = o[2] .. ": " .. TIPS[o[1]]
-    end
-    N.Choice(cat, "arrival" .. q, "Arrival", opts, ns.ARRIVALS[q][1][1],
-      "How " .. (q == 2 and "an Uncommon" or q == 5 and "a Legendary" or q == 4 and "an Epic" or "a Rare") ..
-      " popup arrives.\n\n" .. table.concat(tipList, "\n"))
-    N.Button(layout, "See it", "Test", function() ns.RunAction("arrivaltest", tostring(q)) end,
-      "Shows " .. word .. " test popup with the arrival picked above.")
-  end
-end
-ns.OnInit(function() if not sub then Create() end end)

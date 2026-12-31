@@ -10,6 +10,7 @@
 -- profession window shows (C_TradeSkillUI.GetBaseProfessionInfo), by its English name; others get a small
 -- generic touch. Reads only: no hooks into Blizzard's frames.
 local _, ns = ...
+local UIParent = ns.Stage("craft") -- (the whole screen, or a preview box: Core.lua)
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local STAR = "Interface\\Cooldown\\star4"
@@ -330,6 +331,7 @@ function ns.CraftProfession(name) return P[name] or DEFAULT end
 -- Where the effects play: just right of the game's cast bar (where it is, also when moved in Edit Mode;
 -- read only), else right of the character
 local function Spot()
+  if ns.Hosted("craft") then return UIParent:GetWidth() * (UIParent.aside and 0.27 or 0.5), UIParent:GetHeight() * 0.52 end
   local bar = _G.PlayerCastingBarFrame or _G.CastingBarFrame
   if bar and bar.GetRight then
     local ok, right, cy = pcall(function() local _, y = bar:GetCenter(); return bar:GetRight(), y end)
@@ -510,7 +512,7 @@ end)
 ns.OnInit(function()
   layer = CreateFrame("Frame", nil, UIParent)
   layer:SetAllPoints(UIParent)
-  layer:SetFrameStrata("FULLSCREEN_DIALOG")
+  ns.Layer(UIParent, layer, "FULLSCREEN_DIALOG")
   layer:SetFrameLevel(90)
   layer:SetScript("OnUpdate", Step)
   layer:Hide() -- (shown while effects play)
@@ -530,18 +532,28 @@ ns.AddAction("testcraft", function(arg)
   local real = ns.db and ns.db.castT and ns.db.castT[name]
   local T = count > 12 and 0.35 or (count == 1 and (real or 3) or 1.4)
   local icon = name == "Disenchanting" and "Interface\\Icons\\INV_Sword_04" or "Interface\\Icons\\INV_Fabric_Linen_01"
+  local small = ns.Hosted("craft") -- (in a settings page's preview: no Crafted row)
   for i = 0, count - 1 do
-    C_Timer.After(i * (T + 0.15), function()
+    ns.TestAfter(i * (T + 0.15), function()
       testN = testN + 1
       local guid = "test" .. testN
       Start(guid, T, icon, { left = count - 1 - i }, name)
-      C_Timer.After(T, function()
+      ns.TestAfter(T, function()
         Done(guid)
-        if i == 0 then ns.CraftTakes({ id = 0, name = "Test craft", icon = icon, quality = 1, count = count, test = true }) end
+        if i == 0 and not small then ns.CraftTakes({ id = 0, name = "Test craft", icon = icon, quality = 1, count = count, test = true }) end
       end)
     end)
   end
 end)
+
+-- A preview ended (or starts): a test craft goes at once
+function ns.StopCraftTest()
+  if craft and not craft.test or batch and not batch.test then return end -- (a real craft)
+  craft, batch, lastDone = nil, nil, -999
+  if ns.CraftRing then ns.CraftRing.Stop() end
+  if ns.CloseCraftTray then ns.CloseCraftTray() end
+  for _, p in ipairs(fx) do p.on = false; p.tex:Hide() end
+end
 
 -- Every crafting profession's ring in turn (one craft each), to see them all without the professions
 local RING_ORDER = { "Blacksmithing", "Leatherworking", "Alchemy", "Tailoring", "Engineering", "Cooking", "Enchanting",
@@ -551,7 +563,7 @@ ns.AddAction("testcraftall", function()
   local at = 0 -- (each ring plays at its real cast time, then 1.5 s for the made ring before the next)
   for _, name in ipairs(RING_ORDER) do
     if P[name] or (ns.CraftRing and ns.CraftRing.Has(name)) then
-      C_Timer.After(at, function() ns.RunAction("testcraft", name .. " 1") end)
+      ns.TestAfter(at, function() ns.RunAction("testcraft", name .. " 1") end)
       at = at + ((ns.db and ns.db.castT and ns.db.castT[name]) or 3) + 1.5
     end
   end

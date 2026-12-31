@@ -12,6 +12,8 @@
 -- first (AoE deaths land within ~0.1-0.4 s; separate kills are a global cooldown or more apart). The XP itself is read
 -- from UnitXP (XPBar.lua), so rested and group bonuses are simply counted in.
 local _, ns = ...
+local PlaySoundFile = ns.PlayFile
+local UIParent = ns.Stage("xp") -- (the whole screen, or a preview box: Core.lua)
 local X = ns.XPBar
 local D = X.D
 local P -- the colors for the fill as it shows now (XPBar.Pal), set each frame

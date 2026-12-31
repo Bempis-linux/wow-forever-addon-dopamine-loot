@@ -399,3 +399,28 @@ local function CornerD(u, v) return math.sqrt((1 - u) ^ 2 + (1 - v) ^ 2) end
 Write("LUCorner", Fill(Canvas(32, 32), function(u, v) return Edge(CornerD(u, v), 1, 1 / 32) end))
 Write("LUCornerRim", Fill(Canvas(32, 32), function(u, v) return Edge(math.abs(CornerD(u, v) - 0.9375), 0.0625, 1 / 32) end))
 Write("LUArrow", Fill(Canvas(32, 20), function(u, v) return Edge(math.abs(u - 0.5) * 2 - (1 - v), 0, 0.06) end))
+
+-- 1.7.0 the settings pages' icons (PageKit.lua), drawn as round-capped strokes on a 16-unit grid (x right, y down)
+local function Icon(name, lines, width)
+  local half = (width or 1.7) / 2
+  Write(name, Fill(Canvas(64, 64), function(u, v)
+    local x, y, best = u * 16, (1 - v) * 16, 99
+    for _, l in ipairs(lines) do
+      for i = 1, #l - 3, 2 do
+        local ax, ay, bx, by = l[i], l[i + 1], l[i + 2], l[i + 3]
+        local dx, dy = bx - ax, by - ay
+        local len = dx * dx + dy * dy
+        local t = len > 0 and math.max(0, math.min(1, ((x - ax) * dx + (y - ay) * dy) / len)) or 0
+        best = math.min(best, math.sqrt((x - ax - t * dx) ^ 2 + (y - ay - t * dy) ^ 2))
+      end
+    end
+    return (half + 0.14 - best) / 0.28 -- (about one pixel of soft edge)
+  end))
+end
+Icon("WinPrev", { { 10, 3.4, 5.6, 8, 10, 12.6 } })
+Icon("WinNext", { { 6, 3.4, 10.4, 8, 6, 12.6 } })
+Icon("WinDown", { { 3, 5.8, 8, 10.6, 13, 5.8 } })
+Write("WinPlay", Fill(Canvas(64, 64), function(u, v) -- a filled triangle pointing right
+  local x = (u - 0.24) / 0.6
+  return math.min(1 + x * 38, ((1 - x) / 2 * 0.72 - math.abs(v - 0.5)) * 64 + 0.5)
+end))

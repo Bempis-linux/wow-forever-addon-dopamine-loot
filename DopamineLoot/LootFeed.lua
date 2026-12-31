@@ -294,10 +294,8 @@ local function TestItem(q) -- an item of this quality: one of yours first, else 
 end
 
 -- Test popup: "epic", or "epic combat" for how it looks in a fight
--- A full popup of this rarity for the Arrivals page's Test buttons: the first item that loads (yours
--- of that rarity, else well-known ones), shown at that rarity
-ns.AddAction("arrivaltest", function(arg)
-  local q = math.min(math.max(tonumber(arg) or 4, 2), 5)
+-- fn(data) gets an item of this rarity: the first that loads (yours, else well-known ones), shown at that rarity
+function ns.TestItemData(q, fn)
   local cands = {}
   local own = OwnItems(q)
   if own then cands[1] = own end
@@ -311,10 +309,12 @@ ns.AddAction("arrivaltest", function(arg)
       if done then return end
       done = true
       d.quality, d.test, d.push = q, true, true
-      ns:ShowLoot(d)
+      fn(d)
     end)
   end
-end)
+end
+local function TestRarity(q) ns.TestItemData(q, function(d) ns:ShowLoot(d) end) end
+ns.AddAction("arrivaltest", function(arg) TestRarity(math.min(math.max(tonumber(arg) or 4, 2), 5)) end)
 
 ns.AddAction("test", function(arg)
   local word, extra = arg:match("^(%S*)%s*(%S*)")
@@ -323,8 +323,20 @@ ns.AddAction("test", function(arg)
   if it then Preview(it, nil, opts) end
 end)
 
--- an Uncommon looted beside a Rare: the Rare comes full, the Uncommon compact (Popups page: Low rarities)
+-- an Uncommon looted beside a Rare: the Rare comes full, the Uncommon compact (the "A pair" test)
+-- The new popups: a Rare, an Epic, then a Legendary, so you see the older ones fold into one line
 ns.AddAction("testpair", function()
+  if ns.settings.newPopup then
+    local function Next(q, follow, go)
+      ns.TestItemData(q, function(d)
+        d.burstBest, d.follow = 5, follow
+        d.compact = ns.PopupCompact(d)
+        ns:ShowLoot(d)
+        if go then go() end
+      end)
+    end
+    return Next(3, nil, function() Next(4, true, function() Next(5, true) end) end)
+  end
   Preview(TestItem(3), nil, { best = 3 })
   Preview(TestItem(2), nil, { best = 3 })
 end)
@@ -345,8 +357,9 @@ ns.AddAction("rain", function(arg)
   local picks = {}
   while #picks < n - 1 do picks[#picks + 1] = #own > 0 and own[math.random(#own)] or 2589 end -- Linen Cloth
   local items, waiting, started = {}, #picks + 1, false
+  local small = ns.Hosted("rain")
   local function Go()
-    if started then return end
+    if started or small ~= ns.Hosted("rain") then return end -- (its preview is over)
     started = true
     if #items > 0 then ns:Rain(items, n * math.random(150, 1800), true) end -- some test money too
   end
@@ -420,19 +433,10 @@ end)
 
 -- A quest reward: one of your green or blue items and some money, rained together
 ns.AddAction("testquest", function()
+  local small = ns.Hosted("rain")
   local pick = OwnItems(3) or OwnItems(2) or TEST_IDS[3][math.random(#TEST_IDS[3])]
   ns.ItemData(pick, 1, "received", function(d)
     d.test = true
-    ns:Rain({ d }, math.random(3, 25) * 1000, true)
-  end)
-end)
-
--- Popups page, "Check any item ID": that item as a real popup, its model forced
-ns.AddAction("model", function(arg)
-  local id = tonumber(arg)
-  if not id then return end
-  ns.ItemData(id, 1, "loot", function(d)
-    d.test, d.forceModel, d.push = true, true, true
-    ns:ShowLoot(d)
+    if small == ns.Hosted("rain") then ns:Rain({ d }, math.random(3, 25) * 1000, true) end
   end)
 end)

@@ -13,6 +13,7 @@
 -- top); only for Create All (two items or more); anchored to ProfessionsFrame (read only), or the screen's left
 -- side for the tests.
 local _, ns = ...
+local UIParent = ns.Stage("craft") -- (the whole screen, or a preview box: Core.lua)
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local WHITE, ROUND, RIM, CIRCLE, GLOW = "Interface\\Buttons\\WHITE8X8", MEDIA .. "RoundRect", MEDIA .. "RoundRim", MEDIA .. "Circle", MEDIA .. "Glow"
@@ -322,6 +323,8 @@ local function Close()
   state = nil
 end
 
+function ns.CloseCraftTray() if state then Close() end end
+
 local function OnUpdate(_, dt)
   local s = state
   if not s then strip:SetScript("OnUpdate", nil); return end
@@ -337,7 +340,8 @@ end
 
 local function Open(b)
   local w = _G.ProfessionsFrame
-  local anchored = w ~= nil and w:IsShown()
+  local small = ns.Hosted("craft")
+  local anchored = not small and w ~= nil and w:IsShown()
   if not anchored and not b.test then return end -- (real crafting with the window closed: no corner)
   if not strip then Create() end
   if state then Close() end
@@ -350,16 +354,17 @@ local function Open(b)
     -- strata down, where any level is under the window)
     local lv, sa = w:GetFrameLevel(), w:GetFrameStrata()
     if lv >= 3 then
-      strip:SetFrameStrata(sa); fr:SetFrameStrata(sa)
+      ns.Layer(UIParent, strip, sa); ns.Layer(UIParent, fr, sa)
       strip:SetFrameLevel(lv - 3); fr:SetFrameLevel(lv - 1)
     else
       local below = ({ MEDIUM = "LOW", HIGH = "MEDIUM", DIALOG = "HIGH", FULLSCREEN = "DIALOG", FULLSCREEN_DIALOG = "FULLSCREEN", TOOLTIP = "FULLSCREEN_DIALOG" })[sa] or "BACKGROUND"
-      strip:SetFrameStrata(below); fr:SetFrameStrata(below)
+      ns.Layer(UIParent, strip, below); ns.Layer(UIParent, fr, below)
       strip:SetFrameLevel(10); fr:SetFrameLevel(14)
     end
   else
-    strip:SetPoint("TOPLEFT", UIParent, "LEFT", 40, -60) -- (a test from the settings window: above it)
-    strip:SetFrameStrata("FULLSCREEN_DIALOG"); fr:SetFrameStrata("FULLSCREEN_DIALOG")
+    if small then strip:SetPoint("TOP", UIParent, "TOP", UIParent:GetWidth() * 0.2, -12)
+    else strip:SetPoint("TOPLEFT", UIParent, "LEFT", 40, -60) end -- (a test from the settings window: above it)
+    ns.Layer(UIParent, strip, "FULLSCREEN_DIALOG"); ns.Layer(UIParent, fr, "FULLSCREEN_DIALOG")
     fr:SetFrameLevel(strip:GetFrameLevel() + 3)
   end
   content:SetFrameLevel(strip:GetFrameLevel() + 1)

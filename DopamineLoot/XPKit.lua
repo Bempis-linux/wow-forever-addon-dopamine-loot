@@ -5,6 +5,8 @@
 -- mockups' y runs down from the bar's top (b.y); K.Y(rel) turns "rel px below the bar's top" into a game y, mirrored
 -- when the XP bar sits in the top half of the screen (the flip: what went up goes down; the user, 2026-12-10).
 local _, ns = ...
+local PlaySoundFile = ns.PlayFile
+local UIParent = ns.Stage("xp") -- (the whole screen, or a preview box: Core.lua)
 local X = ns.XPBar
 local D = X.D
 local K = {}

@@ -2,7 +2,7 @@
 ## Title: Dopamine Loot
 ## Notes: Loot that feels like loot: 3D item popups, a loot rain, and effects for gathering, crafting and skill-ups.
 ## Author: Bempis
-## Version: 1.6.1
+## Version: 1.7.0
 ## SavedVariables: DopamineLootDB
 ## SavedVariablesPerCharacter: DopamineLootCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10_Green
@@ -17,9 +17,73 @@ Sounds.lua
 View.lua
 Styles.lua
 Popup.lua
+Landing.lua
+Themes.lua
+Landings\XGLf.lua
+Landings\XRsLf.lua
+Landings\XPLf.lua
+Landings\XBif.lua
+Landings\MG.lua
+Landings\MB.lua
+Landings\MP.lua
+Landings\MC.lua
+Landings\YG.lua
+Landings\NB7.lua
+Landings\YM.lua
+Landings\CB.lua
+Landings\CW2.lua
+Landings\W6.lua
+Landings\E2.lua
+Landings\LS.lua
+Landings\FS2.lua
+Landings\RS2.lua
+Landings\RV.lua
+Landings\RM2.lua
+Landings\RT.lua
+Landings\UG.lua
+Landings\UN4.lua
+Landings\US5.lua
+Landings\UH5.lua
+Landings\UX.lua
+Landings\UO.lua
+Landings\PD5.lua
+Landings\PC.lua
+Landings\PR.lua
+Landings\PH2.lua
+Landings\PJ.lua
+Landings\WA.lua
+Landings\YC.lua
+Landings\WJ4.lua
+Landings\JW.lua
+Landings\BV.lua
+Landings\WZ5.lua
+Landings\ZS3.lua
+Landings\SP2.lua
+Landings\WK4.lua
+PopupStyles\Pieces.lua
+PopupStyles\Pen.lua
+PopupStyles\Shared.lua
+PopupStyles\FieldNotes.lua
+PopupStyles\WarBanner.lua
+PopupStyles\Storybook.lua
+PopupStyles\VaultLock.lua
+PopupStyles\PowerBars.lua
+PopupStyles\VelvetCase.lua
+PopupStyles\CoinStrap.lua
+PopupStyles\Bounty.lua
+PopupStyles\Journal.lua
+PopupStyles\Embers.lua
+PopupStyles\Strips.lua
+PopupStyles\NewLook.lua
+LootStack.lua
+LootShow.lua
+ClothesRail.lua
+WhatsNew.lua
+NewsCase.lua
 RainCore.lua
 Rain.lua
 LootFeed.lua
+Appearances.lua
 Bag.lua
 Gather.lua
 GatherHerb.lua
@@ -35,12 +99,11 @@ CraftTray.lua
 SkillBar.lua
 SkillScene.lua
 Skill.lua
+Arrivals.lua
+Emblems.lua
+PageKit.lua
 Settings.lua
 Look.lua
-Arrivals.lua
-RainFx.lua
-Pages.lua
-GatherPage.lua
 XPBar.lua
 XPKill.lua
 XPKit.lua
@@ -49,3 +112,4 @@ XPTenth.lua
 XPDiscover.lua
 XPRest.lua
 LevelUp.lua
+FeaturePages.lua

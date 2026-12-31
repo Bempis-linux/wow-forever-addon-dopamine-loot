@@ -10,8 +10,8 @@ A World of Warcraft addon. General WoW addon knowledge, house style, and tooling
 | Clients | WoW Forever |
 | `## Interface:` | `16001` (recompute with the kit's `clients.sh` after game patches) |
 | Addon folder | `DopamineLoot/` (linked into each client's `Interface\AddOns\` with a junction) |
-| Slash command | `/dl` only: opens the settings (1.0: every other command, the log window and debug logging were removed) |
-| Saved data | `DopamineLootDB` (account: settings), `DopamineLootCharDB` (per character: seen items, recent loot, stats) |
+| Slash command | `/dl`: opens the settings; `/dl new`: the What's new window, agreed by the user 2026-12-23 (1.0: every other command, the log window and debug logging were removed) |
+| Saved data | `DopamineLootDB` (account: settings), `DopamineLootCharDB` (per character: seen items, recent loot, stats; its own Loot popups settings when switched on) |
 | Client folder | `_forever_` (product `wowf`; released 2026-11-04, the beta was `_classic_beta_`) |
 
 Machine paths (WoW root, client folders, account folder) are in `CLAUDE.local.md` (gitignored).
@@ -27,6 +27,19 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   Styles.lua               more popup styles as kits hooked into View: Achievement (Capsule), Rune decode,
                            Forged letters
   Popup.lua                popup stack, motion, waiting queue (uses View)
+  Landing.lua              the player for the 1.7.0 landings: draws a landing's data (Landings/*.lua + *.blp, made by
+                           tools/landings from the locked mockups) with pooled textures placed by their corners
+  Themes.lua               the 8 themes of the new popup, their landings per rarity and names; ns.LandingFor(q)
+  PopupStyles/             the ten 1.7.0 styles (name, line, hover): Pieces.lua + *.blp (art, tools/styles/pack.py), Pen.lua (ns.Pen, a
+                           canvas-like pen in mockup px), Shared.lua (ns.StyleKit: stat changes, opening, what landings leave), one file each
+  LootStack.lua            the new popups' older ones and small finds as one line each (drawn by PopupStyles/Strips.lua), newest first
+  LootShow.lua             the new popup: landing, measured 3D item, then its style; one at a time, preview in the settings
+  ClothesRail.lua          a new look without the item: up to three pieces on a rail, 3D on hangers (stage "looks"; ns.LOOK = heading colors)
+  Appearances.lua          spots new looks (TRANSMOG_COLLECTION_SOURCE_ADDED): marks the item's popup (item.look) or plays the rail;
+                           PopupStyles/NewLook.lua puts the hanger and "New appearance" on each style (art: tools/styles/look.js)
+  WhatsNew.lua             what the What's new window says, one entry per release (tools/check-release-notes.sh wants it before a release)
+  NewsCase.lua             the What's new window (docs/whats-new.md): a leather case that lands as loot once per update; Ctrl-click the
+                           minimap button or /dl new reopens it; the version seen is DopamineLootDB.newsSeen
   RainCore.lua             loot rain, the pure part: ns.RainCore (physics, timing, spacing, coins; tools/test_rain.lua)
   Rain.lua                 loot rain drawing: sprites and every effect (ns.RAIN_FX switches)
   LootFeed.lua             CHAT_MSG_LOOT -> item data -> burst collector (+ looted money) -> popup or rain
@@ -55,13 +68,14 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
   SkillScene.lua           skill-up scenes per profession on the banner's bar (Mining first); Skill.lua runs them
   Skill.lua                skill-up banner (CHAT_MSG_SKILL): bar in the profession's color to the next unlock
   SkillBar.lua             skill bars: crafting ones made of the material with a tool at the tip (ns.MakeSkillBar)
-  GatherPage.lua           "Professions" page (native): gathering, crafting, skill-up look, tests
-  Settings.lua             first page + helpers: ns.Native (plain pages on our own frames: Toggle, Slider, Choice, Button),
-                           ns.UI (custom controls incl. Dropdown)
-  Look.lua                 "Popups" page (custom: live preview): when, style, size, the 3D item, item ID check
-  Arrivals.lua             popup arrivals per rarity (ns.ARRIVALS, ns.ArrivalFor) and the "Arrivals" page
-  RainFx.lua               "Loot rain" page (native): when, where, afterwards, effects by group, tests
-  Pages.lua                "Sounds" page (native): popup sound picker
+  Settings.lua             the first page (PageKit): a switch per feature (ns.FEATURES), Move frames, sound
+  FeaturePages.lua         the page of every other feature: test bar, live preview (its stage moves into the box: ns.Stage,
+                           ns.HostStage in Core.lua), rows; tools/uimock/pages.lua opens and presses all of it
+  Emblems.lua              the small emblems of landings and themes on the popups page (tools/emblems, Media/Emblems.blp)
+  PageKit.lua              ns.Kit: the 1.7.0 settings pages (docs/settings-pages.md): test bar, live preview, tabs, rows, our own
+                           list of choices; fades the game's panel while a test plays on the screen
+  Look.lua                 "Loot popups" page (PageKit): New or Old popups, theme, animation per rarity, when, place
+  Arrivals.lua             popup arrivals per rarity (ns.ARRIVALS, ns.ArrivalFor), old popups only
   XPBar.lua                the XP bar (1.5.0): owns the game's fill, positions = level + fraction, scenes, pooled
                            per-frame drawing (X.D); XPKill.lua kills (its test page set aside in deprecated/xp-test-page/, 1.5.1); XPKit.lua the light kit
                            (additive glows, particles, mockup units, the flip); XPQuest/XPTenth/XPDiscover.lua the moments
@@ -74,6 +88,9 @@ docs/skillup.md          the skill-up workstream (current focus): status, locked
 docs/mockups/            HTML mockups (rain.html: the rain prototype, same physics, effect toggles)
 docs/STATE.md            session handoff
 docs/side-projects/      parked side projects (murloc/: the murloc + peon companion); not part of any release, read only when asked
+tools/styles/            packs the styles' art; shot.js draws styles beside their mockup, whole.py a landing with a style round it
+tools/uimock/            draws a settings page outside the game (page.lua, draw.js); load.lua loads the whole addon and checks
+                         that no saved setting changes
 tools/                   gen_textures.lua, gen_sounds.sh, test_*.lua (run by wow-preflight),
                          addon-mode.ps1 (switch the game between the dev files and a released copy)
 deprecated/chest-show/   the set-aside chest show (Rain.lua as of 0.4.5, media, README); not loaded
@@ -125,11 +142,8 @@ Decisions (don't undo without asking; details in `docs/plan.md`):
   Vacuum (setting `rainGather`). The chest
   show (containers, shake, rarity tease) was set aside 2026-10-14: `deprecated/chest-show/`, not loaded.
 - Seen set and loot history per character; settings account-wide. No login toast.
-- **Settings layout** (0.4.15, from docs/mockups/settings.html; 1.3.0): pages Dopamine Loot (a main switch
-  for every feature, Move frames, quick tests), Popups (custom), Arrivals, Loot rain, Sounds, Professions
-  (native: gathering details, Create All pile, skill-up bar look Crafted/Simple, tests); Advanced and Blizzard
-  assets removed for 1.0. Main on/off switches live on the first page only; a feature's page holds its details.
-  Native unless a page needs a live preview.
+- **Settings layout** (1.7.0, docs/settings-pages.md round 3): the first page holds the on/off switches, Move frames and sound;
+  every feature has its own page with its switch, tests, a live preview and details. All on `ns.Kit` (PageKit.lua).
 - **Settings pages only** (user, 2026-11-04; overrides the kit's command/page parity): `/dl` opens the
   settings and there are no other commands. Every setting and test is a control on a page (number field
   or drag slider, choice, Test button); visual settings update a live preview on the page. Test buttons

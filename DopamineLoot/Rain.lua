@@ -7,6 +7,7 @@
 -- The physics, launch timing, spacing and order are pure functions in RainCore.lua (ns.RainCore,
 -- tested offline by tools/test_rain.lua); this file drives plain textures from one OnUpdate.
 local _, ns = ...
+local UIParent = ns.Stage("rain") -- (the whole screen, or a preview box: Core.lua)
 local Core = ns.RainCore
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
@@ -126,7 +127,7 @@ local function Layer()
   if layer then return layer end
   layer = CreateFrame("Frame", nil, UIParent)
   layer:SetAllPoints(UIParent)
-  layer:SetFrameStrata("FULLSCREEN_DIALOG")
+  ns.Layer(UIParent, layer, "FULLSCREEN_DIALOG")
   layer:EnableMouse(false)
   -- in front of the sprites: names, the counter, the money total, the bag glow, the edge pulse
   top = CreateFrame("Frame", nil, layer)
@@ -195,7 +196,7 @@ local function Layer()
   escFrame:SetSize(1, 1)
   escFrame:Hide()
   -- (hidden with the UI too, on Alt+Z or a cinematic: only a real Escape skips)
-  escFrame:SetScript("OnHide", function() if state and UIParent:IsShown() then Skip() end end)
+  escFrame:SetScript("OnHide", function() if state and UIParent:IsVisible() then Skip() end end)
   if UISpecialFrames then table.insert(UISpecialFrames, "DopamineLootRainSkip") end
   return layer
 end
@@ -387,7 +388,7 @@ end
 
 -- The backpack button's middle in the layer's coordinates (bottom right if it's hidden)
 local function BagPoint()
-  local b = _G.MainMenuBarBackpackButton
+  local b = not ns.Hosted("rain") and _G.MainMenuBarBackpackButton
   if b and b:IsVisible() then
     local x, y = b:GetCenter()
     if x then
@@ -436,7 +437,7 @@ function Skip()
   local st = Finish()
   if not st then return end
   local keep = {}
-  for _, item in ipairs(st.all) do
+  for _, item in ipairs(st.small and {} or st.all) do
     if not st.handedOff[item] and Core.Stays(item, st.stayQuality) then keep[#keep + 1] = item end
   end
   for i, item in ipairs(keep) do
@@ -444,6 +445,10 @@ function Skip()
     C_Timer.After((i - 1) * 0.15, function() ns:ShowLoot(item) end)
   end
 end
+
+-- A preview ended: its rain goes, with nothing left to pop up
+function ns.StopRain() if state then Finish() end end
+function ns.Raining() return state ~= nil end
 
 local Puff -- (defined below; the animations' dust)
 -- The animations' motion (picked in docs/mockups/rain-variants.html, round 5). A controller (s.ctl)
@@ -1061,7 +1066,7 @@ local function Update(_, dt)
             st.itemsIn = st.itemsIn + 1 -- it counts in the tally as it becomes a popup
             local item = s.item
             item.burstBest = st.bestQ
-            ns:ShowLoot(item)
+            if not st.small then ns:ShowLoot(item) end
           end
           s.y = s.y + dt * 500 -- rises toward the popups as it fades
           s.alpha = math.max(0, 1 - t / 0.5)
@@ -1548,6 +1553,7 @@ function ns:Rain(items, copper, test)
     merges = merges, mergesDone = 0, flashes = {}, coinsOut = 0, itemsOut = 0, bestQ = bestQ,
     calm = calm, wind = wind, burst = false,
     coinsIn = 0, itemsIn = 0, coinsToBag = 0, tallyPop = 0, countBag = On("Gather"),
+    small = ns.Hosted("rain"), -- (in a settings page's preview: nothing becomes a popup)
     batches = { batch }, groups = #merges, toGather = 0,
   }
   if wind then state.nextLaunch = WIND_T end -- the loot comes out with the burst

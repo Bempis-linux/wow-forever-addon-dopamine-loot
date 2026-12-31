@@ -19,6 +19,7 @@
 --   moves rise and wait in the air. Leather + wood sounds on those rarer moments only (catches are silent).
 -- Built in increments: the pack, the little pack and the motions, the tools and lantern, the field ledger.
 local _, ns = ...
+local UIParent = ns.Stage("loot") -- (the whole screen, or a preview box: Core.lua)
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -954,13 +955,14 @@ local function Geo()
   if not (L and T and ML and MT and mini.MB) then return nil end
   local g = { sc = sc, fcx = PX + PW / 2, fcy = (TOP - 2 + hh) / 2 }
   g.fw, g.fh = PW * sc, (hh - TOP + 2) * sc
-  g.fx, g.fy = (L + g.fcx) * sc, (T - g.fcy) * sc
+  local ox, oy = UIParent:GetLeft(), UIParent:GetBottom()
+  g.fx, g.fy = (L + g.fcx) * sc - ox, (T - g.fcy) * sc - oy
   local B = mini.MB
   g.mw, g.mh = B.w * sc, B.h * sc
-  g.mx, g.my = (ML + B.x + B.w / 2) * sc, (MT - B.y - B.h / 2) * sc
+  g.mx, g.my = (ML + B.x + B.w / 2) * sc - ox, (MT - B.y - B.h / 2) * sc - oy
   g.bag = mini.bagW
   local k = UIParent:GetEffectiveScale()
-  if mm and mm:IsVisible() and mm:GetCenter() then
+  if mm and mm:IsVisible() and mm:GetCenter() and not ns.Hosted("loot") then
     local x, y = mm:GetCenter()
     local s = mm:GetEffectiveScale() / k
     g.sx, g.sy = x * s, y * s
@@ -1395,9 +1397,9 @@ function Pack.Expect(d, k, id, test)
     if test then
       if not ses.valid then ses.valid, ses.testOnly = true, true end -- (a test shows the pack at once, above the settings window)
       ses.hidden = false -- (even after you closed it)
-      pack:SetFrameStrata("FULLSCREEN_DIALOG"); mini:SetFrameStrata("FULLSCREEN_DIALOG")
+      ns.Layer(UIParent, pack, "FULLSCREEN_DIALOG"); ns.Layer(UIParent, mini, "FULLSCREEN_DIALOG")
     else
-      pack:SetFrameStrata("MEDIUM"); mini:SetFrameStrata("MEDIUM")
+      ns.Layer(UIParent, pack, "MEDIUM"); ns.Layer(UIParent, mini, "MEDIUM")
       local win = (S().packMins or 10) * 60
       ses.times[#ses.times + 1] = now
       while ses.times[1] and now - ses.times[1] > win do table.remove(ses.times, 1) end
@@ -1492,6 +1494,22 @@ end
 function Pack.End()
   Close(Reset)
 end
+-- A preview ended: what its tests put in comes out, and a pack that only they opened is gone at once
+function Pack.EndTest()
+  if not pack then return end
+  tl.nightUntil = nil
+  local only = ses.testOnly
+  Settle()
+  ClearTests()
+  if only then
+    if mot then MotEnd() end
+    pack:Hide(); mini:Hide()
+    closing = false
+    Reset()
+  end
+  ns.Layer(UIParent, pack, "MEDIUM"); ns.Layer(UIParent, mini, "MEDIUM")
+end
+function Pack.Night(secs) tl.nightUntil = GetTime() + secs end
 
 -- the session ends after some minutes without gathering
 local function Tick()
@@ -1511,7 +1529,8 @@ local function MinimapPos()
   mm:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
 end
 local function Click(button)
-  if button == "RightButton" and IsShiftKeyDown() then Pack.End()
+  if IsControlKeyDown() and ns.News then ns.News.Reopen()
+  elseif button == "RightButton" and IsShiftKeyDown() then Pack.End()
   elseif button == "RightButton" then Pack.ShowHide()
   else ns:OpenSettings() end
 end
@@ -1553,14 +1572,39 @@ local function CreateMinimapButton()
     tip:AddLine("Left-click: settings", 1, 1, 1)
     tip:AddLine("Right-click: show or hide the loot window", 1, 1, 1)
     tip:AddLine("Shift-right-click: end the gathering session", 1, 1, 1)
+    if ns.WHATS_NEW then
+      local new = mm.news and mm.news:IsShown()
+      tip:AddLine("Ctrl-click: what's new in " .. ns.WHATS_NEW[1].version, 1, new and 0.88 or 1, new and 0.54 or 1)
+    end
     tip:Show()
   end)
   mm:SetScript("OnLeave", function(self) if ns.Tooltip():IsOwned(self) then ns.Tooltip():Hide() end end)
   MinimapPos()
 end
+function Pack.MinimapButton() return mm and mm:IsVisible() and mm or nil end
+-- It glows a little until the What's new window has been closed once
+local glowing
+local function Glow()
+  if not mm then return end
+  if glowing and not mm.news then
+    local f = CreateFrame("Frame", nil, mm)
+    f:SetAllPoints()
+    local t = f:CreateTexture(nil, "OVERLAY", nil, 7)
+    t:SetTexture("Interface\\AddOns\\DopamineLoot\\Media\\Glow")
+    t:SetBlendMode("ADD")
+    t:SetVertexColor(1, 0.8, 0.4)
+    t:SetSize(62, 62)
+    t:SetPoint("CENTER", mm, "TOPLEFT", 15.5, -14.5)
+    f:SetScript("OnUpdate", function() t:SetAlpha(0.5 + 0.3 * math.sin(GetTime() * 2.1)) end)
+    mm.news = f
+  end
+  if mm.news then mm.news:SetShown(glowing) end
+end
+function Pack.GlowButton(on) glowing = on and true or false; Glow() end
 function Pack.SyncMinimap()
   if S().noMinimap then if mm then mm:Hide() end return end
   CreateMinimapButton()
+  Glow()
   if mm then mm:Show() end
 end
 
@@ -1600,11 +1644,11 @@ local function Draggable(f)
   f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart", function()
     local col = ns.LootColumn
-    if col and not InCombatLockdown() and not mot then col:SetMovable(true); col:StartMoving() end
+    if col and not ns.Hosted("loot") and not InCombatLockdown() and not mot then col:SetMovable(true); col:StartMoving() end
   end)
   f:SetScript("OnDragStop", function()
     local col = ns.LootColumn
-    if not col then return end
+    if not col or ns.Hosted("loot") then return end
     col:StopMovingOrSizing()
     local x, y = col:GetRight(), col:GetTop()
     if x then
@@ -1618,7 +1662,7 @@ end
 
 local function CreateMini()
   mini = CreateFrame("Frame", "DopamineLootPackMini", UIParent)
-  mini:SetFrameStrata("MEDIUM")
+  ns.Layer(UIParent, mini, "MEDIUM")
   mini:SetSize(200, LY + 30)
   mini:SetClampedToScreen(true)
   mini:Hide()
@@ -1676,7 +1720,7 @@ local function CreateMini()
   mini:SetScript("OnUpdate", DrawMini)
   -- the little pack hopping in and out of the minimap button (above everything while it flies)
   hopF = CreateFrame("Frame", nil, UIParent)
-  hopF:SetFrameStrata("FULLSCREEN_DIALOG")
+  ns.Layer(UIParent, hopF, "FULLSCREEN_DIALOG")
   hopF:SetAllPoints(UIParent)
   hopF:Hide()
   hopTex = hopF:CreateTexture(nil, "ARTWORK")
@@ -1688,7 +1732,7 @@ end
 
 local function Create()
   pack = CreateFrame("Frame", "DopamineLootPack", UIParent)
-  pack:SetFrameStrata("MEDIUM")
+  ns.Layer(UIParent, pack, "MEDIUM")
   pack:SetSize(W, 160)
   pack:SetClampedToScreen(true)
   pack:SetHitRectInsets(PX, PX, 0, 0) -- (the side margins are room for the tools: they take no clicks)
@@ -1776,57 +1820,3 @@ ns.OnInit(function()
   ns:RegisterEvents("PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED")
 end)
 
----------------------------------------------------------------------------
--- The "Loot window" settings page (native)
----------------------------------------------------------------------------
-local sub
-local function CreatePage()
-  local N = ns.Native
-  local cat, layout = N.Page("Loot window", ns.settingsCategory)
-  sub = cat
-  N.Header(layout, "When")
-  N.Toggle(cat, "noPackAuto", "Opens by itself",
-    "The loot window opens on its own once you're really gathering (a session): after the number of gathers set below within the minutes set below. Before that, gathers show as Picked up rows. Off: it opens only from the minimap button (right-click).", true)
-  N.Slider(cat, "packN", "Gathers for a session", 2, 15, 1, 5,
-    "How many gathers within the minutes below make a gathering session (default 5).",
-    function(v) return math.floor(v + 0.5) .. " gathers" end)
-  N.Slider(cat, "packMins", "Within", 2, 30, 1, 10,
-    "The minutes those gathers have to fall within (default 10).",
-    function(v) return math.floor(v + 0.5) .. " min" end)
-  N.Slider(cat, "packEnd", "Session ends after", 5, 60, 5, 15,
-    "Minutes without gathering after which the session ends and the loot window closes (default 15). Shift-right-click the minimap button to end it yourself.",
-    function(v) return math.floor(v + 0.5) .. " min" end)
-  N.Toggle(cat, "noPackCombat", "Hide in combat",
-    "The loot window tucks away when a fight starts and comes back after it.", true)
-  N.Toggle(cat, "packStartMin", "Start minimized",
-    "A new session's loot window opens as the little pack with its shoulder strap (a tag per pocket, the purse, the watch). The chevron pin switches between the two any time.")
-  N.Header(layout, "Look")
-  N.Toggle(cat, "noPackSound", "Window sounds",
-    "Soft leather and wood taps when the loot window opens, closes, minimizes or opens up again. Items landing in it are always silent (the gather already played its sound).", true)
-  N.Toggle(cat, "noPackTools", "Tools on the pack",
-    "Your gathering tools hang on the open pack: the fishing rod lashed to its side, the pick, trowel or skinning knife on the other, each kicking when a catch of its profession lands. At night (game time) a lantern hangs under it. Only the professions you have.", true)
-  N.Choice(cat, "packWorth", "Worth from", {
-    { "auction", "Auction price (default)" }, { "vendor", "Vendor price" },
-  }, "auction", "What the haul's worth is counted from. The auction price needs Auctionator or TradeSkillMaster; without one the vendor price is used.")
-  N.Slider(cat, "packScale", "Size", 0.6, 1.6, 0.05, 1,
-    "The loot window's size (default 100%).",
-    function(v) return math.floor(v * 100 + 0.5) .. "%" end)
-  N.Header(layout, "Extras")
-  N.Button(layout, "Your best gold per hour", "Reset your best", function() ns.db.packBest = nil end,
-    "Forgets this character's best gold per hour (the field ledger's \"best\", kept from your sessions of 10 minutes or more), so the next good session sets it anew.")
-  N.Toggle(cat, "noMinimap", "Minimap button",
-    "Dopamine Loot's button on the minimap: left-click opens these settings, right-click shows or hides the loot window, shift-right-click ends the gathering session. The addon menu entry stays either way.", true,
-    function() Pack.SyncMinimap() end)
-  N.Header(layout, "Try it")
-  N.Button(layout, "The night lantern", "Test night", function()
-    tl.nightUntil = GetTime() + 30
-    ns.RunAction("testgather", ns.settings.testGather or "herb")
-  end, "Opens the loot window with a test gather and lights the night lantern under it for 30 seconds, whatever the game time.")
-end
-
-function ns:OpenPack()
-  if not sub then CreatePage() end
-  Settings.OpenToCategory(sub:GetID())
-end
-
-ns.OnInit(function() C_Timer.After(0, function() if not sub then CreatePage() end end) end) -- (after Settings.lua made the main page: this one goes under it)

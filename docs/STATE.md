@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-_Last checkpoint: 2026-12-27. 1.6.1 released (tag v1.6.1, on 1.6.0 plus the level-up fix only: main also holds #5, which
+_Last checkpoint: 2026-12-31. 1.6.1 released (tag v1.6.1, on 1.6.0 plus the level-up fix only: main also holds #5, which
 ships with 1.7.0); 1.7.0 under way (#5 done; plan docs/release-1.7.md). Read this first, then
 CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive" sections._
 
@@ -21,6 +21,25 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
 - Done 2026-12-21: GitHub milestone 1.6.0 closed, 1.7.0 opened with #1 #2 #5; the CurseForge page text in
   `docs/curseforge.md` (one "What's new" for 1.5 and 1.6, "Coming next" = 1.7.0) given to the user to paste.
 - The game is on the **dev files** (switched 2026-12-21 for #5).
+
+## NOW, step 2: the new popups are being built (2026-12-27, branch claude/project-thread-s3v4kl)
+- All landings and their sounds are locked (41 in the addon: Barrage was taken out 2026-12-31 on the user's word, its mockup stays in the project files). They are **converted**, not redrawn: `tools/landings/README.md` (record
+  the mockup, compile to texture pages + a data file, `Landing.lua` plays it). `one.sh <set> <id> auto` does one and
+  leaves `out/<id>.jpg`, the mockup beside the game. All 42 are in; `Themes.lua` lists them.
+- First in-game test (Barrage, 2026-12-27): look, size and speed good. Sound was too quiet twice; `sounds.sh` now lifts
+  every landing (more for the rarer ones, less bass). Vertex offsets, raw bytes in Lua data and BLP pages work in game.
+- Several at once (2026-12-31): with another one waiting, a popup folds into one line in its style (`PopupStyles/Strips.lua`)
+  and lies under it, over it low on the screen (`LootStack.lua`); lines are also the new look of one-line popups, Poor and Common
+  included. Emblems of landings and themes on the popups page: `tools/emblems`, `Emblems.lua`. Neither seen in game yet.
+- New popup: `LootShow.lua` plays a landing, then its style. Settings: the "Loot popups" page (`Look.lua` on `PageKit.lua`,
+  docs/settings-pages.md): New / Old popups, theme or Shuffle, an animation per rarity, tests in a preview or on the screen.
+  Existing installs keep the old popups (`newPopup` is stored on the first 1.7.0 load, Core.lua); new installs get the new ones.
+- Left out: C'Thun's whispers always say the same three lines (the mockup picks from eight).
+- What's new window built 2026-12-31 (`WhatsNew.lua`, `NewsCase.lua`, docs/whats-new.md), not seen in game yet; its text is settled right before the
+  release (theme count, collected appearances). Settings pages all built 2026-12-31 (docs/settings-pages.md), not
+  seen in game yet. **Next: transmog** (Hanger, Clothes Rail; locked by the user 2026-12-31), then three new themes.
+- Client crash 2026-12-31 (What's new, Easier settings): likely an item icon let go while still loading; `Pen.Icon` keeps icons on
+  textures of their own now (tools/test_icons.lua). Not confirmed in game.
 
 ## Mockup contract (read before ANY mockup work; user + Claude, 2026-12-20)
 Why: 1.5.x and 1.6.0 rounds ran long. The installed kit was 0.9.8, so the kickoff, critic, taste and animation-craft
@@ -81,3 +100,50 @@ SHEET LOCKED", "2b build (1.6.0)".
   updated to 0.11.0, restart planned. Stop point.
 - 2026-12-18: 1.5.2 (herb pops once, #6). 2026-12-17: 2b bars + sheet locked; 1.5.1 released.
 - 2026-12-16: 2b rounds 1-4. 2026-12-15/16: 1h finales, 1d rested. Earlier: leveling.md, skillup.md, git log.
+
+## 1.7.0 landings, first in-game test (2026-12-27)
+
+Fixed after it, to be confirmed in game: the weapon stood there from the start (now it waits off screen, `ParkModel` in LootShow.lua;
+`SetAlpha(0)` was not enough), it stuttered as it appeared (camera set once, size not rounded, motion glides between the 60 recorded
+frames a second in `Player:Item`), the mockup's sword in the four From the Sky landings, spikes in Shooting Stars.
+Second round, same day, also to be confirmed in game: big landings were cut off in a square (more room, soft sides), painted parts ran at
+30 frames a second (now 60; Jolly Roger was the user's example), textures are made before a landing plays (`Player:Prepare`), and
+weapons with an effect around them, like Teebu's Blazing Longsword, came out tiny and turned (`Stand` in LootShow.lua).
+
+## The ten popup styles (1.7.0), in the addon since 2026-12-31
+
+In `DopamineLoot/PopupStyles/`, picked with the Style row of the Loot popups page (`settings.newStyle`, nil = Field notes). Compared
+with the locked mockups at rest, opening and open (`tools/styles/shot.js`) and with the landings round them (`whole.py`).
+
+**First in-game test (2026-12-31), fixed, to be confirmed in game:** thin art was solid black (pointer lines, vine stem) because the BLP pages
+held only 4 smaller copies and the game drew the missing ones black (inferred from what broke; `pack.py` now goes down to 1 px); texts came out
+wider than measured at small sizes (`Pen.Measure`, then `Pen.Width` at the size on screen); long stat names fit in every style (`Kit.FitPx`,
+`Kit.Narrow`); the game lists a resistance under two keys (`SameStat`); hover sounds play on every hover (`tools/test_styles.lua`).
+While you point at a popup, what its landing left behind fades out and comes back after (`Player:SetFade`; Flambé's bowl stays): our pick, the
+user judges it in game.
+Try long names outside the game with `STATS='[...]'` for `shot.js`.
+
+- The name starts below what a landing leaves standing (`ns.LANDING_LEAVES`, mockup px, measured with `rest.py`). Flambé's bowl stays
+  over the style (`ns.LANDING_OVER`); other Epic/Legendary bursts stay behind it.
+- Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
+  with a made-up piece. The settings preview opens too.
+- Hover sounds are the mockup's own (`tools/styles/sounds.js`), one small file per beat; War banner has none, as locked.
+- **Sunbreak's beam fixed (2026-12-31), confirmed in game by the user** (as were the "New appearance" gap and the settings per character): it was cut short in some frames and whole in others. Now one stretched
+  picture from past the top of the screen, and the glow where it enters hangs at the screen's top (`SkyLift` in Landing.lua). New
+  `.blp` files: full restart of the game. The other From the Sky landings don't change length; no other landing has such a beam.
+- **1.7.0 release prep done (2026-12-31), nothing published.** Written: .toc version, CHANGELOG.md, WhatsNew.lua, README.md,
+  docs/curseforge.md. The user said to release without the smaller landing files (2026-12-31). That work (`tools/landings/shrink.py`, 115 to 92 MB, not seen in game) is kept on branch `claude/project-thread-umoi8k`, commit 4877ebe, for 1.8.0. It was reverted here, so **merging that branch again won't bring it back: revert the revert or cherry-pick it**. Before the tag: their go to publish; put the real date in
+  CHANGELOG.md. Then: merge the PR into main, tag v1.7.0 there, check the zip (about 115 MB, 1.6.1 was 7; CurseForge's size limit isn't
+  confirmed), the user pastes the CurseForge description (it corrects the helms line), close #2 and #5, move #1 to 1.8.0.
+- **On the PC (2e8deb2, then facfcaa: the gap in "N ew appearance"):** the New appearances preview plays a loot popup with the hanger (any rarity, any style); Loot popups
+  has "Own settings for this character" (user, 2026-12-31: "some people may want to theme them for their character/class"):
+  `DopamineLootCharDB.popups` = { on, set, pos }, `ns.settings` reads those keys there while it is on (Core.lua, `OWN`: a new key
+  on that page goes in the list; `tools/uimock/own.lua` checks it). Off by default, the shared settings are never touched.
+- **On the PC at bba4266, the user checked it in game 2026-12-31 ("everything seems to be in working order"); a real appearance unlock is still untested:** the What's new case waits for your click (NewsCase.lua, docs/whats-new.md); every settings preview was empty and left its stand-in on the screen (ns.HostStage / ns.Layer, Core.lua); the War banner stood too low in previews; test bars overlapped. Lua only (`/reload`).
+- **Transmog (2026-12-31), built, never seen in game:** the hanger and "New appearance" on every style and one-line popup (`NewLook.lua`),
+  the clothes rail for looks without the item (`ClothesRail.lua`), detection (`Appearances.lua`), a settings page and a What's new entry.
+  Words and hanger are made of the same thing in each style, Bounty stays rose (locked 2026-12-31: "matched definitely"); the rail's heading is brass.
+  The art is baked by `tools/styles/look.js` from the locked page; `LOOK=1` for `shot.js` shows it beside the mockup.
+  To check in game: when the game reports a look next to its loot message, and how real models fit and swing on the rail (`TILT`).
+- The Madness draws a sword-shaped shadow by design; it stays a sword for other items.
+

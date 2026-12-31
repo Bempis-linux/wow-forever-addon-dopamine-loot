@@ -14,6 +14,7 @@
 -- loot; an herb or ore/stone from a game object (a node); a creature's loot that is all leather and
 -- hides (skinning). Gathered items don't rain: LootFeed hands them here.
 local _, ns = ...
+local UIParent = ns.Stage("loot") -- (the whole screen, or a preview box: Core.lua)
 
 local MEDIA = "Interface\\AddOns\\DopamineLoot\\Media\\"
 local BORDER = "Interface\\COMMON\\WhiteIconFrame"
@@ -288,7 +289,7 @@ local function Create()
   column = CreateFrame("Frame", nil, UIParent)
   column:SetSize(ROW_W, 120)
   ns.LootColumn = column
-  ns.Mover.Register({ key = "tally", frame = column, label = "Loot column", point = "TOPRIGHT", x = -18, y = -230, w = ROW_W, h = 120 })
+  ns.Mover.Register({ key = "tally", frame = column, root = UIParent, label = "Loot column", point = "TOPRIGHT", x = -18, y = -230, w = ROW_W, h = 120 })
 end
 
 ns.OnInit(function()
@@ -310,6 +311,14 @@ end)
 
 function ns:LOOT_READY() OnLootReady() end
 
+-- What tests left behind goes, at once (a preview ends)
+function ns.StopGatherTests()
+  if ns.Herb then ns.Herb.StopTests() end
+  ns.GDraw.StopTests()
+  if ns.Pack then ns.Pack.EndTest() end
+  if ns.ClearFeed then ns.ClearFeed() end
+end
+
 -- Test gathers (settings page): kind = herb / ore / fish / skin; rare: a find with the big burst
 local TEST_ITEMS = { herb = { 2447, 765 }, ore = { 2770, 2835 }, fish = { 6291 }, skin = { 2318 } }
 local TEST_RARE = { herb = 818, ore = 818, fish = 818, skin = 818 } -- Tigerseye (Uncommon)
@@ -321,6 +330,7 @@ local function TestGather(k, rare, count)
   local w, h = UIParent:GetWidth(), UIParent:GetHeight()
   local x, y = w / 2 - 140, h * 0.42
   local items = TEST_ITEMS[k] or TEST_ITEMS.herb
+  local small = ns.Hosted("loot") -- (in a settings page's preview: no popup)
   local item, n = items[1 + (count and 0 or math.random(#items) - 1)], count or math.random(1, k == "herb" and 6 or 3)
   local mod = Moment(k)
   if mod then -- the moment starts first, as from a loot window (a run spreads out)
@@ -336,7 +346,7 @@ local function TestGather(k, rare, count)
     ns.ItemData(TEST_RARE[k] or 818, 1, "test", function(d)
       d.rare, d.test = true, true -- (a test popup shows above the settings window)
       ns.Gathered(d, k, id, x, y)
-      if ns.MinQuality and (d.quality or 0) >= ns.MinQuality() and not ns.settings.noPopup then
+      if ns.MinQuality and (d.quality or 0) >= ns.MinQuality() and not ns.settings.noPopup and not small then
         local wait = ns.GatherRareDelay(k)
         if wait > 0 then C_Timer.After(wait, function() ns:ShowLoot(d) end) else ns:ShowLoot(d) end
       end
@@ -347,7 +357,7 @@ ns.AddAction("testgather", function(arg)
   local k, mode = arg:match("^(%a+)%s*(%a*)$")
   k = TEST_ITEMS[k] and k or "herb"
   if mode == "run" then
-    for i = 0, 4 do C_Timer.After(i * 0.3, function() TestGather(k) end) end
+    for i = 0, 4 do ns.TestAfter(i * 0.3, function() TestGather(k) end) end
   else
     TestGather(k, mode == "rare")
   end

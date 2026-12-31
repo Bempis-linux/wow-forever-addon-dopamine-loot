@@ -13,6 +13,7 @@
 --   XPBar.D                    per-frame pooled drawing (redrawn every frame): on top of the bar, or inside it
 --   XPBar.SimStart/SimGain/SimEnd     tests: a pretend XP value, through the same path as real gains
 local _, ns = ...
+local UIParent = ns.Stage("xp") -- (the whole screen, or a preview box: Core.lua)
 local X = {}
 ns.XPBar = X
 
@@ -35,7 +36,7 @@ local st = { busy = {}, scenes = {}, hitUntil = 0 }
 local OWN_W, OWN_H = 570, 10
 local stand = CreateFrame("Frame", nil, UIParent)
 stand:SetSize(OWN_W, OWN_H)
-stand:SetFrameStrata("HIGH") -- (over the other addon's bar: the in-bar light draws on this bar)
+ns.Layer(UIParent, stand, "HIGH") -- (over the other addon's bar: the in-bar light draws on this bar)
 local standSB = CreateFrame("StatusBar", nil, stand)
 standSB:SetAllPoints()
 standSB:SetMinMaxValues(0, 1)
@@ -49,7 +50,42 @@ standPreview:SetAllPoints()
 standPreview:SetColorTexture(0.55, 0.3, 0.85, 0.55)
 standPreview:Hide()
 
-function X.OwnSpot() return ns.settings and ns.settings.xpOwnSpot and true or false end
+-- In a settings page's preview the effects play on a plain purple bar of ours in the box
+local double
+local function Hosted() return ns.Hosted("xp") end
+local function Double()
+  if not double then
+    double = CreateFrame("Frame", nil, UIParent)
+    double:SetSize(500, 16)
+    double:SetPoint("CENTER", 0, -10)
+    UIParent.double = double -- (hidden when the box closes)
+    ns.Layer(UIParent, double, "HIGH")
+    local edge, back = double:CreateTexture(nil, "BACKGROUND", nil, 0), double:CreateTexture(nil, "BACKGROUND", nil, 1)
+    edge:SetPoint("TOPLEFT", -2, 2)
+    edge:SetPoint("BOTTOMRIGHT", 2, -2)
+    edge:SetColorTexture(0.45, 0.4, 0.33, 1)
+    back:SetAllPoints()
+    back:SetColorTexture(0.05, 0.04, 0.07, 1)
+    local sb = CreateFrame("StatusBar", nil, double)
+    sb:SetAllPoints()
+    sb:SetMinMaxValues(0, 1)
+    sb:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+    sb:SetStatusBarColor(0.58, 0.25, 0.85, 1)
+    sb:SetValue(0.52)
+    double.sb = sb
+  end
+  local w, h = 500, 16
+  if ns.settings.xpOwnSpot then w, h = math.min(530, ns.settings.xpOwnW or OWN_W), ns.settings.xpOwnH or OWN_H end -- (the size of your own spot)
+  if double.w ~= w or double.h ~= h then double.w, double.h = w, h; double:SetSize(w, h) end
+  double:Show()
+  return double, double.sb
+end
+X.Double = Double
+local function OwnSpot() return ns.settings and ns.settings.xpOwnSpot and true or false end
+function X.OwnSpot() return Hosted() or OwnSpot() end
+-- the other addon's bar shows its own fill there: ours isn't drawn
+local function NoFill() return OwnSpot() and not Hosted() end
+function X.ShowOwn(on) standPreview:SetShown(on and ns.settings.xpOwnSpot and true or false) end -- (while its size is dragged)
 function X.StandSize()
   local w = ns.settings and ns.settings.xpOwnW or OWN_W
   local h = ns.settings and ns.settings.xpOwnH or OWN_H
@@ -59,8 +95,8 @@ function X.StandSize()
     if ns.Mover then ns.Mover.Fit("xpfx") end
   end
 end
-ns.Mover.Register({ key = "xpfx", frame = stand, label = "XP effects (own spot)", point = "BOTTOM", x = 0, y = 90,
-  preview = function(on) standPreview:SetShown(on and X.OwnSpot()) end })
+ns.Mover.Register({ key = "xpfx", frame = stand, root = UIParent, label = "XP effects (own spot)", point = "BOTTOM", x = 0, y = 90,
+  preview = function(on) standPreview:SetShown(on and OwnSpot()) end })
 
 local function AtMax()
   if IsXPUserDisabled and IsXPUserDisabled() then return true end
@@ -72,7 +108,8 @@ end
 -- The XP bar on screen: the bar object and its StatusBar, or nil (max level, or the bar shows reputation instead)
 local FindGame
 function X.Find()
-  if X.OwnSpot() then
+  if Hosted() then return Double() end
+  if OwnSpot() then
     if AtMax() then return nil end
     X.StandSize()
     if not stand:IsVisible() then return nil end -- (the interface hidden: Alt+Z)
@@ -84,7 +121,7 @@ end
 -- is (its size too), so it only needs a nudge onto the other addon's bar
 function X.OwnSpotChanged()
   if X.Stop then X.Stop() end
-  if X.OwnSpot() then
+  if OwnSpot() then
     local s = ns.settings
     s.pos = s.pos or {}
     local _, gsb = FindGame()
@@ -121,7 +158,7 @@ local function Rect(f)
   local l, b, w, h = f:GetRect()
   if not l then return nil end
   local s = f:GetEffectiveScale() / UIParent:GetEffectiveScale()
-  return l * s, b * s, w * s, h * s
+  return l * s - UIParent:GetLeft(), b * s - UIParent:GetBottom(), w * s, h * s
 end
 X.Rect = Rect
 
@@ -309,7 +346,7 @@ local function DrawFill(sb, f)
   fill:SetPoint("TOPLEFT", sb, "TOPLEFT", 0, 0)
   fill:SetPoint("BOTTOMRIGHT", sb, "BOTTOMLEFT", sb:GetWidth() * math.min(1, f), 0)
   FillTC(fill, sb, math.min(1, f))
-  fill:SetAlpha(X.OwnSpot() and 0 or 1) -- (own spot: the other addon's bar shows its fill; only our light plays)
+  fill:SetAlpha(NoFill() and 0 or 1) -- (own spot: the other addon's bar shows its fill; only our light plays)
   fill:Show()
   -- a wipe (the bar turning blue): the other look's art over 0..w of the fill (a slice of the art by its atlas info)
   local w = st.wipe
@@ -332,7 +369,7 @@ local function DrawFill(sb, f)
   -- texcoords on an atlas texture are relative to the atlas here (the game's own fill reads 0..f, 0..1: diag 2026-12-16);
   -- the sheet coords of its atlas info showed a thin strip of the art (the user: the rested wipe "the old bad texture")
   fill2:SetTexCoord(0, u, 0, 1)
-  fill2:SetAlpha(X.OwnSpot() and 0 or 1)
+  fill2:SetAlpha(NoFill() and 0 or 1)
   fill2:Show()
 end
 
@@ -366,7 +403,7 @@ local function FxFrame()
   if not fx then
     fx = CreateFrame("Frame", nil, UIParent)
     fx:SetAllPoints(UIParent)
-    fx:SetFrameStrata("HIGH")
+    ns.Layer(UIParent, fx, "HIGH")
   end
   return fx
 end
@@ -860,7 +897,7 @@ function X.LevelUp(level) if type(level) == "number" and not ns.Secret(level) th
 function X.SimStart(pos, look)
   if not X.Find() then return false end
   X.Stop()
-  local real = ReadGame()
+  local real = ReadGame() or Hosted() and pos
   if not real then return false end
   st.sim = pos or real
   st.look = (look == "rested" or look == "normal") and look or nil

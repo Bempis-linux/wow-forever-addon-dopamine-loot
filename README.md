@@ -2,11 +2,11 @@
 
 Loot that feels like loot. A World of Warcraft addon for **WoW: Forever** (Interface `16001`).
 
-- **Loot popups**: each item you loot shows up beside your character as a card, with the item turning in
-  3D. Each rarity arrives with its own show, picked on the Arrivals page: fireflies or an emerald flare for
-  green, a sapphire flare or an aurora for blue, an implosion, eclipse or starfall for purple, and for a
-  Legendary the screen dims and a comet streaks down before a supernova. Styles: Relic, Beam, Banner,
-  Splash, Aura, Achievement, Rune decode and Forged letters.
+- **Loot popups**: each item you loot lands beside your character with an animation for its rarity. Eight themes (From
+  the Sky, Burning Legion, Old Gods, Elemental, Ravens, Uldum, Pirates, Grand Voyage), or shuffle them all. Weapons,
+  shields and shoulders show in 3D, everything else as its icon. Ten styles for the item and its name, from Field notes to
+  Embers; point at one to see the stats you'd gain or lose. The popups from before 1.7.0 are still there.
+- **New appearances**: collect a new look and its popup says so; looks you get without the item come in on a clothes rail.
 - **Loot rain**: loot several things at once, a pile of money or a quest reward, and it all bursts up and
   settles: as a Fountain, a Quick burst or a Big bang from the middle of the screen. The best item gets a
   finale and slams down, harder the rarer it is. Coins merge into silver and gold, Rare+ items get a light
@@ -47,17 +47,9 @@ Then restart the game (or `/reload` if it is already running).
 
 ## Use
 
-Type `/dl` (or go to **Options > AddOns > Dopamine Loot**). Everything is on the settings pages, each
-with Test buttons:
-
-| Page | What's there |
-|---|---|
-| Dopamine Loot | switch each feature on or off (popups, rain, side column, gathering, crafting, skill-ups, bag, sounds); move frames; quick tests |
-| Popups | when they show, style, size, placement, the 3D item, the Legendary moment, with a live preview |
-| Arrivals | how each rarity arrives, with a Test button for each |
-| Loot rain | when it rains and what rains, where the loot flies from, every effect as its own switch, tests |
-| Sounds | the sound for each rarity (Play to hear it), our chime for Rare and up |
-| Professions | the harvest window, notes and calm for gathering; the Create All pile; the skill-up bar look; tests for all of it |
+Type `/dl` (or go to **Options > AddOns > Dopamine Loot**). The first page switches each feature on or off, moves the frames
+and sets the sound. Every feature has its own page with its settings, a live preview and a test on your screen. Loot popups
+can have their own settings per character. `/dl new` shows what's new in this version.
 
 ## Bugs and ideas
 
