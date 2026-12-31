@@ -31,7 +31,7 @@ function S.lay(P)
   P.R = min(P.W * 0.5 - 20, max(31, min(56, (P.foot - P.top) * 0.52)))
   local lw = 0
   for _, s in ipairs(g.stats) do lw = max(lw, Width(s[2], 12.5)) end
-  P.fw = max(96, min(132, lw + 28))
+  P.fw = max(96, min(140, lw + 34))
   P.fh = min(P.H - 12, TALL[#g.stats])
   P.fy = P.T + max(6, min(P.H - P.fh - 8, P.cy - P.T - P.fh / 2))
   -- each stat: which side, its place, and the arrow to the item
@@ -40,9 +40,9 @@ function S.lay(P)
   for i, s in ipairs(g.stats) do
     local d = i % 2 == 0 and 1 or -1
     local count, row = d > 0 and floor(N / 2) or floor((N + 1) / 2), floor((i - 1) / 2)
-    local o = { v = s[1], s = Kit.Num(s[1]), l = s[2], d = d, x = d * (P.W / 2 - 4 + P.fw / 2), t = START + (i - 1) * EACH }
+    local o = { v = s[1], s = Kit.Num(s[1]), l = s[2], d = d, x = d * (P.W / 2 - 1.5 + P.fw / 2), t = START + (i - 1) * EACH }
     o.y = P.fy + P.fh / 2 + (row - (count - 1) / 2) * min(48, (P.fh - 12) / count)
-    o.nw, o.lpx = Width(o.s, 17), min(12.5, (P.fw - 26) / Width(o.l, 1))
+    o.nw, o.lpx = Width(o.s, 17), Kit.FitPx({ s[2] }, 12.5, P.fw - 30)
     o.lw = Width(o.l, o.lpx)
     local x0, x1, y1 = o.x - d * (o.nw / 2 + 9), d * (P.hw + 13), max(P.top + 10, min(P.foot - 8, o.y - 4))
     o.path = { x0, o.y - 7, (x0 + x1) / 2, min(o.y - 7, y1) - 13, x1, y1 }

@@ -283,6 +283,7 @@ local function Dress(p)
   local tall, half = h * 0.6, h * 0.3 -- (the icon's card)
   if real then tall, half = h * p.pose.tall, h * p.pose.half end
   local sub = real and SLIM[p.kind] and select(7, C_Item.GetItemInfoInstant(item.id))
+  ns.Pen.Measure(p.k)
   p.P = ns.StyleKit.Make(S, item, { q = min(5, item.quality), id = p.id, foot = y + h / 2, tall = tall, half = half, h = h,
     model = real, slim = real and SLIM[p.kind] or false, wide = sub == 0 or sub == 1 }) -- (axes)
 end
@@ -420,6 +421,7 @@ local function FoldAway(p)
   local item, S, g, hold = p.item, p.S, p.P.g, p.hold
   Stop(p)
   local T = S.strip
+  ns.Pen.Measure(Scale())
   ns.LootStack.Add(item, S, g, hold, -T.h / 2)
 end
 
@@ -502,6 +504,7 @@ end
 -- One line in the style's material, without a landing: small finds, and loot in a fight
 function ns.ShowLine(item)
   if popup and popup.item and popup.item.box then Stop(popup) end
+  ns.Pen.Measure(Scale())
   ns.LootStack.Add(item, ns.POPUP_STYLE[item.style or ""] or ns.PopupStyleNow(), nil, ns.HoldTime(item.quality or 1))
   ns:PlayTierSound(item.quality or 1)
   driver:SetScript("OnUpdate", Update)

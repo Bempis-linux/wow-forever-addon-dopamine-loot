@@ -104,9 +104,9 @@ function S.front(P)
       if P.out == 0 and d < 1 then Pen.Glow(tx, ty, 7, WARM, 0.7) end
       -- where it touches the item: a small ring
       local r, a = P.pr, Clamp(d * 5)
-      Pen.Fit("disc", p.x - r * 1.2, p.y - r * 1.2, r * 2.4, r * 2.4, a, PEN)
-      Pen.Fit("disc", p.x - r * 0.84, p.y - r * 0.84, r * 1.68, r * 1.68, a, DARK)
-      Pen.Fit("disc", p.x - r * 0.45, p.y - r * 0.45, r * 0.9, r * 0.9, a, col)
+      Pen.Fit("dot", p.x - r * 1.2, p.y - r * 1.2, r * 2.4, r * 2.4, a, PEN)
+      Pen.Fit("dot", p.x - r * 0.84, p.y - r * 0.84, r * 1.68, r * 1.68, a, DARK)
+      Pen.Fit("dot", p.x - r * 0.45, p.y - r * 0.45, r * 0.9, r * 0.9, a, col)
       -- the note: its number counts up
       local c = EaseOut(Clamp((u - 0.16) / 0.42))
       local v = p.v == floor(p.v) and floor(p.v * c + 0.5) or floor(p.v * c * 10 + 0.5) / 10

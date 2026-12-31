@@ -38,6 +38,21 @@ local SLOTS = {
 }
 local DPS, ARMOR = "ITEM_MOD_DAMAGE_PER_SECOND_SHORT", "RESISTANCE0_NAME"
 local MOST = 5 -- stats a hover shows
+-- The game can list a resistance twice, under two keys; one of them has no name of its own
+local SCHOOL = { HOLY = 1, FIRE = 2, NATURE = 3, FROST = 4, SHADOW = 5, ARCANE = 6 }
+local function SameStat(key)
+  local n = SCHOOL[key:match("^ITEM_MOD_(%u+)_RESISTANCE_SHORT$") or ""]
+  return n and "RESISTANCE" .. n .. "_NAME" or key
+end
+-- A stat's name, short enough for a popup. A key the game has no words for is read out: "ITEM_MOD_BIG_LUCK_SHORT", Big Luck
+local function StatName(key)
+  local s = _G[key]
+  if type(s) ~= "string" or s == "" then
+    s = key:gsub("^ITEM_MOD_", ""):gsub("_SHORT$", ""):gsub("_NAME$", ""):gsub("_", " "):lower():gsub("%f[%a]%a", string.upper)
+  end
+  s = s:gsub(" Regeneration per 5 ", " per 5 ")
+  return s
+end
 local function Stats(link)
   local fn = C_Item.GetItemStats or GetItemStats
   if not fn or not link then return {} end
@@ -46,7 +61,8 @@ local function Stats(link)
   if ok and type(t) == "table" then
     for key, v in pairs(t) do
       if type(v) == "number" and type(key) == "string" and not key:find("SOCKET") then
-        out[key] = floor(v * 10 + 0.5) / 10
+        key, v = SameStat(key), floor(v * 10 + 0.5) / 10
+        if not out[key] or abs(v) > abs(out[key]) then out[key] = v end
       end
     end
   end
@@ -100,7 +116,7 @@ function Kit.Gear(item)
     seen[key] = true
     local d = floor(((new[key] or 0) - (old[key] or 0)) * 10 + 0.5) / 10
     if abs(d) < 0.1 then return end
-    all[#all + 1] = { d, key == DPS and "DPS" or _G[key] or key, old[key] or 0, key == head and 1e6 or abs(d), head = key == head }
+    all[#all + 1] = { d, key == DPS and "DPS" or StatName(key), old[key] or 0, key == head and 1e6 or abs(d), head = key == head }
   end
   for key in pairs(new) do Add(key) end
   for key in pairs(old) do Add(key) end
@@ -133,6 +149,30 @@ local function Break(name)
   return a, b, best
 end
 Kit.Break = Break
+-- A stat's name for a narrow place: words on one or two lines, split where they come out most even
+function Kit.Lines(label)
+  local a, b, best
+  for at in label:gmatch("()%s") do
+    local l, r = label:sub(1, at - 1), label:sub(at + 1)
+    if l ~= "" and r ~= "" then
+      local w = max(Width(l, 100), Width(r, 100))
+      if not best or w < best then a, b, best = l, r, w end
+    end
+  end
+  return a and { a, b } or { label }
+end
+-- under a dial or a coin there is room for one word: the long ones the way players write them
+local SHORT = { { " Resistance$", " Resist" }, { " Penetration$", " Pen" }, { " Rating$", "" }, { "^Critical ", "Crit " }, { " per 5 sec%.?$", " per 5s" } }
+function Kit.Narrow(label)
+  for _, r in ipairs(SHORT) do label = label:gsub(r[1], r[2]) end
+  return Kit.Lines(label)
+end
+-- The biggest size up to px at which every one of these texts is at most `room` wide
+function Kit.FitPx(list, px, room, least)
+  local function Widest() local w = 0; for _, s in ipairs(list) do w = max(w, Width(s, px)) end return w end
+  while px > (least or 8) and Widest() > room do px = px - 0.25 end
+  return px
+end
 function Kit.FitBox(name, px, width, height)
   local w = Width(name, 100, "M")
   local p = min(px, width / w * 100, height / 1.1)
@@ -254,7 +294,6 @@ function Kit.Make(style, item, o)
   local w = style.wait and style.wait[P.q]
   P.wait = w or style.calm and CALM[P.q] or 0
   style.lay(P)
-  P.closed = 9
   if style.beats then
     P.beats = {}
     style.beats(P, function(t, name) P.beats[#P.beats + 1] = { t, name } end)
@@ -277,10 +316,12 @@ function Kit.Step(P, dt, began, hover)
   elseif began then P.wait = P.wait - dt; if P.wait <= 0 then P.n = 0 end end
   local ready = P.n > (P.q == 5 and P.dur + (P.fd or 0) + 0.3 or max(0.6, S.settle or 0))
   local on = hover and ready and #P.g.stats > 0
-  local before = P.ho
+  -- The sounds run on a clock of their own (P.so): every time you point at it they play, also when it hadn't closed yet
+  if on and (P.ho <= 0 or P.out > 0.3) then P.so = 0 end
+  local before = P.so or 0
   -- Opening plays along ho. Leaving never rewinds it: what is out stays while the words fade (say), then it folds back (keep)
   if on then
-    P.ho = P.ho + dt
+    P.ho, P.so = P.ho + dt, (P.so or 0) + dt
     P.out = max(0, P.out - dt / 0.3)
   elseif P.ho > 0 then
     P.out = P.out + dt / Lerp(0.3, CLOSE, Clamp(P.ho / 0.5))
@@ -288,10 +329,9 @@ function Kit.Step(P, dt, began, hover)
     if P.out >= 1 then P.ho, P.hv, P.out, P.nib, P.pen = 0, 0, 0, nil, nil end
   end
   P.say, P.keep = 1 - EaseInOut(Seg(P.out, 0, 0.5)), 1 - EaseInOut(Seg(P.out, 0.22, 1))
-  if on and P.beats and P.closed > 1.5 then -- (going in and out of it doesn't play them over and over)
-    for _, b in ipairs(P.beats) do if before < b[1] and P.ho >= b[1] then Kit.Play(S.key, b[2]) end end
+  if on and P.beats then
+    for _, b in ipairs(P.beats) do if before < b[1] and P.so >= b[1] then Kit.Play(S.key, b[2]) end end
   end
-  P.closed = P.ho > 0 and (P.out > 0 and 0 or P.closed) or P.closed + dt
   local was = P.open
   if on then P.hv = Clamp(P.hv + dt / 0.5) end
   P.open = P.hv * P.keep

@@ -41,7 +41,7 @@ function S.lay(P)
   P.vl = 26 + max(0, N - 1) * ROW
   P.nw, P.lw = 0, 0
   for _, s in ipairs(g.stats) do P.nw, P.lw = max(P.nw, Width(Kit.Num(s[1]), 17)), max(P.lw, Width(s[2], 14)) end
-  P.W1 = max(P.tx - P.bx + max(f.w, Kit.ShortWidth(g, 14)), 59 + P.nw + P.lw)
+  P.W1 = max(P.tx - P.bx + max(f.w, 5 + Kit.ShortWidth(g, 14)), 59 + P.nw + P.lw)
   -- the vine: down the margin in slow, uneven bends, with a curl at its foot
   local pts, r = {}, q * 1.7
   for y = 0, P.vl, STEP do pts[#pts + 1] = { sin(y * 0.062 + r) * 3.1 * min(1, y / 16) + sin(y * 0.021 + r) * 1.4, y } end
@@ -108,5 +108,5 @@ function S.front(P)
   Pen.Restore()
   if q == 5 then Kit.Burn(P.parts, n - P.fd, P.dur, NAME[5])
   else for i, p in ipairs(P.parts) do Say(p.s, p.x, p.y, p.px, NAME[q], "left", Seg(n, 0.08 + i * 0.1, 0.4 + i * 0.1), "M") end end
-  Kit.Short(g, P.tx + Kit.ShortWidth(g, 14) / 2, y + P.ib, 14, Seg(n, 0.45, 0.75), SOFT, Kit.CREAM)
+  Kit.Short(g, P.tx + 5 + Kit.ShortWidth(g, 14) / 2, y + P.ib, 14, Seg(n, 0.45, 0.75), SOFT, Kit.CREAM)
 end

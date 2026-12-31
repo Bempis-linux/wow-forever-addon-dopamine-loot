@@ -19,6 +19,13 @@ local S = ns.NewPopupStyle { key = "banner", label = "War banner", about = "A dy
 function S.lay(P)
   local g = P.g
   P.W = max(196, P.hw * 2 + 66)
+  -- the stats stay inside the stitching: a wider cloth for long names, then smaller words
+  P.numW, P.labW = 0, 0
+  local words = {}
+  for i, s in ipairs(g.stats) do words[i], P.numW = s[2], max(P.numW, Width(Kit.Num(s[1]), 15)) end
+  P.lpx = Kit.FitPx(words, 12.5, max(P.W, 236) - 40 - P.numW - 9, 9)
+  for _, s in ipairs(words) do P.labW = max(P.labW, Width(s, P.lpx)) end
+  P.W = max(P.W, P.numW + 9 + P.labW + 40)
   local f = Kit.FitBox(g.name, TOP[P.q], P.W - 34, 40)
   local H, mid = P.foot - P.top, (P.top + P.foot) / 2
   P.R = min(66, max(28, P.slim and H * 0.34 or math.sqrt(P.hw ^ 2 + (H / 2) ^ 2) + 4))
@@ -32,8 +39,6 @@ function S.lay(P)
   P.L1 = P.L0 + (#g.stats > 0 and 16 + #g.stats * 21 or 0)
   P.parts = Kit.Parts(f, 0, P.n1)
   P.dur = Kit.BurnTime(P.parts)
-  P.numW, P.labW = 0, 0
-  for _, s in ipairs(g.stats) do P.numW, P.labW = max(P.numW, Width(Kit.Num(s[1]), 15)), max(P.labW, Width(s[2], 12.5)) end
 end
 function S.hit(P) return -P.W / 2 - 8, P.ry - 8, P.W + 16, P.len + 38 end
 
@@ -107,7 +112,7 @@ function S.front(P)
     local y = y0 + i * 21
     local a, dx = Seg(hv, 0.3 + (i - 1) * 0.09, 0.6 + (i - 1) * 0.09) * P.say, Sway(P, y - P.ry)
     Say(Kit.Num(s[1]), hx + dx, y, 15, s[1] > 0 and GAIN or LOSS, "right", a)
-    Say(s[2], hx + 9 + dx, y, 12.5, LABEL, "left", a)
+    Say(s[2], hx + 9 + dx, y, P.lpx, LABEL, "left", a)
   end
   Pen.ClipEnd()
 end

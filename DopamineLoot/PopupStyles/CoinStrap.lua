@@ -30,12 +30,15 @@ function S.lay(P)
     local fx = x * 0.55 + Rnd(-9, 9)
     if abs(fx) < 24 then fx = (i % 2 == 0 and -1 or 1) * Rnd(26, 34) end -- not in front of the item's foot
     local t0, dt = 0.08 + (i - 1) * 0.08 + Rnd(-0.014, 0.014), Rnd(0.52, 0.59)
-    local o = { v = s[1], s = Kit.Num(s[1]), ls = Kit.Lines(s[2]), x = x, fx = fx, t0 = t0, dt = dt, t1 = t0 + dt, up = P.qy - Rnd(34, 50),
+    local o = { v = s[1], s = Kit.Num(s[1]), ls = Kit.Narrow(s[2]), x = x, fx = fx, t0 = t0, dt = dt, t1 = t0 + dt, up = P.qy - Rnd(34, 50),
       turns = 2 + (i - 1) % 2, ex = Rnd(0.8, 1.4), kind = s[1] > 0 and "Up" or "Dn" }
     P.npx = min(P.npx, COIN * 0.67 / Width(o.s, 1))
     if #o.ls > 1 then P.two = true end
     P.coins[i], P.last = o, max(P.last, o.t1)
   end
+  local words = {}
+  for _, o in ipairs(P.coins) do for _, l in ipairs(o.ls) do words[#words + 1] = l end end
+  P.lpx = Kit.FitPx(words, 12, pitch - 4)
   P.rw = (n - 1) * pitch / 2 + 32
   P.bb = P.cy + COIN / 2 + (P.two and 28 or 17)
   P.glints = {}
@@ -110,7 +113,7 @@ function S.back(P)
           Pen.Glow(x, y, 36, EDGE[o.kind][3], 0.5 * h)
           if gain then Pen.Star(x - d * 0.3, y - d * 0.32, 9 * sin(min(1, hit / 0.32) * pi), PALE, 0.95) end
         end
-        for j, l in ipairs(o.ls) do Say(l, o.x, P.cy + COIN / 2 + 14 + (j - 1) * 11.5, 12, Kit.WORD, "center", Seg(hit, 0, 0.16) * P.say) end
+        for j, l in ipairs(o.ls) do Say(l, o.x, P.cy + COIN / 2 + 14 + (j - 1) * 11.5, P.lpx, Kit.WORD, "center", Seg(hit, 0, 0.16) * P.say) end
       end
     end
   end

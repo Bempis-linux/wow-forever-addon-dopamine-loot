@@ -9,7 +9,7 @@ function pieces() {
   const Q = [2, 3, 4, 5];
 
   // ---- shared by all: lines, glows, triangles, sparks
-  add('Kit', 'ln', 4, 16, 2, g => { g.fillStyle = lin(g, 0, 0, 0, 16, [0, 'rgba(255,255,255,0)'], [.14, white], [.86, white], [1, 'rgba(255,255,255,0)']); g.fillRect(0, 0, 4, 16); });
+  add('Kit', 'ln', 4, 5, 2, g => { g.fillStyle = lin(g, 0, 0, 0, 5, [0, 'rgba(255,255,255,0)'], [.14, white], [.86, white], [1, 'rgba(255,255,255,0)']); g.fillRect(0, 0, 4, 5); });
   add('Kit', 'sq', 4, 4, 2, g => { g.fillStyle = white; g.fillRect(0, 0, 4, 4); });
   add('Kit', 'fadeR', 64, 4, 2, g => { g.fillStyle = lin(g, 0, 0, 64, 0, [0, white], [1, 'rgba(255,255,255,0)']); g.fillRect(0, 0, 64, 4); });
   add('Kit', 'fadeD', 4, 64, 2, g => { g.fillStyle = lin(g, 0, 0, 0, 64, [0, white], [1, 'rgba(255,255,255,0)']); g.fillRect(0, 0, 4, 64); });
@@ -17,6 +17,7 @@ function pieces() {
   add('Kit', 'glow', 100, 100, 1.28, g => { const s = []; for (let i = 0; i <= 12; i++) { const k = i / 12; s.push([k, `rgba(255,255,255,${Math.pow(1 - k, 2.1)})`]); } g.fillStyle = rad(g, 50, 50, 50, ...s); g.fillRect(0, 0, 100, 100); }, { o: [50, 50] });
   add('Kit', 'shade', 100, 100, 1.28, g => { const s = []; for (let i = 0; i <= 12; i++) { const k = i / 12; s.push([k, `rgba(255,255,255,${Math.pow(1 - k * k, 1.6)})`]); } g.fillStyle = rad(g, 50, 50, 50, ...s); g.fillRect(0, 0, 100, 100); }, { o: [50, 50] });
   add('Kit', 'disc', 44, 44, 2, g => { g.fillStyle = white; g.beginPath(); g.arc(22, 22, 20, 0, 7); g.fill(); }, { o: [22, 22] });
+  add('Kit', 'dot', 11, 11, 2, g => { g.fillStyle = white; g.beginPath(); g.arc(5.5, 5.5, 5, 0, 7); g.fill(); }, { o: [5.5, 5.5] }); // (small rounds)
   add('Kit', 'ring', 44, 44, 2, g => { g.strokeStyle = white; g.lineWidth = 6; g.beginPath(); g.arc(22, 22, 17, 0, 7); g.stroke(); }, { o: [22, 22] });
   for (const [n, up] of [['triUp', 1], ['triDn', -1]]) add('Kit', n, 30, 30, 3, () => arrow(15, 15, 10, up), { o: [15, 15] });
   for (const [n, up] of [['inkUp', 1], ['inkDn', -1]]) add('Kit', n, 30, 30, 3, () => inkArrow(15, 15, 10, up, 1), { o: [15, 15] });

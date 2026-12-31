@@ -6,6 +6,7 @@ local Clamp, Seg, EaseOut, EaseInOut, Lerp, Width, Say, C = Pen.Clamp, Pen.Seg, 
 local Rnd = Pen.Rnd
 local max, min, exp, floor, abs, pi = math.max, math.min, math.exp, math.floor, math.abs, math.pi
 local R, BAR, NUMS, TALL, PITCH, NAMES = 37, 164, 45, 14, 19, 34 -- emblem, a bar's length, room for the numbers, a bar's height, rows, name
+local LEAST, MORE = 66, 46 -- the shortest bar, how much wider the panel gets at most
 local DYE = { [2] = C "#58a24c", [3] = C "#4c84c4", [4] = C "#8f5cc0", [5] = C "#cf8233" }
 -- one fair scale: every stat of a popup is measured on the same ruler, set by what a good item of that rarity can carry
 local RULE = { [2] = 12, [3] = 26, [4] = 42, [5] = 62 }
@@ -21,6 +22,13 @@ function S.lay(P)
   P.bx = max(R + 12, P.hw + 9)
   P.xr = R + 12 + BAR + NUMS
   P.bw = P.xr - NUMS - P.bx
+  -- long names of stats: the panel gets wider for them, so every bar keeps room to move
+  local words = {}
+  for i, s in ipairs(g.stats) do if not (i == 1 and s.head) then words[#words + 1] = s[2] end end
+  P.lpx = Kit.FitPx(words, 12.5, P.bw + MORE - LEAST - 8, 9)
+  local need = 0
+  for _, s in ipairs(words) do need = max(need, Width(s, P.lpx) + 8 + LEAST) end
+  if need > P.bw then P.xr, P.bw = P.xr + need - P.bw, need end
   P.py = P.cy - (NAMES + TALL + 7) / 2
   P.by = P.py + NAMES + 1
   local nw = P.xr - P.bx - 2
@@ -47,7 +55,7 @@ function S.lay(P)
     r.b = max(0, r.b)
     r.inside = first and s.head -- the head number is written in its own bar
     r.lab = r.inside and g.numS .. " " .. g.unit or s[2]
-    if not r.inside then label = max(label, Width(r.lab, 12.5) + 8) end
+    if not r.inside then label = max(label, Width(r.lab, P.lpx) + 8) end
     if v > 0 then for j = 1, 6 do r.bits[j] = { Rnd(0, 0.07), Rnd(8, 74), Rnd(-36, 24), Rnd(0.6, 1.5), Rnd(0.18, 0.42), math.random(0, 7) } end end
     P.rows[i], P.last = r, r.t2
   end
@@ -152,7 +160,7 @@ function S.front(P)
       local d = first and (ho > 0 and ho - 0.06 or 9) or ho - r.t2
       Pen.Save(); Pen.Fade(k)
       local x1, y1 = Gauge(r, r.x, r.y + (first and 0 or 1), r.w, TALL - (first and 0 or 2), fill, go, d, not first)
-      if r.inside then Say(r.lab, r.x + 5, r.y + 11, 12, Kit.CREAM) else Say(r.lab, P.bx, r.y + 11.5, 12.5, Kit.WORD) end
+      if r.inside then Say(r.lab, r.x + 5, r.y + 11, 12, Kit.CREAM) else Say(r.lab, P.bx, r.y + 11.5, P.lpx, Kit.WORD) end
       Pen.Restore()
       if first then
         Pen.Tri(P.xr - NUMS + 15, r.y + TALL / 2, 6, gain and 1 or -1, Seg(n, late + 0.4, late + 0.6) * (1 - Seg(ho, 0, 0.08) * (P.out > 0.5 and P.keep or 1)))

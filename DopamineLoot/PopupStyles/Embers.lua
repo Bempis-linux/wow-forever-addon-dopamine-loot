@@ -33,7 +33,7 @@ function S.lay(P)
   local a, b, two = Kit.Break(g.name)
   if px < 21 and a then lines, px = { a, b }, min(21, WIDE / two * 100) end
   P.px = px
-  P.base = P.bot + 5 + px * 0.84
+  P.base = P.bot + 5 + (P.under > 0 and 6 or 0) + px * 0.84 -- (clear of what the landing left on the ground)
   P.gl = {}
   local total, widest = 0, 0
   for li, s in ipairs(lines) do
@@ -70,7 +70,7 @@ function S.lay(P)
   local all = P.hw * 2 + 28 + nW + lW
   P.shift, P.T = all / 2 - P.hw, all
   local sx = -all / 2 + P.hw * 2 + 20
-  local y1 = min(P.base - 19 - px * 0.82, (P.top + P.foot) / 2 + N * ROW / 2 - 5)
+  local y1 = min(P.base - 27 - px * 0.82, (P.top + P.foot) / 2 + N * ROW / 2 - 5)
   P.rows, P.last = {}, 0
   for k, s in ipairs(g.stats) do
     local str, hx, y = Kit.Num(s[1]), sx + nW, y1 - (N - k) * ROW

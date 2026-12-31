@@ -38,7 +38,7 @@ function S.lay(P)
     local lab = s[2]
     if Width(lab, 12.5) <= P.cw - 42 then o.ls, o.lpx = { lab }, 12.5
     else
-      o.ls = Kit.Lines(lab)
+      o.ls = Kit.Narrow(lab)
       local w = 0
       for _, l in ipairs(o.ls) do w = max(w, Width(l, 1)) end
       o.lpx = min(12, (P.cw - 40) / w)

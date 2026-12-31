@@ -31,7 +31,7 @@ function R:CreateTexture(_, l, _, s) local t = New("tex", self); t:SetDrawLayer(
 function R:CreateFontString(_, l) local t = New("txt", self); t:SetDrawLayer(l); return t end
 CreateFrame = function() return New("frame") end
 UIParent = New("frame")
-local ns = { settings = {}, TITLE_FONT = "M" }
+local ns = { settings = { noSound = true }, TITLE_FONT = "M" }
 for _, f in ipairs(W.files) do assert(loadfile("DopamineLoot/PopupStyles/" .. f))("DopamineLoot", ns) end
 local Pen, Kit = ns.Pen, ns.StyleKit
 Kit.Gear = function(item) return item.g end

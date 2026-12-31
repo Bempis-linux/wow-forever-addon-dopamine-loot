@@ -140,6 +140,7 @@ function Stack.Preview(item, box, style)
       Pen.Finish()
     end)
   end
+  ns.Pen.Measure(0.9)
   show.P, show.k, show.c = Kit.MakeStrip(style or ns.PopupStyleNow(), item), 0.9, 0
   show:SetPoint("CENTER", box, "CENTER", -(show.P.T.x + show.P.T.w / 2) * show.k, 0)
   show:SetFrameLevel(box:GetFrameLevel() + 2)

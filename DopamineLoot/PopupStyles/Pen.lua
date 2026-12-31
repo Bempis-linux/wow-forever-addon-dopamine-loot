@@ -341,18 +341,25 @@ end
 -- Words. y is the line the letters stand on, as in the mockup; the game places a text by its middle
 ---------------------------------------------------------------------------
 local FACE = { F = STANDARD_TEXT_FONT, M = ns.TITLE_FONT }
-local ruler, widths = nil, { F = {}, M = {} }
+local ruler, widths, rk = nil, { F = {}, M = {} }, nil
+-- How wide a text comes out. Small letters come out wider than big ones made small (the game sets each on whole pixels, and
+-- the dark edge takes room), so a text is measured at the size it will have on screen: Pen.Measure(scale) before laying out
+function Pen.Measure(scale) rk = scale end
 function Pen.Width(s, px, face)
   face = face or "F"
-  local w = widths[face][s]
+  local size, per = 32, px / 32
+  if rk and px >= 6 and px <= 40 then size = floor(px * rk * 20 + 0.5) / 20; per = 1 / rk end
+  local of = widths[face][size]
+  if not of then of = {}; widths[face][size] = of end
+  local w = of[s]
   if not w then
     if not ruler then ruler = UIParent:CreateFontString(nil, "ARTWORK"); ruler:Hide() end
-    ruler:SetFont(FACE[face] or STANDARD_TEXT_FONT, 32, "")
+    ruler:SetFont(FACE[face] or STANDARD_TEXT_FONT, max(1, size), size < 32 and "OUTLINE" or "")
     ruler:SetText(s)
-    w = (ruler.GetUnboundedStringWidth and ruler:GetUnboundedStringWidth() or ruler:GetStringWidth()) / 32
-    widths[face][s] = w
+    w = ruler.GetUnboundedStringWidth and ruler:GetUnboundedStringWidth() or ruler:GetStringWidth()
+    of[s] = w
   end
-  return w * px
+  return w * per
 end
 function Pen.ForgetWidths() widths.F, widths.M = {}, {} end
 

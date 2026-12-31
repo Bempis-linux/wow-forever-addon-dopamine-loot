@@ -24,12 +24,6 @@ local function Angle(t, w)
   return -0.07 * exp(-t * 26) * sin(t * 70)
 end
 
-local function Lines(label) -- a stat's name under its dial: two words, two lines
-  local a, b = label:match("^(%S+)%s+(.+)$")
-  return a and { a, b } or { label }
-end
-Kit.Lines = Lines
-
 function S.lay(P)
   local g, q = P.g, P.q
   P.py = P.bot + 4
@@ -42,7 +36,7 @@ function S.lay(P)
   P.R, P.ty, P.dials, P.npx = R, P.py + H - 5, {}, 17
   P.last = 0
   for i, s in ipairs(g.stats) do
-    local d = { v = s[1], s = Kit.Num(s[1]), ls = Lines(s[2]), x = (i - 1 - (n - 1) / 2) * pit,
+    local d = { v = s[1], s = Kit.Num(s[1]), ls = Kit.Narrow(s[2]), x = (i - 1 - (n - 1) / 2) * pit,
       hit = 0.42 + (i - 1) * 0.13 + (i > 1 and i == n and 0.07 or 0) + Rnd(-0.012, 0.012), w = Rnd(26, 34), way = i % 2 == 0 and -1 or 1 }
     P.dials[i], P.last = d, d.hit
     P.npx = min(P.npx, R * 0.73 * 2 * 0.88 / Width(d.s, 1))
@@ -51,7 +45,9 @@ function S.lay(P)
   P.tw = W - (n > 4 and 2 or 16)
   P.th = 39 + R * 2 + (P.two and 12 or 0)
   P.dialY = P.ty + 13 + R
-  P.lpx = n > 4 and 10.9 or 12.5
+  local words = {}
+  for _, d in ipairs(P.dials) do for _, l in ipairs(d.ls) do words[#words + 1] = l end end
+  P.lpx = Kit.FitPx(words, n > 4 and 11.5 or 12.5, pit - 4) -- (names next to each other never touch)
 end
 function S.beats(P, add)
   local n = #P.dials
