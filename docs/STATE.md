@@ -115,6 +115,8 @@ with the locked mockups at rest, opening and open (`tools/styles/shot.js`) and w
 held only 4 smaller copies and the game drew the missing ones black (inferred from what broke; `pack.py` now goes down to 1 px); texts came out
 wider than measured at small sizes (`Pen.Measure`, then `Pen.Width` at the size on screen); long stat names fit in every style (`Kit.FitPx`,
 `Kit.Narrow`); the game lists a resistance under two keys (`SameStat`); hover sounds play on every hover (`tools/test_styles.lua`).
+While you point at a popup, what its landing left behind fades out and comes back after (`Player:SetFade`; Flambé's bowl stays): our pick, the
+user judges it in game.
 Try long names outside the game with `STATS='[...]'` for `shot.js`.
 
 - The name starts below what a landing leaves standing (`ns.LANDING_LEAVES`, mockup px, measured with `rest.py`). Flambé's bowl stays

@@ -47,6 +47,7 @@ local function NewTexture(self, side, i, slot)
     f:SetPoint("CENTER")
     f:EnableMouse(false)
     if self.levels then f:SetFrameLevel(self.levels[i] + n) end
+    f:SetAlpha(self.fade or 1)
     side.frames[n] = f
   end
   local s = slot % PER_FRAME
@@ -276,6 +277,13 @@ local function FrameAt(L, f)
   if f > last then f = start + FADE + (f - start - FADE - 1) % LOOP + 1 end
   if f > last - FADE then return f, f - LOOP, (f - (last - FADE)) / (FADE + 1) end
   return f, nil, 0
+end
+
+-- How much of it shows, 0 to 1: what it leaves behind goes while you read the stats
+function Player:SetFade(a)
+  if a == (self.fade or 1) then return end
+  self.fade = a
+  for _, side in ipairs(self.sides) do for _, f in pairs(side.frames) do f:SetAlpha(a) end end
 end
 
 -- Show the moment t (seconds from the start)

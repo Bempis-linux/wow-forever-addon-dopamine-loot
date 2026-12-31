@@ -359,7 +359,8 @@ local function Start(item)
   local p = popup or Create()
   popup = p
   p.item, p.k, p.t, p.wait, p.out, p.held, p.hover = item, item.box and PREVIEW_K or Scale(), nil, 0, nil, 0, false
-  p.fold = nil
+  p.fold, p.clear = nil, 0
+  p.landing:SetFade(1)
   p.S, p.P = ns.POPUP_STYLE[item.style or ""] or ns.PopupStyleNow(), nil
   p.hold = ns.HoldTime(item.quality)
   p.id = item.landing or ns.LandingFor(item.quality)
@@ -457,6 +458,11 @@ local function Update(_, dt)
   local P, landed = p.P, p.t > at
   local over = landed and not p.out and not p.item.still and Over(p) and p.held <= HOVER_MAX
   ns.StyleKit.Step(P, dt, landed, over)
+  if not ns.LANDING_OVER[p.id] then -- (Flambé's bowl holds the item: it stays)
+    local on = P.ho > 0 and P.out == 0
+    p.clear = max(0, min(1, (p.clear or 0) + (on and dt / 0.3 or -dt / 0.5)))
+    p.landing:SetFade(1 - p.clear * p.clear * (3 - 2 * p.clear))
+  end
   DrawStyle(p)
   if p.item.box and P.open ~= p.wasOpen then p.wasOpen = P.open; Place(p) end
   if P.n >= 0 and not p.out and not p.item.box and not p.item.still then -- (a preview stays until the page closes or plays another)
