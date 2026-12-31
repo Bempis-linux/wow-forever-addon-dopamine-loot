@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-- **Loot rain remaster (1.8.0)**: mockup round 4 (Slingshot) and the low-key endings (Hungry Bag, Drawstring) wait for a verdict, the Round field Magnet is locked; read docs/loot-rain.md. No addon code changed.
+- **Loot rain remaster (1.8.0)**: mockups. Picked: Magnet (Round field), Slingshot (Three hits); the biting bag (Snapper, Mimic) waits for a verdict; next Shadow Grab and Swallowed. Full polish and sounds once the ideas are locked. Read docs/loot-rain.md. No addon code changed.
 
 _Last checkpoint: 2026-12-31. 1.6.1 released (tag v1.6.1, on 1.6.0 plus the level-up fix only: main also holds #5, which
 ships with 1.7.0); 1.7.0 under way (#5 done; plan docs/release-1.7.md). Read this first, then

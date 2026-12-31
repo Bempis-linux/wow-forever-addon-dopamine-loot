@@ -66,7 +66,7 @@ fills and snaps shut on the last piece); the load hardly sank as it grew; a huge
 Verdict: **the Round field Magnet is LOCKED** ("super cool, that's a keeper"; `class Field` in the r3 page). Slingshot: better
 technically, worse to look at: little impact, a weak drawback.
 
-## Round 4 (2026-12-31): Slingshot with power, awaiting a verdict
+## Round 4 (2026-12-31): Slingshot with power. Three hits picked
 
 Page: `docs/mockups/rain-remaster-r4.html`: one Slingshot with two drawbacks, beside round 1's and today's Big bang.
 
@@ -81,7 +81,7 @@ Page: `docs/mockups/rain-remaster-r4.html`: one Slingshot with two drawbacks, be
 Critic: a full ring at the release read as a bubble and copied Big bang (removed); the loot was still in the air when the best
 landed, so it threw nothing; the hold stood still; the three hits were evenly spaced and the last one travelled least.
 
-## Low-key endings, round 1 (2026-12-31), awaiting the verdict
+## Low-key endings, round 1 (2026-12-31): both out ("kind of awkward")
 
 `docs/mockups/rain-lowkey-r1.html`, its own page, no locked parts touched.
 
@@ -92,5 +92,21 @@ landed, so it threw nothing; the hold stood still; the three hits were evenly sp
 
 Critic: the chew showed nothing being chewed, the lid vanished as it turned over, one coin got its own stop; the cloth closed like a
 stiff mirrored bowl and a second cord ran through it. All fixed.
+
+## The biting bag, round 1 (2026-12-31), awaiting a verdict
+
+`docs/mockups/rain-bite-r1.html`. The user asked for a smaller bag that takes less at a time but faster, lunging, "monsterous like a
+mimic". One body seen from the side: the flap is the upper jaw, the pouch the lower one, the shoulder strap a simulated tail.
+Uneven lunges, each sooner than the last, loot it doesn't take is knocked about; big hauls get a second pass back. One piece is
+left: it turns, creeps, sinks, strikes, gulps, leaps home. 2.9 to 3.6 s for any haul.
+
+- **Snapper**: no face. It pounces, and two blades of light close with its jaws.
+- **Mimic**: teeth, eyes under the flap. The tongue hooks the last piece, strains, and drags it into the bite.
+
+Critic: the jaws of light stood still in the air while the bag moved (now they follow the mouth), stacked loot hung over nothing (a
+column now falls when the bag reaches it), on small hauls the last piece landed on the bag (it is knocked clear now), the tongue was
+a stiff pole (now a tapered, whipping strap with a split end).
+
+Next: Shadow Grab and Swallowed (endings).
 
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
