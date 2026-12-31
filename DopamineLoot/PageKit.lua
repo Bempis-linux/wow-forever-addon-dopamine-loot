@@ -238,10 +238,11 @@ local function ListRow(i)
     self.bg:SetAlpha((self.on or self.hot) and 1 or 0)
     Color(self.name, self.on and COL.gold or self.hot and COL.white or COL.text)
   end
-  r:SetScript("OnEnter", function(self) self.hot = true; self:Draw() end)
-  r:SetScript("OnLeave", function(self) self.hot = false; self:Draw() end)
+  r:SetScript("OnEnter", function(self) self.hot = true; self:Draw(); list.over, list.overT = self.v, 0 end)
+  r:SetScript("OnLeave", function(self) self.hot = false; self:Draw(); list.over = nil end)
   r:SetScript("OnClick", function(self)
     local row = list.row
+    list.over, list.tried = nil, nil
     list.pick(self.v)
     if row.stay then for _, o in ipairs(list.rows) do o.on = o.v == row.get(); o:Draw() end else K.CloseList() end
   end)
@@ -269,9 +270,20 @@ local function OpenList(row, at, pick)
       if down and not self.down and not self:IsMouseOver() and not self.at:IsMouseOver() then self:Hide() end
       self.down = down
     end)
+    list:HookScript("OnUpdate", function(self, dt) -- resting on an option tries it (row.try), without picking it
+      if self.over == nil or not self.row.try then return end
+      self.overT = self.overT + dt
+      if self.overT > 0.3 and self.tried ~= self.over then self.tried = self.over; self.row.try(self.over) end
+    end)
+    list:SetScript("OnHide", function(self) -- closed without picking: back to what you have
+      local tried = self.tried
+      self.over, self.tried = nil, nil
+      if tried ~= nil and self.at:IsVisible() then self.row.try(nil) end
+    end)
   end
   if list:IsShown() and list.row == row then return list:Hide() end
   list.row, list.at, list.pick, list.down = row, at, pick, true
+  list.over, list.tried = nil, nil
   local now, y, onY, w = row.get(), 0, 0, max(at:GetWidth(), row.wide or 300)
   local options = Choices(row)
   for i, o in ipairs(options) do
@@ -291,7 +303,7 @@ local function OpenList(row, at, pick)
   for i = #options + 1, #list.rows do list.rows[i]:Hide(); list.rows[i].v = nil end
   local k = at:GetEffectiveScale() / UIParent:GetEffectiveScale()
   local below, above = (at:GetBottom() or 300) - 12, UIParent:GetHeight() / k - (at:GetTop() or 300) - 12
-  local up = y + 8 > below and above > below
+  local up = y + 8 > below and above > below and not (row.try and below > 200) -- (one that tries things leaves the preview in sight)
   list:SetScale(k)
   list:SetSize(w, min(y + 8, max(110, up and above or below), 380))
   list:ClearAllPoints()
@@ -436,7 +448,33 @@ local function ItemField(parent, row, set)
   return f
 end
 
+-- A few named options that change with another setting: all of them in sight, or just the name when there is one
+local function Options(parent, row, set)
+  local f = CreateFrame("Frame", nil, parent)
+  f:SetSize(CONTROL_W, 26)
+  f.sets = {}
+  local only = Text(f, 13, COL.text, "RIGHT")
+  only:SetPoint("RIGHT", -11, 0)
+  function f:Sync()
+    local options, key = Choices(row), ""
+    for _, o in ipairs(options) do key = key .. o[1] .. " " end
+    for k, s in pairs(self.sets) do s:SetShown(k == key) end
+    only:SetText(#options == 1 and options[1][2] or "")
+    if #options < 2 then self:SetWidth(only:GetStringWidth() + 12); return end
+    local s = self.sets[key]
+    if not s then
+      s = K.Segments(self, options, row.get, set)
+      s:SetPoint("RIGHT")
+      self.sets[key] = s
+    end
+    self:SetWidth(s:GetWidth())
+    s:Sync()
+  end
+  return f
+end
+
 local function Control(parent, row, set)
+  if row.kind == "options" then return Options(parent, row, set) end
   if row.kind == "check" then return K.Check(parent, row.get, set) end
   if row.kind == "slider" then return Slider(parent, row, set) end
   if row.kind == "item" then return ItemField(parent, row, set) end
@@ -558,9 +596,10 @@ function Page:Layout()
       local h = 30
       if row.kind ~= "title" then
         r.name:SetText(type(row.name) == "function" and row.name() or row.name)
-        r.about:SetWidth(w - CONTROL_W - 42)
+        if row.kind == "options" then r.c:Sync() end -- (as wide as its names)
+        r.about:SetWidth(w - (row.kind == "options" and r.c:GetWidth() or CONTROL_W) - 42)
         r.about:SetText(type(row.about) == "function" and row.about() or row.about or "")
-        h = max(44, 34 + r.about:GetStringHeight())
+        h = r.about:GetText() == "" and row.kind == "options" and 32 or max(44, 34 + r.about:GetStringHeight())
       end
       r:SetPoint("TOPLEFT", 0, -y)
       r:SetSize(w, h)

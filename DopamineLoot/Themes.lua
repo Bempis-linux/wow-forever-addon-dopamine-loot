@@ -48,6 +48,11 @@ function ns.LandingFor(q)
   return ns.THEMES[1][q] and ns.THEMES[1][q][1]
 end
 
+-- A theme by its key (nil for "shuffle")
+function ns.ThemeByKey(key)
+  for _, t in ipairs(ns.THEMES) do if t.key == key then return t end end
+end
+
 -- The rarity a landing belongs to
 function ns.LandingRarity(id)
   for _, t in ipairs(ns.THEMES) do

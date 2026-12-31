@@ -1004,7 +1004,7 @@ function ns.CreateView(f)
       self.arrived = true
       ns:PlayArrivalSound(tier)
       -- a real popup plays the arrival picked for its rarity (Loot popups page), unless it's "Simple"
-      if self.isPopup and ns.PlayArrival and ns.PlayArrival(self, self.q) then
+      if (self.isPopup or self.box) and ns.PlayArrival and ns.PlayArrival(self, self.q) then
         self.bigArrival = true
         return
       end

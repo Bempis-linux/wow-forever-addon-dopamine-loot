@@ -23,11 +23,13 @@ end
 local BOX_H = 214
 local gen = 0
 
--- The old popups: their own view in the box (without the arrival, which needs the screen)
+-- The old popups: their own view in the box, with the arrival picked for the rarity
 local function ShowOld(item)
   if not view then
     view = CreateFrame("Frame", nil, page.box)
+    view:SetFrameLevel(page.box:GetFrameLevel() + 5)
     ns.CreateView(view)
+    view.box = page.box -- (the arrival plays in there)
     view:SetPoint("CENTER", 0, -4)
     view:SetScript("OnUpdate", function(self, dt) self:Tick(math.min(dt, 0.1)) end)
   end
@@ -38,8 +40,8 @@ end
 
 local function Say(text) page.say:SetText(text or "Preview") end
 
--- quiet: without its sound (the page has just opened)
-local function Play(quiet)
+-- quiet: without its sound (the page has just opened); landing: this one, not the one your settings pick
+local function Play(quiet, landing)
   gen = gen + 1
   local my, q = gen, pick.q
   local function Go(item)
@@ -47,6 +49,7 @@ local function Play(quiet)
     if my ~= gen or not page.panel:IsVisible() then return end
     local d = {}
     for k, v in pairs(item) do d[k] = v end
+    d.landing = landing
     d.test, d.compact = true, pick.what == "combat" and ns.PopupCompact(d, true) or false
     ns.StopPreview()
     if view then view:Hide() end
@@ -56,7 +59,7 @@ local function Play(quiet)
         or "In a fight: the same as always")
     elseif pick.what == "pair" then
       Say(q > 2 and ns.settings.popupLow ~= "never" and "An Uncommon looted with it comes as one line" or "They show one after another")
-    else Say() end
+    else Say(landing and "Trying " .. ns.LANDING_NAMES[landing]) end
     if New() and not d.compact then ns.PreviewNewPopup(d, page.box, quiet)
     else
       ShowOld(d)
@@ -147,24 +150,85 @@ local function Themes()
   return list
 end
 
+local function Theme() return ns.settings.popupTheme or "sky" end
+
+-- Resting on a landing in an open list plays it, without a sound and without picking it
+local function Try(q, id)
+  if pick.q ~= q or pick.own or pick.what ~= "one" then
+    pick.q, pick.own, pick.what = q, nil, "one"
+    page:Sync()
+  end
+  Play(true, id)
+end
+
+-- A new theme brings all four rarities along. What you had put together yourself can come back until you reload
+local mix
+local function SetTheme(v)
+  local own
+  for q = 2, 5 do own = own or ns.settings["landing" .. q] end
+  if own and v ~= Theme() then
+    mix = { theme = ns.settings.popupTheme }
+    for q = 2, 5 do mix[q] = ns.settings["landing" .. q] end
+  end
+  if v ~= Theme() then for q = 2, 5 do ns.settings["landing" .. q] = nil end end
+  ns.settings.popupTheme = v ~= "sky" and v or nil
+end
+
+local themeRow = { kind = "choice", name = "Theme", when = New, wide = 340, replay = true, choices = Themes, get = Theme, set = SetTheme,
+  try = function(v)
+    local t = v and ns.ThemeByKey(v)
+    if t then Try(pick.q, t[pick.q][1]) elseif not v then Play(true) end
+  end,
+  about = function()
+    if Theme() == "shuffle" then return "A different animation every time, from every theme." end
+    return "Rest on one in the list to see it. Picking it sets all four rarities."
+  end }
+
+-- What the theme plays for each rarity, with its other animations beside it. The same settings as under By rarity
+local function ThemeRow(q)
+  local key = "landing" .. q
+  local function First() local t = ns.ThemeByKey(Theme()); return t and t[q][1] end
+  return { kind = "options", q = q, replay = true, name = function() return Colored(q, RARITY[q]) end,
+    when = function() return New() and Theme() ~= "shuffle" end,
+    choices = function()
+      local list, own = {}, ns.settings[key]
+      for _, id in ipairs(ns.ThemeByKey(Theme())[q]) do
+        list[#list + 1] = { id, ns.LANDING_NAMES[id] }
+        if id == own then own = nil end
+      end
+      if own and ns.LANDING_NAMES[own] then list[#list + 1] = { own, ns.LANDING_NAMES[own] } end -- (one from another theme)
+      return list
+    end,
+    get = function() local own = ns.settings[key]; return own and ns.LANDING_NAMES[own] and own or First() end,
+    set = function(v) ns.settings[key] = v ~= First() and v or nil end }
+end
+
+local styleRow = About(Choice({ name = "Style", when = Old, wide = 330, replay = true, choices = function()
+    local list = {}
+    for i, s in ipairs(ns.STYLES) do list[i] = { s.key, (s.label:gsub(" %(default%)", "")), STYLE_ABOUT[s.key] } end
+    return list
+  end }, "popupStyle", "relic"), STYLE_ABOUT)
+styleRow.get = ns.PopupStyle -- (a style that was taken out counts as Relic)
+
 local look = {
   { kind = "choice", name = "Popups", choices = { { true, "New" }, { false, "Old popups" } },
     get = function() return ns.settings.newPopup and true or false end,
     set = function(v) ns.settings.newPopup = v end, replay = true,
     about = function()
-      return New() and "Each rarity lands with its own animation and sound. Your old popups keep their settings."
+      return New() and "Each rarity has its own animation and sound."
         or "The popups from before 1.7.0, just as you set them up."
     end },
-  Choice({ name = "Theme", when = New, wide = 340, replay = true, choices = Themes, about = function()
-    local t = ns.settings.popupTheme or "sky"
-    if t == "shuffle" then return "A different animation every time, from every theme." end
-    return "Which animations bring your loot in. Change a single rarity under By rarity."
-  end }, "popupTheme", "sky"),
-  Choice({ name = "Style", when = Old, wide = 330, replay = true, choices = function()
-    local list = {}
-    for i, s in ipairs(ns.STYLES) do list[i] = { s.key, (s.label:gsub(" %(default%)", "")), STYLE_ABOUT[s.key] } end
-    return list
-  end }, "popupStyle", "relic"),
+  themeRow, ThemeRow(2), ThemeRow(3), ThemeRow(4), ThemeRow(5),
+  { kind = "button", name = "Your own mix", button = "Put it back", when = function() return New() and mix ~= nil end,
+    about = "The animations you had picked before this theme.",
+    run = function()
+      ns.settings.popupTheme = mix.theme
+      for q = 2, 5 do ns.settings["landing" .. q] = mix[q] end
+      mix = nil
+      page:Sync()
+      Play()
+    end },
+  styleRow,
   { kind = "slider", name = "Size", about = "How big popups are on your screen.", min = 0.5, max = 1.6, step = 0.05, per = 100, text = Percent,
     get = ns.PopupScale, set = function(v) ns.settings.popupScale = v; ns.ResizeNewPopup() end, size = true,
     -- held: the panel turns to glass and a popup stands on the screen at its real size
@@ -197,9 +261,6 @@ local look = {
   { kind = "slider", name = "Sway speed", when = Old, about = "How fast the item sways from side to side. 0 keeps it still.", min = 0, max = 3, step = 0.1,
     get = ns.SpinSpeed, set = function(v) ns.settings.spinSpeed = v end },
 }
-look[3].get = ns.PopupStyle -- (a style that was taken out counts as Relic)
-About(look[3], STYLE_ABOUT)
-
 -- By rarity: the new popups pick an animation, the old ones an arrival, a sound and a chime
 local rarity = {}
 local function SoundOptions()
@@ -212,10 +273,15 @@ end
 for q = 2, 5 do
   rarity[#rarity + 1] = Choice({ name = function() return Colored(q, RARITY[q]) end, when = New, wide = 300, q = q, replay = true,
     about = function()
-      if ns.settings["landing" .. q] then return "Always this one, whatever your theme." end
+      if ns.settings["landing" .. q] then return "Your own pick, until you pick another theme." end
       local t = ns.settings.popupTheme or "sky"
       if t == "shuffle" then return "A different one every time." end
       return "Your theme plays " .. ns.LANDING_NAMES[ns.LandingFor(q)] .. "."
+    end,
+    try = function(id)
+      local t = ns.ThemeByKey(Theme())
+      if id == "theme" then id = t and t[q][1] end
+      Try(q, id)
     end,
     choices = function()
       local list = { { "theme", "From your theme" } }
@@ -229,7 +295,7 @@ for q = 2, 5 do
   local arrivals = {}
   for i, a in ipairs(label) do arrivals[i] = { a[1], a[2], ARRIVAL_ABOUT[a[1]] } end
   local arrival = Choice({ name = "Arrival", when = Old, wide = 330, q = q, replay = true, choices = arrivals }, "arrival" .. q, label[1][1])
-  arrival.about = function() return (ARRIVAL_ABOUT[ns.ArrivalFor(q)] or "") .. " Press On screen to see it." end
+  arrival.about = function() return (ARRIVAL_ABOUT[ns.ArrivalFor(q)] or "") end
   rarity[#rarity + 1] = arrival
   rarity[#rarity + 1] = Choice({ name = "Sound", when = Old, stay = true, hear = q, choices = SoundOptions,
     about = q == 2 and "For Uncommon and lower. Picking a sound plays it." or "Picking a sound plays it." }, "sound" .. q, sound.default)

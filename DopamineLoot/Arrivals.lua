@@ -34,12 +34,30 @@ end
 local front, back, driver
 local pools, effects, parts = {}, {}, {}
 
-local function Layers(strata)
+local EndEffect
+local home -- the box the layers are in now: a settings page's preview, or nil for the screen
+local function Layers(strata, box)
   if not front then
     front = CreateFrame("Frame", nil, UIParent)
     back = CreateFrame("Frame", nil, UIParent)
     for _, f in ipairs({ front, back }) do f:SetAllPoints(UIParent); f:EnableMouse(false) end
     driver = CreateFrame("Frame")
+  end
+  if home ~= box then -- between the preview and the screen: what still plays there ends
+    for i = #effects, 1, -1 do EndEffect(effects[i]); effects[i] = nil end
+    for i = #parts, 1, -1 do Put(parts[i].tex); Put(parts[i].haloTex); parts[i] = nil end
+    home = box
+    for _, f in ipairs({ front, back }) do
+      f:SetParent(box or UIParent)
+      f:SetScale(box and UIParent:GetEffectiveScale() / box:GetEffectiveScale() or 1)
+    end
+  end
+  if box then -- (the box cuts off what goes past its sides)
+    front:SetFrameStrata(box:GetFrameStrata())
+    front:SetFrameLevel(box:GetFrameLevel() + 60)
+    back:SetFrameStrata(box:GetFrameStrata())
+    back:SetFrameLevel(box:GetFrameLevel() + 1)
+    return
   end
   -- (shared by every arrival: re-strata only while nothing plays, or a test popup's effects would
   -- jump behind a real one's and back)
@@ -168,7 +186,7 @@ local function T(e, name, where, file, blend, sub) -- the effect's own texture b
   if not t then t = Get(where, file, blend, sub); e.tex[name] = t end
   return t
 end
-local function EndEffect(e) for _, t in pairs(e.tex) do Put(t) end; e.tex = {} end
+function EndEffect(e) for _, t in pairs(e.tex) do Put(t) end; e.tex = {} end
 
 -- a ring wave from x, y out to radius (a thin ring, round)
 local function Ring(view, r, g, b, radius, life, delay, width)
@@ -666,7 +684,7 @@ function ns.PlayArrival(view, q)
   local key = ns.ArrivalFor(q)
   local fn = A[key]
   if not fn then return false end
-  Layers(view:GetFrameStrata())
+  Layers(view:GetFrameStrata(), view.box)
   local st = view.stage
   local x, y = st:GetCenter()
   if not x then return false end
