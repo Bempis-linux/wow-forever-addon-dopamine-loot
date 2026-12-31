@@ -13,13 +13,16 @@ and turn that into files the addon's player (`DopamineLoot/Landing.lua`) can sho
 3. `export.js` puts every frame in the player's form, with a "slot" (draw layer) per item: things in one slot never
    cover each other, or all add light, so their order there doesn't matter.
 4. `pack.py` writes the BLP pages (BC3 with alpha, BC1 for light and solid art) and the Lua data file.
-5. `sim.lua` runs the real player on a stand-in for the game, `cmp.js` draws the result beside the mockup.
+5. `shrink.py` (with `squeeze.cpp`) makes the files zip smaller. It runs once, on files fresh from `pack.py`: a second run would move the
+   colors a little further. Soft glows are stored small and drawn large, so their sprites stay exactly as they are: a small change there
+   showed as streaks. `ab.js` draws two versions of a landing beside each other, with the difference x 8.
+6. `sim.lua` runs the real player on a stand-in for the game, `cmp.js` draws the result beside the mockup.
    `smoke.lua` plays the whole popup (`LootShow.lua`) on a stand-in, to catch errors.
 
 ```
 bash tools/landings/one.sh crew WK4 auto    # set, id, moments for the comparison: everything below for one landing
 ```
-`one.sh` runs `bake.js`, `pack.py` (with `dec`: also writes what the game will see), `sim.lua` and `cmp.js`; the result is
+`one.sh` runs `bake.js`, `pack.py` (with `dec`: also writes what the game will see), `shrink.py`, `sim.lua` and `cmp.js`; the result is
 `out/<id>.jpg`. Three at a time is what a 16 GB machine takes. `bad` and `other` in its output must be 0: they count
 drawings that weren't the same the second time the landing ran. Then `lua5.1 tools/landings/smoke.lua` from the repo root.
 
@@ -41,4 +44,4 @@ drawings that weren't the same the second time the landing ran. Then `lua5.1 too
 
 `sounds.sh` makes the OGG files from the final WAVs, all with the same lift.
 
-Needs Playwright with Chromium, Python with numpy, pillow and etcpak. `lines.py` makes `Media/Lines.tga`.
+Needs Playwright with Chromium, Python with numpy, pillow, etcpak and zopfli, and g++. `lines.py` makes `Media/Lines.tga`.
