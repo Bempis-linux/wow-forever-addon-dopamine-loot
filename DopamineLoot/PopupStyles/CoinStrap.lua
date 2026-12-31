@@ -16,10 +16,10 @@ function S.lay(P)
   local g, q = P.g, P.q
   local nb = Kit.NameBox(g.name, 212, Kit.TOP[q], 34)
   local two = #nb > 1
-  P.sh = two and 70 or 58
+  P.sh = (two and 70 or 58) + (P.look and 25 or 0) -- (room for the words: NewLook.lua)
   P.qy = P.bot + 27
   P.parts = Kit.Parts(nb, 4, P.qy + (two and 8.5 or 3))
-  P.ib = P.qy + P.sh - 11
+  P.ib = P.qy + P.sh - (P.look and 37 or 11)
   P.x0 = -W / 2 + 2
   local n = #g.stats
   local pitch = n > 4 and 56 or 62
@@ -71,6 +71,8 @@ local function Coin(kind, x, y, d, an, s, px, a)
   end
 end
 
+Kit.Coin = Coin
+
 function S.back(P)
   local n, ho, q, t = P.n, P.ho, P.q, P.t
   local a = EaseInOut(Seg(n, 0, 0.36))
@@ -120,7 +122,8 @@ function S.back(P)
   -- the strap over them, then the buckle: its prong lifts, and the strap gives a little
   local un = ho > 0 and Clamp(ho / 0.08) * P.keep or 0
   P.give = un * 2.5 + kick * 0.8
-  Pen.Nine("strap" .. q, P.x0 + P.give, P.qy, W, P.sh)
+  if P.look then Pen.Pic("strap" .. P.sh .. "_" .. q, P.x0 + P.give, P.qy) -- (its tip can't be stretched this far)
+  else Pen.Nine("strap" .. q, P.x0 + P.give, P.qy, W, P.sh) end
   Pen.Nine("buckle", P.x0 - 12, P.qy - 18, 50, P.sh + 36)
   Pen.Save(); Pen.Move(P.x0 + 6, P.qy + P.sh / 2)
   Pen.Turn(-un * (0.5 + 0.22 * exp(-ho * 7) * sin(ho * 34))); Pen.Pic("prong", 0, 0)

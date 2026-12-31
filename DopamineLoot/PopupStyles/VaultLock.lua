@@ -6,7 +6,8 @@ local Pen, Kit = ns.Pen, ns.StyleKit
 local Clamp, Seg, EaseOut, EaseInOut, Lerp, Width, Say, C = Pen.Clamp, Pen.Seg, Pen.EaseOut, Pen.EaseInOut, Pen.Lerp, Pen.Width, Pen.Say, Pen.C
 local Rnd = Pen.Rnd
 local max, min, sin, cos, exp = math.max, math.min, math.sin, math.cos, math.exp
-local W, H, INNER = 268, 73, 228 -- the plate, and the room for the name
+local W, INNER = 268, 228 -- the plate, and the room for the name
+local SHORT, TALL = 73, 101 -- its height; taller with a window for a new look (NewLook.lua)
 local LINE, BRIGHT, COLD = C "#cfc8b6", C "#fff4da", C "#a7a196"
 local PINK, GREEN, BLACK, WHITE, PIN, SHINE = C "#ff9080", C "#8dfa9c", { 0, 0, 0 }, C "#fffaec", C "#d9a04a", C "#fff0d2"
 local GO, STOP = { 0.25, 0.886, 0.384 }, { 1, 0.275, 0.18 }
@@ -26,14 +27,14 @@ end
 
 function S.lay(P)
   local g, q = P.g, P.q
-  P.py = P.bot + 4
+  P.py, P.high = P.bot + 4, P.look and TALL or SHORT
   P.nb = Kit.NameBox(g.name, INNER, Kit.TOP[q] + 1, 37)
   P.parts = Kit.Parts(P.nb, 0, P.py + 10)
   P.ib = P.py + 63
   local n = #g.stats
   local R = n > 4 and 22 or 26
   local pit = n > 4 and 52 or n > 3 and 62 or 70
-  P.R, P.ty, P.dials, P.npx = R, P.py + H - 5, {}, 17
+  P.R, P.ty, P.dials, P.npx = R, P.py + P.high - 5, {}, 17
   P.last = 0
   for i, s in ipairs(g.stats) do
     local d = { v = s[1], s = Kit.Num(s[1]), ls = Kit.Narrow(s[2]), x = (i - 1 - (n - 1) / 2) * pit,
@@ -59,7 +60,7 @@ function S.beats(P, add)
 end
 
 function S.hit(P)
-  local b = P.hv > 0.02 and P.ty + P.th + 6 or P.py + H + 8
+  local b = P.hv > 0.02 and P.ty + P.th + 6 or P.py + P.high + 8
   return -W / 2 - 8, P.top - 6, W + 16, b - P.top + 6
 end
 
@@ -103,7 +104,7 @@ function S.front(P)
   -- the tray slides down out of the plate
   local op = EaseOut(Seg(ho, 0, 0.17)) * P.keep
   if op > 0 then
-    Pen.Clip(-W / 2 - 20, P.py + H - 12, W + 40, P.th + 40)
+    Pen.Clip(-W / 2 - 20, P.py + P.high - 12, W + 40, P.th + 40)
     Pen.Save(); Pen.Move(0, -(P.th + 4) * (1 - op) + jolt)
     Pen.Nine("tray", -P.tw / 2, P.ty, P.tw, P.th)
     Pen.Fit("fadeD", -P.tw / 2 + 2, P.ty, P.tw - 4, 16, 0.6, BLACK)
@@ -121,12 +122,12 @@ function S.front(P)
     local x, y = i < 3 and -W / 2 - bw or W / 2 - 2, P.py + (i % 2 == 0 and 41 or 23)
     Pen.Fit("bolt", x, y - 0.8, bw + 2, 11.4)
   end
-  Pen.Pic("plate", -W / 2, P.py)
+  Pen.Pic(P.look and "plateTall" or "plate", -W / 2, P.py)
   Pen.Pic("collar", 0, P.py)
   local gl = Seg(ho, L, L + 0.45) -- the last bolt: one glint across the iron
   if gl > 0 and gl < 1 then
-    Pen.Clip(-W / 2 + 3, P.py + 2, W - 6, H - 4)
-    Pen.Fit("band", Lerp(-W / 2 - 40, W / 2 + 40, EaseInOut(gl)) - 34, P.py, 68, H, 0.3, SHINE, true)
+    Pen.Clip(-W / 2 + 3, P.py + 2, W - 6, P.high - 4)
+    Pen.Fit("band", Lerp(-W / 2 - 40, W / 2 + 40, EaseInOut(gl)) - 34, P.py, 68, P.high, 0.3, SHINE, true)
     Pen.ClipEnd()
   end
   Kit.CutName(P, P.parts, Kit.ENAMEL[q])

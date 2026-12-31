@@ -74,6 +74,7 @@ PopupStyles\Bounty.lua
 PopupStyles\Journal.lua
 PopupStyles\Embers.lua
 PopupStyles\Strips.lua
+PopupStyles\NewLook.lua
 LootStack.lua
 LootShow.lua
 ClothesRail.lua

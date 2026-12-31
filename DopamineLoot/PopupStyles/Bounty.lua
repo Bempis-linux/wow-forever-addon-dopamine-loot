@@ -19,7 +19,7 @@ function S.lay(P)
   local one = #f < 2 and 9 or 0
   P.T = P.bot + 9
   P.parts = Kit.Parts(f, 0, P.T + 13 + f.y - one * 0.5)
-  P.ib, P.H0 = P.T + 64 - one, 80 - one
+  P.ib, P.H0 = P.T + 64 - one, 80 - one + (P.look and 33 or 0) -- (room for the ribbon: NewLook.lua)
   P.fd, P.dur = 0.3, Kit.BurnTime(P.parts, 0.5, 1)
   local N = #g.stats
   P.cw = (W - 14) / 2

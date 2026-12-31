@@ -28,7 +28,9 @@ local function Fold(name, w, top)
   return { { s = a, dy = px * 0.34 - px * 0.52, px = px }, { s = b, dy = px * 0.34 + px * 0.52, px = px } }
 end
 -- the mockup's other name box: 31 high
-local function Boxed(name, w)
+local function Boxed(P, w, name)
+  name = name or P.g.name
+  if P.look then w = w - (P.S.key == "story" and 22 or 27) end -- (room for the hanger: NewLook.lua)
   local f = Kit.FitBox(name, 16, w, 31)
   local list = {}
   for i, s in ipairs(f) do list[i] = { s = s, dy = f.y + (i - 1) * f.lh - 15.5, px = f.px } end
@@ -78,7 +80,8 @@ local PLAIN = {}
 -- A strip of its own: what it shows, before it has a place. g: the numbers, when the popup it was has them already
 function Kit.MakeStrip(style, item, g)
   local T = style.strip
-  local P = { S = style, T = T, q = min(5, max(0, item.quality or 1)), icon = item.icon or 134400, g = g or Kit.Gear(item), t = 0, sh = 0 }
+  local P = { S = style, T = T, q = min(5, max(0, item.quality or 1)), icon = item.icon or 134400, g = g or Kit.Gear(item), t = 0, sh = 0,
+    look = item.look and not ns.settings.noLookMark or false }
   if P.q < 2 then P.g.stats, P.g.dir = {}, 0 end
   T.lay(P)
   local rows = ceil(#P.g.stats / 2)
@@ -95,12 +98,13 @@ local function Strip(key, w, h, gap, x, T) T.w, T.h, T.gap, T.x = w, h, gap, x o
 -- Field notes: the name on the open screen, with a soft dark behind it
 ---------------------------------------------------------------------------
 Strip("notes", 232, 40, 8, nil, { foot = 7,
-  lay = function(P) P.sn = Boxed(P.g.name, 152) end,
+  lay = function(P) P.sn = Boxed(P, 152) end,
   draw = function(P, x, y, h)
     Pen.Shade(x + 107, y + h / 2, 139, h * 0.72, 0.5)
     Icon(P, x + 9, y + 6, 28)
     Name(P, x + 47, y + 20, Kit.NAME[P.q])
     Pen.Tri(x + 217, y + 20, 5.6, P.g.dir)
+    Kit.StripMark(P, x + 197, y + 20)
     Stats(P, x + 21, y + 52, 104, PLAIN)
   end })
 
@@ -126,7 +130,7 @@ local function Slant(x0, y0, x1, y1, col, a) -- dashes along the fork
   end
 end
 Strip("banner", 232, 40, 18, nil, { foot = 7,
-  lay = function(P) P.sn = Boxed(P.g.name, 134) end,
+  lay = function(P) P.sn = Boxed(P, 134) end,
   draw = function(P, x, y, h)
     local q, W, body, half = Art(P.q), P.T.w, P.T.w - FORK, h / 2
     local cloth = "cloth" .. q
@@ -160,6 +164,7 @@ Strip("banner", 232, 40, 18, nil, { foot = 7,
     Icon(P, x + 9, y + 6, 28)
     Name(P, x + 47, y + 20, THREAD[P.q])
     Pen.Tri(x + 203, y + 20, 5.6, P.g.dir)
+    Kit.StripMark(P, x + 183, y + 20)
     Stats(P, x + 19, y + 52, 97, ON_CLOTH)
   end })
 
@@ -175,7 +180,7 @@ Strip("story", 236, 38, 7, -20, {
     P.ch = name:match("^[%z\1-\127\194-\244][\128-\191]*") or name:sub(1, 1)
     local rest = name:sub(#P.ch + 1):gsub("^%s+", "")
     P.ch = P.ch:upper()
-    P.sn = Boxed(rest ~= "" and rest or " ", 128)
+    P.sn = Boxed(P, 128, rest ~= "" and rest or " ")
     P.big = min(34 * 0.6 / 0.69, 34 * 0.68 / Width(P.ch, 1, "M"))
   end,
   draw = function(P, x, y, h, e)
@@ -206,6 +211,7 @@ Strip("story", 236, 38, 7, -20, {
     Say(P.ch, bx + 17, by + 17 + P.big * 0.35, P.big, LETTER, "center", 1, "M")
     Name(P, bx + 39, y + 19, TALE[P.q])
     Pen.Tri(x + 222, y + 19, 5.6, P.g.dir)
+    Kit.StripMark(P, x + (P.g.dir ~= 0 and 202 or 218), y + 19)
   end })
 
 ---------------------------------------------------------------------------
@@ -217,7 +223,7 @@ local function Inked(P, x, y, col)
   for _, l in ipairs(P.sn) do for o = 0, 1 do Say(l.s, x + o * 0.35, y + l.dy, l.px, col, "left", 1, "M", true) end end
 end
 Strip("bounty", 232, 40, 8, nil, { foot = 7,
-  lay = function(P) P.sn = Boxed(P.g.name, 140) end,
+  lay = function(P) P.sn = Boxed(P, 140) end,
   draw = function(P, x, y, h)
     local W, yy = P.T.w, y + h
     Pen.Part("noticeS", 0, 0, W + 24, h + 11, x - 12, y - 12, W + 24, h + 11)
@@ -227,6 +233,7 @@ Strip("bounty", 232, 40, 8, nil, { foot = 7,
     Pen.Part("roll", 19, 2, 4, 10, x + W - 2.5, yy - 3, 4, 6)
     Icon(P, x + 9, y + 6, 28)
     Inked(P, x + 47, y + 20, PRINT[P.q])
+    Kit.StripMark(P, x + W - 39, y + 20)
     if P.g.dir ~= 0 then
       Pen.Save(); Pen.Move(x + W - 19, y + 20.5); Pen.Size(0.52); Pen.Pic(P.g.dir > 0 and "waxUp2" or "waxDn1", 0, 0); Pen.Restore()
       Pen.Save(); Pen.Move(x + W - 19, y + 20); Pen.Size(0.36); Pen.Pic(P.g.dir > 0 and "inkUp" or "inkDn", 0, 0, 0.9, P.g.dir > 0 and { 0.2, 0.35, 0.2 } or { 0.45, 0.2, 0.2 }); Pen.Restore()
@@ -239,7 +246,7 @@ Strip("bounty", 232, 40, 8, nil, { foot = 7,
 ---------------------------------------------------------------------------
 local INK = { [0] = C "#6b5a40", C "#2a1c0e", C "#1c5a14", C "#123f86", C "#54188c", C "#a03c02" }
 Strip("journal", 232, 40, 8, nil, { foot = 13,
-  lay = function(P) P.sn = Boxed(P.g.name, 152) end,
+  lay = function(P) P.sn = Boxed(P, 152) end,
   draw = function(P, x, y, h, e)
     if e > 0 then
       Pen.Clip(x - 14, y + 32, P.T.w + 28, 200)
@@ -251,13 +258,14 @@ Strip("journal", 232, 40, 8, nil, { foot = 13,
     Icon(P, x + 9, y + 6, 28)
     Inked(P, x + 47, y + 20, INK[P.q])
     Pen.Tri(x + 217, y + 20, 5.6, P.g.dir, 1, true)
+    Kit.StripMark(P, x + 197, y + 20)
   end })
 
 ---------------------------------------------------------------------------
 -- Vault lock: an iron bar held by a bolt at each end; its tray drops
 ---------------------------------------------------------------------------
 Strip("vault", 240, 40, 6, nil, {
-  lay = function(P) P.sn = Fold(P.g.name, 158, 17) end,
+  lay = function(P) P.sn = Fold(P.g.name, P.look and 133 or 158, 17) end,
   draw = function(P, x, y, h, e)
     if e > 0.01 then
       Pen.Clip(x - 5, y + 28, 250, 100)
@@ -270,6 +278,7 @@ Strip("vault", 240, 40, 6, nil, {
     Icon(P, x + 10, y + 8, 24)
     Name(P, x + 44, y + 20, Kit.ENAMEL[P.q], true)
     Pen.Tri(x + 222, y + 20, 5.8, P.g.dir)
+    Kit.StripMark(P, x + (P.g.dir ~= 0 and 202 or 218), y + 20)
     Stats(P, x + 26, y + 57, 99, PLAIN)
   end })
 
@@ -281,7 +290,7 @@ local RULE = { [0] = 12, 12, 12, 26, 42, 62 } -- (the same ruler as PowerBars.lu
 local BARGOLD, MARK = C "#ffd36a", C "#f2ecda"
 Strip("bars", 306, 40, 7, -41, {
   lay = function(P)
-    P.sn = Fold(P.g.name, 216, 17)
+    P.sn = Fold(P.g.name, P.look and 190 or 216, 17)
     local s = P.g.stats[1]
     if not s then return end
     local have, now = max(0, s[3]), max(0, s[3] + s[1])
@@ -303,6 +312,7 @@ Strip("bars", 306, 40, 7, -41, {
     local two = #P.sn > 1 or not P.a
     Name(P, x + 48, y + (two and 20 or 17), Kit.ENAMEL[P.q])
     Pen.Tri(x + 289, y + 20, 5.8, P.g.dir)
+    Kit.StripMark(P, x + (P.g.dir ~= 0 and 269 or 285), y + 20)
     if not two then
       local X, Y, W, H = x + 48, y + 27.5, 222, 4.5
       Pen.Rect(X - 1.2, Y - 0.4, W + 2.4, H + 2.6, BARGOLD, 0.13)
@@ -327,7 +337,7 @@ local function Quilt(q, x, y, w, h)
   Pen.Nine("well", x, y, w, h)
 end
 Strip("velvet", 246, 40, 6, nil, {
-  lay = function(P) P.sn = Fold(P.g.name, 150, 17) end,
+  lay = function(P) P.sn = Fold(P.g.name, P.look and 126 or 150, 17) end,
   draw = function(P, x, y, h, e)
     local q = Art(P.q)
     if e > 0.01 then
@@ -344,6 +354,7 @@ Strip("velvet", 246, 40, 6, nil, {
     Icon(P, x + 11, y + 8, 24)
     Name(P, x + 51, y + 20, Kit.ENAMEL[P.q], true)
     Pen.Tri(x + 222, y + 20, 5.8, P.g.dir)
+    Kit.StripMark(P, x + (P.g.dir ~= 0 and 202 or 218), y + 20)
   end })
 
 ---------------------------------------------------------------------------
@@ -352,7 +363,7 @@ Strip("velvet", 246, 40, 6, nil, {
 local GLOW = { up = C "#ffce68", dn = C "#ec6040" }
 Strip("strap", 250, 42, 6, nil, {
   lay = function(P)
-    P.sn = Fold(P.g.name, 128, 17)
+    P.sn = Fold(P.g.name, P.look and 104 or 128, 17)
     if #P.sn > 1 then for _, l in ipairs(P.sn) do l.px, l.dy = l.px * 0.86, l.dy * 0.86 - 0.4 end end
   end,
   draw = function(P, x, y, h, e)
@@ -385,6 +396,7 @@ Strip("strap", 250, 42, 6, nil, {
     Icon(P, x + 32, y + 12.5, 24)
     Name(P, x + 64, y + 24.5, Kit.ENAMEL[P.q], true)
     Pen.Tri(x + 213, y + 24.5, 5.8, P.g.dir)
+    Kit.StripMark(P, x + (P.g.dir ~= 0 and 193 or 209), y + 24.5)
   end })
 
 ---------------------------------------------------------------------------
@@ -396,7 +408,7 @@ local function Burnt(s, x, y, px, c, heat, a, face) Say(s, x, y, px, Pen.Mix(c[1
 local GLOWING = { label = C "#f3ecd9", draw = function(n, x, y, px, gain, k) Burnt(n, x, y, px, gain and GAIN or LOSS, 0.15 + 0.8 * (1 - k), k) end }
 Strip("embers", 236, 30, 5, nil, {
   lay = function(P)
-    P.sn, P.wide = Fold(P.g.name, 170, 18), 0
+    P.sn, P.wide = Fold(P.g.name, P.look and 148 or 170, 18), 0
     for _, l in ipairs(P.sn) do
       local before = ""
       l.gl = {}
@@ -420,6 +432,7 @@ Strip("embers", 236, 30, 5, nil, {
         end
       end
     end
-    Pen.Tri(tx + P.wide + 16, cy, 5.8, P.g.dir)
+    Pen.Tri(tx + P.wide + (P.look and 36 or 16), cy, 5.8, P.g.dir)
+    Kit.StripMark(P, tx + P.wide + 17, cy)
     if e > 0.02 then Stats(P, tx, y + 45, 98, GLOWING) end
   end })

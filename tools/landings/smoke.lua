@@ -43,7 +43,7 @@ local ns = { settings = {}, PopupScale = function() return SCALE or .8 end, Popu
 local D = "DopamineLoot/"
 for _, f in ipairs({ "Landing.lua", "Themes.lua", "PopupStyles/Pieces.lua", "PopupStyles/Pen.lua", "PopupStyles/Shared.lua", "PopupStyles/FieldNotes.lua", "PopupStyles/WarBanner.lua",
   "PopupStyles/Storybook.lua", "PopupStyles/VaultLock.lua", "PopupStyles/PowerBars.lua", "PopupStyles/VelvetCase.lua", "PopupStyles/CoinStrap.lua", "PopupStyles/Bounty.lua",
-  "PopupStyles/Journal.lua", "PopupStyles/Embers.lua", "PopupStyles/Strips.lua", "LootStack.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
+  "PopupStyles/Journal.lua", "PopupStyles/Embers.lua", "PopupStyles/Strips.lua", "PopupStyles/NewLook.lua", "LootStack.lua", "LootShow.lua" }) do assert(loadfile(D .. f))("DopamineLoot", ns) end
 for id in pairs(ns.LANDING_NAMES) do
   local f = loadfile(D .. "Landings/" .. id .. ".lua")
   if f then f("DopamineLoot", ns) else print("no landing yet", id) end

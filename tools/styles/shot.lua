@@ -58,7 +58,7 @@ local res = {}
 for _, c in ipairs(W.cases) do
   math.randomseed(5)
   local style = assert(ns.POPUP_STYLE[c.style], c.style)
-  local strip = c.strip and Kit.MakeStrip(style, { quality = c.low or c.o.q, icon = "icon", name = "" }, c.g)
+  local strip = c.strip and Kit.MakeStrip(style, { quality = c.low or c.o.q, icon = "icon", name = "", look = c.look }, c.g)
   local P = Kit.Make(style, c, c.o)
   P.wait = 0
   local back, front = ns.NewPenCanvas(UIParent), ns.NewPenCanvas(UIParent)

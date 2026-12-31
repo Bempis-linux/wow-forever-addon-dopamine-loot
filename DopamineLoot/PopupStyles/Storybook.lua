@@ -38,10 +38,11 @@ function S.lay(P)
   local w = Width(P.ch, 1, "M")
   P.big = min(T * 0.6 / 0.69, T * 0.68 / w)
   local N = #g.stats
-  P.vl = 26 + max(0, N - 1) * ROW
+  P.low = P.look and 33 or 0 -- (NewLook.lua has a line there)
+  P.vl = 26 + P.low + max(0, N - 1) * ROW
   P.nw, P.lw = 0, 0
   for _, s in ipairs(g.stats) do P.nw, P.lw = max(P.nw, Width(Kit.Num(s[1]), 17)), max(P.lw, Width(s[2], 14)) end
-  P.W1 = max(P.tx - P.bx + max(f.w, 5 + Kit.ShortWidth(g, 14)), 59 + P.nw + P.lw)
+  P.W1 = max(P.tx - P.bx + max(f.w, 5 + Kit.ShortWidth(g, 14), P.look and Kit.LookWidth(15.5) or 0), 59 + P.nw + P.lw)
   -- the vine: down the margin in slow, uneven bends, with a curl at its foot
   local pts, r = {}, q * 1.7
   for y = 0, P.vl, STEP do pts[#pts + 1] = { sin(y * 0.062 + r) * 3.1 * min(1, y / 16) + sin(y * 0.021 + r) * 1.4, y } end
@@ -91,7 +92,7 @@ function S.front(P)
       end
     end
     for i, s in ipairs(g.stats) do
-      local u, yy = ho - (0.16 + (i - 1) * 0.12), 17 + (i - 1) * ROW
+      local u, yy = ho - (0.16 + (i - 1) * 0.12), 17 + P.low + (i - 1) * ROW
       if u > 0 then
         local at = pts[min(#pts, floor(yy / STEP + 0.5) + 1)]
         Leaf(X + at[1], Y + yy, EaseBack(Clamp(u / 0.3)) * P.keep * Clamp((m * STEP - yy + 6) / 6), s[1] > 0, 0.05 * sin(P.t * 1.3 + (i - 1) * 1.9))

@@ -26,7 +26,7 @@ function S.lay(P)
   local one = #nb < 2
   P.parts = Kit.Parts(nb, 0, P.wy + P.wh + (one and 2 or 6))
   P.ib = P.wy + P.wh + (one and 53 or 64)
-  P.H = ceil(P.ib + 12 - P.ct)
+  P.H = ceil(P.ib + 12 - P.ct) + (P.look and 33 or 0) -- (room for the label: NewLook.lua)
   -- the other half: as tall as the velvet, and only as wide as the stats
   local n = #g.stats
   local lh = min(P.H, max(P.wh + EDGE * 2, n * 23 + 30))
