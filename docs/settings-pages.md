@@ -7,7 +7,7 @@ Where this stands, newest first. The page: `docs/mockups/settings-pages-r3.html`
 the box while the page is open. The first preview after opening a page is silent. The old plain pages are gone (`RainFx.lua`,
 `Pages.lua`, `GatherPage.lua`, the block in `LootPack.lua`). Checked outside the game with `tools/uimock/pages.lua` (every page, tab
 and button; with the user's real settings nothing changes by looking or testing).
-First seen in the game 2026-12-31: every box but Loot popups' was empty. A frame that clips its children is drawn flat in its own layer, so a hosted stage and all on it now share one layer over the window (`ns.Layer`, Core.lua); the stand-ins (bag, XP bar, player frame: `stage.double`) hide with the box. To check again: the previews (cut at the edges? right size?), the panel coming back when a fight starts,
+First seen in the game 2026-12-31: every box but Loot popups' was empty. A frame that clips its children is drawn flat in its own layer, so a hosted stage and all on it now share one layer over the window (`ns.Layer`, Core.lua); the stand-ins (bag, XP bar, player frame: `stage.double`) hide with the box. Checked by the user the same day: working. Not checked by name: the panel coming back when a fight starts,
 Escape while it is away, the game's own option pages after a fade, BugSack.
 
 **The hold it ended (user, 2026-12-23): "Lets wait to build everything all at once."** The settings pages get built together with the new
