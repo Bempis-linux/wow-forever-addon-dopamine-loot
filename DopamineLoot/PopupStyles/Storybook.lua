@@ -54,6 +54,11 @@ function S.lay(P)
   P.pts = pts
 end
 
+function S.beats(P, add)
+  add(0.02, "o1")
+  for i, s in ipairs(P.g.stats) do add(0.18 + (i - 1) * 0.12, s[1] > 0 and "g" .. i or "l1") end
+end
+
 function S.hit(P)
   local t = min(P.top, P.y0) - 6
   local b = max(P.foot + 4, P.y0 + P.T + 5, P.hv > 0.02 and P.y0 + P.T + P.vl + 14 or 0)

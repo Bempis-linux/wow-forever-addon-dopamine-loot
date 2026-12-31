@@ -39,6 +39,11 @@ function S.lay(P)
   P.rows = {}
   for i, s in ipairs(g.stats) do P.rows[i] = { v = s[1], s = Kit.Num(s[1]), l = s[2], x = x0, y = y0 + (i - 1) * pitch, t = 0.5 + (i - 1) * 0.07 } end
 end
+function S.beats(P, add)
+  add(SNAP, "o1"); add(FOLD, "o2"); add(OPEN, "o3")
+  for i, r in ipairs(P.rows) do add(r.t, (r.v > 0 and "g" or "l") .. i) end
+end
+
 function S.hit(P) return -P.W / 2 - 6, P.ct - 6, P.W + 16 + (P.hv > 0.02 and P.LW + 4 or 0), P.H + 14 end
 
 local function Velvet(name, x, y, w, h, wide, tall) -- as much of the quilt as fits, from its middle

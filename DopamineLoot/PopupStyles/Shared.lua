@@ -254,7 +254,19 @@ function Kit.Make(style, item, o)
   local w = style.wait and style.wait[P.q]
   P.wait = w or style.calm and CALM[P.q] or 0
   style.lay(P)
+  P.closed = 9
+  if style.beats then
+    P.beats = {}
+    style.beats(P, function(t, name) P.beats[#P.beats + 1] = { t, name } end)
+  end
   return P
+end
+
+-- The sounds of opening: files of their own (tools/styles/sounds.js), so each plays when its stat lands. A style's beats(P, add)
+-- says which and when: o opening, g a gain, l a loss, t a tick, e the end
+function Kit.Play(key, name)
+  if ns.settings.noSound then return end
+  PlaySoundFile("Interface\\AddOns\\DopamineLoot\\PopupStyles\\" .. key .. "-" .. name .. ".ogg", ns.settings.soundChannel or "SFX")
 end
 
 -- One step. began: the landing has reached its name's moment
@@ -276,7 +288,10 @@ function Kit.Step(P, dt, began, hover)
     if P.out >= 1 then P.ho, P.hv, P.out, P.nib, P.pen = 0, 0, 0, nil, nil end
   end
   P.say, P.keep = 1 - EaseInOut(Seg(P.out, 0, 0.5)), 1 - EaseInOut(Seg(P.out, 0.22, 1))
-  if on and S.Beat then S.Beat(P, before) end
+  if on and P.beats and P.closed > 1.5 then -- (going in and out of it doesn't play them over and over)
+    for _, b in ipairs(P.beats) do if before < b[1] and P.ho >= b[1] then Kit.Play(S.key, b[2]) end end
+  end
+  P.closed = P.ho > 0 and (P.out > 0 and 0 or P.closed) or P.closed + dt
   local was = P.open
   if on then P.hv = Clamp(P.hv + dt / 0.5) end
   P.open = P.hv * P.keep

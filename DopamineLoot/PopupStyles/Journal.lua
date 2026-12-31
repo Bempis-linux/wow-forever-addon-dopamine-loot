@@ -50,6 +50,10 @@ function S.lay(P)
   end
   P.done = START + N * EACH + 0.1
 end
+function S.beats(P, add)
+  for i, o in ipairs(P.notes) do add(o.t, "g" .. (i - 1) % 4 + 1) end
+end
+
 function S.hit(P)
   local o = P.hv > 0.05 and P.fw or 0
   return -P.W / 2 - o - 4, P.T - 4, P.W + o * 2 + 8, P.H + 8

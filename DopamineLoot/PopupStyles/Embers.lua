@@ -95,6 +95,12 @@ function S.lay(P)
 end
 
 function S.step(P) P.dx = -P.shift * EaseInOut(Seg(P.ho, 0, 0.3)) * P.keep end
+function S.beats(P, add)
+  local at = math.random(0, 4)
+  add(0.02, "o1")
+  for i, r in ipairs(P.rows) do add(r.t1, r.v > 0 and "g" .. (at + i * 2) % 5 + 1 or "l" .. i % 2 + 1) end
+end
+
 function S.hit(P)
   local o = P.hv > 0.02
   local w = max(P.nw, P.lineW / 2, 60, o and P.T / 2 or 0) + 10

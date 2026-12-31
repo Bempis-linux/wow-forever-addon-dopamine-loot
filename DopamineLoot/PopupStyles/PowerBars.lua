@@ -55,6 +55,11 @@ function S.lay(P)
   P.h0 = NAMES + TALL + 7
   P.h1 = P.h0 + (#g.stats > 1 and (#g.stats - 1) * PITCH + 5 or 0)
 end
+function S.beats(P, add)
+  local at = math.random(0, 4)
+  for i, r in ipairs(P.rows) do add(max(0.02, r.t1), r.v > 0 and "g" .. (at + i * 2) % 5 + 1 or "l" .. i % 2 + 1) end
+end
+
 function S.hit(P)
   local t = min(P.top, P.cy - R - 4) - 6
   local b = max(P.foot + 2, P.cy + R + 8, P.hv > 0.02 and P.py + P.h1 or 0) + 6

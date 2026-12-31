@@ -112,6 +112,7 @@ with the locked mockups at rest, opening and open (`tools/styles/shot.js`) and w
   over the style (`ns.LANDING_OVER`); other Epic/Legendary bursts stay behind it.
 - Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
   with a made-up piece. The settings preview opens too.
-- Not done: hover sounds (hook `S.Beat`), one-line strips in the new look, the emblems (another workstream), transmog's Hanger mark.
+- Hover sounds are the mockup's own (`tools/styles/sounds.js`), one small file per beat; War banner has none, as locked.
+- Not done: one-line strips in the new look, the emblems (another workstream), transmog's Hanger mark.
 - The Madness draws a sword-shaped shadow by design; it stays a sword for other items.
 

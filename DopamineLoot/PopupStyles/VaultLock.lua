@@ -53,6 +53,15 @@ function S.lay(P)
   P.dialY = P.ty + 13 + R
   P.lpx = n > 4 and 10.9 or 12.5
 end
+function S.beats(P, add)
+  local n = #P.dials
+  if n == 0 then return end
+  add(0.03, "o1")
+  for i, t in ipairs { 0.16, 0.24, 0.33, 0.43, 0.54 } do if t < P.dials[1].hit - 0.1 then add(t, "t" .. (i - 1) % 3 + 1) end end
+  for i, d in ipairs(P.dials) do add(d.hit, d.v > 0 and "g" .. i or "l1") end
+  add(P.dials[n].hit + 0.13, "e1")
+end
+
 function S.hit(P)
   local b = P.hv > 0.02 and P.ty + P.th + 6 or P.py + H + 8
   return -W / 2 - 8, P.top - 6, W + 16, b - P.top + 6

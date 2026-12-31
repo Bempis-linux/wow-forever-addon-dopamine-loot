@@ -49,6 +49,11 @@ function S.lay(P)
   P.type = g.type:upper()
   P.long = P.H0
 end
+function S.beats(P, add)
+  add(0.02, "o1")
+  for i, o in ipairs(P.seals) do add(o.t + 0.11, "g" .. i) end
+end
+
 function S.hit(P)
   local t = min(P.top - 4, P.T - 4)
   return -W / 2 - 6, t, W + 12, P.T + P.long + 12 - t

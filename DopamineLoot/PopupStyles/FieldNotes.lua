@@ -54,6 +54,10 @@ function S.lay(P)
   end
 end
 
+function S.beats(P, add)
+  for i in ipairs(P.pins) do add(0.12 + (i - 1) * 0.1, "g" .. i) end
+end
+
 function S.hit(P)
   local w, t = max(P.bw, P.hw + 6), P.top
   if P.hv > 0.05 then

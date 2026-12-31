@@ -41,6 +41,11 @@ function S.lay(P)
   P.glints = {}
   for i = 1, 6 do P.glints[i] = { x = Rnd(-92, 92), y = Rnd(4, 15), T = Rnd(2.2, 4.8), ph = Rnd(0, 1), s = Rnd(2.6, 4.6) } end
 end
+function S.beats(P, add)
+  add(0.02, "o1")
+  for i, o in ipairs(P.coins) do add(o.t0, "t" .. (i - 1) % 3 + 1); add(o.t1, o.v > 0 and "g" .. i or "l1") end
+end
+
 function S.hit(P) return -W / 2 - 8, P.top - 4, W + 16, (P.hv > 0.02 and P.bb + 4 or P.qy + P.sh + 8) - P.top end
 
 -- a coin seen at an angle: its face squeezed, its edge below or above it
