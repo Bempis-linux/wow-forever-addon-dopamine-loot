@@ -93,7 +93,7 @@ landed, so it threw nothing; the hold stood still; the three hits were evenly sp
 Critic: the chew showed nothing being chewed, the lid vanished as it turned over, one coin got its own stop; the cloth closed like a
 stiff mirrored bowl and a second cord ran through it. All fixed.
 
-## The biting bag, round 1 (2026-12-31), awaiting a verdict
+## The biting bag, round 1 (2026-12-31): Snapper and Mimic both kept
 
 `docs/mockups/rain-bite-r1.html`. The user asked for a smaller bag that takes less at a time but faster, lunging, "monsterous like a
 mimic". One body seen from the side: the flap is the upper jaw, the pouch the lower one, the shoulder strap a simulated tail.
@@ -106,6 +106,10 @@ left: it turns, creeps, sinks, strikes, gulps, leaps home. 2.9 to 3.6 s for any 
 Critic: the jaws of light stood still in the air while the bag moved (now they follow the mouth), stacked loot hung over nothing (a
 column now falls when the bag reaches it), on small hauls the last piece landed on the bag (it is knocked clear now), the tongue was
 a stiff pole (now a tapered, whipping strap with a split end).
+
+Round 2, `rain-bite-r2.html` (user: more items should mean more bites, with a cap, and keep the huge gulps): one bite for about three
+pieces on the ground, up to 16 and the last one. Past that the bag swells and each bite takes more. Bites and seconds (Snapper / Mimic):
+small haul 4, 2.7 / 2.9 s; big mailbox 9, 3.3 / 3.5 s; every item on its own 17 (up to 29 pieces a bite, three passes), 4.4 / 4.5 s.
 
 Next: Shadow Grab and Swallowed (endings).
 
