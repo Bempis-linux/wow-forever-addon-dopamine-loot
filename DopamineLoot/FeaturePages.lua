@@ -442,12 +442,12 @@ local function Looks()
   page = Feature({ key = "looks", stage = "looks", scale = 1.1, height = 250,
     stop = function() ns.ClothesRail.Stop(); ns.StopPreview(); ns.StopTest() end,
     tabs = { { "When", {
+      { kind = "choice", name = "Try it on a style", about = "Plays the mark on that style in the preview. Your own style stays as it is.", choices = Styles, play = true,
+        get = function() return style or false end, set = function(v) style, what = v or nil, "popup" end },
       Flag("noLookRail", "Clothes rail", "A look you get without the item slides in on a rail. Several come together."),
       Choose("lookMin", "Looks on the rail", "The lowest rarity that gets the rail.", { { 0, "Everything" }, { 1, Up(1) }, { 2, Up(2) }, { 3, Up(3) }, { 4, Up(4) } }, 2, { need = rail }),
       Flag("noLookMark", "Mark on loot popups", "When the item is yours too, its popup says the look is new.",
         { play = true, need = function() if not ns.settings.newPopup then return "Only the new loot popups have it." end end }),
-      { kind = "choice", name = "Try it on a style", about = "Plays the mark on that style in the preview. Your own style stays as it is.", choices = Styles, play = true,
-        get = function() return style or false end, set = function(v) style, what = v or nil, "popup" end },
     } } },
     controls = function(_, bar, play)
       local kind = K.Segments(bar, { { "popup", "Loot popup" }, { "rail", "Clothes rail" } }, function() return what end, function(v) what = v; page:Sync(); play() end)

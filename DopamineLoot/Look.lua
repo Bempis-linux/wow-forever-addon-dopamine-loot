@@ -231,7 +231,23 @@ local styleRow = About(Choice({ name = "Style", when = Old, wide = 330, replay =
   end }, "popupStyle", "relic"), STYLE_ABOUT)
 styleRow.get = ns.PopupStyle -- (a style that was taken out counts as Relic)
 
+-- This character's own popup settings (Core.lua, ns.SetOwnPopups). The line under the page's name says on every tab whose
+-- settings these are
+local function Me() return UnitName("player") or "this character" end
+local function Own() return ns.OwnPopups() end
+local function Fresh() mix = nil; pick.own = nil end
+local function Whose()
+  return ns.FEATURES.popups.intro .. (Own() and "  |cffffd36aThese are " .. Me() .. "'s own settings.|r" or "  Shared by all your characters.")
+end
+
 local look = {
+  { kind = "check", name = "Own settings for this character", replay = true, get = Own,
+    set = function(on) Fresh(); ns.SetOwnPopups(on) end,
+    about = function()
+      if Own() then return "Everything on this page is only for " .. Me() .. ". Your other characters keep the shared settings." end
+      return ns.db.popups and ns.db.popups.set and "Off: the shared settings are used. " .. Me() .. "'s own are kept for when you turn it on."
+        or "Give " .. Me() .. " a theme and style of their own. It starts as a copy of these settings."
+    end },
   { kind = "choice", name = "Popups", choices = { { true, "New" }, { false, "Old popups" } },
     get = function() return ns.settings.newPopup and true or false end,
     set = function(v) ns.settings.newPopup = v end, replay = true,
@@ -394,7 +410,7 @@ end
 
 ns.OnInit(function()
   page = K.Page({
-    name = ns.FEATURES.popups.name, intro = ns.FEATURES.popups.intro, preview = BOX_H, bar = Bar, changed = Changed,
+    name = ns.FEATURES.popups.name, intro = Whose, preview = BOX_H, bar = Bar, changed = Changed,
     switch = { get = ns.FEATURES.popups.On, set = ns.FEATURES.popups.Set },
     tabs = { { "Look", look }, { "By rarity", rarity }, { "When", when }, { "Place", place } },
     shown = function() Play(true) end,

@@ -1,8 +1,10 @@
 -- The Loot popups page in the stand-in: lua5.1 tools/uimock/page.lua [new|old] [tab 1-4] [list]
+CHARW = 0.6
 dofile("tools/uimock/mock.lua")
 local mode, tab, extra = arg[1] or "new", tonumber(arg[2] or 1), arg[3]
 THEME = os.getenv("THEME")
 wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
+UnitName = function() return "Emberheart" end
 GetTime = function() return 0 end
 STANDARD_TEXT_FONT = "f"
 InCombatLockdown = function() return false end
@@ -21,6 +23,7 @@ local ns = { FEATURES = { popups = { name = "Loot popups", intro = "A moment for
   PopupStyle = function() return "relic" end, HoldTime = function(q) return 5 * ({ .5, .5, .8, 1.2, 1.6 })[q] end, PopupCompact = function() return false end,
   StopPreview = function() end, PreviewNewPopup = function(d, _, l) played[#played + 1] = "preview " .. d.quality .. " " .. tostring(l) end, PreviewPopupSound = function() end, ResizeNewPopup = function() end, PopupsBusy = function() return false end,
   StillPopup = function(d) return d end, ShowNewPopup = function() end, LetGoNewPopup = function() end,
+  db = {}, OwnPopups = function() return os.getenv("OWN") ~= nil end, SetOwnPopups = function() end,
   TestItemData = function(q, f) f({ id = 1, quality = q, name = "Emberheart" }) end, CreateView = function(v) v.SetItem = function() end; v.Tick = function() end; v:SetSize(200, 180) end }
 local function Load(f) assert(loadfile("DopamineLoot/" .. f))("DopamineLoot", ns) end
 local function Table(file, from) -- a data table out of a file that needs the whole game to load

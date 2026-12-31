@@ -607,6 +607,7 @@ function Page:Pause() self.later = (self.later or 0) + 1 end
 
 -- Every row and control shows its setting again; rows that don't apply now go away
 function Page:Sync()
+  if self.introText then self.intro:SetText(self.introText()) end
   if self.switch then self.switch:Sync() end
   for _, c in ipairs(self.bar and self.bar.controls or {}) do c:Sync() end
   for _, t in ipairs(self.tabs) do t.button:Draw() end
@@ -708,20 +709,21 @@ function Page:Pick(tab)
   self:Layout()
 end
 
--- spec: name, intro, switch = { get, set }, bar(page, bar) -> controls (they have Sync) after placing them,
+-- spec: name, intro (text, or a function that says it anew), switch = { get, set }, bar(page, bar) -> controls (they have Sync) after placing them,
 -- preview = height, corner (a button's text and what it does, top right in place of the switch), tabs = { { name, rows } }, shown(page), hidden(page), changed(row, value)
 function K.Page(spec)
   local panel = CreateFrame("Frame")
   panel:Hide() -- the Options panel shows it, so OnShow fills it on every open
   panel.name = spec.name
-  local page = setmetatable({ panel = panel, tabs = {}, changed = spec.changed }, Page)
+  local page = setmetatable({ panel = panel, tabs = {}, changed = spec.changed, introText = type(spec.intro) == "function" and spec.intro or nil }, Page)
 
   local title = Text(panel, 20, COL.white)
   title:SetPoint("TOPLEFT", 14, -10)
   title:SetText(spec.name)
   local intro = Text(panel, 12, COL.muted)
   intro:SetPoint("TOPLEFT", 14, -34)
-  intro:SetText(spec.intro)
+  page.intro = intro
+  intro:SetText(type(spec.intro) == "function" and "" or spec.intro)
   if spec.switch then
     page.switch = K.Check(panel, spec.switch.get, function(v) spec.switch.set(v); page:Sync() end)
     page.switch:SetPoint("TOPRIGHT", -18, -14)

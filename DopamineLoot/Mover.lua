@@ -2,7 +2,7 @@
 -- anchor frame once:
 --   ns.Mover.Register({ key = "tally", frame = f, label = "Harvest tally", point = "TOPRIGHT",
 --     x = -16, y = -200, w = 210, h = 120, preview = function(on) ... end })
--- and the frame is placed from the saved spot (ns.settings.pos[key]), else the default (point on
+-- and the frame is placed from the saved spot (ns.Spots), else the default (point on
 -- UIParent's same point, offset x, y). "Move frames" (a settings button: ns.Mover.Unlock) shows a
 -- labeled box over every registered frame: drag to move, right-click to put it back; "Done" on the bar
 -- at the top locks them again. preview(on) lets a frame show sample content while it's being placed.
@@ -18,13 +18,13 @@ local unlocked = false
 local bar         -- the "Done" bar shown while moving
 local MIN_W, MIN_H = 80, 24
 
-local function Saved() ns.settings.pos = ns.settings.pos or {}; return ns.settings.pos end
+local function Saved(key) return ns.Spots(key, true) end -- (Core.lua: a character's own popups have their own spot)
 
 -- Puts a registered frame where it belongs (its saved spot, else the default)
 function Mover.Apply(key)
   local d = list[key]
   if not d or d.root and d.root.box then return end -- (in a settings page's preview: it goes to its spot afterwards)
-  local s = ns.settings and ns.settings.pos and ns.settings.pos[key]
+  local s = ns.settings and (ns.Spots(key) or {})[key]
   local p = s and s[1] or d.point
   d.frame:ClearAllPoints()
   d.frame:SetPoint(p, d.root or UIParent, p, s and s[2] or d.x or 0, s and s[3] or d.y or 0)
@@ -67,7 +67,7 @@ local function Handle(d)
     local ux, uy = PointXY(UIParent, p)
     if x and ux then
       local k = self:GetEffectiveScale() / UIParent:GetEffectiveScale()
-      Saved()[d.key] = { p, math.floor((x * k - ux) + 0.5), math.floor((y * k - uy) + 0.5) }
+      Saved(d.key)[d.key] = { p, math.floor((x * k - ux) + 0.5), math.floor((y * k - uy) + 0.5) }
     end
     Mover.Apply(d.key)
     Mover.Fit(d.key)
@@ -149,10 +149,9 @@ end
 
 -- Back to the default spot (one frame, or all of them with no key)
 function Mover.Reset(key)
-  local pos = Saved()
   for _, k in ipairs(order) do
     if not key or k == key then
-      pos[k] = nil
+      Saved(k)[k] = nil
       Mover.Apply(k)
       if list[k].reset then pcall(list[k].reset) end
       if unlocked then Mover.Fit(k) end

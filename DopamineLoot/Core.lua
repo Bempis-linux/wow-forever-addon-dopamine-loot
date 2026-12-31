@@ -29,6 +29,45 @@ local inits = {}
 -- Feature files register setup that needs saved data: ns.OnInit(function() ... end)
 function ns.OnInit(fn) inits[#inits + 1] = fn end
 
+-- One character can have loot popups of its own (Loot popups page): DopamineLootCharDB.popups = { on, set, pos }. While it
+-- is on, ns.settings reads and writes these keys in set and every other one in the shared settings. The shared settings are
+-- never touched by switching, and set stays saved while it is off.
+local OWN = {}
+for k in ("noPopup newPopup newStyle popupTheme popupScale popupStyle modelZoom weaponTilt spinSpeed noLegendMoment " ..
+  "minQuality popupLow popupCombat popupHold popupMax popupPos popupMouse"):gmatch("%S+") do OWN[k] = true end
+for q = 2, 5 do for _, k in ipairs({ "landing", "arrival", "sound", "noChime" }) do OWN[k .. q] = true end end
+local function UseSettings()
+  local shared, own = DopamineLootDB.settings, DopamineLootCharDB.popups
+  if not (own and own.on) then ns.settings = shared; return end
+  local set = own.set
+  ns.settings = setmetatable({}, {
+    __index = function(_, k) if OWN[k] then return set[k] end return shared[k] end,
+    __newindex = function(_, k, v) if OWN[k] then set[k] = v else shared[k] = v end end })
+end
+function ns.OwnPopups() local own = ns.db.popups; return own and own.on or false end
+local function CopyShared(own)
+  own.set, own.pos = {}, {}
+  for k in pairs(OWN) do own.set[k] = DopamineLootDB.settings[k] end
+  local p = DopamineLootDB.settings.pos and DopamineLootDB.settings.pos.popups
+  if p then own.pos.popups = { p[1], p[2], p[3] } end
+end
+-- on: the first time it starts as a copy of the shared ones, later as this character left it
+function ns.SetOwnPopups(on)
+  local own = ns.db.popups or {}
+  ns.db.popups = own
+  if on and not own.set then CopyShared(own) end
+  own.on = on and true or false
+  UseSettings()
+  if ns.Mover then ns.Mover.Apply("popups") end
+end
+-- where the moved frames are saved (Mover.lua); the popups' own spot belongs to their settings
+function ns.Spots(key, make)
+  if key == "popups" and ns.OwnPopups() then return ns.db.popups.pos end
+  local s = DopamineLootDB.settings
+  if make then s.pos = s.pos or {} end
+  return s.pos
+end
+
 local function InitDB()
   local first = DopamineLootDB == nil -- (never installed before)
   ns.firstInstall = first
@@ -42,7 +81,8 @@ local function InitDB()
   -- they switch on the Loot popups page. Saved right away, so nobody's popups ever change by themselves
   local s = DopamineLootDB.settings
   if s.newPopup == nil then s.newPopup = first end
-  ns.settings, ns.db = DopamineLootDB.settings, DopamineLootCharDB
+  ns.db = DopamineLootCharDB
+  UseSettings()
 end
 
 ---------------------------------------------------------------------------

@@ -11,7 +11,7 @@ A World of Warcraft addon. General WoW addon knowledge, house style, and tooling
 | `## Interface:` | `16001` (recompute with the kit's `clients.sh` after game patches) |
 | Addon folder | `DopamineLoot/` (linked into each client's `Interface\AddOns\` with a junction) |
 | Slash command | `/dl`: opens the settings; `/dl new`: the What's new window, agreed by the user 2026-12-23 (1.0: every other command, the log window and debug logging were removed) |
-| Saved data | `DopamineLootDB` (account: settings), `DopamineLootCharDB` (per character: seen items, recent loot, stats) |
+| Saved data | `DopamineLootDB` (account: settings), `DopamineLootCharDB` (per character: seen items, recent loot, stats; its own Loot popups settings when switched on) |
 | Client folder | `_forever_` (product `wowf`; released 2026-11-04, the beta was `_classic_beta_`) |
 
 Machine paths (WoW root, client folders, account folder) are in `CLAUDE.local.md` (gitignored).

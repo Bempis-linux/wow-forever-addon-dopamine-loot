@@ -128,6 +128,10 @@ Try long names outside the game with `STATS='[...]'` for `shot.js`.
 - Pointing at a popup opens its style when the item changes a stat, else the game's tooltip shows. Tests of something you wear compare
   with a made-up piece. The settings preview opens too.
 - Hover sounds are the mockup's own (`tools/styles/sounds.js`), one small file per beat; War banner has none, as locked.
+- **Next install (Lua only):** the New appearances preview plays a loot popup with the hanger (any rarity, any style); Loot popups
+  has "Own settings for this character" (user, 2026-12-31: "some people may want to theme them for their character/class"):
+  `DopamineLootCharDB.popups` = { on, set, pos }, `ns.settings` reads those keys there while it is on (Core.lua, `OWN`: a new key
+  on that page goes in the list; `tools/uimock/own.lua` checks it). Off by default, the shared settings are never touched.
 - **On the PC at bba4266, the user checked it in game 2026-12-31 ("everything seems to be in working order"); a real appearance unlock is still untested:** the What's new case waits for your click (NewsCase.lua, docs/whats-new.md); every settings preview was empty and left its stand-in on the screen (ns.HostStage / ns.Layer, Core.lua); the War banner stood too low in previews; test bars overlapped. Lua only (`/reload`).
 - **Transmog (2026-12-31), built, never seen in game:** the hanger and "New appearance" on every style and one-line popup (`NewLook.lua`),
   the clothes rail for looks without the item (`ClothesRail.lua`), detection (`Appearances.lua`), a settings page and a What's new entry.
