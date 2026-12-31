@@ -111,6 +111,19 @@ Round 2, `rain-bite-r2.html` (user: more items should mean more bites, with a ca
 pieces on the ground, up to 16 and the last one. Past that the bag swells and each bite takes more. Bites and seconds (Snapper / Mimic):
 small haul 4, 2.7 / 2.9 s; big mailbox 9, 3.3 / 3.5 s; every item on its own 17 (up to 29 pieces a bite, three passes), 4.4 / 4.5 s.
 
-Next: Shadow Grab and Swallowed (endings).
+## Shadow Grab and Swallowed, round 1 (2026-12-31): waiting for the user
+
+`docs/mockups/rain-dark-r1.html`, source `dark.js`.
+
+- **Shadow Grab** (2.3 s, any haul): the shadow under every piece comes loose and drags it to the middle. They join into one pool, a
+  huge hand rises out of it round the loot, hangs open, folds over it and shuts. The fist sinks, and its shadow runs to the bag head
+  first with the loot lumpy inside. The hand grows with the haul.
+- **Swallowed** (3.1 to 3.3 s): the bag gulps and the ground goes soft. Small things sink first and run to the bag as lumps. The best
+  piece goes last in uneven tugs, then one side of the ground rears up, folds over it and carries it home as one big lump.
+
+Critic: the closing hand was a swap between two drawings (now the fingers fold over the loot into the fist), the shadows were neon
+wire (now one dark shape), the exit was a plain ellipse; the best piece hung in the air on huge hauls, the fold tangled into a loop,
+and it read as water (now thick soil with stones, no lump covers the last piece). For the polish pass: the travelling lumps still
+look a little like waves on the biggest haul.
 
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
