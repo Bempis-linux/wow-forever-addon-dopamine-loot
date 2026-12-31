@@ -38,7 +38,7 @@ for i, (kind, used) in enumerate(D['pages']):
 n = len(pages) + 1  # (pages an earlier, bigger recording left)
 while os.path.exists(f'{dst}/{ID}{n}.blp'): os.remove(f'{dst}/{ID}{n}.blp'); n += 1
 
-ESC = {0: b'\\000', 10: b'\\n', 13: b'\\r', 26: b'\\026', 34: b'\\"', 92: b'\\\\'}
+ESC = {0: b'\\000', 1: b'\\001', 10: b'\\n', 13: b'\\r', 26: b'\\026', 34: b'\\"', 92: b'\\\\'}
 TAB = [ESC.get(i, bytes([i])) for i in range(256)]
 num = lambda v: ('%.3f' % v).rstrip('0').rstrip('.') if isinstance(v, float) else str(v)
 flat = lambda L: '{' + ','.join(num(v) for v in L) + '}'

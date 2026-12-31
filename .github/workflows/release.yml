@@ -28,5 +28,14 @@ jobs:
       - name: The changelog and the What's new window are written for this version
         run: bash tools/check-release-notes.sh "$GITHUB_REF_NAME"
 
+      # 1.7.0 was published with files the packager had damaged: pack once without uploading, and compare every file with the repo
+      - name: Pack without uploading
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+
+      - name: Every packed file is what the repo has
+        run: python3 tools/check-package.py .release
+
       - name: Package and release
         uses: BigWigsMods/packager@v2

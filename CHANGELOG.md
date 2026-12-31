@@ -1,5 +1,10 @@
 # Dopamine Loot
 
+## 1.7.1 (2026-12-31)
+
+- **Fixed: the new loot popups' animations didn't play** in the 1.7.0 download, because its files were damaged while they
+  were being packed. Everything else is the same as 1.7.0; if you have that version, please update.
+
 ## 1.7.0 (2026-12-31)
 
 The loot popup release: every item you loot can now land its own way, and look the way you want.
