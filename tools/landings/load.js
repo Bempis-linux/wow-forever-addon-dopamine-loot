@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs');
 const D='/mnt/project-files/1.7.0/popups/all-together/sets/';
-exports.IDS={sky:'XGLf XRsLf XPLf XBif',legion:'MG MB MP MC',oldgods:'YG NB7 YM CW2 CB',elemental:'W6 E2 LS FS2',ravens:'RS2 RV RM2 RT',uldum:'UG UN4 US5 UH5 UX UO',pirates:'PD5 PC PR PH2 PJ',crew:'WA YC WJ4 JW BV WZ5 ZS3 SP2 WK4 WQ5'};
+exports.IDS={sky:'XGLf XRsLf XPLf XBif',legion:'MG MB MP MC',oldgods:'YG NB7 YM CW2 CB',elemental:'W6 E2 LS FS2',ravens:'RS2 RV RM2 RT',uldum:'UG UN4 US5 UH5 UX UO',pirates:'PD5 PC PR PH2 PJ',crew:'WA YC WJ4 JW BV WZ5 ZS3 SP2 WK4'};
 exports.src=k=>{let s=fs.readFileSync(D+k+'.js','utf8');
  // the game draws the world, the item and the text; here they only leave a note
  s=s.replace('function world(lanes) {','function world(lanes) { return;').replace(/function txt\(([^)]*)\) \{/,(m,a)=>`function txt(${a}) { return 0;`);

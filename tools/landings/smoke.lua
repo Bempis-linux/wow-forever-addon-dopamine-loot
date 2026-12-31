@@ -54,7 +54,7 @@ local function Run(item, secs)
   assert(ns.WantsNewPopup(item)); ns.ShowNewPopup(item); local mark = {}
   for i = 1, secs * 60 do now = now + 1 / 60; if driver.OnUpdate then driver.OnUpdate(driver, 1 / 60) else print("over at", ("%.2f"):format(now)); break end end
 end
-local it = { id = 1, link = "x", quality = 5, name = "Emberheart, Oath of Ash", equipLoc = "INVTYPE_2HWEAPON", newPopup = true, landing = "WQ5", test = true, icon = 1 }
+local it = { id = 1, link = "x", quality = 5, name = "Emberheart, Oath of Ash", equipLoc = "INVTYPE_2HWEAPON", newPopup = true, landing = "WK4", test = true, icon = 1 }
 Run(it, 20)
 for _, f in ipairs(frames) do if f.cam then print("model size", f.sz[1], "cam", f.cam, "at", f.pt[4], f.pt[5]) end end
 NOMODEL = true; CX, CY = 900 * .64, 450 * .64; Run(it, 25)

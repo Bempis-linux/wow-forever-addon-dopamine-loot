@@ -10,7 +10,7 @@ ns.THEMES = {
   { key = "ravens", name = "Ravens", [2] = { "RS2" }, [3] = { "RV" }, [4] = { "RM2" }, [5] = { "RT" } },
   { key = "uldum", name = "Uldum", [2] = { "UG" }, [3] = { "UN4", "US5" }, [4] = { "UH5" }, [5] = { "UX", "UO" } },
   { key = "pirates", name = "Pirates", [2] = { "PD5" }, [3] = { "PC" }, [4] = { "PR" }, [5] = { "PH2", "PJ" } },
-  { key = "crew", name = "Grand Voyage", [2] = { "WA", "YC" }, [3] = { "WJ4", "JW", "BV" }, [4] = { "WZ5", "ZS3", "SP2" }, [5] = { "WK4", "WQ5" } },
+  { key = "crew", name = "Grand Voyage", [2] = { "WA", "YC" }, [3] = { "WJ4", "JW", "BV" }, [4] = { "WZ5", "ZS3", "SP2" }, [5] = { "WK4" } },
 }
 
 ns.LANDING_NAMES = {
@@ -23,26 +23,33 @@ ns.LANDING_NAMES = {
   UG = "Last Grain", UN4 = "Night Wind", US5 = "Scarab", UH5 = "Sinkhole", UX = "Glass Storm", UO = "Origination",
   PD5 = "Lucky Doubloon", PC = "True North", PR = "Dead Man's Lantern", PH2 = "Captain's Hoard", PJ = "Jolly Roger",
   WA = "Tangerine", YC = "Rumble Candy", WJ4 = "Star Slam", JW = "Hard to Starboard", BV = "Frozen Note",
-  WZ5 = "Pinwheel", ZS3 = "Three Cuts", SP2 = "Flamb\195\169", WK4 = "King's Presence", WQ5 = "Barrage",
+  WZ5 = "Pinwheel", ZS3 = "Three Cuts", SP2 = "Flamb\195\169", WK4 = "King's Presence",
 }
 
 -- How many takes a landing's sound has (Landings/<id>-<n>.ogg)
 function ns.LandingTakes(id) return id == "BV" and 5 or 3 end
 
 -- The landing for loot of this rarity: from the theme picked (setting popupTheme), or any theme with "shuffle"
-local lastShuffle
+local lastShuffle = {}
+local GONE = { WQ5 = "WK4" } -- a landing taken out, and what plays for those who had picked it (Barrage, 2026-12-31)
+-- What you picked for this rarity yourself, whatever the theme: a landing, "shuffle", or nil
+function ns.OwnLanding(q)
+  local own = ns.settings["landing" .. q]
+  own = GONE[own or ""] or own
+  return own and (own == "shuffle" or ns.LANDING_NAMES[own]) and own or nil
+end
 function ns.LandingFor(q)
   q = math.min(q or 1, 5)
-  local own = ns.settings["landing" .. q] -- (one picked for this rarity, whatever the theme)
-  if own and ns.LANDING_NAMES[own] then return own end
   local pick = ns.settings.popupTheme or "sky"
-  if pick == "shuffle" then
+  local own = ns.OwnLanding(q)
+  if own and own ~= "shuffle" then return own end
+  if own or pick == "shuffle" then -- any landing of this rarity, from every theme, never the same twice in a row
     local all = {}
     for _, t in ipairs(ns.THEMES) do
-      for _, id in ipairs(t[q] or {}) do if id ~= lastShuffle then all[#all + 1] = id end end
+      for _, id in ipairs(t[q] or {}) do if id ~= lastShuffle[q] then all[#all + 1] = id end end
     end
-    lastShuffle = all[1] and all[math.random(#all)]
-    return lastShuffle
+    lastShuffle[q] = all[1] and all[math.random(#all)]
+    return lastShuffle[q]
   end
   for _, t in ipairs(ns.THEMES) do if t.key == pick then return t[q] and t[q][1] end end
   return ns.THEMES[1][q] and ns.THEMES[1][q][1]

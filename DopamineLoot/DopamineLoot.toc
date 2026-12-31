@@ -60,7 +60,6 @@ Landings\WZ5.lua
 Landings\ZS3.lua
 Landings\SP2.lua
 Landings\WK4.lua
-Landings\WQ5.lua
 PopupStyles\Pieces.lua
 PopupStyles\Pen.lua
 PopupStyles\Shared.lua

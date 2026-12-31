@@ -12,7 +12,7 @@ lift() {
     XGLf|MG|YG|W6|RS2|UG|PD5|WA|YC) db=16 ;; # green
     XRsLf|MB|NB7|E2|RV|UN4|US5|PC|WJ4|JW|BV) db=17 ;; # blue
     XPLf|MP|YM|LS|RM2|UH5|PR|WZ5|ZS3|SP2) db=18 ;; # purple
-    XBif|MC|CB|CW2|FS2|RT|UX|UO|PH2|PJ|WK4|WQ5) db=20 ;; # orange
+    XBif|MC|CB|CW2|FS2|RT|UX|UO|PH2|PJ|WK4) db=20 ;; # orange
     *) echo "unknown landing $1" >&2; exit 1 ;;
   esac
   echo "$db"

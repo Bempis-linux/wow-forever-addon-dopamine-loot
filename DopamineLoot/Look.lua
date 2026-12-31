@@ -207,15 +207,20 @@ local function ThemeRow(q)
   return { kind = "options", q = q, replay = true, name = function() return Colored(q, RARITY[q]) end,
     when = function() return New() and Theme() ~= "shuffle" end,
     choices = function()
-      local list, own = {}, ns.settings[key]
-      for _, id in ipairs(ns.ThemeByKey(Theme())[q]) do
-        list[#list + 1] = { id, ns.LANDING_NAMES[id], nil, id }
-        if id == own then own = nil end
-      end
-      if own and ns.LANDING_NAMES[own] then list[#list + 1] = { own, ns.LANDING_NAMES[own], nil, own } end -- (one from another theme)
+      local list = {}
+      for _, id in ipairs(ns.ThemeByKey(Theme())[q]) do list[#list + 1] = { id, ns.LANDING_NAMES[id], nil, id } end
+      list[#list + 1] = { "shuffle", "Shuffle", nil, "shuffle" }
       return list
     end,
-    get = function() local own = ns.settings[key]; return own and ns.LANDING_NAMES[own] and own or First() end,
+    -- one picked under By rarity from another theme isn't among these: then none of them is lit, and the line says what plays
+    about = function()
+      local own = ns.OwnLanding(q)
+      if own == "shuffle" then return "A different one each time, from every theme." end
+      if not own then return "" end
+      for _, id in ipairs(ns.ThemeByKey(Theme())[q]) do if id == own then return "" end end
+      return "Now playing: " .. ns.LANDING_NAMES[own] .. " (picked under By rarity)."
+    end,
+    get = function() return ns.OwnLanding(q) or First() end,
     set = function(v) ns.settings[key] = v ~= First() and v or nil end }
 end
 
@@ -289,22 +294,25 @@ end
 for q = 2, 5 do
   rarity[#rarity + 1] = Choice({ name = function() return Colored(q, RARITY[q]) end, when = New, wide = 300, q = q, replay = true,
     about = function()
-      if ns.settings["landing" .. q] then return "Your own pick, until you pick another theme." end
+      local own = ns.OwnLanding(q)
+      if own == "shuffle" then return "A different one each time, from every theme." end
+      if own then return "Your own pick, until you pick another theme." end
       local t = ns.settings.popupTheme or "sky"
       if t == "shuffle" then return "A different one every time." end
       return "Your theme plays " .. ns.LANDING_NAMES[ns.LandingFor(q)] .. "."
     end,
     try = function(id)
       local t = ns.ThemeByKey(Theme())
-      if id == "theme" then id = t and t[q][1] end
+      if id == "theme" then id = t and t[q][1] elseif id == "shuffle" then id = nil end
       Try(q, id)
     end,
     choices = function()
       local t = ns.ThemeByKey(Theme())
-      local list = { { "theme", "From your theme", nil, t and t[q][1] or "shuffle" } }
+      local list = { { "theme", "From your theme", nil, t and t[q][1] or "shuffle" }, { "shuffle", "Shuffle", "Every theme", "shuffle" } }
       for _, t in ipairs(ns.THEMES) do for _, id in ipairs(t[q]) do list[#list + 1] = { id, ns.LANDING_NAMES[id], t.name, id } end end
       return list
     end }, "landing" .. q, "theme")
+  rarity[#rarity].get = function() return ns.OwnLanding(q) or "theme" end
 end
 for q = 2, 5 do
   local label, sound = ns.ARRIVALS[q], ns.SOUND_ROWS[q - 1]

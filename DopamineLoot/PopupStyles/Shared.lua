@@ -273,7 +273,7 @@ end
 -- landings that leave something standing half behind the item, half in front (Flambé's bowl): they stay over the style whole
 ns.LANDING_OVER = { SP2 = true }
 ns.LANDING_LEAVES = {
-  SP2 = 72, MC = 45, CB = 37, CW2 = 37, WQ5 = 32, NB7 = 22, FS2 = 17, PJ = 16, RT = 16, UO = 15, E2 = 11, PC = 10, UN4 = 9, LS = 9,
+  SP2 = 72, MC = 45, CB = 37, CW2 = 37, NB7 = 22, FS2 = 17, PJ = 16, RT = 16, UO = 15, E2 = 11, PC = 10, UN4 = 9, LS = 9,
   YC = 9, JW = 8, UH5 = 7,
 }
 

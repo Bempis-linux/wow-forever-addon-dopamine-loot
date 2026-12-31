@@ -17,7 +17,7 @@ and turn that into files the addon's player (`DopamineLoot/Landing.lua`) can sho
    `smoke.lua` plays the whole popup (`LootShow.lua`) on a stand-in, to catch errors.
 
 ```
-bash tools/landings/one.sh crew WQ5 auto    # set, id, moments for the comparison: everything below for one landing
+bash tools/landings/one.sh crew WK4 auto    # set, id, moments for the comparison: everything below for one landing
 ```
 `one.sh` runs `bake.js`, `pack.py` (with `dec`: also writes what the game will see), `sim.lua` and `cmp.js`; the result is
 `out/<id>.jpg`. Three at a time is what a 16 GB machine takes. `bad` and `other` in its output must be 0: they count

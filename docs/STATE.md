@@ -23,7 +23,7 @@ CLAUDE.md. Kit plugin 0.11.0. Older STATE detail: leveling.md "STATE.md archive"
 - The game is on the **dev files** (switched 2026-12-21 for #5).
 
 ## NOW, step 2: the new popups are being built (2026-12-27, branch claude/project-thread-s3v4kl)
-- All 42 landings and their sounds are locked. They are **converted**, not redrawn: `tools/landings/README.md` (record
+- All landings and their sounds are locked (41 in the addon: Barrage was taken out 2026-12-31 on the user's word, its mockup stays in the project files). They are **converted**, not redrawn: `tools/landings/README.md` (record
   the mockup, compile to texture pages + a data file, `Landing.lua` plays it). `one.sh <set> <id> auto` does one and
   leaves `out/<id>.jpg`, the mockup beside the game. All 42 are in; `Themes.lua` lists them.
 - First in-game test (Barrage, 2026-12-27): look, size and speed good. Sound was too quiet twice; `sounds.sh` now lifts
