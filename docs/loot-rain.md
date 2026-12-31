@@ -126,4 +126,21 @@ wire (now one dark shape), the exit was a plain ellipse; the best piece hung in 
 and it read as water (now thick soil with stones, no lump covers the last piece). For the polish pass: the travelling lumps still
 look a little like waves on the biggest haul.
 
+Verdict on round 1: Shadow Grab "prett cool but maybe leans too far away from popups"; for Swallowed "the ground was kinda cool but the
+swallow st the end i didnt like too much". General: no added earth effects, in line with the old popups, more like Overcharge's explosion.
+
+## Shadow Grab and Swallowed, round 2 (2026-12-31): waiting for the user
+
+`docs/mockups/rain-dark-r2.html`, source `blast.js` (on top of `dark.js`). The best piece now stays in the ending and goes in last.
+
+- **Shadow Grab, lit from inside** (3.2 s): the same hand without its outline, seen only by the light of the loot, which climbs through
+  the rarities. In the fist it leaks between the fingers, goes dark, and blows the shadow apart. The best piece hangs, then dives in.
+- **Blowout** (Swallowed, 3.4 to 3.6 s): what sinks runs as light under the best piece; the ground there swells, climbs, strains, goes
+  dark and blows. The loot flies out as itself and turns to light on its way to the bag.
+- **Long fuse** (Swallowed, 3.9 to 4.1 s): everything runs to the bag, which heats up; the best piece races in last, the bag strains, goes dark
+  and goes off in a column. The best piece is thrown up and drops back in.
+
+Critic: the swell was one smooth dome (now low, uneven lobes with the piece half in it), the bag's blast lost the loot (the best piece now
+comes back out), rings and column ended as thin wires (now gone before that), the light covered the count.
+
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.

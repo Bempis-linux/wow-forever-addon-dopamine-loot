@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-- **Loot rain remaster (1.8.0)**: mockups. Picked: Magnet (Round field), Slingshot (Three hits), the biting bag (Snapper and Mimic). Waiting for a verdict: Shadow Grab and Swallowed (rain-dark-r1.html). Full polish and sounds once the ideas are locked. Read docs/loot-rain.md. No addon code changed.
+- **Loot rain remaster (1.8.0)**: mockups. Picked: Magnet (Round field), Slingshot (Three hits), the biting bag (Snapper and Mimic). Waiting for a verdict: Shadow Grab lit from inside, Swallowed with Blowout or Long fuse (rain-dark-r2.html). Full polish and sounds once the ideas are locked. Read docs/loot-rain.md. No addon code changed.
 
 _Last checkpoint: 2026-12-31. 1.6.1 released (tag v1.6.1, on 1.6.0 plus the level-up fix only: main also holds #5, which
 ships with 1.7.0); 1.7.0 under way (#5 done; plan docs/release-1.7.md). Read this first, then
