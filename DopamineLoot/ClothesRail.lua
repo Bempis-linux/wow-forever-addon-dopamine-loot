@@ -8,7 +8,7 @@ local Pen, Kit = ns.Pen, ns.StyleKit
 local Clamp, Seg, EaseOut, EaseInOut, Rnd, Width, Say, C = Pen.Clamp, Pen.Seg, Pen.EaseOut, Pen.EaseInOut, Pen.Rnd, Pen.Width, Pen.Say, Pen.C
 local max, min, abs, sin, cos, exp, floor, ceil, sqrt, pi = math.max, math.min, math.abs, math.sin, math.cos, math.exp, math.floor, math.ceil, math.sqrt, math.pi
 
-ns.LOOK = C "#ffa6ca" -- the one color that says "new appearance"
+ns.LOOK = { C "#fff8dc", C "#f0c978", C "#c8923f" } -- the heading: brass, as the rail
 
 -- L: how far below the rail a piece's weight hangs; PITCH, SLACK: room for each piece; MU: how well a hook holds on;
 -- A: how hard the rail is caught at the end, AC: how much it rubs on the way, VB: its speed when it is caught
@@ -291,7 +291,9 @@ local function Draw()
   local p = R.last
   if p then Say(p.item.typeText or "", p.nx, R.ny + (#p.ls - 1) * p.px * 1.14 + 18, 13, TYPE, "center", vis * EaseInOut(Clamp(R.hk / 0.8))) end
   local s = R.count > 1 and R.count .. " new appearances" or "New appearance"
-  Say(s, 0, -30 + 5 * (1 - EaseOut(Seg(t, T + 0.1, T + 0.5))), 25, ns.LOOK, "center", head, "M")
+  local w, y = Width(s, 27, "M"), -30 + 5 * (1 - EaseOut(Seg(t, T + 0.1, T + 0.5)))
+  ns.StyleKit.Metal(s, -w / 2, y, 27, ns.LOOK, head, "M")
+  ns.StyleKit.Sheen(t - T - 0.55, -w / 2, w, y, 27, -w / 2, s, "M", 0.7)
   Pen.Finish()
 end
 

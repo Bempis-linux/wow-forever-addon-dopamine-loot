@@ -9,9 +9,14 @@ local max, min, floor, sin, cos, exp, abs, sqrt, pi = math.max, math.min, math.f
 local TEXT = "New appearance"
 local LEN = 0.7 -- seconds from its start until all of it is there
 
--- The words: on the dark screen, on cloth, on paper; and burning (Embers)
-local DARK, CLOTH, INK = C "#ffa6ca", C "#ffe0ec", C "#851541"
-local BURN, HEART, BURNLIGHT = C "#ff6ea4", C "#ffe2ec", { 1, 0.353, 0.588 }
+-- The words are made of the same thing as the hanger: a pen, a vine, ink, thread, metal. (Matched, not all rose: picked by the user, 2026-12-31.)
+local PEN, INK, YELLOW, CLOTH = C "#f4ead2", C "#42260e", C "#ffd36a", C "#ffe0ec"
+local VINE = { C "#fbf7bd", C "#dde07a", C "#b3b248" }
+local GOLD = { C "#fffbe0", C "#ffd86e", C "#d89f38" }
+local BRIGHT = { C "#fffdf0", C "#ffdd8c", C "#e0a94c" }
+local THREAD = { [2] = C "#dcf7d2", [3] = C "#dcebff", [4] = C "#efe0ff", [5] = C "#ffecc6" }
+local HOT = { [2] = C "#deffce", [3] = C "#cee7ff", [4] = C "#f0d8ff", [5] = C "#ffecb2" }
+local SHINE, WARM = { 1, 0.98, 0.882 }, { 1, 0.69, 0.282 }
 local CUT, BLACK, WHITE = C "#300616", { 0, 0, 0 }, { 1, 1, 1 }
 
 ---------------------------------------------------------------------------
@@ -72,7 +77,7 @@ local function Hanger(P, x, y, w, k, turn, swing)
   if tip and (key ~= "vault" or k > 0.25) then
     local tx, ty = Tip(key == "vault" and Seg(k, 0.25, 1) or k)
     Pen.Glow(tx, ty, tip[1], tip[2] or FIRE[max(2, P.q)], tip[3])
-    if key == "embers" then Pen.Glow(tx, ty, 4.5, HEART, 1) end
+    if key == "embers" then Pen.Glow(tx, ty, 4.5, HOT[max(2, P.q)], 1) end
   end
   Pen.Restore()
 end
@@ -93,13 +98,49 @@ local function OnCloth(x, y, px) -- printed on cloth: no edge, a dark lip
   Say(TEXT, x + 0.3, y + 1, px, CUT, "left", 0.75, "F", true)
   Say(TEXT, x, y, px, CLOTH, "left", 1, "F", true)
 end
+-- Metal catches light from above. The game gives a text one color, so it is written once for each band of color, cut to its band
+local function Bands(x, y, w, px, m, write)
+  write(m[3])
+  local top, h = y - px * 0.9, px * 0.2
+  for i = 0, 3 do
+    local u = (i + 0.5) * 0.222
+    Pen.Clip(x - 4, i > 0 and top + i * h or top - px, w + 8, i > 0 and h or h + px)
+    write(u < 0.45 and Pen.Mix(m[1], m[2], u / 0.45) or Pen.Mix(m[2], m[3], (u - 0.45) / 0.55))
+    Pen.ClipEnd()
+  end
+end
+function Kit.Metal(s, x, y, px, m, a, face) -- x: its left edge
+  Bands(x, y, Width(s, px, face), px, m, function(col) Say(s, x, y, px, col, "left", a, face) end)
+end
+-- Light running once over the words, and over the hanger x says there is: the same again, brighter, seen through a moving slit
+local SLITS = { { 24, 0.45 }, { 12, 0.75 } }
+function Kit.Sheen(t, x, w, y, px, tx, s, face, T)
+  T = T or 0.55
+  if t <= 0 or t >= T then return end
+  local u = t / T
+  local c, a = x - 14 + (w + 28) * u, sin(pi * u)
+  for _, b in ipairs(SLITS) do
+    Pen.Clip(c - b[1], y - px * 1.5, b[1] * 2, px * 2.2)
+    Say(s or TEXT, tx, y, px, SHINE, "left", b[2] * a, face, true)
+    if tx > x then Pen.Save(); Pen.Move(x + px * 0.86, y - px * 0.3); Pen.Size(px * 0.086); Pen.Pic("hangLight", 0, 0, b[2] * a, SHINE, true); Pen.Restore() end
+    Pen.ClipEnd()
+  end
+end
+local function Reveal(name, x, y, w, k, h, wide) -- a stroke drawn from left to right; wide: how long it was baked
+  if k <= 0 then return end
+  Pen.Clip(x - 4, y - 8, 4 + (w + 6) * k, h)
+  Pen.Save(); Pen.Move(x, y); Pen.Size(w / wide, 1); Pen.Pic(name, 0, 0); Pen.Restore()
+  Pen.ClipEnd()
+end
 function Kit.LookWidth(px) return px * 2.22 + Width(TEXT, px) end
 local function Fit(px, room) while px > 9 and Kit.LookWidth(px) > room do px = px - 0.25 end return px end
 -- hanger and words on one line; x: its left edge, y: the line the letters stand on
 local function Line(P, x, y, px, k, col, flat, more)
   if k <= 0 then return end
   Hanger(P, x + px * 0.86, y - px * 0.3, px * 1.72, EaseInOut(Seg(k, 0, 0.62)), nil, P.swing)
-  Letters(x + px * 2.22 + (more or 0), y, px, col, Seg(k, 0.3, 1), flat)
+  local tx, a = x + px * 2.22 + (more or 0), Seg(k, 0.3, 1)
+  if type(col[1]) == "table" then Bands(tx, y, Width(TEXT, px), px, col, function(c) Letters(tx, y, px, c, a) end)
+  else Letters(tx, y, px, col, a, flat) end
 end
 
 ---------------------------------------------------------------------------
@@ -107,12 +148,31 @@ end
 -- its paper, front: over everything; t: seconds since it began (below 0 before), k: 0 to 1 over LEN
 ---------------------------------------------------------------------------
 local L = {}
-L.notes = { more = 27, swings = true, front = function(P, _, k)
-  local y = P.ib + 25
-  Pen.Shade(0, y - 6, 100, 17, 0.42 * Seg(k, 0, 0.5))
-  Line(P, -Kit.LookWidth(15.5) / 2, y, 15.5, k, DARK)
+L.notes = { more = 35, swings = true, front = function(P, t, k) -- the pen finishes with a stroke under it
+  local px, y = 18, P.ib + 27
+  local w = Kit.LookWidth(px)
+  local x = -w / 2
+  Pen.Shade(0, y - 6, 112, 20, 0.46 * Seg(k, 0, 0.5))
+  Line(P, x, y, px, k, PEN)
+  local u = EaseInOut(Seg(t, LEN - 0.02, LEN + 0.3))
+  Reveal("lookStroke", x, y, w, u, 30, 154)
+  if u > 0 and u < 1 then Pen.Glow(x + 3 + (w - 4) * u, y + 8.6 - 2.4 * sin(u * 3) + 1.1 * sin(u * 7.5), 8, TIPS.notes[2], 0.7) end
 end }
-L.story = { swings = true, front = function(P, _, k) Line(P, P.tx - 1, P.y0 + P.ib + 24, 15.5, k, DARK, nil, 5) end }
+L.story = { swings = true, front = function(P, t, k) -- a tendril runs on under the words, with two small leaves
+  local px, x, y = 17, P.tx - 1, P.y0 + P.ib + 25
+  Line(P, x, y, px, k, VINE, nil, 5)
+  local x0, w = x + px * 1.72 + 8, Kit.LookWidth(px) + 5 - px * 1.72 - 2
+  local u = EaseInOut(Seg(t, LEN - 0.1, LEN + 0.35))
+  Reveal("lookTendril", x0, y, w, u, 30, 118)
+  for i = 1, 2 do
+    local at, an, s = i == 1 and 0.3 or 0.66, i == 1 and 0.62 or 0.5, i == 1 and 0.8 or 0.95
+    local q = EaseOut(Seg(u, at, at + 0.2))
+    if q > 0 then
+      Pen.Save(); Pen.Move(x0 + w * at / 0.86, y + 7 + 1.5 * sin(at * 9)); Pen.Turn(an + 0.06 * sin(P.t * 1.5 + at * 9)); Pen.Size(s * q)
+      Pen.Pic("lookLeaf", 0, 0); Pen.Restore()
+    end
+  end
+end }
 -- a ribbon laid round the notice, then the wax pressed on it
 L.bounty = { back = function(P, _, k)
   local W, H = 206, 21
@@ -130,9 +190,9 @@ L.bounty = { back = function(P, _, k)
   end
 end }
 -- a torn slip that was lying under the page is pulled out below it
-L.journal = { more = 30, under = function(P, _, k)
+L.journal = { more = 30, under = function(P, t, k)
   local w, H, B = min(P.W - 6, 172), 52, P.T + P.H
-  local u, px = EaseOut(Seg(k, 0, 0.55)), Fit(14.5, w - 18)
+  local u, px = EaseOut(Seg(k, 0, 0.55)), Fit(15.5, w - 12)
   local y = B - H + 3 + 29 * u - 4 * (1 - u)
   Pen.Save(); Pen.Move(-P.W / 2, P.T + P.H / 2); Pen.Turn(-0.014); Pen.Move(P.W / 2, -P.T - P.H / 2)
   Pen.Move(0, y + H); Pen.Turn(0.024 * u); Pen.Move(0, -y - H)
@@ -140,6 +200,7 @@ L.journal = { more = 30, under = function(P, _, k)
   Pen.Fit("lookSlip", -w / 2 - 12 * s, y - 12, 196 * s, 76)
   Pen.Fit("fadeD", -w / 2 + 3, B - 2, w - 6, 11, 0.6, C "#3c220a")
   Line(P, -Kit.LookWidth(px) / 2, y + H - 10, px, Seg(k, 0.32, 1), INK, true)
+  Reveal("lookUnder", -Kit.LookWidth(px) / 2 + px * 2.2 - 1, y + H - 4.8, Width(TEXT, px) + 2, EaseInOut(Seg(t, LEN, LEN + 0.2)), 16, 107)
   Pen.Restore()
 end }
 -- a second, smaller flag drops out from behind the banner and is caught by its two cords
@@ -172,63 +233,68 @@ L.banner = { more = 46, under = function(P, t)
     end
   end
   Pen.Move(x, base); Pen.Turn(-sw); Pen.Move(0, -base)
-  Pen.Pic("lookPennon", 0, top)
-  local px = 14
-  while px > 9 and Width(TEXT, px) > W - 48 do px = px - 0.25 end
-  local x0 = -(32 + Width(TEXT, px)) / 2
-  Hanger(P, x0 + 12.5, top + 15.2, 26, 1)
-  OnCloth(x0 + 32, top + 20, px)
+  local q = max(2, P.q)
+  Pen.Pic("lookPennon" .. q, 0, top)
+  local px = 14.5
+  while px > 9 and Width(TEXT, px) > W - 46 do px = px - 0.25 end
+  local x0 = -(33 + Width(TEXT, px)) / 2
+  Hanger(P, x0 + 14.5, top + 15.6, 24, 1)
+  Say(TEXT, x0 + 33, top + 20, px, THREAD[q], "left") -- sewn in the banner's thread
   for s = -1, 1, 2 do Pen.Pic("lookRing", s * (W / 2 - 7), top + 3.4) end
   Pen.Restore()
 end }
 -- the lock's window: a drum behind it turns, and the lit side comes up
 L.vault = { early = true, front = function(P, t)
-  local w, h, a = 176, 22, Seg(P.n, 0, 0.3)
-  local x, y, turn = -w / 2, P.py + 71 + (1 - EaseOut(a)) * 5, 0.42
+  local w, h, a = 184, 23, Seg(P.n, 0, 0.3)
+  local x, y, turn = -w / 2, P.py + 70.5 + (1 - EaseOut(a)) * 5, 0.42
   Pen.Save(); Pen.Fade(a)
   Pen.Pic("lookWin", x, y)
   local u = t < 0 and 0 or t < turn and EaseInOut(t / turn) * 1.06 or 1 + 0.06 * cos((t - turn) * 30) * exp(-(t - turn) * 13)
   Pen.Clip(x, y, w, h)
-  if u < 1 then for i = 0, 11 do Pen.Rect(x + 8 + i * 14.6, y - h * u + 4, 1.4, h - 8, WHITE, 0.05) end end
+  if u < 1 then for i = 0, 11 do Pen.Rect(x + 8 + i * 15.3, y - h * u + 4, 1.4, h - 8, WHITE, 0.05) end end
   if u > 0 then
-    local yy, px = y + h * (1 - u), 13.5
+    local yy, px, e = y + h * (1 - u), 14.5, t - turn
     Pen.Fit("lookDrum", x, yy, w, h + 3)
     while px > 9 and Width(TEXT, px) > w - 40 do px = px - 0.25 end
     local x0 = -(29 + Width(TEXT, px)) / 2
-    Hanger(P, x0 + 11, yy + h / 2 + 1.4, 22, Seg(t, 0, LEN))
-    OnCloth(x0 + 29, yy + h / 2 + 4.8, px)
+    if e > 0 then Pen.Save(); Pen.Move(0, yy + h / 2); Pen.Size(1, 0.2); Pen.Glow(0, 0, w * 0.56, WARM, 0.3 + 0.55 * exp(-e * 3.2)); Pen.Restore() end
+    Hanger(P, x0 + 11, yy + h / 2 + 1.4, 22, 1)
+    Kit.Metal(TEXT, x0 + 29, yy + h / 2 + 5, px, BRIGHT)
+    Kit.Sheen(e - 0.12, x0, 29 + Width(TEXT, px), yy + h / 2 + 5, px, x0 + 29)
   end
   Pen.Fit("lookWinIn", x, y, w, h)
   Pen.ClipEnd()
   Pen.Restore()
 end }
 -- a tab pushed up from behind the panel
-L.bars = { over = 24, late = 0.3, under = function(P, _, k)
-  local px = 13.5
+L.bars = { over = 24, late = 0.3, under = function(P, t, k)
+  local px = 14
   local w, u = Kit.LookWidth(px) + 20, EaseOut(Seg(k, 0, 0.5))
   local x, y = P.xr - 1 - w, P.py - 23 * u
   if u <= 0 then return end
   Pen.Clip(x - 8, P.py - 40, w + 16, 41)
   Pen.Nine("lookTab", x - 1.6, y - 1.6, w + 3.2, 37)
-  Line(P, x + 10, y + 16.6, px, Seg(k, 0.08, 0.8), CLOTH)
+  Line(P, x + 10, y + 16.6, px, Seg(k, 0.08, 0.8), YELLOW)
+  Kit.Sheen(t - LEN, x + 10, w - 20, y + 16.6, px, x + 10 + px * 2.22)
   Pen.Save(); Pen.Move(0, P.py + 1); Pen.Size(1, -1); Pen.Fit("fadeD", x, 0, w, 8, 0.55, BLACK); Pen.Restore()
   Pen.ClipEnd()
 end }
 -- a card slid into the case's brass label holder
 L.velvet = { early = true, front = function(P, t)
-  local w, h, px = 146, 21, 12.5
-  local x, y = -w / 2, P.ib + 11
+  local w, h, px = 150, 22, 13.5
+  local x, y = -w / 2, P.ib + 10.5
   Pen.Save(); Pen.Fade(Seg(P.n, 0, 0.3))
   Pen.Pic("lookHoldB", x, y)
   if t > 0 then
     local bump = t > 0.3 and 0.8 * sin((t - 0.3) * 40) * exp(-(t - 0.3) * 16) or 0
     local cx = x + (1 - Clamp(t / 0.42)) ^ 2.4 * (w + 4) + bump
     Pen.Clip(x, y, w, h)
-    Pen.Pic("lookCard", cx, y)
+    Pen.Pic("lookCard" .. max(2, P.q), cx, y)
     while px > 9 and Width(TEXT, px) > w - 36 do px = px - 0.25 end
     local x0 = cx + (w - 27 - Width(TEXT, px)) / 2
     Hanger(P, x0 + 10.5, y + h / 2 + 1.2, 21, 1)
-    OnCloth(x0 + 27, y + h / 2 + 4.6, px)
+    Kit.Metal(TEXT, x0 + 27, y + h / 2 + 4.8, px, BRIGHT)
+    Kit.Sheen(t - 0.55, x0, 27 + Width(TEXT, px), y + h / 2 + 4.8, px, x0 + 27)
     Pen.ClipEnd()
   end
   Pen.Pic("lookHoldF", x, y)
@@ -237,7 +303,7 @@ end }
 -- one coin of the heap is struck with the hanger: it is tossed up, turns over and stays on the strap
 local function Toss(P, t)
   local g = 1000
-  local xl = 4 - (37 + Width(TEXT, 14)) / 2
+  local xl = 4 - (37 + Width(TEXT, 14.5)) / 2
   local x0, y0, x1, y1, up = xl - 6, P.qy + 14, xl + 15 + (P.give or 0), P.qy + P.sh - 21.5, P.qy - 40
   local ta, tb = sqrt(2 * (y0 - up) / g), sqrt(2 * (y1 - up) / g)
   local T = ta + tb
@@ -257,14 +323,19 @@ L.strap = { under = function(P, t)
 end, front = function(P, t)
   local x, y, d, an, e, up, tx = Toss(P, t)
   if not up then Struck(x, y, d, an, e) end
-  Letters(tx + (P.give or 0), P.qy + P.sh - 16.5, 14, DARK, Seg(e, 0, 0.4))
+  if e <= 0 then return end
+  local px, y, w = 14.5, P.qy + P.sh - 16.3, Width(TEXT, 14.5)
+  tx = tx + (P.give or 0)
+  Bands(tx, y, w, px, GOLD, function(c) Letters(tx, y, px, c, Seg(e, 0, 0.4)) end)
+  Kit.Sheen(e - 0.45, tx, w, y, px, tx)
 end }
 -- a spark draws it, and the words burn in after it
-L.embers = { more = 28, late = 0.3, front = function(P, t, k)
-  local px = 15.5
-  local w, x, y = px * 1.72, -Kit.LookWidth(px) / 2, P.ib + 26
+L.embers = { more = 31, late = 0.3, front = function(P, t, k)
+  local px, q = 18, max(2, P.q)
+  local w, x, y = px * 1.72, -Kit.LookWidth(px) / 2, P.ib + 27
+  local cold = Pen.Mix(FIRE[q], HOT[q], 0.4)
   local warm = 0.16 + 0.12 * Pen.Noise(P.t * 1.1, 77) + 0.25 * exp(-t * 3)
-  Pen.Glow(x + w / 2, y - px * 0.3, w * 0.85, FIRE[max(2, P.q)], warm * Clamp(k * 2))
+  Pen.Glow(x + w / 2, y - px * 0.3, w * 0.85, FIRE[q], warm * Clamp(k * 2))
   Hanger(P, x + w / 2, y - px * 0.3, w, EaseInOut(Seg(k, 0, 0.55)))
   local n = #TEXT
   for pass = 1, 2 do
@@ -274,8 +345,8 @@ L.embers = { more = 28, late = 0.3, front = function(P, t, k)
       if a > 0 and ch ~= " " then
         local cx = x + px * 2.22 + (i > 1 and Width(TEXT:sub(1, i - 1), px) or 0)
         local heat = Clamp(0.35 + 0.3 * Pen.Noise((i - 1) * 2.1, P.t * 1.3) + 1.2 * exp(-(t - at * LEN) * 10))
-        if pass == 1 then Pen.Glow(cx + 4, y - 5, px * 0.8, BURNLIGHT, 0.12 + 0.22 * heat)
-        else Say(ch, cx, y, px, Pen.Mix(BURN, HEART, 0.06 + 0.7 * heat), "left", a) end
+        if pass == 1 then Pen.Glow(cx + 4, y - 5, px * 0.8, FIRE[q], 0.14 + 0.26 * heat)
+        else Say(ch, cx, y, px, Pen.Mix(cold, HOT[q], 0.06 + 0.7 * heat), "left", a) end
       end
     end
   end

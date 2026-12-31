@@ -34,7 +34,7 @@ DopamineLoot/            the addon; load order in DopamineLoot.toc
                            canvas-like pen in mockup px), Shared.lua (ns.StyleKit: stat changes, opening, what landings leave), one file each
   LootStack.lua            the new popups' older ones and small finds as one line each (drawn by PopupStyles/Strips.lua), newest first
   LootShow.lua             the new popup: landing, measured 3D item, then its style; one at a time, preview in the settings
-  ClothesRail.lua          a new look without the item: up to three pieces on a rail, 3D on hangers (stage "looks"; ns.LOOK = heading color)
+  ClothesRail.lua          a new look without the item: up to three pieces on a rail, 3D on hangers (stage "looks"; ns.LOOK = heading colors)
   Appearances.lua          spots new looks (TRANSMOG_COLLECTION_SOURCE_ADDED): marks the item's popup (item.look) or plays the rail;
                            PopupStyles/NewLook.lua puts the hanger and "New appearance" on each style (art: tools/styles/look.js)
   WhatsNew.lua             what the What's new window says, one entry per release (tools/check-release-notes.sh wants it before a release)

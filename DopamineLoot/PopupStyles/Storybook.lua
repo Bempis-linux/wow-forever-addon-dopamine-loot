@@ -38,11 +38,11 @@ function S.lay(P)
   local w = Width(P.ch, 1, "M")
   P.big = min(T * 0.6 / 0.69, T * 0.68 / w)
   local N = #g.stats
-  P.low = P.look and 33 or 0 -- (NewLook.lua has a line there)
+  P.low = P.look and 42 or 0 -- (NewLook.lua has a line there)
   P.vl = 26 + P.low + max(0, N - 1) * ROW
   P.nw, P.lw = 0, 0
   for _, s in ipairs(g.stats) do P.nw, P.lw = max(P.nw, Width(Kit.Num(s[1]), 17)), max(P.lw, Width(s[2], 14)) end
-  P.W1 = max(P.tx - P.bx + max(f.w, 5 + Kit.ShortWidth(g, 14), P.look and Kit.LookWidth(15.5) or 0), 59 + P.nw + P.lw)
+  P.W1 = max(P.tx - P.bx + max(f.w, 5 + Kit.ShortWidth(g, 14), P.look and Kit.LookWidth(17) + 5 or 0), 59 + P.nw + P.lw)
   -- the vine: down the margin in slow, uneven bends, with a curl at its foot
   local pts, r = {}, q * 1.7
   for y = 0, P.vl, STEP do pts[#pts + 1] = { sin(y * 0.062 + r) * 3.1 * min(1, y / 16) + sin(y * 0.021 + r) * 1.4, y } end
