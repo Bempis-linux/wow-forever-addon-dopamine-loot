@@ -413,7 +413,7 @@ Strip("embers", 236, 30, 5, nil, {
       local before = ""
       l.gl = {}
       for ch in l.s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-        if ch ~= " " then l.gl[#l.gl + 1] = { c = ch, x = Width(before, l.px, "M"), w = Width(ch, l.px, "M") } end
+        if ch ~= " " then l.gl[#l.gl + 1] = { c = ch, x = Pen.At(before, ch, l.px, "M"), w = Width(ch, l.px, "M") } end
         before = before .. ch
       end
       P.wide = max(P.wide, Width(l.s, l.px, "M"))

@@ -386,6 +386,10 @@ function Pen.Width(s, px, face)
   end
   return w * per
 end
+-- Where a letter begins when a text is written one letter at a time: before is the text up to it. The game adds the room of
+-- the dark edge to every text it measures and leaves out a space at the end, so the width of "N" alone put a gap after it
+-- ("N ew appearance", seen in game 2026-12-31). Measured with the letter, less the letter, both fall away
+function Pen.At(before, ch, px, face) return before ~= "" and Pen.Width(before .. ch, px, face) - Pen.Width(ch, px, face) or 0 end
 function Pen.ForgetWidths() widths.F, widths.M = {}, {} end
 
 -- al: "left", "right" or "center". flat: no dark edge (ink on paper). pop: grows the text without a new font size

@@ -91,7 +91,7 @@ local function Letters(x, y, px, col, k, flat) -- one after another, as they are
     local a = Seg(k, (i - 1) / n * 0.75, (i - 1) / n * 0.75 + 0.25)
     if a <= 0 then return end
     local ch = TEXT:sub(i, i)
-    if ch ~= " " then Say(ch, x + (i > 1 and Width(TEXT:sub(1, i - 1), px) or 0), y, px, col, "left", a, "F", flat) end
+    if ch ~= " " then Say(ch, x + Pen.At(TEXT:sub(1, i - 1), ch, px), y, px, col, "left", a, "F", flat) end
   end
 end
 local function OnCloth(x, y, px) -- printed on cloth: no edge, a dark lip
@@ -343,7 +343,7 @@ L.embers = { more = 31, late = 0.3, front = function(P, t, k)
       local at, ch = 0.42 + (i - 1) / n * 0.4, TEXT:sub(i, i)
       local a = Seg(k, at, at + 0.08)
       if a > 0 and ch ~= " " then
-        local cx = x + px * 2.22 + (i > 1 and Width(TEXT:sub(1, i - 1), px) or 0)
+        local cx = x + px * 2.22 + Pen.At(TEXT:sub(1, i - 1), ch, px)
         local heat = Clamp(0.35 + 0.3 * Pen.Noise((i - 1) * 2.1, P.t * 1.3) + 1.2 * exp(-(t - at * LEN) * 10))
         if pass == 1 then Pen.Glow(cx + 4, y - 5, px * 0.8, FIRE[q], 0.14 + 0.26 * heat)
         else Say(ch, cx, y, px, Pen.Mix(cold, HOT[q], 0.06 + 0.7 * heat), "left", a) end

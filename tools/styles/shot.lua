@@ -20,7 +20,8 @@ function R:SetPoint(p, _, _, x, y) assert(not self._pt or self._pt[1] == p, "two
 function R:SetSize(w, h) assert(w > 0 and h > 0 and w == w); self._w, self._h = w, h end
 function R:SetFont(f, px, fl) assert(f and px > 0); self._font, self._px, self._flags = f, px, fl end
 function R:SetText(s) assert(self._font); self._s = s end
-function R:GetStringWidth() return Measure(self._font, self._s) * self._px end
+-- as the game measures: a space at the end does not count, and the dark edge takes room round every text, long or short
+function R:GetStringWidth() return Measure(self._font, (self._s:gsub("%s+$", ""))) * self._px + (self._flags == "OUTLINE" and 3 or 0) end
 function R:SetTextScale(k) assert(k > 0); self._pop = k end
 function R:SetFrameLevel(n) self._lv = n end function R:SetClipsChildren(on) self._clip = on end
 function R:CreateMaskTexture() return setmetatable({}, R) end function R:SetAllPoints() end

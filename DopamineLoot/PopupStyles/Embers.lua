@@ -41,7 +41,7 @@ function S.lay(P)
     widest = max(widest, w)
     local before = ""
     for ch in Letters(s) do
-      local x = -w / 2 + Width(before, px, "M")
+      local x = -w / 2 + Pen.At(before, ch, px, "M")
       before = before .. ch
       if ch ~= " " then
         P.gl[#P.gl + 1] = { c = ch, x = x, w = Width(ch, px, "M"), li = li, y = P.base + (li - 1) * px * LEAD, h = 0 }
