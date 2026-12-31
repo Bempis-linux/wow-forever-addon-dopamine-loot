@@ -34,7 +34,7 @@ end
 local front, back, driver
 local pools, effects, parts = {}, {}, {}
 
-local EndEffect
+local EndEffect, Put
 local home -- the box the layers are in now: a settings page's preview, or nil for the screen
 local function Layers(strata, box)
   if not front then
@@ -83,7 +83,7 @@ local function Get(where, file, blend, sub)
   t:Show()
   return t
 end
-local function Put(t)
+function Put(t)
   if not t then return end
   t:Hide()
   t:ClearAllPoints()
