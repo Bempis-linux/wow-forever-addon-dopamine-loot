@@ -99,6 +99,7 @@ deprecated/asset-check/  the dev tools taken out for 1.0: /dl assets page and /d
 deprecated/xpbar-probe/  the 1.5.0 XP bar probe page (XPBarTest.lua, README); not loaded
 .pkgmeta, .github/       release packaging: BigWigs packager; a pushed v* tag builds the GitHub release zip
 CHANGELOG.md             player-facing release notes (the packager uses it as the release changelog)
+docs/direction.md        the feel to protect, the look back at 1.7.0, the next signature theme
 docs/curseforge.md       CurseForge listing copy (summary, description, categories) checked against its moderation rules
 docs/issues.md           how GitHub issues and player requests are handled (labels, milestones, close on release)
 reports/                 daily feedback reports from the scheduled task (gitignored: they quote player handles)
@@ -114,6 +115,8 @@ reports/                 daily feedback reports from the scheduled task (gitigno
 
 ## Workflow
 
+- Before any pitch, mockup or polish: read `docs/direction.md` (the PS1/Spyro feel; label each idea retro or cinematic
+  and let the user choose).
 - Before every in-game test and every push: `wow-preflight`.
 - After the user tests: `wow-test-debug`.
 - Unsure an API exists on the target client: `wow-api-researcher` agent.
