@@ -189,6 +189,9 @@ horizontal line like our gold one. So check every ending for ellipses drawn on t
 - From the check: a best item that stays on the line while others slide through it reads as icons clipping; bright white lights in a row read
   as a dashed wire, so common ones stay dim and uneven.
 
+**Both kept (2027-01-01).** The finales are complete, nine in all: Mail Sort, Magnet, Snapper, Mimic, Checkout, Reel In, Fireworks, and the calm
+ones Glide and Glimmer. The polish pass waits for how loot falls, looks and settles (thread "Give falling loot real weight").
+
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
 Then recheck every finale on a flat spread, above all the ones shown with a pile on "Every item on its own" (Snapper, Mimic, Reel In, Fireworks,

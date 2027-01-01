@@ -1,6 +1,6 @@
 # Session state — Dopamine Loot
 
-- **Loot rain remaster (1.8.0)**: mockups. Picked: Magnet (Round field), Slingshot (Three hits), the biting bag (Snapper and Mimic). Mail Sort is a keeper too. Shadow Grab and Swallowed were dropped (2027-01-01). Finales Fireworks, Reel In and Checkout are locked too (rain-finales-r2.html). One calm finale is still open: Glide or Glimmer (rain-calm-r1.html). Full polish and sounds once the ideas are locked. Read docs/loot-rain.md. No addon code changed.
+- **Loot rain remaster (1.8.0)**: mockups. Picked: Magnet (Round field), Slingshot (Three hits), the biting bag (Snapper and Mimic). Mail Sort is a keeper too. Shadow Grab and Swallowed were dropped (2027-01-01). Finales Fireworks, Reel In and Checkout are locked too (rain-finales-r2.html). The calm ones Glide and Glimmer are both kept (rain-calm-r1.html), so the nine finales are complete; their polish waits for the falling-loot work (thread "Give falling loot real weight"). Full polish and sounds once the ideas are locked. Read docs/loot-rain.md. No addon code changed.
 
 _Last checkpoint: 2026-12-31. 1.6.1 released (tag v1.6.1, on 1.6.0 plus the level-up fix only: main also holds #5, which
 ships with 1.7.0); 1.7.0 under way (#5 done; plan docs/release-1.7.md). Read this first, then
