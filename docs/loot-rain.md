@@ -175,6 +175,20 @@ horizontal line like our gold one. So check every ending for ellipses drawn on t
 - From the check: bars of falling heights read as a skyline, one even height with uneven widths reads as a barcode; bars that let go of the line
   and fade from the foot up read as dripping; common pieces on a huge haul get only a lit edge, or the scans merge into one pale mass.
 
+**Locked 2027-01-01:** Checkout, Reel In and Fireworks (with Mail Sort, Magnet, Snapper and Mimic that makes seven finales).
+
+## The calm finale, round 1: Glide and Glimmer (2027-01-01)
+
+`docs/mockups/rain-calm-r1.html`. The user wants one really calm and/or quick finale. On this page the loot lies as in the game: one flat row
+(`Core.Slot`), 40 pieces at most.
+
+- **Glide** (1.1 s): a soft light runs along the gold line and what it passes slides into the bag in one ripple, near pieces first. The best item
+  floats just above the line, lets the rest pass under it, and goes in last with a soft glow.
+- **Glimmer** (0.9 s): the loot sinks into the gold line and leaves only its light. One glint runs along the line, picks the lights up, takes the
+  best item's color and slips into the bag.
+- From the check: a best item that stays on the line while others slide through it reads as icons clipping; bright white lights in a row read
+  as a dashed wire, so common ones stay dim and uneven.
+
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
 Then recheck every finale on a flat spread, above all the ones shown with a pile on "Every item on its own" (Snapper, Mimic, Reel In, Fireworks,
