@@ -1,9 +1,25 @@
 # Loot rain: weight and reactions (1.8.0)
 
-Page: `docs/mockups/rain-weight-r2.html` (round 1: `rain-weight-r1.html`), also https://claude.ai/artifact/RTu6fCg4R7Hnzxu75KPQB9. Sources and checks: project folder `1.8.0/loot-weight/` (`src/weight.js` the physics, `src/fx.js` the effects;
+Page: `docs/mockups/rain-weight-r3.html` (earlier: `rain-weight-r1.html`, `-r2.html`), also https://claude.ai/artifact/RTu6fCg4R7Hnzxu75KPQB9. Sources and checks: project folder `1.8.0/loot-weight/` (`src/weight.js` the physics, `src/fx.js` the effects;
 `build.py`, `tools/check.js <time step>`, `tools/strip.js`).
 
-## Round 2 (2027-01-01): waiting for a verdict
+## Round 3 (2027-01-01): waiting for a verdict
+Round 2's verdict: most switches show no visible difference, so make them noticeable or replace them. Also asked for: a retro take beside the
+current one (the feel of a PS1 platformer: bright, bouncy, toy-like, snappy; not pixelated art), as a comparison, not for everything.
+
+- **Six effects instead of ten** (`src/fx.js`): Trails (every item but gray, and coins), Hit stars (was Material hits + Rarity burst), Line wave (every
+  landing, the loot rides it), Coin show (was Coin flicker + Coin spin, all coins), Row hop (was Traveling shine + Last glint), Good loot floats
+  (replaces Breathing glow). Speed stretch is part of the weight now. Balanced = Trails, Line wave, Coin show, Row hop.
+- **Measured** with `tools/vis.js` (one effect off against on, purple Fountain): the changed part of the picture went from 0 to 0.7 item areas on
+  average for eight of the ten to 0.9 to 4.4 for all six; each is clearly visible for about one second or more of four.
+- **One strength:** the stronger one of round 2, for New and Retro.
+- **Retro** (`class Retro`, `S.look`): hard-edged stars, a flat hoop for the shockwave, copies of the item as the trail, a stepped beam, more bounce in
+  every material, and a chime that climbs as the loot goes into the bag.
+- **Compare** on each effect plays it alone, off above on. With Row hop or Good loot floats on, the loot lies about half a second longer.
+
+For the build: the copies are extra textures (up to 8 per good item, 4 per white, 3 per coin), so count them at 40 pieces.
+
+## Round 2 (2027-01-01): replaced by round 3
 Round 1's verdict: the weight makes sense, but it is hard to tell from today; clearly better and still recognizable, no insane bump; pieces bump
 into each other awkwardly while settling; all ten effects as switches, with presets. The user picks a strength and which effects stay.
 
