@@ -149,4 +149,18 @@ Magnet (Round field), Snapper, Mimic.
 For the polish pass: the user thinks a 3D floor looks odd with the action bars (said about Zero Gravity), and would rather have a
 horizontal line like our gold one. So check every ending for ellipses drawn on the ground.
 
+## Finales round 1: Fireworks and Reel In (2027-01-01)
+
+`docs/mockups/rain-finales-r1.html`. Asked for because Snapper and Mimic are basically the same. Light and the flat gold line, no ground.
+
+- **Fireworks** (about 5 s): a spark from the bag runs back along the gold line and lights the loot; it goes up piece by piece (17 launches at
+  most, big hauls go up in bundles), bursts in its rarity color, and each burst runs together into one body of light that goes to the bag. The best
+  item waits alone until the sky is empty, then goes up as the biggest burst, draws its light back in and dives into the bag.
+- **Reel In** (about 3.3 s): the bag bites the end of the gold line and hauls it in, in three pulls, with the loot riding on it. The best item digs
+  in, the line's end catches on it, the rest is thrown into the bag. Tug, quiet, snap; the item flies up, lights up, dives. The line shoots back out.
+- From the check: many parallel sparks going down to the bag read as rain (so one body per burst); the release belongs on the item and clear of the
+  count, not on the bag; a line that gets thinner under tension reads as a wire (so it gets thicker and hotter).
+- Not the dropped "Firework" way for loot to come in: this is an ending.
+- Next: Checkout, a third finale (the gold line as a conveyor belt, each item scanned in its rarity color).
+
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
