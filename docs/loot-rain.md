@@ -111,7 +111,7 @@ Round 2, `rain-bite-r2.html` (user: more items should mean more bites, with a ca
 pieces on the ground, up to 16 and the last one. Past that the bag swells and each bite takes more. Bites and seconds (Snapper / Mimic):
 small haul 4, 2.7 / 2.9 s; big mailbox 9, 3.3 / 3.5 s; every item on its own 17 (up to 29 pieces a bite, three passes), 4.4 / 4.5 s.
 
-## Shadow Grab and Swallowed, round 1 (2026-12-31): waiting for the user
+## Shadow Grab and Swallowed, round 1 (2026-12-31): dropped
 
 `docs/mockups/rain-dark-r1.html`, source `dark.js`.
 
@@ -129,7 +129,7 @@ look a little like waves on the biggest haul.
 Verdict on round 1: Shadow Grab "prett cool but maybe leans too far away from popups"; for Swallowed "the ground was kinda cool but the
 swallow st the end i didnt like too much". General: no added earth effects, in line with the old popups, more like Overcharge's explosion.
 
-## Shadow Grab and Swallowed, round 2 (2026-12-31): waiting for the user
+## Shadow Grab and Swallowed, round 2 (2026-12-31): dropped
 
 `docs/mockups/rain-dark-r2.html`, source `blast.js` (on top of `dark.js`). The best piece now stays in the ending and goes in last.
 
@@ -142,5 +142,11 @@ swallow st the end i didnt like too much". General: no added earth effects, in l
 
 Critic: the swell was one smooth dome (now low, uneven lobes with the piece half in it), the bag's blast lost the loot (the best piece now
 comes back out), rings and column ended as thin wires (now gone before that), the light covered the count.
+
+Verdict on round 2 (2027-01-01): "im not really likeing shadow and swallowed". Both are out, every version. Endings still in: Mail Sort,
+Magnet (Round field), Snapper, Mimic.
+
+For the polish pass: the user thinks a 3D floor looks odd with the action bars (said about Zero Gravity), and would rather have a
+horizontal line like our gold one. So check every ending for ellipses drawn on the ground.
 
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
