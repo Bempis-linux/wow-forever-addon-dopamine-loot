@@ -163,4 +163,16 @@ horizontal line like our gold one. So check every ending for ellipses drawn on t
 - Not the dropped "Firework" way for loot to come in: this is an ending.
 - Next: Checkout, a third finale (the gold line as a conveyor belt, each item scanned in its rarity color).
 
+## Finales round 2: Checkout (2027-01-01)
+
+`docs/mockups/rain-finales-r2.html` (Checkout, with Reel In and Fireworks unchanged beside it).
+
+- **Checkout** (about 3.6 s): a light runs out of the bag along the gold line and sets it rolling as a belt with small arrows. Each piece gets its
+  kick as the belt's head reaches it; the best item is bounced to the back of the queue. A standing light scans every piece in its rarity color
+  and it hops into the bag, faster and faster. The best item stops the belt, the light recoils and dims, scans it slowly in its color, and it rings
+  up: a barcode of light stands on the line on both sides of it. It dives, and the bars drop into the line and run after it.
+- While it plays, the coin and item count sits left of the bag slots, out of the loot's way.
+- From the check: bars of falling heights read as a skyline, one even height with uneven widths reads as a barcode; bars that let go of the line
+  and fade from the foot up read as dripping; common pieces on a huge haul get only a lit edge, or the scans merge into one pale mass.
+
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
