@@ -175,4 +175,9 @@ horizontal line like our gold one. So check every ending for ellipses drawn on t
 - From the check: bars of falling heights read as a skyline, one even height with uneven widths reads as a barcode; bars that let go of the line
   and fade from the foot up read as dripping; common pieces on a huge haul get only a lit edge, or the scans merge into one pale mass.
 
+**For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
+rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
+Then recheck every finale on a flat spread, above all the ones shown with a pile on "Every item on its own" (Snapper, Mimic, Reel In, Fireworks,
+Checkout).
+
 Not decided: unstacking stacks, how much is shown, and warnings at the extremes.
