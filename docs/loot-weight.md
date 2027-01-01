@@ -1,9 +1,24 @@
 # Loot rain: weight and reactions (1.8.0)
 
-Page: `docs/mockups/rain-weight-r1.html`, also https://claude.ai/artifact/RTu6fCg4R7Hnzxu75KPQB9. Sources and checks: project folder `1.8.0/loot-weight/` (`src/weight.js` is the new part;
+Page: `docs/mockups/rain-weight-r2.html` (round 1: `rain-weight-r1.html`), also https://claude.ai/artifact/RTu6fCg4R7Hnzxu75KPQB9. Sources and checks: project folder `1.8.0/loot-weight/` (`src/weight.js` the physics, `src/fx.js` the effects;
 `build.py`, `tools/check.js <time step>`, `tools/strip.js`).
 
-## Round 1 (2027-01-01): waiting for a verdict
+## Round 2 (2027-01-01): waiting for a verdict
+Round 1's verdict: the weight makes sense, but it is hard to tell from today; clearly better and still recognizable, no insane bump; pieces bump
+into each other awkwardly while settling; all ten effects as switches, with presets. The user picks a strength and which effects stay.
+
+- **Two strengths** beside today (`S.amt` .5 and 1, `PUSH` per rarity, nearly nothing for gray and white): a harder drop, a squash (armor, ore and
+  weapons stay stiffer), a freeze of .05 to .11 s on landing, a small hop out of it, and higher hops next to it (at most 2.3 and 3.7 items high).
+- **No more pushing:** `claim()` gives every piece its own free place while it is in the air; it lands there or bounces the last bit toward it. The
+  middle is kept for the best item. Neighbors hop because of the hit (`shock`, `hop`), up and back to the same place. Pieces never collide.
+  Counted in the full purple Fountain at 1366 px: changes of direction on the line went from about 1600 to about 35.
+- **Ten effects** (`src/fx.js`, `FXS`), each `S.fx[key]`; presets `PRESETS`: Classic (none), Balanced (Line ripple, Ribbon trails, Coin spin,
+  Traveling shine; the default), Everything. Rarity burst replaces the round shockwaves; Ribbon trails replace the ghost squares and the falling
+  streak; Traveling shine replaces the random sparkles.
+
+For the build: squash and ribbons need textures placed by their corners, as `Landing.lua` does. At 960 px a full haul still overlaps by up to 14 px.
+
+## Round 1 (2027-01-01): replaced by round 2
 Asked for: today's loot next to loot with real weight that reacts to other loot. Not in this round (later steps): density, effects, sound.
 
 - **Today** (`class Today`) is `RainCore.Slot` + `Rain.lua` Update ported as they are: one flat row, pieces pass through each other, then slide to
