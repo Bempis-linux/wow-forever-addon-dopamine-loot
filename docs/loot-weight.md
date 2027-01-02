@@ -104,3 +104,13 @@ Skipping Stones, Fake-Out and Ricochet, picked by the user from the pitches with
 - **Ricochet**: a wall only shows where something hits it. The loot drops at its next wall after 1.7 s, so the best one bounces on alone.
 - No star shapes, floor rings or cracks; the gold line keeps its normal strength and only bends. Placeholder sounds, never listened to.
 - Critic: the best item hopped instead of skimming, the gray one didn't clearly land last, the best one had no solo in Ricochet. All three fixed.
+
+### Second takes of Fake-Out and Ricochet (2027-01-02)
+
+The user dropped Skipping Stones and kept Fake-Out and Ricochet as they are (`docs/mockups/loot-rain-starts-motion-kept.html`), with room to improve.
+`docs/mockups/loot-rain-starts-motion.html` plays each kept one beside a second take:
+- **Fake-Out**: the gold line goes out in the silence; the crash throws up the whole line; the gray item bonks off the best item's head and lands
+  last, and the best item's name waits for that knock.
+- **Ricochet**: the walls warm up with every hit, then fly off outward and the loot drops. The best item stays in a box that closes in with every
+  bounce until it is stuck, gets squeezed, pops out and slams down. Loot squashes against the walls.
+- Critic: the gray item landed in another item on a full phone line, the walls faded instead of giving way, the stuck item jittered. All fixed.
