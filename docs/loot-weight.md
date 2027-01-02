@@ -56,7 +56,8 @@ neighbours (sorted by x); 40 pieces at most, as today. Not measured in the game 
 ## Sixteen retro loot ideas (2027-01-02)
 
 The user found round 3's retro look not quite there and picked from pitches inspired by PS1, N64, GameCube, Spyro and Crash pickups. All sixteen go on
-one compare page (any two on the same haul, today's loot as a third, keep / maybe / drop). First nine: Float & Spin, Gem Shells, Coin Lines, Blink Out,
+one compare page (any two on the same haul, today's loot as a third, keep / maybe / drop). Pickups: Loot Buddy, Combo Counter, Loot Vacuum, Little
+Helpers, Lazy Pull, Fly to the Counter, Spin Out. The other nine: Float & Spin, Gem Shells, Coin Lines, Blink Out,
 Line Dance, Gem Ladder, Gem Scatter, Juicy Bounce, Bounce Crate. Built page: `docs/mockups/loot-ideas.html`.
 Every idea opens with Quick burst and uses the round 3 weight, so only the idea differs. Critic points fixed: Blink Out popped good loot (a field name
 shared with the physics), gems grow with rarity and open only once at rest, Line Dance and Juicy Bounce now build up to one big finish for the best item.
