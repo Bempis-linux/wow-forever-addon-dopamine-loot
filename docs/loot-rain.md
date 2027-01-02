@@ -261,7 +261,7 @@ the page) and Magnet. Everything must hold up in normal mode (weighted landings,
 - Learned: `s.lift` on a piece belongs to the physics (floating), and `mid` on an ending is a drawing hook. In PS1 mode only the lowest 480
   units are drawn, so a taller effect is cut off at the top.
 
-### Polish, batch two: Mail Sort, Snapper, Mimic (2027-01-02, awaiting a verdict)
+### Polish, batch two: Mail Sort, Snapper, Mimic (2027-01-02, locked by the user as polished)
 
 - Files: `/mnt/project-files/1.8.0/polish-2/from-finales/` (README there). Kept and polished: 93/94 Mail Sort, 95/96 Snapper, 97/98 Mimic.
   The thread "Design new loot rain starts" puts them on the batch page.
@@ -272,6 +272,15 @@ the page) and Magnet. Everything must hold up in normal mode (weighted landings,
 - The string sound the user hates is `Snap` in src/snd.js, with its relatives `Zing` and `Creak`: out of the polished files and of the older
   pages for Slingshot and Magnet, Snapper and Mimic, Checkout, and Glide. Placeholders play at .42 at most, main volume .55.
 - Learned: a wide band behind the bag reads as a stiff tail; a thin soft streak that starts clear of it reads as speed.
+
+### Polish, batch three: Checkout, Reel In, Fireworks, and the Magnet's lines (2027-01-02, awaiting a verdict)
+
+Files: `/mnt/project-files/1.8.0/polish-3/from-finales/` (README there). Kept beside polished, light touch, no star shapes, no string sounds.
+- **Magnet** (locked; only the lines while it picks the loot up are new): one line curves from the field to each item and pulls tight as the
+  item lifts, its tip in the rarity color. A line per coin read as hair, so coins get one only where no item is near.
+- **Checkout**: smaller glows, shorter color wash on read pieces; the count stays clear of the belt and the loot; the barcode shows on narrow screens.
+- **Reel In**: much smaller white burst at the release; the count sits above the flying loot, which flies lower on narrow screens.
+- **Fireworks**: small pops open already spread (they read as asterisks), slimmer lights going home, no big white flash at the last burst.
 
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
