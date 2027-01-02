@@ -1570,6 +1570,7 @@ const GEMCOIN = {
 
 // ================= BOUNCE TO FLOAT: an option over any entrance, on by default in PS1 mode, off otherwise =================
 // stage(o, { ...FLOAT, start, end, ... }) switches it on. Without it loot takes the weighted landings of src/weight.js.
+// An entrance that counts its own coins (Crate Fruit) also needs merge: false, or the rain waits for coins that are already gone.
 // Green and better bounce twice, hang over the line and turn; grays, whites and coins bounce and settle on the line.
 const FLOAT = (() => {
 const UP = [0, 0, 50, 66, 84, 106], up = (S, h) => Math.sqrt(2 * -GRAV * S.k * h * S.k), good = s => s.q >= 2 && !s.coin;
@@ -1581,12 +1582,12 @@ return { rubber: true, hold: 1.5,
     step(S, dt) {
       for (const s of S.sprites) { if (s.coin) continue; if (s.leaving || s.joining) { s.paint = null; s.sqz = 0; continue; }
         if (!good(s)) { s.sqz = s.rest && s.restAge < .8 ? .2 * Math.sin(s.restAge * 21) * Math.exp(-s.restAge * 5) : 0; continue; }
-        const held = s.hold > 0; if (s.was && !held && !s.air) s.best ? launch(S, s) : s.vy = up(S, 92 + 12 * s.q); s.was = held; // the first landing squashes, then springs
-        if (s.air === 1 && s.vy <= 0) { s.air = 2; s.rest = true; s.restAge = 0; s.vx = s.vy = s.om = 0; s.rot = 0; s.fv = 0; s.f0 = S.age; s.turn = 0; S.play('Chime', .5, s.q * 2 - 2); S.pop(s.x, s.y + 20, s.rgb, 3 + s.q, 150 + 20 * s.q, { size: 8 + s.q }); }
-        if (s.air === 2) { const t = S.age - s.f0, to = S.floor + UP[s.q] * S.k + 6 * Math.sin(t * 2.8) * clamp(t); s.fv += ((to - s.y) * 60 - s.fv * 9) * dt; s.y += s.fv * dt; s.turn += dt * (2.6 + 1.1 * s.seed + (9 + 5 * s.seed) * Math.exp(-t * 3.2)) * clamp(t * 5); s.paint = float; const f = Math.floor(s.turn / Math.PI + .5); if (f !== s.face) { if (s.face !== undefined && t > .7) s.starAt = S.age; s.face = f; } } } },
+        const held = s.hold > 0; if (s.was && !held && !s.aloft) s.best ? launch(S, s) : s.vy = up(S, 92 + 12 * s.q); s.was = held; // the first landing squashes, then springs
+        if (s.aloft === 1 && s.vy <= 0) { s.aloft = 2; s.rest = true; s.restAge = 0; s.vx = s.vy = s.om = 0; s.rot = 0; s.fv = 0; s.f0 = S.age; s.turn = 0; S.play('Chime', .5, s.q * 2 - 2); S.pop(s.x, s.y + 20, s.rgb, 3 + s.q, 150 + 20 * s.q, { size: 8 + s.q }); }
+        if (s.aloft === 2) { const t = S.age - s.f0, to = S.floor + UP[s.q] * S.k + 6 * Math.sin(t * 2.8) * clamp(t); s.fv += ((to - s.y) * 60 - s.fv * 9) * dt; s.y += s.fv * dt; s.turn += dt * (2.6 + 1.1 * s.seed + (9 + 5 * s.seed) * Math.exp(-t * 3.2)) * clamp(t * 5); s.paint = float; const f = Math.floor(s.turn / Math.PI + .5); if (f !== s.face) { if (s.face !== undefined && t > .7) s.starAt = S.age; s.face = f; } } } },
     back(S) { for (const s of S.sprites) if (s.paint === float) underline(S, s, s.y - S.floor, QC[s.q]);
       for (const d of S.dents || []) { const u = (S.age - d.t) / .3; if (u >= 1) continue; const w = d.w * (1 + .6 * u); g.strokeStyle = `rgba(${d.rgb},${1 - u})`; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(d.x - w, S.H - S.floor); g.quadraticCurveTo(d.x, S.H - S.floor + d.p * (1 - u) * 2, d.x + w, S.H - S.floor); g.stroke(); } } };
-function launch(S, s) { s.air = 1; const h = (UP[s.q] + 16) * S.k; s.vy = up(S, UP[s.q] + 16); s.om = -wrap(s.rot) / Math.sqrt(2 * h / (-GRAV * S.k)); s.e0 = false; s.hopped = true; dent(S, s, .6 + s.q * .1); S.pop(s.x, S.floor + 10, s.rgb, 3 + s.q * (s.best ? 2 : 1), 200 + 30 * s.q, { up: true, g: 620, size: 8 + s.q }); if (s.best) hoop(S, s.x, 50 + 16 * s.q, s.rgb); S.play('Boing', s.best ? .8 : .45, s.q * 2 - 1); }
+function launch(S, s) { s.aloft = 1; const h = (UP[s.q] + 16) * S.k; s.vy = up(S, UP[s.q] + 16); s.om = -wrap(s.rot) / Math.sqrt(2 * h / (-GRAV * S.k)); s.e0 = false; s.hopped = true; dent(S, s, .6 + s.q * .1); S.pop(s.x, S.floor + 10, s.rgb, 3 + s.q * (s.best ? 2 : 1), 200 + 30 * s.q, { up: true, g: 620, size: 8 + s.q }); if (s.best) hoop(S, s.x, 50 + 16 * s.q, s.rgb); S.play('Boing', s.best ? .8 : .45, s.q * 2 - 1); }
 function dent(S, s, p) { (S.dents ??= []).push({ x: s.x, t: S.age, rgb: s.rgb, w: s.size * (.6 + .6 * p), p: 12 * clamp(p + .3) }); }
 function float(S, s) { const x = s.x, y = S.H - s.y - s.size / 2; g.globalCompositeOperation = 'lighter'; glow(x, y, s.size * 1.1, QC[s.q], .5); g.globalCompositeOperation = 'source-over'; tile(s, x, y, s.turn); const u = (S.age - (s.starAt ?? -9)) / .38; if (u < 1) hardStar(x + s.size * .42, y - s.size * .42, (13 + s.q * 2) * Math.sin(Math.PI * u), u, s.rgb); }
 })();
