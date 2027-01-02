@@ -62,3 +62,15 @@ Line Dance, Gem Ladder, Gem Scatter, Juicy Bounce, Bounce Crate. Built page: `do
 Every idea opens with Quick burst and uses the round 3 weight, so only the idea differs. Critic points fixed: Blink Out popped good loot (a field name
 shared with the physics), gems grow with rarity and open only once at rest, Line Dance and Juicy Bounce now build up to one big finish for the best item.
 Sounds are synthesized and not listened to.
+
+### Round two (2027-01-02)
+
+Kept: Float & Spin, Gem Ladder, Juicy Bounce. The user loves the smooth Gem Ladder gems: they stay exactly as they are. Page: `docs/mockups/loot-ideas-r2.html`, new versions
+beside the first ones, plus switches that work over any idea.
+- **Bounce to Float** (21): the last bounce of green and better goes exactly to its float height and stays there; coins pour in as arches and drop in order.
+- **Fruit Ladder** (22): Gem Ladder's timing with our own 3D fruit, one shape per rarity. Coin fruit is a star fruit, a plum and a cherry, because a round
+  orange-red fruit with two leaves looked too much like Crash's.
+- **PS1 look** (23, switch): 240 lines, 15-bit color with its dither, corners snapped to whole pixels, 30 pictures a second, only on art we draw; icons stay sharp.
+- **Blink Out** (24), **Combo Counter** (27), **Fruit Coins** (29) are switches. **Loot Vacuum** (25) and **Little Helpers** (26) are redone to about 2 seconds,
+  **Crate Fruit** (28) turns coins into fruit that pops out of the crate.
+Open: PS1 look as an option, or in place of the smooth look.
