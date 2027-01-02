@@ -92,3 +92,15 @@ All of round three was kept. Page: `docs/mockups/loot-ideas-r4.html`; frozen cop
   In both: Gem Ladder with its smooth gems (14), Loot Vacuum (25). Little Helpers plays its 2D version (37) with it off and the PS1 version (32) with it on.
 - **Bounce to Float** is an option over any entrance, on by default in PS1 mode and off otherwise; with it off, loot takes the weighted landings. Its coin arches are
   gone (35): each coin gets its own height and bounce, because coins that bounce alike still draw an arch. What will hover picks its place on the line first.
+
+## Three starts about how the loot moves (2027-01-02)
+
+Skipping Stones, Fake-Out and Ricochet, picked by the user from the pitches without objects or characters. Mockup:
+`docs/mockups/loot-rain-starts-motion.html`, one start at a time with normal and PS1 mode side by side.
+- **Skipping Stones**: skips show the rarity (gray 1 to orange 6, coins 1 to 3). The long throws go first, over an empty line, or the skips can't
+  be counted in a big haul. The best one digs in dead center, goes straight up and comes down hard.
+- **Fake-Out**: about a second of silence after the gray item tips over. The gray lands again about half a second after everything else lies still,
+  because its second plink is the punchline.
+- **Ricochet**: a wall only shows where something hits it. The loot drops at its next wall after 1.7 s, so the best one bounces on alone.
+- No star shapes, floor rings or cracks; the gold line keeps its normal strength and only bends. Placeholder sounds, never listened to.
+- Critic: the best item hopped instead of skimming, the gray one didn't clearly land last, the best one had no solo in Ricochet. All three fixed.
