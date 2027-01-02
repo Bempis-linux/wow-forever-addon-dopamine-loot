@@ -282,13 +282,24 @@ Files: `/mnt/project-files/1.8.0/polish-3/from-finales/` (README there). Kept be
 - **Reel In**: much smaller white burst at the release; the count sits above the flying loot, which flies lower on narrow screens.
 - **Fireworks**: small pops open already spread (they read as asterisks), slimmer lights going home, no big white flash at the last burst.
 
-### Polish, batch four: Special Delivery, Vending Machine, Glide, Glimmer (2027-01-02, awaiting a verdict)
+### Polish, batch four: Special Delivery, Vending Machine, Glide, Glimmer (2027-01-02, all four locked)
 
 Files: `/mnt/project-files/1.8.0/polish-4/from-finales/` (README there). Kept beside polished, light touch, no star shapes.
 - **Special Delivery**: falls a little crooked, the lid rocks to the side of each knock, readable block letters on the label in PS1 mode.
 - **Vending Machine**: lands with weight, bigger items inside, the burst comes wide and low out of the slot, block letters on the PS1 sign.
 - **Glide**: a tiny hop as the light reaches each piece; the count stays clear of the best item.
 - **Glimmer**: a drop of light instead of the star; picking up the best item gives a small burst; the count climbs at the end.
+
+### Sounds, round one: Slingshot, Vending Machine, Mimic, Glide (2027-01-02, awaiting a verdict)
+Page: https://claude.ai/artifact/QSL8nKqMEbuJyEB9cDdRjj. Files: `/mnt/project-files/1.8.0/sounds-1/` (README there; the sounds are in
+`batch/50-sounds.js`). The animations are the locked ones, same motion; only the sound calls changed.
+- The guide is the loot hitting the ground, which the user likes ("very ps1 retro"): a round low note that bends into place with one or two clear
+  notes two octaves up, a little room, in A major pentatonic. Those sounds stay as they are, and the new ones are in the same key.
+- One voice each, no shared ending: **Slingshot** a rubber ball, ends on a big boing; **Vending Machine** an old toy computer in a tin box, ends on a
+  four-note tune; **Mimic** a mouth, ends on a gulp and a mm-hm; **Glide** an ocarina, ends on a held chord.
+- No strings, air, sweeps or noise. Repeats step down in volume, except the three hits and the kicks, which grow.
+- Measured, never listened to: no clipping, the big moments within about 4 dB of the loudest loot landing, almost nothing above 2 kHz.
+- The other locked pieces get their sounds once these four settle the style.
 
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
