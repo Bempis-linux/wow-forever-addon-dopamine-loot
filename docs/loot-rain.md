@@ -273,7 +273,7 @@ the page) and Magnet. Everything must hold up in normal mode (weighted landings,
   pages for Slingshot and Magnet, Snapper and Mimic, Checkout, and Glide. Placeholders play at .42 at most, main volume .55.
 - Learned: a wide band behind the bag reads as a stiff tail; a thin soft streak that starts clear of it reads as speed.
 
-### Polish, batch three: Checkout, Reel In, Fireworks, and the Magnet's lines (2027-01-02, awaiting a verdict)
+### Polish, batch three: Checkout, Reel In, Fireworks, and the Magnet's lines (2027-01-02, all locked by the user as polished)
 
 Files: `/mnt/project-files/1.8.0/polish-3/from-finales/` (README there). Kept beside polished, light touch, no star shapes, no string sounds.
 - **Magnet** (locked; only the lines while it picks the loot up are new): one line curves from the field to each item and pulls tight as the
@@ -281,6 +281,14 @@ Files: `/mnt/project-files/1.8.0/polish-3/from-finales/` (README there). Kept be
 - **Checkout**: smaller glows, shorter color wash on read pieces; the count stays clear of the belt and the loot; the barcode shows on narrow screens.
 - **Reel In**: much smaller white burst at the release; the count sits above the flying loot, which flies lower on narrow screens.
 - **Fireworks**: small pops open already spread (they read as asterisks), slimmer lights going home, no big white flash at the last burst.
+
+### Polish, batch four: Special Delivery, Vending Machine, Glide, Glimmer (2027-01-02, awaiting a verdict)
+
+Files: `/mnt/project-files/1.8.0/polish-4/from-finales/` (README there). Kept beside polished, light touch, no star shapes.
+- **Special Delivery**: falls a little crooked, the lid rocks to the side of each knock, readable block letters on the label in PS1 mode.
+- **Vending Machine**: lands with weight, bigger items inside, the burst comes wide and low out of the slot, block letters on the PS1 sign.
+- **Glide**: a tiny hop as the light reaches each piece; the count stays clear of the best item.
+- **Glimmer**: a drop of light instead of the star; picking up the best item gives a small burst; the count climbs at the end.
 
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
