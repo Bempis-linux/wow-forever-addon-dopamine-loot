@@ -52,3 +52,12 @@ Asked for: today's loot next to loot with real weight that reacts to other loot.
 
 For the build: textures in the game can't be squashed along a turned axis, so the squash only works near upright. Pairs are compared only with close
 neighbours (sorted by x); 40 pieces at most, as today. Not measured in the game yet.
+
+## Sixteen retro loot ideas (2027-01-02)
+
+The user found round 3's retro look not quite there and picked from pitches inspired by PS1, N64, GameCube, Spyro and Crash pickups. All sixteen go on
+one compare page (any two on the same haul, today's loot as a third, keep / maybe / drop). First nine: Float & Spin, Gem Shells, Coin Lines, Blink Out,
+Line Dance, Gem Ladder, Gem Scatter, Juicy Bounce, Bounce Crate. Built page: `docs/mockups/loot-ideas.html`.
+Every idea opens with Quick burst and uses the round 3 weight, so only the idea differs. Critic points fixed: Blink Out popped good loot (a field name
+shared with the physics), gems grow with rarity and open only once at rest, Line Dance and Juicy Bounce now build up to one big finish for the best item.
+Sounds are synthesized and not listened to.
