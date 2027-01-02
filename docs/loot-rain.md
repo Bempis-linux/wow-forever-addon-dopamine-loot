@@ -234,8 +234,8 @@ the PS1 feel more, or the PS1 look should affect it.
 
 - **Little Helpers, number 32** (`ideas/32-ps1-helpers.js`, compared with 26): chunky low-poly sacks of our own with big gloves and shoes,
   in three cloth shades and five tie colors. They march out, stack loot on their heads in a wobbling tower and carry it home. The best item
-  takes the whole crew: heave, slip, heave again, a slow stagger home with one near-drop, then into the bag. About 3 s on a small haul,
-  3.7 s on a big one. The PS1 look turns the helpers and stars into big dithered pixels; icons stay crisp.
+  takes the whole crew: heave, slip, heave again, a slow stagger home with one near-drop, then into the bag. About 3.5 s on a small haul,
+  4.3 s on a big one; everyone has a place of their own, and the towers from the left pass while the crew rests between its two heaves. The PS1 look turns the helpers and stars into big dithered pixels; icons stay crisp.
 - Learned: in big pixels a group in one color melts into one lump; a dark outline, different cloth shades and wider spacing keep them
   apart. A heavy carry has to be slower than the light ones, or it doesn't read as heavy. Fields named `fx0`/`fy0` on a piece clash with
   the physics.
