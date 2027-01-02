@@ -192,6 +192,28 @@ horizontal line like our gold one. So check every ending for ellipses drawn on t
 **Both kept (2027-01-01).** The finales are complete, nine in all: Mail Sort, Magnet, Snapper, Mimic, Checkout, Reel In, Fireworks, and the calm
 ones Glide and Glimmer. The polish pass waits for how loot falls, looks and settles (thread "Give falling loot real weight").
 
+## Retro pickups (2027-01-02, awaiting the user's picks)
+
+The user wants the PS1/Spyro feel back (N64 and GameCube count too) and asked to try every pitched idea on one page that
+makes comparing easy: https://claude.ai/artifact/EBbU7hsA1sTnMC1BWx9dpd (private). Sixteen ideas; the seven pickups are
+from this workstream: 5 Loot Buddy, 6 Combo Counter, 12 Loot Vacuum (a favorite of the user's), 13 Little Helpers,
+16 Lazy Pull, 18 Fly to the Counter, 20 Spin Out (a gag that clears gray loot, then today's ending). The nine locked
+finales stay as they are. All are ours: a lantern beetle, little hatted helpers, a brass horn on a ribbed hose.
+
+Feel: chunky, bright, bouncy, snappy, hard four-point stars, climbing chimes; no smoky glow, no pixel art.
+
+Learned in the mockup check:
+- A count next to the bag gets covered by arriving loot: either lift it above the flight (5, 13, 16) or hide it until the
+  end (6, 12, 18).
+- A round orange critter reads as a goldfish; wing cases, antennae and a lantern tail fixed it.
+- The best item inside the hose was a plain colored lump; the hose's own ribs lit in the item's color read at once.
+- A hose drawn as separate rings falls apart when stretched: draw a closed tube, then the ribs.
+- Helpers stand beside and behind the best item, not in front of it.
+- In the sample hauls up to four white pieces are turned gray for Spin Out, otherwise there is nothing to clear.
+- Coins don't merge before a pickup on that page, so it starts sooner; the whole big haul takes 2.5 to 3.9 s.
+
+Sounds are first versions nobody has listened to. Nothing is in the addon.
+
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
 Then recheck every finale on a flat spread, above all the ones shown with a pile on "Every item on its own" (Snapper, Mimic, Reel In, Fireworks,
