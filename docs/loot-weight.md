@@ -74,3 +74,13 @@ beside the first ones, plus switches that work over any idea.
 - **Blink Out** (24), **Combo Counter** (27), **Fruit Coins** (29) are switches. **Loot Vacuum** (25) and **Little Helpers** (26) are redone to about 2 seconds,
   **Crate Fruit** (28) turns coins into fruit that pops out of the crate.
 Open: PS1 look as an option, or in place of the smooth look.
+
+### Round three (2027-01-02)
+
+Kept from round two and frozen in the project's files (`loot-ideas/locked/round2/`): Bounce to Float, Gem Ladder, Loot Vacuum, Crate Fruit, PS1 look (a switch),
+Fruit Coins, Blink Out. Combo Counter is dropped. Page: `docs/mockups/loot-ideas-r3.html`.
+- **Fruit Ladder, redrawn** (31): always in the PS1 look. Each color runs from its own shadow to its own light, never to white, because mixing in white washed the
+  old fruit out at this size. Only green and better have green leaves, so the many whites don't read as greens.
+- **Gem Coins** (30): gold, silver and copper each have their own cut. In the PS1 look they use three hard tones, since smooth shading loses the facets at 10 pixels.
+- **Blink Out, PS1 puffs** (34): bigger puffs, always in the PS1 look. **Fruit Coins, redrawn** (33): an offer beside the kept one.
+- **Little Helpers** (32): slower (about 3.5 s, 4.3 s on a big haul) and drawn for the PS1 look.
