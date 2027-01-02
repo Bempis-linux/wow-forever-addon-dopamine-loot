@@ -214,6 +214,19 @@ Learned in the mockup check:
 
 Sounds are first versions nobody has listened to. Nothing is in the addon.
 
+### Round two (2027-01-02, awaiting picks)
+
+Feedback on the first Loot Vacuum: too much of a show, less of the act itself, and not enough Luigi's Mansion. Little Helpers
+was liked better than Loot Buddy. Same compare page, numbers 25 to 27; the first versions 12 and 13 stay beside them.
+- **25 Loot Vacuum, take two:** no hose, no lights. The bag tips, its flap flies open, loot rattles, drags, lifts and is
+  swallowed. The best item and the bag drag at each other, it slips closer in three jerks, hangs at the lip, goes in with
+  a thump. About 2 s. Strokes of "air" read as leaves, so only crumbs off the line show the pull.
+- **26 Little Helpers, quicker:** the whole crew comes at once, about 2 s. Coins that lie together share one helper, who carries
+  a stack. The crew stays until the best item is in, then hops after it.
+- **27 Combo Counter:** an on/off extra over any finale, merged from Combo Counter and Fly to the Counter. It counts pieces, not stack
+  sizes (x36, not x213), so each arrival is one bump; it stomps in the best item's color at the end.
+- Dropped for now: Loot Buddy, Lazy Pull, Spin Out.
+
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
 Then recheck every finale on a flat spread, above all the ones shown with a pile on "Every item on its own" (Snapper, Mimic, Reel In, Fireworks,
