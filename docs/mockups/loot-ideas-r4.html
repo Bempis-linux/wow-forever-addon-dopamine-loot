@@ -529,7 +529,7 @@ const ENDS = { one: { name: 'One by one (today)', make: OneByOne }, vac: { name:
 // ================= SOUND =================
 // today's rain keeps its own files from the game (SFX, filled in by build.py). Everything new is made here, once, from a few damped
 // tones (wood, rope, string, paper, a drum skin). Nothing airy, nothing high, and repeats step down in volume.
-const Snd = { on: true, vol: .8, ctx: null, bufs: {}, last: {}, hum: null };
+const Snd = { on: true, vol: .55, ctx: null, bufs: {}, last: {}, hum: null };
 const SR = 44100;
 function made(sec, fn) { const n = Math.ceil(sec * SR), a = new Float32Array(n); fn(a, n); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); for (let i = 0; i < n; i++) a[i] *= .9 / (m || 1) * Math.min(1, (n - i) / 300); return a; }
 // damped tones: [frequency, loudness, seconds to fade to a third, pitch at the start (1 = none)]
@@ -542,9 +542,6 @@ const MAKE = {
   Knock(a, j, r) { const f = [92, 82, 70][j]; tones(a, [[f, 1, .13, 1.5], [f * 1.59, .55, .09, 1.2], [f * 2.9, .32, .05], [f * 4.2, .12, .03]]); touch(a, 0, 1.6, 700, .008, r); },
   Pop(a, j, r) { tones(a, [[330, 1, .05, .72], [660, .25, .03, .8]]); touch(a, 0, .5, 1500, .003, r); },
   Burst(a, j, r) { const f = [58, 66, 78][j]; tones(a, [[f, 1, [.26, .18, .13][j], 1.9], [f * 2, .5, .15, 1.4], [f * 3.02, .3, .09]]); touch(a, 0, 1.8, 900, .014, r); for (const [i, n] of [146.8, 220, 293.7, 370, 440].slice(j, j + 3).entries()) tones(a, [[n, .22, .32], [n * 2, .06, .16], [n * 3.9, .03, .05]], .012 + i * .014); },
-  Creak(a, j, r) { const n = 5 + j * .5 | 0, f = 190 + j * 26; let t = 0; for (let i = 0; i < n; i++) { const q = f * (1 + i * .025) * (1 + (r() - .5) * .05); tones(a, [[q, .8, .011], [q * 2.3, .4, .007], [q * 3.7, .16, .004]], t); touch(a, t, .5, 1300, .0025, r); t += lerp(.030, .013, i / n) * (.8 + r() * .4); } },
-  Zing(a) { [[196, 0, 1], [293.7, .11, .7]].forEach(([f, t, v]) => tones(a, [[f, v, .26, 1.03], [f * 2, v * .42, .15], [f * 3, v * .2, .08], [f * 4.02, v * .08, .045]], t, .003)); }, // a band drawn taut: two soft low plucks
-  Snap(a, j, r) { pluck(a, .004, 73.4, 1.3, .991, .42, r); pluck(a, .004, 146.8, .8, .988, .4, r); tones(a, [[104, 1.1, .12, 1.7], [208, .5, .06], [520, .35, .022], [830, .18, .012]]); touch(a, 0, 1.6, 1900, .006, r); },
   Throw(a, j, r) { tones(a, [[120, 1, .06, 1.4], [260, .4, .03]]); touch(a, 0, .7, 900, .006, r); },
   BestIn(a, j, r) { tones(a, [[98, 1, .15, 1.4], [235, .6, .05], [590, .3, .025]]); touch(a, 0, 1.2, 1500, .007, r); [220, 293.7, 370].forEach((n, i) => tones(a, [[n, .36, .42], [n * 2, .1, .2], [n * 3.9, .05, .06]], .02 + i * .045)); },
   Wood(a, j, r) { const f = note(262, j); tones(a, [[f, 1, .034], [f * 2.57, .4, .017], [f * 4.3, .13, .008], [f * .5, .5, .03]]); touch(a, 0, .7, 1700, .003, r); },
@@ -557,7 +554,7 @@ const MAKE = {
   Tick(a, j, r) { tones(a, [[note(480, j % 6), 1, .012], [note(480, j % 6) * 2.3, .3, .006]]); },
   Stick(a, j, r) { const f = note(262, j); tones(a, [[f, 1, .05], [f * 2.76, .42, .035], [f * 5.4, .12, .014], [f * .5, .55, .03]]); touch(a, 0, .7, 2200, .002, r); },
 };
-const MADE = { Knock: [3, .7, 1], Pop: [1, .3, .55], Burst: [3, 1.2, .95], Creak: [10, .42, .4], Zing: [1, .9, .4], Snap: [1, 1.3, 1], Throw: [1, .4, .6], BestIn: [1, 1.6, .85], Wood: [9, .3, .55], Slot: [8, .3, .6], Tonk: [1, .5, .6], Stamp: [2, .9, .7], Fold: [1, .8, .7], MagOn: [1, 3.6, .3], MagOff: [1, .9, .75], Tick: [6, .12, .25], Stick: [9, .35, .5] };
+const MADE = { Knock: [3, .7, 1], Pop: [1, .3, .55], Burst: [3, 1.2, .95], Throw: [1, .4, .6], BestIn: [1, 1.6, .85], Wood: [9, .3, .55], Slot: [8, .3, .6], Tonk: [1, .5, .6], Stamp: [2, .9, .7], Fold: [1, .8, .7], MagOn: [1, 3.6, .3], MagOff: [1, .9, .75], Tick: [6, .12, .25], Stick: [9, .35, .5] };
 // today's own walk up the scale (RainCore.lua Melody)
 function walk(n, top) { const p = [-4, -2, 0, -3, -1, -5, -2, 0]; return n <= top + 1 ? n - 1 : Math.max(0, top + p[(n - top - 2) % 8]); }
 const FILE = { LaunchItem: n => 'LaunchItem' + z2(walk(n, 10)), LaunchCoin: n => 'LaunchCoin' + z2(walk(n, 10)), Clink: n => 'Clink' + z2(walk(n, 10)), Land: n => 'Land' + (n % 2 ? 'A' : 'B') + z2((n * 5 + (n / 3 | 0)) % 6), LandRare: n => 'LandRareA' + z2(n * 5 % 6), LandEpic: n => 'LandEpicA' + z2(n * 5 % 6), Bag: n => 'Bag' + (n % 2 ? 'A' : 'B') + z2((n * 5 + (n / 3 | 0)) % 6), Slam: () => 'Slam', Gather: () => 'Gather', ChestPop: () => 'ChestPop', MergeGold: n => 'MergeGold' + z2(walk(n, 10)) };
@@ -568,7 +565,7 @@ function sndInit() { if (Snd.ctx) { Snd.ctx.resume(); return; } const C = window
 function snd(name, vol, i) { const c = Snd.ctx; if (!Snd.on || !c || c.state !== 'running') return; if (name === 'Tick') i = Math.random() * 6; const m = MADE[name], t = c.currentTime, key = m ? `m_${name}${name === 'Stick' ? walk(Math.max(1, i), m[0] - 1) : Math.min(m[0] - 1, Math.max(0, (m[0] === 1 ? 0 : i | 0) % 99))}` : FILE[name]?.(Math.max(1, i | 0)), b = Snd.bufs[key]; if (!b) return;
   if (name === 'MagOff' && Snd.hum) { Snd.hum.gain.setTargetAtTime(0, t, .05); Snd.hum = null; }
   const L = Snd.last[name] ||= { t: -9, n: 0 }; if (t - L.t < .034) return; L.n = t - L.t > .7 ? 0 : L.n + 1; L.t = t; // a run of the same sound gets quieter as it goes
-  const s = c.createBufferSource(), v = c.createGain(); s.buffer = b; v.gain.value = vol * (m ? m[2] : .75) * Math.max(.42, 1 - L.n * .028); s.connect(v); v.connect(Snd.out); s.start(); if (name === 'MagOn') Snd.hum = v; (Snd.live ||= new Set()).add(v); s.onended = () => Snd.live.delete(v); }
+  const s = c.createBufferSource(), v = c.createGain(); s.buffer = b; v.gain.value = Math.min(.42, vol * (m ? m[2] : .75)) * Math.max(.42, 1 - L.n * .028); s.connect(v); v.connect(Snd.out); s.start(); if (name === 'MagOn') Snd.hum = v; (Snd.live ||= new Set()).add(v); s.onended = () => Snd.live.delete(v); }
 function sndStop() { for (const v of Snd.live || []) v.gain.setTargetAtTime(0, Snd.ctx.currentTime, .02); Snd.hum = null; }
 
 // ================= ROUND 2 =================
