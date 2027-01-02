@@ -244,7 +244,11 @@ the PS1 feel more, or the PS1 look should affect it.
 Verdict: **Little Helpers 32 kept for PS1 mode**, and the 2D look of 26 kept for when PS1 mode is off, as long as it is slower. So
 **number 37** (`ideas/37-helpers-2d.js`, needs 32): 26's drawn pouches, larger, with 32's whole motion and timing. Awaiting a verdict.
 
-### Polish, batch one: Magnet (2027-01-02, awaiting a verdict)
+### Polish, batch one: Magnet (2027-01-02, the locked one stays)
+
+**Verdict:** the user likes the locked Magnet better than the polish. Number 90 is the one to use: same look and timing, on the new landings. It
+needs the PS1 layer of `/mnt/project-files/1.8.0/polish-1/src/fruit.js` (768 units high), or its rings are cut off. Lesson: a lighter touch on
+pieces that are already keepers.
 
 The polish pass runs in batches of three or four. Batch one: Pop Off, Pressure, Slingshot (thread "Design new loot rain starts", which owns
 the page) and Magnet. Everything must hold up in normal mode (weighted landings, no bounce) and in PS1 mode; Bounce to Float is an option
@@ -256,6 +260,18 @@ the page) and Magnet. Everything must hold up in normal mode (weighted landings,
   stays whole until near the bag, then pours in with the count stepping up. Hovering items drop to the line first.
 - Learned: `s.lift` on a piece belongs to the physics (floating), and `mid` on an ending is a drawing hook. In PS1 mode only the lowest 480
   units are drawn, so a taller effect is cut off at the top.
+
+### Polish, batch two: Mail Sort, Snapper, Mimic (2027-01-02, awaiting a verdict)
+
+- Files: `/mnt/project-files/1.8.0/polish-2/from-finales/` (README there). Kept and polished: 93/94 Mail Sort, 95/96 Snapper, 97/98 Mimic.
+  The thread "Design new loot rain starts" puts them on the batch page.
+- Same scenes, beats and timing. Mail Sort: knocked loot tumbles, pieces settle into their holes instead of jumping, the rack folds up from one
+  end, the stamped totals stay readable in PS1 mode (drawn in the `mid` hook). Snapper and Mimic: the bag turns round instead of flipping over,
+  each lunge slides into the next, a soft streak instead of a thin line behind it, loot in the air isn't knocked without being touched.
+- Star glints are out (user, on Slingshot: no literal star effects).
+- The string sound the user hates is `Snap` in src/snd.js, with its relatives `Zing` and `Creak`: out of the polished files and of the older
+  pages for Slingshot and Magnet, Snapper and Mimic, Checkout, and Glide. Placeholders play at .42 at most, main volume .55.
+- Learned: a wide band behind the bag reads as a stiff tail; a thin soft streak that starts clear of it reads as speed.
 
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
