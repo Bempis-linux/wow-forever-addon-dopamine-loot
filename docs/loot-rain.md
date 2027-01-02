@@ -290,7 +290,7 @@ Files: `/mnt/project-files/1.8.0/polish-4/from-finales/` (README there). Kept be
 - **Glide**: a tiny hop as the light reaches each piece; the count stays clear of the best item.
 - **Glimmer**: a drop of light instead of the star; picking up the best item gives a small burst; the count climbs at the end.
 
-### Sounds, round one: Slingshot, Vending Machine, Mimic, Glide (2027-01-02, awaiting a verdict)
+### Sounds, round one: Slingshot, Vending Machine, Mimic, Glide (2027-01-02)
 Page: https://claude.ai/artifact/QSL8nKqMEbuJyEB9cDdRjj. Files: `/mnt/project-files/1.8.0/sounds-1/` (README there; the sounds are in
 `batch/50-sounds.js`). The animations are the locked ones, same motion; only the sound calls changed.
 - The guide is the loot hitting the ground, which the user likes ("very ps1 retro"): a round low note that bends into place with one or two clear
@@ -299,7 +299,16 @@ Page: https://claude.ai/artifact/QSL8nKqMEbuJyEB9cDdRjj. Files: `/mnt/project-fi
   four-note tune; **Mimic** a mouth, ends on a gulp and a mm-hm; **Glide** an ocarina, ends on a held chord.
 - No strings, air, sweeps or noise. Repeats step down in volume, except the three hits and the kicks, which grow.
 - Measured, never listened to: no clipping, the big moments within about 4 dB of the loudest loot landing, almost nothing above 2 kHz.
-- The other locked pieces get their sounds once these four settle the style.
+- Verdict: **Glide locked** (exact copies in `sounds-1/locked/`), Slingshot and Mimic need work, Vending Machine wants another idea.
+
+### Sounds, round two: Slingshot, Vending Machine, Mimic (2027-01-02, awaiting a verdict)
+Same page, with round one and the placeholders still on it. Files: `/mnt/project-files/1.8.0/sounds-2/`. Fewer and rounder sounds, no jokes, since Glide,
+the plainest of the four, was the one locked.
+- **Slingshot**: *Heavy* (built from the loot landing, each hit deeper, one deep punch, a thud with two small bounces) or *Chord* (each hit adds a held
+  note, silence, the shot throws the chord up, the best item brings it home).
+- **Vending Machine**: *Real machine* (a motor hum that cuts out when the item sticks, deep kicks, the load tumbles out; no beeps, no tune).
+- **Mimic**: *Jaws* (a heavy lid dropping shut, no voice) or *Pickups* (each bite picks up a climbing note).
+- The other locked pieces get their sounds once these settle the style.
 
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
