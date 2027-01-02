@@ -84,3 +84,11 @@ Fruit Coins, Blink Out. Combo Counter is dropped. Page: `docs/mockups/loot-ideas
 - **Gem Coins** (30): gold, silver and copper each have their own cut. In the PS1 look they use three hard tones, since smooth shading loses the facets at 10 pixels.
 - **Blink Out, PS1 puffs** (34): bigger puffs, always in the PS1 look. **Fruit Coins, redrawn** (33): an offer beside the kept one.
 - **Little Helpers** (32): slower (about 3.5 s, 4.3 s on a big haul) and drawn for the PS1 look.
+
+### Kept pieces and PS1 mode (2027-01-02)
+
+All of round three was kept. Page: `docs/mockups/loot-ideas-r4.html`; frozen copies and the full table in the project's files (`loot-ideas/locked/README.md`).
+- **PS1 mode** is one setting. Only in it: Fruit Ladder (31), Gem Coins (30) or Fruit Coins (33), Blink Out (34), Crate Fruit (28, unless the user objects).
+  In both: Gem Ladder with its smooth gems (14), Loot Vacuum (25). Little Helpers plays its 2D version (37) with it off and the PS1 version (32) with it on.
+- **Bounce to Float** is an option over any entrance, on by default in PS1 mode and off otherwise; with it off, loot takes the weighted landings. Its coin arches are
+  gone (35): each coin gets its own height and bounce, because coins that bounce alike still draw an arch. What will hover picks its place on the line first.
