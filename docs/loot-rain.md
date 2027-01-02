@@ -244,6 +244,19 @@ the PS1 feel more, or the PS1 look should affect it.
 Verdict: **Little Helpers 32 kept for PS1 mode**, and the 2D look of 26 kept for when PS1 mode is off, as long as it is slower. So
 **number 37** (`ideas/37-helpers-2d.js`, needs 32): 26's drawn pouches, larger, with 32's whole motion and timing. Awaiting a verdict.
 
+### Polish, batch one: Magnet (2027-01-02, awaiting a verdict)
+
+The polish pass runs in batches of three or four. Batch one: Pop Off, Pressure, Slingshot (thread "Design new loot rain starts", which owns
+the page) and Magnet. Everything must hold up in normal mode (weighted landings, no bounce) and in PS1 mode; Bounce to Float is an option
+(maybe the default in PS1 mode), never part of a finale. Sounds get their own round.
+
+- Files: `/mnt/project-files/1.8.0/polish-1/from-magnet/`, 90 = the kept version, 91 = the polish (needs `00-grabkit.js`).
+- Same story, 2.6 s (was 2.2 s). New: bold pointed marks in place of thin lines, each moving the way it pulls; the pile lifts from the
+  middle outward; pieces push each other into a packed bunch; the best item holds out on the ground and its slam shuts the field; the bunch
+  stays whole until near the bag, then pours in with the count stepping up. Hovering items drop to the line first.
+- Learned: `s.lift` on a piece belongs to the physics (floating), and `mid` on an ending is a drawing hook. In PS1 mode only the lowest 480
+  units are drawn, so a taller effect is cut off at the top.
+
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
 Then recheck every finale on a flat spread, above all the ones shown with a pile on "Every item on its own" (Snapper, Mimic, Reel In, Fireworks,
