@@ -214,7 +214,7 @@ Learned in the mockup check:
 
 Sounds are first versions nobody has listened to. Nothing is in the addon.
 
-### Round two (2027-01-02, awaiting picks)
+### Round two (2027-01-02)
 
 Feedback on the first Loot Vacuum: too much of a show, less of the act itself, and not enough Luigi's Mansion. Little Helpers
 was liked better than Loot Buddy. Same compare page, numbers 25 to 27; the first versions 12 and 13 stay beside them.
@@ -226,6 +226,20 @@ was liked better than Loot Buddy. Same compare page, numbers 25 to 27; the first
 - **27 Combo Counter:** an on/off extra over any finale, merged from Combo Counter and Fly to the Counter. It counts pieces, not stack
   sizes (x36, not x213), so each arrival is one bump; it stomps in the best item's color at the end.
 - Dropped for now: Loot Buddy, Lazy Pull, Spin Out.
+
+### Round three (2027-01-02, awaiting a verdict)
+
+Verdict on round two: **Loot Vacuum (25) kept, Combo Counter (27) dropped, Little Helpers (26) a maybe**: too fast, and it should match
+the PS1 feel more, or the PS1 look should affect it.
+
+- **Little Helpers, number 32** (`ideas/32-ps1-helpers.js`, compared with 26): chunky low-poly sacks of our own with big gloves and shoes,
+  in three cloth shades and five tie colors. They march out, stack loot on their heads in a wobbling tower and carry it home. The best item
+  takes the whole crew: heave, slip, heave again, a slow stagger home with one near-drop, then into the bag. About 3 s on a small haul,
+  3.7 s on a big one. The PS1 look turns the helpers and stars into big dithered pixels; icons stay crisp.
+- Learned: in big pixels a group in one color melts into one lump; a dark outline, different cloth shades and wider spacing keep them
+  apart. A heavy carry has to be slower than the light ones, or it doesn't read as heavy. Fields named `fx0`/`fy0` on a piece clash with
+  the physics.
+- Checked on film strips and by the page's own checks only; sounds were never listened to.
 
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
