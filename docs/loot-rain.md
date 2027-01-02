@@ -227,7 +227,7 @@ was liked better than Loot Buddy. Same compare page, numbers 25 to 27; the first
   sizes (x36, not x213), so each arrival is one bump; it stomps in the best item's color at the end.
 - Dropped for now: Loot Buddy, Lazy Pull, Spin Out.
 
-### Round three (2027-01-02, awaiting a verdict)
+### Round three (2027-01-02)
 
 Verdict on round two: **Loot Vacuum (25) kept, Combo Counter (27) dropped, Little Helpers (26) a maybe**: too fast, and it should match
 the PS1 feel more, or the PS1 look should affect it.
@@ -240,6 +240,9 @@ the PS1 feel more, or the PS1 look should affect it.
   apart. A heavy carry has to be slower than the light ones, or it doesn't read as heavy. Fields named `fx0`/`fy0` on a piece clash with
   the physics.
 - Checked on film strips and by the page's own checks only; sounds were never listened to.
+
+Verdict: **Little Helpers 32 kept for PS1 mode**, and the 2D look of 26 kept for when PS1 mode is off, as long as it is slower. So
+**number 37** (`ideas/37-helpers-2d.js`, needs 32): 26's drawn pouches, larger, with 32's whole motion and timing. Awaiting a verdict.
 
 **For the polish pass (2027-01-01):** in the game the loot settles flat along one line and nothing stacks, while the shared mockup code stacks
 rows and lets items rest on coins. The thread "Give falling loot real weight" fixes the settling from the addon's own code; take it from there.
